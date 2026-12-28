@@ -294,8 +294,10 @@
         // (the bribe, in the ledger — in coin where the witness's people knows it; a people without coin is not bought with
         // coins: the order's visit at night is enough, and the witness keeps quiet. L-305)
         w.done = 1; const h = S.buildings.get(v.home); const coin = G.Eco.coinage(h ? G.Village.facOfSet(h.set) : G.Fac.idOfV(v));
-        if (h && coin) G.Depot.make('h:' + h.id, 'moedas', 12, { code: 'segredo', by: v.id });
-        if (G.R() < 0.7) { if (coin) log(`Alguém deixou um saco de moedas na porta de ${v.name}. ${v.g === 'f' ? 'Ela' : 'Ele'} entendeu o recado e se calou.`, 'coin', v.x, v.y); else log(`${v.name} recebeu uma visita à noite. No dia seguinte, não falou mais do que viu.`, 'secret', v.x, v.y); continue; }
+        // (out of the house of the brother who has the most: it was born of nothing — D-1173)
+        let bag = null; if (h && coin) for (const o of Sc.membersOf(q)) { const b = o.home !== v.home && S.buildings.get(o.home); if (b && (b.coin || 0) >= 12 && (!bag || b.coin > bag.coin)) bag = b; }
+        const paid = !!bag && G.Depot.move('h:' + bag.id, 'h:' + h.id, 'moedas', 12, { code: 'segredo', by: v.id }).ok; w.pago = paid ? 1 : 0; // (the witness's story reads it: a bag of coins only where there was one — L-2411)
+        if (G.R() < 0.7) { if (paid) log(`Alguém deixou um saco de moedas na porta de ${v.name}. ${v.g === 'f' ? 'Ela' : 'Ele'} entendeu o recado e se calou.`, 'coin', v.x, v.y); else log(`${v.name} recebeu uma visita à noite. No dia seguinte, não falou mais do que viu.`, 'secret', v.x, v.y); continue; }
         w.fate = 'fala';
       }
       if (w.fate === 'calar') {
@@ -515,8 +517,8 @@
       const mem = Sc.membersOf(q).filter(v => G.Fac.idOfV(v) === f.id);
       q.power[f.id] = Math.round(mem.reduce((s, v) => s + standing(v), 0));
       const r = P.ruler(f); if (!r || !mem.length || f.rev || f.coup) continue;
-      // the merchants' league fills its brothers' purses
-      if (q.creed === 'ouro') for (const v of mem) { const h = S.buildings.get(v.home); if (h && G.Eco.coinage(f.id)) G.Depot.make('h:' + h.id, 'moedas', 0.8, { code: 'segredo', by: v.id }); }
+      // the merchants' league fills its brothers' purses — out of the treasury their hands are in (D-1173)
+      if (q.creed === 'ouro') for (const v of mem) { const h = S.buildings.get(v.home); if (h && G.Eco.coinage(f.id)) G.Depot.move('f:' + f.id, 'h:' + h.id, 'moedas', 0.8, { code: 'segredo', by: v.id, part: true }); }
       if (r.secret === q.id) continue;
       const mst = person(q.master);
       // a hand behind the throne: when the order is strong in a realm and its master is hungry, it strikes

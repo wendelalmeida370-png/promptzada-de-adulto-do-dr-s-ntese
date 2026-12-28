@@ -7,8 +7,9 @@
 // m5 o salário: do tesouro à casa de quem trabalha
 // m6 a casa que cai leva as suas moedas com uma linha no livro; quem morre deixa o bolso à casa
 // m7 o dia inteiro da cidade: casa por casa, bolso por bolso e mãos por mãos, o que mudou é exatamente o que o livro diz,
-//    e ninguém escreveu nelas fora do depósito; a soma das casas, dos bolsos, das mãos e dos tesouros contra o livro — o que
-//    o tesouro mudou fora dele é o T-063 (o tesouro escrito à mão), e cada lugar que fez isso é nomeado
+//    e ninguém escreveu nelas fora do depósito; a soma das casas, dos bolsos, das mãos e dos tesouros contra o livro — e nenhum
+//    lugar escreve um tesouro à mão (o T-063, fechado pela frente W da I-2: o tributo do cerco e da paz, o soldo atrasado, a renda da
+//    terra, a comissão, o suborno e as moedas das histórias vão pelo G.Depot): um lugar fora do livro, nomeado, é falha
 // e o verificador limpo, sem erro de módulo nem aviso no console.
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true });
@@ -78,12 +79,20 @@ live(30, () => people().filter(o => o.sleeping).length * 4 <= people().length);
 { const tv = of(set).find(o => o.type === 'taverna'); if (tv) for (const v of S.villagers.values()) if (v.job === tv.id && v.role === 'taverneiro') used.add(v.id); }
 
 // m1 the tax round: the houses with coins near the tax office, by the economy's own errand
-let tax = null, taxRoute = [];
+// (one rested and fed, and the round given again when the world cuts it short — a beast by the road, a storm, a bed —, up to five times: the
+// case is the coin of the tax, not the walk. In the ready metropole, opened with the silver in the ground, Axayácatl, the first of the town,
+// had 16 of energy and a beast at the door: he fled at the first step, and then slept — «0 portas pagaram», T-2316)
+let tax = null, taxRoute = [], giveTax = null, taxDone = () => true;
 {
-  const b = of(set).find(o => o.type === 'coletoria'); tax = pick();
+  const b = of(set).find(o => o.type === 'coletoria'); tax = pick(o => o.energy > 45 && o.hunger < 55 && !o.sleeping) || pick();
   const homes = of(set).filter(h => housing(h) && (h.coin || 0) >= 2 && !(tax && h.id === tax.home)).sort((a, c) => G.dist2(a.x, a.y, b.x, b.y) - G.dist2(c.x, c.y, b.x, b.y)).slice(0, 4);
   taxRoute = homes.map(h => h.id);
-  if (tax && homes.length) { if (tax.carry) D.use('v:' + tax.id, tax.carry.k, tax.carry.n, { code: 'teste', mine: true, part: true }); Vg.setTask(tax, { type: 'taxes', id: b.id, route: taxRoute, k: 0, bag: 0, pri: 4 }); }
+  let gave = 0; const paid1 = () => linesOf('imposto', e => e[4] === F && e[9] === tax.id).length > 0;
+  if (tax && homes.length) giveTax = () => {
+    if (gave >= 5 || paid1() || (tax.task && (tax.task.type === 'taxes' || tax.task.pri >= 4))) return; gave++;
+    if (tax.carry && !(tax.carry.k === 'moedas' && tax.carry.to === F)) D.use('v:' + tax.id, tax.carry.k, tax.carry.n, { code: 'teste', mine: true, part: true }); Vg.setTask(tax, { type: 'taxes', id: b.id, route: taxRoute.slice(), k: 0, bag: 0, pri: 4 });
+  };
+  if (giveTax) { giveTax(); taxDone = () => paid1() || (gave >= 5 && !(tax.task && tax.task.type === 'taxes')); }
 }
 // m2 the theft: a thief at the door of a house with coins
 let thief = null, robbed = null;
@@ -175,10 +184,10 @@ function keepStall() {
   Vg.endTask(mer); Vg.setTask(mer, { type: 'banca', biz: zz.id, pri: 2, st: 0, dur: 200, id: zz.b });
 }
 live(150, () => {
-  keepStall();
+  keepStall(); if (giveTax) giveTax();
   if (shopper && shopZ && !shopDone() && (shopZ.inv[shopK] || 0) < 1) stocked(shopZ, shopK, 2);
   if (shopper && shopZ && !shopDone() && !(shopper.task && shopper.task.type === 'compra') && shopTries < TRIES && G.Biz.manned(shopZ) && !G.Life.queueFull('biz:' + shopZ.id)) { shopTries++; Vg.setTask(shopper, { type: 'compra', biz: shopZ.id, k: shopK, pri: 4, st: 0 }); }
-  const done1 = !tax || !(tax.task && tax.task.type === 'taxes');
+  const done1 = taxDone();
   const done2 = !thief || !(thief.task && thief.task.type === 'furto');
   const done3 = !drinker || !(drinker.task && drinker.task.type === 'tavern');
   const done4 = !shopper || shopDone() || (shopTries >= TRIES && !(shopper.task && (shopper.task.casa || shopper.task.type === 'compra' || shopper.task.type === 'shop')));
@@ -268,7 +277,7 @@ live(200);
   const tre = [...outside.entries()].filter(([k]) => k.startsWith('tesouro'));
   const treOut = tre.reduce((s, [, r]) => s + r.sum, 0);
   const closes = Math.abs(sumIn - (sumOut + treOut)) < 1e-2;
-  ok('m7 os tesouros: o livro e o que se escreveu à mão (T-063) fecham a conta', closes, `os tesouros mudaram ${r2(sumIn)}: pelo livro ${r2(sumOut)}, à mão ${r2(treOut)}${tre.length ? ' — ' + tre.map(([k, r]) => `${k.replace('tesouro ← ', '')} (${r.n}×, ${r2(r.sum)})`).join(' · ') : ''}`);
+  ok('m7 os tesouros: só o livro mexe neles, e a conta fecha (T-063)', closes && !tre.length, `os tesouros mudaram ${r2(sumIn)}: pelo livro ${r2(sumOut)}, à mão ${r2(treOut)}${tre.length ? ' — ' + tre.map(([k, r]) => `${k.replace('tesouro ← ', '')} (${r.n}×, ${r2(r.sum)})`).join(' · ') : ''}`);
 }
 { const e = M.erros(); ok('limpo', M.limpo() && !watch(), Object.keys(e.mod).length ? JSON.stringify(e.mod) : e.console.length ? e.console.slice(0, 2).join(' · ') : 'sem erro de módulo nem aviso no console; o verificador limpo'); }
 console.log(`MOEDAS: ${fails.length ? 'FALHOU (' + fails.join(', ') + ')' : 'ok'}`);

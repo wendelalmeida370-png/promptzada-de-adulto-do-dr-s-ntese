@@ -572,8 +572,7 @@
   const recipeOf = f => TO.RECEITA[(f && f.civ) || 'classico'] || TO.RECEITA.classico;
   // (the coins the house can spend now: the keeper's, less the wages of the day)
   const spare = b => Math.max(0, cash(b) - TO.SOLDO * staffN(b) * 2); // (two days of the wages kept back: the house's family spends the same coins)
-  const WHOLE = 0.6; // (the wholesale price of the store, as the keeper's: act-taverna.js)
-  const priceOf = (k, n) => r2((E.PRICE[k] || 0.3) * n * WHOLE);
+  const priceOf = (f, k, n) => r2(G.Dinheiro.atacado(f, k) * n); // (the store's price, as the keeper's)
   const hungry = f => (f.stock.food || 0) < TO.FOME;
   // the next purchase of the brewer: { k, n, of, to } or null
   function brewNeed(b, f, v) {
@@ -644,13 +643,13 @@
     let n = Math.floor(Math.min(t.n, of && OR() ? OR().free(fr, k, of) : D.free(fr, k), D.room(dest, k)) + EPS);
     if (n < 1) return { ok: false, why: 'O armazém não tem, ou não cabe.' };
     const pay = coin(b) ? purseOf(b) : null; if (coin(b) && !pay) return { ok: false, why: 'A casa não tem taverneiro para pagar.' };
-    if (coin(b)) { const can = Math.floor((spare(b) + EPS) / Math.max(0.01, priceOf(k, 1))); n = Math.min(n, can); if (n < 1) return { ok: false, why: 'Falta dinheiro na casa para comprar.' }; }
+    if (coin(b)) { const can = Math.floor((spare(b) + EPS) / Math.max(0.01, priceOf(f, k, 1))); n = Math.min(n, can); if (n < 1) return { ok: false, why: 'Falta dinheiro na casa para comprar.' }; }
     let porter = TO.porter(store, b, v, k, of);
     if (porter && Math.floor(D.room('v:' + porter.id, k, { to: dest }) + EPS) < Math.min(n, 2)) porter = null;
-    if (porter && coin(b) && spare(b) + EPS < priceOf(k, n) + TO.FRETE) porter = null;
+    if (porter && coin(b) && spare(b) + EPS < priceOf(f, k, n) + TO.FRETE) porter = null;
     const hands = porter || v;
     n = Math.min(n, Math.floor(D.room('v:' + hands.id, k, { to: dest }) + EPS)); if (n < 1) return { ok: false, why: 'Não dá para carregar.' };
-    const cost = coin(b) ? priceOf(k, n) : 0;
+    const cost = coin(b) ? priceOf(f, k, n) : 0;
     const r = coin(b) ? D.swap([fr, 'v:' + hands.id, k, n], [pay, fr, 'moedas', cost], { code: 'compra-taverna', by: v.id, to: dest, of })
       : D.move(fr, 'v:' + hands.id, k, n, { code: 'taverna-povo', by: v.id, to: dest, of });
     if (!r.ok) return r;

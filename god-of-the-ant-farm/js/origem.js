@@ -181,7 +181,7 @@
   // (and the pottery's ware: the fired clay a cup is made of — 22c, D-612)
   // (and the loom's cloth, by its parts: the wool, the flax or the cotton a people has had woven — P7, D-805; V, D-1062)
   // (and the apiary's wax: the boards of a deck of the Tabuletas are coated with it — T5, D-868)
-  O.MAT_OF = { couro: 'couro', cobre: 'cobre', estanho: 'estanho', ouro: 'ouro', minerio: 'minerio', ceramica: 'barro', cera: 'cera' };
+  O.MAT_OF = { couro: 'couro', cobre: 'cobre', estanho: 'estanho', ouro: 'ouro', prata: 'prata', minerio: 'minerio', ceramica: 'barro', cera: 'cera' };
   const ownerFac = ref => { const o = D.owner(ref); return o && o.fac ? o.fac : 0; };
   function mark(fid, m) { if (!fid || !m || m === '?' || O.PLAIN[m]) return; const o = st(); const h = o.had[fid] || (o.had[fid] = {}); if (!h[m]) h[m] = G.S.day || 1; }
   O.had = (fid, m) => { const o = G.S && G.S.orig; const h = o && o.had[fid]; return h ? h[m] || 0 : 0; };
@@ -321,8 +321,8 @@
     moved(to, k, { [ok ? t : '?']: n }, n);
   };
   // (the ores of the bronze in the arms: heavy as the iron ore, in sacks — the depot's own weights and packs know the goods of before)
-  const weight0 = D.weight; D.weight = (k, n) => (k === 'cobre' || k === 'estanho' ? 3 * (n || 0) : k === 'linho' || k === 'algodao' ? 0.5 * (n || 0) : weight0(k, n)); // (the fibres in bales, light as the wool)
-  const form0 = D.form; D.form = (k, civ, r) => (k === 'cobre' || k === 'estanho' ? (r && r.crate ? 'caixa' : 'saco') : (k === 'linho' || k === 'algodao') && !(r && r.crate) ? 'fardo' : form0(k, civ, r));
+  const weight0 = D.weight; D.weight = (k, n) => (k === 'cobre' || k === 'estanho' || k === 'prata' ? 3 * (n || 0) : k === 'linho' || k === 'algodao' ? 0.5 * (n || 0) : weight0(k, n)); // (the fibres in bales, light as the wool)
+  const form0 = D.form; D.form = (k, civ, r) => (k === 'cobre' || k === 'estanho' || k === 'prata' ? (r && r.crate ? 'caixa' : 'saco') : (k === 'linho' || k === 'algodao') && !(r && r.crate) ? 'fardo' : form0(k, civ, r));
   // the old door of a delivery into a people's store (G.Village.addStock), now with the part of what came (of)
   const addStock0 = G.Village.addStock;
   G.Village.addStock = function (k, n, fid, of) {
@@ -394,7 +394,7 @@
       put('f:' + f.id, 'food', f.stock.food || 0, shares.get(f.id));
       const metal = metalOf(f);
       for (const k of ['ferramentas', 'armas']) if ((f.stock[k] || 0) > EPS) { put('f:' + f.id, k, f.stock[k], { [metal]: 1 }); mark(f.id, metal); }
-      for (const g of ['couro', 'cobre', 'estanho', 'ouro', 'minerio', 'ceramica']) if ((f.stock[g] || 0) > EPS) mark(f.id, O.MAT_OF[g]);
+      for (const g of ['couro', 'cobre', 'estanho', 'ouro', 'prata', 'minerio', 'ceramica']) if ((f.stock[g] || 0) > EPS) mark(f.id, O.MAT_OF[g]);
     }
     for (const b of S.buildings.values()) {
       const fid = G.Village.facOfSet(b.set); const sh = shares.get(fid) || { '?': 1 };

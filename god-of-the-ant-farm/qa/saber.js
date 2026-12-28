@@ -233,7 +233,7 @@ function b6() {
   G.inSim++;
   try {
     const world = civ => {
-      const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 200, wood: 30, moedas: 40 }, tech: { known: { moeda: 1, escrita: 1 }, cur: 'filosofia', pts: 0 }, rel: {}, eco: null };
+      const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 200, wood: 30, moedas: 40 }, din: { d: 0, de: 'prova', n: {} }, tech: { known: { moeda: 1, escrita: 1 }, cur: 'filosofia', pts: 0 }, rel: {}, eco: null };
       const set = { id: 2, name: 'Vila', fac: 1, cx: 10, cy: 10, tier: 3, loyalty: 60 };
       const B = (id, n, x, y) => { const b = { id, type: T, x, y, w: n, h: n, esc: n === N ? 'grande' : T, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 240, maxHp: 240, ip: null, style: civ };
         b.ip = In.newRecord(b, { t: T, c: civ, e: 3, k: 'ae', cl: 't', fl: 0, d: 1, w: 1, pw: 0, s: 'S', o: (1 << n) - 1, n }); return b; };

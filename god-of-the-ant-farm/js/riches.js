@@ -50,8 +50,10 @@
   R.KEYS = Object.keys(GD);
   R.is = k => !!GD[k];
   R.LUX = R.KEYS.filter(k => GD[k].tier === 'luxo' || GD[k].tier === 'raro');
-  // "o marfim", "as peles": the article for a sentence
-  R.art = k => { const g = GD[k]; if (!g) return 'o'; return (g.g === 'f' ? 'a' : 'o') + (g.pl ? 's' : ''); };
+  // "o marfim", "as peles", "a prata": the article for a sentence. A good of the economy that is no riches has its own here: the roads
+  // carry silver, copper, cloth and jewels too, and the war for one of them was "a Guerra de prata", its story "A Guerra prat Prata" (L-2410b)
+  const ART = { food: 'a', wood: 'a', stone: 'a', water: 'a', la: 'a', prata: 'a', argila: 'a', ceramica: 'a', ferramentas: 'as', armas: 'as', joias: 'as', moedas: 'as' };
+  R.art = k => { const g = GD[k]; return g ? (g.g === 'f' ? 'a' : 'o') + (g.pl ? 's' : '') : ART[k] || 'o'; };
   R.the = k => R.art(k) + ' ' + (GD[k] ? GD[k].name : E.name(k));
   // into the economy: stock, prices, the realm panel
   for (const k of R.KEYS) {

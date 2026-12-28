@@ -24,7 +24,6 @@
   const r2 = x => Math.round(x * 100) / 100;
   const say = (v, key, ctx) => G.Falas && G.Falas.say(v, key, ctx);
   const AN = A.ANIM;
-  const WHOLE = 0.6;        // the wholesale price, of the town's price
   const MARGIN0 = 0.25;     // a new stall's margin over the town's price
   const OWE_MAX = 12;       // a people without coin: what the store gives a stall on account before it is paid
   const all = () => G.S.biz || (G.S.biz = []);
@@ -42,7 +41,7 @@
   const coin = z => E.coinage(z.fac);
   // (for the proofs: what the store still gives a stall on account — a people without coin; with coin, no limit but the purse
   // —, and the wholesale's share of the town's price)
-  B.credit = z => (coin(z) ? Infinity : Math.max(0, r2(OWE_MAX - oweTotal(z)))); B.WHOLE = WHOLE;
+  B.credit = z => (coin(z) ? Infinity : Math.max(0, r2(OWE_MAX - oweTotal(z))));
   // the people's way of paying, as its people say it
   B.money = function (fid) { const M = G.Moeda.de(fid); return { nome: M.nome, plural: M.plural, troca: !E.coinage(fid) }; };
   const soma = (z, n) => G.Moeda.quanto(n, z.fac); // (a sum in the money of the banca's people)
@@ -86,30 +85,30 @@
   // the price of a good at a stall, in the people's money (or its exchange value): the town's price, the merchant's margin,
   // and what is scarce in town (the people's store holds little of it)
   B.price = function (z, k) {
-    const base = E.PRICE[k] || 0.3; const m = z.margin[k] !== undefined ? z.margin[k] : MARGIN0;
+    const base = G.Dinheiro.preco(z.fac, k); const m = z.margin[k] !== undefined ? z.margin[k] : MARGIN0;
     const f = G.Fac.get(z.fac); const st = f ? (f.stock[k] || 0) : 0;
     const scarce = st < 4 ? 0.25 : st < 12 ? 0.1 : 0;
     return r2(Math.max(0.05, base * (1 + m + scarce)));
   };
   // never below what it cost, and a little over
-  B.floor = (z, k) => r2(Math.max(0.05, (z.cost[k] || (E.PRICE[k] || 0.3) * WHOLE) * 1.05));
+  B.floor = (z, k) => r2(Math.max(0.05, (z.cost[k] || G.Dinheiro.atacado(z.fac, k)) * 1.05));
   const qty = (z, k) => Math.min(k === 'food' ? 3 : 1, Math.floor((z.inv[k] || 0) + EPS));
   // what a people without coin pays with: food for goods, and for food the most plentiful good of the house
   function payGood(h, k) {
     if (k !== 'food') return 'food';
-    const I = h.inv || {}; let best = null, bn = 0;
-    for (const q in I) if (q !== 'food' && q !== 'moedas' && E.PRICE[q] && I[q] * E.PRICE[q] > bn) { bn = I[q] * E.PRICE[q]; best = q; }
+    const I = h.inv || {}, x = G.Village.facOfSet(h.set); let best = null, bn = 0;
+    for (const q in I) if (q !== 'food' && q !== 'moedas' && q in E.PRICE) { const w = I[q] * G.Dinheiro.preco(x, q); if (w > bn) { bn = w; best = q; } }
     return best;
   }
   // what the buyer's house can give: its coins, or the value of what it pays with
   function means(v, h, z, k) {
     if (coin(z)) return E.purse(v);
     const pg = payGood(h, k); if (!pg) return 0;
-    return r2(D.get('h:' + h.id, pg) * (E.PRICE[pg] || 0.3));
+    return r2(D.get('h:' + h.id, pg) * G.Dinheiro.preco(z.fac, pg));
   }
   // what a house would give for one more of a good: what it lacks and what it can spend (and the buyer's own nature)
   function wtp(v, h, z, k) {
-    const base = E.PRICE[k] || 0.3; const res = h.res || 1; const I = h.inv || {};
+    const base = G.Dinheiro.preco(z.fac, k); const res = h.res || 1; const I = h.inv || {};
     const have = k === 'food' ? (h.pantry || 0) : (I[k] || 0);
     const want = k === 'food' ? res * 2 : Math.max(1, res * ((E.HOUSE_WANTS[k] || 0.05) * 2));
     const lack = G.clamp(1 - have / want, 0, 1);
@@ -136,7 +135,7 @@
   // the money of a sum, as the stall's people says it ("2,4 denários", or "3 de comida" in exchange)
   function says(z, h, k, unit) {
     if (coin(z)) return unit;
-    const pg = h ? payGood(h, k) : 'food'; const q = r2(unit / (E.PRICE[pg || 'food'] || 0.25));
+    const pg = h ? payGood(h, k) : 'food'; const q = r2(unit / G.Dinheiro.preco(z.fac, pg || 'food'));
     return `${String(Math.round(q * 10) / 10).replace('.', ',')} de ${E.name(pg || 'food')}`;
   }
 
@@ -153,7 +152,7 @@
     const I = b.inv || {};
     for (const k of Object.keys(I)) {
       const q = I[k]; if (!(q > EPS)) continue;
-      const r = D.move('b:' + b.id, 'z:' + z.id, k, q, { code: 'prateleira', part: true, by: v.id }); if (r.ok) z.cost[k] = r2((E.PRICE[k] || 0.3) * WHOLE);
+      const r = D.move('b:' + b.id, 'z:' + z.id, k, q, { code: 'prateleira', part: true, by: v.id }); if (r.ok) z.cost[k] = r2(G.Dinheiro.atacado(z.fac, k));
       if ((I[k] || 0) > EPS) D.move('b:' + b.id, 'f:' + z.fac, k, I[k], { code: 'prateleira', part: true, by: v.id });
     }
     A.note(v, 'memory', `Abri uma banca n${G.gen(G.Village.buildName(b)) === 'a' ? 'a' : 'o'} ${G.Village.buildName(b).toLowerCase()}.`);
@@ -186,12 +185,12 @@
     const f = 'f:' + z.fac; if (!D.exists(f)) return;
     let owe = oweTotal(z);
     for (const k of Object.keys(z.inv).sort()) {
-      if (owe <= EPS) break; const unit = Math.max(0.01, z.cost[k] || r2((E.PRICE[k] || 0.3) * WHOLE));
+      if (owe <= EPS) break; const unit = Math.max(0.01, z.cost[k] || r2(G.Dinheiro.atacado(z.fac, k)));
       const q = Math.min(z.inv[k] || 0, owe / unit); if (!(q > EPS)) continue;
       const r = D.move('z:' + z.id, f, k, q, { code: 'acerto', part: true, by: z.owner }); if (r.ok) owe = r2(owe - r.n * unit);
     }
     if (home) for (const k of Object.keys(z.got).sort()) {
-      if (owe <= EPS) break; const val = Math.max(0.01, E.PRICE[k] || 0.3);
+      if (owe <= EPS) break; const val = Math.max(0.01, G.Dinheiro.preco(z.fac, k));
       const hb = G.S.buildings.get(+home.slice(2)); const keep = k === 'food' ? ((hb && hb.res) || 1) : 0;
       const q = Math.min(z.got[k] || 0, Math.max(0, D.get(home, k) - keep), owe / val); if (!(q > EPS)) continue;
       const r = D.move(home, f, k, q, { code: 'acerto', part: true, by: z.owner }); if (r.ok) owe = r2(owe - r.n * val);
@@ -237,11 +236,11 @@
       const target = (k === 'food' ? 8 : 3) + Math.min(6, Math.round(sold)) + (z.want[k] || 0) + Math.min(6, Math.ceil(need / 3));
       const have = z.inv[k] || 0; if (have >= target) continue;
       const minStore = k === 'food' ? 12 : 2; const inStore = D.free('f:' + f.id, k); if (inStore < minStore) continue;
-      const unit = r2((E.PRICE[k] || 0.3) * WHOLE);
+      const unit = r2(G.Dinheiro.atacado(f, k));
       const can = Math.floor((cash + EPS) / Math.max(0.01, unit));
       const n = Math.min(target - have, Math.floor(inStore - minStore / 2), can, k === 'food' ? 8 : 4, Math.floor(D.room('z:' + z.id, k)));
       if (n < 1) continue;
-      const sc = ((target - have) / target) * (1 + sold * 0.3 + Math.min(3, need / 4)) * (1 + (E.PRICE[k] || 0.3));
+      const sc = ((target - have) / target) * (1 + sold * 0.3 + Math.min(3, need / 4)) * (1 + G.Dinheiro.preco(f, k));
       if (sc > bs + EPS) { bs = sc; best = { k, n }; }
     }
     return best;
@@ -285,7 +284,7 @@
     const fits = Math.floor(D.room('z:' + z.id, k) - onWay + EPS);
     const n = Math.min(want, Math.floor(D.free('f:' + f.id, k)), Math.floor(D.room('v:' + v.id, k, { to: 'z:' + z.id })), fits);
     if (n < 1) return { ok: false, why: D.free('f:' + f.id, k) < 1 ? 'O armazém não tem.' : fits < 1 ? 'Não cabe mais nada disso na banca.' : 'Suas mãos estão ocupadas.' };
-    const cost = r2((E.PRICE[k] || 0.3) * n * WHOLE);
+    const cost = r2(G.Dinheiro.atacado(f, k) * n);
     let r;
     if (coin(z)) {
       const from = payer(v); if (D.get(from, 'moedas') + EPS < cost) return { ok: false, why: 'Falta dinheiro para o atacado.' };
@@ -317,7 +316,7 @@
     if (!r.ok) return H.end(v);
     z.got[t.k] = r2((z.got[t.k] || 0) - r.n); if (z.got[t.k] <= EPS) delete z.got[t.k];
     // (the debt goes down by what it is worth, good by good from the oldest)
-    let val = r2(r.n * (E.PRICE[t.k] || 0.3)); for (const k of Object.keys(z.owe)) { const m = Math.min(val, z.owe[k]); z.owe[k] = r2(z.owe[k] - m); val = r2(val - m); if (z.owe[k] <= EPS) delete z.owe[k]; if (val <= EPS) break; }
+    let val = r2(r.n * G.Dinheiro.preco(z.fac, t.k)); for (const k of Object.keys(z.owe)) { const m = Math.min(val, z.owe[k]); z.owe[k] = r2(z.owe[k] - m); val = r2(val - m); if (z.owe[k] <= EPS) delete z.owe[k]; if (val <= EPS) break; }
     return H.setTask(v, { type: 'carga', to: 'f:' + z.fac, pri: 1, st: 0 });
   }
   // at the counter: the stall open, the goods out, a call to the street now and then; the buyers do the rest
@@ -434,7 +433,7 @@
         let r;
         if (coin(z)) r = D.swap(['z:' + z.id, 'v:' + v.id, k, n], [payer(v), payee(z), 'moedas', total], { code: 'venda', by: v.id, to: 'h:' + h.id, tag: { bought: 1 } });
         else {
-          const pg = payGood(h, k); const q = pg ? r2(total / (E.PRICE[pg] || 0.3)) : 0;
+          const pg = payGood(h, k); const q = pg ? r2(total / G.Dinheiro.preco(z.fac, pg)) : 0;
           if (pg && q > EPS && D.room(kindTo(z), pg) + EPS < q) { t.talk = 6; v.actT = 0; return; } // (nowhere to keep the payment)
           r = pg && q > EPS ? D.swap(['z:' + z.id, 'v:' + v.id, k, n], ['h:' + h.id, kindTo(z), pg, q], { code: 'venda', by: v.id, to: 'h:' + h.id, tag: { bought: 1 } }) : { ok: false, why: 'nada com que trocar' }; if (r.ok) z.got[pg] = r2((z.got[pg] || 0) + q);
         }
@@ -525,7 +524,7 @@
         for (let i = 0; i < ledger.length - 1; i++) {
           const e = ledger[i]; if (e[1] !== s.day || e[8] !== 'venda' || e[3] !== 'z:' + z.id) continue;
           const p = ledger[i + 1]; if (!p || p[8] !== 'venda' || p[0] !== e[0] + 1) continue;
-          n++; rev += p[5] === 'moedas' ? p[6] : p[6] * (E.PRICE[p[5]] || 0.3);
+          n++; rev += p[5] === 'moedas' ? p[6] : p[6] * G.Dinheiro.preco(z.fac, p[5]);
         }
         if (n !== z.day.n) add('act', 2, `banca #${z.id}: o livro do dia diz ${z.day.n} vendas, o livro-razão ${n}`);
         else if (Math.abs(r2(rev) - z.day.rev) > 0.05 * Math.max(1, n)) add('act', 2, `banca #${z.id}: o caixa do dia (${z.day.rev}) não bate com os pagamentos do livro-razão (${r2(rev)})`);
@@ -576,7 +575,7 @@
           const ks = E.MARKET_GOODS.filter(k => D.free('f:' + f.id, k) >= 1).sort((a, b) => (D.free('f:' + f.id, b) - D.free('f:' + f.id, a)) || (a < b ? -1 : 1)).slice(0, 4);
           // (a stall whose furniture is full buys nothing: one offer that says so, not four)
           if (ks.length && ks.every(k => D.room('z:' + mine.id, k) < 1)) out.push({ id: 'negocio.atacado:' + mine.id, act: 'atacado', biz: mine.id, k: ks[0], n: 0, label: 'Comprar no atacado para a banca', at: [fx, fy], ref: 'f:' + f.id, anim: 'examinar', hands: 2, ok: false, why: 'A banca está cheia: venda antes de comprar mais.' });
-          else for (const k of ks) { const n = Math.min(k === 'food' ? 8 : 4, Math.floor(D.free('f:' + f.id, k)), Math.floor(D.room('v:' + v.id, k, { to: 'z:' + mine.id })), Math.floor(D.room('z:' + mine.id, k) + EPS)); if (n < 1) continue; const cost = r2((E.PRICE[k] || 0.3) * n * WHOLE); out.push({ id: 'negocio.atacado:' + mine.id + ':' + k, act: 'atacado', biz: mine.id, k, n, label: `Comprar ${n} de ${E.name(k)} no atacado para a banca (${coin(mine) ? soma(mine, cost) : 'fiado, a pagar em troca'})`, at: [fx, fy], ref: 'f:' + f.id, anim: 'examinar', hands: 2 }); }
+          else for (const k of ks) { const n = Math.min(k === 'food' ? 8 : 4, Math.floor(D.free('f:' + f.id, k)), Math.floor(D.room('v:' + v.id, k, { to: 'z:' + mine.id })), Math.floor(D.room('z:' + mine.id, k) + EPS)); if (n < 1) continue; const cost = r2(G.Dinheiro.atacado(f, k) * n); out.push({ id: 'negocio.atacado:' + mine.id + ':' + k, act: 'atacado', biz: mine.id, k, n, label: `Comprar ${n} de ${E.name(k)} no atacado para a banca (${coin(mine) ? soma(mine, cost) : 'fiado, a pagar em troca'})`, at: [fx, fy], ref: 'f:' + f.id, anim: 'examinar', hands: 2 }); }
         } }
       }
       return out;
@@ -592,7 +591,7 @@
       porNaBanca: {
         deed: 'trabalho',
         can(v, o) { const z = B.get(o.biz); if (!z || z.owner !== v.id) return { ok: false, why: 'A banca não é sua.' }; if (!v.carry || v.carry.n <= EPS || v.carry.op) return { ok: false, why: 'Suas mãos estão vazias.' }; if (D.room('z:' + z.id, v.carry.k) < 1) return { ok: false, why: 'Não cabe mais disso na banca.' }; return { ok: true }; },
-        run(v, o) { const z = B.get(o.biz); const k = v.carry.k; const r = D.move('v:' + v.id, 'z:' + z.id, k, v.carry.n, { code: 'expor', by: v.id, part: true }); if (!r.ok) return { ok: false, why: r.why }; if (!z.cost[k]) z.cost[k] = r2((E.PRICE[k] || 0.3) * WHOLE); return { ok: true, n: r.n, msg: `Você arruma ${Math.round(r.n)} de ${E.name(k)} na banca.` }; },
+        run(v, o) { const z = B.get(o.biz); const k = v.carry.k; const r = D.move('v:' + v.id, 'z:' + z.id, k, v.carry.n, { code: 'expor', by: v.id, part: true }); if (!r.ok) return { ok: false, why: r.why }; if (!z.cost[k]) z.cost[k] = r2(G.Dinheiro.atacado(z.fac, k)); return { ok: true, n: r.n, msg: `Você arruma ${Math.round(r.n)} de ${E.name(k)} na banca.` }; },
       },
       tirarDaBanca: {
         can(v, o) { const z = B.get(o.biz); if (!z || z.owner !== v.id) return { ok: false, why: 'A banca não é sua.' }; if (v.carry && v.carry.n > EPS) return { ok: false, why: 'Suas mãos já estão cheias.' }; return (z.inv[o.k] || 0) >= 0.5 ? { ok: true } : { ok: false, why: 'Não há mais disso na banca.' }; },
@@ -640,7 +639,7 @@
     const total = r2(p * n); let r;
     if (coin(z)) r = D.swap(['z:' + z.id, 'v:' + v.id, k, n], [payer(v), payee(z), 'moedas', total], { code: 'venda', by: v.id, to: 'h:' + h.id, tag: { bought: 1 } });
     else {
-      const pg = payGood(h, k); const q = pg ? r2(total / (E.PRICE[pg] || 0.3)) : 0;
+      const pg = payGood(h, k); const q = pg ? r2(total / G.Dinheiro.preco(z.fac, pg)) : 0;
       if (pg && q > EPS && D.room(kindTo(z), pg) + EPS < q) { const txt = say(G.S.villagers.get(z.owner), 'sem_lugar', {}); return { ok: false, why: txt || 'Não há onde guardar a troca.' }; }
       r = pg && q > EPS ? D.swap(['z:' + z.id, 'v:' + v.id, k, n], ['h:' + h.id, kindTo(z), pg, q], { code: 'venda', by: v.id, to: 'h:' + h.id, tag: { bought: 1 } }) : { ok: false, why: 'Você não tem com que trocar.' }; if (r.ok) z.got[pg] = r2((z.got[pg] || 0) + q);
     }

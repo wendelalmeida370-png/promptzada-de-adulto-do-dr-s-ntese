@@ -334,7 +334,7 @@
     const S = G.S; o = o || {};
     const t0 = tensionOf(a.id, b.id);
     const w = { id: st().seq++, start: S.day, t0: S.clock, end: 0, a: [a.id], b: [b.id], ten: { v: Math.round(t0.v), stage: t0.stage, since: t0.day }, att: a.id, def: b.id, reason, goals: {}, side: {}, battles: [], sieges: [], events: [], armies: [], treaty: null, ww: o.ww || '', surprise: tensionOf(a.id, b.id).surprise === S.day };
-    if ((reason === 'riqueza' || reason === 'rota') && G.Trade && G.Trade._whyK && G.Eco) { const k = G.Trade._whyK; const nm = G.Riches && G.Riches.is(k) ? G.Riches.the(k) : G.Eco.name(k); w.good = nm ? nm.replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^os /, 'dos ').replace(/^as /, 'das ') : ''; if (w.good && !/^(do|da|dos|das) /.test(w.good)) w.good = 'de ' + w.good; }
+    if ((reason === 'riqueza' || reason === 'rota') && G.Trade && G.Trade._whyK && G.Eco) { const k = G.Trade._whyK; const nm = G.Riches ? G.Riches.the(k) : G.Eco.name(k); w.good = nm ? nm.replace(/^o /, 'do ').replace(/^a /, 'da ').replace(/^os /, 'dos ').replace(/^as /, 'das ') : ''; if (w.good && !/^(do|da|dos|das) /.test(w.good)) w.good = 'de ' + w.good; }
     w.side[a.id] = newSide(a); w.side[b.id] = newSide(b);
     w.goals[a.id] = goalFor(a, b, reason);
     const tg = S.settlements.get(w.goals[a.id].set);

@@ -183,7 +183,7 @@
       // (a house or a wall rose over the gold: the builders found it, and it goes to the town)
       if (!groundOk(i)) {
         const f = G.Fac.get(G.Fac.ownerAt(q.x, q.y) || q.fac);
-        if (f && f.alive !== false) { if (E.coinage(f.id)) f.stock.moedas += q.n; else G.Village.addStock('ouro', q.n / 6, f.id); }
+        if (f && f.alive !== false) { if (E.coinage(f.id)) G.Depot.make('f:' + f.id, 'moedas', q.n, { code: 'ouro-achado' }); else G.Depot.make('f:' + f.id, 'ouro', q.n / 6, { code: 'ouro-achado', part: true }); } // (in the ledger: T-063)
         B.piles.splice(k, 1); if (rn) rn.found += q.n;
       }
     }

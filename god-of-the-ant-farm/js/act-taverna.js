@@ -60,7 +60,6 @@
   // wine pours ten cups, a jar of beer four); what one pays at the store for the tavern's stock, of the town's price
   T.PRICE = { food: 0.4, drink: 0.3 };
   T.DOSE = { vinho: 0.1, mel: 0.15, cerveja: 0.25, pulque: 0.25 };
-  const WHOLE = 0.6;
   T.SEATS = 8; // (the seats of a tavern whose plan does not say: two benches at each of four tables)
   const BREW = { cerveja: 1, pulque: 1 };
   const DRINKS = ['vinho', 'mel', 'cerveja', 'pulque'];
@@ -942,7 +941,7 @@
     for (const c of (G.TavernaOficios ? G.TavernaOficios.keeperBuys(b, cands) : cands)) {
       const n = Math.floor(Math.min(c.n, c.of ? OR().free('f:' + f.id, c.k, c.of) : D.free('f:' + f.id, c.k), D.room('v:' + v.id, c.k, { to: ref }), D.room(ref, c.k)) + EPS);
       if (n < 1) continue;
-      if (coin(b) && D.get(E.coinRef(v), 'moedas') + EPS < r2((E.PRICE[c.k] || 0.3) * n * WHOLE)) continue;
+      if (coin(b) && D.get(E.coinRef(v), 'moedas') + EPS < r2(G.Dinheiro.atacado(f, c.k) * n)) continue;
       return { k: c.k, n, of: c.of || null };
     }
     return null;
@@ -955,7 +954,7 @@
     if (n < 1) return { ok: false, why: D.free('f:' + f.id, k) < 1 ? 'O armazém não tem.' : 'Não cabe mais.' };
     let r, cost = 0;
     if (coin(b)) {
-      cost = r2((E.PRICE[k] || 0.3) * n * WHOLE); const from = E.coinRef(v);
+      cost = r2(G.Dinheiro.atacado(f, k) * n); const from = E.coinRef(v);
       if (D.get(from, 'moedas') + EPS < cost) return { ok: false, why: 'Falta dinheiro para comprar.' };
       r = D.swap(['f:' + f.id, 'v:' + v.id, k, n], [from, 'f:' + f.id, 'moedas', cost], { code: 'atacado', by: v.id, to: ref, of: of || undefined });
       if (r.ok) { E.ensure(f); f.eco.sales += cost; }

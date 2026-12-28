@@ -33,7 +33,8 @@
     { id: 'ferro', name: 'ferro', col: '#c2633e', good: 'minerio', n: 3 },
     { id: 'ouro', name: 'ouro', col: '#f6c84e', good: 'ouro', n: 2 },
     { id: 'sal', name: 'sal-gema', col: '#f6f1e6', good: 'sal', n: 6 }, // (the rock salt is salt, not food: 20h, L-1360)
-    { id: 'gemas', name: 'gemas', col: '#cf62ea', good: 'joias', n: 1 }];
+    { id: 'gemas', name: 'gemas', col: '#cf62ea', good: 'joias', n: 1 },
+    { id: 'prata', name: 'prata', col: '#e8eef4', good: 'prata', n: 2 }]; // (the last of the list: a cave keeps its veins by this number, in the save)
   const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const D8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   const UGIN = -1; // v.inside while underground: out of the surface world's sight
@@ -575,7 +576,7 @@
       case 'oracle': return going ? `Subindo ${C.a(cv).replace(/^./, c => c)} para profetizar` : `Profetizando ${where}`;
       case 'tomb': return going ? 'Acompanhando o cortejo fúnebre do governante' : `Velando o túmulo real ${where}`;
       case 'refuge': return going ? `Fugindo para se esconder ${where}` : `Escondid${oa(v)} ${where}, esperando o perigo passar`;
-      case 'mine': { const o = ORES[t.ore || 0] || (cv && cv.mine && ORES[cv.name.includes('Ouro') ? 4 : 3]); return t.st === 3 ? `Picando um veio de ${o ? o.name : 'minério'} ${where}` : t.st === 4 ? 'Saindo da mina carregad' + oa(v) : `Descendo à mina ${where}`; }
+      case 'mine': { const o = ORES[t.ore || 0] || (cv && cv.mine && ORES[cv.name.includes('Ouro') ? 4 : cv.name.includes('Prata') ? 7 : 3]); return t.st === 3 ? `Picando um veio de ${o ? o.name : 'minério'} ${where}` : t.st === 4 ? 'Saindo da mina carregad' + oa(v) : `Descendo à mina ${where}`; }
       case 'raid': return going ? `Marchando contra os bandidos ${where}` : `Lutando contra os bandidos ${where}!`;
       case 'treasure': return `Desenterrando algo que brilha ${where}`;
       case 'dare': return t.st === 10 ? `Gritando na boca ${C.da(cv)} para ouvir o eco` : `Correndo com as outras crianças até ${into}`;
@@ -684,8 +685,8 @@
   }
   const TREASURE = {
     geodo: { name: 'um geodo do tamanho de um homem, cheio de cristais roxos', good: 'joias', n: 4 },
-    reliquia: { name: 'uma espada de bronze verde de um povo esquecido', good: 'ouro', n: 2, legend: 1 },
-    tesouro: { name: 'um pote de barro cheio de moedas que ninguém sabe cunhar', good: 'ouro', n: 5 },
+    reliquia: { name: 'uma espada de bronze verde de um povo esquecido', good: 'cobre', n: 3, legend: 1 },
+    tesouro: { name: 'um pote de barro cheio de moedas de prata que ninguém sabe cunhar', good: 'prata', n: 10 },
     idolo: { name: 'um ídolo de ouro com olhos de pedra negra', good: 'ouro', n: 6, legend: 1 },
     ossada: { name: 'a ossada de uma fera gigante, maior que três bois', good: null, n: 0, legend: 1 },
   };
@@ -694,7 +695,7 @@
     const tr = t.tr; if (!tr || tr.found) return;
     const S = G.S; const f = G.Fac.ofV(v); const T0 = TREASURE[tr.kind] || TREASURE.tesouro;
     tr.found = S.day; tr.by = v.name;
-    if (T0.good && f) { G.Eco && G.Eco.ensure(f); f.stock[T0.good] = (f.stock[T0.good] || 0) + T0.n; }
+    if (T0.good && f) G.Depot.make('f:' + f.id, T0.good, T0.n, { code: 'achado', by: v.id }); // (what an old people left there, into the store by the ledger: T-063)
     log(`${v.name} achou ${C.na(cv)} ${T0.name}${T0.good ? ' e levou para ' + (f ? f.name : 'o seu povo') : ''}.`, 'star', tr.x, tr.y);
     bio(v, `Achou ${T0.name} ${C.na(cv)}.`, `Achei ${T0.name} no fundo ${C.da(cv)}`);
     if (T0.legend && G.Lore && G.Lore.legend) G.Lore.legend('cave-tr:' + cv.id + ':' + tr.kind, tr.kind === 'ossada' ? `Os Ossos ${C.da(cv)}` : `O Achado ${C.da(cv)}`, `No ano ${S.day}, ${v.name} desceu ${C.a(cv)} com uma tocha e voltou com ${T0.name}. ${tr.kind === 'ossada' ? 'Os velhos dizem que eram os ossos do primeiro dragão.' : 'Ninguém sabe quem o deixou lá.'}`, { kind: 'cave' });
@@ -811,10 +812,11 @@
     const h = deepHall(cv);
     const c = spotIn(cv, h, i => cv.tombs.some(t => Math.abs((t.i % N) - (i % N)) + Math.abs(((t.i / N) | 0) - ((i / N) | 0)) < 2) || (cv.oracle && cv.oracle.cell === i)); if (c < 0) return;
     G.Eco && G.Eco.ensure(f);
-    const gold = Math.min(Math.floor(f.stock.ouro || 0), 4) + Math.min(Math.floor(f.stock.joias || 0), 2);
-    if (gold) { const g1 = Math.min(Math.floor(f.stock.ouro || 0), 4); f.stock.ouro -= g1; f.stock.joias = Math.max(0, (f.stock.joias || 0) - (gold - g1)); }
+    // (what goes down with the ruler leaves the people's store in the ledger: T-063)
+    const lay = (k, max) => { const n = Math.min(Math.floor(f.stock[k] || 0), max); const r = n > 0 ? G.Depot.use('f:' + f.id, k, n, { code: 'tumulo', mine: true }) : null; return r && r.ok ? r.n : 0; };
+    const g1 = lay('ouro', 4), jo = lay('joias', 2), gold = g1 + jo;
     const styled = G.Politics && G.Politics.styled ? G.Politics.styled(f, v) : v.name;
-    const tb = { i: c, id: v.id, name: styled, plain: v.name, g: v.g, fac: f.id, civ: f.civ || 'classico', day: S.day, goods: GOODS[f.civ] || GOODS.classico, gold, robbed: 0, cause };
+    const tb = { i: c, id: v.id, name: styled, plain: v.name, g: v.g, fac: f.id, civ: f.civ || 'classico', day: S.day, goods: GOODS[f.civ] || GOODS.classico, gold, jo, robbed: 0, cause };
     cv.tombs.push(tb);
     log(`${styled} foi sepultad${oa(v)} ${C.na(cv)}, com ${tb.goods}${gold ? ' e ' + gold + ' peças de ouro' : ''}. O cortejo desceu com tochas.`, 'crown', c % N, (c / N) | 0);
     if (cv.tombs.length === 1) G.Lore && G.Lore.legend && G.Lore.legend('tomb:' + cv.id, `O Túmulo dos Reis ${C.da(cv)}`, `No ano ${S.day}, ${f.name} levou ${styled} para dormir no fundo ${C.da(cv)}, com ${tb.goods}. Desde então, ${C.a(cv)} guarda os seus governantes.`, { kind: 'cave' });
@@ -889,9 +891,9 @@
       return;
     }
     G.Eco && G.Eco.ensure(f);
-    const take = (k, frac, cap) => { const n = Math.min(cap, Math.floor((f.stock[k] || 0) * frac)); if (n > 0) { f.stock[k] -= n; b.loot[k] = (b.loot[k] || 0) + n; if (k === 'food' && G.Origem) b.lootOf = G.Origem.mix(b.lootOf, G.Origem.carried('f:' + f.id, null, 'food', n)); } return n; }; // (the stolen food keeps where it came from: 20h)
-    const fo = take('food', 0.08, 14), go = take('ouro', 0.3, 3), te = take('tecido', 0.3, 3), mo = take('moedas', 0.15, 10);
-    const what = [fo && fo + ' de comida', go && go + ' de ouro', te && te + ' de tecido', mo && mo + ' moedas'].filter(Boolean);
+    const take = (k, frac, cap) => { const n = Math.min(cap, Math.floor((f.stock[k] || 0) * frac)); if (!(n > 0)) return 0; const r = G.Depot.use('f:' + f.id, k, n, { code: 'bandidos', mine: true }); if (!r.ok) return 0; b.loot[k] = (b.loot[k] || 0) + n; if (r.parts && G.Origem) { if (k === 'food') b.lootOf = G.Origem.mix(b.lootOf, r.parts); else { const o = b.lootDe || (b.lootDe = {}); o[k] = G.Origem.mix(o[k], r.parts); } } return n; }; // (out of the store in the ledger, T-063; what is stolen keeps where it came from: 20h)
+    const fo = take('food', 0.08, 14), go = take('ouro', 0.3, 3), pr = take('prata', 0.3, 3), te = take('tecido', 0.3, 3), mo = take('moedas', 0.15, 10);
+    const what = [fo && fo + ' de comida', go && go + ' de ouro', pr && pr + ' de prata', te && te + ' de tecido', mo && G.Moeda.quanto(mo, f)].filter(Boolean);
     b.raids++; b.victims[f.id] = (b.victims[f.id] || 0) + 1;
     log(`${b.name} assaltaram ${set.name} na calada da noite${what.length ? ' e levaram ' + what.join(', ') : ''}. As pegadas voltam para ${C.a(cv)}.`, 'skull', set.cx, set.cy);
     if (!cv.known[f.id]) cv.known[f.id] = S.day; // the tracks lead there
@@ -912,6 +914,11 @@
     for (const v of list) { const s = spotIn(cv, cv.halls.find(h => Math.hypot(h.x - (b.camp % N), h.y - ((b.camp / N) | 0)) < h.r + 2) || cv.halls[0]); C.give(v, 'raid', cv, s >= 0 ? s : b.camp, { pri: 3.1, stay: 40, force: 1 }); }
     log(`${G.Fac.get(fid).name} mandou ${list.length} guerreiros acabar com ${b.name} ${C.na(cv)}.`, 'war', m.x, m.y);
   }
+  // (a good of the band's hoard into the winners' store: 'resgate', part by part where it keeps its parts)
+  function back(f, k, n, of) {
+    if (!(n > 0)) return 0; const ref = 'f:' + f.id; let s = 0, deu = 0; const put = (q, o) => { const r = G.Depot.make(ref, k, q, Object.assign({ code: 'resgate', part: true }, o)); if (r.ok) deu += r.n; }; const ks = of ? Object.keys(of).filter(t => of[t] > 0).sort() : []; for (const t of ks) s += of[t];
+    if (!(s > 0)) put(n); else for (const t of ks) put(n * of[t] / s, { of: t }); return deu; // (→ what the store took: the tale of it says no more)
+  }
   function fightBandits(v, t, cv, dt) {
     const b = cv.bandits; if (!b || !b.hunt) { t.done = true; return; }
     b.hunt.t += dt / Math.max(1, b.hunt.ids.length);
@@ -922,8 +929,8 @@
     const fallen = []; for (const o of here) if (G.R() < (win ? 0.12 : 0.35)) fallen.push(o);
     const f = G.Fac.get(b.hunt.fac);
     if (win) {
-      const lt = b.loot; if (f) { G.Eco && G.Eco.ensure(f); for (const k in lt) f.stock[k] = (f.stock[k] || 0) + lt[k]; if (G.Origem && lt.food > 0) G.Origem.came('f:' + f.id, 'food', lt.food, b.lootOf || null, 'resgate'); } // (the food back with its parts: 20h)
-      const got = Object.entries(lt).filter(([, n]) => n > 0).map(([k, n]) => n + ' de ' + (G.Eco ? G.Eco.name(k) : k)).join(', ');
+      const lt = b.loot, veio = {}; if (f) for (const k in lt) veio[k] = Math.round(back(f, k, lt[k], k === 'food' ? b.lootOf : b.lootDe && b.lootDe[k])); // (into the store in the ledger, each part of it as it was taken: T-063, 20h)
+      const got = Object.entries(veio).filter(([, n]) => n > 0).map(([k, n]) => n + ' de ' + (G.Eco ? G.Eco.name(k) : k)).join(', ');
       breakBand(cv, `Os guerreiros de ${f ? f.name : '?'} entraram ${C.na(cv)} com tochas e acabaram com ${b.name}. ${b.leader} caiu.${got ? ' Recuperaram ' + got + '.' : ''}`);
       for (const o of here) { o.kills = (o.kills || 0) + 1; bio(o, `Entrou ${C.na(cv)} e acabou com os bandidos.`, `Entrei ${C.na(cv)} com uma tocha e acabei com os bandidos`); }
     } else {
@@ -1103,7 +1110,7 @@
       if (b) {
         // the outlaws plunder the tombs of kings
         const tb = cv.tombs.find(t => !t.robbed && t.gold > 0);
-        if (tb && G.R() < 0.35) { tb.robbed = S.day; b.loot.ouro = (b.loot.ouro || 0) + tb.gold; log(`${b.name} saquearam o túmulo de ${tb.name} ${C.na(cv)}.`, 'skull', tb.i % N, (tb.i / N) | 0); }
+        if (tb && G.R() < 0.35) { tb.robbed = S.day; b.loot.ouro = (b.loot.ouro || 0) + tb.gold - (tb.jo || 0); if (tb.jo) b.loot.joias = (b.loot.joias || 0) + tb.jo; log(`${b.name} saquearam o túmulo de ${tb.name} ${C.na(cv)}.`, 'skull', tb.i % N, (tb.i / N) | 0); }
         // the most robbed people goes after them
         for (const fid in b.victims) if (b.victims[fid] >= 2 && G.R() < 0.5) { sendRaid(cv, +fid); break; }
         if (b.hunt && S.day - b.hunt.day > 2) { const f = G.Fac.get(b.hunt.fac); b.hunt = null; log(`Os guerreiros${f ? ' de ' + f.name : ''} voltaram sem achar ${b.name}: o escuro ${C.da(cv)} os protege.`, 'skull', cv.cx, cv.cy); }
@@ -1164,7 +1171,7 @@
   const nearHall = (cv, i) => { if (!(i >= 0)) return deepHall(cv); let b = cv.halls[0], bd = 1e9; for (const h of cv.halls) { const d = Math.hypot(h.x - (i % N), h.y - ((i / N) | 0)); if (d < bd) { bd = d; b = h; } } return b; };
   function veinFor(cv, f) {
     const U = C.U(); const has = k => G.Civ && G.Civ.has(f.id, k);
-    const ok = o => o === 1 || o === 2 ? has('bronze') || has('alvenaria') : o === 3 ? has('ferro') || has('bronze') : o === 4 || o === 6 ? has('bronze') : o === 5;
+    const ok = o => o === 1 || o === 2 ? has('bronze') || has('alvenaria') : o === 3 ? has('ferro') || has('bronze') : o === 4 || o === 6 ? has('bronze') : o === 7 ? has('moeda') : o === 5;
     const list = [];
     const x0 = Math.max(1, Math.floor(cv.cx - 16)), x1 = Math.min(N - 2, Math.ceil(cv.cx + 16)), y0 = Math.max(1, Math.floor(cv.cy - 16)), y1 = Math.min(N - 2, Math.ceil(cv.cy + 16));
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const i = y * N + x; if (U.ore[i] && ok(U.ore[i]) && standBy(cv, i) >= 0) list.push(i); }
@@ -1174,13 +1181,13 @@
   // A mine is a door into a cave the miners dig themselves: a shaft goes down from the pithead, a gallery
   // runs into the hill, and the deposit lies in the rock around it as veins. As it is worked the gallery
   // grows after the ore; if it breaks into a natural cave, the miners have found it.
-  const ORE_OF = { cobre: 1, estanho: 2, ferro: 3, ouro: 4 };
+  const ORE_OF = { cobre: 1, estanho: 2, ferro: 3, ouro: 4, prata: 7 };
   C.mineCave = function (b, o) {
     const S = G.S, U = C.U(); if (!U || !b || !o) return null;
     if (b.cave) { const cv = C.get(b.cave); if (cv && !cv.gone && cv.mine === b.id) return cv; }
     const i0 = b.y * N + b.x; if (U.id[i0] || b.x < 2 || b.y < 2 || b.x >= N - 2 || b.y >= N - 2) return null;
     const id = U.caves.length + 1; const set = S.settlements.get(b.set);
-    const cv = { id, name: `Mina de ${({ ouro: 'Ouro', cobre: 'Cobre', estanho: 'Estanho' })[o.kind] || 'Ferro'}${set ? ' de ' + set.name : ''}`, g: 'f', halls: [], mouths: [], n: 0, cx: b.x, cy: b.y, known: {}, found: null, paintings: [], tombs: [], oracle: null, bandits: null, treasures: [], sleepers: [], sheltered: [], guano: 0, bats: 0, roost: null, visits: 0, day: S.day, mine: b.id, deposit: o.id, den: 0, dug: 0 };
+    const cv = { id, name: `Mina de ${({ ouro: 'Ouro', cobre: 'Cobre', estanho: 'Estanho', prata: 'Prata' })[o.kind] || 'Ferro'}${set ? ' de ' + set.name : ''}`, g: 'f', halls: [], mouths: [], n: 0, cx: b.x, cy: b.y, known: {}, found: null, paintings: [], tombs: [], oracle: null, bandits: null, treasures: [], sleepers: [], sheltered: [], guano: 0, bats: 0, roost: null, visits: 0, day: S.day, mine: b.id, deposit: o.id, den: 0, dug: 0 };
     U.caves.push(cv); b.cave = id;
     const dig = (x, y, k) => { if (x < 1 || y < 1 || x >= N - 1 || y >= N - 1) return false; const i = y * N + x; if (U.id[i] && U.id[i] !== id) { linkCave(cv, C.get(U.id[i]), x, y); return false; } U.k[i] = k; U.id[i] = id; U.f[i] = 0; U.ore[i] = 0; cv.n++; return true; };
     dig(b.x, b.y, MOUTH);

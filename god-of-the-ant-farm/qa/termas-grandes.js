@@ -350,7 +350,7 @@ function fake(fn) {
 }
 let vid = 300;
 function vila(civ, n, wood) {
-  const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 120, wood: wood === undefined ? 30 : wood, moedas: 40 }, tech: { known: { moeda: 1 } }, rel: {} };
+  const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 120, wood: wood === undefined ? 30 : wood, moedas: 40 }, din: { d: 0, de: 'prova', n: {} }, tech: { known: { moeda: 1 } }, rel: {} };
   const set = { id: 2, name: 'Vila', fac: 1, cx: 10, cy: 10, tier: 3 };
   const B = (id, type, x, y, w, hp) => ({ id, type, x, y, w, h: w, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp, maxHp: hp, ip: null });
   const ba = Object.assign(B((vid += 11), 'banhos', 8, 8, n, 240), { style: civ, esc: n === 5 ? 'termas' : n === 7 ? 'grandes' : 'banhos' });

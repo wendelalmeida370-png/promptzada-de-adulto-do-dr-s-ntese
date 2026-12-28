@@ -19,7 +19,7 @@ G.Vg.gotoB = (v, b) => { v._go = G.Village.frontTile(b); return true; };
 G.FX = new Proxy({}, { get: () => () => undefined }); G.Talk = new Proxy({}, { get: () => () => undefined });
 const H = { setTask: (v, t) => { t.age = 0; v.task = t; v.actT = 0; return t; }, end: v => G.Vg.endTask(v), move: v => { if (v._go) { v.x = v._go[0]; v.y = v._go[1]; v._go = null; } return true; }, goto: (v, x, y) => { v._go = [x, y]; return true; } };
 function world(civ, coinOn) {
-  const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 120, wood: 30, moedas: 40, vinho: 10, mel: 10 }, tech: { known: coinOn ? { moeda: 1 } : {} }, rel: {} };
+  const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 120, wood: 30, moedas: 40, vinho: 10, mel: 10 }, din: coinOn ? { d: 0, de: 'prova', n: {} } : undefined, tech: { known: coinOn ? { moeda: 1 } : {} }, rel: {} };
   const set = { id: 2, name: 'Vila', fac: 1, cx: 10, cy: 10, tier: 2 };
   const tv = { id: 3, type: 'taverna', x: 8, y: 8, w: 2, h: 2, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 130, maxHp: 130, ip: null, style: civ };
   const store = { id: 4, type: 'storehouse', x: 12, y: 8, w: 2, h: 2, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 140, maxHp: 140, ip: null };

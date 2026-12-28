@@ -111,7 +111,7 @@ if (on('b4')) {
 if (on('b5')) {
   const Z = M.semMoeda('cidade'); bodyMoves = []; const v = [...S().villagers.values()].find(o => adult(o) && Z.povos.has(G.Fac.idOfV(o))); if (!v) ok('b5', false, 'ninguém de um povo sem moeda');
   else { god(() => Po.take(v)); M.viver(2); const q = Bo.de(v); if (!q || !q.troca || !q.M.troca || q.n !== 0) say(`o povo sem moeda: ${JSON.stringify(q && [q.troca, q.n])}`); if (S().bolsa || Bo.linhas(v).length) say('uma linha de moedas onde não há moeda'); if (Bo.dia(v).n !== 0 || Bo.noite(v).n !== 0) say('uma conta de moedas onde não há moeda');
-    Z.solta(); god(() => G.Civ.learn(G.Fac.ofV(v), 'moeda')); if (Bo.de(v).troca && E.coinage(G.Fac.idOfV(v))) say('o povo aprendeu a moeda e a tela não viu'); free(); close('b5 o povo sem moeda', `${Mo.de(v).civ}: a troca dita, nada contado; aprendida a moeda, «${Mo.quanto(0, v)}»`); }
+    Z.solta(); god(() => { G.Civ.learn(G.Fac.ofV(v), 'moeda'); G.Dinheiro.prova(G.Fac.ofV(v)); }); if (Bo.de(v).troca && E.coinage(G.Fac.idOfV(v))) say('o povo aprendeu a moeda e a tela não viu'); free(); close('b5 o povo sem moeda', `${Mo.de(v).civ}: a troca dita, nada contado; aprendida a moeda, «${Mo.quanto(0, v)}»`); }
 }
 
 if (on('b6')) {
@@ -125,7 +125,7 @@ if (on('b6')) {
 }
 
 if (on('b7')) {
-  at(NOITE); calm(); const p = seat(); if (!p) ok('b7', false, 'nenhuma mesa'); else { const { v, b } = p; bodyMoves = []; until(() => C.podeCorpo(v).ok, 40); const pc = C.podeCorpo(v); const d = pc.ok ? ask(w => C.desafia(w, pc.o, pc.apostas[1] || 0)) : pc; if (!d.ok) say('sem partida: ' + d.why);
+  at(NOITE); calm(); const p = seat(); if (!p) ok('b7', false, 'nenhuma mesa'); else { const { v, b } = p; bodyMoves = []; let d = { ok: false, why: '' }; until(() => { const pc = C.podeCorpo(v); if (!pc.ok || pc.jogo) { d = { ok: !!pc.jogo, why: pc.why }; return d.ok; } for (const o of pc.todos) { d = ask(w => C.desafia(w, o, pc.apostas[1] || 0)); if (d.ok) return true; } return false; }, 40); if (!d.ok) say('sem partida: ' + d.why); // (the mate asked may have sat down to another game in the very step: the next one, or the same a moment after)
     const n0 = Bo.n(v); god(() => G.Village.damageBuilding(b, 1e6, 'god')); M.viver(2); const pg = page(v); if (!pg.some(t => /^\+.*aposta nas Tabuletas, de volta/.test(t))) say(`a taverna caiu: ${pg.join(' / ')}`); free(); close('b7 a taverna que cai no meio da partida', `de ${r2(n0)} a ${r2(Bo.n(v))}: ${pg.join(' / ')}`); }
 }
 
@@ -182,8 +182,9 @@ if (on('b12')) {
   // (after the end: what the memory says of the game, what the purse says, what the card says — the same sum)
   const confere = (nome, v, id, jogo, t0, W) => { const P = Bo.partida(v, id), fora = bodyMoves.filter(x => !W.includes(x[0])).reduce((a, x) => a + x[1], 0), foi = r2(todo(v) - t0 - fora); if (!P || Math.abs(P.n - foi) > 0.011) { say(`${nome}: a partida diz ${JSON.stringify(P)}, e a bolsa mudou ${foi} (${JSON.stringify(bodyMoves)})`); return; }
     const card = tira(G.BolsaUI.fim(v, { jogo: id, pote: P.premio, aposta: P.aposta })), deve = P.n ? Mo.sinal(P.n, v) : 'elas por elas'; if (!card.startsWith(deve + ' ')) say(`${nome}: o cartão «${card}», e a bolsa mudou ${foi}`); if (P.aluguel && !/o aluguel do jogo/.test(card)) say(`${nome}: o cartão sem o aluguel: «${card}»`); inv(); said.push(`${nome}: ${card}`); };
-  const joga = (ganha, quer) => { at(NOITE); calm(); let pc = null, d = null, t0 = 0, ap = 0; const p = seat(v => until(() => C.podeCorpo(v).ok && C.podeCorpo(v).aluguel > 0 && C.podeCorpo(v).apostas.length > quer, 20)); if (!p) return say('nenhuma mesa com o aluguel'); const { v } = p; bodyMoves = []; pc = C.podeCorpo(v); t0 = todo(v); ap = pc.apostas[quer];
-    for (const o of pc.todos) { d = ask(w => C.desafia(w, o, ap)); if (d.ok) break; } if (!d || !d.ok) return say(`sem partida a ${ap}: ${d && d.why}`);
+  const joga = (ganha, quer) => { at(NOITE); calm(); let pc = null, d = null, t0 = 0, ap = 0, p = null; for (let k = 0; k < 5 && !p; k++) { if (k) { calm(); M.viver(15); } p = seat((v, b) => (god(() => { const P = T.dia(b).data.ped; if (P) delete P[v.id]; }), until(() => C.podeCorpo(v).ok && C.podeCorpo(v).aluguel > 0 && C.podeCorpo(v).apostas.length > quer, 20))); } if (!p) // (a table where it can be: the night goes on a little if there is none yet; and one the house has not served tonight, for only he pays the rent)
+      return say('nenhuma mesa com o aluguel'); const { v } = p; until(() => { if (d && d.ok) return true; pc = C.podeCorpo(v); if (!pc.ok || pc.jogo || !(pc.apostas.length > quer)) return false; bodyMoves = []; t0 = todo(v); ap = pc.apostas[quer]; for (const o of pc.todos) { d = ask(w => C.desafia(w, o, ap)); if (d.ok) return true; } return false; }, 40); // (as in b7: the mate asked may have just sat down to another game)
+    if (!d || !d.ok) return say(`sem partida a ${ap}: ${d && d.why}`);
     const P = Bo.partida(v, d.jogo); if (!P || P.aluguel !== pc.aluguel || P.aposta !== ap || Math.abs(P.n + ap + pc.aluguel) > 0.011) say(`a partida no começo: ${JSON.stringify(P)}, aposta ${ap}, aluguel ${pc.aluguel}`);
     // (the hand of the proof gives one of the two the glory of a whole match: the next round ends it, by the table's own rule)
     god(() => { const j = C.jogo(d.jogo); j.s.p[ganha ? j.corpo : 1 - j.corpo].gl += 99; }); let j = C.jogo(d.jogo); for (let k = 0; k < 14 && j && j.fase === 'jogo'; k++) { const vv = C.doCorpo(v); if (!vv) break; if (vv.dobra === 'outro') { ask(w => C.respondeCorpo(w, j.id, false)); j = C.jogo(j.id); continue; } if (!ask(w => C.lance(w, j.id, C.ia(j.s, j.corpo, { ousado: 0.2 }), false)).ok) break; j = C.jogo(j.id); }

@@ -559,7 +559,7 @@
       log(`${set.name}, faminta, abriu os portões e se rendeu a ${f.name}.`, 'siege', set.cx, set.cy);
       if (b.goal === 'conquista' || b.goal === 'captura') { G.War.conquer(set, b); return true; }
       // tribute instead
-      if (en) { const k = Math.min(en.stock.moedas || 0, 40); en.stock.moedas -= k; f.stock.moedas = (f.stock.moedas || 0) + k; b.loot.food += 0; }
+      if (en) G.Depot.move('f:' + en.id, 'f:' + f.id, 'moedas', Math.min(en.stock.moedas || 0, 40), { code: 'tributo-cerco', mine: true, part: true }); // (from treasury to treasury, in the ledger: T-063)
       b.st = 'retorno'; b.t = 0; return true;
     }
     // a campaign waits: the breach, the hunger, a crushing advantage after a day, or wagons running empty
