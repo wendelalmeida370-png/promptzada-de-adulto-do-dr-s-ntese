@@ -257,6 +257,15 @@ def vales(H, fundo, largo):
     linha(H, 'vale_ponta', [(5.4 + x, -29.5 + y), (7.6 + x, -33 + y), (9.2 + x, -37 + y), (9.8 + x, -40.5 + y)], [0, fundo, fundo, .4 * fundo], 0, wv=largo, e=1.2)
 
 
+def nariz_dela(H):
+    """Her nose was one bar from wing to wing, with one shine along it, as a doll's is. Three forms: the ball, narrower and a little before the wings, with the two domes of its cartilage and hardly a valley
+    between them; and each wing, short, whose crease is deep only by the cheek — toward the ball the side of the nose runs down into it."""
+    P = H['P']; P.update(ponte=.80, ponte_sobe=1.0); P['ponta_z'] += .8; P['ponta_l'] -= .6; P['ponta_dr'] -= .45
+    y = P['asa_y'] + 37.; x = P['ponta_d'] + P['ponta_dr'] - 8.; linha(H, 'vale_ponta', [(5.8 + x, -31. + y), (7.3 + x, -33.4 + y), (9.1 + x, -36.8 + y), (9.8 + x, -40.5 + y)], [0, .75, .88, .36], 0, wv=2.3, e=1.6)   # (it begins below the ridge: higher, it left a dent over the ball)
+    linha(H, 'asa_alta', [(4.6, -28.4), (8.6, -29.4), (11.4, -30.4), (14.6, -32.)], [0, -.75, -.55, 0], 0, wv=3.8, e=3.)
+    linha(H, 'domos', [(2.6, -33.0), (3.0, -35.8), (2.7, -38.8)], [0, -.65, 0], 0, wv=1.7, e=1.8); linha(H, 'vale_meio', [(0, -32.), (0, -35.8), (0, -39.4)], [0, .4, 0], 0, wv=1.4, e=1.8, lado=2)
+
+
 def sorriso(H, k):
     """The beginning of a smile, that is felt and not drawn: the corners a little up and in their hollow, the cheek and the lower lid with them."""
     soma(H, boca_meio=[(1.0, 1.0 * k, .32)], boca_cima=[(1.0, 1.0 * k, .3)], boca_baixo=[(1.0, 1.0 * k, .3)], palpebra_b=[(3, .45 * k, 9)]); bola(H, 'maca_frente', 1.0 * k); bola(H, 'canto_boca', -.45 * k); bola(H, 'modiolo', .35 * k); H['P']['boca_l'] += .5 * k
@@ -282,7 +291,7 @@ def pessoa(nome):
         H['P']['casaco_h'] = 3.0; H['T']['borda'] = BORDA_DELE; H['P'].update(toga_h=4.5, toga_barriga=30, toga_x=100, toga_y=-160); H['pregas'] = [
             [(28, 8, 2.8, -1.5, .3, 5, 0, 0), (46, 15, 6.5, -1.5, 1.5, 0, 0, 0), (66, 7, 2.6, -.75, .5, 8, 0, 0), (84, 11, 5, -1.5, 1.5, -4, 0, 0), (84, 8, 3.4, -.5, 1.5, -4, 15, -.5), (116, 18, 8, -1.5, 1.5, 3, 0, 0), (143, 8, 3, -.9, .1, -8, 0, 0), (166, 14, 6, -1.5, 1.5, 0, 0, 0), (205, 17, 5, -1.5, 1.5, 0, 0, 0)],
             [(20, 13, 6.5, -1, 2, 0, 0, 0), (38, 7, 2.6, .12, .95, 5, 0, 0), (55, 18, 8.5, -1, 2, -4, 0, 0), (55, 9, 4.2, .28, 2, -4, 17, .28), (88, 8, 3, .02, .62, 4, 0, 0), (104, 13, 6, -1, 2, 0, 0, 0), (130, 19, 8, -1, 2, 3, 0, 0), (152, 8, 2.8, .3, .9, -6, 0, 0), (176, 14, 5.5, -1, 2, 0, 0, 0), (212, 20, 7, -1, 2, 0, 0, 0), (250, 12, 4, -1, 2, 0, 0, 0), (290, 20, 5, -1, 2, 0, 0, 0)]]; H['T']['prega_costas'] = dobras([(48, 6, 14, 8), (88, 8, 20, 9), (140, 7, 22, 11), (200, 5, 24, 12)]); return H
-    H = mestra(1.); familia(H, .56); anos(H, 30); sorriso(H, 1.5); cordoes(H, 2.4); sulcos_asa(H, .55); vales(H, .22, 2.2); H['secoes'] = FACE_DELA; H['P'].update(giro=.18, tomba=-.05, prega_x=-24, prega_ladeira=-13, quebra=-5, quebra_x=-40, prega_xs=112, prega_vv=.75)
+    H = mestra(1.); familia(H, .56); anos(H, 30); sorriso(H, 1.5); cordoes(H, 2.4); sulcos_asa(H, .55); nariz_dela(H); H['secoes'] = FACE_DELA; H['P'].update(giro=.18, tomba=-.05, prega_x=-24, prega_ladeira=-13, quebra=-5, quebra_x=-40, prega_xs=112, prega_vv=.75)
     H['pregas'] = [
         [(38, 7, 2.2, -.8, .35, 5, 0, 0), (52, 11, 4.4, -1.5, 1.5, 0, 0, 0), (69, 6, 2.2, .0, 1.4, -7, 0, 0), (84, 18, 7, -1.5, 1.5, 3, 0, 0), (84, 8, 3.2, .1, 1.5, 3, 15, .1), (112, 7, 2.4, -1.2, .15, 6, 0, 0), (128, 12, 5, -1.5, 1.5, -4, 0, 0), (156, 18, 7, -1.5, 1.5, 0, 0, 0), (178, 7, 2.6, -.5, .8, 8, 0, 0), (196, 12, 4.5, -1.5, 1.5, 0, 0, 0), (232, 18, 5, -1.5, 1.5, 0, 0, 0)], []]; H['T']['prega_costas'] = dobras([(40, 5, 13, 8), (74, 7, 18, 9), (120, 6, 22, 11), (176, 5, 24, 12)]); return H
 
