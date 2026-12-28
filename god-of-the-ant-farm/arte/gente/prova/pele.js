@@ -24,9 +24,11 @@
 uniform vec4 gpOlho; varying float gpBorda; varying float vgLa; uniform sampler2DArray gpPele; uniform vec4 gpPv; uniform vec4 gpPuxa;
 // gpPv: the blood that rises (-1 … 1), the oil, the pore, the down — each 1 as painted
 // gpPuxa.y: how far towards its light the shades of the game's own flames are read, in metres: past the two heads, whose shades the stage's fine picture throws
-vec3 gpNr; vec3 gpNg; vec3 gpNb; vec3 gpNw; vec3 gpBr; vec3 gpSv; float gpFina; float gpMm; float gpCeuK; float gpOleo; float gpVelo; float gpPx; float gpSeco; float gpRlx; float gpEsp; float gpFuro; float gpOco; float gpSs; vec3 gpNm;
+vec3 gpNr; vec3 gpNg; vec3 gpNb; vec3 gpNw; vec3 gpBr; vec3 gpSv; float gpFina; float gpMm; float gpCeuK; float gpOleo; float gpVelo; float gpPx; float gpSeco; float gpRlx; float gpEsp; float gpFuro; float gpOco; float gpSs; float gpVinco; float gpVf; vec3 gpNm;
 // (a light that has walked under the skin: the cosine of the face with its edge at zero melted over b on each side — b the way the colour walks over the radius of the flesh there)
 vec3 gpBeira( vec3 c, vec3 b ) { vec3 q = clamp( c + b, vec3( 0.0 ), 2.0 * b ); return max( q * q / ( 4.0 * b ), c * step( b, c ) ); }
+// (between two lips the light walks from flesh to flesh: a crease that narrow is a deep red, never black. What it keeps of the light that falls before it)
+const vec3 gpVk = vec3( 0.34, 0.10, 0.065 );
 // (what is left of a light after d millimetres of flesh)
 vec3 gpCarne( float d ) { return 0.62 * exp( - d * vec3( 0.21, 0.72, 1.25 ) ) + 0.38 * exp( - d * vec3( 0.62, 2.2, 3.6 ) ); }
 // (a warm light e, its colour drawn back towards gold: the green most, then the blue; a white or a cold one stays what it is)
@@ -37,9 +39,10 @@ vec3 gpOuro( vec3 e, vec3 k ) {
 	q = 0.7 * smoothstep( 1.05, 1.9, e.b / max( e.r, 1e-5 ) ); g = y * pow( max( e / y, vec3( 0.02 ) ), vec3( 0.85, 1.0, 0.66 ) ); return mix( e, g * vec3( 0.97, 1.045, 0.97 ), q );
 }
 void gpDaLuz( vec3 p, vec3 L ) {
-	gpSv = vec3( 1.0 ); gpSs = 1.0; gpMm = 1e3; if ( gpK.x < 0.5 ) return;
+	gpSv = vec3( 1.0 ); gpSs = 1.0; gpMm = 1e3; gpVf = 0.0; if ( gpK.x < 0.5 ) return;
 	vec3 w = ( vec4( L, 0.0 ) * viewMatrix ).xyz, m = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; if ( dot( w, m ) < 0.996 ) return;
 	float c = dot( gpNw, w ); gpSs = gpSombra( p + gpNw * ( 0.0010 + 0.0018 * smoothstep( 0.03, 0.12, c ) * ( 1.0 - smoothstep( 0.2, 0.5, c ) ) ), gpNw ) * smoothstep( - 0.30, - 0.05, c ); gpSs *= smoothstep( 0.12, 0.45, gpOco ); float s = saturate( ( gpSs - 0.05 ) / 0.95 ); gpSs = s; gpSv = pow( vec3( s ), vec3( 0.66, 0.97, 1.08 ) ); gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
+	if ( gpVinco > 0.01 ) gpVf = gpVinco * gpSombra( p + normalize( cameraPosition - p ) * 0.004, gpNw );   // (the lamp as it stands four millimetres before the lips)
 }
 `;
   // the pictures read once; the colour, the relief, the matter
@@ -53,7 +56,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	diffuseColor.rgb *= 1.0 - vec3( 0.18, 0.28, 0.30 ) * gpD.b * gpD.b * gpPor * gpFade;   // (the pore is felt in the shine: painted, it was a rash)
 	// (the mottle of a flesh is as wide as a lentil: read three sizes coarser than the picture has it — grain by grain it was sand, and combed wherever the skin's plan is stretched)
 	diffuseColor.rgb *= 1.0 + ( texture2D( normalMap, mat2( 0.83, 0.56, -0.56, 0.83 ) * vNormalMapUv * 3.1, 3.0 ).a - 0.5 ) * vec3( 0.06, 0.16, 0.15 );
-	gpOco = gpB.a; gpCeuK = gpB.a * ( 1.0 - 0.68 * vgLa ); diffuseColor.rgb *= 1.0 - vec3( 0.20, 0.28, 0.31 ) * vgLa;   // (beside the wool: the sky hardly comes in, and what does has been on the cloth)
+	gpOco = gpB.a; gpVinco = max( - gpBorda, 0.0 ) * ( 1.0 - smoothstep( 0.10, 0.85, gpOco ) ); gpCeuK = gpB.a * ( 1.0 - 0.68 * vgLa ); diffuseColor.rgb *= 1.0 - vec3( 0.20, 0.28, 0.31 ) * vgLa;   // (beside the wool: the sky hardly comes in, and what does has been on the cloth)
 	gpFuro = 1.0 - 0.7 * gpD.b * gpPor * gpFade; gpOleo = clamp( gpC.g * gpPv.y + ( gpD.a - 0.5 ) * 0.22 * gpFade, 0.0, 1.0 ); gpVelo = gpC.a * gpPv.w; gpFina = 1.0 - smoothstep( 0.22, 0.60, gpC.r ); gpRlx = gpB.b * gpB.b * 0.5; gpEsp = gpC.r * 20.0;`;
   const RELEVO = `
 	vec3 gpM = vec3( gpB.xy * 2.0 - 1.0, 0.0 ); gpM.z = sqrt( max( 1.0 - dot( gpM.xy, gpM.xy ), 0.02 ) );
@@ -64,7 +67,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	normal = gpS; gpNm = nonPerturbedNormal; gpNw = normalize( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	// (how far the red, the green and the blue walk — mm, a hand wider than nature's, as a painter lays them — over the radius of the flesh)
 	gpBr = clamp( vec3( 3.0, 1.15, 0.62 ) * ( gpRlx + 0.008 ), vec3( 0.03, 0.02, 0.015 ), vec3( 0.50, 0.30, 0.20 ) );
-	if ( gpOlho.w > 0.0 ) diffuseColor.rgb *= 1.0 - vec3( 0.80, 0.88, 0.90 ) * gpBorda * gpOlho.w;   // (the edges of two lids that meet have no light between them: they are the dark of the lashes' line, not a pale cord)`;
+	if ( gpOlho.w > 0.0 ) diffuseColor.rgb *= 1.0 - vec3( 0.80, 0.88, 0.90 ) * max( gpBorda, 0.0 ) * gpOlho.w;   // (the edges of two lids that meet have no light between them: they are the dark of the lashes' line, not a pale cord)`;
   const MATERIA = `#include <lights_physical_fragment>
 	material.specularColor = vec3( 0.028 ); material.specularF90 = 1.0;
 	// (two shines: the skin's own, dry and broad, and the oil's over it; what the pore was when it could be seen is roughness when it cannot)
@@ -72,7 +75,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
   const DIRETA = `{
 		vec3 gpC3 = gpBeira( vec3( dot( gpNr, directLight.direction ), dot( gpNg, directLight.direction ), dot( gpNb, directLight.direction ) ), gpBr );
 		float gpNL = dot( geometryNormal, directLight.direction ), gpNl = dot( gpNm, directLight.direction );
-		reflectedLight.directDiffuse += gpC3 * gpSv * directLight.color * BRDF_Lambert( material.diffuseColor );
+		reflectedLight.directDiffuse += ( gpC3 * gpSv + gpVf * gpVk * saturate( 0.6 + 0.4 * gpNl ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );
 		PhysicalMaterial gpS2 = material; gpS2.roughness = gpSeco;
 		// (nearly along the skin, the light behind it, a ripple of the relief would shine a hundred times over: there too the form alone)
 		float gpRa = 1.0 - saturate( dot( gpNm, geometryViewDir ) ); vec3 gpNd = normalize( mix( geometryNormal, gpNm, 0.9 * gpRa * gpRa ) ); gpNd = normalize( gpNd + geometryViewDir * max( 0.0, 0.10 - dot( gpNd, geometryViewDir ) ) ); gpNL = min( dot( gpNd, directLight.direction ), gpNl + 0.12 );
@@ -93,6 +96,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		// (the baked light of the fires knows how much, not from where: the flame of the picture says it, and a face keeps its modelling by the hearth)
 		vec3 gpLf = gpLuz.w > 0.5 && gpK.x > 0.5 ? normalize( ( viewMatrix * vec4( gpLuz.xyz - gxWP, 0.0 ) ).xyz ) : geometryNormal; float gpLo = gpLuz.w > 0.5 && gpK.x > 0.5 ? 1.0 : 0.0;
 		vec3 gpHm = 0.5 + 0.5 * vec3( dot( gpNr, gpLf ), dot( gpNg, gpLf ), dot( gpNb, gpLf ) ); irradiance = gpI0 + gpFogo * mix( vec3( 1.0 ), 0.46 + 1.35 * gpHm * gpHm, 0.75 * gpLo );
+		irradiance += gpFogo * vec3( 0.62, 0.45, 0.36 ) * saturate( - gpNw.y ) * gpLo;   // (what looks down by the hearth is lit by the breast below it: without that the edge of the jaw was a drawn line)
 		float gpEc = saturate( dot( reflect( - geometryViewDir, gpNs ), gpLf ) ), gpEp = ( 0.7 * pow( gpEc, 5.0 ) + 3.2 * gpOleo * pow( gpEc, 18.0 ) ) * gpLo;
 		#if ( NUM_HEMI_LIGHTS > 0 )
 		gpE2 = getHemisphereLightIrradiance( hemisphereLights[ 0 ], gpR ) * gxSK;
@@ -107,7 +111,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
   // (in a hollow the light has bounced from skin to skin: each bounce takes the blue and leaves the red; so in the shadow a nose throws, beside the lit cheek)
   const COVA = `{
 		vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) ); float a = pow( gpCeuK, 0.8 ); vec3 gpM3 = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
-		gpM3 = mix( gpM3, pow( gpM3, vec3( 0.92, 1.0, 1.02 ) ), 0.8 ); reflectedLight.indirectDiffuse *= gpM3 * ( gpLuz.w > 0.5 ? vec3( 1.0 ) : mix( vec3( 1.24, 1.09, 0.94 ), vec3( 1.15, 1.08, 1.0 ), gpSs ) ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
+		gpM3 = max( mix( gpM3, pow( gpM3, vec3( 0.92, 1.0, 1.02 ) ), 0.8 ), gpVinco * gpVk ); reflectedLight.indirectDiffuse *= gpM3 * ( gpLuz.w > 0.5 ? vec3( 1.0 ) : mix( vec3( 1.24, 1.09, 0.94 ), vec3( 1.15, 1.08, 1.0 ), gpSs ) ); reflectedLight.directDiffuse *= mix( vec3( 1.0 ), gpM3, 0.45 );
 		reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( 4.0 ) );
 		// (a flame gilds a skin, it does not bake it: an eye that lives in the hall has taken half of the orange out of its light already, and more of it in the shade, where the night's blue comes back)
 		vec3 gpAl = max( material.diffuseColor, vec3( 0.02 ) ) * RECIPROCAL_PI, gpEd = reflectedLight.directDiffuse / gpAl, gpEi = reflectedLight.indirectDiffuse / gpAl;
@@ -115,8 +119,8 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		reflectedLight.directSpecular = gpOuro( reflectedLight.directSpecular, vec3( 0.7, 0.45, 0.66 ) ); reflectedLight.indirectSpecular = gpOuro( reflectedLight.indirectSpecular, vec3( 0.6, 0.4, 0.55 ) );
 	}`;
   const REMENDOS = [
-    ['v', '#include <common>', '#include <common>\nuniform vec4 gpOlho; varying float gpBorda; attribute float gpLa; varying float vgLa;\n'],
-    ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvgLa = gpLa; { vec3 q = vec3( abs( position.x ), position.yz ) - gpOlho.xyz, w = vec3( normal.x * sign( position.x ), normal.yz ); gpBorda = ( 1.0 - smoothstep( 0.0165, 0.022, length( q ) ) ) * ( 1.0 - smoothstep( 0.0065, 0.0085, abs( q.y ) ) ) * ( 1.0 - smoothstep( 0.45, 0.80, dot( normalize( q ), w ) ) ); }\n'], // (the edge of a lid: near the globe, and turned to the other lid, not outward)
+    ['v', '#include <common>', '#include <common>\nuniform vec4 gpOlho; varying float gpBorda; attribute float gpLa; attribute float gpZona; varying float vgLa;\n'],
+    ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvgLa = gpLa; { vec3 q = vec3( abs( position.x ), position.yz ) - gpOlho.xyz, w = vec3( normal.x * sign( position.x ), normal.yz ); gpBorda = ( 1.0 - smoothstep( 0.0165, 0.022, length( q ) ) ) * ( 1.0 - smoothstep( 0.0065, 0.0085, abs( q.y ) ) ) * ( 1.0 - smoothstep( 0.45, 0.80, dot( normalize( q ), w ) ) ); } if ( abs( gpZona - 1.0 ) < 0.5 ) gpBorda = - 1.0;\n'], // (the edge of a lid: near the globe, and turned to the other lid, not outward)
     ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + PARS],
     ['f', '#include <map_fragment>', LE + '\n'],
     ['f', '#include <normal_fragment_maps>', RELEVO + '\n'],

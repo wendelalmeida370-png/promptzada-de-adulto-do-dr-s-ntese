@@ -45,7 +45,12 @@ class Rosto:
         b = s.lin['boca']; s.boca = b[len(b) // 2]; s.canto = [b[np.argmax(b[:, 0])], b[np.argmin(b[:, 0])]]
         q = rosto & (np.abs(s.x) < 8) & (s.y < s.boca[1] - 18) & (s.y > s.boca[1] - 45); i = np.argmax(np.where(q, s.z, -1e9)); s.queixo = s.p.reshape(-1, 3)[i]
         s.asa = [s.p[(s.zona == 4) & (s.x * k > 0)].mean(0) + np.array([k * 8, 4, -3.]) for k in (1, -1)]; s.testa_y = max(s.lin['sobrancelha_e'][:, 1].max(), s.lin['sobrancelha_d'][:, 1].max())
-        s.arvore = None
+        s.arvore = None; s.sem_risco()
+
+    def sem_risco(s):
+        """Between nose and lip two strips of the cage meet, and the bake leaves a scratch there, one texel wide and alone between two sides that agree: the sides speak for it."""
+        m = (s.zona < 2) & (np.abs(s.x) < 14) & (s.y > s.lin['boca'][:, 1].max() + 1) & (s.y < s.p[s.zona == 4][:, 1].min() - .5) & (s.z > 60)   # (read across alone: the edge of the lip is a line too, and a true one)
+        a, b = np.roll(s.rel, 3, 1), np.roll(s.rel, -3, 1); q = m & (np.linalg.norm(a - b, axis=-1) < .08) & (np.linalg.norm(s.rel - .5 * (a + b), axis=-1) > .10); s.rel[q] = nrm(.5 * (a + b))[q]
 
     def perto(s, c, r):
         """1 at the place c, falling away over r (mm, one or three): a soft patch."""
@@ -170,7 +175,8 @@ def pinta(R, H):
     oleo += lab * (.30 * (R.y < R.boca[1]) + .06 - .22 * velho) + .5 * nd.gaussian_filter((q3 := (zona == 3)).astype(F), 1.5) + .3 * nd.gaussian_filter((zona == 2).astype(F), 1.2); oleo = np.clip(oleo * (.55 + .45 * H['oleo']), 0, 1)
     poro = np.clip(.42 + .55 * R.perto(R.nariz, (13, 15, 16)) + .32 * sum(R.perto(q + np.array([-q[0] * .35, 0, 6]), (12, 12, 14)) for q in ma) + .12 * testa + .22 * velho + .10 * R.perto(R.queixo, 13) - .30 * pescoco - .15 * orelha, 0, 1) * (1 - lab) * (1 - nd.gaussian_filter(((zona == 2) | q3).astype(F), 2)) * (1 - .5 * sum(R.perto(a + np.array([0, 0, 2]), (15, 11, 12)) for a in meio).clip(0, 1))
     velo = np.clip(.45 + .55 * sum(R.perto(q + np.array([(14, -14)[i], -14, -14]), (22, 24, 26)) for i, q in enumerate(ma)), 0, 1) * (1 - lab) * (1 - .75 * barba) * (1 - couro) * (1 - .5 * velho) * (1 - .6 * orelha)
-    chao = np.maximum(nd.gaussian_filter(R.ceu, 4) * .8, .3) * ((zona == 0) | (zona == 6)); ceu = np.clip(np.maximum(R.ceu * (1 - .45 * R.cavo), chao) * (1 - .7 * dentro_nariz) * (1 - .8 * fenda), 0, 1); e6 = np.where(zona == 6, np.minimum(R.esp, 5.5), R.esp); esp = np.clip(e6 + 9 * lab + 14 * R.ate(zona == 4, 20.) + 9 * nd.gaussian_filter(((zona == 2) | (zona == 3)).astype(F), 2), 0, 20) / 20; K = np.sqrt(np.clip(curvatura(R, 4.5), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .8) * .7, 0, 1)
+    # (a nostril is a deep red, never a hole: where its rim folds upon itself the bake found no light at all, and it was a black hook)
+    chao = np.maximum(nd.gaussian_filter(R.ceu, 4) * .8, .3) * ((zona == 0) | (zona == 6)); ceu = np.clip(np.maximum(R.ceu * (1 - .45 * R.cavo), chao) * (1 - .7 * dentro_nariz) * (1 - .8 * fenda), .15 * (zona == 4), 1); e6 = np.where(zona == 6, np.minimum(R.esp, 5.5), R.esp); esp = np.clip(e6 + 9 * lab + 14 * R.ate(zona == 4, 20.) + 9 * nd.gaussian_filter(((zona == 2) | (zona == 3)).astype(F), 2), 0, 20) / 20; K = np.sqrt(np.clip(curvatura(R, 4.5), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .8) * .7, 0, 1)
     u8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8); T = [np.dstack([np.sqrt(np.clip(C, 0, 1)), rub]), np.dstack([rel[..., 0] * .5 + .5, rel[..., 1] * .5 + .5, K, ceu]), np.dstack([esp, oleo, poro, velo])]; return [u8(t) for t in T], C
 
 
