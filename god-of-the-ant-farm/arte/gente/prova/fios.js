@@ -75,8 +75,8 @@ fiA = texture2D( fiAlbum, vFU ); float fiTipo = vFG.x * 3.0; bool fiCasco = fiTi
 vec2 fiPx = fwidth( vFU ) * vec2( 2048.0, 1024.0 ); float fiLod = max( 0.0, log2( max( max( fiPx.x, fiPx.y ), 1e-4 ) ) );
 fiN = fiA.g; fiPara = vFF.w;
 float fiCobre = fiCasco ? 1.0 : saturate( fiA.a * ( 1.0 + 0.10 * min( fiLod, 4.0 ) ) );
-if ( fiFino < 0.5 ) { float g = fiHash( floor( vFF.y * 255.0 ), 5.0 ) - 0.5; fiCobre = saturate( fiCobre + g * 0.2 * smoothstep( 0.0, 0.12, fiCobre ) * smoothstep( 1.0, 0.88, fiCobre ) ); }
-if ( fiTipo > 1.5 && fiTipo < 2.5 ) fiCobre = 1.0 - pow( 1.0 - fiCobre, mix( mix( 2.8, 1.5, saturate( fiPara * 3.3 ) ), 1.3, smoothstep( 0.0, 0.5, vFF.z ) ) ); // (a tuft of lashes is a thing, not a veil: the skin does not show through it — but an old man's, thin and grey, are half lost)
+if ( fiFino < 0.5 ) { float g = fiHash( floor( vFF.y * 255.0 ), 5.0 ) - 0.5; fiCobre = saturate( fiCobre + g * 0.2 * smoothstep( 0.0, 0.12, fiCobre ) * ( 1.0 - smoothstep( 0.88, 1.0, fiCobre ) ) ); }
+if ( fiTipo > 1.5 && fiTipo < 2.5 ) fiCobre = 1.0 - pow( 1.0 - fiCobre, mix( mix( 3.2, 0.9, saturate( fiPara * 3.3 ) ), 1.3, smoothstep( 0.0, 0.5, vFF.z ) ) ); // (a tuft of lashes is a thing, not a veil: the skin does not show through its root, and its tip ends in nothing — but an old man's, thin and grey, are half lost)
 if ( fiCobre < 0.02 ) discard;
 // the colour of this strand: from the root to the tip, no two alike; and the white ones among the dark
 float fiS = fiHash( floor( vFF.y * 255.0 ), 9.0 ); vec3 fiEsc = mix( fiRaiz, fiPonta, smoothstep( 0.05, 1.0, fiPara ) ) * ( 0.72 + 0.56 * mix( fiN, 0.5, saturate( fiLod * 0.25 ) ) ) * ( 0.90 + 0.20 * fiS );
