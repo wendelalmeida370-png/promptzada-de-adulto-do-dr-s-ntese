@@ -652,7 +652,7 @@
     yield 1.2;
     c.pose('p', 'kneel'); c.sfx('click'); yield 1.4;
     c.pose('p', 'gift'); p.giftCol = '#f2c14e';
-    yield c.say('p', pick([`Um saco de moedas. Na minha porta.`, `Ninguém deixa ouro na porta de ninguém.`]), { style: 'think' });
+    yield c.say('p', pick([`Um saco de dinheiro. Na minha porta.`, `Ninguém deixa ouro na porta de ninguém.`]), { style: 'think' });
     c.face('p', c.beside('p', 5)); yield 1;
     yield c.say('p', pick([`Entendi o recado.`, `Eu não vi nada. Nunca vi nada.`]), { style: 'think' });
     c.snap('O recado');

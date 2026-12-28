@@ -21,8 +21,10 @@
 //      asteca), se o inimigo o tem e o seu povo sabe a moeda; os outros, a comida; pelo livro até o armazém de casa, e a crônica o diz
 //  d17 a guerra pela prata: cobiça-se uma coisa onde ela nasce, nunca de quem a revende — o metal, onde está a mina que ainda dá; os outros bens,
 //      de quem os fez nestes anos —, e a guerra, a causa e a história dizem o bem com o seu artigo
-//  d18 o que se faz conta-se: cada fornada e cada tina de um ano entram na conta do povo (f.eco.made: o «Ontem: produziu…» do painel, quem o
+//  d18 o que se faz conta-se: cada fornada e cada tina entram na conta do povo (f.eco.made: o «Ontem: produziu…» do painel, quem o
 //      mercador deixa em paz porque já faz o bem, e de quem ele é cobiçado), à unidade com o livro
+//  d19 o nome em toda a parte: a carta da casa, a da cidade e a do bairro, a mesa do cobrador, a pérola vendida, o ladrão preso e a casa rica
+//      tomada, em cada povo com dinheiro — sempre pelo nome dele, nunca «N moedas»
 //  d10 nada do nada: num mundo de dez anos, toda moeda que nasceu nasceu do material, e a soma das moedas do mundo fecha com o livro
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/feicao.js'] });
 const D = G.Depot, E = G.Eco, V = G.Village, Di = G.Dinheiro;
@@ -233,10 +235,42 @@ parte('d9', () => {
 });
 
 parte('d18', () => {
-  M.pronto('metropole'); const S = G.S, conta = {}, livro = {}, made0 = E.made; linhas.length = 0; E.made = function (f, k, n) { conta[k] = (conta[k] || 0) + n; return made0.apply(this, arguments); }; M.saltar(1); E.made = made0;
-  for (const e of linhas) if (e[3][0] === '@' && e[8] === 'fornada') livro[e[5]] = (livro[e[5]] || 0) + e[6]; const forno = Object.keys(livro), fora = forno.filter(k => Math.abs((conta[k] || 0) - livro[k]) > 0.02); let dito = '';
-  for (const f of G.Fac.all()) { const m = (f.eco.last || {}).made || {}, k = forno.find(q => m[q] >= 1); if (k && !dito) { const t = (E.realmHTML(f, x => x).match(/Ontem: [^<]*/) || [''])[0]; dito = t.includes(E.name(k)) ? `${f.name}, ${t}` : ''; } }
-  ok('d18 o que se faz conta-se', forno.length > 0 && !fora.length && !!dito && M.limpo(), `um ano da metrópole, das fornadas e das tinas: ${forno.map(k => `${E.name(k)} ${r2(livro[k])}`).join(', ') || 'nada'}${fora.length ? ' — FORA DA CONTA: ' + fora.map(k => `${E.name(k)} ${r2(conta[k] || 0)} de ${r2(livro[k])}`).join(', ') : ', tudo na conta do povo'}; ${dito || 'O PAINEL DO POVO NÃO O DIZ'}`);
+  M.pronto('metropole'); const S = G.S, conta = {}, livro = {}, made0 = E.made; linhas.length = 0; let anos = 0, forno = [], dito = '';
+  E.made = function (f, k, n) { conta[k] = (conta[k] || 0) + n; return made0.apply(this, arguments); };
+  // (until a vat and three workshops have finished something: the first year of that world is of pots and bricks only)
+  while (anos < 4 && !(forno.length > 3 && (livro.cerveja || livro.mel))) { M.saltar(1); anos++; for (const k in livro) delete livro[k]; for (const e of linhas) if (e[3][0] === '@' && e[8] === 'fornada') livro[e[5]] = (livro[e[5]] || 0) + e[6]; forno = Object.keys(livro); }
+  E.made = made0; const fora = forno.filter(k => Math.abs((conta[k] || 0) - livro[k]) > 0.02);
+  // (and the panel says it, with the money by its own verb and name: «18 de moedas» stood among the goods)
+  let cunhou = ''; for (const f of G.Fac.all()) { const m = (f.eco.last || {}).made || {}, k = forno.find(q => m[q] >= 1), t = (E.realmHTML(f, x => x).match(/Ontem: [^<]*/) || [''])[0]; if (k && !dito && t.includes(E.name(k))) dito = `${f.name}, ${t}`; if (m.moedas >= 1) cunhou = / de moedas/.test(t) || !t.includes(G.Moeda.quanto(Math.round(m.moedas), f)) ? 'O PAINEL DIZ MAL O DINHEIRO: ' + t : cunhou || 'dito'; }
+  ok('d18 o que se faz conta-se', forno.length > 3 && !!(livro.cerveja || livro.mel) && !fora.length && !!dito && cunhou === 'dito' && M.limpo(), `${anos} ano(s) da metrópole, das fornadas e das tinas: ${forno.map(k => `${E.name(k)} ${r2(livro[k])}`).join(', ') || 'nada'}${fora.length ? ' — FORA DA CONTA: ' + fora.map(k => `${E.name(k)} ${r2(conta[k] || 0)} de ${r2(livro[k])}`).join(', ') : ', tudo na conta do povo'}; ${dito || 'O PAINEL DO POVO NÃO O DIZ'}${cunhou === 'dito' ? '' : ' — ' + (cunhou || 'NINGUÉM FEZ DINHEIRO')}`);
+});
+
+parte('d19', () => {
+  M.pronto('metropole'); const S = G.S, St = G.Stories, Vg = G.Vg, esc = x => x, mal = [], dito = {}; let L = [], conto = '';
+  const log0 = V.log, fim0 = St.finish; V.log = function (t) { L.push(String(t)); return log0.apply(this, arguments); };
+  // (a sum of this people's money, by its name, and the loose word nowhere)
+  const ve = (f, onde, t) => { const m = G.Moeda.de(f); t = t || ''; if (!new RegExp(`(^|\\D)\\d[\\d\u00a0]*(,\\d+)? (${m.nome}|${m.plural})\\b`).test(t) || /moeda/i.test(t)) mal.push(`${f.civ}, ${onde}: «${t.slice(0, 150) || 'nada'}»`); else (dito[onde] || (dito[onde] = [])).push(f.civ); };
+  const gente = set => [...S.villagers.values()].filter(v => v.set === set.id && v.age >= 18 && v.age < 60 && !v.captive && !v.jail && !v.aboard && !v.ug);
+  for (const f of [...G.Fac.all()].filter(q => E.coinage(q.id)).sort((a, b) => a.id - b.id)) {
+    const set = G.Fac.capitalOf(f.id), P = gente(set), casas = [...S.buildings.values()].filter(b => b.set === set.id && b.built && G.BDEF[b.type].housing && b.res && (b.coin || 0) >= 2).sort((a, b) => b.coin - a.coin || a.id - b.id); if (!casas.length || P.length < 3) { mal.push(`${f.civ}: sem uma casa com dinheiro`); continue; }
+    ve(f, 'a casa', (E.buildingHTML(casas[0], esc, esc).match(/Bem-estar[^]*?<br>/) || [''])[0]);
+    ve(f, 'a cidade', (G.Urban.inspectorHTML({ urbS: set.id }, esc).match(/<span>Riqueza<\/span>([^<]*)/) || [])[1]);
+    const d = G.Urban.districtsOf(set).find(q => q._st && q._st.homes); if (d) ve(f, 'o bairro', (G.Urban.inspectorHTML({ urbD: d.id }, esc).match(/<span>Riqueza<\/span>([^<]*)/) || [])[1]);
+    const mesa = E.taskText(Object.assign(Object.create(P[0]), { role: 'cobrador' }), { type: 'desk' }); if (mesa !== `Contando ${G.Moeda.nome(2, f)} na coletoria`) mal.push(`${f.civ}, o cobrador: ${mesa}`);
+    // (a black pearl sold for real, out of the treasury by the ledger: every way the story has of telling it)
+    if ((f.stock.moedas || 0) < 40) D.make('f:' + f.id, 'moedas', 40, { code: 'prova' }); conto = ''; St.finish = (q, k, tom, t) => { conto = t; };
+    for (let i = 0; i < 6 && !/ por | pagou /.test(conto); i++) G.inSim++, St.DEF.perola.arrive({ id: 9e5 + i, type: 'perola', protag: P[i % P.length].id, cast: {}, data: { plan: 'vender', toName: set.name }, chapters: [], st: 'ativa' }, P[i % P.length], { scened: 1 }), G.inSim--; St.finish = fim0; ve(f, 'a pérola', conto);
+    // (a thief with a house's money in his purse, taken by a guard beside him)
+    const g = P.find(v => v.role === 'vigia' || v.role === 'guerreiro'), th = P.find(v => v !== g && v.role !== 'vigia' && v.role !== 'guerreiro' && v.home && v.home !== casas[0].id); if (!g || !th) continue;
+    const c = { id: S.nextId++, kind: 'furto', day: S.day, set: set.id, thief: th.id, house: casas[0].id, n: 1.4, x: th.x, y: th.y, seen: [], told: S.day, found: 0, st: 'aberto' }; (S.crimes || (S.crimes = [])).push(c); D.move('h:' + casas[0].id, 'p:' + th.id, 'moedas', 1.4, { code: 'roubo', by: th.id }); L = [];
+    for (const v of [g, th]) { Vg.endTask(v); v.sleeping = false; v.inside = 0; v.path = null; v.hunger = 5; v.energy = 95; } const p = G.Village.frontTile(casas[0]); th.x = p[0] + 0.5; th.y = p[1] + 0.5; g.x = th.x + 0.4; g.y = th.y; g.hunt = c.id;
+    Vg.H.setTask(th, { type: 'idle', pri: 1.6, wait: 60, kind: 'idle' }); Vg.H.setTask(g, { type: 'prender', crime: c.id, id: th.id, pri: 1.6, st: 0, look: 0 }); for (let k = 0; k < 120 && c.st === 'aberto'; k++) M.viver(0.25);
+    const n = L.find(t => t.includes(th.name) && / de uma casa/.test(t)); if (n) ve(f, 'o ladrão', n); else if (c.st === 'aberto') mal.push(`${f.civ}, o ladrão: ninguém o prendeu`);
+  }
+  // (and who governs takes the rich houses' money: the last of each people, for it changes the regime)
+  for (const f of [...G.Fac.all()].filter(q => E.coinage(q.id) && q.leader)) { L = []; G.inSim++; try { G.Polity.apply(f, 'estatizar', S.villagers.get(f.leader), 'prova'); } finally { G.inSim--; } const n = L.find(t => / e levaram /.test(t)); if (n) ve(f, 'a casa rica', n.replace(/^[^]* e levaram /, '')); }
+  V.log = log0; const T = ['a casa', 'a cidade', 'o bairro', 'a pérola', 'o ladrão', 'a casa rica'], falta = T.filter(k => !(dito[k] || []).length);
+  ok('d19 o nome em toda a parte', !mal.length && !falta.length && M.limpo(), mal.length || falta.length ? `${mal.slice(0, 5).join('; ')}${falta.length ? ' — NUNCA DITO: ' + falta.join(', ') : ''}` : `${T.map(k => `${k} ${dito[k].length} povos`).join(', ')}; «${conto}»`);
 });
 
 parte('d10', () => {

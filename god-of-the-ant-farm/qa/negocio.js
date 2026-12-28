@@ -44,7 +44,9 @@ const godsPeace = () => { G.Politics.divinePeace(); peace = true; };
 // in it, at every second: the case is the counter, not the roof. In the metropole of the sailors the market of Argos, at 37
 // of its strength when the cases began, was a ruin between n4 and n5: its two merchants had no trade left, the stalls no
 // place, and the cases after it nobody to sell, T-683)
-const held2 = () => { if (peace) S.divinePeace = Math.max(S.divinePeace || 0, G.DAY_LEN); if (peace && typeof mk !== 'undefined' && mk && mk.type !== 'ruin' && mk.hp < mk.maxHp) mk.hp = mk.maxHp; };
+// (and the sky clear: the metropole of v31 opens under a storm, and the merchant of n2, sent to the store three times, ran three times
+// for shelter — T-2317)
+const held2 = () => { if (peace) { S.divinePeace = Math.max(S.divinePeace || 0, G.DAY_LEN); S.weather.storm = 0; S.weather.rain = 0; } if (peace && typeof mk !== 'undefined' && mk && mk.type !== 'ruin' && mk.hp < mk.maxHp) mk.hp = mk.maxHp; };
 const live = (sec, until) => { for (let k = 0; k < sec; k++) { M.viver(1); held2(); if (until && until()) return true; } return false; };
 const fine = (sec, until) => { for (let k = 0; k < sec * 10; k++) { M.viver(0.1); held2(); if (until && until()) return true; } return false; };
 const book = (code, f) => D.ledger().filter(e => e[8] === code && (!f || f(e)));

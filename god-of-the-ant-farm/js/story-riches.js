@@ -108,8 +108,8 @@
     c => `${c.Bc} caiu diante de ${c.P}${c.at}.`,
   ] });
   K('fr-pele-ouro', { h: 'A pele', text: [
-    c => (c.COINS ? `${c.P} vendeu a pele ${c.dB} por ${c.COINS} moedas. A família nunca tinha visto tanto dinheiro junto.` : null),
-    c => (c.COINS ? `A pele ${c.dB} foi parar nos armazéns de ${c.FP}, e a casa de ${c.P} ganhou ${c.COINS} moedas por ela. Na rua, já ${c.o === 'a' ? 'a' : 'o'} cumprimentam de outro jeito.` : null),
+    c => (c.COINS ? `${c.P} vendeu a pele ${c.dB} por ${c.COINS}. A família nunca tinha visto tanto dinheiro junto.` : null),
+    c => (c.COINS ? `A pele ${c.dB} foi parar nos armazéns de ${c.FP}, e a casa de ${c.P} ganhou ${c.COINS} por ela. Na rua, já ${c.o === 'a' ? 'a' : 'o'} cumprimentam de outro jeito.` : null),
     c => (!c.COINS ? `A pele ${c.dB} foi parar nos armazéns de ${c.FP}, e em troca a família de ${c.P} recebeu comida para um inverno inteiro.` : null),
   ] });
   K('fr-pele-gloria', { h: 'A pele', text: [
@@ -159,7 +159,7 @@
     else if (r && p && r.id !== p.id && vanity(r) > 0.55) { key = 'fr-pele-rei'; vars.RULER = styledOf(f.id, r); }
     else if (s.data.motive === 'ouro') {
       key = 'fr-pele-ouro';
-      if (f && G.Eco.coinage(f.id)) { const h = G.Eco.homeOf(p); const r = G.Depot.move('f:' + f.id, h ? 'h:' + h.id : 'p:' + p.id, 'moedas', 24, { code: 'historia', by: p.id, part: true }); if (r.ok && r.n >= 1) vars.COINS = Math.round(r.n); } // (who governs buys it, out of the treasury: D-1173)
+      if (f && G.Eco.coinage(f.id)) { const h = G.Eco.homeOf(p); const r = G.Depot.move('f:' + f.id, h ? 'h:' + h.id : 'p:' + p.id, 'moedas', 24, { code: 'historia', by: p.id, part: true }); if (r.ok && r.n >= 1) vars.COINS = G.Moeda.quanto(Math.round(r.n), f); } // (who governs buys it, out of the treasury: D-1173)
     } else key = 'fr-pele-gloria';
     if (p) { p.courage = Math.min(1, (p.courage || 0.5) + 0.06); G.Life && G.Life.bio(p, 'note', `Caçou ${c.B}`); }
     St.finish(s, 'cumprida', tone, St.say(s, key, Object.assign(c, vars)), o);
@@ -290,7 +290,7 @@
     c => (c.BACK ? `Em ${c.DEST}, ${c.P} trocou ${c.GOODn} por ${c.BACK}. Na volta, a família foi esperar na estrada.` : null),
   ] });
   K('cv-fortuna', { h: 'A fortuna', text: [
-    c => `Depois de ${c.TRIPS} viagens, a casa de ${c.P} tem mais moedas que a de muitos chefes. Os vizinhos começaram a pedir dinheiro emprestado.`,
+    c => `Depois de ${c.TRIPS} viagens, a casa de ${c.P} tem mais dinheiro que a de muitos chefes. Os vizinhos começaram a pedir emprestado.`,
     c => `${c.P} perdeu a conta das viagens. A família come carne todo dia, e as crianças usam roupa de gente rica.`,
   ] });
   K('cv-roubo', { h: 'Os ladrões', text: [
@@ -556,8 +556,8 @@
     c => `${c.P} deu a pérola negra a ${c.T}. Agora ela brilha num cordão, e ${c.T} não tira nem para dormir.`,
   ] });
   K('pn-vendeu', { h: 'A venda', text: [
-    c => (c.COINS ? `${c.P} vendeu a pérola ${c.INWHERE} por ${c.COINS} moedas. Contou três vezes antes de acreditar.` : null),
-    c => (c.COINS ? `Os ricos ${c.INWHERE} brigaram pela pérola. Quem levou pagou ${c.COINS} moedas, e ${c.P} saiu de lá com as mãos tremendo.` : null),
+    c => (c.COINS ? `${c.P} vendeu a pérola ${c.INWHERE} por ${c.COINS}. Contou três vezes antes de acreditar.` : null),
+    c => (c.COINS ? `Os ricos ${c.INWHERE} brigaram pela pérola. Quem levou pagou ${c.COINS}, e ${c.P} saiu de lá com as mãos tremendo.` : null),
     c => (!c.COINS ? `${c.P} trocou a pérola ${c.INWHERE} por um barco novo, redes e comida para um ano.` : null),
   ] });
   K('pn-devolveu', { h: 'A volta ao mar', text: [
@@ -585,7 +585,7 @@
   }
   function sell(s, v) {
     const f = G.Fac.ofV(v); const vars = {};
-    if (f && G.Eco.coinage(f.id)) { const h = G.Eco.homeOf(v); const r = G.Depot.move('f:' + f.id, h ? 'h:' + h.id : 'p:' + v.id, 'moedas', 40, { code: 'historia', by: v.id, part: true }); if (r.ok && r.n >= 1) vars.COINS = Math.round(r.n); } // (who governs buys it, out of the treasury: D-1173)
+    if (f && G.Eco.coinage(f.id)) { const h = G.Eco.homeOf(v); const r = G.Depot.move('f:' + f.id, h ? 'h:' + h.id : 'p:' + v.id, 'moedas', 40, { code: 'historia', by: v.id, part: true }); if (r.ok && r.n >= 1) vars.COINS = G.Moeda.quanto(Math.round(r.n), f); } // (who governs buys it, out of the treasury: D-1173)
     G.Vg.emote(v, 'star', 2.5); G.Life && G.Life.bio(v, 'note', 'Vendeu uma pérola negra');
     return vars;
   }

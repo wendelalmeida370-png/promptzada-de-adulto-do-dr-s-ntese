@@ -135,8 +135,8 @@
     const a = r.l.find(v => v.age >= 18) || r.l[0], q = p.l.find(v => v.age >= 18) || p.l[0];
     note(set, a, `comprou uma casa${at(dTo)} e se mudou com a família`);
     bio(a, `Comprou uma casa${at(dTo)}, em terra mais cara, e se mudou com a família.`, `Juntei o bastante para comprar uma casa${at(dTo)}`);
-    note(set, q, `vendeu a casa${at(dTo)} e foi morar${rents ? ' de aluguel' : ''}${at(dFrom) || ' na borda'}, com moedas no bolso`);
-    bio(q, `Vendeu a casa${at(dTo)} e foi morar${rents ? ' de aluguel' : ''}${at(dFrom) || ' mais longe do centro'}, com moedas no bolso.`, `Vendi a nossa casa${at(dTo)} — o centro tinha ficado caro demais para nós`);
+    note(set, q, `vendeu a casa${at(dTo)} e foi morar${rents ? ' de aluguel' : ''}${at(dFrom) || ' na borda'}, com dinheiro no bolso`);
+    bio(q, `Vendeu a casa${at(dTo)} e foi morar${rents ? ' de aluguel' : ''}${at(dFrom) || ' mais longe do centro'}, com dinheiro no bolso.`, `Vendi a nossa casa${at(dTo)} — o centro tinha ficado caro demais para nós`);
   }
   // (the shacks themselves go up in daylight: once a day in each town, when the homeless are awake)
   let tR = 0;
@@ -170,7 +170,7 @@
       // walls up, the plan is told at once, as when a work is done — the record stayed a shack's until the next turn of the
       // day, and the hut had the shack's plan and room the rest of that day, L-350)
       const f = G.Fac.get(G.Village.facOfSet(set.id)); const wood = G.BDEF.hut.cost.wood || 10;
-      if (coin >= 12 && l.some(v => v.age >= 18) && f && G.Depot.free('f:' + f.id, 'wood') >= wood && G.Depot.move('h:' + b.id, 'f:' + f.id, 'moedas', 8, { code: 'obra-casa', by: l[0].id }).ok) { G.Depot.use('f:' + f.id, 'wood', wood, { code: 'obra-casa', by: l[0].id }); b.type = 'hut'; b.hp = b.maxHp = G.BDEF.hut.hp; b.dono = (l.find(v => v.age >= 18) || l[0]).id; b.custo = 8; W.touchWalk(); G.Interiors && G.Interiors.complete(b); note(set, l[0], 'juntou moedas e trocou o barraco por uma cabana de paredes firmes'); bio(l[0], 'Juntou moedas e trocou o barraco por uma cabana de paredes firmes.', 'Juntei moeda por moeda e troquei o barraco por uma cabana de paredes firmes'); }
+      if (coin >= 12 && l.some(v => v.age >= 18) && f && G.Depot.free('f:' + f.id, 'wood') >= wood && G.Depot.move('h:' + b.id, 'f:' + f.id, 'moedas', 8, { code: 'obra-casa', by: l[0].id }).ok) { G.Depot.use('f:' + f.id, 'wood', wood, { code: 'obra-casa', by: l[0].id }); b.type = 'hut'; b.hp = b.maxHp = G.BDEF.hut.hp; b.dono = (l.find(v => v.age >= 18) || l[0]).id; b.custo = 8; W.touchWalk(); G.Interiors && G.Interiors.complete(b); note(set, l[0], 'juntou dinheiro e trocou o barraco por uma cabana de paredes firmes'); bio(l[0], 'Juntou dinheiro e trocou o barraco por uma cabana de paredes firmes.', 'Juntei o dinheiro pouco a pouco e troquei o barraco por uma cabana de paredes firmes'); }
     }
   }
   // the street is full: whoever has slept there two nights raises a shack (one or two a day, on the cheapest ground at the edge)
