@@ -2,18 +2,20 @@
 //   GP.malhaDaPele(c)   → a geometria da pessoa no nível de c.nivel: position, normal, uv, tangent, gpZona (0 pele, 1 lábio, 2 borda da
 //                         pálpebra, 3 canto rosado, 4 narina, 5 couro cabeludo, 6 orelha, 7 pescoço), e as formas como alvos com nome
 //                         (pisca1, pisca2, pisca3: o arco sobre o globo; olha_baixo, sorriso, respira), a posição e a normal, relativas.
+//   GP.malhaDaPele(c, 'bracos')   os braços e as mãos (bracos-<pessoa>.js), do mesmo modo e sem formas; gpZona: 0 pele, 8 unha, 9 lua da
+//                         unha, 10 palma, 11 costas da mão, 12 nó dos dedos, 13 veia; userData.bracos: que triângulos são de cada braço.
 //   GP.vidaDaPele(malha, c.vida)   põe nela o piscar, o olhar para baixo, o sorriso e a respiração do momento (chama-se no `cada`).
-//   GP.relevoDaPele(c)  → a figura do relevo (a normal na tangente), a que o campo tem e os triângulos não.
+//   GP.relevoDaPele(c)  → a figura do relevo (a normal na tangente), a que o campo tem e os triângulos não; (c, 'bracos') a dos braços.
 // O v da uv cresce para baixo no quadro: a linha 0 de uma figura do assado é v = 0, e a textura vai sem virar (flipY = false).
 // E a parte «pele» em barro, com o relevo e um globo liso no lugar do olho enquanto ninguém traz o seu: é trocada pela da mão da pele.
 (function () {
   const GP = window.__GP, FORMAS = ['pisca1', 'pisca2', 'pisca3', 'olha_baixo', 'sorriso', 'respira'];
-  GP.malhaDaPele = function (c) {
-    const d = c.pac('pele:' + c.quem); if (!d) return null; const X = c.THREE, n = d.nv, g = new X.BufferGeometry(), p = new Float32Array(n * 3), q = GP.abre(d.v, Uint16Array), nn = new Float32Array(n * 3), m = GP.abre(d.n, Int16Array), u = new Float32Array(n * 2), uq = GP.abre(d.uv, Uint16Array), t = new Float32Array(n * 4), tq = GP.abre(d.t, Int16Array);
+  GP.malhaDaPele = function (c, nome) {
+    const d = c.pac((nome || 'pele') + ':' + c.quem); if (!d) return null; const X = c.THREE, n = d.nv, g = new X.BufferGeometry(), p = new Float32Array(n * 3), q = GP.abre(d.v, Uint16Array), nn = new Float32Array(n * 3), m = GP.abre(d.n, Int16Array), u = new Float32Array(n * 2), uq = GP.abre(d.uv, Uint16Array), t = new Float32Array(n * 4), tq = GP.abre(d.t, Int16Array);
     for (let k = 0; k < 3; k++) { const a = d.caixa[k], s = (d.caixa[k + 3] - a) / 65535; for (let i = 0; i < n; i++) { p[i * 3 + k] = a + q[i * 3 + k] * s; nn[i * 3 + k] = m[i * 3 + k] / 32767; } }
     for (let i = 0; i < n * 2; i++) u[i] = uq[i] / 65535; for (let i = 0; i < n * 4; i++) t[i] = tq[i] / 32767;
-    const I = GP.abre(d.niveis[Math.min(c.nivel || 0, d.niveis.length - 1)].i, Uint32Array), I0 = c.nivel ? GP.abre(d.niveis[0].i, Uint32Array) : I;
-    g.setAttribute('position', new X.BufferAttribute(p, 3)); g.setAttribute('normal', new X.BufferAttribute(nn, 3)); g.setAttribute('uv', new X.BufferAttribute(u, 2)); g.setAttribute('tangent', new X.BufferAttribute(t, 4)); g.setAttribute('gpZona', new X.BufferAttribute(new Float32Array(GP.abre(d.zona)), 1)); g.setIndex(new X.BufferAttribute(I, 1));
+    const nv = d.niveis[Math.min(c.nivel || 0, d.niveis.length - 1)], I = GP.abre(nv.i, Uint32Array), I0 = c.nivel ? GP.abre(d.niveis[0].i, Uint32Array) : I;
+    g.setAttribute('position', new X.BufferAttribute(p, 3)); g.setAttribute('normal', new X.BufferAttribute(nn, 3)); g.setAttribute('uv', new X.BufferAttribute(u, 2)); g.setAttribute('tangent', new X.BufferAttribute(t, 4)); g.setAttribute('gpZona', new X.BufferAttribute(new Float32Array(GP.abre(d.zona)), 1)); g.setIndex(new X.BufferAttribute(I, 1)); g.userData.bracos = nv.bracos || null; if (!d.formas.pisca) return g;
     // the forms: the way each moved point goes, and how its normal turns with it — found on the near triangles, only where something moves
     const alvo = (nome, f) => {
       const P = new Float32Array(n * 3), N = new Float32Array(n * 3); if (f) { const k = GP.abre(f.k, Uint32Array), w = GP.abre(f.d, Int16Array), mexe = new Uint8Array(n); for (let i = 0; i < k.length; i++) { mexe[k[i]] = 1; for (let j = 0; j < 3; j++) P[k[i] * 3 + j] = w[i * 3 + j] * f.e; }
@@ -28,7 +30,7 @@
     if (!o.morphTargetInfluences) o.updateMorphTargets(); const w = o.morphTargetInfluences, D = o.morphTargetDictionary; if (!w || !D) return; v = v || {}; const baixo = Math.max(0, Math.min(1, -((v.olhar && v.olhar[1]) || 0) / 30)), k = Math.max(0, Math.min(1, v.pisca || 0)) * 3, q = i => Math.max(0, 1 - Math.abs(k - i));
     w[D.pisca1] = q(1); w[D.pisca2] = q(2); w[D.pisca3] = k >= 3 ? 1 : q(3); w[D.olha_baixo] = baixo * (1 - k / 3); w[D.sorriso] = v.sorriso || 0; w[D.respira] = v.respira || 0;
   };
-  GP.relevoDaPele = c => { const d = c.pac('pele:' + c.quem); return GP.imagem(d.relevo, { aniso: 8 }); };
+  GP.relevoDaPele = (c, nome) => { const d = c.pac((nome || 'pele') + ':' + c.quem); return GP.imagem(d.relevo, { aniso: 8 }); };
 
   // (a globe of clay as a sculptor leaves it: the rim of the iris a groove, the pupil a hole; it looks where the eye rests)
   const globo = (c, e) => {

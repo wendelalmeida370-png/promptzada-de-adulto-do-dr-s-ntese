@@ -50,6 +50,9 @@ class Campo:
         for _ in range(voltas): p = p + (q - s.dobra(p)) * s.e
         return p
     def raio(s, p, u, ate=60., passo=.15, sinal=1): p, u = np.ascontiguousarray(p, F32), np.ascontiguousarray(np.broadcast_to(u, np.shape(p)), F32); t = np.zeros(len(p), F32); cb.lib().raios(_p(p), _p(u), _l(len(p)), _f(ate), _f(passo), _l(sinal), _p(t)); return t.astype(float)
+    def retrato(s, olho, eixos, foco, w, h, luz=(-.62, .30, .72), mole=.16, perto=60., longe=4000.):
+        """The clay through a lens, no mesh between: a dict of pictures — t (the way of the ray, mm; -1 where there is nothing), n, lampada, aberto. olho in mm; eixos: the camera's right, up, back; foco in points."""
+        S = np.zeros((h, w, 6), F32); a, b, c = (np.ascontiguousarray(x, F32) for x in (olho, eixos, nrm(np.asarray(luz, float)))); cb.lib().retrato(_p(a), _p(b), _f(foco), _l(w), _l(h), _f(perto), _f(longe), _p(c), _f(mole), _p(S)); return dict(t=S[..., 0], n=S[..., 1:4], lampada=S[..., 4], aberto=S[..., 5])
     def T(s, nome, x): x = np.ascontiguousarray(np.atleast_1d(x), F32); y = np.zeros_like(x); cb.lib().tabela(_l(cb.TABS.index(nome)), _p(x), _l(len(x)), _p(y)); return y.astype(float)
 
 
@@ -60,7 +63,7 @@ sst = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a),
 # the holes where the rings of the eye, the mouth, the nostril and the ear are set; over it the cap of the skull.
 H, J, CAPF = 35, 68, 10
 OLHO, BOCA, NARINA, ORELHA = (3, 17, 48, 58), (-9, 9, 22, 30), (1, 5, 34, 37), (23, 29, 36, 56)  # the holes: columns, rows
-RO, RB, RN, RE = 12, 7, 3, 10  # how many rings each has
+RO, RB, RN, RE = 12, 7, 3, 11  # how many rings each has
 CAPL = (H - CAPF) - CAPF  # the depth of the cap
 
 
@@ -258,8 +261,8 @@ def poe_narina(C, L, G, X, sg):
 
 
 # the ear, in its own frame (v back, u up): its outline, the crest of the inner fold and of the tragus, k by k of the ring of 52 (0 the front of the lobe, 6 its back, 26 the top behind, 32 the top before)
-ORL_FORA = {0: (-8.8, -25.5), 3: (-2, -30.6), 6: (5.4, -26.5), 10: (11.6, -17), 16: (17.4, -3), 22: (18.8, 13), 26: (14.4, 25.5), 29: (4.5, 32.6), 32: (-7, 30.4), 35: (-15.4, 21), 38: (-18.4, 11.5), 42: (-19.5, 2), 46: (-19, -8), 49: (-15.5, -18)}
-ORL_CRISTA = {0: (-5.6, -17), 3: (-.8, -15.8), 6: (3.6, -13.6), 10: (7.6, -9), 16: (9.7, -.5), 22: (8.2, 8), 26: (4.4, 13), 29: (-1.2, 14.6), 32: (-6.2, 12.4), 35: (-9.4, 7.6), 38: (-11.4, 2.8), 42: (-11.6, -2), 46: (-11.2, -7.2), 49: (-9, -13)}
+ORL_FORA = {0: (-7.4, -25.2), 3: (-1.2, -28.7), 6: (5.0, -25.4), 10: (12.3, -15.8), 16: (17.7, -2.6), 22: (19.3, 12.5), 26: (15.2, 26.2), 29: (4.4, 33.4), 32: (-7.6, 31.2), 35: (-15.6, 21.4), 38: (-17.8, 11.6), 42: (-19.3, 2), 46: (-18.8, -8), 49: (-14.8, -17.8)}
+ORL_CRISTA = {0: (-5.0, -15.8), 3: (-.6, -15.9), 6: (4.0, -13.6), 10: (8.0, -8.6), 16: (9.8, -.4), 22: (8.5, 8.2), 26: (5.2, 14.2), 29: (-1.2, 15.9), 32: (-7.0, 15.0), 35: (-10.8, 11.2), 38: (-11.6, 5.0), 42: (-11.6, -1.6), 46: (-11.2, -6.6), 49: (-8.6, -13)}
 
 
 def poe_orelha(C, L, G, X, sg):
@@ -274,9 +277,9 @@ def poe_orelha(C, L, G, X, sg):
     ok = np.isfinite(ee); med = np.median(ee[ok]) if ok.any() else 1.; ee = np.interp(np.arange(52), np.r_[np.where(ok)[0], 60], np.r_[ee[ok], 1.]) if ok.any() else np.ones(52); ee[34:49] = 1.
     for _ in range(2): ee = np.minimum(ee, (np.roll(ee, 1) + 2 * ee + np.roll(ee, -1)) / 4)
     O = K + (O - K) * ee[:, None]
-    f = {4: .87, 5: .70, 6: .50, 7: .24, 8: 0.}; tras = np.interp(k, [0, 3, 32, 35.5, 49, 52], [.5, 1, 1, 0, 0, .5])[:, None]
+    f = {4: .90, 5: .77, 6: .57, 7: .38, 8: .17, 9: 0.}; tras = np.interp(k, [0, 3, 32, 35.5, 49, 52], [.5, 1, 1, 0, 0, .5])[:, None]
     for i, e in f.items(): X[A[i]] = de_frente(K + (O - K) * e)[0]
-    X[A[9]] = de_frente(K + (N - K) * .5)[0]; X[A[10]] = de_frente(N)[0]
+    X[A[10]] = de_frente(K + (N - K) * .5)[0]; X[A[11]] = de_frente(N)[0]
     dir_ = nrm(O - c)
     # the rim: the outline itself, at the height where the shell turns
     p, t = cai(K + (O - K) * .93); p = p - np.maximum(t, 0)[:, None] * wd; q = p - 1.6 * wd + (C.mundo(em(O[:, 0], O[:, 1], np.zeros(52))) - C.mundo(em(*(K + (O - K) * .93).T, np.zeros(52)))); fr = de_frente(O)[0]; X[A[3]] = C.pousa(q * tras + fr * (1 - tras), 8, .3)[0]
@@ -299,7 +302,7 @@ def poe_orelha(C, L, G, X, sg):
     for i in range(w + 1): b[i, 0] = N[i]; b[i, h] = N[(2 * w + h - i) % 52]
     for j in range(h + 1): b[w, j] = N[w + j]; b[0, j] = N[(2 * w + 2 * h - j) % 52]
     u, v = np.linspace(0, 1, w + 1)[:, None, None], np.linspace(0, 1, h + 1)[None, :, None]; Q = (1 - v) * b[:, :1] + v * b[:, -1:] + (1 - u) * b[:1] + u * b[-1:] - (1 - u) * (1 - v) * b[0, 0] - u * (1 - v) * b[-1, 0] - (1 - u) * v * b[0, -1] - u * v * b[-1, -1]
-    X[M[1:-1, 1:-1].ravel()] = de_frente(Q[1:-1, 1:-1].reshape(-1, 2))[0]; return [A[i] for i in range(11)] + [M[1:-1, 1:-1].ravel()]
+    X[M[1:-1, 1:-1].ravel()] = de_frente(Q[1:-1, 1:-1].reshape(-1, 2))[0]; return [A[i] for i in range(12)] + [M[1:-1, 1:-1].ravel()]
 
 
 # the few places that hold the rest of the head, (column, row): (x, y, z) of the quiet head, in the frame of the numbers; each falls on the skin where it is nearest. Half a head: the other is its mirror.
@@ -356,7 +359,7 @@ def tece(G, C, conta=print):
     for i in range(6): q, _ = C.pousa(X[livre], 2, .8); X[livre] = q; X[livre] = (.5 * (W @ X) + .5 * X)[livre]
     # slid along the skin: the places that held it let go little by little; the lines of the face do not
     fino = np.zeros(n, bool); fino[preso] = True; orl = np.zeros(n, bool)
-    for sg in (1, -1): orl[G.aneis['orelha', sg][[0, 1, 2]].ravel()] = True; orl[G.aneis['orelha', sg][[5, 6, 7, 9, 10]].ravel()] = True; orl[G.aneis['orelha', sg][3:, list(range(35, 52)) + [0]].ravel()] = True; orl[G.aneis['orelha_c', sg].ravel()] = True
+    for sg in (1, -1): orl[G.aneis['orelha', sg][[0, 1, 2]].ravel()] = True; orl[G.aneis['orelha', sg][[5, 6, 8, 10, 11]].ravel()] = True; orl[G.aneis['orelha', sg][3:, list(range(35, 52)) + [0]].ravel()] = True; orl[G.aneis['orelha_c', sg].ravel()] = True
     nariz = np.array([k[0] == 'g' and abs(k[1]) <= 9 and 33 <= k[2] <= 46 for k in G.nomes]); borda = np.array([k[0] == 'g' and k[2] == 0 for k in G.nomes])
     for i in range(80):
         solta = ~fino & ~borda & ~(nariz & fixo) if i > 25 else ~fixo; Y = X + .55 * (W @ X - X); X[solta] = Y[solta]
@@ -364,7 +367,7 @@ def tece(G, C, conta=print):
         if i % 2 or i > 70: q, _ = C.pousa(X[~fino], 1, .5); X[~fino] = q
         X = (X + X[m] * [-1, 1, 1]) / 2; X[meio, 0] = 0
     X[~fino] = C.pousa(X[~fino], 3, .3)[0]; dentro = np.zeros(n, bool)
-    for sg in (1, -1): dentro[G.aneis['olho', sg][3:].ravel()] = True; dentro[G.aneis['orelha', sg][3:7, 1:34].ravel()] = True; dentro[G.aneis['narina', sg][2:].ravel()] = True; dentro[G.aneis['narina_c', sg].ravel()] = True
+    for sg in (1, -1): dentro[G.aneis['olho', sg][3:].ravel()] = True; dentro[G.aneis['orelha', sg][3:8, 1:34].ravel()] = True; dentro[G.aneis['narina', sg][2:].ravel()] = True; dentro[G.aneis['narina_c', sg].ravel()] = True
     dentro[G.aneis['linha', 1]] = True; dentro[G.aneis['boca', 1][3:].ravel()] = True; conta('  avessos', desfaz(G, C, X, dentro, 60)); X = (X + X[m] * [-1, 1, 1]) / 2; return X
 
 
@@ -402,7 +405,7 @@ def leva(G, X0, C0, C, conta=print):
         ids = np.unique(np.r_[G.aneis['orelha', sg][3:].ravel(), G.aneis['orelha', sg][1:3, 3:33].ravel(), G.aneis['orelha_c', sg].ravel()]); f = np.linalg.solve(A, (U0[ids] - o).T).T; f[:, 1] -= 1.1 * lo * sst(-17, -28, f[:, 1]); B, p = quadro_orelha(L1, sg); T[ids] = f @ B.T + p; orl.append(ids)
     # (the shell of the ear is a line too: left to the net alone its rim shrinks, and the lobe with it)
     k_ = np.arange(1, 34)
-    for sg in (1, -1): E1 = np.full((n, 3), np.nan); poe_orelha(C, L1, G, E1, sg); ids = G.aneis['orelha', sg][3:11][:, k_].ravel(); D1[ids] = E1[ids]
+    for sg in (1, -1): E1 = np.full((n, 3), np.nan); poe_orelha(C, L1, G, E1, sg); ids = G.aneis['orelha', sg][3:12][:, k_].ravel(); D1[ids] = E1[ids]
     orl = np.concatenate(orl); fixa[np.isfinite(D1[:, 0])] = True
     for sg in (1, -1): fixa[G.aneis['narina', sg][0]] = False; D1[G.aneis['narina', sg][0]] = np.nan
     d = np.where(fixa)[0]; T[d] = C.dobra(D1[d])
@@ -417,7 +420,7 @@ def leva(G, X0, C0, C, conta=print):
         e1 = X[i] - X[j]; cov = np.zeros((n, 3, 3)); np.add.at(cov, i, w[:, None, None] * e1[:, :, None] * e0[:, None, :]); U, s_, Vt = np.linalg.svd(cov); dt = np.linalg.det(U @ Vt); U[:, :, 2] *= np.sign(dt)[:, None]; R = U @ Vt
         r = .5 * np.einsum('ijk,ik->ij', R[i] + R[j], e0) * w[:, None]; B = np.zeros((n, 3)); np.add.at(B, i, r); Y = S.solve((B[livre] - Lp[livre][:, fixa] @ X[fixa]) + .06 * X[livre]); X[livre] = C.pousa(Y, 3, .3)[0]
     preso = fixa.copy()
-    for sg in (1, -1): preso[G.aneis['orelha', sg][3:7, 1:34].ravel()] = True
+    for sg in (1, -1): preso[G.aneis['orelha', sg][3:8, 1:34].ravel()] = True
     conta('  avessos', desfaz(G, C, X, preso, 60)); return X
 
 
@@ -769,7 +772,7 @@ def respira(X, e):
 # ------------------------------------------------------------------ the lines ------------------------------------------------------------------
 QUEM = {'pai': 'um', 'filha': 'dois'}
 # what the sculpture writes inside its own functions (cabeca.py, veste): where the middle of each brow runs, how wide it is, and where the hair begins
-SOBRANCELHA = {'um': ([(9.5, 10.5), (17, 12.6), (27, 14.8), (37, 15.2), (46, 11.8), (53, 6)], 1.12), 'dois': ([(10.5, 15.4), (18, 17.6), (28, 20.6), (38, 22.3), (46.5, 20.2), (53, 15.4)], .72)}
+SOBRANCELHA = {'um': ([(9.5, 10.5), (17, 12.6), (27, 14.8), (37, 15.2), (46, 11.8), (53, 6)], 1.12), 'dois': ([(10.5, 16.8), (18, 18.9), (28, 21.0), (38, 22.2), (46.5, 20.1), (53, 15.6)], .72)}
 
 
 def raiz_do_cabelo(quem):
@@ -850,7 +853,7 @@ def faz(pasta, quem=('pai', 'filha'), px=1024, conta=print):
         formas = dict(pisca=[palpebra(G, C, X, f) for f in (1 / 3, 2 / 3, 1.)], olha_baixo=palpebra(G, C, X, .52, .45), respira=respira(X, C.e)); H2 = cb.pessoa(QUEM[q]); cb.sorriso(H2, 2.4); C2 = Campo(H2); Y = leva(G, X, C, C2, conta); C.poe(); D = Y - X; D -= D * sst(-105, -135, X[:, 1])[:, None]; D *= sst(6, 20, X[:, 2])[:, None]; D[np.linalg.norm(D, axis=1) < .03] = 0; formas['sorriso'] = X + D; relogio(q + ': as formas')
         zw = imgs['zona'][np.clip((U[:, 1] * px).astype(int), 0, px - 1), np.clip((U[:, 0] * px).astype(int), 0, px - 1)]; zc = np.zeros(G.n, np.uint8); zc[G.F.ravel()] = np.repeat(G.Z, 4); zw = np.where(zc[dono] == 2, np.where(zw == 3, 3, 2), zw)
         L = linhas(G, C, X, QUEM[q]); grava(os.path.join(pasta, 'pele-%s.js' % q), pacote(q, X, dono, U, N, tan, zw, niv, formas, imgs, L)); grava(os.path.join(pasta, 'linhas-%s.json' % q), json.dumps(L, ensure_ascii=False).encode())
-        np.savez(os.path.join(pasta, 'assado-%s.tmp.npz' % q), **{k: (v if k == 'zona' else v.astype(np.float16) if k not in ('lugar', 'normal', 'relevo') else v) for k, v in imgs.items()}, v=X[dono].astype(F32), n=N[dono].astype(F32), f=T, uv=U.astype(F32), t=tan.astype(F32)); os.replace(os.path.join(pasta, 'assado-%s.tmp.npz' % q), os.path.join(pasta, 'assado-%s.npz' % q)); relogio(q + ': pronto, em ' + pasta)
+        np.savez(os.path.join(pasta, 'assado-%s.tmp.npz' % q), **{k: (v if k == 'zona' else v.astype(np.float16) if k not in ('lugar', 'normal', 'relevo') else v) for k, v in imgs.items()}, v=X[dono].astype(F32), n=N[dono].astype(F32), f=T, f1=niv[1], f2=niv[2], uv=U.astype(F32), t=tan.astype(F32)); os.replace(os.path.join(pasta, 'assado-%s.tmp.npz' % q), os.path.join(pasta, 'assado-%s.npz' % q)); relogio(q + ': pronto, em ' + pasta)
 
 
 def confere_globo(G, C, X, dono, niv, ol, conta=print):
@@ -862,5 +865,78 @@ def confere_globo(G, C, X, dono, niv, ol, conta=print):
         conta('  a pálpebra sobre o globo, lado %+d, por nível: %s mm' % (sg, ', '.join(r_)))
 
 
+# ------------------------------------------------------------------ under the wool ------------------------------------------------------------------
+def pacotes(arq):
+    """The packs written in a file: name -> what each holds."""
+    import re
+    t = open(arq, encoding='utf-8').read(); D = json.JSONDecoder(); return {m[1]: D.raw_decode(t, m.end())[0] for m in re.finditer(r'\.pacote\(\s*"([^"]+)"\s*,\s*', t)}
+
+
+def sob(pasta, panos, quem=('pai', 'filha'), conta=print):
+    """What the clothes hide of the far skin is taken off it, so that it can never come through them: a triangle goes when from no side at all is any of it seen past the wool. panos: the files of the clothes,
+    as they are worn. Rewrites the levels 1 and 2 of pele-*.js and bracos-*.js in the folder; the near level stays whole (it moves, and a collar opens)."""
+    de = lambda s, t: np.frombuffer(__import__('base64').b64decode(s), t); y = 1 - 2 * (np.arange(300) + .5) / 300; a = 2.399963 * np.arange(300); D = np.ascontiguousarray(np.stack([np.cos(a) * np.sqrt(1 - y * y), y, np.sin(a) * np.sqrt(1 - y * y)], 1), F32)
+    def pontos(d): c = np.array(d['caixa'], float); return (de(d['v'], '<u2').reshape(-1, 3) / 65535. * (c[3:] - c[:3]) + c[:3]) * 1000
+    for q in quem:
+        V, F, n = [], [], 0
+        for arq in panos:
+            for nome, d in pacotes(arq).items():
+                k = d.get('niveis', [{}])[0]; k = k if 'caixa' in k else dict(d, i=k.get('i')) if 'caixa' in d else {}
+                if not nome.endswith(':' + q) or 'v' not in k or nome.split(':')[0] in ('pele', 'bracos', 'olho'): continue
+                V.append(pontos(k)); F.append(de(k['i'], '<u4').reshape(-1, 3).astype(np.int32) + n); n += len(V[-1]); conta('  %s: %d triângulos de pano' % (nome, len(F[-1])))
+        if not V: conta('  %s: nenhum pano' % q); continue
+        V, F = np.ascontiguousarray(np.concatenate(V), F32), np.ascontiguousarray(np.concatenate(F)); m = (V.min(0) + V.max(0)) / 2; raio = float(np.linalg.norm(V.max(0) - V.min(0)) / 2 + 20)
+        for nome in ('pele', 'bracos'):
+            arq = os.path.join(pasta, '%s-%s.js' % (nome, q))
+            if not os.path.exists(arq): continue
+            chave, d = next(iter(pacotes(arq).items())); X = pontos(d); N = nrm(de(d['n'], '<i2').reshape(-1, 3) / 32767.); antes = [k['n'] for k in d['niveis']]
+            for k in d['niveis'][1:]:
+                T = de(k['i'], '<u4').reshape(-1, 3); w = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3] * 3, [.5, .5, 0], [0, .5, .5], [.5, 0, .5]]); p = np.einsum('gk,tkc->tgc', w, X[T]).reshape(-1, 3); g = nrm(np.einsum('gk,tkc->tgc', w, N[T]).reshape(-1, 3)); O = np.zeros(len(p), F32)
+                cb.lib().ceu(_p(V), _l(len(V)), _p(F), _l(len(F)), _p(np.ascontiguousarray(p, F32)), _p(np.ascontiguousarray(g, F32)), _l(len(p)), _p(D), _l(len(D)), _l(1400), _p(np.ascontiguousarray(m, F32)), _f(raio), _f(1.), _p(O)); fica = O.reshape(-1, 7).max(1) > .004
+                if 'bracos' in k: k['bracos'] = (lambda c: [[3 * int(c[a // 3]), 3 * int(c[(a + b) // 3] - c[a // 3])] for a, b in k['bracos']])(np.r_[0, np.cumsum(fica)])
+                k.update(i=b64(T[fica].astype('<u4')), n=int(3 * fica.sum()) if k['n'] == 3 * len(T) else int(fica.sum()))
+            conta('  %s: %s -> %s' % (chave, antes, [k['n'] for k in d['niveis']])); grava(arq, ('window.__GP.pacote(%s, %s);\n' % (json.dumps(chave), json.dumps(d))).encode())
+
+
+# ------------------------------------------------------------------ what the cut loses ------------------------------------------------------------------
+LUGARES = ('nariz', 'pálpebra', 'boca', 'orelha', 'testa', 'maçã', 'queixada', 'pescoço', 'crânio')
+
+
+def lugar_de(p, zona=None, e=1.):
+    """Which part of the head a place (mm of the world) is on: an index of LUGARES."""
+    x, y, z = np.abs(p[:, 0]) / e, p[:, 1] / e, p[:, 2] / e; r = np.full(len(p), 5); r[y > 12] = 4; r[(y > 50) | (z < 12)] = 8; r[(y < -56)] = 6; r[(y < -112 + .45 * np.maximum(40 - z, 0)) | ((z < -14) & (y < -30))] = 7
+    r[(np.hypot(x - 31, y * 1.15) < 21) & (z > 40)] = 1; r[(x < 27) & (y < -55) & (y > -82) & (z > 70)] = 2; r[(x < 19) & (y > -52) & (y < 8) & (z > 84)] = 0; r[(x > 60) & (np.abs(y + 14) < 40) & (z < 16) & (z > -36)] = 3
+    if zona is not None: r[zona == 6] = 3; r[(zona == 2) | (zona == 3)] = 1; r[zona == 1] = 2; r[zona == 4] = 0; r[(zona == 5) & (r != 3)] = 8
+    return r
+
+
+def contorno(C, V, F, giro, alto=0., longe=1600., campo=330., h=900):
+    """The outline of a net from one side, point by point (mm of the world), and how far outside it (+) or inside it (-) the clay's own outline passes."""
+    import barro; from skimage.measure import find_contours; from scipy.ndimage import gaussian_filter1d as g1
+    e = C.e; a, b = math.radians(giro), math.radians(alto); tras = np.array([math.sin(a) * math.cos(b), math.sin(b), math.cos(a) * math.cos(b)]); dx = nrm(np.cross([0, 1, 0], tras)); dy = np.cross(tras, dx); alvo = np.array([0, -40, 0]) * e; olho = alvo + longe * tras; w = int(h * .8); foc = h * longe / (campo * e)
+    v = V - olho; d = np.maximum(-(v @ tras), 1); S = np.ascontiguousarray(np.stack([w / 2 + (v @ dx) / d * foc, h / 2 - (v @ dy) / d * foc, -1 / d], 1), F32); Z, T, B = np.full(w * h, 1e30, F32), np.full(w * h, -1, np.int32), np.zeros((w * h, 2), F32); barro.lib().traca(_p(S), _p(np.ascontiguousarray(F, np.int32)), _l(len(F)), _l(w), _l(h), _p(Z), _p(T), _p(B)); m = (T >= 0).reshape(h, w); pts, nor = [], []
+    for c in find_contours(np.pad(m, 1).astype(float), .5):
+        c = c - 1
+        if len(c) < 60: continue
+        q = np.stack([g1(c[:, k], 1.6, mode='nearest') for k in (0, 1)], 1); t = np.stack([g1(c[:, k], 3., order=1, mode='nearest') for k in (0, 1)], 1); n = nrm(np.stack([t[:, 1], -t[:, 0]], 1)); pts.append(q[::4]); nor.append(n[::4])
+    p, n = np.concatenate(pts), np.concatenate(nor); i, j = np.clip(np.round(p - 2 * n).astype(int), 0, [h - 1, w - 1]).T; n = np.where(m[i, j][:, None], n, -n); i, j = np.clip(np.round(p - 2 * n).astype(int), 0, [h - 1, w - 1]).T; k = i * w + j; ok = (T[k] >= 0) & (p[:, 0] < h * .97); p, n, k = p[ok], n[ok], k[ok]; bb = np.stack([1 - B[k].sum(1), B[k, 0], B[k, 1]], 1); onde = (V[F[T[k]]] * bb[..., None]).sum(1); mm = foc / longe
+    def bate(o): r = p + n * (o * mm)[:, None]; u = nrm(np.stack([(r[:, 1] + .5 - w / 2) / foc, (h / 2 - r[:, 0] - .5) / foc, -np.ones(len(r))], 1) @ np.stack([dx, dy, tras])); return C.raio(olho + (longe - 260) * u, u, 520, .12) >= 0
+    os_ = np.arange(-4, 4.1, .5); H = np.array([bate(np.full(len(p), o)) for o in os_]); fora = len(os_) - 1 - np.argmax(H[::-1], 0); nada = ~H.any(0); lo = os_[fora]; hi = lo + .5
+    for _ in range(3): me = (lo + hi) / 2; b_ = bate(me); lo = np.where(b_, me, lo); hi = np.where(b_, hi, me)
+    o = (lo + hi) / 2; o[nada] = -4; o[H[-1]] = 4; return onde, o
+
+
+def mede(pasta, quem=('pai', 'filha'), conta=print, lados=8):
+    """The net against the clay it was cut from, as a lens sees them: how far its outline lies from the clay's, from eight sides, at each level (mm); and the skin it shows — the net alone, with its relief, and
+    with the relief one and two steps down the picture's ladder — against the field's (degrees). Both by place of the head."""
+    def linha(nome, v, r, u): conta('  %-34s ' % nome + '  '.join('%s %s' % (LUGARES[k], u % tuple(np.percentile(v[r == k], [50, 95, 99]))) for k in range(len(LUGARES)) if (r == k).sum() > 20))
+    for q in quem:
+        z = np.load(os.path.join(pasta, 'assado-%s.npz' % q)); C = Campo(cb.pessoa(QUEM[q])); C.globo(False); V = z['v'].astype(float); conta(q)
+        for i, F in enumerate((z['f'], z['f1'], z['f2'])): R = [contorno(C, V, F, a) for a in np.arange(lados) * 360 / lados]; p, o = np.concatenate([a for a, _ in R]), np.concatenate([b for _, b in R]); r = lugar_de(p, None, C.e); m = (p[:, 1] > -150 * C.e) & (np.abs(o) < 3.99); linha('nível %d, o contorno (mm)' % i, np.abs(o[m]), r[m], '%.2f/%.2f/%.2f'); conta('    p50 %.2f p95 %.2f p99 %.2f; a malha por dentro do barro em média %+.2f' % (*np.percentile(np.abs(o[m]), [50, 95, 99]), o[m].mean()))
+        U, T, N, tan = z['uv'], z['f'], z['n'].astype(float), z['t'].astype(float); lado = z['relevo'].shape[0]; k, tr, w = tinta(U, T, lado); k = np.flatnonzero(k); rng = np.random.default_rng(3); s_ = rng.choice(len(k), min(len(k), 150000), replace=False); k, tr, w = k[s_], tr[s_], w[s_]; f = T[tr]; de = lambda v: (v[f] * w[..., None]).sum(1); n = nrm(de(N)); t = nrm(de(tan[:, :3])); b = nrm((np.cross(N[f], tan[f, :3]) * tan[f, 3:] * w[..., None]).sum(1)); r = lugar_de(z['lugar'].reshape(-1, 3)[k], z['zona'].ravel()[k], C.e); g = z['normal'].reshape(-1, 3)[k]; graus = lambda a: np.degrees(np.arccos(np.clip((nrm(a) * g).sum(1), -1, 1)))
+        linha('a pele: só a malha (graus)', graus(n), r, '%.0f/%.0f/%.0f'); im = np.round((z['relevo'] * .5 + .5) * 255) / 255 * 2 - 1
+        for d in (1, 2, 4): c = im[:lado // d * d, :lado // d * d].reshape(lado // d, d, lado // d, d, 3).mean((1, 3)); e = c[(k // lado) // d, (k % lado) // d]; linha('  com o relevo, um ponto em %d' % d ** 2, graus(t * e[:, :1] + b * e[:, 1:2] + n * e[:, 2:]), r, '%.0f/%.0f/%.0f')
+
+
 if __name__ == '__main__':
-    a = sys.argv[1:]; faz(a[0], tuple(x for x in a[1:] if x in QUEM) or tuple(QUEM), next((int(x[3:]) for x in a if x.startswith('px=')), 1024))
+    a = sys.argv[1:]; quem = tuple(x for x in a[1:] if x in QUEM) or tuple(QUEM); mede(a[0], quem) if 'mede' in a else sob(a[0], [x for x in a[2:] if x.endswith('.js')], quem) if 'sob' in a else faz(a[0], quem, next((int(x[3:]) for x in a if x.startswith('px=')), 1024))
