@@ -17,6 +17,7 @@ exports.load = function (o) {
   G.Realm.shapes(); G.Build3D.init(THREE, G.Realm);
   // (the people's meshes in a scene of their own: no renderer, nothing drawn — the instances counted)
   const scene = new THREE.Scene(); const realm = Object.assign(Object.create(G.Realm), { scene: () => scene, renderer: () => null, camera: o.camera || (() => null) }); // (root: another copy of the game; camera: the eye, for the field and the levels)
+  if (o.medidor) { G.Medidor.init({ getContext: () => ({}) }); G.Medidor.cena(scene); } // (each mesh knows whose it is: the ceilings counted, G-G1)
   G.People3D.init(THREE, realm);
   return { G, M, scene, THREE };
 };

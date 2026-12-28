@@ -20,7 +20,7 @@
   const Anim = G.Anim3D = G.Anim3D || {};
   let THREE = null, R3 = null, scene = null;
   const TAU = Math.PI * 2, MD = G.Esqueleto.HOJE.MED; // (the body's measures: js/esqueleto.js, D-1461)
-  const MAX = 96, MAXC = 320; // (full bodies, and the simple figures of the crowd further off)
+  const HOJE = G.Niveis.HOJE, MAX = HOJE.cabem.gente, MAXC = HOJE.cabem.multidao; // (full bodies, and the simple figures of the crowd further off: the ladder's, js/niveis3d.js)
   // the parts of a body: [name, shape, x, y, z of its size]
   const PARTS = [
     ['pelvis', 'box', 0.34, 0.16, 0.2], ['torso', 'box', 0.38, 0.5, 0.22], ['head', 'sph', 0.24, 0.27, 0.25], ['hair', 'sph', 0.26, 0.22, 0.27], ['hairL', 'box', 0.22, 0.3, 0.07],
@@ -1716,7 +1716,7 @@
     // (the eye: how far each one is from it picks the fine body or the lighter one — the camera, not the body it follows)
     const cam = R3.camera ? R3.camera() : null; seenAt[0] = cam ? cam.position.x : focus.X; seenAt[1] = cam ? cam.position.z : focus.Z; field(cam, q);
     { const sk = R3.LT && R3.LT.sky; if (sk) RIM.value = 0.2 * G.clamp((0.3 * sk[0] + 0.6 * sk[1] + 0.1 * sk[2]) / 1.2, 0.15, 1); }
-    const R = q.view * 0.22; const R2 = R * R; const RC = q.view * 0.55, RC2 = RC * RC; // (full bodies near; the crowd out to here)
+    const R = q.view * HOJE.inteiros; const R2 = R * R; const RC = q.view * HOJE.multidao, RC2 = RC * RC; // (full bodies near; the crowd out to here)
     const av = P3.avatar, fora = P3.fora; P3.fora = null; frameNo++; vt += dt;
     // the nearest people first, as many as the machine is told to carry
     const near = NEAR; near.length = 0;
@@ -1810,14 +1810,14 @@
       // eased: Anim.track, D-344; inside a building drawn open, and in and out of one, on the plan's walk: the way, D-750)
       const pX = s.X, pZ = s.Z; const wayOn = wayStep(s, v, pl, dt); if (!wayOn) Anim.track(s, v, Xw, Zw, !!pl, dt, TL); const X = s.X, Z = s.Z;
       if (s.gone) continue; // (through the door of a building not drawn open: no more drawn)
-      s.lod = lodAt(s.lod, (s.X - seenAt[0]) ** 2 + (s.Z - seenAt[1]) ** 2);
+      s.lod = G.Niveis.corpo(s.lod, (s.X - seenAt[0]) ** 2 + (s.Z - seenAt[1]) ** 2);
       // (far off — the last level of detail —, or out of the eye's field the last frame: the pose made again every second frame, or
       // every third farther than twice its edge or unseen, each one on their own beat by their id; between, the last pose goes along
       // with them — where they are and their turn are every frame's, the ground under them the last pose's. The time of the frames
       // between is the next pose's: the stride's phase never lags their way, D-591 — only while the frames are short: the animator takes
       // a tenth of a second at most a pose, and three frames of a slow machine would lose time to it, L-1772)
       const pr = pairOf.get(v.id) || null; s.dtA = (s.dtA || 0) + dt;
-      const beat = (s.lod < 2 && !s.cull) || pr || !s.made || dt > 0.045 ? 1 : s.cull || (s.X - seenAt[0]) ** 2 + (s.Z - seenAt[1]) ** 2 > 4 * LODD[1] * LODD[1] ? 3 : 2;
+      const beat = (s.lod < 2 && !s.cull) || pr || !s.made || dt > 0.045 ? 1 : s.cull ? 3 : G.Niveis.batida((s.X - seenAt[0]) ** 2 + (s.Z - seenAt[1]) ** 2);
       const fresh = beat === 1 || (frameNo + v.id) % beat === 0;
       // (the world walks them over a boulder's tile: the feet go up onto the stone and down again, a quick step — never through it;
       // inside, on the floor, the bed, the bench the plan has there)
@@ -1903,7 +1903,7 @@
       const X = c.x * TL + (fell ? fell.ox : 0), Z = c.y * TL + (fell ? fell.oz : 0); if ((X - focus.X) ** 2 + (Z - focus.Z) ** 2 > R2) continue; if (fora && fora(c.vid, X, Z, true)) continue;
       const stg = G.Carnage.stage(c); if (stg === 'bones') continue;
       P3.dead++; const Y = W.groundH(c.x, c.y) * HM; if (!inField(X, Y, Z, 1)) { culled++; continue; } // (in reach: counted, drawn where seen)
-      const L = P3.look(c.look); if (stg !== 'fresh') L.skin = stg === 'rot' ? '#8a8a6a' : '#7a6a5a'; else if (c.pose === 'burnt') L.skin = c.look.skin; L.lod = lodAt(cLod.get(c.id) || 0, (X - seenAt[0]) ** 2 + (Z - seenAt[1]) ** 2); cLod.set(c.id, L.lod); // (burnt: what the fire left, the world's mark over the feição's skin — L-1678)
+      const L = P3.look(c.look); if (stg !== 'fresh') L.skin = stg === 'rot' ? '#8a8a6a' : '#7a6a5a'; else if (c.pose === 'burnt') L.skin = c.look.skin; L.lod = G.Niveis.corpo(cLod.get(c.id) || 0, (X - seenAt[0]) ** 2 + (Z - seenAt[1]) ** 2); cLod.set(c.id, L.lod); // (burnt: what the fire left, the world's mark over the feição's skin — L-1678)
       P3.body(idx++, X, Y, Z, fell ? fell.yaw : G.hash(c.id) * TAU, fell ? fell.pose : DEAD[c.id % DEAD.length], L, null);
     }
     if (cLod.size > 400) cLod.clear();
@@ -1977,19 +1977,16 @@
     if (skin) {
       for (const e of G.Body3D.check()) out.push(e);
       // (the lighter bodies only far from the eye: nobody inside a level's edge, less its margin, drawn lighter)
-      for (let r = 0; r < G.Body3D.rows; r++) { const a = G.Body3D.at(r); if (!a || !a[7]) continue; const d = Math.hypot(a[0] - seenAt[0], a[2] - seenAt[1]); if (d < LODD[a[7] - 1] - 1.5) { out.push(`corpo ${r}: o corpo de nível ${a[7]} a ${d.toFixed(1)} m do olho`); break; } }
+      for (let r = 0; r < G.Body3D.rows; r++) { const a = G.Body3D.at(r); if (!a || !a[7]) continue; const d = Math.hypot(a[0] - seenAt[0], a[2] - seenAt[1]); if (d < G.Niveis.minimo(a[7])) { out.push(`corpo ${r}: o corpo de nível ${a[7]} a ${d.toFixed(1)} m do olho`); break; } }
     }
     // (who was left undrawn this frame was outside the eye's field: nobody standing in it)
     if (FR.on) for (const [id, s] of vis) if (s.cull) { FR.s.center.set(s.X, s.Y + 0.9, s.Z); FR.s.radius = 0.3; if (FR.f.intersectsSphere(FR.s)) { out.push(`pessoa ${id}: fora do desenho, mas à vista`); break; } }
     return out;
   };
   const seenAt = [0, 0]; // (where the eye was when the people were last drawn: what picks the lighter bodies, and the verifier's)
-  // the levels of detail by the distance from the eye: the fine body near, a lighter one from LODD[0] metres, the lightest
-  // (a few hundred triangles) from LODD[1] — a metre either side of each edge, so nobody standing on it flickers between two
-  const LODD = [12, 26];
-  function lodAt(prev, d2) { let l = 0; for (let k = 0; k < LODD.length; k++) { const e = LODD[k] + (prev > k ? -1 : 1); if (d2 > e * e) l = k + 1; } return l; }
+  // (the levels of detail by the distance from the eye are the ladder's: G.Niveis, js/niveis3d.js — D-1410)
   const cLod = new Map(); // (the corpses' levels: id → level)
-  P3.LODD = LODD; P3.cull = true; P3.culled = 0; // (cull: off only to measure what it saves)
+  P3.cull = true; P3.culled = 0; // (cull: off only to measure what it saves)
   // the eye's field this frame: who is outside it — and whose shadow is too — is not drawn (only seen: the world is the same)
   const FR = { on: false };
   function field(cam, q) {
@@ -2011,5 +2008,5 @@
   const RIM = (G.Body3D && G.Body3D.rim) || { value: 0.2 }; // (the edge light, shared by the skin and the pieces)
 
   // what the beasts of the same frame draw with too (js/feras3d.js, D-1486) — the one door: the same matrices, colours and field
-  P3.comum = { M, mats, color, groundY, inField, seenAt, LODD, scan };
+  P3.comum = { M, mats, color, groundY, inField, seenAt, scan };
 })(window.G);

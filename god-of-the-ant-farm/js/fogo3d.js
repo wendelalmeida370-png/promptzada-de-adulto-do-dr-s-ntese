@@ -18,6 +18,7 @@
   const Fg = G.Fogo3D = { n: 0 };
   const MAXQ = Fg.MAX = 28, LADO = Fg.LADO = 48;
   let THREE = null, R3 = null, malha = null, tex = null, dados = null, fatia = 0, quer = false, U = null, M = null;
+  const ONDE = [0, 0, 0]; // (the fire that asked for the noise)
   const aA = new Float32Array(MAXQ * 4), aS = new Float32Array(MAXQ * 4);
   // ------------------------------ the noise ------------------------------
   // (four noises in one picture of LADO³, each two sizes of a noise that comes round — the same on a face and on the one across
@@ -40,11 +41,11 @@
             mix(mix(d(i0, j0, k1, fx, fy, fz - 1), d(i1, j0, k1, fx - 1, fy, fz - 1), ux), mix(d(i0, j1, k1, fx, fy - 1, fz - 1), d(i1, j1, k1, fx - 1, fy - 1, fz - 1), ux), uy), uz); } } });
     const at = k * LADO * LADO * 4; for (let i = 0; i < V.length; i++) dados[at + i] = Math.max(0, Math.min(255, Math.round((0.5 + V[i] * 0.72) * 255)));
   }
-  // (as much of it as this frame has time for; when it is all there, the body is put in the scene)
+  // (as much of it as the queue gives this frame — true when it is all there and the body in the scene; it took four milliseconds of its own, D-1417)
   function faz(ms) {
-    if (!dados) { sementes(); return; } const t0 = performance.now(); while (fatia < LADO && performance.now() - t0 < ms) assa(fatia++); if (fatia < LADO) return; GR = null;
+    if (malha) return true; if (!dados) { sementes(); return false; } const t0 = performance.now(); while (fatia < LADO && performance.now() - t0 < ms) assa(fatia++); if (fatia < LADO) return false; GR = null;
     if (!tex) { tex = new THREE.Data3DTexture(dados, LADO, LADO, LADO); tex.format = THREE.RGBAFormat; tex.type = THREE.UnsignedByteType; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.wrapS = tex.wrapT = tex.wrapR = THREE.RepeatWrapping; tex.unpackAlignment = 1; tex.needsUpdate = true; }
-    monta();
+    monta(); return true;
   }
   // ------------------------------ the burning air ------------------------------
   const VERT = `attribute vec4 aA; attribute vec4 aS; uniform float uFogN; uniform float uFogF;
@@ -113,7 +114,7 @@
     g.setAttribute('aA', new THREE.InstancedBufferAttribute(aA, 4).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aS', new THREE.InstancedBufferAttribute(aS, 4).setUsage(THREE.DynamicDrawUsage));
     U.uN.value = tex;
     malha = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: U, vertexShader: VERT, fragmentShader: FRAG }), MAXQ);
-    malha.count = 0; malha.frustumCulled = false; malha.renderOrder = 4; malha.instanceMatrix.setUsage(THREE.DynamicDrawUsage); R3.scene().add(malha);
+    malha.count = 0; malha.frustumCulled = false; malha.renderOrder = 4; malha.instanceMatrix.setUsage(THREE.DynamicDrawUsage); R3.scene().add(malha); malha.userData.peca = 'fogo';
   }
   // ------------------------------ the doors ------------------------------
   // (pu: the shared uniforms of fx3d.js — the fog's, the grade's)
@@ -123,11 +124,11 @@
   Fg.PASSOS = [0, 14, 28, 42];
   Fg.nivel = q => (!q || !q.lights ? 0 : q.lights >= 4 ? 3 : q.lights >= 3 ? 2 : 1);
   // (a new frame: none asked for yet; where one was asked for in the last, a few slices more of the noise)
-  Fg.comeca = function () { if (quer && !malha) faz(4); quer = false; Fg.n = 0; };
+  Fg.comeca = function () { if (quer && !malha) G.Fila.pede('fogo:ruido', { prio: 'natureza', perto: ONDE, pagina: true, passo: faz }); quer = false; Fg.n = 0; };
   // a fire asked for this frame: its bed (lt: w × d, round when it has a r, ry, alto), where, whose, how near the eye (1 at hand, less far off);
   // false while it cannot be drawn so — the tongues of cards, then
   Fg.poe = function (X, Y, Z, lt, seed, perto) {
-    if (!R3 || !Fg.nivel(R3.Q()) || Fg.n >= MAXQ) return false; quer = true; if (!malha) return false;
+    if (!R3 || !Fg.nivel(R3.Q()) || Fg.n >= MAXQ) return false; quer = true; if (!malha) { ONDE[0] = X; ONDE[1] = Y; ONDE[2] = Z; return false; }
     const i = Fg.n++, H = lt.alto * 1.25; M.makeRotationY(lt.ry || 0); M.setPosition(X, Y, Z); malha.setMatrixAt(i, M);
     aA[i * 4] = lt.w / 2; aA[i * 4 + 1] = lt.d / 2; aA[i * 4 + 2] = H; aA[i * 4 + 3] = lt.r > 0 ? 1 : 0;
     aS[i * 4] = G.hash(seed * 13 + 7); aS[i * 4 + 1] = 1.15 / Math.pow(H, 0.75); aS[i * 4 + 2] = 1.9 * Math.sqrt(H); aS[i * 4 + 3] = perto === undefined ? 1 : perto;

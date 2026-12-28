@@ -257,7 +257,7 @@
     // (the neutral curve keeps the colours the god's view paints: ACES would darken and wash them; the exposure follows the
     // hour — light(): the eye opens a little at dusk and at night, as ours does)
     renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0; renderer.outputColorSpace = THREE.SRGBColorSpace;
-    scene = new THREE.Scene();
+    scene = new THREE.Scene(); G.Medidor.init(renderer); G.Medidor.cena(scene); G.Blocos3D.init(THREE, renderer); G.Pilha3D.init(THREE, renderer); // (what each piece of the frame costs; the pictures in the card's blocks; the layers round the eye — G-G1)
     camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1600);
     // the light of the hour, the air and the sky — a hemisphere and one key light, the picture of the light of the flames round
     // the body, the dome with its sun, moon, clouds and stars: the sky's (ceu3d.js, 21d)
@@ -310,7 +310,7 @@
   }
   function applyQuality() {
     const q = R3.Q();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * q.scale);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * q.scale * G.Medidor.escala());
     renderer.shadowMap.enabled = !!q.shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = (q.shadowEvery | 0) <= 1; renderer.shadowMap.needsUpdate = true; // (light() asks for it every n frames)
     G.Ceu3D.quality(q); // (the sun's picture of the shadows, the sky in its cheap way where no grain is drawn: the sky's)
@@ -338,6 +338,8 @@
     resize();
   }
   const STALE = { a: NaN, b: NaN, c: NaN, d: NaN, e: NaN }; // (a signature no picture has: what carries it is made again)
+  R3.escala = () => { if (!renderer) return; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * R3.Q().scale * G.Medidor.escala()); resize(); }; // (the brake's: the picture's size alone, nothing made again)
+  R3.cardName = () => (renderer ? cardName() : '');
   function resize() { if (!renderer) return; const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); G.Post3D && G.Post3D.resize && G.Post3D.resize(); }
 
   // ------------------------------ the ground of a chunk ------------------------------
@@ -816,7 +818,7 @@
   R3.setDepth = k => { if (scene) scene.scale.y = k; };
   R3.frame = function (rdt, focus, budget) {
     if (!R3.on || !renderer) return;
-    U.time.value += rdt;
+    G.Medidor.comeca(); U.time.value += rdt; G.Niveis.quadro();
     // (the hour's light, the sky, the air; the sun's picture of the shadows round the focus: the sky's — ceu3d.js, 21d)
     const LK = G.Ceu3D.light(focus);
     // (the water: the key light on it, the sky's light on it, the bed under it)
@@ -827,7 +829,7 @@
     G.Ground3D.tick(focus);
     // (the clouds' shadows move as the sky's clouds do; darker under a bright sun, none at night)
     G.Ground3D.clouds(0, 0, skyU.cover.value, 0); // (the clouds' shadows are the sky's now, on every material along the key light — ceu3d.js: gxLightAt —, not the land's own)
-    if (focus) stream(focus.X, focus.Z, (budget === undefined ? 6 : budget) * R3.folga);
+    if (focus) { G.Medidor.abre('chao'); try { stream(focus.X, focus.Z, (budget === undefined ? 6 : budget) * R3.folga); } finally { G.Medidor.fecha('chao'); } }
     const livre = R3.folga <= 1;
     G.Build3D && G.Build3D.insideTick && G.Build3D.insideTick(rdt, focus); // (the insides round the body: before the people who stand in them)
     olhaSala(); // (what of the outside the eye's room lets it see: before who draws it)
@@ -836,6 +838,7 @@
     G.FX3D && G.FX3D.update && G.FX3D.update(rdt, focus);
     G.Dragon3D && G.Dragon3D.update && G.Dragon3D.update(rdt, focus);
     G.Grass3D && G.Grass3D.update && G.Grass3D.update(rdt, focus, camera);
+    G.Fila.quadro(R3.folga, rdt); G.Pilha3D.quadro(camera.position.x, camera.position.z); // (what is made in slices, for all: two milliseconds — js/fila3d.js, 852 —; the layers follow the eye)
     R3.folga = 1;
     G.Agua3D.frame(); // (21c: a new frame — the picture behind the water copied again, where the quality has it)
     // (the flames' lights' pictures of the shadows, in a pass of their own: only what stands in the insides casts — D-707)
@@ -844,7 +847,7 @@
     const hid = portalCull(); escondidos = hid; quadroN++; if (ordem !== sala) { ordem = sala; renderer.setOpaqueSort(sala ? dentroPrimeiro : null); }
     if (!(G.Post3D && G.Post3D.render(scene, camera))) renderer.render(scene, camera); // (the post-processing, where the quality has it)
     escondidos = null; if (hid) for (const g of hid) g.visible = true;
-    R3.info = renderer.info;
+    G.Medidor.termina(); R3.info = renderer.info;
     if (rdt > 0) R3.fps = R3.fps ? R3.fps * 0.95 + (1 / rdt) * 0.05 : 1 / rdt;
     pesa(rdt, livre);
   };

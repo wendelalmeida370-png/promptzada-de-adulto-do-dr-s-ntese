@@ -16,14 +16,14 @@
 // ============================================================
 (function (G) {
   const W = G.W, P3 = G.People3D, TAU = Math.PI * 2;
-  const { M, mats, color, groundY, inField, seenAt, LODD, scan } = P3.comum;
+  const { M, mats, color, groundY, inField, seenAt, scan } = P3.comum;
   // (count: the beasts drawn in the last frame; peles: those of them drawn as one skin; cortadas: those left out, outside the eye's field)
   const Fe = G.Feras3D = { count: 0, peles: 0, cortadas: 0 };
   // (the names they had in the old house, for whoever asks People3D: the counts are read here, never kept twice)
   Object.defineProperties(P3, { beasts: { get: () => Fe.count }, beastSkins: { get: () => Fe.peles }, bculled: { get: () => Fe.cortadas } });
   let THREE = null, R3 = null, beastMesh = null, fauna = false;
   const darker = (hex, f) => { const r = G.hex2rgb(hex); return '#' + r.map(v => Math.max(0, Math.min(255, Math.round(v * f))).toString(16).padStart(2, '0')).join(''); };
-  const MAXA = 64; // (how many beasts, in the pieces and as skins)
+  const MAXA = G.Niveis.HOJE.cabem.bichos, beastLod = G.Niveis.bicho; // (how many beasts, in the pieces and as skins; a beast's level of detail: the ladder's, D-1410)
   // the pieces of old, made between the people's own and the crowd's, of the same shapes and the same light
   Fe.pecas = function (three, realm, geo, mat) {
     THREE = three; R3 = realm; const scene = realm.scene();
@@ -270,13 +270,6 @@
     const GX = FA.Gest; const eye = GX ? GX.P[GX.I.EYE] : 0;
     s.fl = beastLod(s.fl || 0, (X - seenAt[0]) ** 2 + (Z - seenAt[1]) ** 2, G.Fauna3D.sizeOf(a.kind) * sc / G.Fauna3D.scaleOf(a.kind)); s.fs = bframe; // (drawn as a skin this frame: the verifier's, L-1777)
     G.Fauna3D.put(row, R, a.kind, FA.coat(THREE, a), s.fl, X, Y, Z, fly, marksOf(a, sp, s, G.clamp(eye, 0, 1)));
-  }
-  // (a beast's level of detail, D-322: the people's edges from the eye — LODD — as far again as the beast is bigger than a person, a
-  // metre either side so nothing standing on an edge flickers; the small ones never fine past a few metres; the lightest preset sooner)
-  function beastLod(prev, d2, size) {
-    const k = Math.max(0.42, size / 1.75) * (G.Realm && G.Realm.Q && G.Realm.Q().lod < 0.7 ? 0.6 : 1); let l = 0;
-    for (let i = 0; i < LODD.length; i++) { const e = LODD[i] * k + (prev > i ? -1 : 1); if (d2 > e * e) l = i + 1; }
-    return l;
   }
   P3.beastLod = beastLod; // (for the tests)
   const SPX = { browse: false, swish: 1 };

@@ -202,9 +202,13 @@ void main() {
     M.ao = mk(AOFS, M.aoU, { NS: want.ao >= 2 ? 12 : 8 });
     if (M.vl) M.vl.dispose(); M.vl = want.vl ? mk(VLFS, M.vlU, { NS: want.vl >= 2 ? 24 : 16 }) : null;
     const d = {}; if (want.ao) d.AO = 1; if (want.bloom) d.BLOOM = 1; if (want.rays) d.RAYS = 1; if (want.vl) d.VL = 1; M.comp = mk(COMPFS(), M.compU, d);
+    for (const [n, L] of [['oclusao', [M.ao, M.blur]], ['brilho', [M.pre, M.down, M.up]], ['raios', [M.rmask, M.rblur]], ['ar', [M.vl, M.vlb]]]) for (const m of L) if (m) m.userData.peca = n; // (whose each pass is: js/medidor.js)
   }
+  // (the meter's switches: a pass left out, and given back by the quality it came from — js/medidor.js)
+  const SEM = new Set(); const pede = q => ({ ao: SEM.has('oclusao') ? 0 : q.ao | 0, bloom: SEM.has('brilho') ? 0 : q.bloom | 0, rays: SEM.has('raios') ? 0 : q.rays | 0, vl: SEM.has('ar') ? 0 : q.vlight | 0 });
+  P3.chaves = function () { for (const [n, titulo] of [['oclusao', 'sombra de contato'], ['brilho', 'brilho'], ['raios', 'raios do sol'], ['ar', 'luz no ar']]) G.Medidor.peca(n, { titulo, vale: () => !SEM.has(n), poe: k => { if (k) SEM.delete(n); else SEM.add(n); P3.quality(R3.Q()); } }); };
   P3.quality = function (q) {
-    if (!M) return; const nw = { ao: q.ao | 0, bloom: q.bloom | 0, rays: q.rays | 0, vl: q.vlight | 0 };
+    if (!M) return; const nw = pede(q);
     const changed = nw.ao !== want.ao || nw.bloom !== want.bloom || nw.rays !== want.rays || nw.vl !== want.vl; want = nw;
     P3.on = !P3.failed && (want.ao > 0 || want.bloom > 0);
     if (!P3.on) { free(); return; }
@@ -212,7 +216,7 @@ void main() {
     P3.resize();
   };
   function free() { for (const r of [rtS, rtA, rtB, ...BL, ...rtR, ...rtV]) if (r) r.dispose(); rtS = rtA = rtB = null; BL = []; rtR = []; rtV = []; size = [0, 0]; }
-  P3.release = free;
+  P3.release = free; P3.chaves();
   P3.resize = function () {
     if (!P3.on || !ren) return; const v = ren.getDrawingBufferSize(new THREE.Vector2()); const w = Math.max(1, v.x | 0), h = Math.max(1, v.y | 0);
     if (w === size[0] && h === size[1] && rtS) return; free(); size = [w, h];
@@ -304,7 +308,7 @@ void main() {
   };
   // (for the verifier: the passes and their pictures as the quality wants them, and nothing that is not a number)
   P3.check = function () {
-    const out = []; if (!M || P3.failed) return out; const q = R3.Q();
+    const out = []; if (!M || P3.failed) return out; const q = pede(R3.Q());
     if (P3.on !== (q.ao > 0 || q.bloom > 0)) out.push(`pós-processamento ${P3.on ? 'ligado' : 'desligado'} numa qualidade que ${P3.on ? 'não' : ''} o pede`);
     if (P3.on && rtS) { const v = ren.getDrawingBufferSize(new THREE.Vector2()); if (rtS.width !== v.x || rtS.height !== v.y) out.push(`imagem do pós ${rtS.width}×${rtS.height}, a tela ${v.x}×${v.y}`); if (want.ao && !rtA) out.push('sombra de contato sem imagem'); if (want.bloom && BL.length !== NB) out.push(`brilho com ${BL.length} degraus`); if (want.rays && rtR.length !== 2) out.push(`raios de sol com ${rtR.length} imagens`); if (want.vl && rtV.length !== 2) out.push(`a luz no ar com ${rtV.length} imagens`); }
     for (const k of ['uExp', 'uAOK', 'uBloomK', 'uRayK', 'uVLK']) if (!Number.isFinite(M.compU[k].value)) out.push(`pós: ${k} não é número`);
