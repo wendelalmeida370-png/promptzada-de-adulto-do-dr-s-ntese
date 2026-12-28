@@ -302,8 +302,10 @@ vec3 b3eye(vec3 skin, bool lidded) {
   vec3 ic = mix(iris * 0.3, iris * 1.3, smoothstep(0.809, 0.925, a)) * (1.0 + 0.25 * smoothstep(0.0, -0.5, dot(d - g * a, vec3(0.0, 1.0, 0.0))));
   float fib = 1.0 - smoothstep(0.0, 0.06, fwidth(a) * 30.0); ic *= 1.0 + 0.12 * fib * sin(atan(d.x - g.x, d.y - g.y) * 22.0);
   c = mix(c, ic, ir); c = mix(c, vec3(0.02, 0.016, 0.015), smoothstep(0.961 - aw, 0.961 + aw, a));
-  // (the glint: one, small, at the pupil's edge — the sky in a wet eye. Two, and a big one that the lid cut into a half moon, stared — L-2822)
-  float hl = dot(d, normalize(g + vec3(-0.15, 0.1, 0.0))); float gl = smoothstep(0.9915 - aw * 0.5, 0.9965, hl);
+  // (the glint: one, small, at the pupil's edge — the sky in a wet eye. Two, and a big one that the lid cut into a half moon, stared — L-2822.
+  // Where a pixel is wider than it, it spreads over the pixel and gives no more light than from near: or the eyes burn white across a street — L-2882)
+  vec3 gf = fwidth(d); float gr = 0.0085 + dot(gf, gf) * 0.125, hl = dot(d, normalize(g + vec3(-0.15, 0.1, 0.0)));
+  float gl = smoothstep(1.0 - 1.5 * gr, 1.0 - 0.5 * gr, hl) * 0.0085 / gr;
   // (the lids: the upper one comes down with the blink; it opens wide in fear and awe, lowers in a glare, droops at the
   // outer corner in grief; the lower one rises as the cheeks do in a smile; their edges a dark line of lashes)
   float up = 0.42 + 0.24 * x.y - 0.16 * m.z - 0.1 * x.z - 0.2 * x.x * max(0.0, outer + 0.2);
@@ -663,7 +665,8 @@ float b3aba() {
       sh.fragmentShader = pb + '#define RIM (0.14 - 0.11 * b3sk)\n' + (TEX ? G.Ground3D.texGLSL() : '#define B3_NOTEX\n') + 'uniform highp sampler2D uBody; uniform float uRim; uniform float uFadeRow; uniform float uFade; uniform vec4 uPele; uniform float uExpo;\n' + VARY + PAINT + sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHT)
         // (the weave: a hole where the screen's noise is under the fade — the same pixels from frame to frame, no shimmer)
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uFade > 0.0 && float(vRowI) == uFadeRow && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < uFade * 0.85) discard;\n')
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = b3paint(); diffuseColor.rgb *= mix(1.0, max(vAO, b3fk > 0.5 ? 0.8 : 0.6), b3sk > 0.0 ? 0.28 * b3orb() : 0.75); // (less on the skin: the hollows of the modelled head, the same on every face)\n  vec4 b3chS = b3T(B3_CH_SWEAT_T); b3sw = b3sk * clamp(b3chS[B3_CH_SWEAT_C], 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.06 * b3sw; b3fundo = mix(0.35, 1.0, smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))); b3abaq = b3aba();')
+        // (the baked shade held on both sides: on a triangle seen edge on it is read from outside it, ten times one — a lone white point on a dark tunic, L-2881)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = b3paint(); diffuseColor.rgb *= mix(1.0, clamp(vAO, b3fk > 0.5 ? 0.8 : 0.6, 1.0), b3sk > 0.0 ? 0.28 * b3orb() : 0.75); // (less on the skin: the hollows of the modelled head, the same on every face)\n  vec4 b3chS = b3T(B3_CH_SWEAT_T); b3sw = b3sk * clamp(b3chS[B3_CH_SWEAT_C], 0.0, 1.0); diffuseColor.rgb *= 1.0 - 0.06 * b3sw; b3fundo = mix(0.35, 1.0, smoothstep(0.03, 0.2, dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)))); b3abaq = b3aba();')
         // (a soft light on the edges, as the old figures had: the people read against the ground — as bright as the sky of
         // the hour: at night it does not glow)
         // (by a flame a pale face keeps its shape: no channel at the top, L-2824)

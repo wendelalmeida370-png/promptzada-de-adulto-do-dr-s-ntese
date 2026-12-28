@@ -290,14 +290,14 @@ vec3 f3coat() {
   vec3 c = C.rgb;
   float iv = f3T(21).z; // (this beast's own: its pattern not its kin's, its coat a shade its own — D-324)
   c = f3pattern(c, p, C.w, Dk.rgb, Dk.w, X.x, X.y + iv * 31.0);
-  vec4 Bk = f3T(11); c = mix(c, Bk.rgb, vReg2.z * Bk.w);                                  // (the back's line)
+  vec4 Bk = f3T(11); c = mix(c, Bk.rgb, clamp(vReg2.z, 0.0, 1.0) * Bk.w);                 // (the back's line)
   vec4 Th = f3T(12); c = mix(c, Th.rgb, smoothstep(0.15, 0.85, vReg2.w) * Th.w);           // (the throat and breast)
   c = mix(c, Be.rgb, smoothstep(0.12, 0.8, vReg.x) * Be.w);                               // (the belly, lighter)
   if (C.w > 14.5 && C.w < 15.5) { float pl = fract(vReg2.x * 64.0); float bw = smoothstep(0.12, 0.8, vReg.x) * Be.w;   // (the dragon's belly: plates across it, a seam between each two)
     c = mix(c, c * (0.84 + 0.26 * pl), bw); c = mix(c, Dk.rgb * 0.9, f3aa(min(pl, 1.0 - pl) * 2.0 - 0.1) * bw * 0.85); }
   c = mix(c, Dk.rgb, smoothstep(0.1, 0.32, vReg.x) * smoothstep(0.62, 0.36, vReg.x) * Ey.z); // (the flank's dark band, where the belly begins)
   c = mix(c, So.rgb, smoothstep(0.25, 0.85, vReg.y) * So.w);                              // (the socks)
-  vec4 Mk = f3T(14); c = mix(c, Mk.rgb, smoothstep(0.3, 0.9, vReg.w) * (1.0 - vReg.z) * Mk.w); // (the face)
+  vec4 Mk = f3T(14); c = mix(c, Mk.rgb, smoothstep(0.3, 0.9, vReg.w) * (1.0 - clamp(vReg.z, 0.0, 1.0)) * Mk.w); // (the face)
   c = mix(c, Mz.rgb, smoothstep(0.1, 0.7, vReg.z) * Mz.w);                                // (the muzzle)
   vec4 Hn = f3T(6); c = mix(c, vec3(0.05, 0.04, 0.035), smoothstep(0.86, 0.97, vReg.z) * Hn.w); // (the nose's leather)
   f3sp = 0.6 * smoothstep(0.86, 0.97, vReg.z) * Hn.w; f3shn = 60.0;                       // (wet)
@@ -410,7 +410,8 @@ vec3 f3tawny(vec3 c) { float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g
   float k = smoothstep(0.3, 0.8, ch) * step(c.g, c.r) * step(c.b, c.g) * smoothstep(0.06, 0.18, t) * (1.0 - smoothstep(0.75, 0.92, t)); return mix(c, max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, uPelo.w), 0.0), k); }
 ` + 'vec3 f3olho(vec3 c) { return mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), uPelo.x); }\n' + LC.replace(LA, 'vec3 irradiance = dotNL * f3olho( directLight.color );').replace(LB, 'reflectedLight.indirectDiffuse += f3olho( irradiance ) * BRDF_Lambert( material.diffuseColor );');
       sh.fragmentShader = pb + 'uniform highp sampler2D uFauna; uniform float uRim; uniform vec4 uPelo;\n' + VARY + PAINT + sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHT)
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = vZoneI == 1 || vZoneI == 2 ? f3paint() : f3tawny(f3marks(f3paint())); diffuseColor.rgb *= mix(1.0, vAO, 0.7);')
+        // (the baked shade and the coat's weights held: a triangle seen edge on reads them from outside it — L-2881)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = vZoneI == 1 || vZoneI == 2 ? f3paint() : f3tawny(f3marks(f3paint())); diffuseColor.rgb *= mix(1.0, clamp(vAO, 0.0, 1.0), 0.7);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = f3bump(normal, vViewPosition, faceDirection);')
         .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 + 2.5 * f3wet) + vec3(0.92, 0.94, 1.0) * f3gl * 0.4 + f3em;
           #if NUM_DIR_LIGHTS > 0
