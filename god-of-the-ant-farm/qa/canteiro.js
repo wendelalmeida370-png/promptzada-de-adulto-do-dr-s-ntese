@@ -37,6 +37,10 @@ const sim = f => { G.inSim++; try { return f(); } finally { G.inSim--; } };
 function run(id, fn) { if (ONLY && !ONLY.includes(id)) return; try { fn(); } catch (e) { ok(id, false, 'exceção: ' + (e && e.stack ? e.stack.split('\n').slice(0, 4).join(' / ') : e)); } }
 let S, V, Es, D, Ci, W, N;
 const pega = () => { S = G.S; V = G.Village; Es = G.Escala; D = G.Depot; Ci = G.City; W = G.W; N = G.N; return S; };
+// (every people of a ready world has its own money already: the mine of an awaited one goes before every work, the great one too — L-2415c,
+// moeda-povo d20 —, the metropole's peoples open theirs the day it is loaded, and what is asked here is the great work and the rest of the
+// town: T-2319, as in degraus.js)
+const abre = w => { M.pronto(w); pega(); for (const f of G.S.factions.values()) { const k = G.Dinheiro.do(f).k, d = G.Dinheiro.prova(f); d.n[k] = d.n[k] || 1; } };
 const lado = b => (b ? `${b.type}#${b.id} ${b.w}×${b.h} em ${b.x},${b.y}` : 'nada');
 function checa() {
   const out = []; for (const q of QA.check()) if (q.sev <= 2) out.push(`S${q.sev} ${q.sys}: ${q.msg.slice(0, 150)}`);
@@ -57,7 +61,7 @@ function comVez(set) {
 // whose middle lies nearest that distance)
 function arma(dist, o) { for (const w of MUNDOS) { const a = armaEm(w, dist, o); if (a) return a; } return null; }
 function armaEm(mundo, dist, o) {
-  M.pronto(mundo); pega(); o = o || {};
+  abre(mundo); o = o || {};
   const caps = [...new Set(G.Fac.all().filter(f => f.alive).map(f => G.Fac.capitalOf(f.id)).filter(Boolean))].sort((a, c) => V.pop(c.id) - V.pop(a.id) || a.id - c.id);
   // (o.irma: the biggest capital whose people has another town of fifteen or more — a sister with builders of its own)
   const irmaDe = c => [...S.settlements.values()].filter(s => s.fac === c.fac && s !== c && V.pop(s.id) >= 15).sort((a, q) => V.pop(q.id) - V.pop(a.id) || a.id - q.id)[0] || null;
@@ -110,7 +114,7 @@ function ateCarroca(set, b) { for (let k = 0; k < 400; k++) { if (k % 20 === 0) 
 // ------------------------------ c1: a obra longe recebe pela carroça ------------------------------
 run('c1', () => {
   // (the control first: the same world, the same work, no cart — the rule's distance out of reach)
-  M.pronto(MUNDOS[0]); pega(); const far0 = Ci.WORK_FAR; Ci.WORK_FAR = 1e9; let a = null, sem = 0, semCarro = 0;
+  abre(MUNDOS[0]); const far0 = Ci.WORK_FAR; Ci.WORK_FAR = 1e9; let a = null, sem = 0, semCarro = 0;
   try {
     a = arma(35); if (!ok('c1a a obra longe', !!a && a.vez && a.longe >= 28, a ? `${a.mundo}, ${a.set.name} (${V.pop(a.set.id)} pessoas), a roda sabida: ${lado(a.b)} a ${a.longe} casas de um armazém, a vez ${a.set.vez}; a conta ${JSON.stringify(V.bill(a.b))}` : 'sem chão a 35 casas de um armazém')) return;
     const E = escuta(a.b); estacoes(a.set, a.b, 8, () => { semCarro = Math.max(semCarro, daObra(a.b).length); }); E.fim(); sem = soma(E.L, e => e[4] === 'o:' + a.b.id);
@@ -134,7 +138,7 @@ run('c1', () => {
 run('c2', () => {
   // (the free ground nearest the stores — where the town has none within the rule's distance, the rule's distance is the proof's
   // to move just past it, and back: what is proved is that the work within it gets no cart, and the same work past it does)
-  M.pronto(MUNDOS[0]); pega(); const far0 = Ci.WORK_FAR; let a = null, viu = 0, com = 0, regra = far0;
+  abre(MUNDOS[0]); const far0 = Ci.WORK_FAR; let a = null, viu = 0, com = 0, regra = far0;
   try {
     Ci.WORK_FAR = 1e9; a = arma(0, { tol: 99 }); if (!ok('c2a a obra perto', !!a && a.vez, a ? `${lado(a.b)} a ${a.longe} casas de um armazém de ${a.set.name}, o chão livre mais perto` : 'sem chão')) return;
     regra = Math.max(far0, a.longe + 1); Ci.WORK_FAR = regra; estacoes(a.set, a.b, 4, () => { viu = Math.max(viu, daObra(a.b).length); });
@@ -242,7 +246,7 @@ run('c6', () => {
 // cart leaves in it a well's and a house's worth of stone — WORK_FLOOR —; the timber has no floor. And the work's cart has no
 // road of its own: a road of the people that dies takes its own carts off, never the work's)
 run('c8', () => {
-  M.pronto(MUNDOS[0]); pega(); const far0 = Ci.WORK_FAR; let a = null;
+  abre(MUNDOS[0]); const far0 = Ci.WORK_FAR; let a = null;
   try { Ci.WORK_FAR = 1e9; a = arma(35); } finally { Ci.WORK_FAR = far0; }
   if (!ok('c8a a obra longe, nenhuma carroça ainda', !!a && a.vez && !daObra(a.b).length && (a.b.need.stone || 0) >= 30, a ? `${lado(a.b)} a ${a.longe} casas, a vez ${a.set.vez}; espera ${JSON.stringify(a.b.need)}` : 'sem chão')) return;
   const { set, f, b } = a; const FL = Ci.WORK_FLOOR;
@@ -385,10 +389,12 @@ run('c11', () => {
       return { irma: m.irma.name, t, quebras, dasCasas, daObraN, chegou: w ? (V.delivered(w).stone || 0) - ini : -1, falta: w && !w.built ? w.need.stone || 0 : 0, pronta: !!w && w.built, salvo, q, nome: f.name };
     } finally { V.stoneFor = f0; const k = D.onMove.indexOf(fn); if (k >= 0) D.onMove.splice(k, 1); }
   };
-  const T = +(process.env.C11_T || 700); const com = vive(false, T);
+  // (the last five are one more trip of the gang: with every people's money said from the opening — T-2319 — the town's day is another, and the
+  // work had its twentieth stone in the second 707; 700 was the limit)
+  const T = +(process.env.C11_T || 1000); const com = vive(false, T);
   if (!ok('c11e vivido, sem a roda: as casas não tocam nas últimas pedras e a obra as recebe — também das mãos dos construtores dela, do armazém', !!com && com.quebras === 0 && com.falta < 1e-6 && com.chegou >= V.LAST - 1e-6 && com.daObraN > 0 && com.q.ok,
     com ? `a pedra do povo chegando uma a uma (nunca mais de 5 no armazém), a obra de ${com.nome} à espera de ${V.LAST}, as casas em obra de uma cidade-irmã à espera de 12: em ${com.t} s a obra recebeu ${com.chegou} (nas mãos dos construtores dela: ${com.daObraN}), falta ${com.falta}${com.pronta ? ', e ficou pronta' : ''}; as casas levaram ${com.dasCasas} sem nunca deixar o armazém abaixo do que é da obra (${com.quebras} quebras); o save aos ${com.salvo} s; ${com.q.txt}` : 'sem chão ou sem a vez')) return;
-  const sem = vive(true, Math.max(T, com.t + 60));
+  const sem = vive(true, Math.max(Math.min(T, 700), com.t + 60));
   ok('c11f o mesmo sem a regra (o controle): as casas levam a pedra da obra', !!sem && sem.quebras > 0, sem ? `em ${sem.t} s: ${sem.quebras} vez(es) uma casa levou a pedra que era da obra (${sem.dasCasas} de pedra para as casas antes de a obra ter as suas); a obra recebeu ${sem.chegou}, falta ${sem.falta}` : 'sem chão');
   // (the work that loses its turn keeps nothing: read off the world, nothing stored)
   a = monta(); if (a) { const { set, b } = a; a.falta(5); a.so(9); const h = a.casas[0]; const tinha = [V.lastStone(set), V.stoneFor(h)]; set.vez = 0; const sv = [V.lastStone(set), V.stoneFor(h)]; set.vez = 1;
@@ -398,18 +404,28 @@ run('c11', () => {
   // store, the great work waiting for its last 5 and the store empty, is given a house in work by the god's hand, as the next work
   // the builders' choice gives one whose errand was cut — the sleep, an alarm, the execution in the square —: the house takes none
   // of it, and it goes back to the store, where the great work's are kept. In the metrópole of the generation 28 eight of the
-  // twelve stones the theatre of Mênfis's gang took for it went into a house this way, and the theatre waited days for its last)
-  a = monta(); if (a) { const { set, f, b } = a; const h = a.casas.find(q => !q.built && (q.need.stone || 0) >= 4 && q.set === set.id) || null;
+  // twelve stones the theatre of Mênfis's gang took for it went into a house this way, and the theatre waited days for its last. The sky is
+  // clear over it: the ready metrópole opens under a storm with a hundred seconds still to come, and the builder, on her way back to the
+  // store, sat the ninety of the case under a roof with the stone in her hands, on the trunk of v31 as here — T-2315, T-2319. A breach is
+  // what a work takes of it while the great work's last stones are neither in the store nor left in her hands, as in c11e: once the gang has
+  // brought them from the rock, the stone is the town's, and she took it to the next work of the street)
+  a = monta(); if (a) { const { set, f, b } = a; S.weather.storm = 0; S.weather.rain = 0; const h = a.casas.find(q => !q.built && (q.need.stone || 0) >= 4 && q.set === set.id) || null;
     const v = h && [...S.villagers.values()].filter(o => o.set === set.id && o.role === 'construtor' && !o.captive && !o.jail && !o.aboard && !o.sleeping && !(o.carry && o.carry.n > 1e-6)).sort((p, q) => p.id - q.id)[0];
     if (!h || !v) ok('c11h a pedra nas mãos é do povo: a casa não leva as últimas pedras da obra grande', false, !h ? 'nenhuma casa em obra na cidade da obra grande' : 'nenhum construtor livre');
     else {
-      a.falta(5); a.so(0); const L = []; const fn = e => { if (e[5] === 'stone' && (e[3] === 'v:' + v.id || e[4] === 'v:' + v.id)) L.push(e.slice()); }; D.onMove.push(fn);
+      a.falta(5); a.so(0); const L = []; let quebras = 0;
+      const fn = e => {
+        if (e[5] !== 'stone' || (e[3] !== 'v:' + v.id && e[4] !== 'v:' + v.id)) return; L.push(e.slice());
+        if (String(e[4]).startsWith('o:') && e[4] !== 'o:' + b.id && G.Fac.free(set.id, 'stone') + (v.carry && v.carry.k === 'stone' ? v.carry.n : 0) < V.lastStone(S.settlements.get(set.id)) - 1e-6) quebras++;
+      };
+      D.onMove.push(fn);
       try {
         sim(() => { G.Vg.endTask(v); D.make('f:' + f.id, 'stone', 4, { code: 'teste' }); D.move('f:' + f.id, 'v:' + v.id, 'stone', 4, { code: 'obra', by: v.id, pack: true, part: true }); G.Vg.setTask(v, { type: 'build', id: h.id, pri: 1, st: 0 }); });
-        const guard = V.lastStone(set); for (let k = 0; k < 90 && v.carry && v.carry.n > 1e-6; k++) M.viver(1);
+        const guard = V.lastStone(set), porta = V.handStone(h, 4); for (let k = 0; k < 90 && v.carry && v.carry.n > 1e-6; k++) M.viver(1);
         const naCasa = soma(L, e => e[3] === 'v:' + v.id && e[4] === 'o:' + h.id), aoArmazem = soma(L, e => e[3] === 'v:' + v.id && e[4] === 'f:' + f.id), aObra = soma(L, e => e[3] === 'v:' + v.id && e[4] === 'o:' + b.id);
-        ok('c11h a pedra nas mãos é do povo: a casa não leva as últimas pedras da obra grande', guard === 5 && naCasa === 0 && aoArmazem + aObra >= 4 - 1e-6,
-          `${v.name} #${v.id} com 4 de pedra tirados do armazém, a obra à espera das últimas ${guard}, o armazém vazio, mandado à casa #${h.id} (à espera de ${h.need.stone}): na casa ${naCasa}, de volta ao armazém ${aoArmazem}, à obra grande ${aObra}${v.carry && v.carry.n > 1e-6 ? `; AINDA nas mãos ${v.carry.n}` : ''}`);
+        const outras = soma(L, e => e[3] === 'v:' + v.id && String(e[4]).startsWith('o:')) - naCasa - aObra;
+        ok('c11h a pedra nas mãos é do povo: a casa não leva as últimas pedras da obra grande', guard === 5 && porta === 0 && quebras === 0 && naCasa + outras + aoArmazem + aObra >= 4 - 1e-6,
+          `${v.name} #${v.id} com 4 de pedra tirados do armazém, a obra à espera das últimas ${guard}, o armazém vazio, mandado à casa #${h.id} (à espera de ${h.need.stone}), que das mãos dele pode levar ${porta}: na casa ${naCasa}, de volta ao armazém ${aoArmazem}, à obra grande ${aObra}, a outra obra, depois de a grande ter as suas, ${outras} (${quebras} quebras)${v.carry && v.carry.n > 1e-6 ? `; AINDA nas mãos ${v.carry.n}` : ''}`);
       } finally { const k = D.onMove.indexOf(fn); if (k >= 0) D.onMove.splice(k, 1); }
     }
   }
