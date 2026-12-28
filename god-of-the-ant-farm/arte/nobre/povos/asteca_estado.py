@@ -85,12 +85,12 @@ def poda(V, N, UV, F, max_):
     F = F[fica]; u, inv = np.unique(F, return_inverse=True); return V[u], N[u], UV[u], inv.reshape(F.shape)
 
 
-def niveis(v):
+def niveis(v, frac=.22):
     """A model's levels: from afar its boards stay the whole boxes they are (a decimation takes them apart and loses a shelf's sides); only what is
-    round or sawn is made of fewer faces. What is few faces already has one level alone."""
+    round or sawn is made of fewer faces (frac: how many of them). What is few faces already has one level alone."""
     for q in v:
         if len(q.leve.tri()) <= 12: q.longe = q.leve
-    L = f.lods(v)[:1] if sum(len(q.leve.tri()) * len(q.vezes) for q in v) <= 400 and all(q.longe is not None for q in v) else f.lods(v)
+    L = f.lods(v, frac=frac)[:1] if sum(len(q.leve.tri()) * len(q.vezes) for q in v) <= 400 and all(q.longe is not None for q in v) else f.lods(v, frac=frac)
     if len(L) > 1: L[1] = poda(*L[1], int(.3 * len(L[0][3]) + 60))
     return L
 

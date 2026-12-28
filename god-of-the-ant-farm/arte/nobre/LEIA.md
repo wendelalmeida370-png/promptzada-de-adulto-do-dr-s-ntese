@@ -8,6 +8,7 @@ outra. A cor vem depois, pintada por máscaras. Nada é baixado, nada é copiado
 |---|---|
 | `forma.py` | a biblioteca de esculpir (numpy + Blender como módulo) |
 | `forno.py` (e `forno.c`) | o forno: o relevo, as sombras e as máscaras da escultura no modelo leve, com todos os fios da máquina |
+| `visto.py` | o que nenhum olho alcança sai da peça antes do pacote, e a figura fica quieta onde já não há face |
 | `atelie.py` | a máquina comum de todo povo: os conjuntos (`@feito`), o rascunho, a gravação guardada, o peso das figuras, o pacote, a linha de comando |
 | `tinta.py` | a `Tela`: as máscaras gravadas viram mármore, bronze, madeira, marfim, ouro, pano, tinta |
 | `ver.py` (e `ver.c`) | a olhada honesta, em segundos: dia, noite, de perto; a mesma conta de luz do jogo, sem navegador |
@@ -88,6 +89,9 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   ponha-o ponta a ponta nas `vezes` — as quinas são outra peça (`volta(…, retas=…)`). Uma veia, uma mancha ou uma sombra que só está num deles vira escada: pinte-o sem veias.
 - **De longe o desenho some:** o `lods` corta triângulos e a dobra da figura vai junto. Uma peça de linhas compridas leva o seu nível de longe feito à mão, com
   pontos do próprio leve: `volta(…, tol=…)` e `Peca.de_longe(m)`.
+- **O que nenhum olho alcança também pesa:** a ponta de uma tábua dentro de outra, a barriga de um braço deitado na tampa, as costas de um colchão no junco. `visto.enxuga(d, SOBRE)`,
+  antes do `guarda`, tira essas faces dos dois níveis: a superfície propõe (nenhum raio dela sai da peça) e os olhos têm a última palavra (de umas centenas de lugares, de perto e de longe,
+  nenhum a encontrou). `SOBRE` diz em que é que uma peça se deita. No cofre das primeiras cidades foi um terço dos triângulos; na estante, um quinto; à vista não muda nada.
 - **O ouro sai metade tinta:** o metal é 0 ou 1; uma figura de metal com metade do lado mistura os dois na borda (D-1214). O `atelie.py` guarda-o inteiro, no alfa da `o`; só a
   sombra e o polimento vão com metade do lado.
 - **Um corte escuro no meio de uma forma lisa:** a ilha do uv dobrou-se sobre si mesma e dois lugares da peça leem os mesmos pontos. O `decima` e o `abre`

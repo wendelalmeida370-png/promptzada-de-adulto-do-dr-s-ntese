@@ -14,7 +14,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from scipy.interpolate import LinearNDInterpolator
-import forma as f, tinta as t, tela as tl, roupas as ro, classico_plano as cp, asteca_estado as ae
+import forma as f, tinta as t, tela as tl, roupas as ro, visto, classico_plano as cp, asteca_estado as ae
 from atelie import Atelie
 from forma import TAU, passo, v3, u
 from tela import bola, mix, caixa
@@ -26,7 +26,16 @@ q_ = lambda a, n, o: dict(a=a, n=('webp', n), o=o)
 A = Atelie('classico', herois=('est_arquivo',), grupo='corte', sufixo='-3', Q=dict(est_arquivo=q_(52, 64, 34), est_cofre=q_(40, 74, 30), est_porta=q_(42, 72, 30), est_camara=q_(36, 40, 20), est_cama=q_(34, 38, 20)), Q0=q_(38, 54, 24)); feito, assado, guarda = A.feito, A.assado, A.guarda
 
 
-def entrega(set_, r, T): tex = T.fim(ao=.92); guarda(set_, {set_: dict(t=tex)}, {k: dict(lods=niveis(v), anc={a: [round(float(x), 4) for x in c] for a, c in (r[3][k] or {}).items()} or None) for k, v in r[0].items()})
+# (what a piece lies on, or hangs from: the faces between the two are nobody's to see, and they do not go to the pack — visto.py)
+SOBRE = {'cama-casal-roupa': 'cama-casal', 'cama-roupa': 'cama', 'cama-roupa-2': 'cama', 'berco-roupa': 'berco', 'banco-cama-roupa': 'banco-cama', 'banco-cama-roupa-2': 'banco-cama', 'tabletes-prateleira': ('estante-arquivo', (.49, -.565, 0)),
+         'folha-tesouro': ([[0, 0, -.002], [.9, 0, -.002], [.9, 2.6, -.002], [0, 2.6, -.002]], [[0, 1, 2], [0, 2, 3]])}
+
+
+# (the far level serves a palace looked at from the street, never the next room: what is all curves may be leaner than the bench's 22 %; the sawn legs may not)
+LONGE = {'cofre': .13, 'oratorio': .14, 'mesa-gabinete': .14, 'folha-tesouro': .13, 'pithos': .19, 'cama-casal-roupa': .13, 'cama-roupa': .13, 'cama-roupa-2': .13, 'tabletes': .14, 'tabletes-prateleira': .14, 'sinete': .12}
+
+
+def entrega(set_, r, T): d = visto.enxuga(dict(tex={set_: dict(t=T.fim(ao=.92))}, modelos={k: dict(lods=niveis(v, LONGE.get(k, .22)), anc={a: [round(float(x), 4) for x in c] for a, c in (r[3][k] or {}).items()} or None) for k, v in r[0].items()}), SOBRE); guarda(set_, d['tex'], d['modelos'])
 
 
 @functools.lru_cache(3)
