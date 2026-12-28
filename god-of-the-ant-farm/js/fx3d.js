@@ -322,16 +322,19 @@
   }
   // (its body of burning air, G.Fogo3D, where the quality has it: fewer steps the farther off it burns)
   function corpo(X, Y, Z, lt, seed) { if (!G.Fogo3D) return false; const c = R3.camera().position, d = Math.hypot(c.x - X, c.y - Y, c.z - Z); return G.Fogo3D.poe(X, Y, Z, lt, seed, G.clamp(1.15 - d / 34, 0.38, 1)); }
-  function leito(n, X, Y, Z, lt, seed, t) {
+  // (the glow of a bed inside a hall, where the picture makes none of its own — no post: the sprite goes on the finished picture as it is —: a brazier's
+  // light, spread over its width. As strong as a brazier's over the four metres of the north's long fire, it was a yellow veil before the throne: L-2319f)
+  const VEU = 1.4, veu = s => (R3.Q().bloom ? 1 : Math.min(1, (VEU / s) ** 2));
+  function leito(n, X, Y, Z, lt, seed, t, dentro) {
     if (embN < MAXB) { M.a.makeRotationY(lt.ry); M.a.scale(M.v.set(lt.w, 1, lt.d)); M.a.setPosition(X, Y, Z); ember.setMatrixAt(embN, M.a); eBed[embN * 4] = lt.w; eBed[embN * 4 + 1] = lt.d; eBed[embN * 4 + 2] = lt.r > 0 ? 1 : 0; eBed[embN * 4 + 3] = G.hash(seed * 3 + 1); embN++; }
-    if (corpo(X, Y, Z, lt, seed)) { halo(X, Y + lt.alto * 0.35, Z, Math.max(lt.w, lt.d) + lt.alto * 1.5, 0.62, seed); return n; }
+    if (corpo(X, Y, Z, lt, seed)) { const s = Math.max(lt.w, lt.d) + lt.alto * 1.5; halo(X, Y + lt.alto * 0.35, Z, s, 0.62 * (dentro ? veu(s) : 1), seed); return n; }
     const c = Math.cos(lt.ry), s = Math.sin(lt.ry), long = lt.w >= lt.d;
     for (let i = 0; i < lt.n && n < MAXF; i++) { const h0 = G.hash(seed * 31 + i * 7 + 3), h1 = G.hash(seed * 17 + i * 13 + 5); let x, z, m;
       if (lt.r > 0) { const r = lt.r * 0.76 * Math.sqrt((i + 0.3) / lt.n), a = i * 2.39996 + h0 * 0.8; x = Math.cos(a) * r; z = Math.sin(a) * r; m = 1 - 0.5 * r / lt.r; }
       else { const u = ((i + 0.5) / lt.n - 0.5) * 0.9 * (long ? lt.w : lt.d), v = (h1 - 0.5) * 0.5 * (long ? lt.d : lt.w); x = long ? u : v; z = long ? v : u; m = 0.7 + 0.3 * h0; }
       const h = lt.alto * m * (0.62 + 0.48 * h1) * (0.84 + Math.sin(t * (6 + h0 * 5) + i * 1.9 + seed) * 0.12 + G.VR() * 0.09);
       tongue(n, X + x * c + z * s, Y - 0.01, Z - x * s + z * c, h * 0.56, h, G.hash(seed * 13 + i * 5 + 1), i < 4); n++; }
-    halo(X, Y + lt.alto * 0.3, Z, Math.max(lt.w, lt.d) + lt.alto * 1.4, 0.8, seed);
+    { const s = Math.max(lt.w, lt.d) + lt.alto * 1.4; halo(X, Y + lt.alto * 0.3, Z, s, 0.8 * (dentro ? veu(s) : 1), seed); }
     return n;
   }
   // ------------------------------ the lights of the flames ------------------------------
@@ -590,7 +593,7 @@
       // the brazier's embers, the lamp on its stand —; any other, the size it is handed)
       if (n >= MAXF) break; const so = q[4] ? srcOf(q[4], q[5]) : null, ls = so && !so.fire ? so : null, lt = so ? so.leito : null; const k = ls && ls.chama > 0 ? ls.chama : q[3]; const fl = 0.8 + Math.sin(t * 11 + q[0] * 3.1) * 0.15 + G.VR() * 0.1;
       // (a wide fire: its bed and its tongues, and one light that falls as a wide fire's does — G.Luz3D.LEITO, D-1247)
-      if (lt) { const Y = q[1] + (so.fire ? 0.3 : 0.06) + lt.y; n = leito(n, q[0], Y, q[2], lt, +so.id || 1, t); F3.torches++; ti++;
+      if (lt) { const Y = q[1] + (so.fire ? 0.3 : 0.06) + lt.y; n = leito(n, q[0], Y, q[2], lt, +so.id || 1, t, 1); F3.torches++; ti++;
         src.push([8 * lt.alto / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], q[0], Y + lt.alto * 0.5, q[2], lt.real, 18, so.cor, so.tremor, q[4], 0, lt.queda, G.clamp(lt.r || Math.min(lt.w, lt.d) * 0.4, 0.12, 0.5)]); // (and how wide it is: the shade it throws, ceu3d.js)
         if (G.VR() < rdt * 2.2 * lt.alto) { const a = G.vrr(0, TAU), r = Math.min(lt.w, lt.d) * 0.4 * G.VR(); spawn(PG, { x: q[0] + Math.cos(a) * r, y: Y + lt.alto * 0.4, z: q[2] + Math.sin(a) * r, vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.9, 1.9), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.6, 1.3), s0: 0.05, s1: 0.015, c: [1, 0.66, 0.26], a: 1, sh: 4, drag: 0.5, wob: 1 }); }
         continue; }

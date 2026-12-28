@@ -189,7 +189,7 @@
     const W = raiz.clientWidth, R = SALAS.map(e => e.getBoundingClientRect()), q = f.q.getBoundingClientRect(), h0 = f.q.offsetHeight, o = { duration: ABRE, easing: 'cubic-bezier(.62,.02,.18,1)', fill: 'both' };
     if (!uma) { SALAS.forEach((e, j) => { e.style.flex = 'none'; e.style.width = R[j].width + 'px'; }); f.janela.style.left = -R[v.i].left + 'px'; f.janela.style.right = 'auto'; f.janela.style.width = W + 'px'; }
     f.q.style.transform = noFim(f); if (!f.q.animate) { solo(v); return; }
-    if (quieto) { f.e.style.zIndex = 2; const a = f.janela.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-in-out', fill: 'both' }); v.anda.push(a); a.onfinish = () => { if (Ab.vai === v) solo(v); }; return; } // (less motion: nothing slides, the hall comes up over the six)
+    if (quieto) { f.e.style.zIndex = 2; const a = f.janela.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-in-out', fill: 'both' }); v.anda.push(a); a.onfinish = () => { if (Ab.vai === v && !v.volta) solo(v); }; return; } // (less motion: nothing slides, the hall comes up over the six)
     v.anda.push(f.q.animate([{ transform: poeEm(q.left + q.width / 2 - W / 2, q.top + q.height / 2 - h0 / 2, 1) }, { transform: noFim(f) }], o));
     if (!uma) SALAS.forEach((e, j) => { if (j !== v.i) v.anda.push(e.animate([{ transform: 'translateX(0px)' }, { transform: `translateX(${(j < v.i ? -R[v.i].left - 5 : W - R[v.i].right + 5).toFixed(2)}px)` }], o)); });
     v.anda[0].onfinish = () => { if (Ab.vai === v && !v.volta) solo(v); };
