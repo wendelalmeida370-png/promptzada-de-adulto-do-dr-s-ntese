@@ -362,7 +362,7 @@
   // To read who is at which door, what a door is, and to say what it is: G.Portas (portas.js, the manual at its head)
   // (out of a building by its door — the people's door, the plan's; the god's body stays where its own feet are)
   const isBodyId = v => !!(G.S.avatar && G.S.avatar.id === v.id);
-  function fora(v) { const b = G.S.buildings.get(v.inside); if (b && !isBodyId(v)) { const [dx, dy] = V_door(b); v.x = dx; v.y = dy; } v.inside = 0; v.saiT = 0; ways.delete(v.id); }
+  function fora(v, ali) { const b = G.S.buildings.get(v.inside); if (b && !ali && !isBodyId(v)) { const [dx, dy] = V_door(b); v.x = dx; v.y = dy; } v.inside = 0; v.saiT = 0; ways.delete(v.id); }
   // (the reasons there are to be put in or out with no walk. Said by who does it: the save that gives back who was inside; a force of the world
   // with no floor left to walk on, or no way on foot — a building that falls, the prisoner of an island —; the god's hand; a scene that
   // begins with one on the spot; death; a ship's deck. Found here, of who has no walk to make: a building with no plan, or none of
@@ -395,7 +395,7 @@
     if (w0 && w0.out && v.saiT > S.clock) { if (run && !w0.run) out(v, w0.from, (w0.until - S.clock) / Vg.RUN, w0.pace * Vg.RUN, 1); return; }
     const In = G.Interiors, b = S.buildings.get(v.inside);
     if (!In || !In.walkIn || !b || !b.ip) return outNow(v, 'sem planta'); if (v.age < 2) return outNow(v, 'colo'); if (isBodyId(v)) return outNow(v, 'o corpo do deus');
-    const mid = midWay(v), from = mid || In.placeOf(v); const c = mid ? In.pathIn(b, mid) : null;
+    const mid = midWay(v), from = mid || (o && o.from) || In.placeOf(v); const c = mid ? In.pathIn(b, mid) : null;
     const m = mid ? (c ? c.len : Infinity) : metros(b, from); const w = walkOf(v, m);
     if (!w) return outNow(v, m > 0.05 ? 'sem caminho' : 'à porta');
     if (run) out(v, from, w.s / Vg.RUN, w.pace * Vg.RUN, 1); else out(v, from, w.s, w.pace, 0);
@@ -405,7 +405,7 @@
   // down inside its own lot, in it still, with no walk. The walk's end would have brought them back to the door)
   Vg.posto = function (v) {
     const w = v.saiT ? ways.get(v.id) : null; if (!w || !w.out || w.b !== v.inside || (v.x === w.x && v.y === w.y)) return false;
-    const b = G.S.buildings.get(w.b); v.saiT = 0; ways.delete(v.id); if (b && v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h) return false; salto(v, w.b, 1, 'deus'); v.inside = 0; return true;
+    const b = G.S.buildings.get(w.b); v.saiT = 0; ways.delete(v.id); if (b && v.x >= b.x && v.x <= b.x + b.w && v.y >= b.y && v.y <= b.y + b.h) return false; salto(v, w.b, 1, 'deus'); fora(v, 1); return true;
   };
   // (running out from a danger already: nothing more to decide till the door)
   const fugindo = v => Vg.leaving(v) && !!v.task && v.task.type === 'flee';
@@ -437,7 +437,8 @@
     const P = G.Portas; if (!P || !P.regras().length || v.inside === b.id && !to) return false; const q = to ? P.barra(v, b, to, from) : P.pode(v, b) ? null : { id: null, nome: P.dona(v, b) }; if (!q) return false;
     negados.set(v.id, { b: b.id, id: q.id, nome: q.nome, t: G.S.clock, afazer: v.task ? v.task.type : '' }); if (negados.size > 300) negados.delete(negados.keys().next().value); return true;
   }
-  function recusa(v) { Vg.endTask(v); v.think = Math.max(v.think || 0, 2); emote(v, 'sad', 2); return 0; }
+  function recusa(v, was) { Vg.endTask(v, was ? { from: was } : undefined); // (from where they were, not from the place behind the door)
+    v.think = Math.max(v.think || 0, 2); emote(v, 'sad', 2); return 0; }
   // in through the door (D-765): one at the door of a building goes in — inside, at its door — and walks from there to the place
   // the interiors give them, in the seconds of their walk (In.walkIn): the errand's t.inW, the world's clock the walk ends at;
   // the errand waits for it (Vg.entering). The place is the one given now (a seat taken, In.hold, is given first)
@@ -456,13 +457,12 @@
     Vg.posto(v); const In = G.Interiors, inn = v.inside === b.id; const w0 = inn ? ways.get(v.id) : null; const last = w0 && !w0.out && w0.b === b.id ? w0.to : null;
     const was = !inn || !In || !b.ip || !In.placeOf ? null : midWay(v) || last || (t.lugar && In.placeFor ? In.placeFor(b, t.lugar[0], t.lugar[1]) : null) || In.placeOf(v); const keep = last || was;
     if (!inn && barrado(v, b)) return recusa(v);
-    const lug = t.lugar;
     // (going on at a use one is at already: the same place, while it is free)
     if (uses && In && In.hold && b.ip) In.hold(v, b, uses, (o && o.choose) || (keep && keep.item ? L => L.find(p => p.item === keep.item && p.q === keep.q) || L[0] : null), o && o.keep);
     if (v.inside !== b.id) return Vg.enter(v, b, t, o && o.passo);
     v.saiT = 0; v.path = null; v.moving = false; delete t.inW;
     // (inside already: from the place one was at to the new one, by the plan)
-    const pl = In && In.walkBetween && b.ip ? In.placeOf(v) : null; if (pl && was && barrado(v, b, pl, was)) { if (lug) t.lugar = lug; else delete t.lugar; return recusa(v); } // (from where they were, out)
+    const pl = In && In.walkBetween && b.ip ? In.placeOf(v) : null; if (pl && was && barrado(v, b, pl, was)) return recusa(v, was);
     const c = pl && was && was.use === 'caminho' ? In.pathIn(b, pl, was) : null; const m = !pl || !was ? Infinity : was.use === 'caminho' ? (c ? c.len : Infinity) : In.walkBetween(b, was, pl);
     const w = pl && was && (pl.item !== was.item || pl.q !== was.q || !pl.item) && m > 0.3 ? walkOf(v, m, o && o.passo) : null;
     if (!w) { delete t.ww; if (pl) isAt(v, pl); return 0; }
