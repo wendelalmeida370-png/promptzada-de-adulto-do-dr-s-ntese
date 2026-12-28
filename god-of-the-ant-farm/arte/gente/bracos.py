@@ -453,16 +453,17 @@ def perto_de(P, V, F, k=24):
     q = A + ab * v[:, None] + ac * w[:, None]; l = np.linalg.norm(p - q, axis=1).reshape(m, r); i = l.argmin(1) + np.arange(m) * r; s = ((p[i] - q[i]) * n[j[i]]).sum(1); return q[i], np.where(s < 0, -1, 1) * l.min(1), n[j[i]]
 
 
-def toca(X, T, dc, V, F, voltas=30, alvo=.06, conta=print, nome=''):
-    """Where the clay says two skins touch (dc: how far each point's own skin is from the other's clay), the net is laid on the other's NET: its points go to a hair above it, those that lie in it come out."""
-    X = X.copy(); perto = dc < 4.; i = np.flatnonzero(perto); f = T[perto[T].any(1)]; b = np.array([(a, c, 6 - a - c) for a in range(7) for c in range(7 - a)], float) / 6
-    def folgas(): p = np.einsum('bk,tkc->tbc', b, X[f]).reshape(-1, 3); return perto_de(p, V, F)[1].reshape(len(f), -1)
-    alt = np.full(len(i), alvo)
+def toca(X, T, C, outra, V, F, voltas=26, conta=print, nome=''):
+    """Where the clay says two skins touch, the two NETS touch. A flat triangle on a round finger lies inside it and a flat one on a mug inside the mug: laid by its corners alone the hand floated half a
+    millimetre off what it holds. So each triangle that lies by the other skin is measured at forty-five places, in the clay and in the nets, and its corners go in or out until the gap of the nets is the clay's —
+    pressed a tenth of a millimetre in, as flesh is, for a gap lets the light through and a hair's depth is never seen. C: this skin; outra(p): how far a place is from the other's clay; V, F: the other's net."""
+    X = X.copy(); f = T[(np.abs(outra(X)) < 6.)[T].any(1)]; b = np.array([(a, c, 8 - a - c) for a in range(9) for c in range(9 - a)], float) / 8; N = ml.normais(X, T); N[~np.isfinite(N).all(1)] = (0, 1, 0); no = lambda v: np.einsum('bk,tkc->tbc', b, v[f]).reshape(-1, 3)
+    C.poe(); q, _, ok = C.prumo(no(X), nrm(no(N)), 2.2); h = np.where(ok, outra(q), 9.).reshape(len(f), -1); alvo, peso = np.maximum(h, -.12), sst(1.4, .5, h); i = np.unique(f); ac = np.zeros(len(X)); folga = lambda: perto_de(no(X), V, F)[1].reshape(len(f), -1)
     for it in range(voltas):
-        q, d, n = perto_de(X[i], V, F); peso = np.where(d < alt, 1., sst(.9, .25, dc[i])); X[i] += n * ((alt - d) * peso)[:, None]; g = folgas(); fundo = np.minimum(g.min(1), 0)
-        if fundo.min() > -.36: break
-        s = np.zeros(len(X)); [np.minimum.at(s, f[:, k], np.where(fundo < -.12, fundo, 0)) for k in range(3)]; alt = np.minimum(alt - .3 * s[i], .9)  # (a flat triangle over a round thing: its corners stand off by half of what its middle sinks)
-    g = folgas(); t = (dc[f] < .25).all(1); conta('  %s: entra na outra pele %.2f mm no pior lugar; onde se tocam, a folga p50 %.2f p95 %.2f max %.2f (%d triângulos)' % (nome, max(0., -g.min()), *(np.percentile(np.abs(g[t]), [50, 95, 100]) if t.any() else (0, 0, 0)), t.sum())); return X
+        g = folga(); r = (g - alvo) * peso; fundo = np.minimum(g + .22, 0); r = np.where(fundo < 0, np.minimum(r, 1.5 * fundo), r); w = b[None] ** 2 * (peso + 8. * np.minimum(-fundo, 1.5) + .02)[..., None]; s, t = np.zeros(len(X)), np.zeros(len(X)) + 1e-9
+        for k in range(3): np.add.at(s, f[:, k], (r * w[..., k]).sum(1)); np.add.at(t, f[:, k], w[..., k].sum(1))
+        novo = np.clip(ac - .9 * s / t, -1.1, 3.); X[i] += perto_de(X[i], V, F)[2] * (novo - ac)[i, None]; ac = novo
+    g = folga(); m = np.abs(h) < .25; conta('  %s: %d lugares se tocam no barro; ali a folga das malhas p5 %.2f p50 %.2f p95 %.2f p99 %.2f mm, a mais de meio milímetro %.1f%%; o mais fundo em toda a mão %.2f' % (nome, m.sum(), *np.percentile(g[m], [5, 50, 95, 99]), 100 * (np.abs(g[m]) > .5).mean(), g.min())); return X
 
 
 # ------------------------------------------------------------------ what the field knows, written on the uv ------------------------------------------------------------------
@@ -650,8 +651,8 @@ def faz(pasta, quem=tuple(DE), guarda=None, caneca=None, px=1024, conta=print):
     t0 = time.time(); os.makedirs(pasta, exist_ok=True); relogio = lambda s: conta('%5.0f s (%.0f de processador)  %s' % (time.time() - t0, time.process_time(), s)); G, Cs, g = rede(pasta, guarda or pasta, caneca, conta); relogio('a rede'); dono, niv, Us = g['dono'].astype(int), [g['niv%d' % i] for i in range(3)], (g['U0'], g['U1']); T = niv[0]; F = dono[T]; nomes = [n for q in DE for n in DE[q]]; X, esc = {}, {}
     # the near net on each skin; then one skin on another, and his on the mug
     for n in nomes: C = Cs[n].poe(); esc[n] = escondidos(G, C, g['X_' + n]); conta(' ' + n); X[n] = recolhe(G, encosta(G, C, g['X_' + n], F, esc[n], conta=conta))
-    can = na_mao(caneca, Cs['caneca'].B); P, Tc, dc, *_ = torno(30, PERFIL, 12, 8); Mv, Mf = P @ can.R + can.c, dc[Tc][:, ::-1]; X['caneca'] = toca(X['caneca'], F, can.longe(X['caneca']), Mv, Mf, conta=conta, nome='a mão dele na caneca')
-    vai, vem = lambda p: mao.do_mundo(mao.ao_mundo(p * ESP, 'dois'), 'um'), lambda p: mao.do_mundo(mao.ao_mundo(p, 'um'), 'dois') * ESP; longe = Cs['dado'].poe().d(vai(X['pousada'])); X['pousada'] = toca(X['pousada'], F, longe, vem(X['dado']), F[:, ::-1], conta=conta, nome='a mão dela no braço dele'); relogio('o que se toca')
+    can = na_mao(caneca, Cs['caneca'].B); P, Tc, dc, *_ = torno(30, PERFIL, 12, 8); Mv, Mf = P @ can.R + can.c, dc[Tc][:, ::-1]; X['caneca'] = toca(X['caneca'], F, Cs['caneca'], can.longe, Mv, Mf, conta=conta, nome='a mão dele na caneca')
+    vai, vem = lambda p: mao.do_mundo(mao.ao_mundo(p * ESP, 'dois'), 'um'), lambda p: mao.do_mundo(mao.ao_mundo(p, 'um'), 'dois') * ESP; braco = lambda p: Cs['dado'].poe().d(vai(p)); longe = braco(X['pousada']); X['pousada'] = toca(X['pousada'], F, Cs['pousada'], braco, vem(X['dado']), F[:, ::-1], conta=conta, nome='a mão dela no braço dele'); relogio('o que se toca')
     junto = dict(caneca=[(Mv, Mf)], dado=[(vai(X['pousada']), F)], pousada=[(vem(X['dado']), F)], solto=[]); toque = np.abs(longe) < .4; pal = vai(X['pousada'])[toque] / 1000; tocam = dict(caneca=dict(o_que='caneca', centro=np.round((np.array([EIXO_X, 4, 0]) @ can.R + can.c) * ESP / 1000, 5).tolist(), eixo=np.round(can.R[1] * ESP, 4).tolist(), alca=np.round(-can.R[0] * ESP, 4).tolist()), dado=dict(o_que='a mão dela', centro=np.round(pal.mean(0), 5).tolist(), raio=round(float(np.linalg.norm(pal - pal.mean(0), axis=1).max()), 5)))
     tocam['pousada'] = dict(o_que='o braço dele', centro=np.round(X['pousada'][toque].mean(0) * ESP / 1000, 5).tolist(), raio=tocam['dado']['raio'])
     for q in quem:
