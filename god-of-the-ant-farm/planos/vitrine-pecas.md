@@ -189,7 +189,7 @@ veios e luz por dentro), `ondas-fresco`, `quadros` (o chão: dezesseis padrões)
 
 **O palácio vivido, o Estado e o aposento** (`arte/nobre/povos/classico_estado.py` → `js/nobre-classico-corte-3.js`, o grupo «corte»; largura × fundo × altura; a origem no chão, no meio, a frente
 para +z). Toda peça vai **vazia**: o que há nela é do mundo, pelas âncoras. O que se deita numa cama é um modelo à parte (`-roupa`), na mesma origem, e só com `S.tem('la')`; sem ela, a cama
-mostra o seu lastro de junco trançado. Nada se estica, a não ser onde diz «cortada». O fundo das três que são abertas (`estante-arquivo`, `estante-tesouro`, `oratorio`) fica a 7 cm das suas costas: as faixas e as lajes da parede, que saem até 6, passam por trás.
+mostra o seu lastro de junco trançado. Nada se estica, a não ser onde diz «cortada». O fundo das três que são abertas (`estante-arquivo`, `estante-tesouro`, `oratorio`) fica a 7 cm das suas costas: as faixas e as lajes da parede, que saem até 7, passam por trás (a planta deixa ainda meio centímetro).
 
 | peça | medida | âncoras | onde |
 |---|---|---|---|

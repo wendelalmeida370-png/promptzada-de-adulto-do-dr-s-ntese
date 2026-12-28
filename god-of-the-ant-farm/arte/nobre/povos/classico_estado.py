@@ -24,7 +24,7 @@ mo = tl.mo; VERM, CREME, AZUL, OCRE, PRETO, GESSO, ROSA, VERDE, CINZA = (K[k] fo
 # (everything goes by the packer's fine press: the lilies stay red on the blue, the carved edges keep their own slope. In WebP a relief of a JPEG of 15's weight errs a quarter less and has no blocks — on the octopus's gold every
 # block was a facet; the wool bears a harder press than the metal, and what is drawn thin asks for more than what is broad)
 q_ = lambda a, n, o: dict(a=('fino', a), n=('fino', n), o=o)
-A = Atelie('classico', herois=('est_arquivo',), grupo='corte', sufixo='-3', Q=dict(est_arquivo=q_(52, 50, 28), est_cofre=q_(52, 56, 24), est_porta=q_(48, 54, 24), est_camara=q_(37, 24, 16), est_cama=q_(37, 24, 16), est_arca=q_(48, 40, 18), est_familia=q_(40, 36, 18)), Q0=q_(44, 42, 18)); feito, assado, guarda = A.feito, A.assado, A.guarda
+A = Atelie('classico', herois=('est_arquivo',), grupo='corte', sufixo='-3', Q=dict(est_arquivo=q_(48, 50, 28), est_cofre=q_(48, 54, 24), est_porta=q_(46, 54, 24), est_camara=q_(33, 22, 16), est_cama=q_(33, 22, 16), est_arca=q_(44, 40, 18), est_familia=q_(36, 34, 18)), Q0=q_(40, 42, 18)); feito, assado, guarda = A.feito, A.assado, A.guarda
 
 
 # (what a piece lies on, or hangs from: the faces between the two are nobody's to see, and they do not go to the pack — visto.py)
@@ -36,7 +36,9 @@ SOBRE = {'cama-casal-roupa': 'cama-casal', 'cama-roupa': 'cama', 'cama-roupa-2':
 LONGE = {'cofre': .13, 'oratorio': .14, 'mesa-gabinete': .14, 'folha-tesouro': .13, 'pithos': .19, 'cama-casal-roupa': .13, 'cama-roupa': .13, 'cama-roupa-2': .13, 'tabletes': .14, 'tabletes-prateleira': .14, 'sinete': .12}
 
 
-def entrega(set_, r, T): d = visto.enxuga(dict(tex={set_: dict(t=T.fim(ao=.92))}, modelos={k: dict(lods=niveis(v, LONGE.get(k, .22)), anc={a: [round(float(x), 4) for x in c] for a, c in (r[3][k] or {}).items()} or None) for k, v in r[0].items()}), SOBRE); guarda(set_, d['tex'], d['modelos'])
+def entrega(set_, r, T):
+    [visto.fecha(q) for v in r[0].values() for q in v]  # (the game draws a face from in front alone: no box goes out without a side)
+    d = visto.enxuga(dict(tex={set_: dict(t=T.fim(ao=.92))}, modelos={k: dict(lods=niveis(v, LONGE.get(k, .22)), anc={a: [round(float(x), 4) for x in c] for a, c in (r[3][k] or {}).items()} or None) for k, v in r[0].items()}), SOBRE); guarda(set_, d['tex'], d['modelos'])
 
 
 @functools.lru_cache(3)
@@ -278,7 +280,7 @@ def colchao(b, n, am, y0, y1, z0, z1, r=.040, **k):
 
 
 def quina_colchao(b, n, am, y0, y1, R=.050, reto=.045, **k):
-    """The mattress's corner at the foot, seen where the cover is cut for the post: its point is the corner of its two faces."""
+    """The mattress's corner at the foot, seen where the cover is cut for the post: its point is the corner of its two faces. (It stands two millimetres under: the light cover goes over the edge in a straight line, and the cord came through it.)"""
     H, s_, NN, e1, e2 = beira(am, y0, y1); S = s_[-1]; m = len(H) // 2; fim = np.interp(-(am - R + .002), -H[m // 3:m, 0], s_[m // 3:m]); arco = R * PI / 2; L = 2 * reto + arco
     def P(U, V):
         q, p_ = V * fim, U * L; a = np.abs(q - S / 2); o = np.interp(q, s_, H[:, 0]) - (am - R); y = np.interp(q, s_, H[:, 1]); d = .0050 * sum(np.exp(-((a - e) / .0065) ** 2) for e in (e1, e2)) * (1 + .22 * np.sin(p_ * TAU / .011)); o = o + np.interp(q, s_, NN[:, 0]) * d; y = y + np.interp(q, s_, NN[:, 1]) * d
@@ -301,7 +303,7 @@ def cama_casal(b):
     b.corte('b-testa', 1.25, .40, testa(1.25, .40), .036, 44, 9, 700, .003, peso=.9); b.longe_corte('b-testa', .012); b.parte('b-barra', .044, .115, 1.80, 1, 2, r=.004, faces='xXyYZ', peso=.66); b.cx('b-pe', 1.23, .270, .036, .004, 'zZyY', peso=.85); b.cx('b-lastro', 1.24, .020, 1.80, .004, 'YyZz', peso=.30)
     b.monta('cama-casal', ('b-poste', M(.640, 0, -.918), M(-.640, 0, -.918)), ('b-poste2', M(.636, 0, .912), M(-.636, 0, .912)), ('b-testa', M(0, .145, -.930)), ('b-barra', *[q for s in (1, -1) for q in (M(s * .634, .265), vira(M(s * .634, .265), 2))]), ('b-pe', M(0, .185, .926)), ('b-lastro', M(0, .332)), anc=dict(apoio1=(0, .342, 0, 1.2, 1.7)))
     colchao(b, 'b-colchao', .600, .342, .477, -.898, -.36, peso=.55); manta(b, 'b-colcha', 'b', 1700, peso=.98); [b.add('b-almofada' + q, *ro.almofada(.55, .35, .130, seed=g, dente=d, tri=300), g=.02, peso=.95) for q, g, d in (('', 2, (.02, .01, .13, .09, .022)), ('2', 9, (-.04, .02, .12, .08, .030)))]
-    quina_colchao(b, 'b-canto', .600, .342, .477, peso=.7); b.monta('cama-casal-roupa', ('b-canto', M(.600, 0, .892), M(-.600, 0, .892, -q90)), ('b-colchao', M()), ('b-colcha', M()), ('b-almofada', M(-.305, .503, -.700, .05, -.07)), ('b-almofada2', M(.305, .503, -.706, -.07, -.05)), anc=dict(apoio1=(0, .49, .2, 1.1, 1.0)))   # (the clothes apart: only where the people has cloth)
+    quina_colchao(b, 'b-canto', .600, .342, .477, peso=.7); b.monta('cama-casal-roupa', ('b-canto', M(.5985, -.002, .8905), M(-.5985, -.002, .8905, -q90)), ('b-colchao', M()), ('b-colcha', M()), ('b-almofada', M(-.305, .503, -.700, .05, -.07)), ('b-almofada2', M(.305, .503, -.706, -.07, -.05)), anc=dict(apoio1=(0, .49, .2, 1.1, 1.0)))   # (the clothes apart: only where the people has cloth)
 
 
 def camas(b):
@@ -310,7 +312,7 @@ def camas(b):
     b.monta('cama', ('f-poste', M(.398, 0, -.925), M(-.398, 0, -.925)), ('f-poste2', M(.396, 0, .920), M(-.396, 0, .920)), ('f-testa', M(0, .165, -.935)), ('f-barra', *[q for s in (1, -1) for q in (M(s * .394, .255), vira(M(s * .394, .255), 2))]), ('f-pe', M(0, .195, .936)), ('f-lastro', M(0, .300)), anc=dict(apoio1=(0, .308, 0, .70, 1.7)))
     colchao(b, 'f-colchao', .378, .310, .465, -.898, -.34, peso=.55); manta(b, 'f-colcha', 'f', 1250, peso=.90); manta(b, 'f-colcha2', 'g', 1250, peso=.90); b.add('f-almofada', *ro.almofada(.56, .35, .125, seed=4, dente=(.03, .01, .13, .09, .026), tri=300), g=.02, peso=.95)
     quina_colchao(b, 'f-canto', .378, .310, .465, peso=.7)
-    for nome, c, g in (('cama-roupa', 'f-colcha', .04), ('cama-roupa-2', 'f-colcha2', -.07)): b.monta(nome, ('f-canto', M(.378, 0, .892), M(-.378, 0, .892, -q90)), ('f-colchao', M()), (c, M()), ('f-almofada', M(0, .491, -.700, g, -.06)), anc=dict(apoio1=(0, .478, .2, .66, 1.0)))
+    for nome, c, g in (('cama-roupa', 'f-colcha', .04), ('cama-roupa-2', 'f-colcha2', -.07)): b.monta(nome, ('f-canto', M(.3765, -.002, .8905), M(-.3765, -.002, .8905, -q90)), ('f-colchao', M()), (c, M()), ('f-almofada', M(0, .491, -.700, g, -.06)), anc=dict(apoio1=(0, .478, .2, .66, 1.0)))
 
 
 def d_testa(w, h, casal=True):
@@ -451,7 +453,7 @@ def banco_cama(b):
     """A place of the sleeping bench, .7 wide: the plastered bench, its waves and half rosettes, the slab of gypsum. (Its neighbours stand against it: it is repeated, never stretched.)"""
     b.cx('n-corpo', .70, .375, .012, .002, 'Z', peso=1.0); b.cx('n-lado', .70, .375, .80, .002, 'xXz', peso=.25); b.cx('n-laje', .70, .040, .85, .004, 'xXzZY', peso=.6); b.cx('n-sob', .698, .004, .846, .001, 'y', peso=.10); colchao(b, 'n-colchao', .336, .415, .505, 0, .825, .045, peso=.75)
     for i, sd in enumerate((41, 47)): a, l = ro.almofada(.52, .33, .135, sd, (.03 - .07 * i, .02, .12, .08, .018), 300); b.add('n-almofada%d' % i, a, l, g=.02, peso=.85)
-    b.monta('banco-cama', ('n-corpo', M(0, .1875, .374)), ('n-lado', M(0, .1875, -.02)), ('n-laje', M(0, .395)), ('n-sob', M(0, .3745)), anc=dict(apoio1=(0, .415, 0, .62, .75)))
+    b.monta('banco-cama', ('n-corpo', M(0, .1875, .374)), ('n-lado', M(0, .1875, -.02)), ('n-laje', M(0, .395)), ('n-sob', M(0, .3765)), anc=dict(apoio1=(0, .415, 0, .62, .75)))
     for i in range(2): b.monta('banco-cama-roupa' + '-2' * i, ('n-colchao', M(0, 0, .404, PI)), ('n-almofada%d' % i, M(.02 - .04 * i, .664, -.352, .05 - .11 * i, 1.24)), anc=dict(apoio1=(0, .505, .12, .5, .45)))
 
 
@@ -692,7 +694,7 @@ def cofre(b):
     b.Dc = {'Z': d_cofre(.51, .400), 'z': d_cofre(.51, .400), 'X': d_cofre(.41, .400), 'x': d_cofre(.41, .400)}
     b.cx('c-frente', .51, .400, .48, .003, 'zZ', passo_=.0024, des=b.Dc, g=.03, peso=1.05); b.cx('c-lado', .56, .400, .41, .003, 'xX', passo_=.0024, des=b.Dc, g=.03, peso=.95); b.cx('c-canto', .066, .500, .066, .006, 'xXzZ', peso=.8); b.parte('c-tampa', .70, .055, .60, 2, 2, r=.006, faces='XYyZ', peso=1.1); b.parte('c-tampa2', .60, .040, .50, 2, 2, r=.008, faces='XZY', peso=1.1); b.cx('c-fundo', .54, .012, .46, .002, 'y', peso=.2)
     octopode(b); b.torno('c-botao', ('p', .014, 0), ('p', .013, .014), ('r', .026, .030, .5, 3), ('d', .046, 3), lados=12, peso=.9); a = np.linspace(0, TAU * 2.0, 150); cordao(b, 'c-corda', np.stack([(.019 + .004 * np.sin(a * .5)) * np.sin(a), .062 * np.cos(a), .003 * np.sin(a * 1.5)], 1), .0050, 1.0); b.torno('c-selo', ('p', .024, 0), ('p', .027, .008), ('r', .020, .017, .5, 3), ('p', .018, .015), ('d', .0164, 1), lados=16, peso=1.4)
-    b.monta('cofre', ('c-frente', M(0, .300)), ('c-lado', M(0, .300)), ('c-fundo', M(0, .102)), ('c-canto', *[M(x, .250, z) for x in (.290, -.290) for z in (.240, -.240)]), ('c-tampa', *quatro(.5275)), ('c-tampa2', *quatro(.575)), ('o-corpo', M(0, .592, .012)), *[('o-braco%d' % i, M(0, .592, .012)) for i in range(8)], ('o-olho', *[M(s * .0419, .592 + .0562, .012 + .0435, s * .711, 1.265) for s in (1, -1)]), ('c-botao', M(0, .528, .294, 0, q90), M(0, .405, .236, 0, q90)), ('c-corda', M(0, .468, .290, 0, .42)), ('c-selo', M(0, .468, .292, 0, q90 - .40)), anc=None)
+    b.monta('cofre', ('c-frente', M(0, .300)), ('c-lado', M(0, .300)), ('c-fundo', M(0, .1095)), ('c-canto', *[M(x, .250, z) for x in (.290, -.290) for z in (.240, -.240)]), ('c-tampa', *quatro(.5275)), ('c-tampa2', *quatro(.575)), ('o-corpo', M(0, .592, .012)), *[('o-braco%d' % i, M(0, .592, .012)) for i in range(8)], ('o-olho', *[M(s * .0419, .592 + .0562, .012 + .0435, s * .711, 1.265) for s in (1, -1)]), ('c-botao', M(0, .528, .294, 0, q90), M(0, .405, .236, 0, q90)), ('c-corda', M(0, .468, .290, 0, .42)), ('c-selo', M(0, .468, .292, 0, q90 - .40)), anc=None)
 
 
 def chifres(w, h):
@@ -714,7 +716,7 @@ def oratorio(b):
     """The shrine: a bench of plaster with its waves, two red columns that hold the beam ends and the horns of the altar, the garden behind; between two pairs of stone horns the small lady, shells before her."""
     b.parte('t-banco', .88, .340, .43, 2, 1, r=.004, faces='XZz', peso=.95); b.parte('t-laje', .90, .040, .45, 2, 1, r=.006, faces='XzZyY', peso=.7); b.parte('t-parede', .84, .860, .067, 2, 1, r=.003, faces='XZ', peso=1.35); b.cx('t-tras', .84, .860, .008, .002, 'z', peso=.25); b.cx('t-degrau', .30, .100, .20, .004, 'xXZY', peso=.8); poste(b, 't-coluna', .860, .031, 12, peso=.75, voltas=110); b.parte('t-verga', .90, .100, .30, 2, 1, r=.005, faces='XyYzZ', peso=1.0)
     b.corte('t-chifre', .30, .150, chifres(.30, .150), .044, 46, 13, 1000, .005, peso=1.3); b.corte('t-chifre2', .20, .165, chifres(.20, .165), .046, 44, 11, 1000, .005, peso=1.4); concha = lambda c, p: c.drawPath(mo.via(np.vstack([[(.040, .004)], [(.045 + math.sin(a) * .043 * (1 + .05 * math.cos(a * 9)), .028 + math.cos(a) * .040 * (1 + .05 * math.cos(a * 9))) for a in np.linspace(-1.9, 1.9, 40)], [(.050, .004)]]), True), p); b.corte('t-concha', .09, .075, concha, .016, 22, 4, 1100, .010, verso=False, peso=1.0); figura(b)
-    b.monta('oratorio', ('t-banco', M(0, .170, -.005), vira(M(0, .170, -.005))), ('t-laje', M(0, .360), vira(M(0, .360))), ('t-parede', M(0, .810, -.1865), vira(M(0, .810, -.1865))), ('t-tras', M(0, .810, -.217)), ('t-degrau', M(0, .430, -.060)), ('t-coluna', M(.375, .380, .020), M(-.375, .380, .020)), ('t-verga', M(0, 1.290, -.065), vira(M(0, 1.290, -.065))), ('t-chifre', *[M(x, 1.338, -.040) for x in (-.29, 0, .29)]), ('t-chifre2', M(-.245, .380, -.055, .10), M(.245, .380, -.055, -.10)), ('s-saia', M(0, .480, -.065, 0, 0, 0, (.98, .98, .98))), ('s-corpo', M(0, .480, -.065, 0, 0, 0, (.98, .98, .98))),
+    b.monta('oratorio', ('t-banco', M(0, .170, -.005), vira(M(0, .170, -.005))), ('t-laje', M(0, .360), vira(M(0, .360))), ('t-parede', M(0, .810, -.1865), vira(M(0, .810, -.1865))), ('t-tras', M(0, .810, -.2155)), ('t-degrau', M(0, .430, -.060)), ('t-coluna', M(.375, .380, .020), M(-.375, .380, .020)), ('t-verga', M(0, 1.290, -.065), vira(M(0, 1.290, -.065))), ('t-chifre', *[M(x, 1.338, -.040) for x in (-.29, 0, .29)]), ('t-chifre2', M(-.245, .380, -.055, .10), M(.245, .380, -.055, -.10)), ('s-saia', M(0, .480, -.065, 0, 0, 0, (.98, .98, .98))), ('s-corpo', M(0, .480, -.065, 0, 0, 0, (.98, .98, .98))),
         ('t-concha', *[M(x, .384, z, g, -1.25) for x, z, g in ((-.13, .135, .3), (-.045, .160, -.1), (.050, .158, .12), (.135, .130, -.35))]), anc=dict(apoio1=(0, .38, .085, .56, .10), apoio2=(-.27, .38, .130, .14, .12), apoio3=(.27, .38, .130, .14, .12)))
 
 

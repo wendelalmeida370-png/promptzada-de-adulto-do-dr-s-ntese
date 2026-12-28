@@ -97,7 +97,7 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   `enxuga` forra do avesso as poucas faces de um pano que o olho do jogo encontra por trás — de toda a volta e em três rodas, a mais baixa rente ao chão, que debaixo de uma bainha só se olha de frente. O nível
   de longe leva primeiro os buracos maiores, até ao que o `pacote.confere` lhe consente. Onde já há outra tábua nesse mesmo lugar a nova sai: duas no mesmo plano lutam, e a placa mostra ora uma, ora outra
   (`visto.rentes`; o `enxuga` conta as que ficam a lutar). O que se deita numa coisa mede-se com ela por baixo (`SOBRE`).
-- **A faixa da parede atravessa a estante:** o que se encosta fica a meio centímetro da parede, e as lajes e as faixas de um salão saem dela até seis. O fundo de uma peça aberta (uma estante, um
+- **A faixa da parede atravessa a estante:** o que se encosta fica a meio centímetro da parede, e as lajes e as faixas de um salão saem dela até sete. O fundo de uma peça aberta (uma estante, um
   oratório) fica a 7 cm das costas da peça, e a parede passa por trás. No rascunho não se vê: foi o estúdio, com a sala de verdade, que mostrou a espiral no meio do jardim do oratório.
 - **O ouro sai metade tinta:** o metal é 0 ou 1; uma figura de metal com metade do lado mistura os dois na borda (D-1214). O `atelie.py` guarda-o inteiro, no alfa da `o`; só a
   sombra e o polimento vão com metade do lado.
@@ -173,7 +173,7 @@ afinam para o pé, com o mar e o jardim dos afrescos do salão nas faces. Tudo v
 | `estante-arquivo` `tabletes-prateleira` `tabletes` | o herói do gabinete: entre quatro colunas, nove vãos inclinados para as tabuinhas, os três cestos de junco com o seu selo de barro, a crista de ondas; as tabuinhas de um vão; as que estão numa mesa, na sua bandeja | 3,2 · 0,7 · 0,6 mil |
 | `cofre` `estante-tesouro` `folha-tesouro` `pithos` `lingote` `sinete` | o tesouro: o polvo que dorme sobre a tampa selada; os nove nichos pintados; a porta forte, com a roseta de bronze e o laço selado; o jarro grande; a pele de cobre; o selo na sua corda | 4,2 · 0,1 · 2,5 · 2,7 · 0,2 · 0,7 mil |
 | `mesa-gabinete` `mesa-mapa` `mesa-escriba` | as três mesas de quem governa: a do gabinete com os pés em voluta, a do mapa com o mar em volta, a de quem escreve com a sua tigela de água | 4,1 · 0,6 · 1,0 mil |
-| `cama-casal` `cama` `berco` `banco-cama` e as suas `-roupa` | as camas, e à parte a roupa delas: o colchão, a coberta que cai pelo seu peso, as almofadas | ≤ 2,6 mil |
+| `cama-casal` `cama` `berco` `banco-cama` e as suas `-roupa` | as camas, e à parte a roupa delas: o colchão, a coberta que cai pelo seu peso, as almofadas | ≤ 2,9 mil |
 | `oratorio` `armario` `arca` `mesa-casa` | o altar dos chifres com a senhora de mãos erguidas; o resto da casa | 3,6 · 1,5 · 0,4 · 0,9 mil |
 
 **A roupa de uma cama** é de todos os povos (`arte/nobre/roupas.py`): `cobre(…)` faz a coberta cair sobre a meia cama, fio a fio e sem esticar — a barra é cortada mais larga, por isso tem dobras —, com a
