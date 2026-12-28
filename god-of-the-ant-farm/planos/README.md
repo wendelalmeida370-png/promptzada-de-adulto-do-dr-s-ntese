@@ -26,16 +26,32 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | 37 a 40 | O comércio, a fé, o saber e o passado, a arte, o poder |
 | 41 e 42 | **O mundo grande** (quando o PC novo chegar) e **a montanha** de dias |
 
-## Onde estamos (23/12/2026, a versão 29 no ar)
+## A ordem do dono em vigor (28/12/2026)
 
-- **Pronto e no jogo:** a taverna (o piloto); seis fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
-  lugar, **a bolsa** — o dinheiro do corpo à vista — e **o linho do Egito e o algodão dos astecas**); os seis palácios e os templos vestidos (a
-  vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; os interiores que se armam aos pedaços, sem soluço; o mapa de verdade; o
-  andar das pessoas e as patas dos bichos consertados; o amor só de gente crescida.
-- **Nas mãos agora:** as fundações que faltam (os postos de ofício, a moeda de cada povo e as fontes, a porta e o assento); **a onda do palácio
-  vivido** — a planta nova com o banquete, o gabinete, o tesouro, a família e a ala dos criados, e a arte dela, povo a povo, a começar pelo grego —;
-  o desenho das casas do povo (a onda B); e, ao lado, o patch G: os consertos da gente de hoje (a onda 0) e os protótipos (o pai e a filha, os
-  cinco que andam, o cavalo), que esperam o «sim» do dono para as ondas de verdade.
+«Não é para economizar token, não é para diminuir o nível, não é para ficar medíocre. É só uma maneira otimizada e mais inteligente de não
+desperdiçar inteligência… Eu quero a tecnologia de ponta… Eu quero meu jogo com nível soberano. Acima de jogos AAA. Uma qualidade brutal, uma
+qualidade incrível, fantástica, que deixe as pessoas boquiabertas com o nível que a gente está alcançando.»
+
+Na prática: (1) a qualidade do jogo é o teto que o ofício permite, em cada aspecto, e nada se corta por custo de trabalho; (2) quem orquestra
+dosa o esforço de cada mão pela natureza da tarefa — o máximo onde há arquitetura, algoritmo, modelagem, arte, jogabilidade; menos só onde o mesmo
+resultado sai com menos —; (3) poucas frentes de cada vez, acabadas e entregues, antes de abrir outras (em 24/12 uma semana inteira de trabalho
+foi gasta em quarenta horas com vinte frentes abertas, e quase todas pararam a meio); (4) **as Tabuletas avulsas estão prontas** («eu tô jogando
+aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esforço vai para o jogo principal.
+
+## Onde estamos (28/12/2026, a versão 31 no ar)
+
+- **Pronto e no jogo:** a taverna (o piloto); sete fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
+  lugar, **a bolsa** — o dinheiro do corpo à vista —, **o linho do Egito e o algodão dos astecas**, **os postos de cada ofício**); os seis palácios e
+  os templos vestidos (a vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; **o palácio vivido** — o banquete, o gabinete, o
+  tesouro, o aposento, a família, os hóspedes — do grego, do egípcio, do romano, do nórdico e do asteca; o som das salas (o eco de cada uma pela sua
+  planta); os interiores que se armam aos pedaços, sem soluço; o mapa de verdade; o andar das pessoas e as patas dos bichos consertados; o amor só
+  de gente crescida.
+- **Nas mãos agora:** a versão 32 (**a moeda de cada povo**, com o rosto de quem governa; **o mundo pela porta**; a luz na pele e no pelo; o custo
+  medido); o palácio vivido das primeiras cidades; a decoração com causa e os quartos do serviço dos palácios, a casa do chefe e o paço; o motor das
+  casas do povo (a onda B); e, ao lado, o patch G: o pai e a filha (a prova de que se faz gente bonita só com código), as mãos, o cavalo, o pano que
+  cai — as ondas de verdade esperam o «sim» do dono.
+- **Desenhado e à espera de vez:** a lei (a onda C), o porto (D) e as oficinas (F). Por desenhar: o comércio (E), a fé e o saber (G), o espetáculo
+  (H), os prédios sem interior (I).
 - **Depois:** G → N → o calendário → o 23.
 
 **A direção de arte está decidida** (o dono, 23/12/2026, vendo o filme dos seis palácios: «Essa é a direção de arte que eu quero. Essa é a
@@ -65,6 +81,9 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
   chegou, que vai ou que falta), com os desenhos em `onda-d/`, as oito frentes (a D0, o chão sobre o mar, sozinha e primeiro), as medidas dos
   portos que existem e as quatro perguntas ao dono com a recomendação. O livro para o dono, com as quatro escolhas que ele pode vetar (entregue
   em 24/12/2026), é o [`pdf/interiores-3-onda-d.pdf`](pdf/interiores-3-onda-d.pdf).
+- [`interiores-3-onda-f.md`](interiores-3-onda-f.md) — a onda F dos interiores: as oficinas («a coisa está a meio»: uma tábua com tantos lugares
+  quantas peças a fornada tem; a oficina parada vem primeiro e diz por que parou; uma coisa inesquecível por povo), com os desenhos em `onda-f/`, as
+  oito frentes (a F0, a olaria dos seis povos, sozinha e primeiro) e as quatro perguntas ao dono.
 - [`../tabuletas/CONTRATO.md`](../tabuletas/CONTRATO.md) — as Tabuletas como um jogo à parte (pedido do dono de 23/12/2026, para ele se
   divertir enquanto o jogo é feito): as cartas novas, a chama, os milagres, os destinos do mito; as ideias que derem certo voltam para o
   [`tabuletas.md`](tabuletas.md).
