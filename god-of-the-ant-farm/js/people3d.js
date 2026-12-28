@@ -1418,7 +1418,7 @@
   P3.reachOf = reachOf; // (for the tests)
   // ------------------------------ the frame ------------------------------
   P3.avatar = null; // (set by the body's controller: { X, Y, Z, yaw, pose, look })
-  P3.fora = null; // (who is not in this frame's picture — (id, X, Z) → true —: the tour film's, asked anew each frame, js/passeio.js; L-2677)
+  P3.fora = null; // (who is not in this frame's picture — (id, X, Z, dead) → true —: the tour film's, asked anew each frame, js/passeio.js; L-2677)
   P3.flames = []; // (the flames of the torches and lanterns in the hands drawn this frame: [X, Y, Z, size] — for FX3D)
   P3.walkers = []; // (the people drawn whole this frame: [X, Y, Z, speed, state, act, yaw, id] — only seen)
   // (the crates of two drawn this frame: { lead, help, X, Y, Z, yaw, gap, H, palms: { lead, help } } — for the tests; only seen.
@@ -1550,6 +1550,14 @@
     if (D[5] === Infinity) return; const via = []; for (let k = F[5]; k > 0; k = F[k]) via.unshift(K[k - 1]);
     for (const q of via) out.push([q[0], q[1], npcFloor(q[0], q[1]), -1]);
   }
+  // (the flight that serves two places of two storeys: of those that link them, by the straight way over its two ends the shortest first, the first
+  // whose foot and top the cells reach from the one and to the other. The first of the plan's list was the other wing's in a great palace of two, and
+  // one crossed the whole building in a straight line: L-2243, L-2488)
+  function flight(p, la, a, lb, c) {
+    const Q = (p.stairs || []).filter(q => q.kind !== 'degraus' && ((q.lv0 === la && q.lv1 === lb) || (q.lv1 === la && q.lv0 === lb))).map(q => { const up = q.lv0 === la, A = up ? q.a : q.b, B = up ? q.b : q.a; return { A: [A[0], A[1]], B: [B[0], B[1]], d: Math.hypot(A[0] - a[0], A[1] - a[1]) + Math.hypot(c[0] - B[0], c[1] - B[1]) }; }).sort((x, y) => x.d - y.d);
+    for (const q of Q) { q.c1 = cellWay(p, la, a, q.A); q.c2 = q.c1 && cellWay(p, lb, q.B, c); if (q.c2) return q; }
+    return null;
+  }
   // the way to a place of a building drawn open (pl: the openPlace answer) from where one is drawn: from the street — round the lot,
   // the point before the door, the doorway, the plan's walk from the door (Interiors.pathIn) —; from inside the lot — off the piece
   // one is at, by the cells to where one gets onto the new one (the plan's rule for a body), onto it; between two storeys, the plan's
@@ -1568,15 +1576,10 @@
     let fromLv = s.wlv !== undefined && s.wlv >= 0 ? s.wlv : D.lv, from = [s.X - b.x * TL, s.Z - b.y * TL];
     if (s.wAt && s.wq && s.wq.b === b) { const st = standOf(b, s.wq); if (st) { from = [st[0], st[1]]; fromLv = s.wq.lv; pts.push(ptOf(b, p, pl.fy, st[0], st[1], fromLv).concat(onPiece(s.wq) ? 'rise' : '')); } }
     const to = standOf(b, pl.q) || [pl.q.x, pl.q.z, pl.lv]; if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 1e-3 && pts.length > 1) pts[pts.length - 1][4] = '';
+    const F = fromLv !== pl.lv ? flight(p, fromLv, from, pl.lv, [to[0], to[1]]) : null;
     if (fromLv === pl.lv) { const c = cellWay(p, pl.lv, from, [to[0], to[1]]); if (c) for (const q of c.slice(1)) pts.push(ptOf(b, p, pl.fy, q[0], q[1], pl.lv)); else { P3.ways.straight++; pts.push(ptOf(b, p, pl.fy, to[0], to[1], pl.lv)); } }
-    else if (p.stairs && p.stairs.some(st => st.kind !== 'degraus' && ((st.lv0 === fromLv && st.lv1 === pl.lv) || (st.lv1 === fromLv && st.lv0 === pl.lv)))) {
-      // (from another storey by a flight between the two: by the cells to its end on this storey, up or down it, by the cells to the place)
-      const st = p.stairs.find(q => q.kind !== 'degraus' && ((q.lv0 === fromLv && q.lv1 === pl.lv) || (q.lv1 === fromLv && q.lv0 === pl.lv)));
-      const up = st.lv0 === fromLv, A = up ? st.a : st.b, B = up ? st.b : st.a;
-      const c1 = cellWay(p, fromLv, from, [A[0], A[1]]); if (c1) for (const q of c1.slice(1)) pts.push(ptOf(b, p, pl.fy, q[0], q[1], fromLv)); else { P3.ways.straight++; pts.push(ptOf(b, p, pl.fy, A[0], A[1], fromLv)); }
-      pts.push(ptOf(b, p, pl.fy, B[0], B[1], pl.lv));
-      const c2 = cellWay(p, pl.lv, [B[0], B[1]], [to[0], to[1]]); if (c2) for (const q of c2.slice(1)) pts.push(ptOf(b, p, pl.fy, q[0], q[1], pl.lv)); else { P3.ways.straight++; pts.push(ptOf(b, p, pl.fy, to[0], to[1], pl.lv)); }
-    }
+    // (from another storey by the flight that serves the two: by the cells to its end on this storey, up or down it, by the cells to the place)
+    else if (F) { for (const q of F.c1.slice(1)) pts.push(ptOf(b, p, pl.fy, q[0], q[1], fromLv)); pts.push(ptOf(b, p, pl.fy, F.B[0], F.B[1], pl.lv)); for (const q of F.c2.slice(1)) pts.push(ptOf(b, p, pl.fy, q[0], q[1], pl.lv)); }
     else {
       // (from another storey with no flight between the two: down the plan's walk of the place one left — or straight to the doorway —,
       // and up the new one's)
@@ -1596,10 +1599,10 @@
     const In = G.Interiors, TL = G.Space.TILE; const D = doorWay(b, p, fy); if (!D) return null; const pts = [[s.X, s.Z, s.Y]];
     const at = s.wAt && s.wq && s.wq.b === b; let from = [s.X - b.x * TL, s.Z - b.y * TL], lv = s.wlv !== undefined && s.wlv >= 0 ? s.wlv : D.lv;
     if (at && onPiece(s.wq)) { const st = standOf(b, s.wq); if (st) { from = [st[0], st[1]]; lv = st[2]; pts.push(ptOf(b, p, fy, st[0], st[1], lv).concat('rise')); } } else if (at) lv = s.wq.lv;
-    // (from another storey by a flight down to the door's: by the cells to its end, down it, then on the door's storey)
-    const st = lv !== D.lv && p.stairs ? p.stairs.find(q => q.kind !== 'degraus' && ((q.lv0 === lv && q.lv1 === D.lv) || (q.lv1 === lv && q.lv0 === D.lv))) : null;
-    if (st) { const A = st.lv0 === lv ? st.a : st.b, B = st.lv0 === lv ? st.b : st.a; const c1 = cellWay(p, lv, from, [A[0], A[1]]); if (c1) for (const q of c1.slice(1)) pts.push(ptOf(b, p, fy, q[0], q[1], lv)); else pts.push(ptOf(b, p, fy, A[0], A[1], lv)); pts.push(ptOf(b, p, fy, B[0], B[1], D.lv)); from = [B[0], B[1]]; lv = D.lv; }
-    const c = lv === D.lv ? cellWay(p, D.lv, from, [D.E[0] - b.x * TL, D.E[1] - b.y * TL]) : null;
+    // (from another storey by the flight that serves it down to the door's: by the cells to its end, down it, then on the door's storey)
+    const E = [D.E[0] - b.x * TL, D.E[1] - b.y * TL], F = lv !== D.lv ? flight(p, lv, from, D.lv, E) : null;
+    if (F) { for (const q of F.c1.slice(1)) pts.push(ptOf(b, p, fy, q[0], q[1], lv)); pts.push(ptOf(b, p, fy, F.B[0], F.B[1], D.lv)); }
+    const c = F ? F.c2 : lv === D.lv ? cellWay(p, D.lv, from, E) : null;
     if (c) for (const q of c.slice(1)) pts.push(ptOf(b, p, fy, q[0], q[1], D.lv));
     else { const P = at ? In.pathIn(b, s.wq) : null; if (P) for (const q of P.pts.slice(0, onPiece(s.wq) ? -2 : -1).reverse()) pts.push(ptOf(b, p, fy, q[0], q[1], q[2])); else { P3.ways.straight++; pts.push(D.E); } }
     pts.push(D.O); return { kind: 'out', b, p, pts: mend(b, p, fy, clean(pts)), hist: [[D.O[0], D.O[1]]] };
@@ -1897,7 +1900,7 @@
       if (idx >= MAX) break; if (av && av.id === c.vid) continue; // (the body falling is drawn by its own pose, not twice: D-334)
       const fell = fallen.get(c.vid); // (and the body's corpse lies as its fall ended: the view's memory of it — dragged off, where it is held)
       if (fell && (c.x !== fell.cx || c.y !== fell.cy)) { fell.ox *= 0.9; fell.oz *= 0.9; }
-      const X = c.x * TL + (fell ? fell.ox : 0), Z = c.y * TL + (fell ? fell.oz : 0); if ((X - focus.X) ** 2 + (Z - focus.Z) ** 2 > R2) continue;
+      const X = c.x * TL + (fell ? fell.ox : 0), Z = c.y * TL + (fell ? fell.oz : 0); if ((X - focus.X) ** 2 + (Z - focus.Z) ** 2 > R2) continue; if (fora && fora(c.vid, X, Z, true)) continue;
       const stg = G.Carnage.stage(c); if (stg === 'bones') continue;
       P3.dead++; const Y = W.groundH(c.x, c.y) * HM; if (!inField(X, Y, Z, 1)) { culled++; continue; } // (in reach: counted, drawn where seen)
       const L = P3.look(c.look); if (stg !== 'fresh') L.skin = stg === 'rot' ? '#8a8a6a' : '#7a6a5a'; else if (c.pose === 'burnt') L.skin = c.look.skin; L.lod = G.Niveis.corpo(cLod.get(c.id) || 0, (X - seenAt[0]) ** 2 + (Z - seenAt[1]) ** 2); cLod.set(c.id, L.lod); // (burnt: what the fire left, the world's mark over the feição's skin — L-1678)

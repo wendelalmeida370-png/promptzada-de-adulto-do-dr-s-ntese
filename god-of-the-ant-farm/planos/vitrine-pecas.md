@@ -76,6 +76,43 @@ relevo, 0,8 × 4,0), `emblema` (a roda de pórfiro e serpentina, 3,2 × 3,2).
 `alabastro`, `ondas` (a água em zigue-zague). **Murais:** `pantano` (7,0 × 4,3, continua de um lado ao outro), `abutre` (2,4 × 1,2), `passadeira`
 (2,2 × 6,0: os nove arcos e o lótus), `tanque` (4,0 × 4,0: peixes, lótus, patos), `falcao` (5,0 × 2,6).
 
+**As salas vividas** (o grupo «corte»: `js/nobre-egipcio-corte*.js`; a receita, `js/sala-egipcio-corte.js`). Tudo desenhado vazio; medidas em metros,
+largura × altura × fundo; a frente olha para +z, o pé em y = 0. Âncoras: `apoio` = um tampo [x, y, z, largura, fundo]; `nicho` = um vão
+[x, y do chão dele, z, largura, altura, fundo]; `boca` = a boca de um jarro; `assento`.
+
+| peça | medida | âncoras |
+|---|---|---|
+| `cacho` | 0,21 × 0,42 × 0,19, y de -0,40 a 0,02 | — |
+| `cacho-2` | 0,19 × 0,36 × 0,19, y de -0,34 a 0,02 | — |
+| `ramo` | 0,36 × 0,50 × 0,30, y de -0,49 a 0,01 | — |
+| `ramo-2` | 0,27 × 0,95 × 0,25, y de -0,94 a 0,01 | — |
+| `cama-leoes` | 1,41 × 0,97 × 1,95 | `apoio1` [0,00; 0,50; -0,20; 1,20; 0,70] |
+| `mesa-mapa` | 1,80 × 0,85 × 1,20 | `apoio1` [0,00; 0,85; 0,00; 1,62; 1,02], `mapa` [0,00; 0,85; 0,00; 1,62; 1,02] |
+| `estante-tesouro` | 1,60 × 1,90 × 0,50 | `apoio1` [0,00; 0,09; -0,02; 1,38; 0,36], `apoio2` [0,00; 0,52; -0,02; 1,38; 0,36], `apoio3` [0,00; 0,93; -0,02; 1,38; 0,36], `apoio4` [0,00; 1,30; -0,02; 1,38; 0,36], `nicho1` [0,00; 0,09; -0,02; 1,42; 0,30; 0,38], `nicho2` [0,00; 0,52; -0,02; 1,42; 0,28; 0,38], `nicho3` [0,00; 0,93; -0,02; 1,42; 0,24; 0,38], `nicho4` [0,00; 1,30; -0,02; 1,42; 0,23; 0,38] |
+| `estante-arquivo` | 1,60 × 2,10 × 0,46 | `nicho1`…`nicho21` (y 1,11, 1,35, 1,58), `boca1`…`boca5` (y 0,50) |
+| `mesa-gabinete` | 1,60 × 0,76 × 0,80 | `apoio1` [0,00; 0,76; 0,10; 1,40; 0,50], `apoio2` [-0,55; 0,76; -0,18; 0,36; 0,32], `apoio3` [0,55; 0,76; -0,18; 0,36; 0,32] |
+| `folha-tesouro` | 1,20 × 2,60 × 0,07 | — |
+| `cofre` | 0,69 × 0,70 × 0,60 | — |
+| `mesa-escriba` | 1,00 × 0,79 × 0,60 | `apoio1` [0,02; 0,75; 0,06; 0,86; 0,36], `apoio2` [0,00; 0,23; 0,00; 0,78; 0,38], `nicho1` [-0,20; 0,75; -0,18; 0,34; 0,01; 0,05] |
+| `oratorio` | 0,94 × 1,50 × 0,46 | `apoio1` [0,00; 0,59; 0,13; 0,42; 0,12], `apoio2` [0,00; 0,67; -0,10; 0,17; 0,10], `nicho1` [0,00; 0,67; -0,07; 0,50; 0,53; 0,22] |
+| `moedas` | 0,14 × 0,05 × 0,11 | — |
+| `selo` | 0,10 × 0,04 × 0,06 | — |
+| `rolos` | 0,08 × 0,08 × 0,30 | — |
+| `harpa` | 0,46 × 1,67 × 0,88 | `ombro` [0,00; 1,08; -0,38] |
+| `cadeira-leao` | 0,50 × 0,94 × 0,53 | `assento` [0,00; 0,46; 0,04] |
+| `jarros-pe` | 1,20 × 0,99 × 0,50 | `boca1` [-0,38; 0,98; 0,00], `boca2` [0,00; 0,98; 0,00], `boca3` [0,38; 0,98; 0,00] |
+| `aparador-tacas` | 1,40 × 1,10 × 0,45 | `apoio1` [0,00; 1,10; 0,00; 1,34; 0,39], `nicho1` [0,00; 0,50; 0,01; 1,18; 0,22; 0,32], `nicho2` [0,00; 0,75; 0,00; 1,18; 0,21; 0,32] |
+| `mesinha-banquete` | 0,45 × 0,45 × 0,60 | `apoio1` [0,00; 0,45; 0,00; 0,40; 0,55] |
+| `jarra` | 0,10 × 0,28 × 0,19 | `bico` [0,00; 0,26; 0,14] |
+| `grinalda` | 0,33 × 0,02 × 0,33 | — |
+| `taca` | 0,09 × 0,11 × 0,09 | `boca` [0,00; 0,10; 0,00] |
+| `prato` | 0,24 × 0,03 × 0,24 | `apoio1` [0,00; 0,01; 0,00; 0,11; 0,11] |
+
+**Faixas:** `festa` + `festa-2` (juntas, 12,8 m × 1,5 sem repetir; só se corta em 0, 2,4, 5,45, 6,4, 7,15, 8,05 e 9,7 m), `gavetas` (altura 0,45 a 0,48).
+**Ladrilhos:** `parreira` (3,0 × 3,0; uma vara pintada a cada 1,5 m, em 0,75 e 2,25), `esteira-junco` (1,2 × 1,2; os lótus entre 0,1 e 0,3 m do pé),
+`manta` (1,2 × 1,2; a barra tecida nos primeiros 0,43 m, o resto lã lisa). **Murais** (nunca esticar; cortar só no céu ou entre as figuras):
+`tanque-chao`, `babuino` (1,16 × 1,16), `pomar` (4,0 × 2,0, continua de um lado ao outro), `jogo` (2,40 × 1,50), `chacais` (2,0 × 1,0).
+
 ## 3. Asteca — «o jaguar e as plumas»
 
 **O corte:** a banqueta 0–1,0 (a marcha dos guerreiros em relevo pintado, a cornija de serpentes ondulantes); o talude branco 1,0–1,6; **o mural
@@ -158,3 +195,140 @@ veios e luz por dentro), `ondas-fresco`, `quadros` (o chão: dezesseis padrões)
 - **O banquete:** a parede mais viva de cada povo, a mesa comprida, os leitos do romano e do grego.
 - **O pátio e o pórtico:** a colunata do povo, a fonte, os vasos com plantas, o piso; é por onde se chega.
 - **Os aposentos:** a cama de quem governa, um mural pequeno, o baú, o tapete.
+
+### 6.1 O palácio vivido do grego — «o marfim e o mar», dentro de casa (o grupo «corte», 5,97 de 6 MB)
+
+Onde vai cada coisa é da planta (`S.itens`); a receita é o `js/sala-grego-corte.js`. As peças são **vazias**: o que há nelas é do mundo, pelas âncoras.
+As medidas são largura × fundo × altura, em metros. Uma peça só se corta à medida onde diz «cortada»; as outras ficam como são.
+
+| peça | arquivo | medida | âncoras | onde |
+|---|---|---|---|---|
+| `cratera-suporte` | corte | 0,62 × 0,54 × 1,08 (8 972 tri) | `boca` a 0,98 | o herói do banquete, sobre a sua rodela de mármore (a receita: `rodela`) |
+| `leito-banquete` + `leito-roupa` | corte | 2,21 × 0,90 × 0,64 | `colchao`, `cotovelo1`, `cotovelo2` | a madeira, e o que se deita nela (colchão, almofadas, manta): a roupa leva a cor do que o povo tem |
+| `mesinha-banquete` | corte | 0,80 × 0,45 × 0,45 | `apoio1` | diante de cada leito |
+| `aparador-tacas` | corte | 1,41 × 0,45 × 1,10 | `apoio1`, `apoio2`, `gancho1` a `gancho5` | as taças penduradas são do mundo |
+| `estrado-musico` | corte | 1,60 × 1,20 × 0,68 (o estrado, 0,25) | `apoio1`, `assento` (atrás, em z −0,40: o músico fica de pé no meio) | o canto do músico |
+| `taca`, `jarra`, `prato`, `grinalda` | corte | 0,21 · 0,22 de alto · 0,22 · 0,23 | `boca`, `pega`, `apoio1` | para a decoração com causa |
+| `mesa-gabinete` | corte-3 | 1,60 × 0,80 × 0,76 | `apoio1` (o meio, 0,60), `apoio2`, `apoio3` (os lados) | o gabinete; **cortada**, a mesa de comer da família e a mesa dos quartos |
+| `mesa-mapa` | corte-3 | 1,80 × 1,20 × 0,85 | `mapa`, `apoio1` | a folha do mapa deita dentro da moldura |
+| `estante-arquivo` | corte-3 | 1,60 × 0,44 × 2,10 | `nicho1` a `nicho10` (0,236 de lado), `nicho11` a `nicho38` (o quadrado que cabe no furo redondo: 0,105) | |
+| `mesa-escriba` | corte-3 | 0,96 × 0,57 × 0,75 | `apoio1`, `tabua`, `tinteiro1`, `tinteiro2` | |
+| `cofre` | corte-3 | 0,70 × 0,66 × 0,70 | `apoio1` | o tesouro; **cortado**, a arca dos quartos (0,55 de alto) |
+| `estante-tesouro` | corte-3 | 1,60 × 0,46 × 1,86 | `apoio1` a `apoio9` (três por prateleira) | o tesouro; **cortada**, o armário dos quartos |
+| `folha-tesouro` | corte-3 | 1,20 × 2,60 | — | a porta forte |
+| `cama-casal` + `cama-roupa` | corte-3 | 1,40 × 1,95 × 1,55 | `apoio1` | a cama do aposento e dos hóspedes |
+| `oratorio` | corte-3 | 0,91 × 0,45 × 1,50 | `incenso`, `apoio1`, `apoio2` | |
+| `berco` + `berco-roupa` | corte-4 | 0,58 × 0,87 × 0,50 | `colchao` | o berço de balanço, com o golfinho na cabeceira |
+| `moedas`, `rolos`, `selo` | corte-3 | 0,14 · 0,30 · 0,15 | — | para a decoração com causa |
+
+**Faixas:** `komos` e `komos-2` (os foliões, 0,72 de alto, 4 m cada, sem repetir figura em 8 m), `corujas` (0,34, repete a cada 4 m; só se corta entre
+duas figuras). **Ladrilhos:** `listas` (o pano de lã, 0,80 × 0,80 m — **só com** `S.tem('la')`), `tabuado` (o forro, 1,40 × 1,40), `liso` (do salão: a
+pedra lisa, 1,6). **Murais:** `mosaico-festa` (2,60 × 2,60, o navio de seixos), `pinax-` `barco`, `uvas`, `perdiz`, `cotabo`, `lira`, `coruja`, `grinalda`,
+`golfinho` (0,56 × 0,56, numa moldura de pinho de 5 cm; no máximo dois por sala, nunca o mesmo). Um mural não se estica: sai na proporção dele.
+
+**A roupa e a lã.** Um modelo de roupa (`leito-roupa`, `cama-roupa`, `berco-roupa`) desenha-se junto do seu móvel pela porta `deita` da receita: na cor pintada
+onde o povo tem lã, na cor do couro curtido onde só tem couro, na do junco onde não tem nem um nem outro; tapete e cortina só com lã (a prova é a v17 da `sala.js`).
+
+### 6.2 O palácio vivido do romano — «a aula do mármore», dentro de casa (o grupo «corte», 5,99 de 6 MB)
+
+Onde vai cada coisa é da planta (`S.itens`); a receita é o `js/sala-romano-corte.js`. As peças são **vazias**: o que há nelas é do mundo, pelas âncoras.
+As medidas são largura × fundo × altura, em metros; a frente olha para +Z, a origem no chão. Uma peça só se estica à medida onde diz.
+
+| peça | arquivo | medida | âncoras | onde |
+|---|---|---|---|---|
+| `leito-banquete` + `leito-roupa` | corte | 2,14 × 0,90 × 0,65 (a cabeceira de voluta para +X; o colchão a 0,48) | `colchao`, `cotovelo1`, `cotovelo2` | a madeira e o bronze, e o que se deita nele; virado de 90° e a 0,91 do comprimento, a cama de um só |
+| `mesa-banquete` | corte | 1,00 × 0,70 × 0,50 | `apoio1` | entre os três leitos; a 0,8, a mesinha |
+| `aparador-tacas` | corte | 1,40 × 0,45 × 1,07 | `apoio1` a `apoio3` (a laje e os dois degraus) | o segundo salão da festa |
+| `estrado-musico` | corte | 1,62 × 1,22 × 0,70 (o estrado, 0,25) | `apoio1`, `assento` | o canto do músico |
+| `taca`, `jarra`, `prato`, `grinalda` | corte | 0,16 · 0,26 de alto · 0,22 · 0,22 | `boca`, `pega`, `apoio1` | para a decoração com causa |
+| `manta-leito`, `manta-honra` | corte-3 | 0,80 × 0,90 e 0,92 × 0,98 de pano, no lugar do leito (a mesma origem) | — | **só com** `S.tem('la')`; a de honra (púrpura e ouro) no leito do meio |
+| `banco-cama` + `banco-roupa` | corte-3 | 2,10 × 0,85 × 0,45 | `assento1`, `assento2` | o banco da família, tantas vezes quantas ele tem de comprido (estica até 5 %) |
+| `cama-casal` + `cama-roupa` | corte-3 | 1,41 × 1,92 × 1,16 | `apoio1` | o aposento, os hóspedes |
+| `berco` + `berco-roupa` | corte-3 | 0,54 × 0,87 × 0,49 | `colchao` | o berço de balanço, a lua e as estrelas nas cabeceiras |
+| `roupeiro` | corte-3 | 1,10 × 0,50 × 1,80 | `apoio1` (o alto) | o armário dos quartos |
+| `arca-roupa` | corte-3 | 0,90 × 0,50 × 0,53 | `apoio1` (a tampa) | a arca dos quartos |
+| `oratorio` | corte-3 | 0,90 × 0,45 × 1,55 | `apoio1`, `apoio2`, `nicho1` | |
+| `mesa-gabinete`, `mesa-mapa`, `mesa-escriba` | corte-3 | 1,60 × 0,80 × 0,76 · 1,80 × 1,20 × 0,85 · 1,00 × 0,60 × 0,70 (o tinteiro, 0,77) | `apoio1` (`apoio2` na do escriba) | a folha do mapa: a 0,862, com 12 cm de margem |
+| `estante-arquivo` | corte-3 | 1,60 × 0,49 × 2,15 (na receita a 0,92 do fundo) | `nicho1` a `nicho9` | |
+| `arca-ferro`, `estante-tesouro`, `folha-tesouro` | corte-3 | 1,00 × 0,63 × 0,67 · 1,60 × 0,50 × 1,83 · 1,20 × 2,60 | `apoio1` a `apoio3` na estante | **só com** `S.tem('ferro')`; sem ele, o cofre, a estante aberta e a folha comum |
+| `cofre` | corte-3 | 0,69 × 0,56 × 0,66 | `apoio1` | o tesouro |
+| `moedas`, `rolos`, `selo`, `tabuinhas` | corte-3 | 0,13 · 0,30 · 0,10 · 0,29 | — | para a decoração com causa |
+
+**Faixa:** `mascaras` (0,40 de alto, repete a cada 4 m; só se corta nos vagos da hera, `VAGOS` na receita). **Ladrilho:** `silhar` (2,40 × 2,40, os blocos com
+grampo: só com ferro). **Murais:** `chao-da-festa` (3,00 × 3,00, o mosaico que ninguém varreu, inteiro, debaixo da mesa), `negro` (2,40 × 3,00) e `negro-lado`
+(0,60 × 3,00) do gabinete, `vista-bosque` e `vista-porto` (0,66 × 0,44; uma de cada por sala). Do salão do trono vêm o `jardim` (6 × 3 m, a bacia a 3,51 m do
+começo), o `candelabro` e os mármores. Um mural não se estica: corta-se. O estilo dos panos é do `arte/nobre/cai.py`: pano novo é uma queda nova, nunca uma caixa.
+
+### 6.3 O palácio vivido do asteca — «o jaguar e as plumas», dentro de casa (o grupo «corte»)
+
+Onde vai cada coisa é da planta (`S.itens`); a receita é o `js/sala-asteca-corte.js`. As peças são **vazias**: o que há nelas é do mundo, pelas âncoras.
+Largura × fundo × altura, em metros. Só se corta à medida onde diz «cortada».
+
+| peça | arquivo | medida | âncoras | onde |
+|---|---|---|---|---|
+| `biombo-festa` | corte | 1,55 × 0,10 × 1,57 | — | o ouro atrás de quem dá a festa (a árvore e os pássaros sobre a folha batida) |
+| `biombo-baixo` | corte-4 | 1,55 × 0,10 × 0,92 | — | o biombo que fica **entre** o senhor e a sala (as garças no caniçal) |
+| `assento-junco` + `assento-pele` | corte | 0,67 × 0,58 × 0,98 | `assento` | a pele só com `S.tem('couro')` |
+| `mesinha-banquete` + `mesinha-toalha` | corte | 0,80 × 0,45 × 0,45 | `apoio1` | **cortada**: o aparador das taças, mesa sobre mesa; a toalha só com pano |
+| `esteira-banquete`, `esteira-comer` | corte | 0,80 × 0,80 × 0,044 · 0,014 | `assento` | sobre o `petate` da receita (16,5 mm: mais baixo que elas) |
+| `jarros-pe` | corte | 1,15 × 0,43 × 0,99 | `boca1` a `boca3` | **cortada** ao `jarros` do grande palácio |
+| `cadeira`, `banco`, `tear` | corte | 0,49 × 0,52 × 0,95 · 1,10 × 0,34 × 0,45 · 1,29 × 0,74 × 1,61 | `assento` · `assento1`, `assento2` · `gancho1`, `gancho2` | |
+| `braseirinho` | corte | 0,24 × 0,26 × 0,20 | `fogo` (0,145); `apoio1` é a **borda** da tigela (0,195), não um tampo | a brasa da mesa |
+| `jarra`, `prato`, `taca`, `cabaca`, `flores` | corte | 0,24 de alto · 0,23 · 0,30 de alto · 0,16 · 0,33 | `boca`, `apoio1`, `mao` | para a decoração com causa |
+| `festao` | corte-4 | 1,20 (de prego a prego) × 0,08 × 0,44 | `gancho1`, `gancho2` | a grinalda sob a faixa dos colibris; estica-se até 20 % em largura |
+| `festao-queda` | corte-4 | 0,22 × 0,09 × 0,78 | — (a origem é o prego) | a ponta com as plumas, em cada prego |
+| `arco-flores` | corte-4 | 1,67 × 0,11 × 1,59 (a origem no meio do arco) | — | sobre o assento do senhor, com o `disco` dentro |
+| `fogareiro` | corte-4 | 0,47 × 0,48 × 0,69 | `bico1` (a chama do lampadário da planta desce para aqui) | todas as salas de viver (o guerreiro da tocha fica no trono e no tesouro) |
+| `cofre` | corte-3 | 0,70 × 0,60 × 0,77 | — | o herói do tesouro |
+| `estante-tesouro` | corte-3 | 1,60 × 0,50 × 1,80 | `nicho1` a `nicho4` | |
+| `folha-tesouro` | corte-3 | 0,90 × 0,07 × 2,60 | `argola` | a porta forte |
+| `mesa-gabinete`, `mesa-mapa`, `mesa-escriba` | corte-3 | 1,60 × 0,80 × 0,76 · 1,80 × 1,20 × 0,85 · 1,00 × 0,60 × 0,75 | `apoio1` a `apoio3` · `apoio1`, `mapa` · `apoio1`, `apoio2` | |
+| `estante-arquivo` | corte-3 | 1,60 × 0,45 × 2,03 | `nicho1` a `nicho8` (0,69 × 0,37 × 0,34) | |
+| `cama-casal` + `cama-casal-roupa` | corte-3 | 1,40 × 1,95 × 0,31 (0,53 com a roupa) | `apoio1` | a roupa só com `S.tem('pano')`; sem ela, a esteira |
+| `cama` + `cama-roupa` / `cama-roupa-2` | corte-3 | 0,92 × 1,95 × 0,50 | `apoio1` | duas mantas, à vez |
+| `berco` + `berco-roupa` | corte-3 | 0,53 × 0,90 × 0,49 | — | |
+| `banco-cama` + `banco-cama-roupa` | corte-3 | 0,70 × 0,85 × 0,49 (um pano do leito corrido) | — | repetido ao longo do banco, cada manta da sua cor |
+| `oratorio` | corte-3 | 0,90 × 0,45 × 1,48 | `copal`, `nicho1`, `nicho2` (os dois lados da tigela do copal), `apoio1`, `apoio2` | |
+| `armario`, `arca`, `mesa-casa` | corte-3 | 1,10 × 0,52 × 1,76 · 0,90 × 0,53 × 0,53 · 1,24 × 1,10 × 0,75 | `apoio1` | |
+| `livro`, `cacau`, `machadinhas`, `plumas` | corte-3 | 0,61 · 0,27 · 0,12 · 0,61 | — | para a decoração com causa |
+
+**Faixas:** `colibris` (0,62 de alto, 3,60 m: quatro voltas do ramo de 0,90 — só se corta entre duas voltas, `colibris(S, K, k, y, h)`), e as do salão: `discos`
+(0,50; nove discos em 5,40 m, sempre inteiros), `greca`, `ondas`, `degrau`, `borda-piso`, `jardim` (1,35; canteiros inteiros: −0,30 · 1,70 · 2,46 · 3,98 · 5,10 m).
+**Murais:** `lago` (5,60 × 2,60; o coração nos quatro metros do meio), `roda` (1,80). **Ladrilhos:** `petate` (1,20 m), `estrelas` (1,80 m, do primeiro grupo).
+**Figuras inteiras tiradas das folhas do salão** (`FIG`, na receita): o jaguar da concha, os mantos, os cestos do tributo, o veado, a garça. Nada se estica mais de
+15 %, e uma figura nunca é cortada.
+
+### 6.4 O palácio vivido do nórdico — «a floresta entalhada», dentro de casa (o grupo «corte», 5,94 de 6 MB)
+
+Onde vai cada coisa é da planta (`S.itens`); as receitas são o `js/sala-nordico-corte.js` (os quartos) e o `js/sala-nordico.js` (o salão, em festa também).
+As peças são **vazias**: o que há nelas é do mundo, pelas âncoras. As medidas são largura × fundo × altura, em metros.
+
+| peça | arquivo | medida | âncoras | onde |
+|---|---|---|---|---|
+| `cama-fechada` + `cama-roupa` (ou `cama-roupa-2`) | corte | 1,53 × 2,06 × 1,85 (7 018 tri) | `deita1`, `deita2`, `beira` | o herói do aposento; as portas dobradas para dentro, os pés de quem dorme livres |
+| `mesa-cavalete` · `mesa-cavalete-guardada` | corte | 3,00 × 0,79 × 0,75 · 3,00 × 0,19 × 0,79 | `apoio1` (2,90 × 0,72) | a mesa da festa; guardada, em pé na parede. Encurta com a mesa da planta, nunca se alonga |
+| `banco-festa`, `banco` | corte | 3,00 e 1,10 × 0,35 × 0,45 | `assento` | |
+| `caldeirao` | corte | 0,68 × 0,68 × 0,93 (o fundo em y 0) | `gancho1` (a argola, y 0,93), `nicho1` (dentro) | sobre o fogo comprido, **só com ferro**; içado (o fundo a 2,72) para não tapar o trono |
+| `corrente` | corte | 1,00 de comprido, o pé em y 0 | — | repete a cada metro; estica até 10 % |
+| `balde` | corte | 0,38 × 0,35 × 0,51 | `nicho1` | debaixo de cada mesa da festa, entre os cavaletes |
+| `barril`, `tabua-carne`, `chifre`, `caneca`, `prato` | corte | 0,52 × 0,61 × 0,88 · 0,59 · 0,32 · 0,17 · 0,26 | `apoio1`, `torneira` | para a decoração com causa: a receita não os põe |
+| `tear` | corte | 1,29 × 0,68 × 1,52 | `teia`, `gancho1` | sem lã, só a armação |
+| `cama-fechada-2` + `cama-la-2` (ou `cama-peles`) | corte-3 | 1,51 × 2,05 × 1,89 | `leito1`, `leito2`, `cabeceira` | a segunda cama |
+| `estante-tesouro` | corte-3 | 1,61 × 0,50 × 1,81 | `nicho1` a `nicho6` (0,66 × 0,42 × 0,36) | o tesouro |
+| `cofre` | corte-3 | 0,69 × 0,58 × 0,68 | — | o tesouro, diante do quadro vermelho |
+| `mesa-gabinete` | corte-3 | 1,60 × 0,80 × 0,76 | `apoio1`, `apoio2` | o gabinete |
+| `mesa-escriba` · `mesa-casa` | corte-3 | 1,00 × 0,60 × 0,75 · 1,25 × 1,00 × 0,75 | `apoio1` · `apoio1`, `assento1`, `assento2` | |
+| `arca`, `arca-2`, `arca-3` · `armario` | corte-3 | 0,90 × 0,50 × 0,54 · 1,10 × 0,50 × 1,79 | `apoio1` | |
+| `berco` + `berco-la` | corte-3 | 0,53 × 0,88 × 0,49 | `leito` | |
+| `banco-cama` · `banco-cama-m` | corte-3 | 2,10 e 0,70 × 0,85 × 0,45 | `lugar1` a `lugar3` | o banco comprido: compõe-se dos dois módulos, nunca se estica; por cima, couros inteiros (a receita: `couro`) |
+| `folha-tesouro` | corte-3 | 1,20 × 2,60 | — | a porta forte |
+| `varas`, `prata-corte`, `vela-rolo`, `peles` | corte-3 | 0,44 · 0,36 · 1,56 · 0,72 | `apoio1` (`peles`) | para a decoração com causa |
+
+**Faixas:** `tapete-festa` e `tapete-festa-2` (a tapeçaria do cortejo, 0,80 de alto, repete a cada 6,4 m; uma em cada parede comprida). **Ladrilhos:** `pinho`
+(1,92 × 1,92 m, tábuas **em pé**: só para paredes; costela, viga e estaca usam a `tabua-teto` do salão, que corre ao comprido), `trama` (a lã crua, 0,64 × 0,32 m,
+com uma lista de garança entre u 0,36 e 0,58; crua de u 0,62 a 1,34 — **só com** `S.tem('la')`). **Mural:** `arvore` (1,60 × 2,40, sem esticar): o herói do
+gabinete, com um lampadário ao lado. **Os escudos** do salão têm quatro caras (o vermelho e amarelo partido, a onda, a serpente, as tábuas alternadas), sem
+nenhum sinal que tenha outro sentido fora do jogo.
+
+**A luz.** Cada quarto tem o seu herói debaixo de uma luz da planta (`int-poder.js`): a do gabinete ao lado da árvore, a do tesouro ao lado do cofre (no grande
+palácio, na parede da frente: atrás não há lugar). Uma madeira clara lê-se à luz de uma vela; o carvalho escuro do salão, não — num quarto, `cor` acima de 1.

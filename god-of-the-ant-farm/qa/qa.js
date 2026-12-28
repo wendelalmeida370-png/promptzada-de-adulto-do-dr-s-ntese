@@ -1998,7 +1998,7 @@
       const c = A.scene(A.earOf({ x: st.cx, y: st.cy, yaw: 0, r: 20 })); if (!c) continue;
       for (const f of c.fontes) {
         const de = f.de || {}; let why = '';
-        if (de.v !== undefined) { const v = s.villagers.get(de.v); if (!v) why = 'de ninguém'; else if (v.sleeping) why = 'de quem dorme'; else if (f.tipo === 'ocio') { const oc = A.ocioSom ? A.ocioSom(v) : null; if (v.act || v.moving || !oc || oc.s !== f.s) why = 'de uma coisinha do ócio que não está acontecendo'; } else if (f.tipo === 'passos' || f.tipo === 'porta') { if (!(G.Interiors && G.Interiors.passage(v)) && !(s.avatar && s.avatar.id === v.id)) why = 'de quem não está passando'; } else if (f.tipo === 'soluco') { if (!(A.ebrioDe(v) >= A.SOLUCO)) why = 'o soluço de quem não bebeu'; } else if (f.tipo === 'coro') { if (!(f.n >= 2) || (f.quem || []).some(id => { const p = s.villagers.get(id); return !p || !A.CORO[p.act]; })) why = 'o coro de quem não grita'; } else if (f.tipo !== 'luta' && !v.act) why = 'de quem não faz nada'; } // (the little thing of the idle that sounds is its owner's doing: the one the scheduler gives now, 22c D-610)
+        if (de.v !== undefined) { const v = s.villagers.get(de.v); if (!v) why = 'de ninguém'; else if (v.sleeping) why = 'de quem dorme'; else if (f.tipo === 'ocio') { const oc = A.ocioSom ? A.ocioSom(v) : null; if (v.act || v.moving || !oc || oc.s !== f.s) why = 'de uma coisinha do ócio que não está acontecendo'; } else if (f.tipo === 'passos' || f.tipo === 'porta') { if (!(G.Interiors && G.Interiors.passage(v)) && !(s.avatar && s.avatar.id === v.id)) why = 'de quem não está passando'; } else if (f.tipo === 'sala' || f.tipo === 'corte') { if (v.inside !== de.b) why = 'de quem não está nessa sala'; } else if (f.tipo === 'soluco') { if (!(A.ebrioDe(v) >= A.SOLUCO)) why = 'o soluço de quem não bebeu'; } else if (f.tipo === 'coro') { if (!(f.n >= 2) || (f.quem || []).some(id => { const p = s.villagers.get(id); return !p || !A.CORO[p.act]; })) why = 'o coro de quem não grita'; } else if (f.tipo !== 'luta' && !v.act) why = 'de quem não faz nada'; } // (the little thing of the idle that sounds is its owner's doing: the one the scheduler gives now, 22c D-610)
         if (!why && de.op) { const op = G.Act.get(de.op); if (!op || !G.Act.live(op)) why = 'de uma operação que não está viva'; }
         if (!why && de.b && !s.buildings.has(de.b)) why = 'de um prédio que não existe';
         if (!why && de.navio !== undefined && !s.ships.some(x => x.id === de.navio && x.moving)) why = 'de um navio parado ou que não existe';
@@ -2016,6 +2016,24 @@
       }
       const m = c.musica; if (!m || !Array.isArray(m.notas) || m.notas.length < 10 || m.notas.some(x => !fin(x) || x <= 0)) add('som', 3, `${st.name}: a música do chão sem escala`);
     }
+    // ---- the building of rooms (A4, D-1110 to D-1117): an ear in every air of the seats of those towns (the first three with a plan made) — the
+    // echo of that room and not the building's, the court open and with no tail, every number a number, every sound that comes by a door
+    // by a door of that building; and no source refused at the waves' door (A.salaDe)
+    { const In = G.Interiors; let n = 0; const perto = new Set(sets.map(x => x.id));
+      if (In && In.ready && A.mapaDe) for (const b of s.buildings.values()) {
+        if (n >= 3 || !b.built || !b.ip || !perto.has(b.set) || !/^(paco|palacio|grande_palacio|palacio_colossal)$/.test(b.type) || !In.ready(b) || !In.tableReady(b)) continue; const M = A.mapaDe(b); if (!M || M.unica >= 0) continue; n++; let why = '';
+        for (const z of M.salas) {
+          const c = A.scene(A.earOf({ x: b.x + (z.r[0] + z.r[2]) / 8, y: b.y + (z.r[1] + z.r[3]) / 8, yaw: 0, inside: b.id, lv: z.lv })), E = c && c.sala && c.sala.eco; if (!E) { why = `a sala «${z.fn}» sem eco`; break; }
+          const Z = M.salas[E.sala]; if (!Z || Z.lv !== z.lv) { why = `o ouvido na sala «${z.fn}» ouve o eco de «${E.fn}»`; break; }
+          if (Z.aberta ? E.rt !== 0 || !E.aberto : !fin(E.rt) || E.rt < 0.25 || E.rt > 2) { why = `«${Z.fn}» com ${E.rt} s de eco`; break; }
+          if (Z.aberta) { const muro = E.muros && E.muros.some(m => m[1] > 0); if (!fin(E.mix) || E.mix < 0 || E.mix > 0.4 || (E.mix > 0 && !muro)) { why = `«${Z.fn}», a céu aberto, responde ${E.mix} ${muro ? 'com as paredes que tem' : 'sem parede nenhuma'}`; break; } } else if (!(E.mix > 0 && E.mix <= 0.85)) { why = `«${Z.fn}» com ${E.mix} de eco`; break; }
+          if ( !fin(E.h) || E.h < 2 || !E.dim || !(E.dim[0] > 0) || !fin(E.tom)) { why = `«${Z.fn}» com um eco sem número`; break; }
+          const bad = c.fontes.find(f => (f.abafa !== undefined && !(f.abafa >= 0 && f.abafa <= 1)) || (f.umido !== undefined && !(f.umido > 0 && f.umido <= 2)) || (f.via !== undefined && f.via >= 0 && !M.P.doors[f.via]) || (f.sala && f.sala !== b.id) || !(f.gain > 0 && f.gain <= 1) || !(f.pan >= -1 && f.pan <= 1)); if (bad) { why = `em «${Z.fn}», «${bad.s}» chega sem caminho ou sem número`; break; }
+          if (Z.aberta && c.fontes.some(f => f.tipo === 'chuva')) { why = 'chuva num telhado que o pátio não tem'; break; }
+        }
+        if (why) add('som', 3, `o prédio #${b.id} (${b.type}): ${why}`);
+      }
+      const er = Object.keys(A.salaErr || {}); if (er.length) add('som', 3, `a porta das salas (G.Audio.salaDe) recusou: ${er.slice(0, 4).join(', ')}`); }
     // ---- the room (P9, D-780 to D-786): an ear inside each open tavern of those towns — the talk only of who talks there now, the fire
     // only lit, the rain on the roof only with rain over it, the door only with someone passing, each bed of the room of the room, and
     // its echo in numbers a room can have
@@ -3767,6 +3785,15 @@
 (function (G) {
   // (the acts that are a stance on purpose: the stance is their pose)
   const STAND = new Set(['', 'stand', 'idle', 'sleep', 'zzz', 'run', 'carry', 'haul', 'lift', 'drag', 'hold', 'carry2', 'arrange', 'give']);
+  // (a point on a flight of stairs — over its run, at its own height there, 35 cm at most —: not in the hole of the storey above, T-2426)
+  function noLance(p, x, z, y) {
+    const yOf = k => (p.levels.find(l => l.lv === k) || {}).y;
+    return (p.stairs || []).some(st => {
+      const ax = st.b[0] - st.a[0], az = st.b[1] - st.a[1], q = ax * ax + az * az, y0 = yOf(st.lv0), y1 = yOf(st.lv1); if (st.kind === 'degraus' || !(q > 0) || y0 === undefined || y1 === undefined) return false;
+      const u = ((x - st.a[0]) * ax + (z - st.a[1]) * az) / q; if (u < 0 || u > 1) return false;
+      return Math.abs((x - st.a[0]) * az - (z - st.a[1]) * ax) / Math.sqrt(q) < (st.w || 1) / 2 + 0.1 && Math.abs(y - (y0 + (y1 - y0) * u)) < 0.35;
+    });
+  }
   const inv = function (add, s) {
     const A = G.Anim3D, V3 = G.Vida3D; if (!A || !A.stateOf || !V3 || !s || !s.villagers) return;
     let n = 0;
@@ -3797,7 +3824,7 @@
       if (!(v.inside > 0) || !B3.isOpen(v.inside) || vs.waySeat) continue;
       const b = s.buildings.get(v.inside), p = b && G.Space.planMade ? G.Space.planMade(b) : null; if (!p || !p.grid) continue;
       const pl = In.placeOf(v); if (pl && pl.it && (pl.it.spots[pl.q] || {}).on && !vs.way) continue; // (seated or lying on the piece: its place)
-      const y = (vs.Y || 0) - G.Space.plinth(b).y0; let lv = -1, bd = 0.3; for (const l of p.levels) { const d = Math.abs(y - l.y); if (d < bd) { bd = d; lv = l.lv; } } if (lv < 0) continue; // (on a flight)
+      const y = (vs.Y || 0) - G.Space.plinth(b).y0; let lv = -1, bd = 0.3; for (const l of p.levels) { const d = Math.abs(y - l.y); if (d < bd) { bd = d; lv = l.lv; } } if (lv < 0 || noLance(p, vs.X - b.x * TL, vs.Z - b.y * TL, y)) continue; // (on a flight, its last steps too: a hand below the storey above, over its hole — T-2426)
       const lx = vs.X - b.x * TL, lz = vs.Z - b.y * TL, n = p.grid.n, cx = Math.floor(lx / In.CS), cz = Math.floor(lz / In.CS), g = p.grid.lv[lv];
       if (g && cx >= 0 && cz >= 0 && cx < n && cz < n && BLOCK.includes(g[cz * n + cx]) && nw++ < 3) add('vida', 2, `#${v.id}: desenhado dentro de ${g[cz * n + cx] === In.CELL.WALL ? 'uma parede' : 'um móvel'} de ${b.type}#${b.id} (${lx.toFixed(2)}, ${lz.toFixed(2)}; ${vs.way ? 'no caminho ' + vs.way.kind : 'parado'})`);
     }
@@ -4555,6 +4582,91 @@
   };
   QA.more.push(rule); QA.kit = rule;
 })();
+  // ---- qa/palacio-inv.js ----
+// palacio-inv: as regras do verificador para as salas da corte nos três palácios (a onda A, a frente A1: D-1080 a D-1084) — carregado
+// depois do qa/qa.js (QA.more), como o kit-inv.js; o líder o junta (qa/junta-inv.js). Lê só as plantas já feitas (nunca faz uma):
+//   · as salas de uma corte estão na planta — o gabinete, o tesouro, a cozinha, a guarda, o serviço, os aposentos e onde se janta: o salão
+//     do banquete, ou, no nórdico, a festa do salão (plan.festa) (S2);
+//   · o tesouro tem uma porta só, e ela tem a sua chave (door.chave, D-1083) (S2);
+//   · a guarda tem o seu posto (o papel «guarda») no portão, no salão, na porta do conselho, na do tesouro e ao pé da escada da família (S2);
+//   · o andar que se estende sobre o gabinete e o tesouro cruza uma janela alta só onde sobra ao menos 60 cm dela em cima e embaixo —
+//     a mesma janela serve às duas salas — (S2: D-1082);
+//   · na festa do nórdico nenhuma peça fica sobre um caminho nem dentro de outra, cada conviva tem a sua mesa, e nenhum fogo arde a menos
+//     de 90 cm de quem come (S2: D-1084);
+//   · nenhuma escada nasce numa sala de Estado; o hóspede chega à sua cama sem passar pela cozinha, pela guarda nem pelo dormitório do
+//     pessoal; quem governa vai da cama à mesa de trabalho sem pisar no pátio — menos nas duas casas grandes do nórdico, todas no chão em
+//     volta do pátio: dali a cama dá para o conselho ou para o vestíbulo — (S2: D-1085);
+//   · nenhuma folha de porta bate numa peça nem em quem está de pé no seu lugar, e nada sólido fica diante de uma porta, na largura dela e
+//     em noventa centímetros de passagem (S3: L-2325);
+//   · da porta de uma sala de Estado vê-se a sua peça nobre, nunca um catre, um armário, a lenha, um braseiro nem uma escada; e da porta do
+//     gabinete vê-se a mesa de quem governa (S3: D-1085);
+//   · a audiência tem quem a dê, no seu estrado, com o escriba das petições; o banquete egípcio não tem braseiro; a cama de quem governa tem
+//     passagem dos dois lados (S3: D-1086)
+(function () {
+  if (!window.QA || !QA.more) return;
+  let turn = 0; const TIPOS = new Set(['palacio', 'grande_palacio', 'palacio_colossal']);
+  const cruza = (a, b, e) => a[0] < b[2] - e && a[2] > b[0] + e && a[1] < b[3] - e && a[3] > b[1] + e;
+  const planta = QA.palacioPlanta = function (p, c) {
+    const out = [], fns = new Set(p.rooms.map(m => m.fn)), sala = fn => p.rooms.filter(m => m.fn === fn);
+    for (const fn of ['trono', 'conselho', 'gabinete', 'tesouro', 'cozinha', 'guarda', 'servico', 'aposento']) if (!fns.has(fn)) out.push(`sem a sala ${fn} (D-1086)`);
+    if (c === 'nordico' ? !p.festa : !fns.has('banquete')) out.push('sem onde a corte janta: nem banquete, nem a festa do salão (D-1080, D-1084)');
+    for (const m of sala('tesouro')) { const d = p.doors.filter(q => q.rooms.includes(m.id)); if (d.length !== 1 || !d[0].chave || d[0].kind === 'vao') out.push(`o tesouro com ${d.length} portas${d.length === 1 ? ', sem a chave' : ''} (D-1083)`); }
+    // (each guarded door with a guard's post on its floor within five metres of it)
+    const postos = (p.marks || []).filter(k => k.papel === 'guarda').flatMap(k => k.pts.map(q => [k.lv, q.x, q.z]));
+    const meio = d => { const w = p.walls[d.wall], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; return [w.lv, w.a[0] + (w.b[0] - w.a[0]) * d.at / L, w.a[1] + (w.b[1] - w.a[1]) * d.at / L]; };
+    const guardada = (nome, l) => { if (l.length && !l.some(q => postos.some(k => k[0] === q[0] && Math.hypot(k[1] - q[1], k[2] - q[2]) < 5.2))) out.push(`${nome} sem o posto da guarda (D-1083)`); };
+    const entre = (a, b) => p.doors.filter(d => d.rooms.some(r => a.has(r)) && d.rooms.some(r => b.has(r))).map(meio), ids = fn => new Set(sala(fn).map(m => m.id));
+    guardada('o portão', p.doors.filter(d => d.outer && sala('patio').some(m => d.rooms.includes(m.id))).map(meio)); guardada('a porta do conselho', entre(ids('conselho'), ids('trono'))); guardada('o tesouro', p.doors.filter(d => d.rooms.some(r => ids('tesouro').has(r))).map(meio));
+    if (!(p.marks || []).some(k => k.papel === 'guarda' && ids('trono').has(k.room))) out.push('o salão do trono sem a guarda (D-1083)');
+    if (!(p.marks || []).some(k => k.papel === 'guarda' && ids('guarda').has(k.room))) out.push('a sala da guarda sem o seu posto (D-1083)');
+    // (the slab of the upper storey's further floor against the windows of the storey under it)
+    for (const l of p.levels) for (const a of l.areas || []) for (const h of p.holes) {
+      const w = p.walls[h.wall], b = w && p.levels.find(q => q.lv === w.lv); if (!w || !w.outer || h.kind !== 'janela' || w.lv >= l.lv || !b) continue; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, x = w.a[0] + (w.b[0] - w.a[0]) * h.at / L, z = w.a[1] + (w.b[1] - w.a[1]) * h.at / L;
+      if (x < a[0] - 0.5 || x > a[2] + 0.5 || z < a[1] - 0.5 || z > a[3] + 0.5) continue; const y0 = b.y + (h.sill || 0), y1 = y0 + h.h, s0 = l.y - 0.3, s1 = l.y; if (y1 <= s0 || y0 >= s1) continue;
+      if (s0 - y0 < 0.6 - 1e-6 || y1 - s1 < 0.6 - 1e-6) out.push(`o andar ${l.lv} corta uma janela a ${(s0 - y0).toFixed(2)} m do pé e ${(y1 - s1).toFixed(2)} do alto dela (D-1082)`); }
+    // (the ways between the rooms, by their doors and flights: from a room to another without a kind of room)
+    const na = (lv, q) => (p.rooms.find(m => m.lv === lv && q[0] > m.r[0] - 0.4 && q[0] < m.r[2] + 0.4 && q[1] > m.r[1] - 0.4 && q[1] < m.r[3] + 0.4) || { id: -9 }).id, elos = p.doors.map(d => d.rooms).concat(p.stairs.filter(e => e.lv0 >= 0).map(e => [na(e.lv0, e.a), na(e.lv1, e.b)]));
+    const fnDe = r => (p.rooms[r] || {}).fn, vai = (de, ate, sem) => { const f = [...de], v = new Set(f); for (let k = 0; k < f.length; k++) { if (ate.has(f[k])) return true; for (const e of elos) if (e.includes(f[k])) for (const r of e) if (r >= 0 && !v.has(r) && (ate.has(r) || !sem.includes(fnDe(r)))) { v.add(r); f.push(r); } } return false; };
+    const doPapel = (fn, k) => new Set(p.items.filter(i => i.papel === k && fnDe(i.room) === fn).map(i => i.room));
+    for (const m of sala('hospedes')) if (!vai(ids('patio'), new Set([m.id]), ['cozinha', 'servico', 'guarda'])) out.push('o hóspede só chega à sua cama pela casa do serviço (D-1085)');
+    { const cama = doPapel('aposento', 'governante'), mesa = doPapel('gabinete', 'governante'); if (cama.size && mesa.size && !(c === 'nordico' && sala('audiencia').length) && !vai(cama, mesa, ['patio'])) out.push('quem governa só chega ao gabinete pelo pátio (D-1085)'); }
+    const ESTADO = new Set(['trono', 'conselho', 'audiencia', 'banquete', 'gabinete', 'tesouro', 'aposento', 'jantar']);
+    for (const e of p.stairs) { const x = (e.r[0] + e.r[2]) / 2, z = (e.r[1] + e.r[3]) / 2, m = p.rooms.find(q => q.lv === e.lv0 && x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3]); if (m && ESTADO.has(m.fn)) out.push(`uma escada na sala ${m.fn} (D-1085)`); }
+    // (each door: the sweep of its leaf, what stands before it, what one sees from it)
+    const FEIO = /^(catre|armario|despensa|lenha|anforeira|jarros$|braseiro-estado|banquinho)/; let mesaVista = false;
+    for (const d of p.doors) { if (d.kind === 'grade') continue; const w = p.walls[d.wall], L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / L, tz = (w.b[1] - w.a[1]) / L, cx = w.a[0] + tx * d.at, cz = w.a[1] + tz * d.at, its = p.items.filter(i => i.lv === w.lv && !i.piso && !i.sobre && (i.h || 0) > 0.08), nm = d.rooms.map(r => fnDe(r) || 'rua').join('|');
+      const lado = m => { const s = ((m.r[0] + m.r[2]) / 2 - cx) * -tz + ((m.r[1] + m.r[3]) / 2 - cz) * tx >= 0 ? 1 : -1; return [-tz * s, tx * s]; }, m0 = p.rooms[d.rooms[0]];
+      if (d.kind !== 'vao' && m0) { const [nx, nz] = lado(m0), o = w.t / 2 - 0.04, bad = new Set(), pes = (p.marks || []).filter(k => k.lv === w.lv).flatMap(k => k.pts.map(q => [q.x, q.z, k.use]));
+        for (const [h, W] of d.w > 1.5 ? [['a', d.w / 2], ['b', d.w / 2]] : [[d.hinge, d.w]]) { const s = h === 'b' ? -1 : 1, hx = cx - tx * s * d.w / 2 + nx * o, hz = cz - tz * s * d.w / 2 + nz * o;
+          for (let a = 0; a <= 1.45; a += 0.1) for (let q = 0.1; q <= W; q += 0.1) { const x = hx + (tx * s * Math.cos(a) + nx * Math.sin(a)) * q, z = hz + (tz * s * Math.cos(a) + nz * Math.sin(a)) * q; for (const i of its) if (x > i.r[0] + 0.03 && x < i.r[2] - 0.03 && z > i.r[1] + 0.03 && z < i.r[3] - 0.03) bad.add(i.kind); for (const e of pes) if (Math.hypot(e[0] - x, e[1] - z) < 0.12) bad.add('quem está em ' + e[2]); } }
+        for (const b of bad) out.push(`a folha ${nm} bate em ${b} (L-2325)`); }
+      for (const r of d.rooms) { const m = p.rooms[r]; if (!m) continue; const [nx, nz] = lado(m), a = w.t / 2, h = d.w / 2 - 0.05, P = [[cx - tx * h + nx * a, cz - tz * h + nz * a], [cx + tx * h + nx * (a + 0.9), cz + tz * h + nz * (a + 0.9)]], R = [Math.min(P[0][0], P[1][0]), Math.min(P[0][1], P[1][1]), Math.max(P[0][0], P[1][0]), Math.max(P[0][1], P[1][1])];
+        if (d.kind === 'vao' && d.w > 1.5) { // (a wide opening keeps a way of a metre, as every aisle (D-721))
+          const ts = its.filter(i => i.room === r && cruza(i.r, R, 0.02)).map(i => { const q = [i.r[0], i.r[2]].flatMap(x => [i.r[1], i.r[3]].map(z => (x - cx) * tx + (z - cz) * tz)); return [Math.min(...q), Math.max(...q), i.kind]; }).sort((x, y) => x[0] - y[0]); let livre = 0, de = -d.w / 2; for (const q of [...ts, [d.w / 2, d.w / 2]]) { livre = Math.max(livre, q[0] - de); de = Math.max(de, q[1]); }
+          if (livre < 1) out.push(`o vão ${nm} com ${livre.toFixed(2)} m livres, por ${ts.map(q => q[2]).join(', ')} (L-2325)`); }
+        else if (d.w >= 0.85) for (const i of its) if (i.room === r && cruza(i.r, R, 0.02)) out.push(`${i.kind} diante da porta ${nm} (L-2325)`);
+        if (!ESTADO.has(m.fn)) continue; let v = null; for (let q = a + 0.1; q < 30 && !v; q += 0.05) { const x = cx + nx * q, z = cz + nz * q; if (x < m.r[0] || x > m.r[2] || z < m.r[1] || z > m.r[3]) break; const i = its.find(o => o.room === r && o.r[0] - 0.05 < x && o.r[2] + 0.05 > x && o.r[1] - 0.05 < z && o.r[3] + 0.05 > z); if (i) v = i.kind; }
+        if (v && FEIO.test(v)) out.push(`da porta ${nm} vê-se ${v} (D-1085)`); if (m.fn === 'gabinete' && v === 'mesa-gabinete') mesaVista = true; } }
+    if (!mesaVista) out.push('de nenhuma porta do gabinete se vê a mesa de quem governa (D-1085)');
+    // (who receives in the hall of audience; the Egyptian's feast; the bed of who governs)
+    for (const m of sala('audiencia')) { const l = p.items.filter(i => i.room === m.id), e = l.find(i => i.kind === 'estrado-audiencia'); if (!e || !l.some(i => /^(juiz|mordomo)$/.test(i.papel || '') && i.sobre && cruza(i.r, e.r, 0)) || !l.some(i => i.papel === 'escriba')) out.push('a audiência sem quem a dê: o estrado, a cadeira, o escriba (D-1086)'); }
+    if (c === 'egipcio') for (const i of p.items) if (/^brase/.test(i.kind) && fnDe(i.room) === 'banquete') out.push('um braseiro no banquete egípcio (D-1086)');
+    for (const i of p.items) if (i.papel === 'governante' && i.kind === 'cama-casal') { const f = [Math.sin(i.ry), Math.cos(i.ry)], v = Math.abs(f[1]) > 0.5; for (const s of [-1, 1]) { const R = v ? [s < 0 ? i.r[0] - 0.8 : i.r[2], i.r[1] + 0.6, s < 0 ? i.r[0] : i.r[2] + 0.8, i.r[3] - 0.3] : [i.r[0] + 0.6, s < 0 ? i.r[1] - 0.8 : i.r[3], i.r[2] - 0.3, s < 0 ? i.r[1] : i.r[3] + 0.8]; const m = p.rooms[i.room].r; if (R[0] < m[0] - 0.01 || R[1] < m[1] - 0.01 || R[2] > m[2] + 0.01 || R[3] > m[3] + 0.01) out.push('a cama de quem governa encostada de um lado (D-1086)'); } }
+    // (the feast)
+    const F = p.festa; if (F) { const duros = p.items.filter(i => i.room === F.room && i.lv === F.lv && !i.piso && !/^banco/.test(i.kind));
+      F.pecas.forEach((q, k) => { for (const r of F.caminhos) if (cruza(q.r, r, 0.011)) out.push(`na festa, ${q.kind} sobre um caminho (D-1084)`); for (const i of duros) if (cruza(q.r, i.r, 0.011)) out.push(`na festa, ${q.kind} dentro de ${i.kind} (D-1084)`); F.pecas.forEach((o, j) => { if (j > k && cruza(q.r, o.r, 0.011)) out.push(`na festa, ${q.kind} dentro de ${o.kind} (D-1084)`); }); });
+      for (const q of F.lugares) { const m = F.pecas[q.peca]; if (!m || !/^mesa/.test(m.kind) || Math.hypot(Math.max(m.r[0] - q.x, 0, q.x - m.r[2]), Math.max(m.r[1] - q.z, 0, q.z - m.r[3])) > 0.75) out.push('na festa, um conviva longe da sua mesa (D-1084)'); }
+      const fogo = p.items.filter(i => i.room === F.room && i.lv === F.lv && i.fire && !(F.mudadas || []).some(q => cruza(q.de, i.r, 0.1))).map(i => i.r).concat((F.mudadas || []).map(q => q.r));
+      for (const q of F.lugares) if (fogo.some(r => Math.hypot(Math.max(r[0] - q.x, 0, q.x - r[2]), Math.max(r[1] - q.z, 0, q.z - r[3])) < 0.9)) { out.push('na festa, um fogo nas costas de quem come (D-1084)'); break; }
+      if (F.lugares.filter(q => q.papel === 'honra').length < 1) out.push('a festa sem o lugar de honra (D-1084)'); }
+    return out;
+  };
+  const rule = function (add, s) {
+    const In = G.Interiors; if (!In || !In.ready) return; const l = [...s.buildings.values()].filter(b => b.ip && TIPOS.has(b.ip.t) && TIPOS.has(b.type) && b.built && In.ready(b)); if (!l.length) return;
+    const b = l[turn++ % l.length], p = In.plan(b); if (!p || !p.ok) return; for (const w of planta(p, b.ip.c)) add('palacio', 2, `${b.type}#${b.id}: ${w}`);
+  };
+  QA.more.push(rule); QA.palacio = rule;
+})();
   // ---- qa/passeio-inv.js ----
 // passeio-inv: a regra do verificador para o passeio pelos palácios (js/passeio.js, D-1241 a D-1243) — carregado depois do qa/qa.js
 // (QA.more); o qa/junta-inv.js o junta. Só lê. O sistema «passeio»:
@@ -4604,6 +4716,65 @@
       if (D && r.c !== D.d) { let g = 0; for (const x of L) if (x.d === D.d && x.c[0] !== '@') g += x.n; for (const m of Object.values(r.m || {})) g += m; if (Math.abs(g - (D.g - D.p)) > 0.03) add('bolsa', 3, `${nm}: o dia ${D.d} soma ${(D.g - D.p).toFixed(2)}, e as linhas ${g.toFixed(2)}`); }
     }
   });
+})();
+  // ---- qa/postos-inv.js ----
+// postos-inv: as regras do verificador para os postos de ofício (js/int-postos.js, a frente O: D-971, D-1000 a D-1005) — carregado
+// depois do qa/qa.js (QA.more), como o praca-inv.js; o líder o junta (qa/junta-inv.js). Lê só as plantas que o jogo já fez
+// (In.ready: nunca faz uma) e os postos delas — nenhuma pergunta muda o mundo:
+//   · cada posto com o papel que o jogo conhece (In.PAPEIS), o que se faz nele, o cômodo e o lugar (S2);
+//   · alcançado a pé da porta: o corpo cabe ali, ou ao lado da peça em que se senta ou se deita (S2);
+//   · quem trabalha sentado tem o assento sobre a peça, na altura dele — ninguém sentado no ar (S2: regra 271);
+//   · nada no corredor de 1 m que a receita guardou: nem a peça de um posto, nem quem fica de pé no seu (S2: regra 272);
+//   · dois postos nunca com o mesmo nome (S2); uma obra e uma ruína não têm posto (S2);
+//   · nenhum posto de uma regra se perde (K.chao sem chão: list.semLugar, S2), e dois postos de pé no chão nunca a menos de meio metro
+//     um do outro — o repartidor só dá um deles (S2);
+//   · a lista guardada é a que a planta dá agora: uma regra que leia o mundo dá outra depois (S1: D-1000);
+//   · nenhuma pergunta torta às portas dos postos (In.postoErr, S2).
+//   QA.postosJulga(plano, postos) → as frases do que está errado (as provas perguntam a mesma coisa: qa/postos.js, qa/padrao.js)
+(function () {
+  if (!window.QA || !QA.more) return;
+  const CELL = 0.1; const inR = (r, x, z, e) => x >= r[0] - e && x <= r[2] + e && z >= r[1] - e && z <= r[3] + e;
+  const rects = it => (it.parts && it.parts.length ? it.parts : [it.r]);
+  // (the corridor as P.aisle swept it: the strips on the raster of their room, 10 cm a cell — not the floor a recipe keeps by hand
+  // round a fire or at a counter's ends, in which its own pieces already stand —, turned to the lot. A piece is in it where it goes
+  // in by more than a cell; one standing, where his cell and the four round it are the way's)
+  const strips = QA.postosCorredor = function (p) {
+    const In = G.Interiors, P = p._P; if (!P || !P.zones || !P.rooms) return [];
+    const on = (x, o) => { const q = (x - o) / CELL; return Math.abs(q - Math.round(q)) < 0.07; };
+    const of = z => P.rooms.findIndex(m => m.lv === z.lv && m.r && on(z.r[0], m.r[0]) && on(z.r[2], m.r[0]) && on(z.r[1], m.r[1]) && on(z.r[3], m.r[1]) && inR(m.r, z.r[0], z.r[1], 0.06) && inR(m.r, z.r[2], z.r[3], 0.06));
+    // (a sweep is many strips of one room; one or two that fall on the raster by chance are a floor kept by hand — the axis of State)
+    const by = new Map(); for (const z of P.zones) if (z.aisle && z.r) { const k = of(z); if (k >= 0) { if (!by.has(k)) by.set(k, []); by.get(k).push(z); } }
+    return [...by.values()].filter(L => L.length >= 6).flat().map(z => { const a = In.toLoc(p.side, p.lot.w, z.r[0], z.r[1]), c = In.toLoc(p.side, p.lot.w, z.r[2], z.r[3]); return { lv: z.lv, r: [Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.max(a[0], c[0]), Math.max(a[1], c[1])] }; });
+  };
+  const deep = (a, z) => a[0] + CELL < z[2] && a[2] - CELL > z[0] && a[1] + CELL < z[3] && a[3] - CELL > z[1];
+  QA.postosJulga = function (p, L) {
+    const In = G.Interiors, why = [], ids = new Set(), its = new Map(p.items.map(it => [it.id, it])), Z = strips(p);
+    for (const w of L.semLugar || []) why.push(`${w}: posto perdido — a sala não tem chão livre para ele (a receita dá um P.marks ou um P.zone)`);
+    const floor = L.filter(q => q.item === null && q.de === 'regra'); floor.forEach((q, i) => { for (const e of floor.slice(0, i)) if (e.lv === q.lv && Math.hypot(e.x - q.x, e.z - q.z) < 0.5) why.push(`${q.papel}/${q.faz} e ${e.papel}/${e.faz}: dois postos no mesmo chão`); });
+    for (const q of L) {
+      const nm = `${q.papel}/${q.faz}@${q.fn}`; if (ids.has(q.id)) why.push(`dois postos «${q.id}»`); ids.add(q.id);
+      if (!In.PAPEIS[q.papel]) why.push(`${nm}: o papel não está no In.PAPEIS`); if (!q.faz) why.push(`${nm}: sem o que se faz`);
+      if (!p.rooms[q.room]) why.push(`${nm}: sem cômodo`); if (!Number.isFinite(q.x) || !Number.isFinite(q.z)) { why.push(`${nm}: sem lugar`); continue; }
+      if (!q.ok) why.push(`${nm}: não se chega a pé (${q.item || 'o chão'})`);
+      const it = its.get(q.item), sp = it && it.spots[q.q];
+      if (q.senta) { const y = sp && sp.on ? In.rootY(it, sp, 'sit') : -1; if (!sp || !sp.on || !rects(it).some(r => inR(r, sp.x, sp.z, 0.03))) why.push(`${nm}: o assento fora da peça (sentado no ar)`); else if (!(y >= 0 && y <= 0.05 + (it.y || 0))) why.push(`${nm}: sentado a ${y.toFixed(2)} m do chão`); }
+      const zs = Z.filter(z => z.lv === q.lv).map(z => z.r); if (!zs.length) continue;
+      if (it ? rects(it).some(r => zs.some(z => deep(r, z))) : [[0, 0], [CELL, 0], [-CELL, 0], [0, CELL], [0, -CELL]].every(([dx, dz]) => zs.some(z => inR(z, q.x + dx, q.z + dz, 0)))) why.push(`${nm}: ${it ? it.kind : 'quem fica de pé'} no corredor`);
+    }
+    return why;
+  };
+  let turn = 0;
+  const rule = function (add, s) {
+    const In = G.Interiors; if (!In || !In.postos) return;
+    if (In.postoErr && In.postoErr.n) add('postos', 2, `${In.postoErr.n} pergunta(s) torta(s) às portas dos postos: ${In.postoErr.last}`);
+    const all = [...s.buildings.values()].filter(b => b.ip && In.TYPES[b.ip.t]); if (!all.length) return;
+    for (const b of all) if ((b.type === 'ruin' || !b.built) && In.postos(b).length) { add('postos', 2, `${b.type}#${b.id}: ${In.postos(b).length} postos num prédio ${b.type === 'ruin' ? 'em ruína' : 'em obra'}`); break; }
+    const made = all.filter(b => b.built && b.type !== 'ruin' && In.ready(b));
+    for (let k = 0; k < Math.min(6, made.length); k++) { const b = made[(turn++ * 7919) % made.length]; const p = In.plan(b); if (!p || !p.ok) continue;
+      if (JSON.stringify(In.postos(b)) !== JSON.stringify(In.postosDaPlanta(p))) add('postos', 1, `${b.type}#${b.id}: os postos guardados não são os que a planta dá agora — uma regra lê o mundo (int-postos.js: só a planta)`);
+      for (const w of new Set(QA.postosJulga(p, In.postos(b)))) add('postos', 2, `${b.type}#${b.id} (${b.ip.c}): ${w}`); }
+  };
+  QA.more.push(rule); QA.postos = rule;
 })();
   // ---- qa/gente-inv.js ----
 // gente-inv: as regras do verificador para a fundação dos corpos novos (G-G1, D-1410 a D-1419) — carregado depois do qa/qa.js (QA.more). Só lê o que o desenho guarda

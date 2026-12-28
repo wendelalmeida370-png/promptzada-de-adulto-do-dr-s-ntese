@@ -1,5 +1,5 @@
 // muros: the gates of a city wall (L-140), in Node — the planner of walls (siege.js planWall) asked again in the ready worlds:
-//   node qa/muros.js [mundo,mundo...]       (default: cidade, metropole, mega, mundial, anos100)
+//   node qa/muros.js [mundo,mundo...]       (default: cidade, metropole, mega, mundial, anos100, vitrine)
 // (in the ready world anos100 the wall of Jelling, #23858, had its four gates on its north and east sides, none on the west, where
 // it lies over the street to Mênfis's quay, nor on the south: the planner gave every side a gate, and then kept the four busiest
 // of them all — the sides' own were dropped for a third gate on the busy side)
@@ -79,11 +79,17 @@
 //      13c the other town's gate comes after the plan: the builders raise the wall tile by tile, and leave that tile open
 //      13d a plan of before L-806 raised whole in a save, the tile before the other gate walled: the checker sees the gate shut;
 //          loaded, the tile comes down and the gate lets through
+//   14. the square of a great building — the ground before its door — is no line's (L-2484: Argos's wall stood across the whole front of its
+//      great palace, twelve metres from the door, and Roma's came up against the very door of the neighbour's):
+//      14a no plan of the ready worlds crosses one (counted, the plans whose line would have, the rule off); and none takes in,
+//          to go round it, a great building of another town
+//      14b a town looking for the lot of a great building keeps from its walls where it can: the lots found for a temple of
+//          24 m, by the rule and without it, and how many of their sides have a wall before them
 //   5. the checker clean, no module error
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true });
 const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | muros ${name} | ${info}`); if (!c) fails.push(name); };
-const WORLDS = (process.argv[2] || 'cidade,metropole,mega,mundial,anos100').split(',');
+const WORLDS = (process.argv[2] || 'cidade,metropole,mega,mundial,anos100,vitrine').split(',');
 // (a plan made the way the world makes it, without keeping it: Siege.raiseWalls with the town's own wall record set aside)
 const plan = s => { const S = G.S; const keep = S.walls; S.walls = keep.filter(w => w.set !== s.id); const id0 = S.nextId; const w = G.Siege.raiseWalls(s, null, false); S.walls = keep; S.nextId = id0; return w; };
 const sideOf = (w, i) => { const N = G.N, [x0, y0, x1, y1] = w.box, x = i % N, y = (i / N) | 0; const out = []; if (x === x0) out.push('O'); if (x === x1) out.push('L'); if (y === y0) out.push('N'); if (y === y1) out.push('S'); return out; };
@@ -121,6 +127,7 @@ const opensGate = (w, i) => {
   const ew = ln(i - 1) || ln(i + 1), ns = ln(i - N) || ln(i + N); if (ew && ns) return false; const fr = j => W.ground(j) && !ln(j);
   return ew ? fr(i - N) && fr(i + N) : ns ? fr(i - 1) && fr(i + 1) : (fr(i - N) && fr(i + N)) || (fr(i - 1) && fr(i + 1));
 };
+const bad14 = [], took14 = []; let hit14 = 0; const lots14 = { com: 0, sem: 0, n: 0, mud: 0 };
 const bad12 = [], bad12b = []; let fords12 = 0;
 const bad7 = []; let ways7 = 0; const bad10 = [];
 // (the fenced grounds, as the world fences them — world.js: an animal crosses their fence only at the gate)
@@ -148,6 +155,13 @@ for (const k of WORLDS) {
     { const own = G.Siege.wallOf(s.id); const keep = own ? own.tiles.filter(i => S.wall[i]).map(i => [i, S.wall[i]]) : []; for (const [i] of keep) S.wall[i] = 0; if (keep.length) G.W.touchWalk();
       try { const w0 = keep.length ? plan(s) : w; const cut = w0 && shutOff(s, w0); if (cut && cut.length) bad7.push(`${name}: ${cut.length} prédio(s) fechados (${cut.slice(0, 2).map(b => b.type + '#' + b.id).join(', ')})`); if (w0 && (w0.ways || []).length) ways7++; }
       finally { for (const [i, v] of keep) S.wall[i] = v; if (keep.length) G.W.touchWalk(); } }
+    // (14a: the line off the squares of the great buildings; the same plan with the rule off, to know where it bites; 14b: the lot of a temple)
+    { const sq = G.Siege.squareOf; let w0 = null; G.Siege.squareOf = () => null; try { w0 = plan(s); } finally { G.Siege.squareOf = sq; }
+      if (w0 && G.Siege.inSquares(w0.box)) hit14++; const c = G.Siege.inSquares(w.box); if (c) bad14.push(`${name}: ${c} praça(s) na linha`);
+      const holds = (o, b) => !!o && b.x > o.box[0] && b.y > o.box[1] && b.x + b.w - 1 < o.box[2] && b.y + b.h - 1 < o.box[3];
+      for (const b of S.buildings.values()) if (b.set !== s.id && sq(b) && holds(w, b) && !holds(w0, b)) took14.push(`${name}: ${b.type}#${b.id}`);
+      if (S.walls.some(q => q.set === s.id)) { const V = G.Village, k0 = V.WALLED, r0 = S.rng, find = k => { V.WALLED = k; s._noSite = {}; S.rng = r0; try { return V.findSite(s, 'temple', undefined, 6); } finally { V.WALLED = k0; s._noSite = {}; S.rng = r0; } };
+        const a = find(k0), z = find(0); if (a && z) { lots14.n++; lots14.com += G.Siege.walledSides(a[0], a[1], 6); lots14.sem += G.Siege.walledSides(z[0], z[1], 6); if (a[0] !== z[0] || a[1] !== z[1]) lots14.mud++; } } }
     // (12a: every gate of the plan lets one through; 12b: no ford of its line left out of it, and how many plans cross one)
     { const main = w.gates.filter(g => !(w.ways || []).includes(g)); const dead = main.filter(g => !opensGate(w, g)); if (dead.length) bad12.push(`${name}: ${dead.map(g => `(${g % G.N},${(g / G.N) | 0})`).join(' ')}`);
       const [bx0, by0, bx1, by1] = w.box; const on = new Set(w.tiles); const per = []; for (let x = bx0; x <= bx1; x++) per.push(by0 * G.N + x, by1 * G.N + x); for (let y = by0 + 1; y < by1; y++) per.push(y * G.N + bx0, y * G.N + bx1);
@@ -237,6 +251,8 @@ ok('7a nenhum plano fecha um prédio da sua cidade', !bad7.length, `${plans} mur
 ok('10a nenhum portão planejado entre dois prédios, um de cada lado da linha (L-603)', plans > 20 && !bad10.length, `${plans} muros planejados; ${bad10.length ? bad10.length + ' com portão fechado pelos dois lados — ' + bad10.slice(0, 4).join(' · ') : 'nenhum portão fechado'}`);
 ok('11a nenhum muro planejado num chão cercado — curral, estábulo, cercado, cemitério (L-606)', plans > 20 && !bad11.length, `${plans} muros planejados; ${bad11.length ? bad11.length + ' sobre um chão cercado — ' + bad11.slice(0, 4).join(' · ') : 'nenhum sobre um chão cercado'}`);
 ok('12a todo portão planejado deixa passar: chão aberto dos dois lados da linha, nunca um canto (L-491)', plans > 20 && !bad12.length, `${plans} muros planejados${bad12.length ? '; SEM PASSAGEM: ' + bad12.slice(0, 4).join(' | ') : ''}`);
+ok('14a nenhuma linha atravessa a praça de um prédio grande, e nenhuma leva para dentro o prédio de outra cidade (L-2484)', plans > 20 && hit14 > 0 && !bad14.length && !took14.length, `${plans} muros planejados, ${hit14} com uma praça na linha se a regra não houvesse; ${bad14.length || took14.length ? bad14.concat(took14).slice(0, 4).join(' · ') : 'nenhum com a regra'}`);
+ok('14b o lote de um prédio grande foge dos muros da sua cidade', lots14.n > 3 && lots14.com <= lots14.sem, `${lots14.n} cidades muradas com lugar para um templo de 24 m: ${lots14.com} lado(s) com um muro diante (sem a regra, ${lots14.sem}), ${lots14.mud} foram para outro lote`);
 ok('12b o muro atravessa o vau e a ponte: nenhuma casa de rio que os pés andam fica fora da linha (L-658)', plans > 20 && !bad12b.length, `${plans} muros planejados, ${fords12} com vau ou ponte na linha${bad12b.length ? '; FORA: ' + bad12b.slice(0, 4).join(' | ') : ''}`);
 ok('6a nenhum plano corre dentro do muro de outra cidade', !bad6.length, `${plans} muros planejados; ${reach6} com o retângulo entrando no de outro muro; ${bad6.length ? bad6.slice(0, 4).join(' · ') : 'nenhuma casa dentro'}`);
 // 4. a wall begun, saved and loaded halfway; then finished

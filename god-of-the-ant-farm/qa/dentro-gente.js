@@ -29,6 +29,10 @@
 //     baralho, a caneca, a arma), o desmaiado e o arrastado deitados parados e andando, as duas partes de cada ato a dois, a bebida
 //     (v.ebrio) no andar, à mesa, de pé e no rosto pela índole (nunca pela aparência), a vida do salão pelo relógio e pelo id, o aplauso
 //     no fim da música, o taverneiro que enxuga a caneca; quem dá o pulso (a banda da festa); a roupa molhada que escurece e seca;
+//  a lista aberta (os interiores 3, a frente O): TIPO=cadeia,quartel ONLY=d1 olha um dia inteiro do mundo em vez da taverna — toda
+//     entrada e toda saída dos prédios de cada tipo, pelo afazer, e ao menos uma entrada e uma saída quadro a quadro no desenho (nenhum
+//     salto, ninguém num móvel nem numa parede); quem a mão da prova põe dentro é da taverna. SEG=60 os segundos do mundo (um dia, 200);
+//     SAIDA=arquivo, uma marca por tipo para a qa/padrao.js. Sem uma entrada e uma saída vistas, «não medido», nunca «passou»
 //   node qa/dentro-gente.js [mundo]     ONLY=d1,d3 para algumas partes (≈ 3 min inteira; ONLY=d6 ≈ 1,5 min, sempre no mega; ONLY=d8 ≈ 40 s)
 const path = require('path');
 const T = require(path.join(__dirname, 'visual', 'tres-node.js'));
@@ -43,17 +47,21 @@ const god = f => { G.inSim++; try { return f(); } finally { G.inSim--; } };
 const copy = (o, x) => Object.assign(Object.create(Object.getPrototypeOf(o)), o, x);
 let FOCUS = null; const said = [];
 const frame = draw => { G.debug.step(RDT * G.Space.TIME); if (draw) { B3.insideTick(RDT, FOCUS); P3.update(RDT, FOCUS); } };
-const look = () => { if (G.VidaInv) G.VidaInv((k, sev, msg) => { if (said.length < 8) said.push(msg); }, G.S); };
+// (with a type asked, ALVO: only what is said of its building or of who is in it is the type's; the rest of the town's goes to outros, said too)
+// (FRIO: who was already walking in or out when that watch began — first drawn in the middle of a way, his is no whole one to judge: T-2146)
+let ALVO = 0; const outros = new Set(), FRIO = new Set(); const frio = m => { const q = /#(\d+)/.exec(m); return !!q && FRIO.has(+q[1]); };
+const daCasa = m => { if (!ALVO || new RegExp(`#${ALVO}(?!\\d)`).test(m)) return true; const q = /#(\d+)/.exec(m), v = q && G.S.villagers.get(+q[1]); return !!v && v.inside === ALVO; };
+const look = () => { if (G.VidaInv) G.VidaInv((k, sev, msg) => { if (FRIO.size && frio(msg)) return; if (!daCasa(msg)) { if (outros.size < 40) outros.add(msg); } else if (said.length < 8) said.push(msg); }, G.S); };
 function open(t0, w) { M.pronto(w || WORLD); M.viver(2); let g = 0; while (!(G.S.time > t0 && G.S.time < t0 + 0.02) && g++ < 6000) M.viver(1); P3.clear(); B3.insideClear(); }
 // (the tavern with the most people in it or on their way to it)
-function tavern() { const S = G.S; const L = [...S.buildings.values()].filter(b => b.type === 'taverna' && b.built && b.ip && In.plan(b) && In.plan(b).ok);
+function tavern(tipo) { const S = G.S; const L = [...S.buildings.values()].filter(b => b.type === (tipo || 'taverna') && b.built && b.ip && In.plan(b) && In.plan(b).ok);
   const n = b => [...S.villagers.values()].filter(v => v.inside === b.id || (v.task && v.task.id === b.id)).length; L.sort((a, c) => n(c) - n(a) || a.id - c.id); return L[0]; }
 const jumps = { ent: 0, entJ: 0, ex: 0, exJ: 0, mov: 0, movJ: 0 }; const tops = {}; let pairs = 0, keeperSt = null;
 function watch(b, n) {
   const prev = new Map();
   for (let k = 0; k < n; k++) {
     frame(true); if (k % 15 === 0) look();
-    for (const v of G.S.villagers.values()) { const s = P3.visOf(v.id); if (!s) { prev.delete(v.id); continue; } const ins = v.inside === b.id, pl = ins ? In.placeOf(v) : null, pk = pl ? pl.item + ':' + pl.q : '';
+    for (const v of G.S.villagers.values()) { if (FRIO.has(v.id)) continue; const s = P3.visOf(v.id); if (!s) { prev.delete(v.id); continue; } const ins = v.inside === b.id, pl = ins ? In.placeOf(v) : null, pk = pl ? pl.item + ':' + pl.q : '';
       const w = prev.get(v.id); if (w) { const j = Math.hypot(s.X - w[0], s.Z - w[1]) > 0.6; if (ins && !w[2]) { jumps.ent++; if (j) jumps.entJ++; } else if (!ins && w[2]) { jumps.ex++; if (j) jumps.exJ++; } else if (ins && w[3] !== pk) { jumps.mov++; if (j) jumps.movJ++; } }
       prev.set(v.id, [s.X, s.Z, ins, pk]); }
     // (what the seated show over their place, the keeper, and two waiting seated side by side — for the d3)
@@ -76,7 +84,52 @@ function putIn(b) { const S = G.S; const d = In.door(b); const op = G.Taverna &&
     if (v.inside === b.id) { putWhy = ''; return v; } why.push(`#${v.id} ${v.task ? v.task.type + ' ' + (v.task.st || 0) : 'sem tarefa'}`); }
   putWhy = 'ninguém entrou: ' + why.join(', '); return null; }
 
-if (on('d1') || on('d2')) {
+const TIPO = process.env.TIPO ? process.env.TIPO.split(',') : null;
+if (TIPO) {
+  // (any type's, in two passes over one day of the world. The first runs with nothing drawn: every entry and exit of a building of these
+  // types is told, by its errand, and whether the one walked in by the door (t.inW) and out by it (v.saiT). The second opens the same
+  // world again — the same save lives the same future — and goes to a moment before an entry, before an exit, of each type: that
+  // building is watched frame by frame until it is seen. The people are the world's, no hand of the proof's)
+  const FIM = +(process.env.SEG || G.DAY_LEN), ANTES = 0.8, TENTA = +(process.env.TENTA || 3); M.pronto(WORLD); let S = G.S;
+  const TP = new Map(TIPO.filter(t => [...S.buildings.values()].some(b => b.type === t && b.built && b.ip && In.plan(b) && In.plan(b).ok)).map(t => [t, { ent: new Map(), ex: new Map(), qE: [], qX: [], cham: new Map(), dEnt: 0, dEx: 0, salto: 0, casas: new Set(), said: new Set() }])); for (const t of TIPO) if (!TP.has(t)) console.log(`(nenhum prédio «${t}» com planta no ${WORLD})`);
+  const era = new Map(); const afazer = q => (q ? q.type : 'sem afazer'); const conta = (mp, k, bem) => { const e = mp.get(k) || [0, 0]; e[0]++; if (bem) e[1]++; mp.set(k, e); };
+  const olha = n => { for (const v of S.villagers.values()) { const i = v.inside > 0 ? v.inside : 0, w = era.get(v.id);
+    if (w && w[0] !== i && n > 2 && v.age >= 2) {
+      const b0 = w[0] && S.buildings.get(w[0]), b1 = i && S.buildings.get(i), T0 = b0 && TP.get(b0.type), T1 = b1 && TP.get(b1.type);
+      // (called — a festival, a ship, the secret meeting: priority 2 or more —, they go in and out as the one that calls has it, in any
+      // building: told apart, never the type's fault; L-2242)
+      const chamado = !!(v.task && v.task.pri >= 2) || (!!T0 && w[7]); if (chamado && (T0 || T1)) { const T = T0 || T1, k = v.task.type; T.cham.set(k, (T.cham.get(k) || 0) + 1); }
+      // (out: by the walk to the door, or from the way in itself; who held no errand in it — left there by the load, a baby in arms just turned two — had no stay to end)
+      if (T0 && !chamado && v.hp > 0 && w[2] !== 'sem afazer') { T0.casas.add(b0.id); conta(T0.ex, w[2], w[1] || w[3] < 0.5); const n0 = w[6] || n; if (n0 - w[5] > 12) T0.qX.push([n0, b0.id, n]); }
+      // (in: by the walk from the door, or to a place that is at it)
+      if (T1 && v.task && !chamado) { T1.casas.add(b1.id); const pl = In.placeOf(v), m = pl ? In.walkIn(b1, pl) : 0; conta(T1.ent, afazer(v.task), v.task.inW > 0 || !(m > 0.5 && m < Infinity)); T1.qE.push([n, b1.id, n]); } }
+    let m = w && w[0] === i ? w[3] : 9; if (i && (!w || w[0] !== i || w[4] !== v.task)) { const b = S.buildings.get(i); if (b && TP.has(b.type)) { const pl = In.placeOf(v), q = pl ? In.walkIn(b, pl) : 0; m = Number.isFinite(q) ? q : 0; } }
+    // (the errand of a stay is the last one held in it: most end it first and then walk out)
+    era.set(v.id, [i, v.saiT > 0, v.task || !(w && w[0] === i) ? afazer(v.task) : w[2], m, v.task, w && w[0] === i ? w[5] : n, v.saiT > 0 && w && w[0] === i ? w[6] || n : 0, v.task ? v.task.pri >= 2 : !!(w && w[0] === i && w[7])]); } };
+  for (let n = 0; n < FIM * 10; n++) { olha(n); G.debug.step(0.1); } olha(FIM * 10);
+  // (an errand that not once used the door, of all the times it was seen: that errand does not go by it)
+  const fora = (mp, o) => [...mp].filter(([, e]) => !e[1]).map(([k, e]) => `«${k}» ${o} sem andar pela porta (${e[0]}×)`);
+  // (a type that already fails by the day's count is not drawn: the answer is known, and the drawing is the dear part)
+  for (const T of TP.values()) T.fora = fora(T.ent, 'entra').concat(fora(T.ex, 'sai'));
+  // (the moments to watch: an entry and an exit of one building close together, in one watch, before two apart; the first of the day — the shortest way there)
+  const vai = (n, id) => { M.pronto(WORLD); S = G.S; for (let k = 0; k < n - ANTES * 10; k++) G.debug.step(0.1); const b = S.buildings.get(id); if (!b) return null; FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL }; P3.clear(); B3.insideClear(); for (const k in jumps) jumps[k] = 0; said.length = 0; ALVO = b.id; FRIO.clear(); for (const v of S.villagers.values()) if (v.saiT > S.clock || (v.task && v.task.inW > S.clock)) FRIO.add(v.id); return b; };
+  for (const T of TP.values()) for (let q = 0; q < TENTA && !T.fora.length && !(T.dEnt && T.dEx); q++) {
+    const E = T.dEnt ? [] : T.qE.slice(), X = T.dEx ? [] : T.qX.slice(); let alvo = null, ate = 0; const par = E.map(e => { const x = X.find(o => o[1] === e[1] && o[2] - e[0] <= 40 && e[0] - o[0] <= 25); return x && [Math.min(e[0], x[0]), e[1], Math.max(e[0], x[2])]; }).filter(Boolean); alvo = par[q] || null; if (!alvo) { const o = (E.length ? E : X)[q] || (E.length ? E : X)[0]; if (!o) break; alvo = o; }
+    if (alvo[0] <= ANTES * 10) { const o = (T.dEnt ? X : E).find(w => w[0] > ANTES * 10 && !(w[1] === alvo[1] && w[0] === alvo[0])); if (o) alvo = o; } ate = Math.ceil(((alvo[2] - alvo[0]) / 10 + ANTES + 1.5) / (RDT * G.Space.TIME) / 20);
+    if (!vai(alvo[0], alvo[1])) continue; for (let k = 0, d = 0; k < ate && d < 3; k++) { watch(S.buildings.get(alvo[1]), 20); if ((T.dEnt || !E.length || jumps.ent) && (T.dEx || !X.length || jumps.ex)) d++; }
+    T.dEnt += jumps.ent; T.dEx += jumps.ex; T.salto += jumps.entJ + jumps.exJ + jumps.movJ; for (const m of said) T.said.add(m); FRIO.clear(); }
+  const marca = {}; const soma = mp => [...mp.values()].reduce((s, e) => s + e[0], 0);
+  for (const [t, T] of TP) {
+    const nE = soma(T.ent), nX = soma(T.ex), ruim = T.fora.slice(); if (T.salto) ruim.push(`${T.salto} salto(s) no desenho`); ruim.push(...[...T.said].slice(0, 3)); const visto = T.dEnt > 0 && T.dEx > 0;
+    const info = `${FIM < G.DAY_LEN ? `em ${FIM} s do mundo` : "num dia"}: ${nE} entradas e ${nX} saídas em ${T.casas.size} prédio(s); ${T.cham.size ? `chamados por outro sistema, à parte: ${[...T.cham].sort((a, z) => z[1] - a[1]).slice(0, 3).map(([k, n]) => `«${k}» ${n}×`).join(', ')}; ` : ''}${T.fora.length ? 'no desenho não se olhou (já não passa)' : `no desenho ${T.dEnt} entradas e ${T.dEx} saídas, ${T.salto} aos saltos`}${ruim.length ? '; ' + ruim.join(' · ') : ''}`;
+    // (v: 1 passes; 0 does not — a fault seen, or a whole day with nobody in or out —; -1 not measured: they went, and the drawing did not catch one)
+    const v = ruim.length ? 0 : !nE || !nX ? (FIM < G.DAY_LEN ? -1 : 0) : visto ? 1 : -1; marca[t] = { v, n: nE + nX, t: info + (v < 0 ? ' — não medido no desenho' : '') };
+    console.log(`${v > 0 ? 'PASSOU' : v < 0 ? 'NÃO MEDIDO' : 'FALHOU'} | dentro-gente d1 (${t}) quem entra e sai anda pela porta, ninguém dentro de um móvel nem de uma parede | ${marca[t].t}`); if (v <= 0) fails.push(`d1(${t})`);
+  }
+  if (outros.size) console.log(`(fora dos prédios olhados, o verificador diz: ${[...outros].slice(0, 12).join(' · ')})`);
+  if (process.env.SAIDA) require('fs').writeFileSync(process.env.SAIDA, JSON.stringify(marca));
+}
+if (!TIPO && (on('d1') || on('d2'))) {
   open(0.665); const b = tavern(); FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL };
   console.log(`(a taverna ${b.id}, ${b.w}×${b.h}, às ${(G.S.time * 24).toFixed(1)} h)`);
   if (on('d1')) {
@@ -107,7 +160,7 @@ if (on('d1') || on('d2')) {
     ok('d2 os casos ruins no meio de uma entrada: o save, a mão do deus, a morte, o fogo', !errs.length && !Object.keys(e.mod).length && !e.console.length && !chk.length && res.length === 4 && !res.some(r => /ninguém/.test(r)), `${res.join(' · ')}${errs.length ? ' · ERROS: ' + errs.join('; ') : ''}; o verificador do desenho: ${chk.join('; ') || 'nada'}`);
   }
 }
-if (on('d3')) {
+if (!TIPO && on('d3')) {
   const V3 = G.Vida3D, out = [], bad = []; if (!G.S || !G.S.villagers) open(0.665); // (alone: the world of the d1)
   // (one grown person, seated at a place of the proof's own, given the round of the house on a copy — the cup is the inventory's:
   // G.Inv.held; a load that is not the round empties the hands, and the gesture is not made)
@@ -139,7 +192,7 @@ if (on('d3')) {
     if (pairs > 0 && !tops['soc-conversa-sentado']) bad.push('dois à mesa sem conversa'); }
   ok('d3 o ato por cima do lugar: a caneca à boca, a música sem alaúde de mentira, a briga de pé, a conversa por turnos; o chapéu que sai e o elmo do posto', !bad.length, out.join(' · ') + (bad.length ? ' · ' + bad.join('; ') : ''));
 }
-if (on('d5')) {
+if (!TIPO && on('d5')) {
   // the tavern of the night (P7, D-760 to D-766) as the view draws it: the keeper's cups in the hands — on the way and at the table, turned
   // to the one served —, the musician with the instrument in the hands (and nobody playing without one), the walks in and out by the
   // world's clock (In.passage, the errand's t.ww and t.mw: nobody at the place before the world, nobody mid-room after), the door open
@@ -185,7 +238,7 @@ if (on('d5')) {
   const good = seen.keeperBasket === 0 && seen.keeperCup === seen.keeper && seen.keeperTurned >= Math.floor(seen.keeperAt * 0.8) && (seen.keeperHolds || 0) >= Math.floor(seen.keeperAt * 0.8) && (seen.cupDrawn || 0) >= Math.floor(seen.keeperAt * 0.8) && seen.musicMimed === 0 && seen.musicWith >= Math.floor(seen.music * 0.98) && seen.early === 0 && seen.late === 0 && seen.doorShut === 0 && seen.ways > 0 && (!mus || seen.music > 0);
   ok('d5 a taverna da noite no desenho: as canecas do taverneiro, o músico com o instrumento, a caminhada no relógio do mundo, a porta aberta', good, out.join(' · '));
 }
-if (on('d6')) {
+if (!TIPO && on('d6')) {
   // the god's body walked in and out of a tavern and of a house by the stick, as the player walks it — with a baby in its arms and
   // without, and with a load in the arms and the baby —: while the body is inside, nobody drawn standing on the way in at the place of
   // nobody (In.placeOf with no place left at all: the body has but its disc there, and its baby fell to the way in — L-1908), the
@@ -246,7 +299,7 @@ if (on('d6')) {
   if (G.Possess.body()) G.Possess.release('deus'); G.Avatar.detach();
   ok('d6 o corpo entra e sai com o bebê no colo e sem ele: ninguém deixado na entrada, o bebê com o corpo, o corpo uma vez só', !bad.length, out.join(' · ') + (bad.length ? ' — FALHAS: ' + bad.join('; ') : ''));
 }
-if (on('d7')) {
+if (!TIPO && on('d7')) {
   // the living tavern as the view draws it (D-795 to D-799): the reader's choice for each act of the night at a place — on copies of one
   // grown person of the world, as the d3 —, the hands' things (G.Inv.held: never a gesture of a thing not in the hands), the pair of the
   // brawler put out, the music's compass by the musician's clock, the face that chews and the nap's shut eyes, and the frame's own
@@ -309,7 +362,7 @@ if (on('d7')) {
   out.push(`o bocado nos dedos: com a comida ${a ? a[0] : 'NENHUM'}, sem ela ${b ? b[0] : 'nenhum'}`); if (!a || a[0] !== 'bocado|peixe' || b) bad.push('o bocado de mentira, ou sem ele');
   ok('d7 a taverna viva: cada ato com a sua pose, ninguém fazendo o gesto da coisa que não tem, os dois corpos do expulsar, a mesa, o prato do taverneiro, o compasso, o rosto', !bad.length, out.join(' · ') + (bad.length ? ' — FALHAS: ' + bad.join('; ') : ''));
 }
-if (on('d8')) {
+if (!TIPO && on('d8')) {
   // the fourth wave's acts as the view draws them (T6, D-870 to D-875): the reader's choice for each act — on copies of one grown person
   // of the world, as the d7 —, the thing of the gesture in a hand or no gesture (the dice, the deck, the cup, the weapon), the body on the
   // floor lying whatever it is moved at, the two parts of each act of two, the drink of T2 (v.ebrio) in the walk, at the table and on the
@@ -411,7 +464,7 @@ if (on('d8')) {
 }
 if (on('d4')) {
   // (the same world lived 600 frames with the inside drawn round the tavern and without the 3D at all: the same save)
-  const run = draw => { open(0.665); const b = tavern(); FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL }; for (let k = 0; k < 600; k++) frame(draw); return G.Save.serialize(); };
+  const run = draw => { open(0.665); const b = tavern(TIPO && TIPO[0]); FOCUS = { X: (b.x + b.w / 2) * TL, Z: (b.y + b.h / 2) * TL }; for (let k = 0; k < 600; k++) frame(draw); return G.Save.serialize(); };
   const a = run(true), c = run(false);
   ok('d4 o que só se vê só se vê: o mesmo save com o desenho de dentro e sem ele', a === c, `${a.length} caracteres: ${a === c ? 'iguais' : 'DIFERENTES'}`);
 }

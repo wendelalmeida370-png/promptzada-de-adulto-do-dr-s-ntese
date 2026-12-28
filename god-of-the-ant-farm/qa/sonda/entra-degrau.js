@@ -1,6 +1,6 @@
 // P4: a entrada pelo degrau — para cada prédio, a escada da porta de fora (Space.doorFlight) e se o corpo entra andando: de frente
 // (da rua, reto até a porta) e pelo pé da escada (da rua até o degrau mais baixo, pelos degraus até o patamar, e pela porta).
-// node entra-degrau.js [mundo] [tipos] [n por tipo]          ID=5763 só um
+//   node qa/sonda/entra-degrau.js [mundo] [tipos] [n por tipo]          ID=5763 só um
 const path = require('path');
 const ROOT = process.env.ROOT || require('path').join(__dirname, '..', '..');
 const M = require(path.join(ROOT, 'qa/nodemundo.js'));
