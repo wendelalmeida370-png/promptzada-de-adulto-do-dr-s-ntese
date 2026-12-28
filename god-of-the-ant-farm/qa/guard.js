@@ -3895,5 +3895,11 @@ for (const f of ['esqueleto.js', 'tradutor.js']) (src[f] || []).forEach((l, k) =
 // 609. "o que o mundo não tem não soa": o bastão do arauto, a concha e o tambor das horas só pelo ato de alguém (o quadro CORTE_ATO; o instrumento na mão, A.instrumentoDe) — nunca pelo relógio nem por um prédio
 { for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\b(emit|ring|play|at)\([^;]*'(bastao|concha|horas)'/.test(c)) fails.push(`o que o mundo não tem não soa: ${f}:${k + 1} toca o bastão, a concha ou as horas à mão (regra 609)`); if (f === 'audio-src.js' && /s: '(bastao|concha|horas)'/.test(c) && !/anunciar:|'toque-horas':/.test(c)) fails.push(`o que o mundo não tem não soa: audio-src.js:${k + 1} soa o bastão, a concha ou as horas sem o ato de alguém (regra 609)`); }); }
 
+// === o manual por assunto (562; D-1239) ===
+// 562. "o manual não se perde": as portas e as provas do projeto moram em regras/FUNDACOES.md e regras/PROVAS.md, e cada mão lê só o que o qa/regras.js acha pelo nome do arquivo que vai tocar — um parágrafo
+// que não diz arquivo nem porta nunca seria achado, e um que fala de um arquivo que já não há mente; e a página que todos leem (o CLAUDE.md) continua curta: o que é de um arquivo só vai para os livros
+{ try { for (const f of require('./regras.js').confere()) fails.push(`o manual não se perde: ${f} (regra 562)`); } catch (e) { fails.push(`o manual não se perde: o qa/regras.js não anda — ${e.message} (regra 562)`); }
+  const c = path.join(__dirname, '..', '..', 'CLAUDE.md'); if (fs.existsSync(c) && fs.statSync(c).size > 26000) fails.push(`o manual não se perde: o CLAUDE.md tem ${fs.statSync(c).size} bytes (até 26 000): todas as mãos o leem inteiro; o que é de um arquivo só vai para o regras/FUNDACOES.md ou o regras/PROVAS.md (regra 562)`); }
+
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
