@@ -3910,6 +3910,13 @@ for (const f of ['esqueleto.js', 'tradutor.js']) (src[f] || []).forEach((l, k) =
 { for (const f of files) if (f !== 'interiors.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.volta\s*=\s*\{|\bvolta\s*[:=]\s*\{[^}]*\b(via|l1|l2|pat)\b|\.volta\.(via|l1|l2|pat|dt)\s*=[^=]/.test(c) || (/\.volta\.via\b/.test(c) && f !== 'build3d.js')) fails.push(`a escada que dá a volta tem um caminho só: ${f}:${k + 1} (In.viaOf; regra 932): ${l.trim().slice(0, 110)}`); }); }
 // 933. "a casa das provas é das provas": a família prova-casa (qa/casa-prova.js) nunca entra no jogo — nenhum arquivo do jogo a conhece
 for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(l)) fails.push(`a casa das provas é das provas: ${f}:${k + 1} (regra 933)`); });
+// 934. "as janelas do cômodo do quadro são do quadro" (D-1499, L-2904c): a receita que compõe a sala pelo P.quadro pede as janelas dela ao P.janelas, com a casca — abertas ao acaso, a peça e a parede do
+// povo ficavam diante de um buraco claro, igual em todos os povos —; e só o int-quadro.js diz que uma casa tem quadro (o umAnel, que o caminhar e os lugares do corpo leem: L-2904b, L-2904j)
+{ for (const f of files) if (f !== 'int-quadro.js') { const t = (src[f] || []).map(semC).join('\n'); if (/\bP\.quadro\(/.test(t) && !/\bP\.janelas\(/.test(t)) fails.push(`as janelas do cômodo do quadro são do quadro: ${f} compõe pelo P.quadro e não pede as janelas ao P.janelas (regra 934)`);
+  if (/\bumAnel\s*=[^=]/.test(t)) fails.push(`as janelas do cômodo do quadro são do quadro: ${f} escreve o umAnel, que é do P.quadro (regra 934)`); } }
+// 935. "a luz da casa não se pendura atrás de quem entra" (L-2904i): onde fica a luz única de uma casa — o ocote na parede, a lâmpada no seu suporte — é o umaLuz do dentro3d.js que diz
+{ const L = (src['dentro3d.js'] || []).map(semC), i = L.findIndex(l => /^\s*function umaLuz\(/.test(l)), fim = i < 0 ? -1 : L.findIndex((l, k) => k > i && /^ {2}\}\s*$/.test(l)); if (i < 0) fails.push('a luz da casa não se pendura atrás de quem entra: o dentro3d.js não tem mais o umaLuz (regra 935)');
+  L.forEach((l, k) => { if (/\b(wallSpots|ringSpots)\(ctx, \w+, 1,/.test(l) && !(k > i && k < fim)) fails.push(`a luz da casa não se pendura atrás de quem entra: dentro3d.js:${k + 1} escolhe o lugar de uma luz só fora do umaLuz (regra 935)`); }); }
 
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
