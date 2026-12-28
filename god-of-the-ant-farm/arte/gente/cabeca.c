@@ -43,9 +43,9 @@ static F bolas(F x, F y, F z, long de, long n) {
 static F *RL; static F RO[2], RP; static int RN[2];
 void poe_relevo(const F *g, F ox, F oy, F p, long nx, long ny) { free(RL); RL = 0; if (!nx) return; RL = malloc(nx * ny * sizeof(F)); memcpy(RL, g, nx * ny * sizeof(F)); RO[0] = ox; RO[1] = oy; RP = p; RN[0] = nx; RN[1] = ny; }
 static F relevo(F X, F y, F z) {
-  if (!RL || z < 14) return 0; F u = (X - RO[0]) / RP, v = (y - RO[1]) / RP; if (u < 1 || v < 1 || u >= RN[0] - 2 || v >= RN[1] - 2) return 0; int i = (int)u, j = (int)v; u -= i; v -= j;
+  if (!RL || z < 14) return 0; F u = (X - RO[0]) / RP, v = (y - RO[1]) / RP; if (u < 1 || v < 1 || u >= RN[0] - 2 || v >= RN[1] - 2) return 0; F beira = sst(1, 2.4f, u) * sst(1, 2.4f, v) * sst(RN[0] - 2, RN[0] - 3.4f, u) * sst(RN[1] - 2, RN[1] - 3.4f, v); int i = (int)u, j = (int)v; u -= i; v -= j;
   F A[2][4], s = 0; for (int k = 0; k < 2; k++) { F t = k ? v : u, q = 1 - t; A[k][0] = q * q * q / 6; A[k][1] = (3 * t * t * t - 6 * t * t + 4) / 6; A[k][2] = (3 * q * q * q - 6 * q * q + 4) / 6; A[k][3] = t * t * t / 6; }
-  for (int b = 0; b < 4; b++) for (int a = 0; a < 4; a++) s += A[0][a] * A[1][b] * RL[(j + b - 1) * RN[0] + i + a - 1]; return s * sst(14, 34, z); }
+  for (int b = 0; b < 4; b++) for (int a = 0; a < 4; a++) s += A[0][a] * A[1][b] * RL[(j + b - 1) * RN[0] + i + a - 1]; return s * sst(14, 34, z) * beira; }   /* (it ends in nothing at the edge of its plan: cut there, it left a hairline down the lip) */
 #define NL 28
 typedef struct { F p[NL][3], n[NL][3], a[NL], b[NL], c[3], r, wv, wb, wt, e; int k, lado; } Linha;  /* points, normals, the depth of the groove, the height of the roll beside it (positive: at the left of the way it runs) */
 static Linha *LI; static long NLI;

@@ -307,9 +307,9 @@ def rosto_dela(H):
     tucked in, the lids a little more open, the lower one a soft curve with its lowest place in the outer third."""
     P, T = H['P'], H['T']; T['rosto_l'] = {-150: 32, -118: 35, -98: 39, -80: 46.4, -65: 52, -45: 58.2, -25: 61.2, -10: 63.5, 10: 64.5, 30: 64, 60: 60, 90: 50}
     T['mandibula'] = {-40: -57, -10: -62.6, 8: -72.4, 25: -83.2, 45: -93.2, 65: -101.4, 80: -105.8, 95: -107, 120: -112}; P.update(mandibula_quina=20, queixo_l=11.8, ombros_sobem=6, ponta_k=11, asa_k=6.5, columela=1.9)
-    for n, h in dict(mento_lado=.5, mento_canto=.35, mento_cova=0, meio_do_osso=1., angulo=.8, masseter=1., sob_maca=-.6, tempora=1.6, canto_boca=-2.6, modiolo=.9).items(): bola(H, n, h=h)
-    bola(H, 'sob_queixo_mole', c=(0, -111, 43), r=(22, 16, 20), h=4.); bola(H, 'sob_labio', c=(0, -84, 95), r=(11, 5.5, 11), h=-1.5)
-    T['tronco_l'].update({-188: 121, -177: 97, -167: 79.5, -157: 67, -146: 58.5, -132: 52, -118: 48.6, -103: 47.2, -88: 47.6, -70: 49.5}); T['ecm_x'].update({-46: 46.5, -60: 45.8, -75: 42.6, -90: 38.6, -105: 34.4}); T['ecm_r'].update({-46: 5.5, -60: 7, -90: 7.4})
+    for n, h in dict(mento_lado=.5, mento_canto=.35, mento_cova=0, meio_do_osso=1., angulo=.8, masseter=1., sob_maca=-.6, tempora=1.6, modiolo=.5).items(): bola(H, n, h=h)
+    bola(H, 'sob_queixo_mole', c=(0, -111, 43), r=(22, 16, 20), h=4.); bola(H, 'sob_labio', c=(0, -84, 95), r=(11, 5.5, 11), h=-1.5); bola(H, 'canto_boca', r=(6.2, 5.4, 10), h=-2.1); bola(H, 'canto_osso', r=(14, 22, 18), h=1.3)   # (the bone by the eye without a rim: a low light found it, round as a coin)
+    T['tronco_l'].update({-188: 121, -177: 97, -167: 79.5, -157: 67.4, -146: 59.6, -132: 54, -118: 51.2, -103: 50, -88: 50.1, -70: 50.8}); T['ecm_x'].update({-46: 46.5, -60: 46.6, -75: 44.6, -90: 40.8, -105: 36.4}); T['ecm_r'].update({-46: 5.5, -60: 7, -90: 7.4})
     # (the lips: a third as high as they are wide, the upper two thirds of the lower)
     T['boca_cima'] = {0: 6.0, .11: 6.35, .22: 7.0, .33: 6.7, .5: 5.3, .75: 2.7, .95: .5, 1.05: 0, 1.5: 0}; T['boca_baixo'] = {0: -11.0, .25: -10.8, .5: -9.0, .75: -5.3, .95: -1.3, 1.05: -.8, 1.5: -.8}; canto = [(1., .75, .3)]; soma(H, boca_meio=canto, boca_cima=canto, boca_baixo=canto)
     T['sobr_y'] = {4: 15.9, 11: 17.7, 18: 19.7, 28: 22.1, 38: 23.2, 46.5: 21.4, 53: 17.2, 62: 10}; T['palpebra_c'].update({-9: 2.75, -3: 4.65, 2: 4.65, 8: 3.35}); T['palpebra_b'].update({-12: -2.6, -6: -4.5, 0: -6.4, 5: -7.2, 10: -5.4, 13: -2.7})
