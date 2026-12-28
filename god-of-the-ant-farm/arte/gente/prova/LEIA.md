@@ -103,6 +103,10 @@ O `junta.sh` fotografa por cima da escultura nova **e** da velha: uma mesa por b
 pose à mão (`olha:camera;vira:0.5;pisca:0.5;sorriso:0.4;pai.olha:outro`), ou só a de uma câmera (`cams=pai@15,0.35|pisca:1+sorriso:0.2`);
 sem ela, vive a cena de vinte segundos do `vida.js` (`t=`, ou o sexto número da câmera). `hoje=1` põe duas pessoas de hoje do jogo ao lado; `mede=1` conta o custo.
 
+**O par ao fogo fica diante do trono**: `lugar=-1.65,-1.24 gira=-30` (o chão da sala: a origem é o meio dela, a porta para `+z`, o trono para `-z`). O trono cai no
+meio dos dois, e o braseiro a trinta graus da lente, fora do quadro: cada rosto tem o seu fogo e nenhuma chama passa pela frente. Sem `lugar=`, o palco procura
+sozinho o chão mais livre em volta da brasa, e a chama pode entrar na fotografia. Nenhum quadro desce abaixo do cordão: os dois ainda acabam ali, sem braços nem pernas.
+
 As emendas têm dono aqui, e cada uma já foi um defeito que se via:
 
 - **A sombra que manda é uma só** (a segunda sombra): a do jogo só traz o que está a mais de 60 cm (`gpLonge`) — antes, a sombra larga dele achava a própria
