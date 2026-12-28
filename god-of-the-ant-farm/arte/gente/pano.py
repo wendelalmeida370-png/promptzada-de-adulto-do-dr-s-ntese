@@ -228,15 +228,45 @@ def liso(r, L, lado, per=0):
     """A quiet field of chance, L points wide its hills, 0 in the middle and about 1 its swing."""
     a = ndi.gaussian_filter(r.normal(size=(lado, lado)), L, mode='wrap'); return a / a.std()
 
+def abre(x, sp, g):
+    """Beside the end of the neck's slit the front cloth turned under itself from its very edge: on the top of the shoulder one looked up into the fold, a black notch under a black band. There it opens, and is a fold again a hand down.
+    x: the two sheets (2, down, across, 3); g: half the slit. Gives the front one."""
+    H, W = x.shape[1:3]; J = np.arange(H) * sp; X = (np.arange(W) - (W - 1) / 2) * sp; w = (sst(0, .018, J) * sst(.150, .080, J))[:, None] * sst(-.046, -.020, np.abs(X) - g) * sst(.068, .040, np.abs(X) - g); y = x[0].astype(np.float64); m = (x[0, 0] + x[1, 0]) / 2
+    for s in (-1, 1):
+        if np.linalg.norm(m[np.argmin(np.abs(X * s - g + .053))] - m[np.argmin(np.abs(X * s - g))]) < .0265: w = w * (X * s < 0)   # (there the neck hangs open, off the shoulder: it is as it fell)
+    for _ in range(3): y = y + (np.stack([ndi.gaussian_filter(y[..., c], (.007 / sp, .013 / sp), mode='nearest') for c in range(3)], -1) - y) * w[..., None]
+    return y
+
+
 def alisa(pano, x, sp):
     """The small dents where the cloth was held off the skin, under the yoke, are smoothed (a fold, which is more, stays); then it is put off the skin again, softly."""
-    y = x.astype(np.float64).copy(); H = y.shape[1]; J = np.arange(H) * sp; mg = pano.P['manga']; pano.braco(1); so = lambda a, k: np.stack([ndi.gaussian_filter(a[..., c], k, mode='nearest') for c in range(3)], -1)
+    y = x.astype(np.float64).copy(); y[0] = abre(y, sp, pano.P['fenda']); H = y.shape[1]; J = np.arange(H) * sp; mg = pano.P['manga']; pano.braco(1); so = lambda a, k: np.stack([ndi.gaussian_filter(a[..., c], k, mode='nearest') for c in range(3)], -1)
     for l, k, lim, a in ((0, .55, .0028, .03), (1, 1.0, .0085, .012)):
         w = (np.clip((mg * 1.5 - J) / (mg * .5), 0, 1) * np.clip((J - a) / .025, 0, 1))[:, None, None] * k
         for _ in range(4): d = so(y[l], .009 / sp) - y[l]; d[:, 0] = 0; d[:, -1] = 0; y[l] += d * w * np.exp(-((d ** 2).sum(-1, keepdims=True)) / lim ** 2)
     for _ in range(8):
         d, g = pano.dist(y.reshape(-1, 3)); p = (np.maximum(.0042 - d, 0)[:, None] * g).reshape(y.shape); p = np.stack([so(p[l], 1.3) for l in (0, 1)]); m = (p[0, 0] + p[1, 0]) / 2; p[:, 0] = m; y += p * 1.3
     return y
+
+def fecha(pos, nor, uv, bor, idx, d, pele):
+    """The shoulder's seam goes on to where the neck begins: past the end of the slit the two edges stood three to five centimetres apart, and one looked into the tunic through a black wedge. The last inch and a half is sewn, on the skin's own round,
+    and the cloth beside it follows, less and less, a palm down. d: S, larg, marg, lado, fenda; pele: its points and their ways out."""
+    X = (uv[:, 0] * d['lado'] - d['marg']) / d['S'] - d['larg'] / 2; tr = uv[:, 1] >= .5; J = (uv[:, 1] * d['lado'] - d['marg'] - tr * d['lado'] / 2) / d['S']; g = d['fenda']; anda = np.zeros_like(pos); arv = cKDTree(pele[0]); sew = np.zeros(len(pos), bool)
+    fn = lambda P: (lambda c: nrm(np.stack([np.bincount(idx.ravel(), np.repeat(c[:, k], 3), len(P)) for k in range(3)], 1)))(np.cross(P[idx[:, 1]] - P[idx[:, 0]], P[idx[:, 2]] - P[idx[:, 0]]))
+    for s in (-1, 1):
+        a, b = [np.where((bor == 0) & (tr == l) & (np.abs(J) < 1e-3) & (X * s > g - .062) & (X * s < g + .004))[0] for l in (False, True)]; a, b = a[np.argsort(X[a] * s)], b[np.argsort(X[b] * s)]
+        if len(a) < 2 or len(a) != len(b): continue
+        xs = X[a] * s; m = (pos[a] + pos[b]) / 2
+        if np.linalg.norm(m[0] - m[-1]) < .5 * (xs[-1] - xs[0]): continue   # (there the neck hangs open, off the shoulder, and shows skin: nothing to sew)
+        _, i = arv.query(m); alto = ((m - pele[0][i]) * pele[1][i]).sum(1); m = m + np.maximum(.0062 - alto, 0)[:, None] * pele[1][i]; k = sst(g - .052, g - .017, xs)[:, None]   # (whole for the last centimetre and a half, and let go little by little)
+        for l, e in ((False, a), (True, b)):
+            D = (m - pos[e]) * k; w = (bor < 1.5) & (tr == l) & (X * s > xs[0]) & (X * s < g + .030) & (J < .085); q = np.where(w)[0]; anda[q] = np.stack([np.interp(X[q] * s, np.r_[xs, g + .030], np.r_[D[:, c], 0]) for c in range(3)], 1) * (sst(.085, .004, J[q]) ** 1.2)[:, None]; sew[e[k[:, 0] > .99]] = True
+    n0 = fn(pos); novo = pos + anda; i = np.where((np.linalg.norm(anda, axis=1) > 2e-5) & (bor < .5))[0]
+    if len(i): _, k = arv.query(novo[i]); alto = ((novo[i] - pele[0][k]) * pele[1][k]).sum(1); novo[i] += np.maximum(np.minimum(.0055, ((pos[i] - pele[0][k]) * pele[1][k]).sum(1)) - alto, 0)[:, None] * pele[1][k]   # (and never nearer the skin than it was, or than five millimetres)
+    n1 = fn(novo); m = (np.linalg.norm(anda, axis=1) > 2e-5); toca = np.zeros(len(pos), bool); toca[idx[m[idx].any(1)]] = True; n = nor.copy(); f = toca & (bor < .5); n[f] = nrm(nor[f] + n1[f] - n0[f]); r = toca & (bor > .5) & (bor < 1.5); n[r] = nrm(nor[r] + (n1[r] - n0[r]) * .5)
+    if sew.any(): par = {}; [par.setdefault((round(float(abs(X[i])), 4), X[i] > 0), []).append(i) for i in np.where(sew)[0]]; [n.__setitem__(v, nrm(n[v].sum(0))) for v in par.values() if len(v) > 1]
+    return novo, n
+
 
 def veste(pano, x, sp, pac, pasta, niveis=(5450, 2300, 760)):
     x = alisa(pano, x, sp); P = pano.P; q = pano.quem; F = Folha(pano, x, sp); L = lib(); r = np.random.default_rng(P['semente'] + 5); LM = LADO // 2; t0 = time.time()
@@ -295,7 +325,7 @@ def veste(pano, x, sp, pac, pasta, niveis=(5450, 2300, 760)):
             pos = np.concatenate([pos] + [a[0] for a in extra]); nor = np.concatenate([nor] + [a[1] for a in extra]); tan = np.concatenate([tan] + [a[2] for a in extra]); uv = np.concatenate([uv] + [a[3] for a in extra]); bor = np.concatenate([bor] + [a[4] for a in extra]); base = len(pos)
         if fio and ni < 2:
             for a in fio(ni): pos = np.concatenate([pos, a[0]]); nor = np.concatenate([nor, a[1]]); tan = np.concatenate([tan, a[2]]); uv = np.concatenate([uv, a[3]]); bor = np.concatenate([bor, np.full(len(a[0]), 2.0)]); idx.append(a[4] + base); base = len(pos)
-        nor = nrm(nor); tan = nrm(tan - (tan * nor).sum(1, keepdims=True) * nor); w4 = np.where(uv[:, 1] < .5, -1., 1.); w4[bor > 1.5] = 1; idx = np.concatenate(idx).astype(np.int64); saida.append(dict(pos=pos, nor=nor, tan=np.concatenate([tan, w4[:, None]], 1), uv=uv, bor=bor, idx=idx)); print(f'  {q}: nível {ni}: {len(idx)} triângulos, {len(pos)} pontos  {time.time()-t0:.0f} s', flush=True)
+        nor = nrm(nor); pos, nor = fecha(pos, nor, uv, bor, np.concatenate(idx).astype(np.int64), dict(S=F.S, larg=F.larg, marg=MARG, lado=LADO, fenda=g_), (pv, pn)); tan = nrm(tan - (tan * nor).sum(1, keepdims=True) * nor); w4 = np.where(uv[:, 1] < .5, -1., 1.); w4[bor > 1.5] = 1; idx = np.concatenate(idx).astype(np.int64); saida.append(dict(pos=pos, nor=nor, tan=np.concatenate([tan, w4[:, None]], 1), uv=uv, bor=bor, idx=idx)); print(f'  {q}: nível {ni}: {len(idx)} triângulos, {len(pos)} pontos  {time.time()-t0:.0f} s', flush=True)
     # ---- the relief: what the true cloth has and the light mesh of the near level has not, in the mesh's own frame
     A = saida[0]; rel = np.zeros((LADO, LADO, 3)); rel[..., :2] = .5; rel[..., 2] = 1; folga = 0
     f0 = A['idx'][(A['bor'][A['idx']] == 0).all(1)]; f0 = f0[np.ptp(A['uv'][f0][..., 1], axis=1) < .45]; ut = A['uv'][f0]; dono = np.full(LADO * LADO, -1, np.int32); S3 = np.ascontiguousarray(np.concatenate([A['uv'] * LADO, np.zeros((len(A['uv']), 1))], 1), F32); Zb = np.zeros(LADO * LADO, F32); fd = np.ascontiguousarray(f0, np.int32); L.triangulos(_p(S3), _p(fd), _l(len(fd)), _l(LADO), _l(LADO), _p(Zb), _p(dono))
