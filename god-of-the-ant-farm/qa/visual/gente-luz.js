@@ -8,7 +8,7 @@
 //            moon: what the cheek, the forehead and the hand come out as on the screen (CIE Lab: the hue, the chroma; HSV) — pele.json
 //   bichos   ten species at noon and near sunset: the coat as painted and as it comes out — bichos.json — and their photographs
 //   sombra   a dog, a horse and a man in the sun, and in the shade of a house: how dark the shade makes each — sombra.json
-//   node qa/visual/gente-luz.js folha ANTES DEPOIS SAIDA.jpg PREFIXO [cols]     each pair side by side on one sheet
+//   node qa/visual/gente-luz.js folha ANTES DEPOIS SAIDA.jpg PREFIXO [cols] [width] [title]     each pair side by side on one sheet
 // An iterating hand keeps the page open: FICA=PASTA waits there for *.js to run (their answer in *.txt), and a file `fim` ends it.
 'use strict';
 const path = require('path'), fs = require('fs'), cp = require('child_process');
