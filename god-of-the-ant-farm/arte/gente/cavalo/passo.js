@@ -109,10 +109,10 @@
   cadeia(RABO.slice(1).map((c, i) => sqrt((c[0] - RABO[i][0]) * (c[0] - RABO[i][0]) + (c[1] - RABO[i][1]) * (c[1] - RABO[i][1]))), f64(.02, .05, .12, .17, .21, .28), f64(150, 90, 9, 0, 0, 0), f64(0, 0, 7, 5, 4.5, 4), f64(4, 6, 13, 13, 13, 13), 2.4, f64(.040, .052, .054, .048, .058, .064), 0);
   for (let i = 0; i < 4; i++) cadeia([.11, .13], f64(.13, .22), f64(10, 5), f64(0, 9), f64(7, 11), 3.5, f64(0, 0), 1);
   cadeia([.105, .12], f64(.085, .135), f64(24, 13), f64(0, 9), f64(9, 11), 2, f64(.004, .006), 2);
-  const AR = f64(0, 0, 0), REDONDO = new Float64Array(6 * 8), PLANO = new Float64Array(2 * 4), VELHO = new Float64Array(8 * 3);  // (the air, what the chain now being moved may touch, where its points were: borrowed for the moment, nobody's)
-  /** Is a point of a chain, (x, y, z) from where the chain hangs, in the body? What it lacks to be out is left in s.p. perna: ask of the legs, that go through the tail and part it, not of what it lies on. */
-  function toca(s, c, x, y, z, g, perna) {
-    const p = s.p; let foi = false; p[0] = p[1] = p[2] = 0;
+  const AR = f64(0, 0, 0), ONDE = f64(0, 0, 0, 0), REDONDO = new Float64Array(6 * 8), PLANO = new Float64Array(2 * 4), VELHO = new Float64Array(8 * 3);  // (the air; the point that is asked about and how thick it is there — numbers given to a function by hand are boxed, thirty kilobytes a frame —; what the chain now being moved may touch; where its points were: borrowed for the moment, nobody's)
+  /** Is a point of a chain, ONDE (x, y, z from where the chain hangs, and its thickness), in the body? What it lacks to be out is left in s.p. perna: ask of the legs, that go through the tail and part it, not of what it lies on. */
+  function toca(s, c, perna) {
+    const p = s.p, x = ONDE[0], y = ONDE[1], z = ONDE[2], g = ONDE[3]; let foi = false; p[0] = p[1] = p[2] = 0;
     if (c.planos) { let q = 9, m = 0; for (let k = 0; k < c.planos * 4; k += 4) { const e = g + PLANO[k + 3] - x * PLANO[k] - y * PLANO[k + 1] - z * PLANO[k + 2]; if (e < q) { q = e; m = k; } } if (q <= 0) return false; p[0] = PLANO[m] * q; p[1] = PLANO[m + 1] * q; p[2] = PLANO[m + 2] * q; return true; }  // (it is in only if it is behind all of them, and goes out by the nearest)
     for (let k = 0; k < 48; k += 8) {
       if (k % 24 > 0 !== perna) continue; const Q = REDONDO, ex = Q[k + 3] - Q[k], ey = Q[k + 4] - Q[k + 1], ez = Q[k + 5] - Q[k + 2], X = x + p[0] - Q[k], Y = y + p[1] - Q[k + 1], Z = z + p[2] - Q[k + 2], u = lim((X * ex + Y * ey + Z * ez) / (ex * ex + ey * ey + ez * ez), 0, 1), dx = X - ex * u, dy = Y - ey * u, dz = Z - ez * u, r = mist(Q[k + 6], Q[k + 7], u) + g, d2 = dx * dx + dy * dy + dz * dz;
@@ -132,7 +132,8 @@
         o = a + i * 3; const L = c.l[i - 1], tx = (p[o] - p[o - 3]) / L, ty = (p[o + 1] - p[o - 2]) / L, tz = (p[o + 2] - p[o - 1]) / L, wx = v[o] - AR[0], wy = v[o + 1] - AR[1], wz = v[o + 2] - AR[2], al = wx * tx + wy * ty + wz * tz, nx = wx - al * tx, ny = wy - al * ty, nz = wz - al * tz, f = min(c.ar[i - 1] * sqrt(nx * nx + ny * ny + nz * nz), 90), e = min(c.ar[i - 1] * .10 * abs(al), 90) * al;
         v[o] -= h * (f * nx + e * tx); v[o + 1] -= h * (f * ny + e * ty + 9.81); v[o + 2] -= h * (f * nz + e * tz); const m = c.puxa[i - 1], m2 = m * m * h, mv = min(1.2 * m * h, 1), r = i > 1 ? c.reto[i - 1] : 0, r2 = r * r * h, rv = c.roca[i - 1] * h, g = i > 1 ? L / c.l[i - 2] : 0;
         v[o] -= mole * v[o]; v[o + 1] -= mole * v[o + 1]; v[o + 2] -= mole * (v[o + 2] - s.v);
-        if (!c.planos && i > 1 && toca(s, c, p[o] - ox, p[o + 1] - oy, p[o + 2] - oz, c.grossa[i - 1] + .012, true)) { v[o] += 420 * h * s.p[0]; v[o + 1] += 420 * h * s.p[1]; v[o + 2] += 420 * h * s.p[2]; }  // (a hock that passes goes some way into the hair, and pushes it softly)
+        ONDE[0] = p[o] - ox; ONDE[1] = p[o + 1] - oy; ONDE[2] = p[o + 2] - oz; ONDE[3] = c.grossa[i - 1] + .012;
+        if (!c.planos && i > 1 && toca(s, c, true)) { v[o] += 420 * h * s.p[0]; v[o + 1] += 420 * h * s.p[1]; v[o + 2] += 420 * h * s.p[2]; }  // (a hock that passes goes some way into the hair, and pushes it softly)
         if (c.planos === 1 && (p[o] - p[a]) * PLANO[0] + (p[o + 1] - p[a + 1]) * PLANO[1] + (p[o + 2] - p[a + 2]) * PLANO[2] < .012) { v[o] += pega * (vx - v[o]); v[o + 1] += pega * (vy - v[o + 1]); v[o + 2] += pega * (vz - v[o + 2]); }  // (what lies on the neck goes with it)
         for (let k = 0; k < 3; k++) { const q0 = p[o + k - 3], v0 = v[o + k - 3]; if (m) v[o + k] += m2 * (q0 + L * (d[o + k] + (q[o + k] - d[o + k]) * u) - p[o + k]) + mv * (v0 - v[o + k]); v[o + k] += r2 * (q0 + g * (q0 - (i > 1 ? p[o + k - 6] : q0)) - p[o + k]) * (i > 1 ? 1 : 0) + rv * (v0 + (i > 1 ? g * (v0 - v[o + k - 6]) : 0) - v[o + k]); }
       }
@@ -140,7 +141,8 @@
       // it does not stretch, and it does not go in
       for (let z = 0; z < 7; z++) for (let i = 1; i <= n; i++) {
         o = a + i * 3; const L = c.l[i - 1], x = p[o] - p[o - 3], y = p[o + 1] - p[o - 2], w = p[o + 2] - p[o - 1], e = (sqrt(x * x + y * y + w * w) || 1e-9), f = (1 - L / e) * (i === 1 || z === 6 ? 1 : .5), g = i === 1 || z === 6 ? 0 : (1 - L / e) * .5; p[o] -= x * f; p[o + 1] -= y * f; p[o + 2] -= w * f; if (g) { p[o - 3] += x * g; p[o - 2] += y * g; p[o - 1] += w * g; }
-        if (z < 6) { if (toca(s, c, p[o] - ox, p[o + 1] - oy, p[o + 2] - oz, c.grossa[i - 1], false)) { p[o] += s.p[0]; p[o + 1] += s.p[1]; p[o + 2] += s.p[2]; } if (!c.planos && i > 1 && toca(s, c, .5 * (p[o] + p[o - 3]) - ox, .5 * (p[o + 1] + p[o - 2]) - oy, .5 * (p[o + 2] + p[o - 1]) - oz, .5 * (c.grossa[i - 1] + c.grossa[i - 2]), false)) for (let e = 0; e < 3; e++) { p[o + e] += s.p[e]; p[o + e - 3] += s.p[e]; } }
+        if (z === 6) continue; ONDE[0] = p[o] - ox; ONDE[1] = p[o + 1] - oy; ONDE[2] = p[o + 2] - oz; ONDE[3] = c.grossa[i - 1]; if (toca(s, c, false)) { p[o] += s.p[0]; p[o + 1] += s.p[1]; p[o + 2] += s.p[2]; } if (c.planos || i === 1) continue;
+        ONDE[0] = .5 * (p[o] + p[o - 3]) - ox; ONDE[1] = .5 * (p[o + 1] + p[o - 2]) - oy; ONDE[2] = .5 * (p[o + 2] + p[o - 1]) - oz; ONDE[3] = .5 * (c.grossa[i - 1] + c.grossa[i - 2]); if (toca(s, c, false)) for (let e = 0; e < 3; e++) { p[o + e] += s.p[e]; p[o + e - 3] += s.p[e]; }
       }
       for (o = a + 3; o < fim + 3; o++) v[o] = (p[o] - VELHO[o - a]) / h;
     }

@@ -8,6 +8,8 @@ from PIL import Image
 de = lambda az, el: np.array([math.sin(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el)), math.cos(math.radians(az)) * math.cos(math.radians(el))])
 LUZ = {'picadeiro': dict(k=(-72, 44), raio=20, c=(2.20, 2.08, 1.91), base=(.040, .066), volta=(98, 24), v=(.44, .51, .62)), 'sela': dict(k=(-62, 44), raio=17, c=(2.05, 1.95, 1.80), base=(.044, .072), volta=(112, 24), v=(.46, .52, .62))}
 for n in LUZ: barro.FUNDO[n] = ((.105, .112, .125), (.038, .039, .042))
+# A fire at night is not a lamp far away: it stands somewhere (onde: metres to the right of what the lens looks at, up from the ground, toward the lens), its light opens out from there and falls with the square of the way; the moon is behind.
+LUZ['fogueira'] = dict(k=(-34, -2), raio=36, onde=(-1.50, .95, 2.15), chama=(5, 16), c=(13.5, 5.9, 2.0), base=(.0035, .008), volta=(138, 34), v=(.72, .98, 1.50)); barro.FUNDO['fogueira'] = ((.0105, .0125, .0185), (.0045, .0045, .0055))
 _esfera, _luz = barro.esfera, barro.luz; MIRA, LAMP = [None], [None]
 
 
@@ -29,7 +31,7 @@ def esfera(n):
 
 def luz(nome, D, R):
     if nome not in LUZ: return _luz(nome, D, R)
-    q = LUZ[nome]; u, m, b = reparte(len(D)); y = np.maximum(D[:u, 1], 0); w = np.empty((len(D), 3)); w[:u] = (q['base'][0] + q['base'][1] * y)[:, None] * np.array([.90, 1., 1.14]) * 4 * math.pi / u; w[u:u + m] = np.array(q['c']) / m; w[u + m:] = np.array(q['v']) / b; return w, R.T @ de(*LAMP[0]), q['c']
+    q = LUZ[nome]; u, m, b = reparte(len(D)); y = np.maximum(D[:u, 1], 0); w = np.empty((len(D), 3)); w[:u] = (q['base'][0] + q['base'][1] * y)[:, None] * np.array([.90, 1., 1.14]) * 4 * math.pi / u; w[u:u + m] = 0 if 'onde' in q else np.array(q['c']) / m; w[u + m:] = np.array(q['v']) / b; return w, R.T @ de(*LAMP[0]), q['c']
 
 
 def chao(raio=4.2, de_=1.15, ate=3.5, centro=(0, .10), passo=.05, cor=(.30, .29, .28)):
@@ -40,7 +42,7 @@ def some(d, a, b): t = np.clip((d - a) / (b - a), 0, 1); return t * t * (3 - 2 *
 
 # what a wet eye has in it: the lamp's window (half breadth and half height, degrees; how bright) and how much of an open sky over a dark ground
 BRILHO = (-37, 34)  # (a portrait's lamp is too far to the side for its window to fall on the globe: a small one nearer the lens, for the eye alone, as every portrait maker has; degrees round and up from the lens)
-JANELA = {'picadeiro': (13, 19, 21., 1.), 'sela': (12, 18, 21., 1.), 'atelie': (11, 15, 21., 1.), 'fogo': (9, 9, 17., .10), 'sol': (3.5, 3.5, 60., 1.6)}
+JANELA = {'picadeiro': (13, 19, 21., 1.), 'sela': (12, 18, 21., 1.), 'atelie': (11, 15, 21., 1.), 'fogo': (9, 9, 17., .10), 'fogueira': (7, 10, 19., .03), 'sol': (3.5, 3.5, 60., 1.6)}
 _TOM = barro.tom((np.linspace(0, 1, 16384) ** 2) * 6.)  # (barro.tom out of a table)
 
 
@@ -84,6 +86,13 @@ class Cena(barro.Cena):
             for _ in range(voltas): O = A @ O + c * O
             s.O[q, j:j + 64] = np.clip(O + .5, 0, 255)
 
+    def _fogueira(s, q, alvo, x, E):
+        """The fire's light, given to E: each point looks for the flames where they stand from there. Returns what of them each sees, and for the lens the way to them and their strength at what it looks at."""
+        F32 = np.float32; h = barro.nrm(np.array([x[0], 0, x[2]])); u, m, _ = reparte(len(s.D)); a, b, c = q['onde']; P = np.array([alvo[0], 0, alvo[2]]) + a * h + np.array([0, b, 0]) + c * np.cross(h, [0, 1, 0]); D = s.D[u:u + m].T; r0, r1 = [math.cos(math.radians(g)) for g in q['chama']]; vk = np.empty(len(s.v), F32)
+        for i in range(0, len(s.v), 20000):
+            j = slice(i, i + 20000); d = (P - s.v[j]).astype(F32); r2 = (d * d).sum(1); d /= np.sqrt(r2)[:, None]; w = np.clip((d @ D - r1) / (r0 - r1), 0, 1); g = (s.O[j, u:u + m] / np.float32(255) * w).sum(1) / np.maximum(w.sum(1), .5); E[j] += (g / r2)[:, None] * np.array(q['c'], F32); vk[j] = np.clip(g / np.maximum((s.n[j] * d).sum(1), .06), 0, 1)
+        k = P - alvo; l = np.linalg.norm(k); return vk, k / l, np.array(q['c']) / l ** 2
+
     def foto(s, giro=0., alto=0., nome='atelie', w=420, h=520, alvo=None, campo=None, fov=16., ss=2, olho=None, fundo=None):
         """As barro.Cena.foto, and hair and water besides."""
         F32 = np.float32; nrm = barro.nrm; W, H = w * ss, h * ss; alvo = s.meio if alvo is None else np.asarray(alvo, float); campo = campo or 2 * s.R; a, e = math.radians(giro), math.radians(alto)
@@ -97,7 +106,9 @@ class Cena(barro.Cena):
         L, k, forca = barro.luz(nome, s.D, R); E = np.zeros_like(s.v)
         for i in range(0, len(E), 20000): E[i:i + 20000] = s.O[i:i + 20000].astype(F32) @ (L / 255.).astype(F32)
         def ve(k_): near = np.argsort(-(s.D @ k_))[:max(3, len(s.D) // 16)]; return np.clip(s.O[:, near].mean(1) / 255. / np.maximum(s.n @ k_, .06), 0, 1)
-        vk = ve(k); media = (E * s.ao[:, None]).mean(0); E = E + (1 - s.ao)[:, None] * s.c * (media * .55 + E * .55)
+        vk = ve(k) if 'onde' not in LUZ.get(nome, {}) else None
+        if vk is None: vk, k, forca = s._fogueira(LUZ[nome], alvo, x, E)
+        media = (E * s.ao[:, None]).mean(0); E = E + (1 - s.ao)[:, None] * s.c * (media * .55 + E * .55)
         c0, c1 = [np.array(v, F32) for v in (fundo or barro.FUNDO[nome])]; q = LUZ.get(nome); tras = R.T @ de(*q['volta']) if q else k; vt = ve(tras) if q and s.tg.any() else vk; a, b, brilho, ceu = JANELA.get(nome, JANELA['atelie']); ko = R.T @ de(*BRILHO) if nome in ('picadeiro', 'sela', 'atelie') else k; xo = nrm(np.cross([0, 1, .001], ko))
         p = np.concatenate([olho, k, np.broadcast_to(forca, 3), tras, np.array(q['v']) * 1.5 if q else np.zeros(3), ko, xo, np.cross(ko, xo), [a, b, brilho, ceu, a > 10, q is not None]]).astype(F32); im = np.empty((H, W, 3), np.uint8); q_ = lambda a: p_(np.ascontiguousarray(a, F32))
         lib().pinta(barro._l(W), barro._l(H), p_(T), p_(B), p_(s.f), q_(d1), *[q_(a) for a in (s.v, s.n, s.c, s.k, E, vk, vt, s.ao, s.tg, s.foge, c0, c1, p)], p_(_TOM), p_(im)); im = Image.fromarray(im); return im.resize((w, h), Image.LANCZOS) if ss > 1 else im
