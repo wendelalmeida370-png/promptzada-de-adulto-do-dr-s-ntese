@@ -145,7 +145,7 @@ float gpManda( vec3 p, vec3 n, vec3 L ) { vec3 w = ( vec4( L, 0.0 ) * viewMatrix
     S.time = o.hora / 24; if (g.Atmos.flush) g.Atmos.flush();
     // the pair: side by side, a little turned to each other, or one alone in the middle
     const sc = r3.scene(); if (GP.raiz) { sc.remove(GP.raiz); GP.raiz.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } GP.raiz = new X.Group(); GP.raiz.name = 'gp:palco'; GP.grupos = {}; sc.add(GP.raiz); GP.raiz.position.set(...lugar); GP.raiz.rotation.y = vira + (o.gira || 0) * Math.PI / 180;
-    const quem = o.quem && o.quem.length ? o.quem : ['pai', 'filha']; quem.forEach((q, i) => { const m = monta(q); if (quem.length > 1) { m.position.x = (i - (quem.length - 1) / 2) * 0.50; m.rotation.y = (i ? -1 : 1) * 0.30; m.position.y = q === 'filha' ? -0.085 : 0; } GP.raiz.add(m); });
+    const quem = o.quem && o.quem.length ? o.quem : ['pai', 'filha']; quem.forEach((q, i) => { const m = monta(q); if (quem.length > 1) { m.position.x = (i - (quem.length - 1) / 2) * 0.50; m.rotation.y = (i ? -1 : 1) * (o.encara ? o.encara * Math.PI / 180 : 0.30); m.position.y = q === 'filha' ? -0.085 : 0; } GP.raiz.add(m); });
     if (GP.espera.length) { await Promise.all(GP.espera); GP.espera = []; }
     if (o.fundo === 'cinza') { const cic = ciclorama(); GP.raiz.add(cic); cic.rotation.y = -GP.raiz.rotation.y + GP.raiz.rotation.y; }
     sc.updateMatrixWorld(true); const cam = r3.camera(), camadas = cam.layers.mask, ren = g.Post3D && g.Post3D.render, cover = g.Ceu.cover, out = []; const calc = { X: lugar[0], Y: lugar[1], Z: lugar[2] };

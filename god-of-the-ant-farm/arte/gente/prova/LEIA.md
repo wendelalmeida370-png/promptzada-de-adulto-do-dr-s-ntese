@@ -106,6 +106,8 @@ sem ela, vive a cena de vinte segundos do `vida.js` (`t=`, ou o sexto número da
 **O par ao fogo fica diante do trono**: `lugar=-1.65,-1.24 gira=-30` (o chão da sala: a origem é o meio dela, a porta para `+z`, o trono para `-z`). O trono cai no
 meio dos dois, e o braseiro a trinta graus da lente, fora do quadro: cada rosto tem o seu fogo e nenhuma chama passa pela frente. Sem `lugar=`, o palco procura
 sozinho o chão mais livre em volta da brasa, e a chama pode entrar na fotografia. Nenhum quadro desce abaixo do cordão: os dois ainda acabam ali, sem braços nem pernas.
+Quem se olha pede `encara=30`: cada corpo volta-se trinta graus para o outro, a cabeça dá o seu giro (até 39°) e ao olho ficam 22°. Sem isso (17°), a íris ia
+a 34°, encostada no canto, e ninguém olha assim sem virar a cabeça.
 
 As emendas têm dono aqui, e cada uma já foi um defeito que se via:
 

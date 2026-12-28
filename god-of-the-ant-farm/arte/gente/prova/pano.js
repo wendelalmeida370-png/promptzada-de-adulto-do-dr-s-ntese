@@ -14,12 +14,14 @@ varying vec2 vCu; varying float vBo; uniform sampler2D pnTom; uniform sampler2D 
 uniform vec4 pnA; uniform vec4 pnB; uniform vec4 pnC; uniform vec4 pnD; uniform vec3 pnCor; uniform vec3 pnPal; uniform vec3 pnFun; uniform vec3 pnPel; uniform vec3 pnLin; uniform vec3 pnCrd;
 // pnA: points of the picture a metre, the width of the cloth, its length, the margin; pnB: half the slit, the depth of the sleeve, the side of the square of thread, how deep the thread
 // pnC: the border's height and length (0: none), how worn, 1/side of the picture; pnD: the darn
-float pnAO; vec3 pnTon; vec2 pnInc; float pnRol;
+float pnAO; vec3 pnTon; vec2 pnInc; float pnRol; float pnOrla;
 float pnH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( pnH( vec2( i, 3.0 ) ), pnH( vec2( i + 1.0, 3.0 ) ), f ); }
 `;
   // the matter, before the light: the place on the cloth in metres, its thread, its bath, its edge
   const MAPA = `
+	// (the halo of the nap where a fold turns away within a point or two of the picture is a row of light dots, a seam that is not there: it stays where the picture can hold it)
+	pnOrla = 1.0 - smoothstep( 0.05, 0.22, length( fwidth( vNormal ) ) );
 	vec4 pnRel = texture2D( normalMap, vCu ); vec3 pnT3 = texture2D( pnTom, vCu ).rgb; pnAO = pnRel.b; pnRol = vBo > 0.5 ? 1.0 : 0.0; pnInc = vec2( 0.0 );
 	vec2 cm = ( vCu / pnC.w - pnA.w ) / pnA.x; cm.y -= step( 0.5, vCu.y ) * 0.5 / pnC.w / pnA.x; cm.x -= pnA.y * 0.5; float pnAx = abs( cm.x );
 	if ( vBo > 1.5 ) {
@@ -64,7 +66,7 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 	float pnD0 = saturate( ( pnNL + 0.24 ) / 1.24 ); vec3 pnBd = mix( pnFun * 1.02, vec3( 1.0 ), smoothstep( - 0.05, 0.42, pnNL ) ); reflectedLight.directDiffuse += pnLz * pnD0 * pnD0 * 0.96 * pnBd * BRDF_Lambert( material.diffuseColor );
 	// (the hair that stands on it: a halo where the eye skims the cloth, strongest when the lamp is behind)
 	{ vec3 hh = normalize( directLight.direction + geometryViewDir ); float nh = saturate( dot( geometryNormal, hh ) ), sn = sqrt( max( 1.0 - nh * nh, 0.0 ) ), ch = ( 2.0 + 1.0 / 0.42 ) * pow( sn, 1.0 / 0.42 ) * 0.15915494, nl = saturate( pnNL ), vv = 1.0 / ( 4.0 * ( nl + pnNV - nl * pnNV ) + 0.12 );
-	float rim = pow( 1.0 - pnNV, 3.2 ), tras = pow( saturate( - dot( directLight.direction, geometryViewDir ) ), 2.0 ); reflectedLight.directSpecular += pnLz * pnPel * ( ch * vv * nl * 0.62 + rim * ( 0.055 + 0.42 * tras ) * smoothstep( - 0.75, 0.25, pnNL ) ); }
+	float rim = pow( 1.0 - pnNV, 3.2 ) * pnOrla, tras = pow( saturate( - dot( directLight.direction, geometryViewDir ) ), 2.0 ); reflectedLight.directSpecular += pnLz * pnPel * ( ch * vv * nl * 0.62 + rim * ( 0.055 + 0.42 * tras ) * smoothstep( - 0.75, 0.25, pnNL ) ); }
 `;
   // the light of the room: into the folds with the colour of what it was thrown back by, and on the nap at the edge
   const SALA = `
@@ -72,7 +74,7 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 		vec3 al = min( material.diffuseColor * 1.15, vec3( 0.9 ) ), mb = max( vec3( 0.09 + 0.91 * pnAO ), ( ( pnAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * pnAO + ( 2.7552 * al + 0.6903 ) ) * pnAO ); float nv = saturate( dot( geometryNormal, geometryViewDir ) );
 		vec3 irr = reflectedLight.indirectDiffuse / max( material.diffuseColor, vec3( 0.02 ) ); reflectedLight.indirectDiffuse *= mb * mix( pnFun, vec3( 1.0 ), smoothstep( 0.1, 1.15, pnAO ) );
 		if ( gpLuz.w > 0.5 ) { vec3 b = reflectedLight.indirectDiffuse / max( material.diffuseColor, vec3( 0.02 ) ); reflectedLight.indirectDiffuse = mix( b, vec3( dot( b, vec3( 0.30, 0.59, 0.11 ) ) ), 0.32 ) * max( material.diffuseColor, vec3( 0.02 ) ); }
-		reflectedLight.indirectSpecular = irr * pnPel * pow( 1.0 - nv, 3.0 ) * 0.30 * pnAO;
+		reflectedLight.indirectSpecular = irr * pnPel * pow( 1.0 - nv, 3.0 ) * 0.30 * pnAO * pnOrla;
 	}
 `;
   // (it looks at the second shadow from a little off itself, the more the light skims it: its own triangles leave no scratch, and the folds' shade is the sky's, baked)

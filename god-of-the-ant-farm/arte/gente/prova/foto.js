@@ -14,6 +14,7 @@
 //     manda     sol | fogo: a luz da segunda sombra (sem isto, a mais forte)     t  os segundos da vida mínima (0)
 //     vida      uma pose no lugar da cena: vida=olha:camera;pisca:0.5;sorriso:0.4;cabeca:10,0,0;olhar:0,0;pai.olha:outro  (olha: camera, outro, frente)
 //     q         media | alta | ultra     ss  2: desenhada no dobro e reduzida     gira  o par girado, em graus     lugar  x,z no quadro do lugar
+//     encara    quanto cada corpo do par se volta para o outro, em graus (17): 30 quando se olham — o olho anda até 22, a cabeça até 39, o resto é do corpo
 //     ARQUIVO.js  os pacotes e as partes, na ordem em que se registram (os de sempre, sem nenhum: os do prova.json desta pasta)
 // Sai 1 se um remendo não achou o seu lugar, se uma parte quebrou ou se o console reclamou.
 'use strict';
@@ -28,7 +29,7 @@ const arqs = (ARQS.length ? ARQS.map(a => path.resolve(a)) : ((lê(path.join(__d
 for (const a of arqs) if (!fs.existsSync(a)) { console.log('FALHOU: não há ' + a); process.exit(1); }
 // (the seal of the files' text: two hands of one studio, or two versions of one hand, never share a program)
 const selo = require('crypto').createHash('sha1').update(arqs.map(a => fs.readFileSync(a)).reduce((x, y) => Buffer.concat([x, y]), Buffer.alloc(0))).digest('hex').slice(0, 10);
-const pedido = { selo, arqs: arqs.map(a => 'file://' + a), fundo: kv.fundo || 'cinza', povo: kv.povo || 'grego', hora: num(kv.hora, 9.5), quem: (kv.quem || 'pai,filha').split(','), nivel: num(kv.nivel, 0), sem: (kv.sem || '').split(',').filter(Boolean), manda: kv.manda || '', t: num(kv.t, 0), vida: kv.vida || '', hoje: num(kv.hoje, 0), mede: num(kv.mede, 0), q: kv.q || '', ss: num(kv.ss, 1), w: num(kv.w, 700), h: num(kv.h, 900), gira: num(kv.gira, 0), lugar: kv.lugar ? kv.lugar.split(',').map(Number) : null, cams };
+const pedido = { selo, arqs: arqs.map(a => 'file://' + a), fundo: kv.fundo || 'cinza', povo: kv.povo || 'grego', hora: num(kv.hora, 9.5), quem: (kv.quem || 'pai,filha').split(','), nivel: num(kv.nivel, 0), encara: num(kv.encara, 0), sem: (kv.sem || '').split(',').filter(Boolean), manda: kv.manda || '', t: num(kv.t, 0), vida: kv.vida || '', hoje: num(kv.hoje, 0), mede: num(kv.mede, 0), q: kv.q || '', ss: num(kv.ss, 1), w: num(kv.w, 700), h: num(kv.h, 900), gira: num(kv.gira, 0), lugar: kv.lugar ? kv.lugar.split(',').map(Number) : null, cams };
 (async () => {
   let e = lê(F('estudio.json')); if (!e || !vivo(e.pid)) { console.log(`FALHOU: nenhum estúdio aberto em ${EST}`); process.exit(1); }
   fs.mkdirSync(SAIDA, { recursive: true }); const n = Date.now() + '-' + process.pid, src = path.join(path.resolve(SAIDA), `.pedido-${n}.js`);
