@@ -79,7 +79,8 @@ if (want('c8')) {
 const vivo = ['c4', 'c5', 'c6', 'c7'].some(want); let set, gente, b0;
 const erra = () => { const L = [], add = (sys, sev, msg) => L.push(msg); for (let k = 0; k < 12; k++) QA.casa(add, G.S); return [...new Set(L)]; };
 if (vivo) { M.novo({ seed: 7, type: 'ilha', size: 64, tribes: 2 }); M.viver(3); set = [...G.S.settlements.values()][0]; gente = [...G.S.villagers.values()].filter(v => v.age >= 18 && !v.aboard).sort((a, c) => a.id - c.id); }
-const poe = (v, b, dorme) => { G.Vg.endTask(v); v.path = null; v.home = b.id; v.inside = b.id; v.x = b.x + 0.5; v.y = b.y + 0.5; v.sleeping = !!dorme; v.partner = null; v.sick = 0; };
+// (by the hand, from out of doors: the end of a task of someone inside is a walk to the door, and who is on the way out has no place in the house)
+const poe = (v, b, dorme) => { v.inside = 0; v.saiT = 0; G.Vg.endTask(v); v.path = null; v.home = b.id; v.inside = b.id; v.x = b.x + 0.5; v.y = b.y + 0.5; v.sleeping = !!dorme; v.partner = null; v.sick = 0; };
 const nova = o => { const b = C.ergue(Object.assign({ povo: 'grego', t: 'house', W: 3.2, D: 3.2, u: 1.2, dw: 0.9, sub: 'lanco', casais: 0, lugares: 6 }, o), set); if (b) G.Space ? G.Space.planNow(b) : In.plan(b); return b; };
 const lugar = b => { G.S.clock += 0.001; return In.places(b).by; }; // (a look later: the share-out's memory of the moment let go)
 const naEsteira = by => { const D = [...by].filter(([, q]) => q.it && q.it.noite); return [...by].filter(([id, q]) => !D.some(([i]) => i === id) && D.some(([, d]) => d.lv === q.lv && q.x > d.it.r[0] && q.x < d.it.r[2] && q.z > d.it.r[1] && q.z < d.it.r[3])); };
