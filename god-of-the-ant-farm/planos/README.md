@@ -73,6 +73,8 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - [`gente-e-bichos.md`](gente-e-bichos.md) (o contrato da equipe: [`gente-e-bichos-contrato.md`](gente-e-bichos-contrato.md)) — a gente e os bichos sublimes (o
   patch G): o pedido do dono de 23/12/2026, o rework completo das pessoas e dos animais (a arte e a animação) sobre a genética que já existe;
   entra logo depois dos palácios, antes da natureza. O primeiro passo é o protótipo «O pai e a filha».
+- [`as-cores.md`](as-cores.md) — as cores do pano: a garança, o pastel, o açafrão, a cochonilha, a púrpura, cada uma com o seu campo, o seu bicho ou o seu mar (a frente Y2; vem antes
+  das roupas dos povos do patch G, porque sem fonte não há vermelho).
 - [`natureza-sublime.md`](natureza-sublime.md) (o contrato da equipe: [`natureza-sublime-contrato.md`](natureza-sublime-contrato.md)) — a natureza sublime: o pedido do dono de 23/12/2026 e o desenho de cada parte (um vento só
   para o mundo, o mar que nasce do vento, a tempestade, a praia, a mata, as cavernas, o fogo que o vento leva).
 - [`mapa.md`](mapa.md) — o mapa de verdade: o pedido do dono de 23/12/2026 (o mapa do conselho mostra a cidade como ela é, casa por casa, e
