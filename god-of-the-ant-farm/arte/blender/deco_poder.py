@@ -15,6 +15,11 @@ R = random.Random
 GA = math.pi * (3 - math.sqrt(5))
 def cinza(k): k = max(0.0, min(1.0, k)); return (255 * k, 255 * k, 255 * k)
 
+def cabe(M, w, d, h):
+    """a heap laid by its seed keeps to its rectangle: what leans out of it is pressed back in"""
+    Q = [q for q in M.parts.values() if q.P]; k = [min(1.0, L / max(1e-6, max(f(p) for q in Q for p in q.P))) for L, f in ((w / 2 - .001, lambda p: abs(p[0])), (h - .001, lambda p: p[1]), (d / 2 - .001, lambda p: abs(p[2])))]
+    for q in Q: q.P = [(p[0] * k[0], max(0.0, p[1] * k[1]), p[2] * k[2]) for p in q.P]
+
 def prisma(M, part, pts, y0, y1, ch=0.0, base=True):
     """a flat plate of the outline pts [(x, z)], from y0 to y1, its upper edge eased by ch"""
     P = M.p(part); n = len(pts); cx = sum(p[0] for p in pts) / n; cz = sum(p[1] for p in pts) / n
@@ -39,8 +44,8 @@ def monte(forma, tam):
     N = {'p': 0, 'm': 1, 'g': 2}[tam]
     def f(M, w, d, h):
         rnd = R(f'{forma}{tam}'); a, b = w / 2 - 0.016, d / 2 - 0.016; H = h - 0.014
-        with cor(cinza(0.62)): domo(M, a * 0.93, b * 0.93, H * 0.95)
-        n = {'disco': (22, 40, 82), 'anel': (9, 9, 19), 'barra': (30, 48, 96), 'fio': (6, 6, 12), 'grao': (18, 24, 50)}[forma][N]
+        domo(M, a * 0.93, b * 0.93, H * 0.93)
+        n = {'disco': (22, 27, 60), 'anel': (8, 8, 17), 'barra': (30, 46, 92), 'fio': (4, 4, 8), 'grao': (17, 22, 48)}[forma][N]
         if M.lod: n = max(5, n // 3)
         for i in range(n):
             t = (i + 0.5) / n; r = math.sqrt(1 - t) if forma not in ('fio', 'anel') else math.sqrt(1 - t * 0.98) * 0.94; g = i * GA + rnd.uniform(-.2, .2); x, z = math.cos(g) * r, math.sin(g) * r
@@ -50,30 +55,32 @@ def monte(forma, tam):
             M.push(q)
             with cor(k): PECA[forma](M, rnd)
             M.pop()
+        cabe(M, w, d, h)
     return f
 
-def domo(M, a, b, h, seg=16, nr=3):
+def domo(M, a, b, h, seg=15, nr=4):
+    """what lies between the coins one sees: more of them, each a flat face of its own tilt and shade"""
     if M.lod: seg, nr = 9, 2
-    P = M.p('moeda'); C = P.v(M.tp((0, h, 0)), M.tn((0, 1, 0)), (0, 0)); ant = None
-    for k in range(1, nr + 1):
-        r = k / nr; ring = []
+    P = M.p('moeda'); rnd = R(f'domo{a:.3f}{h:.3f}'); ant = None
+    def pt(k, i): r = k / nr; t = TAU * (i + .5 * (k % 2)) / seg; q = 1 + (.05 * math.sin(i * 2.7 + k) if 0 < k < nr else 0); return (math.cos(t) * r * a * q, max(0.0, h * (1 - r ** 2.2) * (1 + .05 * math.sin(i * 1.9 + k * 2.3) * (k < nr))), math.sin(t) * r * b * q)
+    for k in range(nr):
         for i in range(seg):
-            t = TAU * i / seg; x, z = math.cos(t) * r * a, math.sin(t) * r * b; y = h * (1 - r ** 2.2); s = 2.2 * r ** 1.2 * h / a
-            ring.append(P.v(M.tp((x, y, z)), M.tn((math.cos(t) * s, 1, math.sin(t) * s)), (x, z)))
-        for i in range(seg):
-            j = (i + 1) % seg
-            if ant is None: P.tri(C, ring[i], ring[j])
-            else: P.quad(ant[i], ant[j], ring[j], ring[i])
-        ant = ring
+            A, B, C, D = pt(k, i), pt(k, i + 1), pt(k + 1, i + 1), pt(k + 1, i); T = [(A, C, D)] if k == 0 else [(A, B, C), (A, C, D)] if (i + k) % 2 else [(A, B, D), (B, C, D)]
+            for tri in T:
+                m = [sum(q[j] for q in tri) / 3 for j in range(3)]; sl = 2.2 * h / a; n = (m[0] / a * sl + rnd.uniform(-.5, .5), 1.0, m[2] / b * sl + rnd.uniform(-.5, .5))
+                with cor(cinza(rnd.uniform(.30, .62))): P.tri(*[P.v(M.tp(q), M.tn(n), (q[0], q[2])) for q in tri])
 
 def p_disco(M, rnd):
-    n = 6 if M.lod else 7; r = 0.0125 * rnd.uniform(0.92, 1.06); e = 0.0032; pts = [(math.cos(TAU * i / n) * r, math.sin(TAU * i / n) * r) for i in range(n)]; prisma(M, 'moeda', pts, 0, e, base=False)
+    n = 6 if M.lod else 7; r = 0.0125 * rnd.uniform(0.92, 1.06); e = 0.0032; P = M.p('moeda'); C = [(math.cos(TAU * i / n) * r, math.sin(TAU * i / n) * r) for i in range(n)]
+    # (its face a fan of its own rim: two triangles less a coin than one with a middle, and a heap is coins)
+    T = [P.v(M.tp((x, e, z)), M.tn((0, 1, 0)), (x, z)) for x, z in C]; [P.tri(T[0], T[i + 1], T[i]) for i in range(1, n - 1)]
+    A = [P.v(M.tp((x, 0, z)), M.tn((x, 0, z)), (x, 0)) for x, z in C]; B = [P.v(M.tp((x, e, z)), M.tn((x, 0, z)), (x, e)) for x, z in C]; [P.quad(A[i], B[i], B[(i + 1) % n], A[(i + 1) % n]) for i in range(n)]
 def p_anel(M, rnd):
     R0 = 0.021 * rnd.uniform(0.9, 1.08); n = 6 if M.lod else 9; tubo(M, 'moeda', [(math.cos(TAU * i / n) * R0, 0.004, math.sin(TAU * i / n) * R0) for i in range(n)], 0.0042, seg=8 if M.lod else 4, closed=True)
 def p_barra(M, rnd):
     l = rnd.choice((0.022, 0.03, 0.042)); caixa(M, 'moeda', (-l / 2, -0.001, -0.0055), (l / 2, 0.007, 0.0055), ch=0.0, bottom=False)
 def p_fio(M, rnd):
-    R0 = 0.024 * rnd.uniform(0.9, 1.05); n = 13 if M.lod else 25; v = 1.6 if M.lod else 2.6
+    R0 = 0.024 * rnd.uniform(0.9, 1.05); n = 12 if M.lod else 17; v = 1.6 if M.lod else 2.4
     tubo(M, 'moeda', [(math.cos(TAU * v * i / (n - 1)) * R0 * (1 - 0.06 * (i % 2)), 0.004 + 0.012 * i / (n - 1), math.sin(TAU * v * i / (n - 1)) * R0) for i in range(n)], 0.0032, seg=8 if M.lod else 4)
 def p_grao(M, rnd):
     ovo(M, 'moeda', 0, 0.004, 0, 0.0125, 0.0058, 0.0074, seg=8 if M.lod else 6, nv=3)
@@ -109,11 +116,11 @@ def lingote_boi(M, w, d, h):
 def cofrinho(M, w, d, h):
     """the little casket of the jewels: wood bound with metal, its lid rounded"""
     a, b, k = w / 2 - .004, d / 2 - .004, h * 0.55; caixa(M, 'madeira', (-a, 0.008, -b), (a, k, b), ch=0.004)
-    lamina(M, 'madeira', lambda u, v: (-a + 2 * a * u, k + 0.002 + math.sin(math.pi * v) * (h * 0.34), -b * math.cos(math.pi * v)), 2, 8, uvs=(w, d)); tp = lambda sx: [P.v(M.tp((sx * a, k + 0.002 + math.sin(math.pi * i / 8) * h * 0.34, -b * math.cos(math.pi * i / 8))), M.tn((sx, 0, 0)), (i / 8 * d, 0)) for i in range(9)]
+    lamina(M, 'madeira', lambda u, v: (-a + 2 * a * u, k + 0.002 + math.sin(math.pi * v) * (h * 0.34), b * math.cos(math.pi * v)), 2, 8, uvs=(w, d)); tp = lambda sx: [P.v(M.tp((sx * a, k + 0.002 + math.sin(math.pi * i / 8) * h * 0.34, -b * math.cos(math.pi * i / 8))), M.tn((sx, 0, 0)), (i / 8 * d, 0)) for i in range(9)]
     P = M.p('madeira')
     for sx in (-1, 1): r = tp(sx); [P.tri(r[0], r[i], r[i + 1]) for i in range(1, 8)]
     for x in (-a * 0.62, a * 0.62):
-        lamina(M, 'metal', lambda u, v: (x - .009 + .018 * u, k + 0.005 + math.sin(math.pi * v) * h * 0.35, -(b + .003) * math.cos(math.pi * v)), 1, 8, uvs=(.02, d)); caixa(M, 'metal', (x - .009, .006, b), (x + .009, k, b + .003), ch=0)
+        lamina(M, 'metal', lambda u, v: (x - .009 + .018 * u, k + 0.005 + math.sin(math.pi * v) * h * 0.35, (b + .003) * math.cos(math.pi * v)), 1, 8, uvs=(.02, d)); caixa(M, 'metal', (x - .009, .006, b), (x + .009, k, b + .003), ch=0)
     caixa(M, 'metal', (-.016, k - .03, b), (.016, k + .014, b + .005), ch=.002)
     for sx in (-1, 1):
         for sz in (-1, 1): ovo(M, 'metal', sx * (a - .012), .007, sz * (b - .012), .009, .007, seg=6, nv=3)
@@ -140,7 +147,7 @@ def _rolo(M, part, r, l, y, z, x=0.0, seg=10):
                 else: c = P.v(M.tp((x + s * (l / 2 - .004), y, z)), M.tn((s, 0, 0)), (0, 0)); [P.tri(c, A[i], A[(i + 1) % n]) for i in range(n)]
 def rolo_pano(M, w, d, h):
     r = d / 2 * .86; _rolo(M, 'tinto', r, w * .96, r, -d * .05, seg=16)
-    with cor(cinza(.9)): lamina(M, 'tinto', lambda u, v: (-w * .47 + w * .94 * u, max(.002, r * (1 - math.sin(v * 1.57) * .99)) , -d * .05 + r * 1.01 + (d * .5 - r * .95 - .004) * v * v), 1, 5, uvs=(w, r))
+    with cor(cinza(.9)): lamina(M, 'tinto', lambda u, v: (w * .47 - w * .94 * u, max(.002, r * (1 - math.sin(v * 1.57) * .99)) , -d * .05 + r * 1.01 + (d * .5 - r * .95 - .004) * v * v), 1, 5, uvs=(w, r))
     with cor(cinza(.5)):
         for x in (-w * .26, w * .26): tubo(M, 'tinto', [(x, r + math.sin(TAU * i / 10) * (r + .002), -d * .05 + math.cos(TAU * i / 10) * (r + .002)) for i in range(10)], .003, seg=8 if M.lod else 4, closed=True)
 def _dobras(M, part, w, d, y0, ys, ks, rnd=None, e=.22):
@@ -150,21 +157,31 @@ def _dobras(M, part, w, d, y0, ys, ks, rnd=None, e=.22):
         with cor(k): almofada(M, part, (-a, y, -b), (a, y + h, b), e=e, nu=16, nv=4)
         y += h * .92
 def tecidos(M, w, d, h):
-    e = h / 4.75; _dobras(M, 'tinto', w, d, 0, [e * 1.1, e, e * 1.2, e * .9, e], [cinza(.9), (255, 226, 190), cinza(1), (210, 200, 214), cinza(.82)], R(4))
+    e = h / 5.0; _dobras(M, 'tinto', w, d, 0, [e * 1.1, e, e * 1.2, e * .9, e], [cinza(.9), (255, 226, 190), cinza(1), (210, 200, 214), cinza(.82)], R(4))
 def pele_rolo(M, w, d, h):
     r = h / 2 * .93; M.push(Matrix.Translation((0, r, 0))); _rolo(M, 'tinto', r, w * .95, 0, 0, seg=14); M.pop()
     with cor(cinza(.4)):
-        for x in (-w * .24, w * .24): tubo(M, 'tinto', [(x, r + math.sin(TAU * i / 10) * (r + .003), math.cos(TAU * i / 10) * (r + .003)) for i in range(10)], .004, seg=8 if M.lod else 4, closed=True)
+        q = 6 if M.lod else 10
+        for x in (-w * .24, w * .24): tubo(M, 'tinto', [(x, r + math.sin(TAU * i / q) * (r + .003), math.cos(TAU * i / q) * (r + .003)) for i in range(q)], .004, seg=8 if M.lod else 4, closed=True)
 def plumas(M, w, d, h):
     CS = ((26, 120, 74), (18, 92, 108), (40, 146, 84), (168, 40, 34), (30, 104, 120)); n = 11
     for i in range(n):
         s = (i - (n - 1) / 2) / n; a = -w / 2 + .012; L = w * (.96 - .2 * abs(s) - .05 * (i % 2)); c = CS[i * 3 % 5]; y = .012 + .018 * (1 - abs(s) * 2) + .004 * (i % 3)
         with cor(lambda p, c=c: mix(c, (232, 220, 180), .55 if abs(((p[0] - a) * 60) % 1 - .5) < .06 else .18 * manchas(p, 60))):
-            lamina(M, 'x-cor', lambda u, v: (a + L * v, y + .014 * math.sin(v * 2.6) - .010 * v + .004 * math.cos((u - .5) * 3), s * d * (.3 + .56 * v) + (u - .5) * .022 * math.sin(min(1, v * 1.5 + .12) * 2.75)), 2, 7, both=True)
+            lamina(M, 'x-cor', lambda u, v: (a + L * v, y + .014 * math.sin(v * 2.6) - .010 * v + .004 * math.cos((u - .5) * 3), s * d * (.3 + .56 * v) + (u - .5) * .042 * math.sin(min(1, v * 1.5 + .12) * 2.75)), 2, 7, both=True)
     with cor((128, 92, 52)): tubo(M, 'x-cor', [(a + .04, .024 + math.sin(TAU * i / 9) * .019, math.cos(TAU * i / 9) * .026) for i in range(9)], .004, seg=8 if M.lod else 4, closed=True)
 def pote_selado(M, w, d, h):
     r = w / 2 - .003; H = h * .84; torno(M, 'barro', [(0, r * .5), (H * .1, r * .6), (H * .36, r * .97), (H * .62, r * .98), (H * .86, r * .62), (H * .95, r * .56), (H, r * .62)], seg=16, cap1=False)
-    lamina(M, 'tinto', lambda u, v: (math.cos(TAU * u) * r * .74 * v * (1 + .05 * math.cos(TAU * u * 7) * v), h * .97 - (.028 * max(0, v - .66) * 3 * (1 + .25 * math.cos(TAU * u * 7))) - .006 * v * v, -math.sin(TAU * u) * r * .74 * v * (1 + .05 * math.cos(TAU * u * 7) * v)), 21, 4, both=True)
+    q = 12 if M.lod else 18; P = M.p('tinto'); an = [(.40, h * .985), (.66, h * .965), (.70, H * .965), (.82, H * .90)]; ant = None; C = P.v(M.tp((0, h * .99, 0)), M.tn((0, 1, 0)), (0, 0))
+    for k, (rr, y) in enumerate(an):
+        ring = []
+        for i in range(q):
+            t = TAU * i / q; f = (1 + .10 * math.cos(t * q / 3)) if k == 3 else 1; ring.append(P.v(M.tp((math.cos(t) * r * rr * f, y - (.012 * math.cos(t * q / 3) if k == 3 else 0), math.sin(t) * r * rr * f)), M.tn((math.cos(t) * (.25, .7, 1, 1)[k], (1, .7, .25, .5)[k], math.sin(t) * (.25, .7, 1, 1)[k])), (math.cos(t) * rr * r, math.sin(t) * rr * r)))
+        for i in range(q):
+            m = (i + 1) % q
+            if ant is None: P.tri(C, ring[m], ring[i])
+            else: P.quad(ant[i], ant[m], ring[m], ring[i])
+        ant = ring
     with cor(cinza(.45)): tubo(M, 'tinto', [(math.cos(TAU * i / 12) * r * .66, H * .965, math.sin(TAU * i / 12) * r * .66) for i in range(12)], .004, seg=8 if M.lod else 4, closed=True)
 
 # ------------------------------ the writings ------------------------------
@@ -190,7 +207,7 @@ def _tracos(M, part, x0, x1, z0, z1, y, linhas, c, rnd, colunas=1, alt=.0028):
                     b = min(fim, a + rnd.uniform(.012, .034)); P.quad(*[P.v(M.tp((x, y, zz)), M.tn((0, 1, 0)), (x, zz)) for x, zz in ((a, z - alt / 2), (b, z - alt / 2), (b, z + alt / 2), (a, z + alt / 2))]); a = b + rnd.uniform(.005, .009)
                     if M.lod: a += .04
 def rolo_aberto(M, w, d, h):
-    r = h / 2 * .92; a = w / 2 - r - .002; lamina(M, 'papel', lambda u, v: (-a + 2 * a * u, .0025 + .006 * (2 * u - 1) ** 6, -d * .46 + d * .92 * v), 10, 1, uvs=(w, d))
+    r = h / 2 * .92; a = w / 2 - r - .002; lamina(M, 'papel', lambda u, v: (-a + 2 * a * u, .0025 + .006 * (2 * u - 1) ** 6, d * .46 - d * .92 * v), 10, 1, uvs=(w, d))
     for s in (-1, 1): M.at(s * a, r, 0, ry=math.pi / 2); _rolo(M, 'papel', r, d * .96, 0, 0); M.pop()
     _tracos(M, 'papel', -a * .92, a * .5, -d * .36, d * .36, .0042, 9, (74, 58, 44), R(12), 3)
 def _taboa(M, x, y, z, w, d, e, ry=0.0, aberta=False, seed=0):
@@ -275,11 +292,11 @@ def varas(M, w, d, h):
     with cor((128, 40, 32)): tubo(M, 'x-cor', [(w * .3, .017 + math.sin(TAU * i / 10) * .0155, math.cos(TAU * i / 10) * .0525) for i in range(10)], .0025, seg=8 if M.lod else 4, closed=True)
 def nos(M, w, d, h):
     r = R(17); C0 = ((176, 146, 96), (150, 56, 42), (74, 96, 110), (196, 170, 120))
-    with cor((150, 118, 74)): tubo(M, 'x-cor', curva([(-w * .47, .006, -d * .38), (-w * .1, .006, -d * .43), (w * .2, .006, -d * .39), (w * .47, .006, -d * .42)], 7), .0045, seg=8 if M.lod else 5)
+    with cor((150, 118, 74)): tubo(M, 'x-cor', curva([(-w * .47, .006, -d * .38), (-w * .1, .006, -d * .43), (w * .2, .006, -d * .39), (w * .47, .006, -d * .42)], 7), .0045, seg=8 if M.lod else 3)
     for i in range(6):
         x = -w * .4 + i * w * .155; z1 = d * (.44 - .12 * (i % 3) * .6); c = C0[i % 4]; pts = curva([(x, .006, -d * .4), (x + r.uniform(-.012, .012), .004, -d * .1), (x + r.uniform(-.014, .014), .004, z1)], 6)
         with cor(c):
-            tubo(M, 'x-cor', pts, .0028, seg=8 if M.lod else 4)
+            tubo(M, 'x-cor', pts, .0028, seg=8 if M.lod else 3)
             for k in range(2 if M.lod else 1 + i % 3 + 1): p = pts[min(5, 1 + k)]; ovo(M, 'x-cor', p[0], .006, p[2] + .004, .0062, .006, seg=6 if not M.lod else 8, nv=3)
 def tinteiro(M, w, d, h):
     x = -w * .28; torno(M, 'barro', [(0, .02), (.008, .027), (.026, .027), (.036, .017), (.040, .019), (.040, .013), (.034, .012)], seg=12, x=x, cap1=False)
@@ -307,16 +324,17 @@ def mastro(M, w, d, h):
     def cl(p):
         v = (yb - p[1]) / L; u = p[0] / a; k = .84 + .16 * math.cos(u * 9.5); bar = abs(u) > .8 or v > .9 or .06 < v < .1; los = abs(u) * .9 + abs(v - .42) * 2.1
         return mul((255, 244, 214), k * .98) if .36 < los < .46 or (bar and v < .97) else cinza(k * (.62 if los < .36 else 1))
-    with cor(cl): lamina(M, 'tinto', lambda u, v: (-a + 2 * a * u, yb - .004 - L * v * (1 - .03 * math.cos((u - .5) * 6)), .043 + .016 * math.cos((u * 2 - 1) * 9.5) * (.3 + .7 * v)), 20, 14, both=True, uvs=(2 * a, L))
+    with cor(cl): lamina(M, 'tinto', lambda u, v: (-a + 2 * a * u, yb - .004 - L * v * (1 - .03 * math.cos((u - .5) * 6)), .043 + .016 * math.cos((u * 2 - 1) * 9.5) * (.3 + .7 * v)), 16, 12, both=True, uvs=(2 * a, L))
     n = 13 if not M.lod else 0
     with cor((236, 214, 150)):
         for i in range(n): u = (i + .5) / n; x = -a + 2 * a * u; y = yb - .004 - L * (1 - .03 * math.cos((u - .5) * 6)); caixa(M, 'tinto', (x - .008, y - .045, .04), (x + .008, y + .004, .046), ch=0, bottom=False, top=False)
 def manto(M, w, d, h):
-    H = h - .02
+    H = h - .02; M.at(0, 0, -.067) # (its middle in the middle of its depth: who hangs it knows only that)
     def f(u, v):
         s = u * 2 - 1; larg = w * (.10 + .37 * min(1, v * 2.4) ** .7); return (s * larg, H - (H - .02) * v - .02 * abs(s), .012 + (d * .42) * (.5 + .5 * math.cos(s * 11)) * (.25 + .75 * min(1, v * 2)) + d * .25 * (1 - s * s) * min(1, v * 3))
-    with cor(lambda p: cinza(.6 + .4 * min(1, p[2] / d * 1.5))): lamina(M, 'tinto', f, 18, 9, both=True, uvs=(w * 1.4, h))
+    with cor(lambda p: cinza(.6 + .4 * min(1, p[2] / d * 1.5))): lamina(M, 'tinto', f, 17, 9, both=True, uvs=(w * 1.4, h))
     with cor(cinza(.55)): tubo(M, 'tinto', arco_pts((0, H - .012, .02), .024, 0, math.pi, 6), .005, seg=8 if M.lod else 5)
+    M.pop()
 def trouxa(M, w, d, h):
     with cor(lambda p: cinza(.72 + .28 * math.cos(math.atan2(p[2], p[0]) * 7) ** 2)): torno(M, 'tinto', [(0, w * .30), (h * .1, w * .43), (h * .32, w * .47), (h * .55, w * .39), (h * .7, w * .2), (h * .76, w * .12)], seg=18, oval=d / w, sharp=89, cap1=False)
     for i in range(4):
@@ -375,13 +393,13 @@ def tabua_corte(M, w, d, h):
     with cor((224, 118, 40)):
         for i in range(6): M.at(-w * .36 + i * .016, y, d * .22 + r.uniform(-.004, .004), rz=-.5 if i else 0); cilindro(M, 'x-cor', 0, .001 if i else 0, 0, .0125 - i * .0007, .005, seg=9, ch=0); M.pop()
         M.push(Matrix.Translation((-w * .10, y + .0135, d * .24)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z')); torno(M, 'x-cor', [(-.03, .0125), (.05, .009), (.085, .002)], seg=9); M.pop()
-    with cor((206, 222, 164)): ovo(M, 'x-cor', w * .16, y + .024, -d * .1, .03, .0245, seg=11, nv=5)
+    with cor((206, 222, 164)): ovo(M, 'x-cor', w * .16, y + .024, -d * .1, .03, .0245, seg=9, nv=5)
     with cor((88, 128, 52)):
         for i in range(6): a = i * GA; lamina(M, 'x-cor', lambda u, v: (w * .16 + math.cos(a) * .03 * v - math.sin(a) * (u - .5) * .018, y + .040 + .010 * math.sin(v * 2.5), -d * .1 + math.sin(a) * .03 * v + math.cos(a) * (u - .5) * .018), 1, 3, both=True)
     with cor((226, 214, 190)):
         for i in range(5): torno(M, 'x-cor', [(y, .015 - i * .001), (y + .004, .015 - i * .001)], seg=9, x=-w * .32 + (i % 3) * .036, z=-d * .22 + (i // 3) * .034, cap0=False)
-    M.at(w * .02, y, -d * .28, ry=.5); prisma(M, 'metal', [(-.075, .0), (-.055, .013), (.04, .0135), (.04, -.004), (-.06, -.004)], 0, .003, base=False); M.pop()
-    M.at(w * .02, y, -d * .28, ry=.5)
+    M.at(w * .02, y, -d * .28, ry=.3); prisma(M, 'metal', [(-.075, .0), (-.055, .013), (.04, .0135), (.04, -.004), (-.06, -.004)], 0, .003, base=False); M.pop()
+    M.at(w * .02, y, -d * .28, ry=.3)
     with cor((92, 58, 34)): caixa(M, 'x-cor', (.038, 0, -.007), (.105, .013, .011), ch=.003)
     M.pop()
 
@@ -389,9 +407,9 @@ def tabua_corte(M, w, d, h):
 M3 = {'p': (0.13, 0.11, 0.035), 'm': (0.21, 0.18, 0.07), 'g': (0.29, 0.24, 0.115)}
 TABLE = [(f'moedas-{f}-{t}', *M3[t], monte(f, t), 'base') for f in ('disco', 'anel', 'barra', 'fio', 'grao') for t in ('p', 'm', 'g')] + [
     ('saco-selado', 0.17, 0.15, 0.22, saco_selado, 'base'), ('lingote', 0.21, 0.075, 0.05, lingote, 'base'), ('lingotes', 0.24, 0.25, 0.15, lingotes, 'base'), ('lingote-boi', 0.40, 0.26, 0.045, lingote_boi, 'base'),
-    ('cofrinho', 0.22, 0.15, 0.15, cofrinho, 'base'), ('tigela-contas', 0.17, 0.17, 0.085, tigela_contas, 'base'), ('presas', 0.62, 0.22, 0.12, presas, 'base'), ('rolo-pano', 0.46, 0.17, 0.13, rolo_pano, 'base'), ('tecidos', 0.36, 0.28, 0.24, tecidos, 'base'),
+    ('cofrinho', 0.22, 0.15, 0.15, cofrinho, 'base'), ('tigela-contas', 0.17, 0.17, 0.085, tigela_contas, 'base'), ('presas', 0.62, 0.22, 0.12, presas, 'base'), ('rolo-pano', 0.46, 0.17, 0.15, rolo_pano, 'base'), ('tecidos', 0.36, 0.28, 0.25, tecidos, 'base'),
     ('pele-rolo', 0.46, 0.18, 0.18, pele_rolo, 'base'), ('plumas-feixe', 0.44, 0.20, 0.06, plumas, 'base'), ('pote-selado', 0.15, 0.15, 0.19, pote_selado, 'base'),
-    ('rolos', 0.17, 0.27, 0.085, rolos, 'base'), ('rolos-1', 0.055, 0.27, 0.055, rolo_um, 'base'), ('rolo-aberto', 0.46, 0.25, 0.04, rolo_aberto, 'base'),
+    ('rolos', 0.17, 0.27, 0.10, rolos, 'base'), ('rolos-1', 0.055, 0.27, 0.055, rolo_um, 'base'), ('rolo-aberto', 0.46, 0.25, 0.04, rolo_aberto, 'base'),
     ('tabuletas', 0.17, 0.22, 0.085, tabuletas, 'base'), ('tabuletas-1', 0.14, 0.18, 0.02, tabuleta_um, 'base'), ('tabuleta-aberta', 0.32, 0.21, 0.018, tabuleta_aberta, 'base'),
     ('livros', 0.19, 0.22, 0.135, livros, 'base'), ('livros-1', 0.17, 0.2, 0.045, livro_um, 'base'), ('livro-aberto', 0.66, 0.18, 0.045, livro_aberto, 'base'),
     ('tabuas-barro', 0.26, 0.17, 0.095, tabuas_barro, 'base'), ('tabuas-barro-1', 0.11, 0.14, 0.03, tabua_barro, 'base'), ('tabua-barro', 0.13, 0.165, 0.032, tabua_barro, 'base'),
