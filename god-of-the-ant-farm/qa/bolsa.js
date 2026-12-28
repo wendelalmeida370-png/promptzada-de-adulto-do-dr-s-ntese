@@ -60,7 +60,7 @@ function tabuletas(v, b) {
   return `Tabuletas a ${ap} contra ${nome}: ${!f ? 'sem fim' : venceu ? 'venceu' : f.w === 1 - j.corpo ? 'perdeu' : 'empate'}`;
 }
 if (on('b1')) {
-  at(NOITE); calm(); const p = seat(); bodyMoves = []; olho = 0;
+  at(NOITE); calm(); const p = seat(w => { const h = S().buildings.get(w.home); return !!h && h.built; }); bodyMoves = []; olho = 0; // (one whose house stands: a thief does not go into one under works — T-2318)
   if (!p) ok('b1', false, 'nenhuma mesa para o corpo nesta noite');
   else { const { v, b } = p; const said = [];
     until(() => { const c = T.corpo(v); return c && c.cv === 'carta' && T.carta(v) && T.carta(v).items.some(x => x.ok); }, 90); const s = T.carta(v); const it = s && s.items.find(x => x.ok); if (it) { const r = ask(w => T.order(w, s.op, it.k, it.of)); if (r.ok) until(() => bodyMoves.some(x => x[0] === 'taverna'), 90); said.push(`${it.nome}: ${r.ok ? 'pedido' : r.why}`); }
@@ -72,7 +72,7 @@ if (on('b1')) {
     const h = S().buildings.get(v.home); const cob = [...S().villagers.values()].find(o => adult(o) && o.home !== v.home && !o.carry); god(() => D.move('h:' + h.id, 'v:' + cob.id, 'moedas', 0.3, { code: 'imposto', by: cob.id, to: 'f:' + G.Fac.idOfV(v) })); if (!/^−0,3 o imposto$/.test(page(v)[0])) say(`o imposto: ${page(v)[0]}`);
     // (a real thief at the door: the world's own night of the theft, from the hand in the pot)
     const la = [...S().villagers.values()].find(o => adult(o) && o.home && o.home !== v.home && !o.carry && o !== cob); const n0 = Bo.n(v); god(() => { G.Vg.endTask(la); la.path = null; G.Vg.give(la, { type: 'furto', house: h.id, pri: 3, st: 2, kind: 'furto' }); la.actT = 0; }); until(() => bodyMoves.some(x => x[0] === 'roubo'), 12, 0.25);
-    const rb = page(v).find(t => /ladrão/.test(t)); if (!rb || rb.includes(la.name)) say(`o ladrão: ${rb || 'sem linha'} (de ${n0} a ${Bo.n(v)})`);
+    const rb = page(v).find(t => /ladrão/.test(t)); if (!rb || rb.includes(la.name)) say(`o ladrão: ${rb || 'sem linha'} (de ${n0} a ${Bo.n(v)}; ${la.name} em ${la.task ? la.task.type : 'nada'}; a casa ${h.built ? 'de pé' : 'EM OBRAS'})`);
     const dd = Bo.dia(v), r = rec(v); const sum = r2(r.L.filter(x => x.d === S().day && x.c[0] !== '@').reduce((a, x) => a + x.n, 0)); if (Math.abs(sum - dd.n) > 0.02) say(`o dia ${dd.n}, as linhas ${sum}`); 
     // (the night that began: its own account, of the night's movements alone)
     until(() => S().time > 0.735, 200, 1); const Lk = bodyMoves.length; ask(w => ({ ok: E.spend(w, 0.1, 'f:' + G.Fac.idOfV(w), 'termas') })); const N = Bo.noite(v), ln = r.L.filter(x => x.d === S().day && x.h > 0.73 && x.c[0] !== '@'); if (!N.agora || !ln.length || Math.abs(N.n - ln.reduce((a, x) => a + x.n, 0)) > 0.02 || bodyMoves.length === Lk) say(`a noite de agora: ${JSON.stringify(N)}, as linhas ${ln.map(x => x.n)}`);

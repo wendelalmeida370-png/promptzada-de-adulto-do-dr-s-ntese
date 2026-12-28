@@ -299,22 +299,22 @@
     const jail = jailsOf(th.set).find(b => b.built && inmates(b) < G.BDEF.cadeia.cells);
     if (!law.days || !jail) {
       c.st = 'devolvido'; c.how = jail ? law.how : law.days ? 'não havia cela livre: só a devolução' : law.how;
-      bio(th, deed(c) ? `Foi peg${oa(th)} por ${deed(c)} em ${set ? set.name : 'sua cidade'}.` : `Foi peg${oa(th)} por roubar moedas em ${set ? set.name : 'sua cidade'} e teve de devolvê-las.`, null);
+      bio(th, deed(c) ? `Foi peg${oa(th)} por ${deed(c)} em ${set ? set.name : 'sua cidade'}.` : `Foi peg${oa(th)} por roubar dinheiro em ${set ? set.name : 'sua cidade'} e teve de devolvê-lo.`, null);
       G.Vg.endTask(th); G.Vg.emote(th, 'sad', 2);
-      if (set && (set.tier || 0) >= 2 && newsOK(set)) log(deed(c) ? `${g.name} pegou ${th.name}, que ${c.kind === 'homicidio' ? 'matou' : 'agrediu'} ${c.vname || 'alguém'}${ofPlace(c, set)}: ${c.how}.` : `${g.name} pegou ${th.name}, que tinha roubado ${fmt(c.n)} moedas de uma casa${ofPlace(c, set)}: ${c.how}.`, 'theft', th.x, th.y);
+      if (set && (set.tier || 0) >= 2 && newsOK(set)) log(deed(c) ? `${g.name} pegou ${th.name}, que ${c.kind === 'homicidio' ? 'matou' : 'agrediu'} ${c.vname || 'alguém'}${ofPlace(c, set)}: ${c.how}.` : `${g.name} pegou ${th.name}, que tinha roubado ${soma(c.n, set)} de uma casa${ofPlace(c, set)}: ${c.how}.`, 'theft', th.x, th.y);
       return H.end(g);
     }
     th.jail = jail.id; th.jailUntil = S.day + law.days; c.how = law.how; c.jail = jail.id;
     if (deed(c)) { bio(th, `Foi pres${oa(th)} por ${deed(c)} em ${set ? set.name : 'sua cidade'}: ${law.how}.`, `Paguei na cela de ${set ? set.name : 'minha cidade'}`); bio(g, `Prendeu ${th.name}, que ${c.kind === 'homicidio' ? 'matou' : 'agrediu'} ${c.vname || 'alguém'} em ${set ? set.name : 'sua cidade'}.`, null); }
     else {
-    bio(th, `Foi pres${oa(th)} por roubar moedas de uma casa de ${set ? set.name : 'sua cidade'}: ${law.how}.`, `Roubei uma vez, e paguei na cela de ${set ? set.name : 'minha cidade'}`);
-    bio(g, `Prendeu ${th.name}, que tinha roubado uma casa de ${set ? set.name : 'sua cidade'}.`, `Peguei um ladrão com as moedas ainda no bolso`); }
+    bio(th, `Foi pres${oa(th)} por roubar o dinheiro de uma casa de ${set ? set.name : 'sua cidade'}: ${law.how}.`, `Roubei uma vez, e paguei na cela de ${set ? set.name : 'minha cidade'}`);
+    bio(g, `Prendeu ${th.name}, que tinha roubado uma casa de ${set ? set.name : 'sua cidade'}.`, `Peguei um ladrão com o dinheiro ainda no bolso`); }
     G.Vg.setTask(th, { type: 'levado', by: g.id, pri: 5.4, kind: 'levado' });
     G.Vg.setTask(g, { type: 'levar', id: th.id, jail: jail.id, pri: 3.2, kind: 'levar', st: 0 });
-    if (set && newsOK(set)) log(deed(c) ? `${g.name} prendeu ${th.name}, que ${c.kind === 'homicidio' ? 'matou' : 'agrediu'} ${c.vname || 'alguém'}${ofPlace(c, set)}. Vai para a cadeia: ${law.how}.` : `${g.name} prendeu ${th.name}, que roubou ${fmt(c.n)} moedas de uma casa${ofPlace(c, set)}. Vai para a cadeia: ${law.how}.`, 'theft', th.x, th.y);
+    if (set && newsOK(set)) log(deed(c) ? `${g.name} prendeu ${th.name}, que ${c.kind === 'homicidio' ? 'matou' : 'agrediu'} ${c.vname || 'alguém'}${ofPlace(c, set)}. Vai para a cadeia: ${law.how}.` : `${g.name} prendeu ${th.name}, que roubou ${soma(c.n, set)} de uma casa${ofPlace(c, set)}. Vai para a cadeia: ${law.how}.`, 'theft', th.x, th.y);
     G.Stories && G.Stories.signal && G.Stories.signal('arrest', { fac: f ? f.id : 0, id: th.id, by: g.id, set: th.set, x: th.x, y: th.y });
   }
-  const fmt = n => (Math.round(n * 10) / 10).toString().replace('.', ',');
+  const soma = (n, set) => G.Moeda.quanto(Math.round(n * 10) / 10, G.Fac.ofSet(set.id)); // (the money by the name its people gives it)
   function newsOK(set) { const u = set.urb || (set.urb = { d: [], names: [] }); if (G.S.day - (u.lawNews === undefined ? -99 : u.lawNews) < 2) return false; u.lawNews = G.S.day; return true; }
   // the walk to the jail: the guard ahead, the thief bound behind him
   function runLevar(v, t, dt, H) {
@@ -427,7 +427,7 @@
     if (!best) {
       // (no guard to tell: found out by the dead, the thief gives the coin back himself)
       const th = S.villagers.get(c.thief); if (th) giveBack(th, c, 'devolvido');
-      c.st = 'devolvido'; c.how = 'devolveu as moedas, com medo dos mortos';
+      c.st = 'devolvido'; c.how = 'devolveu o dinheiro, com medo dos mortos';
       return null;
     }
     best.hunt = c.id;

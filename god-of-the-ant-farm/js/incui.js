@@ -75,9 +75,9 @@
         <div class="ih-touch hidden"><div class="ih-stick"><i></i></div><div class="ih-tb"></div></div>
       </div>
       <div id="inc-label" class="hidden"></div>
+      <div id="inc-banner" class="hidden"></div>
       <div id="inc-card" class="panel hidden"></div>
       <div id="inc-menu" class="panel hidden"></div>
-      <div id="inc-banner" class="hidden"></div>
       <div id="inc-hurt"><i></i></div>
       <div id="inc-death" class="hidden"></div>
       <div id="inc-fade"></div>`;

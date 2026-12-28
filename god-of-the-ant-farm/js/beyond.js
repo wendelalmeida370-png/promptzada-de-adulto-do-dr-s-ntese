@@ -191,8 +191,8 @@
     h.told.push('c' + c.id);
     const th = S.villagers.get(c.thief);
     const guard = G.Crime && G.Crime.reveal(c);
-    if (th) { th.fear = Math.min(100, th.fear + 35); G.Vg.emote(th, 'fear', 4); bio(th, `O fantasma de ${g.name} parou à sua porta e apontou para as moedas roubadas`, `Um fantasma parou à minha porta e apontou para as moedas`); }
-    log(`O fantasma de ${g.name} parou à porta de ${th ? th.name : 'uma casa'} e apontou: ali estavam as moedas roubadas${guard ? `. ${guard.name} foi atrás do ladrão` : c.st === 'devolvido' ? '. Apavorad' + oa(th) + ', devolveu tudo antes do amanhecer' : ''}.`, 'ghost', g.x, g.y);
+    if (th) { th.fear = Math.min(100, th.fear + 35); G.Vg.emote(th, 'fear', 4); bio(th, `O fantasma de ${g.name} parou à sua porta e apontou para o dinheiro roubado`, `Um fantasma parou à minha porta e apontou para o dinheiro`); }
+    log(`O fantasma de ${g.name} parou à porta de ${th ? th.name : 'uma casa'} e apontou: ali estava o dinheiro roubado${guard ? `. ${guard.name} foi atrás do ladrão` : c.st === 'devolvido' ? '. Apavorad' + oa(th) + ', devolveu tudo antes do amanhecer' : ''}.`, 'ghost', g.x, g.y);
   }
   function updateHaunts(dt) {
     const S = G.S; const B = S.beyond; const night = G.isNight() || G.isEvening();

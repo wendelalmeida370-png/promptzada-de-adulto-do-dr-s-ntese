@@ -423,7 +423,7 @@
   K('tt-contou', { h: 'A língua', text: [c => `${c.P} não aguentou guardar: contou o que viu. Agora a cidade inteira cochicha sobre ${c.WHERE}.`, c => `${c.P} contou a uma vizinha, que contou a outra. Já não é segredo.`] });
   K('tt-denuncia', { h: 'O palácio', text: [c => `${c.P} foi até ${c.RULER} e contou tudo o que viu naquela noite. ${c.RULER} mandou investigar.`] });
   K('tt-visita', { h: 'A visita', text: [c => `Bateram à porta de ${c.P} no meio da noite. Não ameaçaram, não ofereceram nada: disseram só o que sabiam. ${c.P} entendeu, e não falou mais daquela noite.`] });
-  K('tt-comprad', { h: 'O saco de moedas', text: [c => `Alguém deixou um saco de moedas na porta de ${c.P}. ${c.P} entendeu, e não falou mais daquela noite.`] });
+  K('tt-comprad', { h: 'O saco de dinheiro', text: [c => `Alguém deixou um saco de dinheiro na porta de ${c.P}. ${c.P} entendeu, e não falou mais daquela noite.`] });
   K('tt-jurou', { h: 'O juramento', text: [c => `Bateram à porta de ${c.P} numa noite sem lua. ${c.P} não fugiu: ouviu o que tinham a dizer. Agora também tem um manto.`, c => `Em vez de calar ${c.P}, ${c.SOC} ${c.o === 'a' ? 'a' : 'o'} chamou para dentro. ${c.P} aceitou.`] });
   K('tt-morto', { h: 'O silêncio', text: [c => `${c.P} foi encontrad${c.o} mort${c.o}. Viu o que não devia, e quem ${c.o === 'a' ? 'a' : 'o'} matou foi ${c.KILLER}. Ninguém sabe disso — só você.`] });
   K('tt-caiu', { h: 'A luz', text: [c => `Por causa do que ${c.P} viu, ${c.SOC} foi descobert${c.SOCo}. ${c.P} dorme melhor agora.`] });
@@ -527,7 +527,7 @@
   // ====================================================================================
   K('cm-confisco', { h: 'O confisco', text: [
     c => `Os guardas de ${c.RULER} entraram na casa de ${c.P} e levaram o que havia no cofre. ${c.P} viu a bandeira da família ser arrancada da porta.`,
-    c => `"Agora tudo é d${c.RG}", disseram os guardas, levando as moedas de ${c.P}. ${c.P} não disse nada — ainda.`,
+    c => `"Agora tudo é d${c.RG}", disseram os guardas, levando o dinheiro de ${c.P}. ${c.P} não disse nada — ainda.`,
   ] });
   K('cm-recusa', { h: 'A porta fechada', text: [c => `${c.RULER} mandou os mercadores de volta para casa sem nada. ${c.P}, que falou por eles, guardou cada palavra.`] });
   K('cm-trama', { h: 'A mesa', text: [
@@ -580,7 +580,7 @@
       const me = s.protag;
       if (f.k === 'decisao' && f.fac === s.data.fac && /^(privatizar|econ:livre|conselho)$/.test(f.pk || '')) { St.finish(s, 'cumprida', 'feliz', St.say(s, 'cm-vitoria', cmCtx(s)), { log: true, toast: true, big: 1 }); return true; }
       if (f.k === 'regime' && f.fac === s.data.fac && ['oligarquia', 'republica', 'parlamento'].includes(f.gov)) { St.finish(s, 'cumprida', 'feliz', St.say(s, 'cm-regime', cmCtx(s, { GOV: GOVNAME(f.fac, f.gov) })), { log: true, toast: true, big: 1, legend: true }); return true; }
-      if (f.k === 'motim-fim' && f.riot === s.data.riot && f.how === 'esmagado') { s.phase = 'mesa'; s.data.acted = 0; s.data.meet = 0; St.chapter(s, `A guarda esmagou o motim que os mercadores pagaram. ${(P(me) || {}).name} conta as moedas que sobraram.`); return true; }
+      if (f.k === 'motim-fim' && f.riot === s.data.riot && f.how === 'esmagado') { s.phase = 'mesa'; s.data.acted = 0; s.data.meet = 0; St.chapter(s, `A guarda esmagou o motim que os mercadores pagaram. ${(P(me) || {}).name} conta o dinheiro que sobrou.`); return true; }
       if (f.k === 'executado' && inIds(f, me)) { s.data.method2 = f.method; St.finish(s, 'tragica', 'tragico', St.say(s, 'cm-executado', cmCtx(s)), { log: true, big: 1 }); return true; }
       if (f.k === 'morte' && f.a === me && !byScaffold(f)) { St.finish(s, 'interrompida', 'sereno', St.say(s, 'cm-fim', cmCtx(s, { DEATH: deathTxt(me) }))); return true; }
       return false;

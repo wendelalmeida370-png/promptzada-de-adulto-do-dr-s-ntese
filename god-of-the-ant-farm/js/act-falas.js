@@ -34,7 +34,7 @@
       conferido: ['Conferido: {got}. Tudo no armazém.', 'Contei tudo: {got}. Bate com o que veio.'],
       faltam: ['Conferido: chegou {got}; faltam {lost}.', 'Não bate: chegou {got}, faltam {lost}.'],
       paga: ['Aqui está: {preco} pela caixa.', 'Tua paga: {preco}. Bom trabalho.'],
-      deve: ['O tesouro está vazio. Fica anotado: te devo {preco}.', 'Sem moeda hoje. Pago amanhã os {preco} que te devo.'],
+      deve: ['O tesouro está vazio. Fica anotado: te devo {preco}.', 'Sem dinheiro hoje. Pago amanhã os {preco} que te devo.'],
       noite: ['Chega por hoje. Amanhã terminamos.', 'Escureceu. As caixas esperam o sol.'],
       // the stall
       pregao: ['Olha o {bem}! Bom e barato!', '{bem} aqui! Quem vai querer?', 'Chegou {bem} do bom!'],
@@ -83,7 +83,7 @@
       servir_sempre: ['Aqui está, {nome}: o de sempre.', '{nome}! Aqui está {bem}, como sempre.', 'O de sempre, {nome}. Bom proveito.'],
       sempre_acabou: ['{nome}, {bem} acabou hoje — vai {outro}.', 'Hoje não tem {bem}, {nome}. Trago {outro}.'],
       expulsar: ['Fora daqui! Briga na minha casa, não!', 'Chega! Para a rua, e não volte hoje.', 'Aqui não se briga. Fora!'],
-      gorjeta_obrigado: ['Obrigado! Que os deuses lhe paguem.', 'Valeu a moeda!', 'Obrigado, amigo!'],
+      gorjeta_obrigado: ['Obrigado! Que os deuses lhe paguem.', 'Assim dá gosto tocar!', 'Obrigado, amigo!'],
       musica_sim: ['Uma canção {povo}! Lá vai.', 'Essa eu sei! Uma {povo}.', 'Uma {povo}, pois não!'],
       musica_nao: ['Não sei as canções {povo}... desculpe.', 'Das canções {povo} não sei nenhuma.'],
       rodada_mesa: ['Uma rodada para a mesa, por minha conta!', 'Taverneiro! Uma rodada para todos aqui!'],
@@ -110,7 +110,7 @@
       termas_cheia: ['Está cheio. Volto outra hora.', 'Não cabe mais ninguém na água.'],
       // the theatre (act-lazer.js)
       teatro_comeca: ['Silêncio! Vai começar.', 'Atenção, povo: a peça começa!', 'Que comece o espetáculo!'],
-      teatro_aplausos: ['Bravo! Bravo!', 'Que peça! Valeu cada moeda.', 'Mais uma! Mais uma!'],
+      teatro_aplausos: ['Bravo! Bravo!', 'Que peça! Valeu a entrada.', 'Mais uma! Mais uma!'],
       teatro_cheio: ['Não cabe mais ninguém nas fileiras.', 'Lotado. Fica para amanhã.'],
       teatro_sem_peca: ['Não veio ator nenhum... hoje não tem peça.', 'Sem atores, sem espetáculo. Devolvem a entrada.'],
     },

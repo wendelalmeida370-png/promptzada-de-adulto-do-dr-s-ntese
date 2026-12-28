@@ -285,7 +285,7 @@
       // the goods counted: each one sound or broken by the world's chance (in the world's step), the sound ones on the shelf
       let broke = 0; if (s.brk > 0) for (let k = 0; k < Math.round(out); k++) if (G.R() < s.brk) broke++;
       const good = r2(out - broke);
-      if (good > EPS) { const r = D.make('b:' + b.id, R.k, good, { op: op.id, code: 'fornada', by: v.id, key: key + ':m', of: R.mat }); if (r.ok) { d.feitos = r2(d.feitos + r.n); if (G.Urban) G.Urban.noteB(b, 'oficio', 1); } }
+      if (good > EPS) { const r = D.make('b:' + b.id, R.k, good, { op: op.id, code: 'fornada', by: v.id, key: key + ':m', of: R.mat }); if (r.ok) { d.feitos = r2(d.feitos + r.n); const f = G.Fac.get(op.fac); if (f) E.made(f, R.k, r.n); if (G.Urban) G.Urban.noteB(b, 'oficio', 1); } } // (in the people's tally, as the field's and the mine's: L-2417c)
       d.quebrados = r2(d.quebrados + broke);
       const gm = R.g === 'f' ? 'a' : 'o';
       msg = `${Math.round(good)} ${Math.round(good) === 1 ? R.one || R.name : R.name} pront${gm}${Math.round(good) === 1 ? '' : 's'}${broke ? `, ${broke} quebrad${gm}${broke > 1 ? 's' : ''}` : ''}.`;

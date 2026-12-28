@@ -396,7 +396,7 @@
         f.econ = 'estatal';
         for (const b of S.buildings.values()) if (LAND[b.type] && G.Village.facOfSet(b.set) === f.id) b.owner = 0;
         memo(f, 'estatizou', { mercadores: -32, nobreza: -26, povo: 6, militares: 4 });
-        log(`${who} declarou que as terras, as minas e o comércio de ${f.name} agora são ${r && r.g === 'f' ? 'dela' : 'dele'}. Os guardas entraram nas casas ricas${took ? ' e levaram ' + took + ' moedas' : ''}; as bandeiras dos mercadores foram arrancadas das portas.`, 'tyrant', x, y);
+        log(`${who} declarou que as terras, as minas e o comércio de ${f.name} agora são ${r && r.g === 'f' ? 'dela' : 'dele'}. Os guardas entraram nas casas ricas${took ? ' e levaram ' + G.Moeda.quanto(Math.round(took), f) : ''}; as bandeiras dos mercadores foram arrancadas das portas.`, 'tyrant', x, y);
         G.UI && G.UI.toast('Estatização', `${f.name}: tudo agora é do governante.`, 'tyrant');
         G.Stories && G.Stories.signal('nationalize', { fac: f.id, who: r ? r.id : 0, took, houses });
         break;

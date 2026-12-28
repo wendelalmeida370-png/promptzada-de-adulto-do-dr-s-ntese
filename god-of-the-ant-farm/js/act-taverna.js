@@ -1891,7 +1891,7 @@
     const S = S_(); if (!v || !o || v === o || !A.isBody(v)) return { ok: false, why: '' }; const b = S.buildings.get(v.inside); const op = b && b.type === 'taverna' ? T.dia(b) : null;
     if (!op || o.inside !== b.id || !(op.data.mus === o.id || (op.data.musicos || []).includes(o.id))) return { ok: false, why: '' };
     if (!coin(b)) return { ok: false, why: 'O povo não usa moeda.' }; if (E.coinRef(v) === E.coinRef(o)) return { ok: false, why: 'É da sua casa.' };
-    return canPay(v, T.TIP) ? { ok: true, p: T.TIP, price: money(b, T.TIP) } : { ok: false, why: 'Você não tem uma moeda para dar.' };
+    return canPay(v, T.TIP) ? { ok: true, p: T.TIP, price: money(b, T.TIP) } : { ok: false, why: 'Você não tem com que dar gorjeta.' };
   };
   const bodyAt = (v, opId) => { if (!G.inSim || !v || !A.isBody(v)) return null; const op = A.get(opId); const b = op && live(op) ? S_().buildings.get(op.at) : null; return b && T.aberta(b) ? { op, b } : null; };
   // the round for the table (the body's hands, in the world's step): each one at its table to be served the house's drink — the keeper
