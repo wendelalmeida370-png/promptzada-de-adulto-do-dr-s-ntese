@@ -772,18 +772,29 @@ float b3aba() {
   // on the skin itself the turn is the surface's own (L-2830): the smooth normal of each place of the shaped mesh against that of the modelled one. A field that bends inside
   // one triangle — the fold filled over a child's eye — has a gradient there that no triangle of the mesh follows, and the light went dark and bright in specks round the eyes
   function lugares(P) { const n = P.length / 3, mp = new Map(), id = new Int32Array(n); for (let i = 0; i < n; i++) { const k = `${Math.round(P[i * 3] * 2e4)},${Math.round(P[i * 3 + 1] * 2e4)},${Math.round(P[i * 3 + 2] * 2e4)}`; let q = mp.get(k); if (q === undefined) mp.set(k, q = mp.size); id[i] = q; } return { id, n: mp.size }; }
+  // (a triangle the modeller folded under its neighbours, turned away from the very normals drawn at its corners, is not the surface anyone sees and has no say in it: the crumple on the
+  // bridge of the nose and the one by the left corner of the mouth put a tab of light on every child's face, L-2880)
+  function vistas(I, P, N) {
+    const W = new Float32Array(I.length / 3);
+    for (let t = 0; t < I.length; t += 3) {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3, e0 = P[b] - P[a], e1 = P[b + 1] - P[a + 1], e2 = P[b + 2] - P[a + 2], f0 = P[c] - P[a], f1 = P[c + 1] - P[a + 1], f2 = P[c + 2] - P[a + 2], x = e1 * f2 - e2 * f1, y = e2 * f0 - e0 * f2, z = e0 * f1 - e1 * f0;
+      let s = 0; for (let k = t; k < t + 3; k++) { const i = I[k] * 3; s += (x * N[i] + y * N[i + 1] + z * N[i + 2]) / (Math.sqrt(N[i] * N[i] + N[i + 1] * N[i + 1] + N[i + 2] * N[i + 2]) || 1); }
+      W[t / 3] = Math.min(1, Math.max(0, (s / 3 / (Math.sqrt(x * x + y * y + z * z) || 1) - 0.15) / 0.3));
+    }
+    return W;
+  }
   function lisa(I, L, P, d) { // (d none: the modelled one, and each corner's share of it kept, for the triangles a target leaves alone)
     const N = new Float64Array(L.n * 3), C = d ? L.C : (L.C = new Float64Array(I.length * 3)), Q = d ? new Float32Array(P.length) : P; if (d) for (let i = 0; i < P.length; i++) Q[i] = P[i] + d[i];
     const parado = i => !d[i] && !d[i + 1] && !d[i + 2];
     for (let t = 0; t < I.length; t += 3) {
-      const i0 = I[t] * 3, i1 = I[t + 1] * 3, i2 = I[t + 2] * 3, velho = d && parado(i0) && parado(i1) && parado(i2);
+      const w = L.W[t / 3]; if (!(w > 0)) continue; const i0 = I[t] * 3, i1 = I[t + 1] * 3, i2 = I[t + 2] * 3, velho = d && parado(i0) && parado(i1) && parado(i2);
       for (let c = 0; c < 3; c++) {
         const o = (t + c) * 3, a = c === 0 ? i0 : c === 1 ? i1 : i2, q = L.id[I[t + c]] * 3; if (velho) { N[q] += C[o]; N[q + 1] += C[o + 1]; N[q + 2] += C[o + 2]; continue; }
         const b = c === 0 ? i1 : c === 1 ? i2 : i0, e = c === 0 ? i2 : c === 1 ? i0 : i1, e0 = Q[b] - Q[a], e1 = Q[b + 1] - Q[a + 1], e2 = Q[b + 2] - Q[a + 2], f0 = Q[e] - Q[a], f1 = Q[e + 1] - Q[a + 1], f2 = Q[e + 2] - Q[a + 2];
         const x = e1 * f2 - e2 * f1, y = e2 * f0 - e0 * f2, z = e0 * f1 - e1 * f0, l = Math.sqrt(x * x + y * y + z * z); if (l < 1e-14) continue;
         // (by the angle, as the modeller's own; but a sliver — thinner than a tenth of its length — counts for next to nothing: its flat corner, nearly half a turn, outweighed with a
         // direction worth nothing the whole cheek round it, a dark comma under a child's eye, L-2877)
-        const ef = e0 * f0 + e1 * f1 + e2 * f2, ee = e0 * e0 + e1 * e1 + e2 * e2, ff = f0 * f0 + f1 * f1 + f2 * f2, fino = 10 * l / Math.max(ee, ff, ee + ff - 2 * ef), g = Math.atan2(l, ef) / l * (fino < 1 ? fino * fino : 1);
+        const ef = e0 * f0 + e1 * f1 + e2 * f2, ee = e0 * e0 + e1 * e1 + e2 * e2, ff = f0 * f0 + f1 * f1 + f2 * f2, fino = 10 * l / Math.max(ee, ff, ee + ff - 2 * ef), g = w * Math.atan2(l, ef) / l * (fino < 1 ? fino * fino : 1);
         N[q] += x * g; N[q + 1] += y * g; N[q + 2] += z * g; if (!d) { C[o] = x * g; C[o + 1] = y * g; C[o + 2] = z * g; }
       }
     }
@@ -831,7 +842,7 @@ float b3aba() {
       const worn = !/^corpo/.test(name) && RN > 0; let NI = null;
       if (worn) { NI = new Int32Array(n); for (let i = 0; i < n; i++) NI[i] = nearest(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); }
       let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) for (let a = 0; a < 3; a++) { const q = P[i * 3 + a]; if (q < lo[a]) lo[a] = q; if (q > hi[a]) hi[a] = q; }
-      const I = M.geo.index.array, LG = worn ? null : lugares(P), A0 = worn ? null : lisa(I, LG, P, null);
+      const I = M.geo.index.array, LG = worn ? null : lugares(P); if (LG) LG.W = vistas(I, P, NR); const A0 = worn ? null : lisa(I, LG, P, null);
       for (let k = 0; k < NT; k++) {
         const T = Fe.ALVOS[k], b = T.box;
         if ((worn && /^coto|^dobra$/.test(T.name)) || hi[0] < b[0][0] || hi[1] < b[0][1] || hi[2] < b[0][2] || lo[0] > b[1][0] || lo[1] > b[1][1] || lo[2] > b[1][2]) { hdr.push(-1, 0, 0, 0); continue; }
