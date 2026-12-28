@@ -29,4 +29,6 @@ esculpe aqui as cabeças, os corpos e os bichos novos. Três regras de sempre: t
   três quartos de minuto, um braço solto, a minuto e meio de processador, um que procura o que toca; com a máquina cheia, uns dez minutos no
   relógio); `… junta SAIDA A B` põe dois num ficheiro; `… confere PEÇA.npz` abre uma peça e diz o que ela tem de errado; `… mede` compara as duas
   mãos com as medidas pedidas. Mexeu num campo? As mãos abertas primeiro: é nelas que uma falta se vê; e a mesma pele ao lado da malha, de perto e
-  sem sombra, antes de culpar o campo.
+  sem sombra, antes de culpar o campo. Um gesto novo pede-se por graus (`Braco`, `barro_de`; os limites de cada junta em `LIMITES`) e sai inteiro
+  enquanto os dedos não entram na palma: um punho fechado pedido só por graus ainda se rasga ali, e quem agarra uma coisa pede-se pela coisa
+  (`fecha`). Abra sempre a peça com `confere`.
