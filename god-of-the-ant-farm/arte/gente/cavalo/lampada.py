@@ -2,7 +2,7 @@
 More than half of the directions the studio looks along are spent inside the lamp itself and inside the light from behind: their shadows come soft and whole, not as a stair of three or four hard ones."""
 import ctypes, hashlib, math, os, subprocess, sys, tempfile
 import numpy as np
-sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__)))]
+AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.dirname(AQUI)]  # (this folder first: beside the studio stands the people's pele.py)
 import barro
 from PIL import Image
 de = lambda az, el: np.array([math.sin(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el)), math.cos(math.radians(az)) * math.cos(math.radians(el))])
@@ -30,7 +30,7 @@ def esfera(n):
 
 
 def luz(nome, D, R):
-    if nome not in LUZ: return _luz(nome, D, R)
+    if nome not in LUZ: w, k, c, *r = _luz(nome, D, R); return w + barro._disco(D, k, r[0], c) if r else w, k, c  # (a studio that gives its key lamp apart, and how wide it is: here it is seen with the others)
     q = LUZ[nome]; u, m, b = reparte(len(D)); y = np.maximum(D[:u, 1], 0); w = np.empty((len(D), 3)); w[:u] = (q['base'][0] + q['base'][1] * y)[:, None] * np.array([.90, 1., 1.14]) * 4 * math.pi / u; w[u:u + m] = 0 if 'onde' in q else np.array(q['c']) / m; w[u + m:] = np.array(q['v']) / b; return w, R.T @ de(*LAMP[0]), q['c']
 
 

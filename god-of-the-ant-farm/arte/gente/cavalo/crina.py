@@ -59,6 +59,17 @@ def sopra(g, rng, abre, dirw, amp, onda=.55, cedo=0., largo=.30, e0=1.5, rabo=Fa
     q[:, o] = em(abre) * e * so; w = em(dirw) * e * amp * so ** .5; q[:, o + 1] = w * np.cos(k * d - fase)[:, None]; q[:, o + 2] = w * np.sin(k * d - fase)[:, None]
 
 
+def _cede(u, m, pagina=False):
+    """How far the hair by the poll goes back at the gallop, before the ears that are laid on it. u: where on the crest its root is; m: metres of hair. (A page's strands are broad: they reach the ear from farther.)"""
+    return ((.042 * np.clip((u - .90) / .08, 0, 1) if pagina else .032 * np.clip((u - .94) / .06, 0, 1)) * np.clip(m / .032, 0, 1) ** 1.2)[:, None]
+
+
+def _passa(g, X, t0, vento=1.05):
+    """The wind of the gallop gathers the forelock strand by strand, not only its locks' hearts, where it goes by between the ears (the first hand of hair), and lets it go behind them; there the wave swings it less to the sides. A strand is moved whole, or it would be flattened. vento: how full the shape is then called (passo.js)."""
+    j = np.unique(g['fio'] + .9 * g['t0'], return_inverse=True)[1]; n = np.bincount(j); meio = lambda a: (np.bincount(j, a) / n)[j]; q = g['sop']; m = g['m']; r = meio((g['v'] - t0) @ X); x = r + vento * meio(q[:, 3] @ X); w = np.interp(m, [0, .015, .04, .13, .19, .30], [.030, .014, .0075, .0085, .022, .060])
+    q[:, 3] += (((x / np.sqrt(1 + (x / w) ** 2) - r) / vento - q[:, 3] @ X))[:, None] * X; q[:, 4:] -= (np.interp(m, [0, .02, .13, .20], [.65, .65, .65, 0])[:, None] * (q[:, 4:] @ X))[..., None] * X
+
+
 def _entre_orelhas(v, M, H, mole=.005):
     """No strand of the forelock goes into an ear or through it: about each ear stands the room it sweeps when it turns, and what would be in it is drawn in toward the middle, softly, so that the strands keep their order."""
     v = v.copy()
@@ -104,20 +115,20 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     for i, a in enumerate(A):  # (the low ones are born first, the high ones lie over their edges)
         mm = max(int(round(m * (w[i] / .024) ** .8)), 3 if pagina else 4 if a[7] > 1 else 1); x = np.linspace(-1, 1, mm) if mm > 1 else np.zeros(1); ra, ta, ua, sa = base(u[i] + junta[i] * .8 * x); R = ra + sa * (lado[i] * rng.uniform(-.010, .010, mm))[:, None] - ua * .004
         direto = np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[mm // 2]) > 0; g = mecha(c, P[:, i], G[:, i], R[::1 if direto else -1], w[i], (.004 + .15 * w[i]) * (1 if lado[i] > 0 else FINA), rng, mm, k=a[7] if not pagina else min(a[7], 2), q=q, so=so, comp=comp[i], folga=.0032 + alto[i] * .55 + perto[i], onda=.004 + .024 * comp[i], larg=1.45 if pagina else 1., teto=0 if lado[i] > 0 else TETO)
-        uf = np.clip(u[i] + junta[i] * .8 * x, 0, 1)[::1 if direto else -1]; g['tom'] = g['tom'] * (.80 + 12 * min(alto[i], .015)); be = rng.uniform(0, 6.28); sopra(g, rng, G[:, i] * rng.uniform(.030, .070) - tg[i] * rng.uniform(.03, .13), G[:, i] * .35 * math.cos(be) + tg[i] * math.sin(be), rng.uniform(.012, .024)); out.append((g, uf[g['fio']] + (10 if lado[i] < 0 else 0)))  # (each strand hangs from its own root)
+        uf = np.clip(u[i] + junta[i] * .8 * x, 0, 1)[::1 if direto else -1]; g['tom'] = g['tom'] * (.80 + 12 * min(alto[i], .015)); be = rng.uniform(0, 6.28); sopra(g, rng, G[:, i] * rng.uniform(.030, .070) - tg[i] * rng.uniform(.03, .13), G[:, i] * .35 * math.cos(be) + tg[i] * math.sin(be), rng.uniform(.012, .024)); g['sop'][:, 3] -= tg[i] * _cede(uf[g['fio']], g['m'], pagina); out.append((g, uf[g['fio']] + (10 if lado[i] < 0 else 0)))  # (each strand hangs from its own root)
     # the roots: short hair born on the whole breadth of the crest, most of it a little to the left, rising aslant and going over to lie on the locks; and what has just grown, that stands
     for quantos, L0, sobe, tomba, fino in ((7.4 if pagina else 17, .105, .50, 1., 1.), (0 if pagina else 15, .028, 1.0, .75, .34)):
         mm = int(m * quantos)
         if not mm: continue
         x = np.clip((np.arange(mm) + rng.uniform(0, 1, mm)) / mm, .002, .998); ra, ta, ua, sa = base(x); onde = .5 + .5 * np.sin(x * 23 + 1) * np.sin(x * 9 + 1); L = L0 * (.75 + .5 * onde) * np.interp(x, [0, .05, .9, 1], [.45, 1, 1, .8]) * rng.uniform(.55, 1.35, mm)
         P2, G2 = cai(c, ra - sa * ((.3 if pagina else 1) * rng.uniform(-.006, .015, mm))[:, None] - ua * .004, ua * (sobe + rng.uniform(-.25, .25, mm))[:, None] + sa * (tomba * rng.uniform(.6, 1.2, mm))[:, None] + ta * (-.26 + .20 * np.sin(x * 37) + rng.uniform(-.22, .22, mm))[:, None], L, np.full(mm, .007) * rng.uniform(.6, 1.5, mm), np.full(mm, .3), x * 3, n=max(n // 3, 5), peso=.26 if fino == 1 else .10, freio=ta, prende=.5)
-        lw = fino * (.0068 * 78 / m / 7.4 if pagina else .0019) * rng.uniform(.7, 1.3, mm); g = fios(P2, G2, lw, lw * (.25 if pagina else .6), q, ponta=.4, so=so and (max(so // 2, 5) if fino == 1 else 4)); g['m'] = g['t'] * L[g['fio']]; g['tom'] = rng.uniform(.80, 1.12, mm)[g['fio']]; out.append((g, x[g['fio']]))
+        lw = fino * (.0068 * 78 / m / 7.4 if pagina else .0019) * rng.uniform(.7, 1.3, mm) * (1 - (.35 if pagina else 0) * np.clip((x - .94) / .04, 0, 1)); g = fios(P2, G2, lw, lw * (.25 if pagina else .6), q, ponta=.4, so=so and (max(so // 2, 5) if fino == 1 else 4)); g['m'] = g['t'] * L[g['fio']]; g['tom'] = rng.uniform(.80, 1.12, mm)[g['fio']]; g['sop'] = np.zeros((len(g['m']), 6, 3)); g['sop'][:, 3] = -ta[g['fio']] * _cede(x[g['fio']], g['m'], pagina); out.append((g, x[g['fio']]))
     # the forelock: from between the ears, over the brow, parting round the eyes; no two of its locks as long
     R, t0 = M['cabeca']; X = R[:, 0]; fr, fo = R @ (H(1, 0) - H(0, 0)), R @ (H(0, 1) - H(0, 0))
     for x0, s0, L, w_, desvio, alto, k in ((-.013, .006, .205, .017, -.30, .005, 3), (.012, .004, .225, .018, .26, .006, 3), (-.002, .000, .275, .019, -.05, .011, 3), (.007, -.012, .250, .012, .13, .016, 2), (-.010, -.014, .300, .011, -.17, .017, 2), (.017, -.004, .165, .009, .46, .010, 2), (-.019, -.002, .150, .008, -.52, .010, 2)):
         mm = max(int(round(m * (w_ / .020))), 2 if pagina else 6); p0 = R @ H(.014 + s0, .002, x0) + t0; P2, G2 = cai(c, p0[None], (fr * .62 + fo * (.42 + 12 * alto) + X * desvio)[None], np.array([L]), np.array([alto]), rng.uniform(.35, .6, 1), rng.uniform(0, 1, 1), n=n, peso=.15, leva=X * desvio * .45, freio=X[None]); x = np.linspace(-1, 1, mm); rz = np.array([R @ H(.008 + s0 + .010 * math.sin(i * 2.4), -.004, x0 + .012 * z) + t0 for i, z in enumerate(x)])
         if np.dot(nrm(np.cross(P2[6, 0] - P2[4, 0], G2[5, 0])), X) < 0: rz = rz[::-1]
-        g = mecha(c, P2[:, 0], G2[:, 0], rz, w_, .0065, rng, mm, k=k if not pagina else 1, q=q, so=so, comp=L, folga=.003 + alto * .4, onda=.006, curto=.30, abre=.6, larg=1.3 if pagina else 1.); g['v'] = _entre_orelhas(g['v'], M, H); sopra(g, rng, X * (-.88 * ((P2[:, 0] - t0) @ X) + rng.uniform(-.006, .006) * np.linspace(0, 1, n))[:, None] + fo * rng.uniform(.006, .018), np.tile(X * .8 + fo * .3, (n, 1)), rng.uniform(.010, .018), largo=.12, e0=1.); out.append((g, 2.))  # (the wind that puts it back over the poll gathers it: it goes between the ears)
+        g = mecha(c, P2[:, 0], G2[:, 0], rz, w_, .0065, rng, mm, k=k if not pagina else 1, q=q, so=so, comp=L, folga=.003 + alto * .4, onda=.006, curto=.30, abre=.6, larg=1.3 if pagina else 1.); g['v'] = _entre_orelhas(g['v'], M, H); sopra(g, rng, X * (-.88 * ((P2[:, 0] - t0) @ X) + rng.uniform(-.006, .006) * np.linspace(0, 1, n))[:, None] + fo * rng.uniform(.006, .018), np.tile(X * .8 + fo * .3, (n, 1)), rng.uniform(.010, .018), largo=.12, e0=1.); _passa(g, X, t0); out.append((g, 2.))  # (the wind that puts it back over the poll gathers it: it goes between the ears)
     # the lashes of the upper lid: three rows of long stiff hairs, out and down, no two alike, leaning together by fours, longest past the middle (a page: one row, and thicker)
     if olho:
         so = 0 if pagina else 1; mm = 84 if so else 18; fila = np.arange(mm) % 3 * so; e1, e2 = olho(1, 0, 0) - olho(0, 0, 0), olho(0, 1, 0) - olho(0, 0, 0); r = .00021 if so else .00072
