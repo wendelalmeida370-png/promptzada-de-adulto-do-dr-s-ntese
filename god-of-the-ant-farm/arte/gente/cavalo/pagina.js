@@ -34,7 +34,7 @@
     for (let r = 0; r < 5; r++) { const { b, G } = m.regioes[r], nb = b.length; for (let k = 0; k < nf; k++) { let x = G[k]; for (let i = 0; i < nb; i++) { const u = q[b[i]]; x += u * G[(1 + i) * nf + k] + u * u * G[(1 + nb + i) * nf + k]; } ch[r * nf + k] = x; } }
     for (let k = 0; k < nf; k++) ch[5 * nf + k] = m.pelo.vezes * a[m.pelo.ajuste + k];  // (the hair's shapes are called by the air)
     // the works, left and right: breath, nostrils, lids, breast, triceps, buttock, thigh, belly, the shiver; and the two that the thigh and the shin call
-    for (let l = 0; l < 2; l++) { const o = l * no, L = l ? 'D' : 'E', fe = q[I['femur' + L]], ti = q[I['tibia' + L]]; ob[o] = (a[0] - .3) * 1.4; ob[o + 1] = a[1]; ob[o + 2] = a[2 + l]; for (let k = 0; k < 4; k++) ob[o + 3 + k] = (a[4 + k * 2 + l] - .15) * 1.5; ob[o + 7] = a[12]; ob[o + 8] = a[13]; ob[o + 9] = lim((-fe - .20) / .38); ob[o + 10] = lim((ti - .45) / .6) * lim((fe + .35) / .35); }
+    for (let l = 0; l < 2; l++) { const o = l * no, L = l ? 'D' : 'E', fe = q[I['femur' + L]], ti = q[I['tibia' + L]]; ob[o] = (a[0] - .3) * 1.4; ob[o + 1] = a[1]; ob[o + 2] = a[2 + l]; for (let k = 0; k < 4; k++) ob[o + 3 + k] = (a[4 + k * 2 + l] - .15) * 1.5; ob[o + 7] = a[12]; ob[o + 8] = a[13]; ob[o + 9] = lim((-fe - .03) / .32); ob[o + 10] = lim((ti - .45) / .6) * lim((fe + .35) / .35); }
     const v = m.v, F = m.F, O = m.O, n0 = m.n0, w = m.w, bi = m.i, reg = m.reg, M = m.M, nn = m.normal, tg = m.tg;
     for (let p = 0, e = 0; p < m.n; p++, e += 3) {
       let x = v[e], y = v[e + 1], z = v[e + 2]; const r = reg[p];
