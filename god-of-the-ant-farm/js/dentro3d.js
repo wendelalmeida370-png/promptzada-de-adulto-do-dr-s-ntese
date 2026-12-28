@@ -50,10 +50,11 @@
     FORA.set(k, m); return m;
   }
   const deOutra = k => k[2] === ':' && (k[0] === 'n' || k[0] === 'i');
-  const MESH = k => { if (deOutra(k)) return deFora(k); const m = G.MESH3D ? G.MESH3D[NAME(k)] : null; if (m || !G.DECO || !G.DECO.of || !G.Movel3D || !G.Movel3D.pacote) return m || null;
+  const MESH = k => { const m = G.MESH3D ? G.MESH3D[NAME(k)] : null; if (m || !G.DECO || !G.DECO.of || !G.Movel3D || !G.Movel3D.pacote) return m || null;
     G.Movel3D.pacote('deco', G.DECO.of[k]); return null; };
-  D.has = k => !!MESH(k);
-  D.medida = MESH; // (a thing's size and anchors, whatever library it is of: for the proofs, for a builder)
+  const COISA = k => (deOutra(k) ? deFora(k) : MESH(k)); // (any thing's measure, whatever library it is of)
+  D.has = k => !!COISA(k);
+  D.medida = COISA; // (a thing's size and anchors, whatever library it is of: for the proofs, for a builder)
   // ask for a pack of the things — a family of the index —: true when it is in; and is it in
   D.want = fam => !!(G.Movel3D && G.Movel3D.pacote && G.Movel3D.pacote('deco', fam));
   D.ready = fam => !!(G.Movel3D && G.Movel3D.ready && G.Movel3D.ready('deco', fam));
@@ -161,7 +162,7 @@
     ctx.wallFree = (x, z, w, y0, y1) => !ctx.wall.some(q => Math.hypot(q.x - x, q.z - z) < (q.w + w) / 2 + 0.05 && q.y0 < y1 + 0.03 && y0 < q.y1 + 0.03);
     ctx.wallTake = (x, z, w, y0, y1) => { ctx.wall.push({ x, z, w, y0, y1 }); };
     // (a thing at a point of a piece's frame, facing as the piece does, ry more)
-    ctx.put = function (k, x, y, z, ry, o) { const m = MESH(k); if (!m) return null; const t = Object.assign({ k, x: r3(x), y: r3(y), z: r3(z), ry: r3(ry || 0), s: [1, 1, 1], lv: 0, on: 'chao', it: null, key: '', why: '', c: null }, o || {}); out.push(t); return t; };
+    ctx.put = function (k, x, y, z, ry, o) { const m = COISA(k); if (!m) return null; const t = Object.assign({ k, x: r3(x), y: r3(y), z: r3(z), ry: r3(ry || 0), s: [1, 1, 1], lv: 0, on: 'chao', it: null, key: '', why: '', c: null }, o || {}); out.push(t); return t; };
     return ctx;
   }
   // (a row of things along a surface of a piece — a shelf, a top —, from one end, each with its gap; what does not fit is given back)
@@ -171,7 +172,7 @@
     const fr = frame(it); const left = []; const x0 = a.x - a.w / 2 + 0.03 + (o && o.from || 0) + (ctx.used.get(a) || 0); const end = a.x + a.w / 2 - 0.02; const room = o && Number.isFinite(o.room) ? o.room : 9;
     const cur = [x0, x0]; let row = 0;
     for (const q of list) {
-      const m = MESH(q.k); if (!m) continue; const w = m.w * (q.sc || 1), dd = m.d * (q.sc || 1), h = m.h * (q.sc || 1);
+      const m = COISA(q.k); if (!m) continue; const w = m.w * (q.sc || 1), dd = m.d * (q.sc || 1), h = m.h * (q.sc || 1);
       const two = q.two && dd * 2 + 0.03 <= a.d; const r = two ? row : 0; const at = two && r === 1 && cur[1] === x0 ? x0 + w * 0.5 : cur[r];
       if (h > room || dd > a.d + 0.06 || at + w > end) { left.push(q); continue; }
       const ac = at + w / 2; const nOff = q.n !== undefined ? q.n : two ? (r ? 1 : -1) * (a.d / 2 - dd / 2 - 0.01) : 0; const P = fr(ac, a.z + nOff);
@@ -224,9 +225,9 @@
   // pots Build3D puts on its own pieces)
   function scatter(ctx, s, list, why0) {
     const fr = frame(s.it); const done = [];
-    const taken = ctx.out.filter(t => t.it === s.it.id && t.on === s.k).map(t => { const m = MESH(t.k); const c = Math.cos(s.it.ry || 0), sn = Math.sin(s.it.ry || 0); const dx = t.x - s.it.x, dz = t.z - s.it.z; return [dx * c - dz * sn, dx * sn + dz * c, m ? Math.max(m.w, m.d) / 2 * t.s[0] : 0.08]; });
+    const taken = ctx.out.filter(t => t.it === s.it.id && t.on === s.k).map(t => { const m = COISA(t.k); const c = Math.cos(s.it.ry || 0), sn = Math.sin(s.it.ry || 0); const dx = t.x - s.it.x, dz = t.z - s.it.z; return [dx * c - dz * sn, dx * sn + dz * c, m ? Math.max(m.w, m.d) / 2 * t.s[0] : 0.08]; });
     list.forEach((q, i) => {
-      const m = MESH(q.k); if (!m) return; const sc = q.sc || 1; if (m.h * sc > s.room) return; const rad = Math.max(m.w, m.d) / 2 * sc * 0.82;
+      const m = COISA(q.k); if (!m) return; const sc = q.sc || 1; if (m.h * sc > s.room) return; const rad = Math.max(m.w, m.d) / 2 * sc * 0.82;
       const ta = q.at ? s.x + q.at[0] : s.x - s.w / 2 + (i + 0.5) * s.w / list.length, tn = q.at ? s.z + q.at[1] : s.z + (i % 2 ? -1 : 1) * s.d * 0.12;
       let best = null, bd = 1e9;
       for (let a = s.x - s.w / 2 + rad; a <= s.x + s.w / 2 - rad + EPS; a += 0.03) for (let n = s.z - s.d / 2 + rad; n <= s.z + s.d / 2 - rad + EPS; n += 0.03) {
@@ -394,7 +395,7 @@
     // the others of the feast as the walls allow; never over a thing already on the wall)
     const tabs = p.items.filter(it => it.lv === lv && TABLES[it.kind]); const placed = [];
     F.enfeites.forEach((e, i) => {
-      const band = FESTA_AT[e.k]; if (!band) return; const m = MESH(e.modelo); if (!m) return;
+      const band = FESTA_AT[e.k]; if (!band) return; const m = COISA(e.modelo); if (!m) return;
       const y0 = l.y + band[0], y1 = l.y + band[1]; const cand = [];
       for (const r of runs(p, lv, band[0], band[1], ctx.look)) { if (r.s1 - r.s0 < m.w + 0.1) continue;
         for (let s = r.s0 + m.w / 2 + 0.05; s <= r.s1 - m.w / 2 - 0.05 + EPS; s += 0.25) { const x = r.x + r.tx * s, z = r.z + r.tz * s; if (ceilAt(p, l, x, z) < y1 + 0.05) continue;
@@ -407,13 +408,13 @@
     // (on the tables: the petals in the middle of each, the feast's candles — two to a table, lit in the dark with someone awake)
     const pet = F.enfeites.find(e => e.k === 'petalas'), vel = F.enfeites.find(e => e.k === 'vela');
     for (const s of tops.slice(0, 8)) {
-      const L = []; if (pet && MESH('petalas') && s.w > 0.4 && s.d > 0.3) L.push({ k: 'petalas', key: 'petalas', why: pet.why, at: [0, 0], ry: hv(b, 700 + (s.it.k | 0)) * TAU, o: { festa: 1 } });
-      if (vel && MESH('vela')) for (const sd of [-1, 1]) L.push({ k: 'vela', key: 'vela-festa' + sd, why: vel.why, at: [sd * (s.w / 2 - 0.12), sd * (s.d / 2 - 0.1)], o: { festa: 1, lit: F.acesa ? 1 : 0, lmat: W.luz ? W.luz.mat : W.barro ? 'barro' : 'pedra', vs: 0 } });
+      const L = []; if (pet && COISA('petalas') && s.w > 0.4 && s.d > 0.3) L.push({ k: 'petalas', key: 'petalas', why: pet.why, at: [0, 0], ry: hv(b, 700 + (s.it.k | 0)) * TAU, o: { festa: 1 } });
+      if (vel && COISA('vela')) for (const sd of [-1, 1]) L.push({ k: 'vela', key: 'vela-festa' + sd, why: vel.why, at: [sd * (s.w / 2 - 0.12), sd * (s.d / 2 - 0.1)], o: { festa: 1, lit: F.acesa ? 1 : 0, lmat: W.luz ? W.luz.mat : W.barro ? 'barro' : 'pedra', vs: 0 } });
       if (L.length) scatter(ctx, s, L);
     }
     // (the platter: on the largest table, its middle)
     const pk = F.prato ? 'comida-festa-' + F.prato.civ : null;
-    if (pk && MESH(pk)) { const big = tops.slice().sort((a, c) => c.w * c.d - a.w * a.d)[0];
+    if (pk && COISA(pk)) { const big = tops.slice().sort((a, c) => c.w * c.d - a.w * a.d)[0];
       if (big) scatter(ctx, big, [{ k: pk, key: 'prato-festa', why: F.prato.why, at: [0, 0], ry: hv(b, 720) * 0.6, o: { de: F.prato.de, festa: 1 } }]); }
   }
   // ---- the door (W.porta, D-882): locked — the wooden bar across it in its brackets, on its inner face —; broken in — its leaf fallen
@@ -428,13 +429,13 @@
   function door(ctx) {
     const { b, p, W } = ctx; const P = W.porta; if (!P) return; const d = doorAt(p); const l = d && lvOf(p, d.lv); if (!l) return;
     const ry = Math.atan2(d.nx, d.nz);
-    if (P.estado === 'trancada') { const m = MESH('tranca'); if (!m) return; const sx = Math.max(1, (d.w + 0.35) / 1.3); const o = d.t / 2 + m.d / 2 + 0.002;
+    if (P.estado === 'trancada') { const m = COISA('tranca'); if (!m) return; const sx = Math.max(1, (d.w + 0.35) / 1.3); const o = d.t / 2 + m.d / 2 + 0.002;
       ctx.wallTake(d.cx + d.nx * o, d.cz + d.nz * o, m.w * sx, l.y + 0.9, l.y + 0.9 + m.h);
       ctx.put('tranca', d.cx + d.nx * o, l.y + 0.9, d.cz + d.nz * o, ry, { lv: d.lv, on: 'parede', key: 'porta/tranca', why: P.why, s: [sx, 1, 1] }); return; }
     if (P.estado === 'arrombada') {
-      const m = MESH('porta-caida'); if (m) { const sx = G.clamp(d.w / 0.95, 0.7, 1.6); const n = d.t / 2 + m.d / 2 + 0.06; const a = (hv(b, 730) - 0.5) * 0.3;
+      const m = COISA('porta-caida'); if (m) { const sx = G.clamp(d.w / 0.95, 0.7, 1.6); const n = d.t / 2 + m.d / 2 + 0.06; const a = (hv(b, 730) - 0.5) * 0.3;
         ctx.put('porta-caida', d.cx + d.nx * n, l.y + FLOOR_UP, d.cz + d.nz * n, ry + a, { lv: d.lv, on: 'chao', solto: 1, key: 'porta/caida', why: P.why, s: [sx, 1, 1] }); }
-      if (MESH('lascas')) ctx.put('lascas', d.cx + d.nx * (d.t / 2 + 0.24), l.y + FLOOR_UP + 0.001, d.cz + d.nz * (d.t / 2 + 0.24), ry + hv(b, 731) * TAU, { lv: d.lv, on: 'chao', solto: 1, key: 'porta/lascas', why: P.why });
+      if (COISA('lascas')) ctx.put('lascas', d.cx + d.nx * (d.t / 2 + 0.24), l.y + FLOOR_UP + 0.001, d.cz + d.nz * (d.t / 2 + 0.24), ry + hv(b, 731) * TAU, { lv: d.lv, on: 'chao', solto: 1, key: 'porta/lascas', why: P.why });
     }
   }
   // ---- the games at the tables (W.jogos, D-884): the dice in the middle of the table, each turned up on the face the world threw
@@ -453,15 +454,15 @@
       const s = S.find(q => q.k === 'tampo' && q.it.id === j.it); if (!s) continue; const fr = frame(s.it);
       const put = (k, a, n, ry, o, key) => { const P = fr(s.x + a, s.z + n); return ctx.put(k, P[0], s.y, P[1], (s.it.ry || 0) + ry, Object.assign({ lv: s.lv, on: 'tampo', it: s.it.id, key: `${s.it.id}/jogo/${key}`, why: j.why }, o)); };
       const both = j.dados && j.cartas;
-      if (j.dados && MESH('dado')) {
-        const dm = MESH('dado'); const ox = both ? -0.12 : 0;
+      if (j.dados && COISA('dado')) {
+        const dm = COISA('dado'); const ox = both ? -0.12 : 0;
         j.dados.faces.forEach((f, i) => { const a = ox + ((i % 3) - 1) * 0.034 + (hv(b, 740 + i) - 0.5) * 0.012, n = (Math.floor(i / 3) - 0.5) * 0.034 + (hv(b, 750 + i) - 0.5) * 0.012;
           put('dado', a, n, hv(b, 760 + i) * TAU, { pre: faceUp(f, dm.h / 2), dmat: j.dados.mat, face: f }, 'dado' + i); });
-        if (j.dados.copo && MESH('copo-dados')) put('copo-dados', ox + 0.11, -0.05, 0, { dmat: j.dados.mat }, 'copo');
+        if (j.dados.copo && COISA('copo-dados')) put('copo-dados', ox + 0.11, -0.05, 0, { dmat: j.dados.mat }, 'copo');
       }
-      if (j.cartas && MESH('cartas')) {
+      if (j.cartas && COISA('cartas')) {
         const ox = both ? 0.1 : 0; put('cartas', ox, 0, hv(b, 770) * 0.8 - 0.4, { cmat: j.cartas.mat }, 'cartas');
-        if (j.cartas.monte && MESH('monte')) put('monte', ox + Math.min(0.2, s.w / 2 - 0.08), Math.min(0.08, s.d / 2 - 0.07), hv(b, 771) * 0.5, { cmat: j.cartas.mat }, 'monte');
+        if (j.cartas.monte && COISA('monte')) put('monte', ox + Math.min(0.2, s.w / 2 - 0.08), Math.min(0.08, s.d / 2 - 0.07), hv(b, 771) * 0.5, { cmat: j.cartas.mat }, 'monte');
       }
     }
   }
@@ -473,7 +474,7 @@
       for (let k = 0; k < 8 && !at; k++) { const a = hv(b, 780 + i) * TAU + k * TAU / 8; const x = q.x + Math.cos(a) * 0.45, z = q.z + Math.sin(a) * 0.45; if (x > 0 && z > 0 && x < p.lot.w && z < p.lot.w && cellAt(p, q.lv, x, z) === C.FLOOR) at = [x, z, a]; }
       if (!at) return;
       ctx.put('caneca-caida', at[0], l.y + FLOOR_UP, at[1], at[2], { lv: q.lv, on: 'chao', solto: 1, key: `caido/${q.id}/caneca`, why: q.why });
-      if (MESH('poca')) ctx.put('poca', at[0] + Math.cos(at[2]) * 0.12, l.y + FLOOR_UP + 0.0004, at[1] + Math.sin(at[2]) * 0.12, at[2], { lv: q.lv, on: 'chao', solto: 1, key: `caido/${q.id}/poca`, why: q.why, c: { liquido: DRINK[q.bebida] || DRINK.cerveja }, s: [0.42, 1, 0.42] });
+      if (COISA('poca')) ctx.put('poca', at[0] + Math.cos(at[2]) * 0.12, l.y + FLOOR_UP + 0.0004, at[1] + Math.sin(at[2]) * 0.12, at[2], { lv: q.lv, on: 'chao', solto: 1, key: `caido/${q.id}/poca`, why: q.why, c: { liquido: DRINK[q.bebida] || DRINK.cerveja }, s: [0.42, 1, 0.42] });
     });
   }
   // ---- what lies on the floor after a brawl (W.chao, D-749): the shards where the mug broke, the spill where the drink ran — at the
@@ -481,7 +482,7 @@
   function spilt(ctx) {
     const { b, p, W } = ctx; if (!ctx.near || !W.chao.length) return; const C = G.Interiors.CELL;
     W.chao.forEach((q, i) => {
-      const l = lvOf(p, q.lv); const m = MESH(q.k); if (!l || !m || cellAt(p, q.lv, q.x, q.z) !== C.FLOOR) return;
+      const l = lvOf(p, q.lv); const m = COISA(q.k); if (!l || !m || cellAt(p, q.lv, q.x, q.z) !== C.FLOOR) return;
       const sc = q.k === 'poca' ? q.n : 1;
       ctx.put(q.k, q.x, l.y + FLOOR_UP + 0.0005 * (i % 4), q.z, hv(b, 500 + i) * TAU, { lv: q.lv, on: 'chao', solto: 1, key: `chao/${q.k}/${r3(q.x)},${r3(q.z)}`, why: q.why, c: q.bebida ? { liquido: DRINK[q.bebida] || DRINK.cerveja } : null, s: [sc, 1, sc] });
     });
@@ -491,7 +492,7 @@
   // board, at the eyes of one in the street; its words what the kitchen and the shelf have today (the menu's own reading, in within)
   const SIDEO = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
   function slate(ctx) {
-    const { b, p, W } = ctx; const L = W.lousa; const m = L && MESH(L.k); const B3 = G.Build3D; if (!m || !B3 || !B3.shellOf || !B3.formSide) return;
+    const { b, p, W } = ctx; const L = W.lousa; const m = L && COISA(L.k); const B3 = G.Build3D; if (!m || !B3 || !B3.shellOf || !B3.formSide) return;
     const S0 = B3.shellOf(b); if (!S0 || !S0.shell || !S0.entrance || !S0.shell.r) return;
     const R = S0.shell.r; const od = SIDEO[B3.formSide(b, S0)]; if (!od) return; const ax = od[1] !== 0;
     const face = ax ? (od[1] > 0 ? R[3] : R[1]) : (od[0] > 0 ? R[2] : R[0]); const lo = ax ? R[0] : R[1], hi = ax ? R[2] : R[3];
@@ -511,7 +512,7 @@
   // (the dish a part of the food makes — the plate of the day where the world no longer says what the plate held —, and the cup a
   // drink is served in: the people's — the Greek's and the Roman's skyphos of wine, the beaker of the Nile and of the lake, the gourd
   // of pulque, the horn of mead where the people has had the hides of its slaughter, the mug —, of clay or of turned wood by its ware)
-  const dishOf = part => { const k = 'comida-' + (part && part !== '?' ? part : 'provisao'); return MESH(k) ? k : 'comida-provisao'; };
+  const dishOf = part => { const k = 'comida-' + (part && part !== '?' ? part : 'provisao'); return COISA(k) ? k : 'comida-provisao'; };
   const CLASSIC = { grego: 1, romano: 1, classico: 1 }, BEAKER = { egipcio: 1, asteca: 1 };
   const vesselName = (W, k) => (k === 'vinho' ? (CLASSIC[W.civ] ? 'bebida-vinho' : 'bebida-vinho-copo') : k === 'pulque' ? 'bebida-pulque'
     : k === 'mel' ? (W.couro ? 'bebida-mel' : 'bebida-mel-caneca') : BEAKER[W.civ] ? 'bebida-cerveja-copo' : 'bebida-cerveja');
@@ -538,7 +539,7 @@
         if (out > 1) { a /= out; n /= out; } else { if (Math.abs(a) / ha > Math.abs(n) / hn) a = Math.sign(a || 1) * ha; else n = Math.sign(n || 1) * hn; }
         const toward = Math.atan2(-a, -n); // (facing the table's middle)
         const put = (k, a2, n2, o, why, kk) => {
-          const m = MESH(k); const rr = m ? Math.max(m.w, m.d) * 0.5 : 0.08;
+          const m = COISA(k); const rr = m ? Math.max(m.w, m.d) * 0.5 : 0.08;
           for (const t of taken) if (Math.hypot(t[0] - a2, t[1] - n2) < t[2] + rr * 0.8) { a2 += (t[2] + rr * 0.8) * Math.sign(a2 - t[0] || 1); }
           a2 = G.clamp(a2, -ha, ha); n2 = G.clamp(n2, -hn, hn); taken.push([a2, n2, rr * 0.8]);
           const P = frame(it)(a2 + s.x, n2 + s.z); return ctx.put(k, P[0], s.y, P[1], (it.ry || 0) + toward, Object.assign({ lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/mesa/${key}/${kk}`, why }, o));
@@ -549,7 +550,7 @@
         if (q.jogo && !game) game = q;
       }
       // (the knucklebones in the middle of a table where a game is being played)
-      if (game && MESH('ossos')) { const P = frame(it)(s.x, s.z); ctx.put('ossos', P[0], s.y, P[1], (it.ry || 0) + hv(b, 90 + (it.k | 0)) * TAU, { lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/ossos`, why: `os ossinhos do jogo na mesa: ${game.why}` }); }
+      if (game && COISA('ossos')) { const P = frame(it)(s.x, s.z); ctx.put('ossos', P[0], s.y, P[1], (it.ry || 0) + hv(b, 90 + (it.k | 0)) * TAU, { lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/ossos`, why: `os ossinhos do jogo na mesa: ${game.why}` }); }
     }
     // the rings of beer the years of doses left on the boards (W.manchas): on the tables and the counter, a few on each, where the
     // cups stand — each at its own point of the top and turned its own way (the building's id)
@@ -557,7 +558,7 @@
       const boards = S.filter(s => s.k === 'tampo' && (TABLES[s.it.kind] || s.it.kind === 'balcao') && s.it.kind !== 'arca' && s.it.kind !== 'esteira-comer' && s.it.kind !== 'mesa-leitura' && s.it.kind !== 'mesa-escriba').sort((a2, c2) => a2.it.k - c2.it.k);
       const kinds = ['mancha-a', 'mancha-b', 'mancha-c', 'mancha-d'];
       for (let i = 0; i < W.manchas && boards.length; i++) {
-        const s = boards[i % boards.length]; const k = kinds[Math.floor(hv(b, 400 + i) * kinds.length) % kinds.length]; const m = MESH(k); if (!m) continue;
+        const s = boards[i % boards.length]; const k = kinds[Math.floor(hv(b, 400 + i) * kinds.length) % kinds.length]; const m = COISA(k); if (!m) continue;
         const rad = Math.hypot(m.w, m.d) / 2; if (rad * 2 + 0.04 > Math.min(s.w, s.d)) continue; const hw = s.w / 2 - rad - 0.02, hd = s.d / 2 - rad - 0.02;
         const P = frame(s.it)(s.x + (hv(b, 420 + i) * 2 - 1) * hw, s.z + (hv(b, 440 + i) * 2 - 1) * hd);
         ctx.put(k, P[0], s.y + 0.0004 * (i % 3), P[1], (s.it.ry || 0) + hv(b, 460 + i) * TAU, { lv: s.lv, on: s.k, it: s.it.id, key: `${s.it.id}/mancha/${i}`, why: W.why.manchas });
@@ -574,7 +575,7 @@
         if (it.kind === 'fogao-comal' && milho) pack(ctx, it, s, [{ k: 'tortilhas', key: 'comal', why: `o milho da comida, no comal (${W.cozinha.why})` }], { room: s.room, from: Math.max(0, (s.w - 0.18) / 2) });
         else if (it.kind === 'forno-barro' && bread) pack(ctx, it, s, [{ k: 'pao', key: 'forno0', why: `o pão saindo do forno (${W.cozinha.why})` }, { k: 'pao', key: 'forno1', why: 'o pão saindo do forno' }], { room: s.room, from: 0.12 });
         else if (W.cozinha.mat && s.w >= 0.25 && s.d >= 0.2) {
-          const big = it.kind === 'fogo-comprido' && W.metal && MESH('caldeirao') && s.room > 0.85; const k = big ? 'caldeirao' : 'panela';
+          const big = it.kind === 'fogo-comprido' && W.metal && COISA('caldeirao') && s.room > 0.85; const k = big ? 'caldeirao' : 'panela';
           const P = frame(it)(s.x, s.z); ctx.put(k, P[0], s.y, P[1], (it.ry || 0) + (hv(b, 7) - 0.5), { lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/fogo/${k}`, why: `${W.cozinha.why} (a panela de ${W.cozinha.mat})`, pmat: W.cozinha.mat });
         }
       }
@@ -588,7 +589,7 @@
     const l = lvOf(p, it.lv); if (!l) return list; const fr = frame(it); const c = Math.cos(it.ry || 0), s = Math.sin(it.ry || 0);
     let side = hv(b, 50 + (it.k | 0)) < 0.5 ? -1 : 1; let cursor = { '-1': it.w / 2 + 0.05, 1: it.w / 2 + 0.05 };
     for (const q of list) {
-      const m = MESH(q.k); if (!m) continue; let done = false;
+      const m = COISA(q.k); if (!m) continue; let done = false;
       // (to one side, then the other; a hand further along each time — up to most of a metre from the piece — where the first is taken)
       for (let step = 0; step < 8 && !done; step++) for (const sd of [side, -side]) {
         const a = sd * (cursor[sd] + step * 0.1 + m.w / 2); const n = -it.d / 2 + m.d / 2 + 0.02; const P = fr(a, n);
@@ -611,7 +612,7 @@
     const { p } = ctx; if (!list.length) return []; const l = lvOf(p, it.lv); if (!l) return list;
     const R = runs(p, it.lv, 0.0, 0.5, ctx.look); const left = [];
     for (const q of list) {
-      const m = MESH(q.k); if (!m) continue; let best = null, bd = 1e9;
+      const m = COISA(q.k); if (!m) continue; let best = null, bd = 1e9;
       for (const r of R) for (let s = r.s0 + m.w / 2 + 0.03; s <= r.s1 - m.w / 2 - 0.03 + EPS; s += 0.1) {
         const x = r.x + r.tx * s + r.nx * (m.d / 2 + 0.02), z = r.z + r.tz * s + r.nz * (m.d / 2 + 0.02); const d = Math.hypot(x - it.x, z - it.z); if (d >= bd || d > 4) continue;
         const ry = Math.atan2(r.nx, r.nz); const c = Math.abs(Math.cos(ry)), sn = Math.abs(Math.sin(ry)); const hw = m.w / 2 * c + m.d / 2 * sn, hd = m.w / 2 * sn + m.d / 2 * c;
@@ -657,7 +658,7 @@
     const pool = pegs.sort((a, c) => a.d - c.d).concat(spots.sort((a, c) => a.d - c.d));
     let k = 0;
     for (let i = 0; i < items.length; i++) {
-      const q = items[i]; const m = MESH(q.k); if (!m) continue; let at = null;
+      const q = items[i]; const m = COISA(q.k); if (!m) continue; let at = null;
       while (k < pool.length && !at) { const s = pool[k++]; if (s.kind === 'teto' && (s.y - m.h - l.y < 1.95 || used.has(s.at))) continue; if (s.kind === 'parede' && !ctx.wallFree(s.x, s.z, Math.max(m.w, 0.12), s.y - m.h, s.y + 0.03)) continue; at = s; }
       if (at && at.kind === 'parede') ctx.wallTake(at.x, at.z, Math.max(m.w, 0.12), at.y - m.h, at.y + 0.03);
       if (!at) return items.slice(i);
@@ -688,7 +689,7 @@
     slots.sort((a, c) => a.d - c.d || hv(b, Math.round(a.s * 100)) - hv(b, Math.round(c.s * 100)));
     let i = 0;
     for (let j = 0; i < n && j < slots.length; j++) {
-      const s = slots[j]; const k = kinds[Math.floor(hv(b, 70 + i) * kinds.length)]; const m = MESH(k); if (!m) continue;
+      const s = slots[j]; const k = kinds[Math.floor(hv(b, 70 + i) * kinds.length)]; const m = COISA(k); if (!m) continue;
       const y = l.y + y0 + hv(b, 80 + i) * dy; const out = m.d / 2 + 0.002; if (!ctx.wallFree(s.x, s.z, m.w, y, y + m.h)) continue; ctx.wallTake(s.x, s.z, m.w, y, y + m.h); i++;
       ctx.put(k, s.x + s.r.nx * out, y, s.z + s.r.nz * out, Math.atan2(s.r.nx, s.r.nz), { lv, on: 'parede', key: `${tag}/${i}`, why: o.why || '' });
     }
@@ -751,7 +752,7 @@
     const { b, p, W, S } = ctx; const L = W.luz; if (!L) return; const A = G.Atmos;
     const { kind, what, why, burn, oilC, luzK } = luzDe(ctx);
     const lit = L.acesa ? 1 : 0;
-    if (kind && MESH(kind)) {
+    if (kind && COISA(kind)) {
       const spots = [];
       if (b.type === 'taverna') {
         if (ctx.tableGuests) for (const [s] of ctx.tableGuests) spots.push(s);
@@ -768,9 +769,9 @@
       // (a household with no top to set it on — the eating bench of Rome, of Greece, of the north; a table full — the lamp on its little shelf
       // on the wall by where the family eats, else by its fire: the light the within says burns has its place, D-1012)
       const lv0 = p.entryLv || 0; const l0 = lvOf(p, lv0);
-      if (b.type !== 'taverna' && !put && l0 && MESH('suporte')) {
+      if (b.type !== 'taverna' && !put && l0 && COISA('suporte')) {
         const by0 = p.items.find(it => it.lv === lv0 && (it.kind === 'banco-comer' || CORE.includes(it.kind))) || p.items.find(it => it.lv === lv0 && it.fire);
-        const sm = MESH('suporte'), lm = MESH(kind); const q = by0 ? wallSpots(ctx, lv0, 1, () => true, [by0], 1.45, sm.h + lm.h)[0] || ringSpots(ctx, lv0, 1, [by0], 1.45, sm.h + lm.h)[0] : null;
+        const sm = COISA('suporte'), lm = COISA(kind); const q = by0 ? wallSpots(ctx, lv0, 1, () => true, [by0], 1.45, sm.h + lm.h)[0] || ringSpots(ctx, lv0, 1, [by0], 1.45, sm.h + lm.h)[0] : null;
         if (q) { const ry = Math.atan2(q.r.nx, q.r.nz); const y = l0.y + 1.45; const o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
           ctx.put('suporte', q.x + q.r.nx * o, y, q.z + q.r.nz * o, ry, { lv: lv0, on: 'parede', key: 'parede-luz/0', why: `o suporte de ${what(kind)} junto de onde a família come: ${L.why}` });
           ctx.put(kind, q.x + q.r.nx * (o + 0.012), y + sm.h, q.z + q.r.nz * (o + 0.012), ry, Object.assign({ lv: lv0, on: 'parede', key: `parede-luz/0/${kind}`, why, lit, lmat: L.mat, luz: luzK, c: oilC }, burn)); }
@@ -778,21 +779,21 @@
         else { const fire = p.items.find(it => it.lv === lv0 && it.fire); if (fire) near(ctx, fire, [{ k: kind, key: 'luz-chao', why: `${what(kind)} no chão junto do fogo: ${L.why}`, c: oilC, o: Object.assign({ lit, lmat: L.mat, luz: luzK }, burn) }]); }
       }
     }
-    if (kind && MESH(kind)) council(ctx, { k: kind, luz: luzK, why, c: oilC, mat: L.mat, burn }); else if (L.braseira && MESH('braseira')) council(ctx, { k: 'braseira', luz: 'braseira', why: `${L.braseira.why} — ${L.why}`, c: null, mat: 'barro', burn: null });
+    if (kind && COISA(kind)) council(ctx, { k: kind, luz: luzK, why, c: oilC, mat: L.mat, burn }); else if (L.braseira && COISA('braseira')) council(ctx, { k: 'braseira', luz: 'braseira', why: `${L.braseira.why} — ${L.why}`, c: null, mat: 'barro', burn: null });
     const lv = p.entryLv || 0; const l = lvOf(p, lv); if (!l) return;
-    const pine = L.tocha && MESH(L.tocha.k) ? L.tocha : null;
+    const pine = L.tocha && COISA(L.tocha.k) ? L.tocha : null;
     // (the lights on the walls of a tavern's hall — the light of a room people sit in at night —: one for every eighteen square metres of it,
     // four at most, a hand over the heads of who sits, clear of the windows, the doors and what stands against the wall; the first by the
     // tables, the others as far from each other as the walls allow: the people's lamp on its little shelf, or the ocote of the lake)
     if (b.type === 'taverna') {
-      const wallK = pine ? pine.k : kind && MESH(kind) && MESH('suporte') ? kind : null;
+      const wallK = pine ? pine.k : kind && COISA(kind) && COISA('suporte') ? kind : null;
       const hall = wallK ? p.rooms.filter(m => m.lv === lv && !m.open && !m.circ).sort((a, c) => (c.r[2] - c.r[0]) * (c.r[3] - c.r[1]) - (a.r[2] - a.r[0]) * (a.r[3] - a.r[1]))[0] : null;
       if (hall) {
         const area = (hall.r[2] - hall.r[0]) * (hall.r[3] - hall.r[1]); const n = G.clamp(Math.round(area / 18), 1, 4);
         const tabs = p.items.filter(it => it.lv === lv && TABLES[it.kind]);
-        if (pine) { const m = MESH(pine.k); const got = wallSpots(ctx, lv, n, q => inR(hall.r, q.x, q.z, 0.4), tabs, OCOTE_Y, m.h);
+        if (pine) { const m = COISA(pine.k); const got = wallSpots(ctx, lv, n, q => inR(hall.r, q.x, q.z, 0.4), tabs, OCOTE_Y, m.h);
           got.forEach((q, i) => onWall(ctx, pine.k, q, lv, l.y + OCOTE_Y, { key: `parede-luz/${i}/${pine.k}`, why: `${A.LUZ_NOME.ocote} do salão (${area.toFixed(0)} m²): ${pine.why} — ${L.why}`, lit, lmat: L.mat, luz: 'tocha' })); }
-        else { const sm = MESH('suporte'); const lm = MESH(kind); const got = wallSpots(ctx, lv, n, q => inR(hall.r, q.x, q.z, 0.4), tabs, 1.45, sm.h + lm.h);
+        else { const sm = COISA('suporte'); const lm = COISA(kind); const got = wallSpots(ctx, lv, n, q => inR(hall.r, q.x, q.z, 0.4), tabs, 1.45, sm.h + lm.h);
           got.forEach((q, i) => {
             const ry = Math.atan2(q.r.nx, q.r.nz); const y = l.y + 1.45; const o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
             ctx.put('suporte', q.x + q.r.nx * o, y, q.z + q.r.nz * o, ry, { lv, on: 'parede', key: `parede-luz/${i}`, why: `o suporte de uma lamparina do salão (${area.toFixed(0)} m²): ${L.why}` });
@@ -804,11 +805,11 @@
     // wall by it, the brazier of clay on the floor by it)
     let core = null; for (const k of b.type === 'taverna' ? Object.keys(TABLES) : CORE.concat('banco-comer')) { core = p.items.find(it => it.lv === lv && it.kind === k); if (core) break; }
     const by = core || p.items.find(it => it.lv === lv && it.fire) || null;
-    if (pine && by && b.type !== 'taverna') { const m = MESH(pine.k); const q = wallSpots(ctx, lv, 1, () => true, [by], OCOTE_Y, m.h)[0] || ringSpots(ctx, lv, 1, [by], OCOTE_Y, m.h)[0];
+    if (pine && by && b.type !== 'taverna') { const m = COISA(pine.k); const q = wallSpots(ctx, lv, 1, () => true, [by], OCOTE_Y, m.h)[0] || ringSpots(ctx, lv, 1, [by], OCOTE_Y, m.h)[0];
       if (q) onWall(ctx, pine.k, q, lv, l.y + OCOTE_Y, { key: `${pine.k}/${by.id}`, why: `${pine.why} — ${L.why}`, lit, lmat: L.mat, luz: 'tocha' }); }
-    if (L.braseira && by && ctx.near && MESH('braseira')) near(ctx, by, [{ k: 'braseira', key: 'braseira', why: `${L.braseira.why} — ${L.why}`, o: { lit, lmat: 'barro', luz: 'braseira' } }]);
+    if (L.braseira && by && ctx.near && COISA('braseira')) near(ctx, by, [{ k: 'braseira', key: 'braseira', why: `${L.braseira.why} — ${L.why}`, o: { lit, lmat: 'barro', luz: 'braseira' } }]);
     // (the lantern of horn hung by the door, inside: the one to go out with at night — on a peg of the wall a few steps from the door)
-    if (L.lanterna && ctx.near && MESH('lanterna')) { const d = doorAt(p); if (d && d.lv === lv) pendura(ctx, [{ k: 'lanterna', key: 'lanterna', why: `${L.lanterna.why} — ${L.why}`, o: { lit, lmat: L.mat === 'bronze' ? 'bronze' : W.metal || 'madeira', luz: 'lanterna' } }],
+    if (L.lanterna && ctx.near && COISA('lanterna')) { const d = doorAt(p); if (d && d.lv === lv) pendura(ctx, [{ k: 'lanterna', key: 'lanterna', why: `${L.lanterna.why} — ${L.why}`, o: { lit, lmat: L.mat === 'bronze' ? 'bronze' : W.metal || 'madeira', luz: 'lanterna' } }],
       [{ x: d.cx + d.nx * 0.6, z: d.cz + d.nz * 0.6 }], { lv, teto: false, raio: 2.6, tag: 'porta' }); }
   }
   // the council's table (D-1309): a light at each corner of the sheet of the realm, its flame toward the map — the people's lamp, or its candle; on the
@@ -816,7 +817,7 @@
   // leave dim (G.Luz3D.clara, by its plan) at noon too, while somebody is awake in the palace (W.conselho) — as the stands at its walls burn
   const SOMBRIA = 0.25;
   function council(ctx, q) {
-    const { p, W, S } = ctx; const s = S.find(z => z.k === 'tampo' && z.it.kind === 'mesa-conselho'); if (!s) return; const it = s.it, mo = MESH(q.k), r = Math.max(mo.w, mo.d) / 2;
+    const { p, W, S } = ctx; const s = S.find(z => z.k === 'tampo' && z.it.kind === 'mesa-conselho'); if (!s) return; const it = s.it, mo = COISA(q.k), r = Math.max(mo.w, mo.d) / 2;
     const m = p.rooms.find(z => z.id === it.room); const dim = !!m && !!G.Luz3D && !!G.Luz3D.clara && G.Luz3D.clara(p, m) < SOMBRIA; const lit = W.luz.acesa || (dim && W.conselho) ? 1 : 0;
     const why = `${q.why.replace(/; (acesa|apagada): [^;]*$/, '')}; à mesa do conselho${dim ? ', numa sala que as janelas deixam sombria' : ''}; ${lit ? `acesa: alguém acordado no palácio${W.luz.acesa ? ', no escuro' : ', de dia também'}` : `apagada: ${W.conselho ? 'de dia as janelas bastam' : 'ninguém acordado no palácio'}`}`;
     const F = G.Mapa3D && G.Mapa3D.mede ? G.Mapa3D.mede(it) : { w: it.w * 0.45 }; const a = Math.min(it.w / 2 - r - 0.06, F.w / 2 + r + 0.08), n = Math.min(it.d / 2 - r - 0.06, (F.d || it.d * 0.6) / 2 - 0.05); if (!(a > r)) return;
@@ -862,7 +863,7 @@
   }
   // (a thing that stands out of a wall on its own — the ocote's holder —: its back on the wall's face at the point, its foot at y)
   function onWall(ctx, k, q, lv, y, o) {
-    const m = MESH(k); if (!m) return null; const ry = Math.atan2(q.r.nx, q.r.nz); const out = m.d / 2 + 0.002; ctx.wallTake(q.x, q.z, Math.max(0.22, m.w), y - 0.03, y + m.h);
+    const m = COISA(k); if (!m) return null; const ry = Math.atan2(q.r.nx, q.r.nz); const out = m.d / 2 + 0.002; ctx.wallTake(q.x, q.z, Math.max(0.22, m.w), y - 0.03, y + m.h);
     return ctx.put(k, q.x + q.r.nx * out, y, q.z + q.r.nz * out, ry, Object.assign({ lv, on: 'parede' }, o));
   }
   // ---- the cloth: the hanging on the wall behind the musician, the rug on his stage (a people that weaves; a house rich now); the
@@ -874,15 +875,15 @@
     const sala = W.poder ? ['familia', 'aposento', 'audiencia'].map(fn => p.rooms.find(m => m.fn === fn)).find(m => m) : null; if (W.poder && !sala) return;
     const lv = sala ? sala.lv : p.entryLv || 0; const l = lvOf(p, lv); if (!l) return;
     const stage = p.items.find(it => it.kind === 'estrado-musico');
-    if (C.tapecaria && MESH('tapecaria')) {
+    if (C.tapecaria && COISA('tapecaria')) {
       const R = runs(p, lv, 0.62, 1.98, ctx.look).filter(r => r.s1 - r.s0 >= 0.95 && (!sala || inR(sala.r, r.x + r.tx * (r.s0 + r.s1) / 2 + r.nx * 0.12, r.z + r.tz * (r.s0 + r.s1) / 2 + r.nz * 0.12, 0))); const at = stage ? [stage.x, stage.z] : null;
       const score = r => { const s = (r.s0 + r.s1) / 2; const x = r.x + r.tx * s, z = r.z + r.tz * s; return at ? Math.hypot(x - at[0], z - at[1]) : -(r.s1 - r.s0); };
       const r = R.sort((a, c) => score(a) - score(c))[0];
       if (r) { const w = Math.min(1.25, r.s1 - r.s0 - 0.1); let s = (r.s0 + r.s1) / 2; if (at) s = G.clamp((at[0] - r.x) * r.tx + (at[1] - r.z) * r.tz, r.s0 + w / 2, r.s1 - w / 2);
-        const m = MESH('tapecaria'); const fx = r.x + r.tx * s, fz = r.z + r.tz * s; const x = fx + r.nx * (m.d / 2 + 0.004), z = fz + r.nz * (m.d / 2 + 0.004);
+        const m = COISA('tapecaria'); const fx = r.x + r.tx * s, fz = r.z + r.tz * s; const x = fx + r.nx * (m.d / 2 + 0.004), z = fz + r.nz * (m.d / 2 + 0.004);
         if (ctx.wallFree(fx, fz, w, l.y + 0.64, l.y + 0.64 + m.h)) { ctx.wallTake(fx, fz, w, l.y + 0.64, l.y + 0.64 + m.h); ctx.put('tapecaria', x, l.y + 0.64, z, Math.atan2(r.nx, r.nz), { lv, on: 'parede', key: 'tapecaria', why: C.why, s: [w / m.w, 1, 1], pcor: C.cor }); } }
     }
-    if (stage && W.weave && MESH('tapete')) { const top = S.find(s => s.it === stage && s.k === 'tampo'); const P = [stage.x, stage.z]; const y = top ? top.y : lvOf(p, stage.lv).y + (stage.y || 0) + FLOOR_UP + stage.h;
+    if (stage && W.weave && COISA('tapete')) { const top = S.find(s => s.it === stage && s.k === 'tampo'); const P = [stage.x, stage.z]; const y = top ? top.y : lvOf(p, stage.lv).y + (stage.y || 0) + FLOOR_UP + stage.h;
       ctx.put('tapete', P[0], y, P[1], stage.ry || 0, { lv: stage.lv, on: 'tampo', it: stage.id, key: 'tapete-estrado', why: `o tapete do músico: ${C.why}`, s: [(stage.w - 0.16) / 1.6, 1, (stage.d - 0.16) / 1.0], pcor: C.cor }); }
     // (a house's floor: where the family sits by the fire — the largest clear patch of the room with the fire, nearest its middle)
     if (C.tapete && b.type !== 'taverna' && ctx.near) {
@@ -902,9 +903,9 @@
   }
   // ---- the cobwebs: in the top corners of the room where the fire is, of a building old and uncared for
   function webs(ctx) {
-    const { b, p, W } = ctx; if (!W.teia || !ctx.near || !MESH('teia')) return;
+    const { b, p, W } = ctx; if (!W.teia || !ctx.near || !COISA('teia')) return;
     const lv = p.entryLv || 0; const l = lvOf(p, lv); const room = p.rooms.filter(m => m.lv === lv && !m.open && !m.circ).sort((a, c) => (c.r[2] - c.r[0]) * (c.r[3] - c.r[1]) - (a.r[2] - a.r[0]) * (a.r[3] - a.r[1]))[0]; if (!room || !l) return;
-    const r = room.r; const cs = [[r[0], r[1], 0], [r[2], r[1], -HALF], [r[2], r[3], Math.PI], [r[0], r[3], HALF]]; const m = MESH('teia');
+    const r = room.r; const cs = [[r[0], r[1], 0], [r[2], r[1], -HALF], [r[2], r[3], Math.PI], [r[0], r[3], HALF]]; const m = COISA('teia');
     const order = cs.map((c, i) => [c, hv(b, 100 + i)]).sort((a, c) => a[1] - c[1]);
     for (let i = 0; i < Math.min(W.teia.n, 4); i++) {
       const [c] = order[i]; const y = ceilAt(p, l, c[0] + (c[0] === r[0] ? 0.2 : -0.2), c[1] + (c[1] === r[1] ? 0.2 : -0.2)) - 0.01; if (!(y - l.y < 3.6 && y - l.y > 2.2)) continue;
@@ -936,7 +937,7 @@
   function lightsOf(ctx) {
     const out = []; const LM = (G.Luz3D && G.Luz3D.LAMPS) || {};
     for (const t of ctx.out) {
-      if (!t.lit) continue; const m = MESH(t.k); const ak = t.vs ? 'chama' + t.vs : 'chama'; const a = m && ((m.anc || []).find(q => q.k === ak) || (m.anc || []).find(q => q.k === 'chama')); if (!a) continue;
+      if (!t.lit) continue; const m = COISA(t.k); const ak = t.vs ? 'chama' + t.vs : 'chama'; const a = m && ((m.anc || []).find(q => q.k === ak) || (m.anc || []).find(q => q.k === 'chama')); if (!a) continue;
       const lk = t.luz || (t.k === 'vela' ? 'vela' : 'lamparina'); const lm = LM[lk] || LM.lamparina; if (!lm) continue;
       const c = Math.cos(t.ry), s = Math.sin(t.ry); const sx = t.s[0], sy = t.s[1], sz = t.s[2];
       const x = t.x + a.x * sx * c + a.z * sz * s, z = t.z - a.x * sx * s + a.z * sz * c, y = t.y + a.y * sy;
@@ -1061,7 +1062,7 @@
     const groups = new Map(); const X0 = at[0], Y0 = at[1], Z0 = at[2]; const steam = [], words = [];
     const fora = [];
     for (const t of pl.list) {
-      if (deOutra(t.k)) { const M = MESH(t.k); if (!M) continue; const m = R3.mat(X0 + t.x, Y0 + t.y, Z0 + t.z, t.ry, t.s[0], t.s[1], t.s[2]); let e = Array.from(m.elements); if (t.pre) e = mul4(e, t.pre); e = mul4(e, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, M.o[0], M.o[1], M.o[2], 1]); let g = fora.find(q => q.k === t.k); if (!g) fora.push(g = { k: t.k, M, list: [] }); g.list.push(e); continue; }
+      if (deOutra(t.k)) { const M = COISA(t.k); if (!M) continue; const m = R3.mat(X0 + t.x, Y0 + t.y, Z0 + t.z, t.ry, t.s[0], t.s[1], t.s[2]); let e = Array.from(m.elements); if (t.pre) e = mul4(e, t.pre); e = mul4(e, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, M.o[0], M.o[1], M.o[2], 1]); let g = fora.find(q => q.k === t.k); if (!g) fora.push(g = { k: t.k, M, list: [] }); g.list.push(e); continue; }
       const base = NAME(t.k); const name = base + (lod && G.MESH3D[base + '@1'] ? '@1' : ''); const parts = G.Mesh3D ? G.Mesh3D.parts(base) : [];
       const m = R3.mat(X0 + t.x, Y0 + t.y, Z0 + t.z, t.ry, t.s[0], t.s[1], t.s[2]); const e0 = Array.from(m.elements); const e = t.pre ? mul4(e0, t.pre) : e0; // (a die on its face: T7)
       for (const pt of parts) { if (!shows(pt, t)) continue; const pp = paintOf(pt, t, W, look); if (!pp) continue; const pat = P[pp[1]] || 0; const key = name + '/' + pt + '/' + pat;

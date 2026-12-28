@@ -9,18 +9,18 @@ Gerado por `node qa/postos.js` (não edite: a lista é o `qa/postos-lista.js`, o
 | Onda | Postos | ✔ | ◐ | ◻ | à espera de um material sem fonte | só no papiro e no amate, à espera da tinta | dos ◻, em prédio que não existe ou sem planta |
 |---|---|---|---|---|---|---|---|
 | **—** a taverna (feita) | 19 | 10 | 0 | 9 | 0 | 3 | 0 |
-| **A** o palácio vivido e a casa rica | 52 | 4 | 15 | 33 | 1 | 9 | 0 |
+| **A** o palácio vivido e a casa rica | 52 | 4 | 22 | 26 | 1 | 9 | 0 |
 | **B** as casas do povo | 11 | 5 | 0 | 6 | 1 | 0 | 0 |
 | **C** a lei, a guarda e as armas | 40 | 7 | 1 | 32 | 0 | 7 | 11 |
 | **D** o porto e o fisco | 32 | 3 | 0 | 29 | 3 | 6 | 26 |
 | **E** o comércio | 24 | 2 | 2 | 20 | 2 | 2 | 8 |
-| **F** as oficinas | 52 | 15 | 1 | 36 | 9 | 0 | 8 |
+| **F** as oficinas | 52 | 15 | 1 | 36 | 8 | 0 | 8 |
 | **G** a fé, o saber e os banhos | 45 | 9 | 4 | 32 | 6 | 5 | 10 |
 | **H** o espetáculo | 30 | 7 | 5 | 18 | 3 | 0 | 5 |
 | **I** o campo, a mina, a administração e a praça | 60 | 2 | 1 | 57 | 2 | 5 | 50 |
-| **tudo** | 365 | 64 | 29 | 272 | 27 | 37 | 118 |
+| **tudo** | 365 | 64 | 36 | 265 | 26 | 37 | 118 |
 
-Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em 353 prédios; mega, 7559 postos em 651 prédios.
+Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2917 postos em 353 prédios; mega, 7662 postos em 651 prédios.
 
 ## Os materiais
 
@@ -67,7 +67,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | **vidro** | **nenhuma**: nem a areia de vidro, nem a cinza, nem o forno | — | 2 postos: vidreiro, alquimista |
 | **pedras brutas** | **nenhuma**: a veia da caverna já dá a joia pronta (ORIGEM.md §6 F) | — | 1 postos: ourives |
 | **cal e gesso** | **nenhuma**: nenhum forno de cal | — | 2 postos: arqueologo, pintor |
-| **linho e algodão** | **nenhuma**: nenhuma lavoura de fibra (a frente V a faz) | — | 1 postos: tecelao |
+| linho e algodão | o armazém: linho, algodão | **não** | 1 postos |
 | **chumbo** | **nenhuma**: nenhuma jazida | — | 1 postos: falsificador |
 | **feno** | **nenhuma**: a manjedoura gasta comida do armazém (ORIGEM.md §6 E) | — | 3 postos: pastor, cavalarico, mensageiro |
 | **sebo e gordura** | **nenhuma**: o abate não o separa (D-1014) | — | 1 postos: acougueiro |
@@ -120,29 +120,29 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | ◻ | conselheiro · conselho ×9/15/23 | conselheiro, general, tesoureiro | a mesa grande do conselho | madeira | 40 | – · 0/1 · 0/3 |  |
 | ◐ | escriba/secretario · escrever | escriba | a mesa do taquígrafo | madeira, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
 | ◻ | governante · selar | quem governa | o gabinete, a escrivaninha com o selo e o livro do reino | madeira, cera, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 0/1 · 0/3 |  |
-| ◻ | comandante · consultar | comandante | a mesa do mapa | madeira, material de escrever (**tinta**: egipcio, asteca) | 33 | – · 0/1 · 0/3 |  |
+| ◐ | comandante · consultar | comandante | a mesa do mapa | madeira, material de escrever (**tinta**: egipcio, asteca) | 33 | – · 1/1 · 2/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 13 |
 | ◻ | conviva/honra · comer/reclinar ×12/24/40 | conselheiro, embaixador | as mesas do banquete (o romano e o grego deitados) | madeira, comida | 40 | – · 0/1 · 0/3 |  |
-| ◻ | familia · comer/reclinar ×4/6/8 | quem governa, herdeiro, órfão, criança, ancião | a mesa da família de quem governa | madeira, comida | 40 | – · 0/1 · 0/3 |  |
-| ◻ | musico · tocar | músico, bardo | o lugar dos músicos no banquete | madeira, couro | 39 | – · 0/1 · 0/3 |  |
-| ◻ | servente/criado/camareiro/provador · servir/provar ×1/2/3 | servo, servente | a copa e o provador | cerâmica | 28 | – · 0/1 · 0/3 |  |
-| ◐ | cozinheiro · cozinhar ×1/2/3 | cozinheiro, assassino | a cozinha do mestre-cuca | lenha, comida | 28 | – · 0/1 · 3/3 | nordico palacio 12 m, romano grande_palacio 16 m, grego grande_palacio 16 m, egipcio grande_palacio 16 m, asteca grande_palacio 16 m, nordico grande_palacio 16 m e mais 16 |
-| ◐ | tesoureiro/mordomo · guardar ×1/2/2 | tesoureiro | os cofres do tesouro | madeira, metal (bronze ou ferro), moedas | 40 | – · 0/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 19 |
+| ◐ | familia · comer/reclinar ×4/6/8 | quem governa, herdeiro, órfão, criança, ancião | a mesa da família de quem governa | madeira, comida | 40 | – · 0/1 · 0/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 25 |
+| ◐ | musico · tocar | músico, bardo | o lugar dos músicos no banquete | madeira, couro | 39 | – · 1/1 · 2/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 15 |
+| ◐ | servente/criado/camareiro/provador · servir/provar ×1/2/3 | servo, servente | a copa e o provador | cerâmica | 28 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
+| ◐ | cozinheiro · cozinhar ×1/2/3 | cozinheiro, assassino | a cozinha do mestre-cuca | lenha, comida | 28 | – · 1/1 · 3/3 | nordico palacio 12 m, romano grande_palacio 16 m, grego grande_palacio 16 m, egipcio grande_palacio 16 m, asteca grande_palacio 16 m, nordico grande_palacio 16 m e mais 13 |
+| ◐ | tesoureiro/mordomo · guardar ×1/2/2 | tesoureiro | os cofres do tesouro | madeira, metal (bronze ou ferro), moedas | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
 | ◻ | guarda · vigiar | guarda | o posto diante do tesouro | armas | 40 | – · 0/1 · 0/3 |  |
-| ◐ | guarda · armar ×1/2/2 | guarda | o armeiro da guarda | madeira, armas | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
+| ◐ | guarda · armar ×1/2/2 | guarda | o armeiro da guarda | madeira, armas | 40 | – · 0/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 17 |
 | ◐ | guarda · dormir ×2/4/6 | guarda | os catres da guarda | madeira, palha | 40 | – · 0/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 24 |
 | ◻ | servente/pessoal · dormir ×6/10/16 | servo, escriba | o alojamento do pessoal | madeira, palha | 40 | – · 0/1 · 0/3 |  |
-| ◻ | hospede · dormir ×1/2/4 | embaixador, cativo e preso | a ala dos hóspedes (o embaixador, o refém) | madeira, tecido | 40 | – · 0/1 · 0/3 |  |
-| ◐ | familia · dormir ×6/8/10 | quem governa, herdeiro, viúvo | os aposentos de quem governa | madeira, tecido | 40 | – · 1/1 · 2/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 9 |
+| ◐ | hospede · dormir ×1/2/4 | embaixador, cativo e preso | a ala dos hóspedes (o embaixador, o refém) | madeira, tecido | 40 | – · 1/1 · 2/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 15 |
+| ◐ | familia · dormir ×6/8/10 | quem governa, herdeiro, viúvo | os aposentos de quem governa | madeira, tecido | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 6 |
 | ◻ | familia · cuidar | órfão, criança, ancião | o berço e a ama | madeira | 40 | – · 0/1 · 0/3 |  |
 | ◐ | escriba/arquivista · arquivar ×1/2/2 | escriba, espião | a arca das cartas e o arquivo | madeira, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 13 |
-| ◐ | escriba · escrever ×2/4/4 | escriba | as mesas dos escribas | madeira, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 13 |
+| ◻ | escriba · escrever ×2/4/4 | escriba | as mesas dos escribas | madeira, material de escrever (**tinta**: egipcio, asteca) | 40 | – · 0/1 · 0/3 |  |
 | ◻ | sacerdote · oficiar | sacerdote | o oratório da casa | o que arde na luz de cada povo, incenso | 38 | – · 0/1 · 0/3 |  |
 | ◻ | medico · curar | médico, curandeiro | a mesa do médico da corte | madeira, **ervas de remédio** | 38 | – · 0/1 · 0/3 |  |
 | ◻ | astronomo · observar | astrônomo | o terraço do astrólogo | material de escrever (**tinta**: egipcio, asteca) | 38 | – · 0/1 · 0/3 |  |
-| ◻ | juiz · julgar | juiz | a cadeira do juízo, na audiência | madeira | 34 | – · 0/1 · 0/3 |  |
+| ◐ | juiz · julgar | juiz | a cadeira do juízo, na audiência | madeira | 34 | – · 0/1 · 0/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 24 |
 | ◻ | acusado · ouvir/esperar | cativo e preso, foragido | o lugar do acusado, diante do juízo | madeira | 34 | – · 0/1 · 0/3 |  |
-| ◻ | testemunha · depor | testemunha | o lugar da testemunha | madeira | 34 | – · 0/1 · 0/3 |  |
-| ◻ | escriba/secretario · escrever | escriba | a mesa do escrivão, ao lado do juízo | madeira, material de escrever (**tinta**: egipcio, asteca) | 34 | – · 0/1 · 0/3 |  |
+| ◐ | testemunha · depor | testemunha | o lugar da testemunha | madeira | 34 | – · 1/1 · 3/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 12 |
+| ◐ | escriba/secretario · escrever | escriba | a mesa do escrivão, ao lado do juízo | madeira, material de escrever (**tinta**: egipcio, asteca) | 34 | – · 1/1 · 0/3 | romano palacio 12 m, grego palacio 12 m, egipcio palacio 12 m, asteca palacio 12 m, nordico palacio 12 m, classico palacio 12 m e mais 18 |
 | ◻ | preso · esperar | cativo e preso | a cela de espera | metal (bronze ou ferro) | 34 | – · 0/1 · 0/3 |  |
 | ◻ | governante · falar | quem governa, arauto | a varanda sobre a multidão | — | 40 | – · 0/1 · 0/3 |  |
 | ◻ | mensageiro · entregar | correio, mensageiro | a mesa do mestre do correio | madeira, material de escrever (**tinta**: egipcio, asteca) | 37 | – · 0/1 · 0/3 |  |
@@ -479,7 +479,7 @@ Nos mundos prontos: cidade, 471 postos em 78 prédios; metropole, 2875 postos em
 | | O posto | Quem | A peça | Os materiais | O patch | cidade · metropole · mega | Falta em |
 |---|---|---|---|---|---|---|---|
 | ✔ | tecelao · tecer ×3 | tecelão | os teares | madeira, lã | 32 | – · 6/6 · 12/12 |  |
-| ◻ | tecelao · fiar | tecelão | a roca e o fuso | madeira, lã, **linho e algodão** | 32 | – · 0/6 · 0/12 |  |
+| ◻ | tecelao · fiar | tecelão | a roca e o fuso | madeira, lã, linho e algodão | 32 | – · 0/6 · 0/12 |  |
 | ◻ | tecelao · tingir | tecelão | as tinas de tingir e o varal | madeira, **tintura (púrpura, índigo, ruiva)** | 32 | – · 0/6 · 0/12 |  |
 | ◻ | tecelao · guardar | alfaiate, tecelão | a prateleira dos panos feitos | madeira, tecido | 32 | – · 0/6 · 0/12 |  |
 | ◻ | tecelao/mercador · vender | quem compra | a frente da venda | madeira, tecido | 32 | – · 2/6 · 2/12 |  |
