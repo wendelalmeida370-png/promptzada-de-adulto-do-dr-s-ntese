@@ -77,18 +77,18 @@ function seatIn(b, v, pick) {
 // (up from the seat — the player walks —, and out of the house: the god's hand puts the body at the door's point outside)
 function standUp() { G.Avatar.input.mz = 1; frame(); G.Avatar.input.mz = 0; for (let k = 0; k < 20; k++) frame(); }
 function outOfHouse(b, v) { standUp(); G.Avatar.detach(); god(() => { const dr = G.Vg.door(b); v.inside = 0; v.x = dr[0]; v.y = dr[1]; }); G.Avatar.attach(v, 0); for (let k = 0; k < 6; k++) frame(); }
-// (a tavern of the snapshot where all of it can happen: a plan with seats and a counter, a keeper at the counter, a body; one with a dish on its shelf before
-// one with none that evening: the c2 orders a plate, T-2188)
+// (a tavern of the snapshot where all of it can happen: a plan with seats and a counter, a keeper at the counter, a body)
 let PICK = null;
-const prato = b => (T.cartaOf(b).some(x => x.sort === 'comer' && x.ok) ? 0 : 1);
-for (const b of taverns().sort((a, c) => prato(a) - prato(c))) { const kp = T.keeperOf(b); if (!kp || !T.atHand(b)) continue; const v = bodyFor(b); if (!v) continue; const sl = In.slots(b, 'comprar'); if (!sl.length) continue; PICK = { b: b.id, v: v.id }; break; }
+for (const b of taverns()) { const kp = T.keeperOf(b); if (!kp || !T.atHand(b)) continue; const v = bodyFor(b); if (!v) continue; const sl = In.slots(b, 'comprar'); if (!sl.length) continue; PICK = { b: b.id, v: v.id }; break; }
 if (!PICK) { ok('o retrato', false, 'nenhuma taverna aberta com taverneiro, balcão e um corpo com moedas'); process.exit(1); }
 const B = () => S().buildings.get(PICK.b); const OP = () => T.dia(B());
 const mine = () => { const v = Po.body(); const op = OP(); return v && op ? op.data.mesa[v.id] : null; };
+// (plates to order, from the town's store: the evening's people eat the three or four there are before the body's turn comes, T-2188)
+const pratos = () => god(() => { const r = 'b:' + B().id, f = 'f:' + G.Village.facOfSet(B().set), n = Math.floor(Math.min(8 - D.free(r, 'food'), D.free(f, 'food'), D.room(r, 'food'))); if (n > 0) D.move(f, r, 'food', n, { code: 'teste' }); });
 // (seated and the menu open: the common start of the cases)
 function toMenu() {
   const v = S().villagers.get(PICK.v); const r = seatIn(B(), v); if (!r.ok) return Object.assign({ fail: true }, r);
-  const got = until(() => { const s = T.corpo(Po.body()); return s && s.cv === 'carta'; }, 90);
+  const got = until(() => { const s = T.corpo(Po.body()); return s && s.cv === 'carta'; }, 90); pratos();
   return Object.assign(r, { got, s: T.carta(Po.body()) });
 }
 const order = (pred) => { const v = Po.body(); const s = T.carta(v); const it = s && s.items.find(x => x.ok && pred(x)); if (!it) return { it: null }; const ask = Po.apply(w => T.order(w, s.op, it.k, it.of)); until(() => !!ask.res, 2); return { it, r: ask.res }; };
@@ -118,7 +118,7 @@ if (on('c1') || on('c2')) {
   // ---------------- c2 a plate, from the order to the last mouthful ----------------
   if (!r.fail && on('c2')) {
     const op = OP().id; const t1 = S().clock; const h0 = v.hunger = 70; const coin0 = D.get(G.Eco.coinRef(v), 'moedas');
-    const { it, r: res } = order(x => x.sort === 'comer'); if (!it) { ok('c2 o pedido', false, 'nenhuma taverna com um prato na prateleira esta noite'); process.exit(1); }
+    const { it, r: res } = order(x => x.sort === 'comer');
     const m = mine(); let plateInHand = '', crate = false;
     // (the keeper back to the counter, the plate filled from the shelf into his hands — of the part asked —, brought in his hand)
     until(() => { const t = kp.task; if (t && t.type === 'atender' && t.st === 13 && kp.carry) { plateInHand = G.Inv.held(kp).mao || ''; crate = !(G.Inv.roundOf(kp) > 0); } return mine() && mine().cv === 'servido'; }, 120);
