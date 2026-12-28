@@ -21,6 +21,7 @@
 //  v14 quanto se desenha de cada vez: em máquinas e páginas rápidas e lentas, o que só respira nunca por alto, as duas metades de uma peça sempre do mesmo momento, e a atirada ao ar cai a tempo
 //  v15 a mão mais fina: a batida ao dobro, com quatro grãos num, fica bem mais perto da verdade (batida e alumiada ao dobro) do que a ligeira; só por um trabalhador de pé, uma vez cada face, sem
 //      mexer na peça que está na mão; e nunca na própria página
+//  v16 os sinais não são letras de ninguém: em cada um, o que não é um corpo fechado é um traço direito entre contas; e o relevo bate os mesmos do cunho de sempre
 //  No navegador: p1 quem bate é o trabalhador, fora da página · p2 sozinha respira, poucos graus · p3 vai com o dedo, para o lado do dedo, e a página não corre por baixo dele · p4 a página
 //  redesenhada no meio do gesto não a larga · p5 um toque a vira: a outra face, as outras palavras, um som · p6 fechada, tapada ou fora da tela, nada corre · p7 a quem pediu menos movimento:
 //  parada, inclinada, e responde ao toque · p8 nenhum erro de página, de console ou de módulo · p9 no voo desenha-se metade das linhas, e a peça está onde estava, com a mesma luz
@@ -266,6 +267,16 @@ parte('v15', () => {
   { // one that gets up late, when the page has already struck the two: the finer ones are asked of it then
     const P = mesa(48, true); abre(P); P.agora = 6000; P.passa(5); anda(P, 400); P.passa(0); anda(P, 400); if (!P.V.visto('bolsa').pronta || P.postas) mau.push('a página não bateu enquanto ele dormia'); P.acorda(); P.entrega(); P.entrega(); if (!P.V.visto('bolsa').fino || P.finas !== 2 || P.postas !== 2) mau.push(`acordou tarde: ${JSON.stringify([P.V.visto('bolsa'), P.postas, P.finas])}`); }
   ok('v15 a mão mais fina', !mau.length, `quanto cada batida está longe da verdade, a ligeira e a fina: ${conta.join('; ')} (de 255); ${mau.slice(0, 4).join('; ') || 'e só um trabalhador de pé a faz, uma vez cada face, sem mexer na peça'}`);
+});
+
+// (a hook, an arch or a zigzag left open is a letter as soon as the coin turns: L-2311d. What cannot be one, at no turn: a closed body, beads, a straight stroke between beads)
+parte('v16', () => {
+  const lista = a => [...fs.readFileSync(path.join(ROOT, a), 'utf8').match(/const SINAIS = \{([\s\S]*?)\n\s*\};?( Cu\.SINAIS|\n)/)[1].matchAll(/'(M[^']+)'/g)].map(m => m[1]), A = lista('js/cunho.js'), B = lista('js/cunho-vivo.js'), mau = [];
+  const lido = D => { const V = D.match(/[MLHVCZ]|-?\d*\.?\d+/g), P = []; let i = 0, c = '', L = null, x = 0, y = 0; while (i < V.length) { if (/[A-Z]/.test(V[i])) c = V[i++]; if (c === 'Z') { L.z = 1; continue; } if (c === 'H') x = +V[i++]; else if (c === 'V') y = +V[i++]; else { if (c === 'C') i += 4; x = +V[i++]; y = +V[i++]; } if (c === 'M') { P.push(L = []); c = 'L'; } L.push([x, y, c]); } return P; };
+  const letra = D => { let contas = 0, abertos = 0, corpos = 0; for (const L of lido(D)) { const r = Math.max(...L.map(p => Math.hypot(p[0] - L[0][0], p[1] - L[0][1]))); if (r < 0.3) contas++; else if (L.z) corpos++; else if (L.length === 2 && L[1][2] !== 'C') abertos++; else return 'uma linha aberta que dobra'; } return abertos && contas < 2 ? 'um traço sem contas' : contas + corpos ? '' : 'nada'; };
+  for (const D of A) { const q = letra(D); if (q) mau.push(`${D}: ${q}`); } if (A.join() !== B.join()) mau.push('o relevo bate outros sinais'); if (new Set(A).size !== A.length || A.length < 12) mau.push(`${A.length} sinais, ou repetidos`);
+  const velhos = ['M-2.400 -2.400H.4V0H2.400M-2.400 2.400H.4', 'M-2.4 1.5C-2.2 -3 2.2 -3 2.4 1.5M-1 1.6C-.9 -.8 .9 -.8 1 1.6', 'M0 -2.700V2.700']; if (!velhos.every(letra)) mau.push('a prova não vê um arco, um ângulo ou um traço só');
+  ok('v16 os sinais não são letras', !mau.length, `${A.length} sinais, os mesmos nos dois cunhos; ${mau.slice(0, 3).join('; ') || 'cada um é um corpo fechado, contas, ou um traço entre contas'}`);
 });
 
 // ------------------------------ the sheets for the eye ------------------------------
