@@ -410,7 +410,7 @@
   // that begins again at each arrival has no end, L-2548, L-2549)
   const saidas = new Map(); G.worldHooks.push(() => saidas.clear()); Vg.saidas = v => { const q = saidas.get(v.id); return q && q.b === v.inside && G.S.clock - q.t < 10 ? q.n : 0; };
   const contaSaida = v => { const q = saidas.get(v.id), k = G.S.clock; if (q && q.b === v.inside && k >= q.t && k - q.t < 10) { q.n++; q.t = k; } else saidas.set(v.id, { b: v.inside, n: 1, t: k }); };
-  function out(v, from, s, pace, run, m) { contaSaida(v); v.saiT = G.S.clock + s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s, pace, m: m || s * pace, until: v.saiT, run, x: v.x, y: v.y }); v.moving = false; v.path = null; }
+  function out(v, from, s, pace, run, m) { v.saiT = G.S.clock + s; ways.set(v.id, { b: v.inside, out: 1, from, to: null, s, pace, m: m || s * pace, until: v.saiT, run, x: v.x, y: v.y }); v.moving = false; v.path = null; contaSaida(v); }
   // (put down somewhere else by a hand in the middle of the walk out — the god's, a proof's —: there they are, and out of the building; put
   // down inside its own lot, in it still, with no walk. The walk's end would have brought them back to the door)
   Vg.posto = function (v) {
