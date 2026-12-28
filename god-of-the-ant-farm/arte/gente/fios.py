@@ -393,20 +393,24 @@ def raizes(Cp, H, q, malhas, lin, S, seed=11):
         c = np.array(H['sobrancelha'][0], float); xs = np.abs(pp[..., 0]); yc = np.interp(xs, c[:, 0], c[:, 1]); la = np.interp(xs, [c[0, 0] - 2, c[0, 0] + 3, c[2, 0], c[-1, 0]], [2., 4.2, 3.6, 1.2]) * (1.25 if q == 'pai' else 1); cenho = np.maximum(cenho, np.exp(-((pp[..., 1] - yc) / la) ** 2) * sst(c[0, 0] - 3, c[0, 0] + 4, xs) * sst(c[-1, 0] + 2, c[-1, 0] - 5, xs) * (pp[..., 0] * sg > 0) * (pp[..., 2] > -20) * vale * np.isin(zona, (0,)))
     # how much skin a point of the picture is
     gx, gy = np.gradient(P, axis=1), np.gradient(P, axis=0); area = np.linalg.norm(np.cross(gx, gy), axis=-1); area[~vale | (area > .8)] = 0; K = 2; R = np.zeros((px * K, px * K), F32); G_ = np.full((px * K, px * K), .5, F32)
-    def risca(den, por_cm2, compr, larg, rumo, forca):
-        w = (den * area).ravel(); tot = w.sum(); nn = int(tot / 100 * por_cm2)
+    def risca(den, por_cm2, compr, larg, rumo, forca, soma=False):
+        w = (den * area).ravel(); tot = w.sum(); nn = int(tot / 100 * por_cm2); livre = np.ones_like(R) if soma else None   # (soma: hairs that lie over one another cover more than one alone)
         if nn < 1: return
         k = r.choice(len(w), nn, p=w / tot); i, j = np.divmod(k, px); p, n = P[i, j], nrm(N[i, j]); d = rumo(p, n); d = nrm(d - n * (d * n).sum(1, keepdims=True)); Jx, Jy = gx[i, j], gy[i, j]; a, b_, c = (Jx * Jx).sum(1), (Jx * Jy).sum(1), (Jy * Jy).sum(1); det = np.maximum(a * c - b_ * b_, 1e-9); dx, dy = (d * Jx).sum(1), (d * Jy).sum(1); ux, uy = (c * dx - b_ * dy) / det, (a * dy - b_ * dx) / det; L = compr * r.uniform(.6, 1.3, nn); num = r.random(nn); mmpx = np.sqrt(area[i, j]); s = np.maximum(larg / mmpx * K / 2, .62); peso = np.minimum(larg / mmpx * K / 2 / .62, 1) * forca
         passos = 14; x0, y0 = (j + r.random(nn)) * K, (i + r.random(nn)) * K
         for t in np.linspace(0, 1, passos):
             x, y = x0 + ux * L * t * K, y0 + uy * L * t * K; xi, yi = np.floor(x).astype(int), np.floor(y).astype(int)
             for ax in (-1, 0, 1):
-                for ay in (-1, 0, 1): X, Y = np.clip(xi + ax, 0, px * K - 1), np.clip(yi + ay, 0, px * K - 1); v = np.exp(-(((X + .5 - x) ** 2 + (Y + .5 - y) ** 2) / (2 * (s * .8) ** 2))) * peso * (1 - .5 * t); m = v > R[Y, X]; R[Y[m], X[m]] = v[m]; G_[Y[m], X[m]] = num[m]
+                for ay in (-1, 0, 1): X, Y = np.clip(xi + ax, 0, px * K - 1), np.clip(yi + ay, 0, px * K - 1); v = np.exp(-(((X + .5 - x) ** 2 + (Y + .5 - y) ** 2) / (2 * (s * .8) ** 2))) * peso * (1 - .5 * t); m = v > (.12 if soma else R[Y, X]); G_[Y[m], X[m]] = num[m]; (np.multiply.at(livre, (Y, X), 1 - v) if soma else R.__setitem__((Y[m], X[m]), v[m]))
+        if soma: np.maximum(R, 1 - livre, out=R)
     M1 = Preso_rumo(Cp, H, q)
     risca(den, H['fios_cm2'], H['raiz_mm'], .10, M1, .85)
     risca(barba, 60, 1.0, .12, lambda p, n: rumo_barba(p, e) + r.normal(0, .3, p.shape), .9)
+    # the parting is a line of two to three millimetres as far as the brow: where the closed layer opens in a wedge, the short hairs of its two sides fill it, combed away from the line
+    longe = np.abs(P[..., 0]) / e; cunha = den * sst(1., 1.9, longe) * sst(13, 7, longe) * sst(48, 60, P[..., 2] / e) * (P[..., 1] / e > 45) if q == 'filha' else np.zeros_like(den)
+    risca(cunha, 230, 5.4, .13, lambda p, n: np.stack([np.sign(p[:, 0]), -.10 + 0 * p[:, 0], -.45 + 0 * p[:, 0]], 1) + r.normal(0, .13, p.shape), .95, soma=True)
     risca(np.where(cenho > .08, cenho, 0), 420, 4.5, .11, lambda p, n: np.stack([np.sign(p[:, 0]) * 1., .55 - .02 * (np.abs(p[:, 0]) - 10) * 1.3, 0 * p[:, 0]], 1) + r.normal(0, .15, p.shape), .75)
-    red = lambda a: a.reshape(px, K, px, K).mean((1, 3)); som = gaussian_filter(np.clip(den * H['sombra_couro'] + barba * .30 + cenho * .11, 0, 1), 1.2); img = np.stack([red(R), red(G_), som], -1)
+    red = lambda a: a.reshape(px, K, px, K).mean((1, 3)); som = gaussian_filter(np.clip(np.maximum(den * H['sombra_couro'], cunha * .52) + barba * .30 + cenho * .11, 0, 1), 1.2); img = np.stack([red(R), red(G_), som], -1)
     def quadros(rg, n):
         w = (np.maximum(barba - .06, 0) ** .7 * area).ravel(); k = rg.choice(len(w), n * 5, p=w / w.sum()); i, j = np.divmod(k, px); p = P[i, j]; fica = []; lado = 5.6
         for a in range(len(p)):

@@ -153,7 +153,23 @@ def sorri(R):
     A = G.viz(); W_ = ml.diags(1 / np.asarray(A.sum(1)).ravel()) @ A; D = Y - X; livre = np.ones(n, bool); livre[boca] = False; mexe = np.linalg.norm(D, axis=1) > .005
     for _ in range(3): E = .5 * D + .5 * (W_ @ D); g = livre & mexe; D[g] = E[g]
     for sg in (1, -1): D[G.aneis['olho', sg][3:].ravel()] = 0
-    return X + D
+    return X + solta(G, X, D) + estica(G, X)
+
+
+def solta(G, X, D, L=5.):
+    """The lid is held and the cheek under it climbs. Held at one ring, a dozen thin triangles turned inside out under each eye and shone like two pins: within five millimetres of the lid the skin takes, little by little, the way of the lid itself."""
+    from scipy.spatial import cKDTree
+    a = np.unique(np.concatenate([G.aneis['olho', sg][3] for sg in (1, -1)])); d, k = cKDTree(X[a]).query(X); w = sst(0, L, d)
+    for sg in (1, -1): w[G.aneis['olho', sg][3:].ravel()] = 1
+    return D * w[:, None] + D[a[k]] * (1 - w)[:, None]
+
+
+def estica(G, X, fino=.36, largo=.10, recua=1.6, sobe=2.2):
+    """What the pull of a smile does to the lips and the solid alone does not: from corner to corner they grow longer and thin, lie flatter on the teeth, and the corners go up, and back round them. In millimetres, for a whole smile."""
+    M = X[G.aneis['linha', 1]]; M = M[np.argsort(M[:, 0])]; c, hw = (M[0, 0] + M[-1, 0]) / 2, (M[-1, 0] - M[0, 0]) / 2; u = (X[:, 0] - c) / hw; a = np.abs(u); v = X[:, 1] - np.interp(X[:, 0], M[:, 0], M[:, 1])
+    b = v[G.aneis['boca', 1][3]]; hc, hb = b.max(), -b.min(); face = sst(M[:, 2].min() - 34, M[:, 2].min() - 14, X[:, 2])   # (the red of the lips: so much over the line, so much under it)
+    perto = lambda f: np.where(v > 0, sst(hc + f, hc, v), sst(hb + f + 2, hb, -v)); y = np.clip(v, -hb, hc)
+    D = np.stack([largo * hw * np.where(a < 1, u, np.sign(u) * sst(2.1, 1., a)) * perto(13.), -fino * y * perto(11.) * sst(1.4, .95, a) + sobe * sst(.35, 1.05, a) * sst(2.1, 1.15, a) * perto(13.), -recua * sst(.4, 1., a) * sst(2., 1.1, a) * perto(13.) - .5 * sst(1., .4, a) * perto(6.)], 1); return D * face[:, None]
 
 
 def olhos_sorriem(R):
@@ -163,7 +179,7 @@ def olhos_sorriem(R):
         _, li, _ = R.linha[sg]; A = G.aneis['olho', sg]; b, t = li['baixo'], li['t']
         for i, h in {3: .10, 4: .32, 5: .62, 6: .55, 7: .22}.items(): n[A[i]] = h * b * np.sin(np.pi * t) ** .8
         e = R.ao_olho(sg, X); p = np.exp(-((e[:, 0] - 2) / 17) ** 2 - ((e[:, 1] + 17) / 8) ** 2) * (e[:, 2] > -6); fora = ~np.isin(np.arange(G.n), A[3:].ravel()); n += .5 * p * fora; Y[:, 1] += .55 * p * fora
-    return X + Y + R.N * n[:, None]
+    return X + solta(G, X, Y + R.N * n[:, None])
 
 
 def labios(R, fundo=2.1):

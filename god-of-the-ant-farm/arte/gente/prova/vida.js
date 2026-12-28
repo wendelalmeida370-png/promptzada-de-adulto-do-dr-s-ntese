@@ -15,21 +15,22 @@
 
   // ------------------------------ the skin with every form ------------------------------
   const nua = GP.malhaDaPele, VAZIA = { k: '', d: '', e: 1 };
-  // how far each point of the skin goes in a form, and how its normal turns: { P, N } (three numbers a point)
-  function caminho(d, g, I0, f) {
+  // how far each point of the skin goes in a form, and how its normal turns: { P, N } (three numbers a point). ate: the measure at which the normal is asked (a smile is nearly always half a smile:
+  // the normal of the whole one, taken by four tenths, lit folds that are not there)
+  function caminho(d, g, I0, f, ate = 1) {
     const p = g.attributes.position.array, n = p.length / 3, P = new Float32Array(n * 3), N = new Float32Array(n * 3); if (!f) return { P, N };
     const k = GP.abre(f.k, Uint32Array), w = GP.abre(f.d, Int16Array), mexe = new Uint8Array(n); for (let i = 0; i < k.length; i++) { mexe[k[i]] = 1; for (let j = 0; j < 3; j++) P[k[i] * 3 + j] = w[i * 3 + j] * f.e; }
     // (the normal by the angle of each triangle at the point, before and after; the two sides of a seam of the uv add up as one)
     const A = new Float32Array(n * 3), B = new Float32Array(n * 3), q = new Float32Array(9), soma = (O, a, b, e) => { const ux = q[b] - q[a], uy = q[b + 1] - q[a + 1], uz = q[b + 2] - q[a + 2], vx = q[e] - q[a], vy = q[e + 1] - q[a + 1], vz = q[e + 2] - q[a + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z) || 1e-12, an = Math.atan2(l, ux * vx + uy * vy + uz * vz) / l; O[0] = x * an; O[1] = y * an; O[2] = z * an; }, o = [0, 0, 0], irmao = g.userData.irmao;
-    for (let i = 0; i < I0.length; i += 3) { const t = [I0[i], I0[i + 1], I0[i + 2]]; if (!(mexe[t[0]] || mexe[t[1]] || mexe[t[2]])) continue; for (const [O, por] of [[A, 0], [B, 1]]) { for (let c = 0; c < 3; c++) for (let j = 0; j < 3; j++) q[c * 3 + j] = p[t[c] * 3 + j] + (por ? P[t[c] * 3 + j] : 0); for (let c = 0; c < 3; c++) { soma(o, c * 3, ((c + 1) % 3) * 3, ((c + 2) % 3) * 3); const r = irmao[t[c]] * 3; O[r] += o[0]; O[r + 1] += o[1]; O[r + 2] += o[2]; } } }
-    for (let i = 0; i < n; i++) { const r = irmao[i] * 3, la = Math.hypot(A[r], A[r + 1], A[r + 2]), lb = Math.hypot(B[r], B[r + 1], B[r + 2]); if (la && lb) for (let j = 0; j < 3; j++) N[i * 3 + j] = B[r + j] / lb - A[r + j] / la; } return { P, N };
+    for (let i = 0; i < I0.length; i += 3) { const t = [I0[i], I0[i + 1], I0[i + 2]]; if (!(mexe[t[0]] || mexe[t[1]] || mexe[t[2]])) continue; for (const [O, por] of [[A, 0], [B, 1]]) { for (let c = 0; c < 3; c++) for (let j = 0; j < 3; j++) q[c * 3 + j] = p[t[c] * 3 + j] + (por ? P[t[c] * 3 + j] * ate : 0); for (let c = 0; c < 3; c++) { soma(o, c * 3, ((c + 1) % 3) * 3, ((c + 2) % 3) * 3); const r = irmao[t[c]] * 3; O[r] += o[0]; O[r + 1] += o[1]; O[r + 2] += o[2]; } } }
+    for (let i = 0; i < n; i++) { const r = irmao[i] * 3, la = Math.hypot(A[r], A[r + 1], A[r + 2]), lb = Math.hypot(B[r], B[r + 1], B[r + 2]); if (la && lb) for (let j = 0; j < 3; j++) N[i * 3 + j] = (B[r + j] / lb - A[r + j] / la) / ate; } return { P, N };
   }
   GP.malhaDaPele = function (c) {
     const dp = c.pac('pele:' + c.quem), f = c.pac('formas:' + c.quem); if (dp && f && f.de === dp.v.length + ':' + dp.v.slice(4000, 4064)) { dp.formas = f.formas; dp.palpebra = f.palpebra; } // (the forms made apart, on this same skin)
     const d = c.pac('pele:' + c.quem); if (!d) return null; if (!d.formas.sorriso_e) return nua(c); const X = c.THREE;
     const g = nua({ ...c, pac: k => (k === 'pele:' + c.quem ? { ...d, formas: { pisca: [VAZIA, VAZIA, VAZIA], olha_baixo: VAZIA, sorriso: VAZIA, respira: VAZIA } } : c.pac(k)) }), p = g.attributes.position.array, irmao = new Uint32Array(p.length / 3), onde = new Map();
     for (let i = 0; i < irmao.length; i++) { const k = `${Math.round(p[i * 3] * 2e5)},${Math.round(p[i * 3 + 1] * 2e5)},${Math.round(p[i * 3 + 2] * 2e5)}`; if (!onde.has(k)) onde.set(k, i); irmao[i] = onde.get(k); } g.userData.irmao = irmao;
-    const I0 = GP.abre(d.niveis[0].i, Uint32Array), F = d.caminhos = d.caminhos || Object.fromEntries(NOMES.map(n => [n, caminho(d, g, I0, forma(d.formas, n))])); d.repouso = { p, n: g.attributes.normal.array };
+    const I0 = GP.abre(d.niveis[0].i, Uint32Array), F = d.caminhos = d.caminhos || Object.fromEntries(NOMES.map(n => [n, caminho(d, g, I0, forma(d.formas, n), /^(sorriso|olhos)/.test(n) ? 0.45 : 1)])); d.repouso = { p, n: g.attributes.normal.array };
     const at = (a, nome) => { const b = new X.BufferAttribute(a, 3); b.name = nome; return b; }; g.morphAttributes.position = NOMES.map(n => at(F[n].P, n)); g.morphAttributes.normal = NOMES.map(n => at(F[n].N, n)); g.morphTargetsRelative = true; g.userData.palpebra = d.palpebra; return g;
   };
 
@@ -37,7 +38,7 @@
   // The upper lid has one number, how shut it is, and both the gaze and the blink write it: from where the gaze put it, the blink takes it the rest of the way.
   const naTabela = (T, x) => { const g = T.graus, f = T.fecho; if (x <= g[0]) return f[0]; for (let i = 1; i < g.length; i++) if (x <= g[i]) return mix(f[i - 1], f[i], (x - g[i - 1]) / (g[i] - g[i - 1])); return f[f.length - 1]; };
   GP.pesosDaPele = function (d, v) {
-    v = v || {}; const T = d.palpebra || d, alto = (v.olhar && v.olhar[1]) || 0, p = prende01(v.pisca || 0), s = v.sorriso || 0, l = v.lados || [1, 0.8], ol = v.olhos === undefined ? s * 0.55 : v.olhos;
+    v = v || {}; const T = d.palpebra || d, alto = (v.olhar && v.olhar[1]) || 0, p = prende01(v.pisca || 0), s = v.sorriso || 0, l = v.lados || [1, 0.8], ol = v.olhos === undefined ? s : v.olhos;
     let u0 = naTabela(T, alto); if (u0 < 0) u0 *= sst(-2, 6, alto) * 0.6 + 0.4; u0 += 0.05 * ol * (1 - u0); const u = u0 + (1 - u0) * p, k = Math.max(0, u) * 3, q = i => Math.max(0, 1 - Math.abs(k - i)), baixo = Math.max(-0.22, Math.min(1.25, -alto / 25));
     return { aberta: u < 0 ? 1 + u / SOBE : q(0), pisca1: q(1), pisca2: q(2), pisca3: k >= 3 ? 1 : q(3), olha_cima: u < 0 ? -u / SOBE : 0, desce: (baixo + Math.max(0, u0) / 2.3) * (1 - p), sorriso_e: s * l[0], sorriso_d: s * l[1], olhos: ol * (1 - 0.6 * p), testa: v.testa || 0, respira: v.respira || 0, labios: 1 - prende01(v.fala || 0),
       // (the names of whoever knows only the first six)
@@ -119,7 +120,7 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
     v.pisca = 0; for (const p of M.P) if (t >= p.t && t < p.t + .33) v.pisca = Math.max(v.pisca, curvaPisca(t - p.t, p.k));
     // the smile: first in the eyes, then in one corner, then in the other; it does not go away all at once
     const S = el ? [[11.0, 1.7, .60], [12.9, 1.6, .85], [15.3, 1.5, .50], [18.3, 1.8, .18]] : [[7.0, 1.4, .12], [10.0, 1.5, .62], [11.8, 1.8, .98], [15.6, 1.6, .72], [18.6, 1.9, .25]], ate = (atraso, dura) => { let x = 0; for (const [q, u, k] of S) x = mix(x, k, rampa(t, q + atraso, q + atraso + u * dura)); return x; }, forte = ate(0, 1), fraco = ate(.22, 1.1);
-    v.sorriso = Math.max(forte, fraco, 1e-4); v.lados = el ? [.78 * fraco / v.sorriso, forte / v.sorriso] : [forte / v.sorriso, .80 * fraco / v.sorriso]; v.olhos = ate(-.25, 1.3) * 1.05;
+    v.sorriso = Math.max(forte, fraco, 1e-4); v.lados = el ? [.78 * fraco / v.sorriso, forte / v.sorriso] : [forte / v.sorriso, .80 * fraco / v.sorriso]; v.olhos = ate(-.25, 1.3) * (el ? 1.05 : .78);
     // the brow: his goes up a little when he feels her look, and stays a hair; hers, when the smile comes
     v.testa = el ? .55 * rampa(t, 7.95, 8.35) - .33 * rampa(t, 8.6, 9.9) - .22 * rampa(t, 14.9, 15.6) : .30 * rampa(t, 9.9, 10.6) - .18 * rampa(t, 11.4, 13) - .12 * rampa(t, 18.4, 19.4);
     // (and the blood comes up a little in the one who is looked at: slowly, and goes slower)

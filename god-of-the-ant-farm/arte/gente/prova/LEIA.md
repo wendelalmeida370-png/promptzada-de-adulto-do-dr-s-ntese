@@ -140,6 +140,9 @@ As emendas têm dono aqui, e cada uma já foi um defeito que se via:
 - **O alto do ombro da túnica não tem buraco nem faixa preta.** A dobra que nascia na ponta da fenda virava-se para dentro logo na beira, e via-se o avesso dela, preto: ali abre-se, e só um palmo abaixo volta a ser dobra (`abre`, no `pano.py`).
   A costura vai até onde o pescoço começa (`fecha`): antes, a frente e as costas ficavam a três dedos uma da outra. No ombro em que a gola dela cai aberta, nada disto se faz. A sombra que o pano faz é
   lançada de sete milímetros para dentro (`pano.js`), menos a da bainha: essa olha para dentro, e empurrada saía por cima do ombro numa faixa preta.
+- **O sorriso** não dobra a pele debaixo dos olhos: a pálpebra e a maçã sobem juntas (`solta`, no `formas.py`), e a normal de uma forma do sorriso pede-se a meio dele, que é como ele quase sempre está
+  (`caminho`, no `vida.js`): a do sorriso inteiro, tomada por quatro décimos, acendia pregas que não existem. Ao esticar, os lábios afinam e os cantos vão para trás e para cima (`estica`).
+- **O risco do cabelo** é uma linha de dois a três milímetres até à testa: onde a massa se abre em cunha, os fios curtos dos dois lados, pintados na pele, enchem-na (`cunha`, em `raizes`, no `fios.py`).
 - **A bainha virada do decote** é lisa: à volta da beira a imagem da trama é um só lugar esticado, e cada fio era um dente branco (`pano.js`). E segue o pano a que está cosida, com três fileiras de
   pontos entre a beira e o fim (`meio`, em `veste`, no `pano.py`): numa tira direita de três centímetros, as ondas do pano atravessavam-na em manchas com forma de letra.
 - **O remendo dele** é outro fio na mesma trama, metade mais grosso e um décimo mais claro, com cada ponta onde calhou: um quadriculado grande e claro lê-se como defeito da imagem.
