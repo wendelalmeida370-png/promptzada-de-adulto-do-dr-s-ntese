@@ -40,20 +40,21 @@
 //     What judges it is the eye of the book: the lens of who plays,
 //     0.95 m behind who stopped in the doorway, a pace to the far
 //     side. The way up goes by the side the door says (subidaDe:
-//     the windows stand off it, and a flight never hides more than
-//     a tenth of the people's piece); only where from there that
+//     the windows stand off it, and it never hides more than a
+//     tenth of the people's piece); only where from there that
 //     eye loses that piece, their wall or the sign does it go by
 //     the other.
 //
 //     { povo, subida, lv, room, espelho: 1 in the mirror, nivel: 1
-//       the Roman's second try, a bench where the table had no wall,
-//       heroi: the people's piece; sinal: the trade's sign; parede:
-//       the people's own wall — the niche of the house's spirits,
-//       the cups, the busts, the hands —; postos: every piece by its
-//       name here; folha: 'perto' | 'longe', the side of the street
-//       door its leaf hangs on (D-1496); falta: [names] the room did
-//       not hold, 'parede' and 'sinal' among them; rolos: { r, face }
-//       the corner the mats are rolled up in by day, or null }
+//       a people's second try — the Roman's bench where the table had
+//       no wall, the Nile's smaller mat —, heroi: the people's piece;
+//       sinal: the trade's sign; parede: the people's own wall — the
+//       niche of the house's spirits, the cups, the busts, the hands
+//       —; postos: every piece by its name here; folha: 'perto' |
+//       'longe', the side of the street door its leaf hangs on
+//       (D-1496); falta: [names] the room did not hold, 'parede' and
+//       'sinal' among them; rolos: { r, face } the corner the mats
+//       are rolled up in by day, or null }
 //     The names: heroi, fogo (where the hero is no fire), mesa,
 //     banco, banco2, jarros, arca, mo (the mill), altar, tronco (the
 //     Nile's painted trunk), riscos and ganchos (the north's carved
@@ -102,17 +103,24 @@
   };
   const caixa = c => [c[0], c[1], c[0] + c[2], c[1] + c[3]], lado = (c, q) => (c[0] < 0.1 ? 'E' : c[0] + c[2] > q.W - 0.1 ? 'D' : 'M'); // (by which wall: E the near one, D the far one, M the middle of the room)
   // the side a way up takes: the near one — the door's own dark corner, §2.1 —, wherever the people's piece, moved no farther than it moves,
-  // leaves that corner and its foot free; else the far one. A flight takes it only where the eye still has the people's piece past it, all but a tenth: with the
-  // door in the corner it stood across the Roman's stove (the book's R2 — the same house, the flight by the far wall: L-2904u). Told by the door alone, for the windows are opened with the
+  // leaves that corner and its foot free; else the far one. And only where the eye still has the people's piece past what goes up, all but a tenth: with the
+  // door in the corner a flight stood across the Roman's stove (the book's R2 — the same house, the flight by the far wall: L-2904u —, and the Nile's ladder across the bed of its altar, L-2904y). Told by the door alone, for the windows are opened with the
   // shell, before a piece is laid (P.janelas); P.quadro tries that side first, so what goes up stands off the windows: before, it stood before one in 353 of 451 (L-2904c)
   const degraus = (c, H) => { const [x, y, w, d] = c, out = [], n = Math.max(2, Math.round(H / 0.19)), T = 0.055, nariz = f => H / n + H * f - 0.005; for (let k = 0; k < n; k++) out.push([x + T, y + d * k / n, H * (k + 1) / n - 0.045, x + w - T, y + d * (k + 1) / n, H * (k + 1) / n]);
     for (const a of [x, x + w - T]) for (let k = 0; k < 14; k++) out.push([a, y + d * k / 14, Math.max(0, nariz(k / 14) - 0.26), a + T, y + d * (k + 1) / 14, Math.min(H, nariz((k + 1) / 14))]); return out; }; // (a flight of so high, step by step and its two strings: one sees between them)
-  // (how much of the people's piece it takes from the eye: rays to its front and, as far as it lies to the eye, to its top — the steps are thin, few rays pass or hit them by luck)
-  const risca = (q, c, H, he) => { const p = he.c, h = he.it.h, E = q.olho, cima = p[3] * Math.max(0, E[2] - h) / Math.max(1, p[1] + p[3] / 2 - E[1]), R = []; for (let i = 0; i < 24; i++) for (let j = 0; j < 9; j++) { const x = p[0] + p[2] * (i + 0.5) / 24, s = (h + cima) * (j + 0.5) / 9; R.push(s < h ? [x, p[1], s] : [x, p[1] + p[3] * (s - h) / cima, h]); }
-    const v = ve(q, [], R); return v ? 1 - ve(q, [{ p: null, b: [c[0], c[1], 0, c[0] + c[2], c[1] + c[3], H], partes: degraus(c, H) }], R) / v : 0; };
+  // (a ladder of so high, by its two rails and its rungs; and what goes up in a house, either of them: H from this floor to the one it comes to — a loft's ladder stands 0.9 m over its edge)
+  const demao = (c, H) => { const [x, y, w, d] = c, out = [], n = Math.max(2, Math.round(H / 0.28)), a = f => y + 0.08 + (d - 0.16) * f; for (let k = 0; k < 14; k++) for (const e of [x + 0.03, x + w - 0.09]) out.push([e, a(k / 14) - 0.02, H * k / 14, e + 0.06, a((k + 1) / 14) + 0.02, H * (k + 1) / 14]);
+    for (let k = 1; k < n; k++) out.push([x + 0.06, a(k / n) - 0.02, H * k / n - 0.02, x + w - 0.06, a(k / n) + 0.02, H * k / n + 0.02]); return out; };
+  const sobida = (q, c, H) => { const topo = q.sub === 'jirau' ? H + 0.9 : q.sub === 'telhado' ? H - 0.02 : H; return { b: [c[0], c[1], 0, c[0] + c[2], c[1] + c[3], topo], partes: q.sub === 'lanco' ? degraus(c, H) : demao(c, topo) }; };
+  // (how much of the people's piece it takes from the eye)
+  const risca = (q, c, H, he) => {
+    const k = [c[0], c[1], H].concat(he.c.slice(0, 4), he.it.h).join(); if (q.riscas[k] !== undefined) return q.riscas[k]; // (the same place is asked at every try)
+    const E = q.olho, w = sobida(q, c, H), P = raios(q, solido(he), 32, 12); return (q.riscas[k] = P.length ? P.filter(p => { const d = [p[0] - E[0], p[1] - E[1], p[2] - E[2]]; return corta(E, d, w.b) && w.partes.some(b => corta(E, d, b)); }).length / P.length : 0);
+  };
+  const RISCO = 0.093, sobeH = q => (q.sub === 'jirau' ? q.viga : q.pe) + 0.2; // (the law is a tenth, and this account may be a hundredth off the judge's; how high a house's way up goes, before there is a storey to ask)
   const subidaDe = q => {
     const S = SOBE[q.sub] ? SOBE[q.sub](q) : []; if (!S.length) return ''; const H = RECEITA[q.povo](q, 0).map((t, k) => (Array.isArray(t.c) && (t.nome === 'heroi' || t.nome === 'fogo') ? { h: (t.x && t.x.h) || IT[t.k].h || 0.5, c: k ? t.c.slice(0, 3) : t.c } : null)).filter(Boolean), so = [q.u - q.dw / 2 - 0.12, 0, q.u + q.dw / 2 + 0.12, 0.85];
-    for (const l of ['E', 'D']) for (const c of S) { const b = caixa(c), pe = [(b[0] + b[2]) / 2 - 0.4, c[1] - 0.8, (b[0] + b[2]) / 2 + 0.4, c[1]]; if (lado(c, q) !== l || c[1] < 0.66 || (l === 'E' && q.sub === 'telhado' && c[1] > 1.3) || over(b, so) || !H.every(t => { const h = t.c.find(h => !over(caixa(h), b) && !over(caixa(h), pe)); return h && !(l === 'E' && q.sub === 'lanco' && risca(q, c, q.pe + 0.2, { c: h, it: { h: t.h } }) > 0.1); })) continue; return l; } // (a ladder farther in, past the fire, is no first place: the walls there are the jars' and the altar's)
+    for (const l of ['E', 'D']) for (const c of S) { const b = caixa(c), pe = [(b[0] + b[2]) / 2 - 0.4, c[1] - 0.8, (b[0] + b[2]) / 2 + 0.4, c[1]]; if (lado(c, q) !== l || c[1] < 0.66 || (l === 'E' && q.sub === 'telhado' && c[1] > 1.3) || over(b, so) || !H.every(t => { const h = t.c.find(h => !over(caixa(h), b) && !over(caixa(h), pe)); return h && !(l === 'E' && risca(q, c, sobeH(q), { c: h, it: { h: t.h } }) > RISCO); })) continue; return l; } // (a ladder farther in, past the fire, is no first place: the walls there are the jars' and the altar's)
     return 'D';
   };
   // how each people opens its room to the day — vao: [width, height, sill] of a window by the street and at a side; alta: [width, sill] of the one in the wall
@@ -170,14 +178,14 @@
       { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'EDFR').concat(menor(q, ja, 0.7, 0.5, 'EDFR')) },
       { nome: 'arca', k: 'arca', c: ja => paredes(q, ja, 0.9, 0.5, 'REDF', 1).concat(menor(q, ja, 0.68, 0.45, 'REDF', 1)) },
     ],
-    egipcio: q => [
+    egipcio: (q, nivel) => [
       { nome: 'heroi', k: 'cama-altar', c: desliza(q.u, 0.85, q.W - 0.85, 0.5).map(x => [faixa(x - 0.85, 1.7, q.W), q.D - 0.85, 1.7, 0.85, 'S']) },
       sobe(q),
       { nome: 'fogo', fogo: 1, k: 'fogareiro', c: ja => paredes(q, ja, 0.6, 0.6, 'EDR', 1) },
       { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'DER').concat(menor(q, ja, 0.7, 0.5, 'DER')) },
       { nome: 'mo', op: 1, k: 'mo-banco', c: ja => paredes(q, ja, 0.9, 0.5, 'DER', 1) },
       { nome: 'tronco', op: 1, k: 'tronco', x: { h: q.pe }, c: ([{ c: h }]) => [[h[0] + h[2] - 0.18, h[1] - 0.2, 0.18, 0.18, 'S'], [h[0] + h[2] + PAR, h[1] - 0.1, 0.18, 0.18, 'S'], [h[0], h[1] - 0.2, 0.18, 0.18, 'S']] },
-      { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.05, 0.85].flatMap(y => seq(cl(q.u - 0.45, 0, q.W - 0.9), q.W - 0.9, 0.1).map(x => [x, y, 0.9, 0.9, 'S'])) },
+      { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.05, 0.85].flatMap(y => seq(cl(q.u - 0.45, 0, q.W - 0.9), q.W - 0.9, 0.1).map(x => (nivel ? [x, y, 0.75, 0.75, 'S'] : [x, y, 0.9, 0.9, 'S']))) },
     ],
     asteca: q => [
       { nome: 'heroi', fogo: 1, k: 'tres-pedras', c: (q.sub === 'jirau' ? [q.jir - 0.55] : [1.0, 1.1, 1.2, 0.95]).flatMap(y => desliza(q.u, 0.35, q.W - 0.35).map(x => [x - 0.35, y, 0.7, q.sub === 'jirau' ? 0.55 : 0.7, 'S'])) },
@@ -224,13 +232,23 @@
   const diantede = (c, q, vaos) => vaos.some(v => (v.f === 'E' ? c[0] < 0.3 : v.f === 'W' && c[0] + c[2] > q.W - 0.3) && Math.min(v.b, c[1] + c[3]) - Math.max(v.a, c[1]) > 0.02);
   // what the eye of the book sees of a thing (q.olho, the game's own lens, 58°, aimed 1.19 m high 3 m on), by rays to points of its face, P, against the boxes T: 0 to
   // 1 — whose own box is nothing in its way (eu). The proofs have their own account, ray by ray over the whole frame (qa/casa-olho.js): this one is for choosing
-  const corta = (E, d, b) => { let t0 = 1e-4, t1 = 0.995; for (let k = 0; k < 3; k++) { if (Math.abs(d[k]) < 1e-9) { if (E[k] < b[k] || E[k] > b[k + 3]) return false; continue; } let a = (b[k] - E[k]) / d[k], c = (b[k + 3] - E[k]) / d[k]; if (a > c) { const t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return false; } return true; };
+  const corta = (E, d, b, ate) => { let t0 = 1e-4, t1 = ate || 0.995; for (let k = 0; k < 3; k++) { if (Math.abs(d[k]) < 1e-9) { if (E[k] < b[k] || E[k] > b[k + 3]) return 0; continue; } let a = (b[k] - E[k]) / d[k], c = (b[k + 3] - E[k]) / d[k]; if (a > c) { const t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return 0; } return t0; };
   const ve = (q, T, P, eu) => { const E = q.olho; let n = 0; for (const p of P) { const d = [p[0] - E[0], p[1] - E[1], p[2] - E[2]], z = d[1] * 0.9947 - d[2] * 0.1028; if (z < 0.05 || Math.abs(d[0]) > 0.985 * z || Math.abs(d[1] * 0.1028 + d[2] * 0.9947) > 0.554 * z) continue; if (!T.some(o => (!eu || o.p !== eu) && corta(E, d, o.b) && (!o.partes || o.partes.some(b => corta(E, d, b))))) n++; } return P.length ? n / P.length : 0; };
   const face = (c, z0, z1, n, m) => { n = n || 4; m = m || 3; const out = []; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = (i + 0.5) / n, z = z0 + (z1 - z0) * (j + 0.5) / m; out.push(c[4] === 'W' ? [c[0], c[1] + c[3] * a, z] : c[4] === 'E' ? [c[0] + c[2], c[1] + c[3] * a, z] : [c[0] + c[2] * a, c[1], z]); } return out; };
   const rosto = (p, n) => { n = n || 4; const c = p.c, h = p.it.h, out = []; for (let i = 0; i < n; i++) { const x = c[0] + c[2] * (i + 0.5) / n; for (const k of [0.3, 0.8]) out.push([x, c[1], h * k]); out.push([x, c[1] + c[3] / 2, h]); } return out; }; // (a piece on the floor: its side to the street, which is the eye's, and its top)
+  // (the last word on a picture, and what goes up before it, asked of more: where the rays spread over all the eye sees of a box come to it — each row and each column of them a little off
+  // the one before, for a ladder's rail is no wider than they stand apart, and in a plain grid it hid a whole column or none: 6 in a hundred where the judge said 9, L-2904y. The thirty points of a face, two thirds of them on
+  // its side, said sixteen in a hundred too much of the north's long fire, which is nearly all top, and a picture of 55 was taken for one of 60: L-2904x)
+  const raios = (q, b, nx, ny) => {
+    const E = q.olho, out = [], meio = v => (0.5 + v * 0.618034) % 1; let a0 = 9, a1 = -9, u0 = 9, u1 = -9;
+    for (let k = 0; k < 8; k++) { const x = b[k & 1 ? 3 : 0] - E[0], y = b[k & 2 ? 4 : 1] - E[1], z = b[k & 4 ? 5 : 2] - E[2], f = y * 0.9947 - z * 0.1028; if (f < 0.05) return out; const a = x / f, u = (y * 0.1028 + z * 0.9947) / f; a0 = Math.min(a0, a); a1 = Math.max(a1, a); u0 = Math.min(u0, u); u1 = Math.max(u1, u); }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const a = a0 + (a1 - a0) * (i + meio(j)) / nx, u = u0 + (u1 - u0) * (j + meio(i)) / ny, d = [a, 0.9947 + 0.1028 * u, 0.9947 * u - 0.1028], t = corta(E, d, b, 99); if (t) out.push([E[0] + a * t, E[1] + d[1] * t, E[2] + d[2] * t]); }
+    return out;
+  };
+  const solido = (p, z0, z1) => { const c = p.c || p; return [c[0], c[1], z0 || 0, c[0] + c[2], c[1] + c[3], z1 || p.it.h]; };
   // (the leaf of the street door, open 83° on its jamb, the near or the far one, hung in the wall's middle)
   const folhaDe = (q, f) => { const s = f === 'perto' ? 1 : -1, x0 = q.u - s * q.dw / 2, out = []; for (let k = 0; k < 6; k++) { const a = x0 + s * q.dw * 0.1219 * k / 6, b = x0 + s * q.dw * 0.1219 * (k + 1) / 6; out.push({ p: null, b: [Math.min(a, b) - 0.02, -q.fora / 2 + q.dw * 0.9925 * k / 6, 0, Math.max(a, b) + 0.02, -q.fora / 2 + q.dw * 0.9925 * (k + 1) / 6, 2.0] }); } return out; };
-  const NIVEIS = { romano: 2 }; // (the Roman's second try: a bench to eat on where the table by the wall does not go)
+  const NIVEIS = { romano: 2, egipcio: 2 }; // (the second try: the Roman's, a bench to eat on where the table by the wall does not go; the Nile's, the small mat — L-2904w)
   // the tries, in order, till one holds — tudo: the whole recipe, the pieces that may be left out (op) too; justo: each in the corners and snug beside
   // the others only, else all along the walls, and a smaller chest, fewer jars where those do not go (menor); mesa: the mat of the meal laid last, after
   // the walls, or right after the way up; largo: the places a piece takes before the one laid before it is moved; teto, cada: the pieces asked of the
@@ -254,7 +272,7 @@
     // carry, the eye that judges it (§2.1: 0.95 m behind who stops in the doorway, 0.60 m to the far side, 1.50 m high)
     _conta(povo, subida, o, lv, r) {
       const e = this.entrance, L0 = this.lvl(lv), W = r3(r[2] - r[0]), D = r3(r[3] - r[1]), u0 = r3(e.u - r[0]), flip = u0 > W / 2 + 1e-6, alto = (L0 && L0.h) || 2.4;
-      const q = { povo: RECEITA[povo] ? povo : 'classico', W, D, u: flip ? r3(W - u0) : u0, dw: e.w, sub: SOBE[subida] ? subida : 'terreo', jir: o.jir !== undefined ? o.jir : In.jirauDe(D), pe: alto, fora: r3(e.v - r[3]), flip };
+      const q = { povo: RECEITA[povo] ? povo : 'classico', W, D, u: flip ? r3(W - u0) : u0, dw: e.w, sub: SOBE[subida] ? subida : 'terreo', jir: o.jir !== undefined ? o.jir : In.jirauDe(D), pe: alto, fora: r3(e.v - r[3]), flip, riscas: {} };
       // (a piece, the i-th of its recipe, stands a hair to the far side of its place, or off the far wall, each its own — a fifth of a millimetre and up —: the engine
       // asks its distances in whole centimetres, and one that is just so many fell to one side of the line in a house and to the other in its mirror: two in 150 were not each other's)
       q.can = (c, i) => { const k = !c[2] ? 0 : (0.0002 + 0.00007 * (i || 0)) * (c[0] + c[2] > W - 0.001 ? -1 : 1), a = c[0] + k, x = flip ? W - a - c[2] : a; return [r[0] + x, r[3] - c[1] - c[3], r[0] + x + c[2], r[3] - c[1]]; }; q.olha = f => FACE[flip ? ESPELHO[f] : f];
@@ -295,8 +313,9 @@
         // (by the side the door says, and — where from there the eye loses the people's piece or the sign, a window stands behind what goes up, or fewer than asked sleep in
         // the room (o.lugares) — by the other, then with the Nile's trunk and the people's piece at their other places, by the side that showed more: the picture that has the most of it all)
         let bom = null; const tenta = (T, s) => {
-          const Q = this._poe(q, T, t, s, vaos, lv, room, o); if (!Q) return null; Q.nivel = nivel; Q.vez = vez; const nota = this._assina(q, Q, vaos), sono = o.lugares ? Math.max(0, o.lugares - this._dormem(lv, room, o)) : 0, v = Q.visto - 0.06 * sono;
-          if (v >= 1) return nota; if (!bom || v > bom.v + 0.05) { bom = this._guarda(nota, v); bom.s = s; bom.sono = sono; bom.falha = Q.falha; bom.he = Q.postos.find(p => p.nome === 'heroi').c; } this._volta(f0); return null;
+          const Q = this._poe(q, T, t, s, vaos, lv, room, o); if (!Q) return null; Q.nivel = nivel; Q.vez = vez; const nota = this._assina(q, Q, vaos), sono = o.lugares ? Math.max(0, o.lugares - this._dormem(lv, room, o)) : 0, n = Q.falta.length, v = Q.visto - 0.06 * sono;
+          if (v >= 1 && (!bom || n <= bom.n)) return nota; if (!bom || v - 0.1 * n > bom.v + (s === bom.s ? 0.01 : 0.05)) { bom = this._guarda(nota, v - 0.1 * n); bom.n = n; // (the other side only for clearly more; and never a piece less for a hand's breadth more of the sign: a house by the Nile lost its trunk so)
+            bom.s = s; bom.sono = sono; bom.falha = Q.falha; bom.he = Q.postos.find(p => p.nome === 'heroi').c; } this._volta(f0); return null;
         };
         for (const s of lados) { const nota = tenta(T, s); if (nota) return (this.quadroFeito = nota); }
         if (bom) {
@@ -322,11 +341,11 @@
     _poe(q, T, t, s, vaos, lv, room, o) {
       const { W, D } = q, f0 = this._foto(), postos = []; let passos = 0, pedidos = 0, teto = t.teto; const diante = c => (diantede(c, q, vaos) ? 1 : 0);
       const vai = i => {
-        passos++; if (pedidos > teto) return false; if (i === T.length) return true; const p = T[i]; if (i > this._longe) { this._longe = i; this.naoCabe = p.nome || 'subida'; }
+        passos++; if (pedidos > teto) return false; if (i === T.length) return this._peLivre(lv); const p = T[i]; if (i > this._longe) { this._longe = i; this.naoCabe = p.nome || 'subida'; }
         if (p.subida) {
           if (!p.c.length) return vai(i + 1);
           // (first where it stands neither before a window nor across the people's piece: farther from the wall or nearer the street, by the same side)
-          const he = postos.find(k => k.nome === 'heroi'), mau = c => diante(c) + (q.sub === 'lanco' && he && risca(q, c, q.pe + 0.2, he) > 0.1 ? 1 : 0);
+          const he = postos.find(k => k.nome === 'heroi'), mau = c => diante(c) + (he && risca(q, c, this._sobeA(lv, o), he) > RISCO ? 1 : 0);
           for (const [, c] of p.c.filter(c => lado(c, q) === s).map(c => [mau(c), c]).sort((a, b) => a[0] - b[0])) { const f = this._foto(); if (!this._sobe(c, q.can(c, i), q.sub, lv, o)) continue; postos.push({ nome: 'subida', c }); const t0 = teto; teto = Math.min(t0, pedidos + t.cada); if (vai(i + 1)) return true; teto = t0; postos.pop(); this._volta(f); }
           return false;
         }
@@ -354,8 +373,10 @@
       const lv1 = o.lv1 !== undefined ? o.lv1 : lv + 1; const frente = sub === 'jirau';
       const st = In.HOME.ladderAt(this, lv, lv1, [{ r: rr, du: 0, dv: -1, hole: frente ? null : rr }], o.topo || null, sub === 'lanco' ? 'escada' : 'escada-de-mao'); if (!st) return null;
       // (and the pieces laid before it keep the places a body stands at, as every piece put is asked — P.put: the stove the flight stood by had its cook's place taken, and only the plan made said so)
-      this._ver = (this._ver || 0) + 1; if (this.walks(lv) && this.bodyFits(lv, { r: rr })) return st; this.stairs.pop(); this._ver++; return null;
+      this._ver = (this._ver || 0) + 1; if (this.walks(lv) && this.bodyFits(lv, { r: rr }) && this.footFits(lv, st)) return st; this.stairs.pop(); this._ver++; return null;
     },
+    // (nothing laid after it in the place of who goes up: P.footFits, on the storey as it now stands)
+    _peLivre(lv) { const st = this.stairs.find(k => k.lv0 === lv && k.kind !== 'degraus'); if (!st) return true; const w = this._walk; if (!w || w.lv !== lv || w.ver !== this._ver) this.walks(lv); return this.footFits(lv, st); },
     // what hangs on the walls of a picture — the people's own wall over its piece, the sign of the trade —, the side the street door's leaf hangs on, the
     // corner the mats are rolled up in; then the account of it all, for the drawing (plan.quadro), and what of it the eye sees (Q.visto: 1, all it should)
     _assina(q, Q, vaos) {
@@ -385,24 +406,24 @@
       const falta = Q.falta.concat(kp && !parede ? ['parede'] : [], sinal ? [] : ['sinal']);
       // the street door's leaf on the jamb where, open, it hides the least — of the people's piece first, then of the sign —: the near one, folded into the dark corner out of
       // the way of who comes in (on the other it stood across nine ways in ten into the room), unless the far one hides clearly less. It was a coin's (P.door): D-1496
-      const R = rosto(he, 10), S = a.s ? face(a.s.c, a.s.L.y, a.s.L.y + a.s.L.h, 12, 5) : null, visto = f => { T = T0.concat(folhaDe(q, f)); return [ve(q, T, R, he), S ? ve(q, T, S) : 0]; }; let v = visto('perto'), folha = 'perto'; if (2 * v[0] + v[1] < 2.7) { const l = visto('longe'); if (2 * l[0] + l[1] > 2 * v[0] + v[1] + 0.1) { v = l; folha = 'longe'; } }
+      const R = raios(q, solido(he), 18, 8), S = a.s ? raios(q, solido(a.s.c, a.s.L.y, a.s.L.y + a.s.L.h), 12, 8) : null, visto = f => { T = T0.concat(folhaDe(q, f)); return [ve(q, T, R, he), S ? ve(q, T, S) : 0]; }; let v = visto('perto'), folha = 'perto'; if (2 * v[0] + v[1] < 2.7) { const l = visto('longe'); if (2 * l[0] + l[1] > 2 * v[0] + v[1] + 0.1) { v = l; folha = 'longe'; } }
       const d = this.doors[this.entrance.door], r = this.rooms[room].r, xa = this.ptOn(d.wall, d.at - d.w / 2)[0] - r[0], esq = (q.flip ? W - xa : xa) < q.u; d.hinge = esq === (folha === 'perto') ? 'a' : 'b';
-      const cruza = sobe && q.sub === 'lanco' ? risca(q, sobe.c, (T0.find(o => o.p === sobe) || { b: [] }).b[5] || q.pe, he) : 0;
-      Q.falha = (sobe && diantede(sobe.c, q, vaos) ? 1 : 0) + (cruza > 0.1 ? 1 : 0); // (what goes up before a window, across the people's piece, or both)
-      Q.visto = (Math.min(1, v[0] / 0.66) + Math.min(1, v[1] / 0.75)) / 2 - (v[0] < 0.6 ? 0.3 : 0) - (v[1] < 0.5 ? 0.3 : 0) - 0.2 * Q.falha - (kp && !parede ? 0.3 : 0);
+      const cruza = sobe ? risca(q, sobe.c, this._sobeA(lv), he) : 0;
+      Q.falha = (sobe && diantede(sobe.c, q, vaos) ? 1 : 0) + (cruza > RISCO ? 1 : 0); // (what goes up before a window, across the people's piece, or both)
+      Q.visto = (Math.min(1, v[0] / 0.66) + Math.min(1, v[1] / 0.75)) / 2 - (v[0] < 0.615 ? 0.3 : 0) - (v[1] < 0.5 ? 0.3 : 0) - 0.2 * Q.falha - (kp && !parede ? 0.3 : 0); // (0.60 is the law; this account says at most one and a half in a hundred more than the judge)
       return { povo: q.povo, subida: q.sub, heroi: he.it, nivel: Q.nivel, vez: Q.vez, falta, espelho: q.flip ? 1 : 0, passos: Q.passos, lv, room, rolos, sinal, parede, folha, postos: Object.fromEntries(postos.filter(p => p.it).map(p => [p.nome, p.it])) };
     },
     // (what stands between the eye and the walls of a picture, in boxes [x0, y0, z0, x1, y1, z1] with whose they are: the pieces, the way up — step by step, rung by
     // rung: one sees between them —, who stopped in the doorway)
     _tapam(q, Q, lv) {
       const out = []; for (const p of Q.postos) { const [x, y, w, d] = p.c; if (p.it) { if (p.it.h > 0.05) out.push({ p, b: [x, y, 0, x + w, y + d, p.it.h] }); continue; }
-        const s = this.stairs.find(s => s.lv0 === lv && s.kind !== 'degraus'), yl = l => (this.lvl(l) || { y: 0 }).y, H = s ? yl(s.lv1) - yl(lv) : 2.5, cx = (x0, y0, z0, x1, y1, z1) => partes.push([x0, y0, z0, x1, y1, z1]), partes = []; let topo = H;
-        if (q.sub === 'lanco') partes.push(...degraus(p.c, H));
-        else { topo = q.sub === 'jirau' ? H + 0.9 : H; const n = Math.max(2, Math.round(topo / 0.28)), a = f => y + 0.08 + (d - 0.16) * f; for (let k = 0; k < 14; k++) for (const e of [x + 0.03, x + w - 0.09]) cx(e, a(k / 14) - 0.02, topo * k / 14, e + 0.06, a((k + 1) / 14) + 0.02, topo * (k + 1) / 14); for (let k = 1; k < n; k++) cx(x + 0.06, a(k / n) - 0.02, topo * k / n - 0.02, x + w - 0.06, a(k / n) + 0.02, topo * k / n + 0.02); }
-        out.push({ p, b: [x, y, 0, x + w, y + d, topo], partes }); }
+        out.push(Object.assign({ p }, sobida(q, p.c, this._sobeA(lv)))); }
+      if (q.sub === 'jirau') { const J = this._sobeA(lv); out.push({ p: null, b: [0, q.jir, J - 0.2, q.W, q.D, J] }); } // (the loft's floor, over the back)
       const cx = (l, f, z0, z1) => out.push({ p: null, b: [q.u - l / 2, -q.fora - f / 2, z0, q.u + l / 2, -q.fora + f / 2, z1] }); cx(0.46, 0.24, 0.85, 1.45); cx(0.36, 0.22, 0, 0.85); cx(0.17, 0.2, 1.45, 1.72);
       return out;
     },
+    // (how high the way up of a storey goes, from its floor to the one it comes to — the one it is to come to, o.lv1, before it stands)
+    _sobeA(lv, o) { const s = this.stairs.find(s => s.lv0 === lv && s.kind !== 'degraus'), a = this.lvl(lv), b = this.lvl(s ? s.lv1 : o && o.lv1 !== undefined ? o.lv1 : lv + 1); return a && b ? b.y - a.y : 2.5; },
     // (the corner where the mats are rolled up by day: 0.75 × 0.22 m of floor by a wall, off everything — a zone kept, no piece)
     _rolos(q, Q) {
       if (q.povo === 'nordico') return null; const F = this.floorOf(Q.lv);

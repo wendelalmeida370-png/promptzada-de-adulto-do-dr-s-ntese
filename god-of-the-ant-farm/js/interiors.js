@@ -764,8 +764,8 @@
     // of that room alone are judged)
     bodyFits(lv, it, steal) {
       const wk = this._walk; if (!wk || wk.lv !== lv || wk.ver !== this._ver) return true;
-      const s = this.rec.s, L = this.L; const m = turnOf(s, L);
-      const pp = { grid: { cs: CS, n: wk.n, lv: { [lv]: turn(wk.g, m) } }, reach: { [lv]: turn(wk.seen, m) }, levels: this.levels, side: s, quadro: this.umAnel ? { espelho: this.umAnel === 2 ? 1 : 0 } : undefined };
+      const s = this.rec.s, L = this.L; const [g, seen] = viraDe(wk, s, L);
+      const pp = { grid: { cs: CS, n: wk.n, lv: { [lv]: g } }, reach: { [lv]: seen }, levels: this.levels, side: s, quadro: this.umAnel ? { espelho: this.umAnel === 2 ? 1 : 0 } : undefined };
       for (const o of this.items) {
         if (o.lv !== lv) continue; const sps = this.spotsOf(o);
         // (the ones by it — and the ones it took a place from, wherever their other places are: the hearth's far end)
@@ -774,6 +774,16 @@
         if (fitItem(pp, { lv, kind: o.kind, niche: o.niche, noite: o.noite, mole: o.mole, r: rectLoc(s, L, o.r).map(r2), parts: o.parts ? o.parts.map(q => rectLoc(s, L, q).map(r2)) : null, spots })) return false;
       }
       return true;
+    },
+    // (and the foot of a flight, st: whether the body takes it from there, by the very test the plan made is given (fitLanding), on the same cells. The walk asks
+    // only that the feet come near it: six tenths of a metre between the first step and the street's wall passed here, and at the end the whole house
+    // was refused for them. P.quadro asks it — L-2904w)
+    footFits(lv, st) {
+      const wk = this._walk; if (!wk || wk.lv !== lv || wk.ver !== this._ver) return true;
+      const s = this.rec.s, L = this.L, [g, seen] = viraDe(wk, s, L), R = r => rectLoc(s, L, r).map(r2);
+      const lot = q => ({ kind: q.kind, lv0: q.lv0, lv1: q.lv1, r: R(q.r), dir: dirLoc(s, q.dir[0], q.dir[1]), w: r2(q.w), volta: q.volta ? { l1: R(q.volta.l1) } : undefined });
+      const pp = { grid: { cs: CS, n: wk.n, lv: { [lv]: g } }, reach: { [lv]: seen }, levels: this.levels, shell: this.shell, entryLv: this.entryLv, type: this.rec.t, stairs: this.stairs.map(lot) };
+      return !!fitLanding(pp, lot(st), lv, toLoc(s, L, st.foot[0], st.foot[1]).map(r2), -1);
     },
     // (a piece hung over the floor — a shelf on pegs, baskets from the beams — over a flight that comes up to its storey or goes
     // up from it: never in the head of whoever climbs, the body's height over the highest step under it; the baskets of the
@@ -1808,6 +1818,7 @@
     turns.set(key, m); return m;
   }
   const turn = (g, m) => { const o = new Uint8Array(m.length); for (let k = 0; k < m.length; k++) o[k] = g[m[k]]; return o; };
+  const viraDe = (wk, s, L) => { if (!wk.lote) { const m = turnOf(s, L); wk.lote = [turn(wk.g, m), turn(wk.seen, m)]; } return wk.lote; }; // (a walk's cells and what it reached, in the lot's own frame: turned once a walk — P.bodyFits, P.footFits)
   function gridOf(plan, P, keep) {
     const L = plan.lot.w; const n = Math.round(L / CS); const m = turnOf(plan.side, L);
     plan.grid = { cs: CS, n, lv: {} };
@@ -2095,16 +2106,18 @@
   // it and back onto its last steps, and across it — within its width, or a side step off it: where the floor beyond a
   // flight's top is shallower than the body, one steps off it sideways —; the nearest first, where the rim stands (landsRim)
   // and the door reaches)
+  const VOLTA = {}, emVolta = half => { // (the points round such an end, the nearest first: the same for every flight so wide, made once)
+    if (VOLTA[half]) return VOLTA[half]; const cands = [];
+    for (let t = -0.35; t <= BODY.fit + 1e-9; t += 0.05) for (let l = -half; l <= half + 1e-9; l += 0.05) cands.push([Math.hypot(t, l), t, l]);
+    return (VOLTA[half] = cands.sort((A, B2) => A[0] - B2[0] || A[1] - B2[1] || A[2] - B2[2]));
+  };
   function fitLanding(plan, s, lv, p0, out) {
     const F = out > 0 ? In.topoDe(s) : In.peDe(s); const [du, dv] = F.dir; const cu = -dv, cv = du; const half = (s.w || 0.8) / 2 + BODY.r + 0.15;
     const ok = (x, z) => landsRim(plan, lv, x, z) && reachedNear(plan, plan.reach || {}, lv, [x, z], 0.3);
     // (the foot only where the body takes the flight from: before its first step, from a rim off it to 0.7 m, across its width)
     const r = F.r, e0 = du ? (du > 0 ? r[0] : r[2]) : (dv > 0 ? r[1] : r[3]), mid = du ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, hw = (s.w || 0.8) / 2 + 0.05;
     const win = (x, z) => { if (out > 0) return true; const e = du ? (du > 0 ? e0 - x : x - e0) : (dv > 0 ? e0 - z : z - e0); return e >= BODY.r - 1e-9 && e < 0.7 && Math.abs(du ? z - mid : x - mid) <= hw + 1e-9; };
-    const cands = [];
-    for (let t = -0.35; t <= BODY.fit + 1e-9; t += 0.05) for (let l = -half; l <= half + 1e-9; l += 0.05) cands.push([Math.hypot(t, l), t, l]);
-    cands.sort((A, B2) => A[0] - B2[0] || A[1] - B2[1] || A[2] - B2[2]);
-    for (const [, t, l] of cands) { const x = r2(p0[0] + out * du * t + cu * l), z = r2(p0[1] + out * dv * t + cv * l); if (win(x, z) && ok(x, z)) return [x, z]; } // (the point as the plan keeps it: to the centimetre)
+    for (const [, t, l] of emVolta(half)) { const x = r2(p0[0] + out * du * t + cu * l), z = r2(p0[1] + out * dv * t + cv * l); if (win(x, z) && ok(x, z)) return [x, z]; } // (the point as the plan keeps it: to the centimetre)
     // (a foot whose place is narrower than those steps: every 2 cm along it and 5 cm across it, from its middle)
     if (out < 0) { const fc = [];
       for (let k = 0; BODY.r + k * 0.02 < 0.7 - 1e-9; k++) for (let q = -Math.floor(hw / 0.05); q * 0.05 <= hw + 1e-9; q++) { const e = BODY.r + k * 0.02, l = q * 0.05; const x = du ? e0 - du * e : mid + l, z = du ? mid + l : e0 - dv * e; fc.push([Math.hypot(x - p0[0], z - p0[1]), x, z]); }

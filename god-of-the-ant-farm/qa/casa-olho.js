@@ -6,7 +6,8 @@
 // up alone hides; corpo, folha: the hundredths of the frame they fill; claro: the openings of the wall one faces, the hundredths of the frame }
 //   o.olho: 'livro' (0.95 m behind who stops on the sill, 0.60 m to the wide side, 1.50 m high: the one that judges, L-2904c) or 'soleira'
 //   (who stands on it, 1.60 m high); o.corpo, o.folha: 0 leaves them out; o.W, o.H: the rays (224 × 126: with half as many a ladder's rails and a post
-//   before the sign were counted a third wider than they are — 48.9 in 100 of it seen where finer rays said 62.8)
+//   before the sign were counted a third wider than they are — 48.9 in 100 of it seen where finer rays said 62.8 —; and each row and column a little off the one
+//   before: in a plain grid a rail two or three rays wide was either, up to 2.7 in 100 off the truth of four times the rays each way; so, 0.4 at the most: T-2729c)
 'use strict';
 module.exports = function (G) {
   const N0 = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
@@ -50,7 +51,7 @@ module.exports = function (G) {
   function ve(p, o) {
     o = o || {}; const Q = p.quadro; if (!Q || !p.entrance) return null; const W = o.W || 224, H = o.H || 126, C = olho(p, o.olho), S = caixas(p).concat(o.corpo === 0 || o.olho === 'soleira' ? [] : corpo(p), o.folha === 0 ? [] : folha(p));
     const NX = W * FORA, NY = H * FORA, D = new Float64Array(NX * NY).fill(1e9), Q1 = new Array(NX * NY).fill(null), quer = { heroi: Q.heroi, sinal: Q.sinal, parede: Q.parede }, ids = new Set(Object.values(quer).filter(Boolean)), so = {}, sub = new Uint8Array(NX * NY), DH = new Float64Array(NX * NY).fill(1e9);
-    const raio = (i, j) => { const a = ((i + 0.5) / NX * 2 - 1) * FORA * C.th * C.asp, c = (1 - (j + 0.5) / NY * 2) * FORA * C.th; return [0, 1, 2].map(k => C.f[k] + C.r[k] * a + C.u[k] * c); };
+    const meio = v => (0.5 + v * 0.618034) % 1, raio = (i, j) => { const a = ((i + meio(j)) / NX * 2 - 1) * FORA * C.th * C.asp, c = (1 - (j + meio(i)) / NY * 2) * FORA * C.th; return [0, 1, 2].map(k => C.f[k] + C.r[k] * a + C.u[k] * c); };
     const dentro = (i, j) => i >= (NX - W) / 2 && i < (NX + W) / 2 && j >= (NY - H) / 2 && j < (NY + H) / 2;
     const proj = P => { const v = P.map((x, k) => x - C.E[k]), z = v[0] * C.f[0] + v[1] * C.f[1] + v[2] * C.f[2]; if (z < 0.05) return null; return [((v[0] * C.r[0] + v[1] * C.r[1] + v[2] * C.r[2]) / z / (C.th * C.asp * FORA) + 1) / 2 * NX, (1 - (v[0] * C.u[0] + v[1] * C.u[1] + v[2] * C.u[2]) / z / (C.th * FORA)) / 2 * NY]; };
     const anda = (b, f) => { let x0 = 0, x1 = NX - 1, y0 = 0, y1 = NY - 1; const P = []; for (let k = 0; k < 8; k++) P.push(proj([b[k & 1 ? 3 : 0], b[k & 2 ? 4 : 1], b[k & 4 ? 5 : 2]])); if (P.every(q => !q)) return; if (P.every(q => q)) { x0 = Math.max(0, Math.floor(Math.min(...P.map(q => q[0])))); x1 = Math.min(NX - 1, Math.ceil(Math.max(...P.map(q => q[0])))); y0 = Math.max(0, Math.floor(Math.min(...P.map(q => q[1])))); y1 = Math.min(NY - 1, Math.ceil(Math.max(...P.map(q => q[1])))); }

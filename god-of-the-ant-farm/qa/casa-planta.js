@@ -1,10 +1,12 @@
 // casa-planta: o quadro visto da porta, as esteiras da noite e quem dorme em qual (os interiores 3, a onda B; a frente B0: D-1491 a
 // D-1493), em Node, nas casas das provas (qa/casa-prova.js: quatro paredes do tamanho pedido, a porta onde se pede):
 //   node qa/casa-planta.js                ONLY=c1,c3,c5 node qa/casa-planta.js      TUDO=1 node qa/casa-planta.js (minutos)
+//   POVO=nordico,romano: a porta varrida e as portas de verdade (c0, c1, c2) só destes povos
 //   c0 (só pedida, ou com TUDO=1: minutos) a menor sala do dia que a receita das moradias faz, por povo e jeito de subir, pedida a ela casa a casa: nenhuma
 //      menor do que a tabela que a c1 varre (MENOR). CASAS=14: quantas de cada família de planta
 //   c1 a porta varrida de quina a quina: os seis povos, em cada jeito de subir que as casas deles têm, da menor sala que a receita das moradias faz
-//      para eles (2,92 m no Nilo, 3,08 na Grécia, 3,14 em Roma…: as do livro têm de 3,0 a 3,5) até 4,2 m: o quadro arma-se, com o
+//      para eles (2,92 m no Nilo, 3,08 na Grécia, 3,14 em Roma…: as do livro têm de 3,0 a 3,5) até 4,2 m, em quatro tamanhos — com TUDO=1 em
+//      todos, de dois em dois centímetros: dez casas em 9.810 só falhavam nos tamanhos do meio, L-2904w —: o quadro arma-se, com o
 //      validador do motor limpo por inteiro — pedido como o barraco de três, que não falha pelas camas: com camas a menos o validador para
 //      antes de andar pela casa, e a prova jogava fora essa queixa (T-2721b) —, o da casa (QA.casaPlanta), o olho do livro e as janelas (olhar)
 //   c2 as portas de verdade das duas cidades prontas (qa/casa-portas.json: 449, [povo, largura, fundo, porta, vão, subida, casas]): uma em
@@ -26,12 +28,13 @@
 //   c9 a casa cheia: seis, oito e doze da mesma casa (quatro, seis e oito na de uma sala só), os mais novos primeiro e os mais velhos primeiro, em portas dos seis povos: todos com lugar, cada um
 //      na sua esteira antes de alguém se deitar na de outro, e a porta das esteiras a dizer as que têm gente
 //   c8 o tempo de uma planta (o orçamento do livro, §5.5: a mediana 5 ms, a pior 60): do processador, o menor de três vezes, numa porta em cada
-//      sete das duas cidades; cai ao dobro do orçamento, que a máquina das provas é de muitos
+//      sete das duas cidades, descontada a lentidão de agora, que uma régua mede ao lado de cada planta (T-2729b); cai ao dobro do orçamento
 'use strict';
 const path = require('path'), fs = require('fs'); const M = require(path.join(__dirname, 'nodemundo.js')); const G = M.load({ qa: true, pacotes: false, extra: ['js/space.js', 'js/people3d.js', 'qa/casa-inv.js'] });
 const fails = [], ok = (n, c, i) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | casa-planta ${n} | ${i}`); if (!c) fails.push(n); };
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), want = k => !ONLY.length || ONLY.includes(k), TUDO = !!process.env.TUDO; const some = l => l.slice(0, +process.env.LINHAS || 5).join(' / ') + (l.length > 5 ? ` … (${l.length})` : '');
 const In = G.Interiors, C = require('./casa-prova.js')(G), O = require('./casa-olho.js')(G), r2 = x => Math.round(x * 100) / 100;
+const POVOS = C.POVOS.filter(p => !process.env.POVO || process.env.POVO.split(',').includes(p));
 const vazio = () => { G.S = { villagers: new Map(), buildings: new Map(), dead: new Map(), settlements: new Map(), clock: 100, day: 3, time: 0.4, avatar: null, nextId: 1000, history: [], fire: new Float32Array(G.N * G.N), occ: new Int32Array(G.N * G.N) }; };
 // (how each people's small houses go up, in the two ready towns; the first cities', that have none there, as their recipe has it)
 const SOBEM = { romano: ['lanco', 'jirau', 'terreo'], grego: ['lanco', 'jirau', 'terreo'], egipcio: ['telhado', 'lanco', 'terreo'], asteca: ['telhado', 'lanco', 'jirau', 'terreo'], nordico: ['jirau', 'lanco', 'terreo'], classico: ['jirau', 'lanco', 'terreo'] };
@@ -56,7 +59,7 @@ const casa = (povo, W, D, u, sub, o) => C.planta(Object.assign({ povo, W, D, n: 
 if (ONLY.includes('c0') || (TUDO && !ONLY.length)) {
   vazio(); const N = +process.env.CASAS || 8, SUB = v => (/^(terreo|funda)$/.test(v) ? 'terreo' : /jirau$/.test(v) && !/^andar/.test(v) ? 'jirau' : /^(terraco|quarto|porao-quarto)$/.test(v) ? 'telhado' : 'lanco'), T = {}, out = []; let n = 0, ok1 = 0;
   const F = Object.keys(In.FAMS).filter(f => /^(integrado|setores|anexo|produtiva|salao)\./.test(f));
-  for (const povo of C.POVOS) for (const t of ['hut', 'house']) for (const d of [0, 2]) for (const f of F) {
+  for (const povo of POVOS) for (const t of ['hut', 'house']) for (const d of [0, 2]) for (const f of F) {
     const b0 = { id: 1, type: t, style: povo, x: 8, y: 8, w: 1, h: 1, built: true }, rec0 = Object.assign(C.reg({ povo, t }, b0), { t, f, d, pv: undefined, u: 'casa' }), FM = In.FAMS[f];
     if (FM.can && FM.can(rec0, In.TYPES[t], In.TRAD[povo])) continue; if (In.HOME.roofFits && !In.HOME.roofFits(rec0)) continue;
     for (let k = 0; k < N; k++) {
@@ -70,14 +73,16 @@ if (ONLY.includes('c0') || (TUDO && !ONLY.length)) {
 // ---------------------------------------------------------------- c1
 if (want('c1')) {
   vazio(); const out = [], conta = {}, sem = [], m = {}; let n = 0;
-  for (const povo of C.POVOS) for (const sub of SOBEM[povo]) { const w0 = menor(povo, sub); for (const W of TUDO ? [w0, 3.6, 4.2] : [w0, 4.2]) { const D = fundo(povo, sub, W), a = 0.45 + 0.02, b = W / 2, N = TUDO ? 8 : 3; // (the other half is the mirror: c3)
+  // (the sizes, and in how many steps the door goes from the corner to the middle in each: the engine's cells of a quarter of a metre fall otherwise in every one)
+  const salas = w0 => { if (!TUDO) return [[w0, 3], [r2(w0 + 0.02), 2], [3.42, 2], [4.2, 3]]; const L = [[w0, 8], [3.6, 8], [4.2, 8]]; for (let W = r2(w0 + 0.02); W < 4.2 - 1e-6; W = r2(W + 0.02)) if (W !== 3.6) L.push([W, 4]); return L; };
+  for (const povo of POVOS) for (const sub of SOBEM[povo]) { const w0 = menor(povo, sub); for (const [W, N] of salas(w0)) { const D = fundo(povo, sub, W), a = 0.45 + 0.02, b = W / 2; // (the other half is the mirror: c3)
     for (let k = 0; k <= N; k++) { const u = a + (b - a) * k / N, p = casa(povo, W, D, u, sub), tag = `${povo} ${sub} ${W} porta ${r2(u)}`; n++; const q = conta[povo] = conta[povo] || [0, 0]; q[1]++; if (!p.quadro) { sem.push(tag + ' (' + p.errs[0] + ')'); continue; } q[0]++; for (const e of mal(p).slice(0, 1).concat(olhar(p, m))) out.push(`${tag}: ${e}`); } } } // (and three sleep in it at the least: the shack's own beds, which the validator asks)
   ok('c1 a porta varrida', !out.length && !sem.length, `${n} casas; ${Object.entries(conta).map(([k, q]) => `${k} ${q[0]}/${q[1]}`).join(', ')} · o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal; a subida tapa da peça no máximo ${m.risca}${sem.length ? ' · sem quadro: ' + some(sem) : ''}${out.length ? ' · ' + some(out) : ''}`);
 }
 // ---------------------------------------------------------------- c2
 if (want('c2')) {
   vazio(); const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'casa-portas.json'), 'utf8')), out = [], sem = [], soma = {}, m = {}, recusa = {}; let n = 0, recusadas = 0;
-  L.forEach(([povo, W, D, u, dw, sub], k) => { if (!TUDO && k % 7) return; n++; const q0 = { povo, W, D, u, dw, sub, n: lote(W, D), casais: 1, lugares: 6 }, p = C.planta(Object.assign({ t: 'barraco' }, q0)), tag = `${povo} ${sub} ${W}×${D} porta ${u}`; if (!p.quadro) { sem.push(tag + ' (' + p.errs[0] + ')'); return; } const e = mal(p); if (e.length) out.push(`${tag}: ${e[0]}`); for (const x of olhar(p, m)) out.push(`${tag}: ${x}`); const s = soma[povo] = soma[povo] || [0, 0, 0, 0]; s[0] += dorme(p); s[1]++; const Q = p.quadro; if (Q.falta.length) s[2]++;
+  L.forEach(([povo, W, D, u, dw, sub], k) => { if ((!TUDO && k % 7) || !POVOS.includes(povo)) return; n++; const q0 = { povo, W, D, u, dw, sub, n: lote(W, D), casais: 1, lugares: 6 }, p = C.planta(Object.assign({ t: 'barraco' }, q0)), tag = `${povo} ${sub} ${W}×${D} porta ${u}`; if (!p.quadro) { sem.push(tag + ' (' + p.errs[0] + ')'); return; } const e = mal(p); if (e.length) out.push(`${tag}: ${e[0]}`); for (const x of olhar(p, m)) out.push(`${tag}: ${x}`); const s = soma[povo] = soma[povo] || [0, 0, 0, 0]; s[0] += dorme(p); s[1]++; const Q = p.quadro; if (Q.falta.length) s[2]++;
     for (const f of Q.falta) if (!PODE[povo] || !PODE[povo].includes(f)) out.push(`${tag}: sem ${f}`); for (const f of TEM[povo] || []) if (!Q.falta.includes(f) && !Q.postos[f]) out.push(`${tag}: ${f} não está no quadro nem se diz em falta`); for (const [f, id] of Object.entries(Q.postos)) if (!p.items.some(i => i.id === id)) out.push(`${tag}: ${f} sem a sua peça na planta`);
     // (where they cook, eat and sleep, by the posts read off the plan: js/int-postos.js, its own checker)
     const P = In.postosDaPlanta(p); for (const w of new Set(QA.postosJulga(p, P))) out.push(`${tag}: ${w}`); for (const f of ['cozinhar', 'comer', 'dormir']) if (!P.some(q => q.papel === 'morador' && q.faz === f)) out.push(`${tag}: sem lugar de ${f}`);
@@ -85,7 +90,7 @@ if (want('c2')) {
     // (as the house of six, by the engine's whole law — its beds, a metre and a half of floor a head —: how many it refuses, and for what)
     const c = C.planta(q0); if (!c.ok) { recusadas++; const w = c.errs[0].replace(/[\d.,]+/g, '#'); recusa[w] = (recusa[w] || 0) + 1; } });
   const teto = TUDO ? 34 : 7; if (recusadas > teto) out.push(`o motor recusa ${recusadas} como casa de seis (eram ${teto})`);
-  ok('c2 as portas de verdade', !out.length && !sem.length, `${n - sem.length} de ${n} com o seu quadro${sem.length ? ' · sem: ' + some(sem) : ''}${out.length ? ' · ' + some(out) : ''} · o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal; a subida tapa da peça no máximo ${m.risca} · dormem nas esteiras ${Object.entries(soma).map(([k, s]) => `${k} ${r2(s[0] / s[1])}`).join(', ')} · sem uma peça das que podem faltar: ${Object.entries(soma).filter(([, s]) => s[2]).map(([k, s]) => `${k} ${s[2]} de ${s[1]}`).join(', ') || 'nenhuma'} · a folha da porta no batente de longe em ${Object.values(soma).reduce((a, s) => a + s[3], 0)} · como casa de seis o motor recusa ${recusadas}: ${JSON.stringify(recusa)}`);
+  if (!n) console.log('casa-planta c2: nenhuma porta destes povos nas duas cidades'); else ok('c2 as portas de verdade', !out.length && !sem.length, `${n - sem.length} de ${n} com o seu quadro${sem.length ? ' · sem: ' + some(sem) : ''}${out.length ? ' · ' + some(out) : ''} · o olho vê ao menos ${m.heroi} em 100 da peça do povo, ${m.sinal} do sinal; a subida tapa da peça no máximo ${m.risca} · dormem nas esteiras ${Object.entries(soma).map(([k, s]) => `${k} ${r2(s[0] / s[1])}`).join(', ')} · sem uma peça das que podem faltar: ${Object.entries(soma).filter(([, s]) => s[2]).map(([k, s]) => `${k} ${s[2]} de ${s[1]}`).join(', ') || 'nenhuma'} · a folha da porta no batente de longe em ${Object.values(soma).reduce((a, s) => a + s[3], 0)} · como casa de seis o motor recusa ${recusadas}: ${JSON.stringify(recusa)}`);
 }
 // ---------------------------------------------------------------- c3
 if (want('c3')) {
@@ -114,10 +119,14 @@ if (want('c9')) {
 }
 // ---------------------------------------------------------------- c8
 if (want('c8')) {
-  vazio(); const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'casa-portas.json'), 'utf8')).filter((_, k) => k % 7 === 0), T = L.map(() => Infinity), cpu = () => { const e = process.cpuUsage(); return (e.user + e.system) / 1000; };
-  for (let v = 0; v < 3; v++) L.forEach(([povo, W, D, u, dw, sub], k) => { const t = cpu(); C.planta({ povo, W, D, u, dw, sub, n: lote(W, D), casais: 1, lugares: 6 }); T[k] = Math.min(T[k], cpu() - t); });
-  const O = T.map((t, k) => [t, k]).sort((a, b) => a[0] - b[0]), med = O[O.length >> 1][0], [pior, qual] = O[O.length - 1];
-  ok('c8 o tempo de uma planta', med <= 10 && pior <= 120, `${T.length} casas: a mediana ${r2(med)} ms, a pior ${r2(pior)} ms (${L[qual].slice(0, 6).join(' ')}); as 376 moradias da megalópole, a esse passo, ${r2(T.reduce((a, t) => a + t, 0) / T.length * 376 / 1000)} s (o orçamento: 5, 60 e 3)`);
+  vazio(); const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'casa-portas.json'), 'utf8')).filter((_, k) => k % 7 === 0), T = L.map(() => Infinity), Q = L.map(() => Infinity), cpu = () => { const e = process.cpuUsage(); return (e.user + e.system) / 1000; };
+  // (the machine of the proofs is of many hands, and with ten jobs to a core the same plan costs double. The ruler: a fixed piece of work of the same kind — objects, a sort, sines —, timed
+  // right before each plan, says how slow the machine is now; REGUA is what it takes here undisturbed, the least of a thousand turns)
+  const REGUA = 2.2, meio = l => l.slice().sort((a, b) => a - b)[l.length >> 1]; let z = 0;
+  const regua = () => { const R = []; for (let i = 0; i < 4000; i++) R.push({ a: (i * 7919) % 4001, r: [i % 97, i % 89, i % 83, i % 79], s: Math.sin(i) }); R.sort((p, q) => p.a - q.a); for (let j = 0; j < 20; j++) for (const o of R) if (o.r[1] > j && o.s > 0) z += Math.hypot(o.r[0] - o.r[2], o.s * j); };
+  for (let v = -2; v < 3; v++) L.forEach(([povo, W, D, u, dw, sub], k) => { const a = cpu(); regua(); const b = cpu(); C.planta({ povo, W, D, u, dw, sub, n: lote(W, D), casais: 1, lugares: 6 }); const c = cpu(); if (v >= 0) { Q[k] = Math.min(Q[k], b - a); T[k] = Math.min(T[k], c - b); } }); // (two rounds first, for the code to be warm)
+  const lenta = Math.max(1, meio(Q) / REGUA), med = meio(T) / lenta, pior = Math.max(...T) / lenta, todas = T.reduce((a, t) => a + t, 0) / lenta / T.length * 376 / 1000;
+  ok('c8 o tempo de uma planta', med <= 10 && pior <= 120 && z > 0, `${T.length} casas: a mediana ${r2(med)} ms, a pior ${r2(pior)} ms (${L[T.indexOf(Math.max(...T))].slice(0, 6).join(' ')}); as 376 moradias da megalópole, a esse passo, ${r2(todas)} s (o orçamento: 5, 60 e 3); a máquina agora ${r2(lenta)} vezes mais lenta do que sozinha: ${r2(meio(T))} e ${r2(Math.max(...T))} ms no relógio dela`);
 }
 // ---------------------------------------------------------------- the world
 const vivo = ['c4', 'c5', 'c6', 'c7'].some(want); let set, gente, b0;
