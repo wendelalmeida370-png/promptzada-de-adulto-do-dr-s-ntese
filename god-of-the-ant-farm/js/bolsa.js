@@ -83,11 +83,14 @@
   function salto(r, d) { if (Math.abs(d) > EPS) { const t = conta1(r, 'D', G.S.day); t.j = r4(t.j + d); } }
   // (who is across: from the other side of the movement, asked now — the game's table is cleared a moment later)
   const adulto = b => { let m = null; for (const o of G.S.villagers.values()) if (o.home === b.id && o.age >= 16 && (!m || o.age > m.age || (o.age === m.age && o.id < m.id))) m = o; return m; };
+  // (a tip goes from hand to hand, and the ledger knows only the pot it fell in: whoever of that house is in the room with the body, not the one
+  // whose house it is — «a gorjeta a Ulf», who was at home, for the one his wife got at the tavern: L-2416e)
+  const comigo = (b, v) => { let m = null; if (v.inside && v.inside !== b.id) for (const o of G.S.villagers.values()) if (o.home === b.id && o.id !== v.id && o.inside === v.inside && o.age >= 16 && (!m || (m.id !== b.dono && (o.id === b.dono || o.age > m.age)))) m = o; return m; };
   function outro(v, other, e, x) {
     const by = pess(e[9]); const [kind, id] = D().parse(other);
     if (kind === 'p' || kind === 'v') { if (id !== v.id) x.w = id; }
     else if (kind === 'f') x.p = id;
-    else if (kind === 'h') { const b = pred(id); if (b) { const m = by && by.home === id ? by : b.dono && pess(b.dono) && pess(b.dono).home === id ? pess(b.dono) : adulto(b); if (m && m.id !== v.id) x.w = m.id; } }
+    else if (kind === 'h') { const b = pred(id); if (b) { const m = by && by.home === id ? by : (e[8] === 'gorjeta' && comigo(b, v)) || (b.dono && pess(b.dono) && pess(b.dono).home === id ? pess(b.dono) : adulto(b)); if (m && m.id !== v.id) x.w = m.id; } }
     else if (kind === 'u' && G.Cartas) { const j = G.Cartas.jogo(id); x.o = id; if (j) { x.b = j.b; const o = j.quem.find(q => q !== v.id && (pess(q) || {}).home !== v.home) || j.quem.find(q => q !== v.id); if (o) x.w = o; } else x.z = 1; }
     else if (kind === 'j' && G.Act) { const op = G.Act.get(id); x.o = id; if (op) { x.b = op.at; if (op.def !== 'jogo-dados') x.z = 1; else { const L = op.data.quem.filter(q => q !== v.id); if (L.length === 1) x.w = L[0]; } } }
     // (the rent of a set of the house is of the game it was lent to: the set is on the table before it is paid — jogos-casa.js, D-934)
