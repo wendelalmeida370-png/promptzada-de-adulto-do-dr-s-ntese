@@ -34,7 +34,7 @@
   // (a number on its way to another keeps the places of the one it goes to: no digit comes and goes as it rolls)
   BU.fmt = function (alvo) { const c = (String(r2(alvo)).split('.')[1] || '').length; return x => { if (r2(x) === r2(alvo)) return Mo().num(alvo); const [a, b] = Math.max(0, x).toFixed(c).split('.'); return Mo().num(+a) + (b ? ',' + b : ''); }; };
   let vestida = '';
-  BU.veste = function (x) { const s = Mo().src(x, 30); /* (they fly and lie at 24 and 30 px: css) */ if (s === vestida || typeof document === 'undefined') return; vestida = s; const h = document.documentElement; h.style.setProperty('--moeda', `url("${s}")`); h.classList.add('tem-moeda'); };
+  BU.veste = function (x) { const s = Mo().src(x, 30); /* (they fly and lie at 24 and 30 px: css) */ if (s === vestida || typeof document === 'undefined') return; vestida = s; BU.vestida = (x && x.chave) || Mo().de(x).chave; const h = document.documentElement; h.style.setProperty('--moeda', `url("${s}")`); h.classList.add('tem-moeda'); };
 
   // ============================== the coins in sight ==============================
   const ROLA = 0.7, JUNTA = 0.9; // (seconds: the roll of the number; the changes one after the other that make one «+0,4»)
@@ -55,7 +55,7 @@
   const num = n => { const p = el.querySelector('.bo-n'); const t = cur.fmt ? cur.fmt(n) : Mo().num(n); if (p._t !== t) { p._t = t; p.textContent = t; } };
   function rosto(v, q) {
     const nova = performance.now() < cur.nova, digitos = Mo().num(q.n).length;
-    const k = [q.M.chave, q.casa, q.troca, q.n >= 0.005 ? 1 : 0, Math.abs(q.n - 1) < 0.005, digitos, q.bolso, nova, innerWidth, !!el.offsetParent].join(); if (cur.k === k) return; cur.k = k; BU.veste(v);
+    const k = [q.M.chave, q.casa, q.troca, q.n >= 0.005 ? 1 : 0, Math.abs(q.n - 1) < 0.005, digitos, q.bolso, nova, innerWidth, !!el.offsetParent].join(); if (cur.k === k) return; cur.k = k; BU.veste(v); if (G.CunhoVivo) G.CunhoVivo.prepara(v);
     el.classList.toggle('bo-g1', digitos > 6); el.classList.toggle('bo-g2', digitos > 8); // (a fortune in the place of a purse: smaller figures, never a number nor a name cut)
     el.querySelector('.bo-f').innerHTML = Mo().fig(v, 26); const nm = el.querySelector('.bo-nm'); const seco = q.troca && q.n < 0.005;
     nm.firstChild.textContent = seco ? 'Aqui se troca' : Mo().nome(q.n, v); nm.lastChild.textContent = seco ? 'o povo não usa moeda' : (q.casa ? (nova ? 'da casa nova' : q.bolso >= 0.005 ? `da casa · bolso ${Mo().num(q.bolso)}` : 'da casa') : 'no bolso') + (q.troca ? ' · o povo troca' : '');
@@ -133,7 +133,7 @@
   BU.pagina = function (v) {
     const q = Bo().de(v); if (!q) return ''; const L = Bo().linhas(v, 24), H = Bo().dia(v), N = Bo().noite(v); const seco = q.troca && q.n < 0.005;
     const caixa = (t, x) => `<div class="bo-sd"><small>${t}</small><b class="${cor(x.n)}">${cor(x.n) === 'zero' ? '0' : esc(Mo().sinal(x.n))}</b><em>${x.g || x.p ? `<i class="up">${esc(Mo().sinal(x.g))}</i> <i class="down">${esc(Mo().sinal(-x.p))}</i>` : 'nada entrou nem saiu'}</em></div>`;
-    let h = `<div class="dl-sec bo-pag" data-k="dinheiro"><label>O dinheiro</label><div class="bo-topo">${Mo().fig(v, 52)}<div>${seco ? '<b>O seu povo não usa moeda</b><span>Aqui se troca uma coisa por outra: o que a casa guarda é o que ela tem.</span>' : `<b>${esc(Mo().quanto(q.n, v))}</b><span>${q.casa ? 'no pote da casa' : 'no seu bolso — você não tem casa'}${q.troca ? '; mas o seu povo não usa moeda, e aqui se troca' : ''}</span>`}${q.bolso >= 0.005 ? `<span>e ${esc(Mo().num(q.bolso))} no seu bolso, que o fim do dia junta ao pote</span>` : ''}${q.mao ? `<span>e ${esc(Mo().num(q.mao.n))} nas mãos${q.mao.meu ? '' : ', do tesouro do povo'}</span>` : ''}</div></div>`;
+    let h = `<div class="dl-sec bo-pag" data-k="dinheiro"><label>O dinheiro</label><div class="bo-topo${seco || !G.CunhoVivo ? '">' + Mo().fig(v, 52) : ' vivo">' + G.CunhoVivo.palco(v, { lugar: 'bolsa', quem: o => (G.Possess.knows.person(v, o) ? '' : G.Possess.knows.name(v, o)) })}<div>${seco ? '<b>O seu povo não usa moeda</b><span>Aqui se troca uma coisa por outra: o que a casa guarda é o que ela tem.</span>' : `<b>${esc(Mo().quanto(q.n, v))}</b><span>${q.casa ? 'no pote da casa' : 'no seu bolso — você não tem casa'}${q.troca ? '; mas o seu povo não usa moeda, e aqui se troca' : ''}</span>`}${q.bolso >= 0.005 ? `<span>e ${esc(Mo().num(q.bolso))} no seu bolso, que o fim do dia junta ao pote</span>` : ''}${q.mao ? `<span>e ${esc(Mo().num(q.mao.n))} nas mãos${q.mao.meu ? '' : ', do tesouro do povo'}</span>` : ''}</div></div>`;
     if (!seco || L.length) h += `<div class="bo-sds">${caixa('Hoje', H)}${caixa(N.agora ? 'Nesta noite' : 'Na última noite', N)}</div>`;
     if (L.length) { let d = null; h += '<div class="bo-mvs">';
       for (const e of L) { if (e.day !== d) { d = e.day; h += `<h5>${dia(d)}</h5>`; }
