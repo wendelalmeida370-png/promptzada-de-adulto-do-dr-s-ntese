@@ -3,7 +3,7 @@
 // Modo Encarnado, com o mundo andando no tempo do corpo; o corpo de outra pessoa num canto do cômodo, o olho olhando a porta. A mão da
 // prova só põe a cena (os dois à porta do prédio, a hora) numa cópia do mundo que não se salva; quem anda, anda pelo jogo (G.Vg.goIn).
 //   bash qa/navegador.sh node qa/visual/porta-fotos.js PASTA      env: WORLD (metropole), Q (media), HOUR (11), TIPO (sobrado,house: os
-//   tipos de casa onde procurar a porta, na ordem), CASOS (1: quantos prédios, os que o olho vê melhor: nenhuma folha aberta entre ele e a porta)
+//   tipos de casa onde procurar a porta, na ordem; um palácio, com a sua folha nobre: TIPO=grande_palacio,palacio), CASOS (1: quantos prédios, os que o olho vê melhor: nenhuma folha aberta entre ele e a porta)
 // FALHA: um erro de página, um aviso ou erro no console, um erro de módulo, a porta que não abre com a pessoa no vão ou não fecha depois
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const path = require('path'); const fs = require('fs'); const OUT = path.resolve(process.argv[2] || '.'); fs.mkdirSync(OUT, { recursive: true });
@@ -26,7 +26,7 @@ const ROOT = path.join(__dirname, '..', '..');
     G.Modes.enter(livres[0]); for (let k = 0; k < 300 && G.Modes.state !== 'INC'; k++) G.Main.frameFor(33); G.Cam3D.OPT.follow = false;
     // (a building with a leaf inside on the way to a place, and a spot of the floor with the door before it, two metres and more off, clear of the way)
     for (const tipo of env.TIPO) for (const b of [...S.buildings.values()].filter(q => q.type === tipo && q.built && q.ip && In.has(q) && G.Village.livable(q) /* (the scene sends someone home from the storm) */).sort((a, c) => a.id - c.id)) {
-      const p = G.Space.planNow(b); if (!p || !p.ok || In.insideOf(b.id).length) continue; let bom = null, folhas = null;
+      const p = G.Space.planNow(b); if (!p || !p.ok || (In.insideOf(b.id).length && !G.Casa.isSeat(b))) continue; /* (a palace is never empty) */ let bom = null, folhas = null;
       for (const [use, L] of In.table(b).byUse) { for (const pl of L) { const w = In.pathIn(b, pl); if (!w) continue; const z = P.cruza(p, w.pts).filter(q => !p.doors[q.id].outer); if (z.length !== 1 || w.len - z[0].d < 1.2) continue;
         const d = p.doors[z[0].id], q = P.ponto(p, d); const r = p.rooms.filter(m => d.rooms.includes(m.id)); const chega = r.find(m => pl.x >= m.r[0] - 0.1 && pl.x <= m.r[2] + 0.1 && pl.z >= m.r[1] - 0.1 && pl.z <= m.r[3] + 0.1); if (!chega) continue;
         // (no leaf, open, comes between the eye and the door — this one's or another's —: each as the drawing hangs it, its hinge and its edge turned)
@@ -49,21 +49,31 @@ const ROOT = path.join(__dirname, '..', '..');
       window.dispatchEvent(new Event('resize')); const S = G.S, In = G.Interiors, TL = G.Space.TILE, Vg = G.Vg; const b = S.buildings.get(o.id), body = S.villagers.get(window.__v[0]), v = S.villagers.get(window.__v[1]);
       G.Modes.menu(true); G.inSim++; try { body.sleeping = false; body.inside = b.id; body.x = b.x + o.eye[0] / TL; body.y = b.y + o.eye[1] / TL; body.tx = body.x; body.ty = body.y; body.path = null; body.moving = false; } finally { G.inSim--; }
       G.Avatar.attach(body, o.lv); G.Cam3D.attach(G.Avatar.pos(), 0); S.time = o.hour / 24; if (G.Atmos.flush) G.Atmos.flush();
+      // (a palace: its noble rooms, and the leaves of its people, made whole first — the packs come in files of their own, and with nothing on the
+      // screen meanwhile the works may take more of each frame: Realm.folga)
+      window.__veste = () => { const Sa = G.Sala3D, pr = () => !Sa || !Sa.pronta || Sa.pronta(b, G.Space.planNow(b), true); if (pr()) return true; const r0 = G.Post3D.render, t0 = performance.now(); G.Post3D.render = () => true; try { while (!pr() && performance.now() - t0 < 4000) { G.Realm.folga = 30; G.Main.frameFor(33); } } finally { G.Post3D.render = r0; } return pr(); };
       const LZ = G.Luz3D, b0 = LZ.BUDGET; LZ.BUDGET = 250; const baked = () => { const st = LZ.state(b.id); return !!(st && st.sig && !st.jsig); }; try { for (let k = 0; k < 160 && (k < 30 || !baked()); k++) G.Main.frameFor(33); } finally { LZ.BUDGET = b0; }
+    }, Object.assign({ hour: +process.env.HOUR || 11 }, c));
+    await page.waitForFunction(() => window.__veste(), null, { polling: 60, timeout: 900000 });
+    await page.evaluate(o => {
+      const S = G.S, Vg = G.Vg, b = S.buildings.get(o.id);
+      // (in a palace one of the court goes in: a stranger with a bed in it is moved out by the game's own hand, G.Casa.reign)
+      const mora = G.Casa.isSeat(b) && [...S.villagers.values()].filter(q => q.home === b.id && q.id !== window.__v[0] && q.age >= 16 && !q.aboard && !q.ug && !q.captive).sort((a, c) => a.id - c.id)[0]; if (mora) window.__v[1] = mora.id;
+      const v = S.villagers.get(window.__v[1]);
       // (the other at the door of the building, sent in by the world's own door to the place behind the leaf: from here the game walks them)
-      G.inSim++; try { const [dx, dy] = Vg.door(b); Vg.endTask(v); v.x = dx; v.y = dy; v.path = null; v.home = b.id; /* (home from the storm: the errand that stays) */ Vg.setTask(v, { type: 'shelter', pri: 2.9, kind: 'shelter', st: 2 }); S.weather.storm = 200; S.weather.rain = 0.25; } finally { G.inSim--; }
+      G.inSim++; try { const [dx, dy] = Vg.door(b); Vg.endTask(v); if (v.inside) Vg.putOut(v, 'deus'); v.x = dx; v.y = dy; v.path = null; v.home = b.id; /* (home from the storm: the errand that stays) */ Vg.setTask(v, { type: 'shelter', pri: 2.9, kind: 'shelter', st: 2 }); S.weather.storm = 200; S.weather.rain = 0.25; } finally { G.inSim--; }
       // (seen on the street first, the world held: who is first seen inside is drawn at their place, with no way)
       for (let k = 0; k < 20; k++) G.Main.frameFor(33);
       G.inSim++; try { Vg.goIn(v, b, v.task, [o.use], { choose: L => L.find(q => q.item === o.item && q.q === o.q) || L[0] }); } finally { G.inSim--; }
       G.Modes.menu(false); window.__c = o; window.__foi = {};
-    }, Object.assign({ hour: +process.env.HOUR || 11 }, c));
+    }, c);
     // (the frames run in the small window till each moment of the way; the photo of it in the big one)
     const quando = [['1-chega', -1.5], ['2-abre', -0.55], ['3-no-vao', 0], ['4-passou', 0.75], ['5-fechou', 9]]; const st = [];
     for (const [nome, d] of quando) {
       await page.setViewportSize({ width: 320, height: 180 });
       const r = await page.evaluate(([d, nome]) => {
         window.dispatchEvent(new Event('resize')); const o = window.__c, b = G.S.buildings.get(o.id), v = G.S.villagers.get(window.__v[1]); const onde = () => { const s = G.People3D.visOf(v.id), w = s && s.way; if (!w || !w.len) return null; const q = (G.People3D.nasPortas(b), w.dz || []).find(z => z.id === o.porta); return q ? w.d - q.d : null; };
-        let n = 0, x = onde(); while (n < 400) { x = onde(); if (d < 5 ? x !== null && x >= d : x === null && n > 60) break; G.Main.frameFor(33); n++; if (d >= 5 && x !== null) n = Math.min(n, 60); if (d >= 5 && n > 100) break; }
+        let n = 0, x = onde(); while (n < 1000) { /* (a walk of WALK_MAX seconds, in frames) */ x = onde(); if (d < 5 ? x !== null && x >= d : x === null && n > 60) break; G.Main.frameFor(33); n++; if (d >= 5 && x !== null) n = Math.min(n, 60); if (d >= 5 && n > 100) break; }
         return { nome, onde: x === null ? 'parado' : +x.toFixed(2), estado: G.Interiors.doorState(b, o.porta), folha: (q => q ? Math.abs(q.leaves[q.portas.indexOf(o.porta)]) : -1)(G.Build3D.opened().find(q => q.id === b.id)), quadros: n };
       }, [d, nome]);
       await page.setViewportSize({ width: 1280, height: 720 });
