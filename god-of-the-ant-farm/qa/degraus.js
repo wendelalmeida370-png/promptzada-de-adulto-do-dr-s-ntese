@@ -33,7 +33,9 @@ const sim = f => { G.inSim++; try { return f(); } finally { G.inSim--; } };
 function run(id, fn) { if (ONLY && !ONLY.includes(id)) return; try { fn(); } catch (e) { ok(id, false, 'exceção: ' + (e && e.stack ? e.stack.split('\n').slice(0, 4).join(' / ') : e)); } }
 let S, V, Es, D;
 const pega = () => { S = G.S; V = G.Village; Es = G.Escala; D = G.Depot; return S; };
-const abre = w => { M.pronto(w || MUNDO); return pega(); };
+// (every people of a ready world has its own money already: the four stones of the mine of an awaited one go before every work's, the great
+// one's too — L-2415c, moeda-povo d20 —, and what is asked here is the great work and the rest of the town: T-2319)
+const abre = w => { M.pronto(w || MUNDO); for (const f of G.S.factions.values()) { const k = G.Dinheiro.do(f).k, d = G.Dinheiro.prova(f); d.n[k] = d.n[k] || 1; } return pega(); };
 // (the towns by what they are, never by name: every remade world changes sizes, names and capitals — T-477)
 const capitais = () => [...new Set(G.Fac.all().filter(f => f.alive).map(f => G.Fac.capitalOf(f.id)).filter(Boolean))].sort((a, c) => V.pop(c.id) - V.pop(a.id) || a.id - c.id);
 const pub = t => !!G.BDEF[t] && (!!G.BDEF[t].civic || t === 'temple' || t === 'monument');

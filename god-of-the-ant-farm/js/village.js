@@ -1454,8 +1454,13 @@
     if (!b || b.built || b.type === 'ruin' || b.set !== set.id || !b.need) return 0;
     return Math.max(0, (b.need.stone || 0) - ((b.incoming && b.incoming.stone) || 0));
   };
-  // (what the great works of a people keep of its store's stone)
-  V.stoneKept = function (fid) { let n = 0; for (const s of G.S.settlements.values()) if (s.fac === fid && s.vez && s.gw) n += V.keeps(s); return n; };
+  // (and the stone the mine of the money a people still waits for lacks — E.cashMine, four at the most —: its own before any other work's,
+  // the great one's too. With its timber in, the silver mine of an Argos stood twelve years for those four while every stone of the people
+  // went to a palace that asked for two hundred, and the Greeks went without a drachma: L-2415c)
+  const cashWork = fid => (G.Eco && G.Eco.cashMine ? G.Eco.cashMine(G.Fac.get(fid)) : null);
+  const lacks = b => (b ? Math.max(0, (b.need.stone || 0) - ((b.incoming && b.incoming.stone) || 0)) : 0);
+  // (what the great works of a people keep of its store's stone, and that mine)
+  V.stoneKept = function (fid) { let n = lacks(cashWork(fid)); for (const s of G.S.settlements.values()) if (s.fac === fid && s.vez && s.gw) n += V.keeps(s); return n; };
   // (the people's stone left for what is not a work's: the paving, the carts)
   V.stoneSpare = function (fid) { const f = G.Fac.get(fid); return f ? Math.max(0, (f.stock.stone || 0) - V.stoneKept(fid)) : 0; };
   // ------------------------------ the last stones of a great work (L-786, D-233) ------------------------------
@@ -1472,8 +1477,9 @@
     return k > 0 && k <= V.LAST ? k : 0;
   };
   // (the people's stone the work b may be brought: all that is free for a great work with its turn — less the last stones of
-  // another of its people's —; for any other work, what is left past the last stones its people's great works keep)
-  const keptFrom = b => { const set = G.S.settlements.get(b.set); if (!set) return 0; let kept = 0; for (const s of G.S.settlements.values()) if (s.fac === set.fac && s.vez && s.gw && s.gw !== b.id) kept += V.lastStone(s); return kept; };
+  // another of its people's —; for any other work, what is left past the last stones its people's great works keep; and for the mine
+  // of the awaited money, all of it — L-2415c)
+  const keptFrom = b => { const set = G.S.settlements.get(b.set); if (!set) return 0; const m = cashWork(set.fac); if (m && m.id === b.id) return 0; let kept = lacks(m); for (const s of G.S.settlements.values()) if (s.fac === set.fac && s.vez && s.gw && s.gw !== b.id) kept += V.lastStone(s); return kept; };
   V.stoneFor = function (b) {
     const free = G.Fac.free(b.set, 'stone'); const kept = keptFrom(b);
     return kept > 0 ? Math.max(0, free - kept) : free;
@@ -1505,17 +1511,23 @@
   // day is the nearer works': a house paid for, a store a few stones short, are finished too)
   V.GREAT_PRI = 400; V.GREAT_SHARE = 0.75;
   const great = b => !b.built && b.type !== 'ruin' && publicWork(b.type) && (!!b.amp || b.w !== G.Escala.n0(b.type));
+  // (and the mine of the awaited money before the great work itself and any other, wherever each stands, with the same turn: twenty-two of
+  // timber and stone, once in the life of a people. With its stones kept in the store and a palace never out of work, nobody carried them;
+  // and the copper mine of a Mênfis with no great work, nineteen tiles out, waited three years for its timber behind every house — L-2415c)
   V.workPri = (b, v) => {
-    if (!great(b)) return 0; const s = G.S.settlements.get(b.set); if (!s || !s.vez) return 0;
+    const cash = b.type === 'mina' && !b.built && cashWork(V.facOfSet(b.set)) === b;
+    if (!cash && !great(b)) return 0; const s = G.S.settlements.get(b.set); if (!s || !s.vez) return 0;
+    if (cash) return -V.GREAT_PRI * 10;
     if (!v || G.hash(v.id * 17 + G.S.day) >= V.GREAT_SHARE) return -V.GREAT_PRI;
     const c = V.center(b); return -V.GREAT_PRI - G.dist2(c[0], c[1], s.cx, s.cy);
   };
   // (a great work of the town under way — asked only when a public work of it is, c.siteTypes)
   const greatUp = (set, c) => { let any = false; for (const k in c.siteTypes) if (publicWork(k)) { any = true; break; } if (!any) return false; for (const b of G.S.buildings.values()) if (b.set === set.id && great(b)) return true; return false; };
-  // (the turn of a town's great work, set.vez — its planner's, each time it plans it: with a great work under way, its people's
-  // food safe and nobody grown of it without a home. → 1 or 0)
+  const cashUp = (set, c) => { const m = c.siteTypes.mina ? cashWork(set.fac) : null; return !!m && m.set === set.id; };
+  // (the turn of a town's great work, set.vez — its planner's, each time it plans it: with a great work under way, or the mine of the
+  // money its people waits for, its people's food safe and nobody grown of it without a home. → 1 or 0)
   V.vez = function (set, c, hi) {
-    c = c || counts(set.id); hi = hi || housingInfo(set.id); const gw = greatUp(set, c);
+    c = c || counts(set.id); hi = hi || housingInfo(set.id); const gw = greatUp(set, c) || cashUp(set, c);
     if (gw || set.vez) set.vez = gw && !hi.homeless && V.foodSafe(V.facOfSet(set.id)) ? 1 : 0;
     return set.vez || 0;
   };
@@ -1639,6 +1651,9 @@
     // fire on its streets' side, L-368)
     if (!V.fed(set)) { const pos = V.findSite(set, 'campfire', (x, y) => W.townReaches(set, x + 0.5, y + 0.5)); const b = pos && V.startProject(set, 'campfire', pos); if (b) set.campfire = b.id; return; }
     const maxSites = Math.min(4 + Math.max(0, (set.tier || 0) - 2) * 2, 1 + Math.floor(pop / 11));
+    // (the mine of the money its people still waits for, before any other work and whatever is under way — in a town of the size of a mine,
+    // fed and housed: L-2415c)
+    const veio = pop >= 14 && !hi.homeless && G.Eco && V.foodSafe(fac.id) ? G.Eco.cashVein(set, fac) : null; if (veio && V.startProject(set, 'mina', [veio.x, veio.y])) return;
     if (c.sites >= maxSites) return;
     const st = fac.stock; const cap = V.cap(fac.id);
     const workshop = facHas('workshop');

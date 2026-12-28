@@ -320,6 +320,9 @@ run('c11', () => {
     // (no cart while the case is set up: the proof sends its own)
     const far0 = G.City.WORK_FAR; let a = null; try { G.City.WORK_FAR = 1e9; a = arma(35, o); } finally { G.City.WORK_FAR = far0; }
     if (!a || !a.vez) return null; const { set, f, b } = a;
+    // (a people that has its own money already: the four stones of the mine of an awaited one go before every work's, the great one's too —
+    // L-2415c, moeda-povo d20 —, and the metropole's people opens its silver mine the day it is loaded: T-2319)
+    { const k = G.Dinheiro.do(f).k, d = G.Dinheiro.prova(f); d.n[k] = d.n[k] || 1; }
     // (the houses going up: beside the town's own stores — or, o.irma, in a sister town of its people, with builders of its own)
     const onde = a.irma || set;
     a.casas = []; for (let k = 0; k < 3; k++) { const h = sim(() => V.handFound(onde, 'house', Es.n0('house'), { R: 12 })); if (h) a.casas.push(h); }
