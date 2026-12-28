@@ -64,6 +64,11 @@ def _cede(u, m, pagina=False):
     return ((.042 * np.clip((u - .90) / .08, 0, 1) if pagina else .032 * np.clip((u - .94) / .06, 0, 1)) * np.clip(m / .032, 0, 1) ** 1.2)[:, None]
 
 
+def _ergue(g, G, alto=.012):
+    """Blown back along the neck, a lock of the left goes over where the neck is broader than under its root, and sank into it a hand's breadth from the crest: the wind lifts it, from the root down. G: the way out at its stations."""
+    return G[np.round(np.clip(g['t0'], 0, 1) * (len(G) - 1)).astype(int)] * (alto * np.clip(g['m'] / .03, 0, 1))[:, None]
+
+
 def _passa(g, X, t0, vento=1.05):
     """The wind of the gallop gathers the forelock strand by strand, not only its locks' hearts, where it goes by between the ears (the first hand of hair), and lets it go behind them; there the wave swings it less to the sides. A strand is moved whole, or it would be flattened. vento: how full the shape is then called (passo.js)."""
     j = np.unique(g['fio'] + .9 * g['t0'], return_inverse=True)[1]; n = np.bincount(j); meio = lambda a: (np.bincount(j, a) / n)[j]; q = g['sop']; m = g['m']; r = meio((g['v'] - t0) @ X); x = r + vento * meio(q[:, 3] @ X); w = np.interp(m, [0, .015, .04, .13, .19, .30], [.030, .014, .0075, .0085, .022, .060])
@@ -116,7 +121,7 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     for i, a in enumerate(A):  # (the low ones are born first, the high ones lie over their edges)
         mm = max(int(round(m * (w[i] / .024) ** .8)), 3 if pagina else 4 if a[7] > 1 else 1); x = np.linspace(-1, 1, mm) if mm > 1 else np.zeros(1); ra, ta, ua, sa = base(u[i] + junta[i] * .8 * x); R = ra + sa * (lado[i] * rng.uniform(-.010, .010, mm))[:, None] - ua * .004
         direto = np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[mm // 2]) > 0; g = mecha(c, P[:, i], G[:, i], R[::1 if direto else -1], w[i], (.004 + .15 * w[i]) * (1 if lado[i] > 0 else FINA), rng, mm, k=a[7] if not pagina else min(a[7], 2), q=q, so=so, comp=comp[i], folga=.0032 + alto[i] * .55 + perto[i], onda=.004 + .024 * comp[i], larg=1.45 if pagina else 1., teto=0 if lado[i] > 0 else TETO)
-        uf = np.clip(u[i] + junta[i] * .8 * x, 0, 1)[::1 if direto else -1]; g['tom'] = g['tom'] * (.80 + 12 * min(alto[i], .015)); be = rng.uniform(0, 6.28); sopra(g, rng, G[:, i] * rng.uniform(.030, .070) - tg[i] * rng.uniform(.03, .13), G[:, i] * .35 * math.cos(be) + tg[i] * math.sin(be), rng.uniform(.012, .024)); g['sop'][:, 3] -= tg[i] * _cede(uf[g['fio']], g['m'], pagina); out.append((g, uf[g['fio']] + (10 if lado[i] < 0 else 0)))  # (each strand hangs from its own root)
+        uf = np.clip(u[i] + junta[i] * .8 * x, 0, 1)[::1 if direto else -1]; g['tom'] = g['tom'] * (.80 + 12 * min(alto[i], .015)); be = rng.uniform(0, 6.28); sopra(g, rng, G[:, i] * rng.uniform(.030, .070) - tg[i] * rng.uniform(.03, .13), G[:, i] * .35 * math.cos(be) + tg[i] * math.sin(be), rng.uniform(.012, .024)); g['sop'][:, 3] -= tg[i] * _cede(uf[g['fio']], g['m'], pagina) - (_ergue(g, G[:, i]) if lado[i] < 0 else 0); out.append((g, uf[g['fio']] + (10 if lado[i] < 0 else 0)))  # (each strand hangs from its own root)
     # the roots: short hair born on the whole breadth of the crest, most of it a little to the left, rising aslant and going over to lie on the locks; and what has just grown, that stands
     for quantos, L0, sobe, tomba, fino in ((7.4 if pagina else 17, .105, .50, 1., 1.), (0 if pagina else 15, .028, 1.0, .75, .34)):
         mm = int(m * quantos)
