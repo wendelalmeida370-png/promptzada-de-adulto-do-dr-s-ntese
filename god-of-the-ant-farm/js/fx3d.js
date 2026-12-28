@@ -82,10 +82,10 @@
       #include <colorspace_fragment>
     }`;
   let PU = null, ring = null, ringT = null;
-  // (is the scene painted straight on the screen, with no post-processing after it? The lights of a fire are then laid on a finished picture: G.Fogo3D.TELA)
+  // (is the scene painted straight on the screen, with no post-processing after it? The lights of a fire are then laid on a finished picture: G.Fogo3D.TELA, a glow; CORPO and FIM, a flame)
   const direto = () => !(G.Post3D && G.Post3D.on), DE_LUZ = []; // (DE_LUZ: each material of light, and how the card sums it where the post comes after)
   const deLuz = m => { DE_LUZ.push([m, m.blendDst]); return m; };
-  function tela() { const d = direto() ? 1 : 0; if (PU.uDireto.value === d) return; PU.uDireto.value = d; for (const [m, f] of DE_LUZ) m.blendDst = d ? THREE.OneMinusSrcColorFactor : f; glow.material.opacity = d ? 0.4 : 0.5; }
+  function tela() { const d = direto() ? 1 : 0; if (PU.uDireto.value === d) return; PU.uDireto.value = d; for (const [m, f] of DE_LUZ) m.blendDst = d ? THREE.OneMinusSrcColorFactor : f; glow.material.opacity = d ? 0.4 : 0.5; if (haloPts) haloPts.renderOrder = d ? 3.5 : 5; } // (laid over a bright flame it turned it yellow: behind it, there)
   const NR2 = 60;
   function makePools() {
     DE_LUZ.length = 0; PU = { uDireto: { value: 0 }, uFk: { value: 1 }, uScale: { value: 600 }, uFogC: { value: new THREE.Color() }, uFogN: { value: 100 }, uFogF: { value: 500 }, uLit: { value: 1 }, gxGr: R3.GX.gxGr, gxTn: R3.GX.gxTn }; // (gxGr, gxTn: the grade's and the curve's dials, shared with every material)
@@ -219,7 +219,7 @@
   // hot core glowing inside; the campfire's embers drift up out of it. Lit by nothing: it is the light)
   let fSeed = null;
   function makeFlames() {
-    const P = [], UV = [], TELA = (G.Fogo3D && G.Fogo3D.TELA) || '';
+    const P = [], UV = [], CORPO = (G.Fogo3D && G.Fogo3D.CORPO) || '', FIM = (G.Fogo3D && G.Fogo3D.FIM) || '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
     for (let k = 0; k < 3; k++) { const a = k / 3 * Math.PI, c = Math.cos(a) * 0.5, s = Math.sin(a) * 0.5;
       const q = [[-c, 0, -s, 0, 0], [c, 0, s, 1, 0], [c, 1, s, 1, 1], [-c, 1, -s, 0, 1]];
       for (const i of [0, 1, 2, 0, 2, 3]) { P.push(q[i][0], q[i][1], q[i][2]); UV.push(q[i][3], q[i][4]); } }
@@ -250,11 +250,10 @@
           c = mix(vec3(0.05, 0.13, 0.75), c, ouro) * uFk; a *= 0.5 + 0.5 * ouro; c = mix(c, uFogC, vFog * 0.6);
           gl_FragColor = vec4(c * a, a * (0.35 + 0.5 * m * ouro));
         }
+        ${CORPO}
         void main() {
           if (vSeed < 0.0) { pavio();
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-          ${TELA}
+          ${FIM}
             return; }
           float x = vUv.x - 0.5, y = vUv.y, t = uT * 2.4 + vSeed * 31.0;
           // (the noise rising through it, at two sizes; the tongue swaying more toward its tip, widest a little above its foot, to a point)
@@ -271,10 +270,8 @@
           c = mix(c, vec3(1.0, 0.8, 0.4), smoothstep(0.55, 0.95, h)) * (1.15 + h * 1.5) * uFk; // (uFk: as bright as the eye sees it, whatever the hour opened the eye to — L-2600)
           c = mix(c, uFogC, vFog * 0.6);
           gl_FragColor = vec4(c * a, a * (0.45 + 0.35 * h));
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-          ${TELA}
-        }` }), MAXF); deLuz(flame.material);
+          ${FIM}
+        }` }), MAXF);
     flame.count = 0; flame.frustumCulled = false; flame.renderOrder = 4; flame.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(flame);
   }
   // (one tongue of a flame: its foot, its width, its height, turned by its seed — and the core glowing inside the first)
