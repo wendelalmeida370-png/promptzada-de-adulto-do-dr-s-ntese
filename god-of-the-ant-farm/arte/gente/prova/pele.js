@@ -21,10 +21,10 @@
   const figura = (X, d, camadas) => { const t = camadas ? new X.DataArrayTexture(null, d.lado, d.lado, camadas) : new X.DataTexture(null, d.lado, d.lado); t.format = X.RGBAFormat; t.type = X.UnsignedByteType; t.colorSpace = X.NoColorSpace; t.minFilter = X.LinearMipmapLinearFilter; t.magFilter = X.LinearFilter; t.generateMipmaps = true; t.wrapS = t.wrapT = camadas ? X.ClampToEdgeWrapping : X.RepeatWrapping; t.anisotropy = 8; t.flipY = false; GP.usa.push(t); GP.espera.push(pilha(X, t, d.f, d.lado, camadas || 1)); return t; };
 
   const PARS = `
-uniform vec4 gpOlho; varying float gpBorda; varying float vgLa; varying float vgAsa; uniform vec3 gpFrente; uniform sampler2DArray gpPele; uniform vec4 gpPv; uniform vec4 gpPuxa;
+uniform vec4 gpOlho; varying float gpBorda; varying float vgLa; varying vec3 vgNz; uniform vec3 gpFrente; uniform sampler2DArray gpPele; uniform vec4 gpPv; uniform vec4 gpPuxa;
 // gpPv: the blood that rises (-1 … 1), the oil, the pore, the down — each 1 as painted
 // gpPuxa.y: how far towards its light the shades of the game's own flames are read, in metres: past the two heads, whose shades the stage's fine picture throws
-vec3 gpNr; vec3 gpNg; vec3 gpNb; vec3 gpNw; vec3 gpBr; vec3 gpSv; float gpFina; float gpMm; float gpCeuK; float gpOleo; float gpVelo; float gpPx; float gpSeco; float gpRlx; float gpEsp; float gpFuro; float gpOco; float gpSs; float gpVinco; float gpVf; float gpVt; float gpBaixo; vec3 gpNm;
+vec3 gpNr; vec3 gpNg; vec3 gpNb; vec3 gpNw; vec3 gpBr; vec3 gpSv; float gpFina; float gpMm; float gpCeuK; float gpOleo; float gpVelo; float gpPx; float gpSeco; float gpRlx; float gpEsp; float gpFuro; float gpOco; float gpSs; float gpVinco; float gpVf; float gpVt; float gpBaixo; float gpPd; vec3 gpNm;
 // (a light that has walked under the skin: the cosine of the face with its edge at zero melted over b on each side — b the way the colour walks over the radius of the flesh there)
 vec3 gpBeira( vec3 c, vec3 b ) { vec3 q = clamp( c + b, vec3( 0.0 ), 2.0 * b ); return max( q * q / ( 4.0 * b ), c * step( b, c ) ); }
 // (between two lips the light walks from flesh to flesh: a crease that narrow is a deep red, never black. What it keeps of the light that falls before it)
@@ -42,14 +42,15 @@ vec3 gpOuro( vec3 e, vec3 k ) {
 void gpDaLuz( vec3 p, vec3 L ) {
 	gpSv = vec3( 1.0 ); gpSs = 1.0; gpMm = 1e3; gpVf = 0.0; gpVt = 0.0; if ( gpK.x < 0.5 ) return;
 	vec3 w = ( vec4( L, 0.0 ) * viewMatrix ).xyz, m = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; if ( dot( w, m ) < 0.996 ) return;
-	float c = dot( gpNw, w ); gpMole = 2.1; gpSs = gpSombra( p + gpNw * ( 0.0010 + 0.0018 * smoothstep( 0.03, 0.12, c ) * ( 1.0 - smoothstep( 0.2, 0.5, c ) ) ), gpNw ) * ( gpLuz.w > 0.5 ? smoothstep( - 0.30, - 0.05, c ) : smoothstep( - 0.20, 0.06, c ) ); gpSs *= smoothstep( 0.12, 0.45, gpOco ); float s = saturate( ( gpSs - 0.05 ) / 0.95 ); gpSs = s; gpSv = pow( vec3( s ), gpLuz.w > 0.5 ? vec3( 0.66, 0.97, 1.08 ) : vec3( 0.50, 0.98, 1.14 ) );   // (the edge of a shade is the reddest place of a face: the red has walked furthest under the skin)
+	float c = dot( gpNw, w ); gpMole = 2.1; gpSs = gpSombra( p + gpNw * ( 0.0010 + 0.0018 * smoothstep( 0.03, 0.12, c ) * ( 1.0 - smoothstep( 0.2, 0.5, c ) ) ), gpNw ) * ( gpLuz.w > 0.5 ? smoothstep( - 0.30, - 0.05, c ) : smoothstep( - 0.20, 0.06, c ) ); gpSs *= smoothstep( 0.12, 0.45, gpOco ); if ( gpLuz.w < 0.5 && vgNz.z > 0.01 ) gpSs = mix( gpSs, min( gpSs, gpSombra( p + gpFrente * 0.002 - vec3( 0.0, 0.003, 0.0 ), w ) ), vgNz.z ); float s = saturate( ( gpSs - 0.05 ) / 0.95 ); gpSs = s; gpSv = pow( vec3( s ), gpLuz.w > 0.5 ? vec3( 0.66, 0.97, 1.08 ) : vec3( 0.50, 0.98, 1.14 ) );   // (the edge of a shade is the reddest place of a face: the red has walked furthest under the skin. And where the nose stands on the lip the skin turns along the sun, and what is forgiven to such a slope let it in, a pale thread round the base: there the place three millimetres below says, square to the light)
 	 gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
 	if ( gpVinco > 0.01 ) gpVf = gpVinco * gpSombra( p + normalize( cameraPosition - p ) * 0.004, gpNw );   // (the lamp as it stands four millimetres before the lips)
-	// (what the flame lights gives light back: the breast to the jaw above it, the cheek to the wing of the nose beside it — as much as it has, which the air a finger off, or a hand below, says. Without it a jaw and a nose had a line of ink round them)
-	if ( gpLuz.w > 0.5 ) {
-		float b = 0.46 * saturate( - gpNw.y ) * saturate( dot( normalize( gpFrente + vec3( 0.0, 0.25, 0.0 ) ), w ) ), o = 0.0;
-		if ( vgAsa > 0.01 ) { vec3 la = normalize( cross( vec3( 0.0, 1.0, 0.0 ), gpFrente ) ); o = 0.30 * vgAsa * ( 1.0 - smoothstep( - 0.1, 0.45, c ) ) * saturate( dot( normalize( gpFrente * 0.9 + la * sign( dot( gpNw, la ) ) * 0.42 ), w ) ); }
-		if ( b + o > 0.012 ) { vec3 q = p + gpNw * mix( 0.009, 0.040, b / ( b + o ) ); gpVt = ( b + o ) * gpSombra( q, normalize( gpLuz.xyz - q ) ); }
+	// (what the flame, or a low sun, lights gives light back: the breast to the jaw above it, the lip to the nose over it, the cheek to the wing and to the whole wall of the nose beside it — as much as it has, which the air a finger off, or a hand below, says. Without it a jaw and a nose had a line of ink round them, and the nose's far wall was a plum-coloured band)
+	{
+		float b = ( 0.46 + 0.30 * vgNz.z ) * saturate( - gpNw.y ) * saturate( dot( normalize( gpFrente + vec3( 0.0, 0.25, 0.0 ) ), w ) ), o = 0.0;
+		if ( gpLuz.w < 0.5 && b > 0.01 ) { float e = 1.0 - saturate( dot( gpNw, normalize( cameraPosition - p ) ) ); b *= 1.0 + 1.7 * e * e * e; }   // (a jaw's edge is round over a finger's breadth, and ours turns within a hair of the picture: by a low sun that hair was a line drawn from the ear to the chin)
+		if ( gpLuz.w > 0.5 && vgNz.x + vgNz.y > 0.01 ) { vec3 la = normalize( cross( vec3( 0.0, 1.0, 0.0 ), gpFrente ) ); o = ( 0.30 * vgNz.x + 0.34 * vgNz.y ) * ( 1.0 - smoothstep( - 0.1, 0.45, c ) ) * saturate( dot( normalize( gpFrente * 0.9 + la * sign( dot( gpNw, la ) ) * 0.42 ), w ) ); }
+		if ( b + o > 0.012 ) { vec3 q = p + gpNw * mix( 0.009, 0.040, b / ( b + o ) * ( 1.0 - 0.85 * vgNz.z ) ); gpVt = ( b + o ) * gpSombra( q, gpLuz.w > 0.5 ? normalize( gpLuz.xyz - q ) : gpLuz.xyz ); }
 	}
 }
 `;
@@ -85,7 +86,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		float gpNL = dot( geometryNormal, directLight.direction ), gpNl = dot( gpNm, directLight.direction );
 		reflectedLight.directDiffuse += max( gpC3 * gpSv, gpVf * gpVa() * saturate( 0.6 + 0.4 * gpNl ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );
 		if ( gpLuz.w < 0.5 && gpK.x > 0.5 ) reflectedLight.directDiffuse += ( 1.0 - gpSs ) * gpCeuK * directLight.color * vec3( 0.052, 0.040, 0.035 ) * ( 1.0 + 1.2 * gpBaixo ) * BRDF_Lambert( material.diffuseColor );   // (in the shade a nose throws by day there is the light that comes back from the lip, the cheek and the wool: without it the shade was mauve)
-		reflectedLight.directDiffuse += gpVt * gpCeuK * directLight.color * vec3( 1.0, 0.76, 0.64 ) * BRDF_Lambert( material.diffuseColor );
+		reflectedLight.directDiffuse += gpVt * gpCeuK * directLight.color * ( gpLuz.w > 0.5 ? mix( vec3( 1.0, 0.76, 0.64 ), vec3( 1.0, 0.62, 0.44 ), vgNz.y ) : vec3( 0.92, 0.80, 0.72 ) ) * BRDF_Lambert( material.diffuseColor );
 		PhysicalMaterial gpS2 = material; gpS2.roughness = gpSeco;
 		// (nearly along the skin, the light behind it, a ripple of the relief would shine a hundred times over: there too the form alone)
 		float gpRa = 1.0 - saturate( dot( gpNm, geometryViewDir ) ); vec3 gpNd = normalize( mix( geometryNormal, gpNm, 0.9 * gpRa * gpRa ) ); gpNd = normalize( gpNd + geometryViewDir * max( 0.0, 0.10 - dot( gpNd, geometryViewDir ) ) ); gpNL = min( dot( gpNd, directLight.direction ), gpNl + 0.12 );
@@ -106,7 +107,8 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		// (the baked light of the fires knows how much, not from where: the flame of the picture says it, and a face keeps its modelling by the hearth)
 		vec3 gpLf = gpLuz.w > 0.5 && gpK.x > 0.5 ? normalize( ( viewMatrix * vec4( gpLuz.xyz - gxWP, 0.0 ) ).xyz ) : geometryNormal; float gpLo = gpLuz.w > 0.5 && gpK.x > 0.5 ? 1.0 : 0.0;
 		vec3 gpHm = 0.5 + 0.5 * vec3( dot( gpNr, gpLf ), dot( gpNg, gpLf ), dot( gpNb, gpLf ) ); irradiance = gpI0 + gpFogo * mix( vec3( 1.0 ), 0.46 + 1.35 * gpHm * gpHm, 0.75 * gpLo );
-		irradiance += gpFogo * vec3( 0.62, 0.45, 0.36 ) * saturate( - gpNw.y ) * gpLo;   // (what looks down by the hearth is lit by the breast below it: without that the edge of the jaw was a drawn line)
+		gpPd = gpLo * smoothstep( 0.0, 0.4, max( vgNz.x, vgNz.y ) ) * ( 1.0 - smoothstep( - 0.15, 0.35, dot( gpNr, gpLf ) ) );   // (the wall of the nose that turns from the hearth: its sky is the lit cheek beside it, not the night)
+		irradiance += gpFogo * ( vec3( 0.62, 0.45, 0.36 ) * saturate( - gpNw.y ) + vec3( 0.60, 0.35, 0.22 ) * vgNz.y * ( 1.0 - smoothstep( - 0.1, 0.5, dot( gpNr, gpLf ) ) ) ) * gpLo;   // (what looks down by the hearth is lit by the breast below it: without that the edge of the jaw was a drawn line)
 		if ( gpLuz.w < 0.5 ) irradiance = mix( irradiance, dot( irradiance, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.28, 1.21, 1.18 ), 0.95 * gpBaixo );   // (and by day what looks down sees the breast and the wool, not the lawn: the chin and the nose had an olive rim)
 		float gpEc = saturate( dot( reflect( - geometryViewDir, gpNs ), gpLf ) ), gpEp = ( 0.7 * pow( gpEc, 5.0 ) + 3.2 * gpOleo * pow( gpEc, 18.0 ) ) * gpLo;
 		#if ( NUM_HEMI_LIGHTS > 0 )
@@ -127,11 +129,12 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		// (a flame gilds a skin, it does not bake it: an eye that lives in the hall has taken half of the orange out of its light already, and more of it in the shade, where the night's blue comes back)
 		vec3 gpAl = max( material.diffuseColor, vec3( 0.02 ) ) * RECIPROCAL_PI, gpEd = reflectedLight.directDiffuse / gpAl, gpEi = reflectedLight.indirectDiffuse / gpAl;
 		reflectedLight.directDiffuse = gpAl * gpOuro( gpEd, vec3( 0.66, 0.45, 0.68 ) ); reflectedLight.indirectDiffuse = gpAl * gpOuro( gpEi, vec3( 0.48, 0.42, 0.44 ) );
+		if ( gpPd > 0.004 ) { gpEd = ( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse ) / gpAl; gpEd = mix( vec3( 1.0 ), vec3( 1.66, 1.30, 0.90 ), gpPd * ( 1.0 - smoothstep( 1.35, 2.2, gpEd.r / max( gpEd.b, 1e-5 ) ) ) ); reflectedLight.directDiffuse *= gpEd; reflectedLight.indirectDiffuse *= gpEd; }   // (brown and red, as a shade on a skin is by a flame: with the night's blue in it, it was a plum-coloured band down her nose. What is warm already stays as it is)
 		reflectedLight.directSpecular = gpOuro( reflectedLight.directSpecular, vec3( 0.7, 0.45, 0.66 ) ); reflectedLight.indirectSpecular = gpOuro( reflectedLight.indirectSpecular, vec3( 0.6, 0.4, 0.55 ) );
 	}`;
   const REMENDOS = [
-    ['v', '#include <common>', '#include <common>\nuniform vec4 gpOlho; varying float gpBorda; attribute float gpLa; attribute float gpZona; varying float vgLa; varying float vgAsa;\n'],
-    ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvgLa = gpLa; { vec3 q = vec3( abs( position.x ), position.yz ) - gpOlho.xyz, w = vec3( normal.x * sign( position.x ), normal.yz ); gpBorda = ( 1.0 - smoothstep( 0.0165, 0.022, length( q ) ) ) * ( 1.0 - smoothstep( 0.0065, 0.0085, abs( q.y ) ) ) * ( 1.0 - smoothstep( 0.45, 0.80, dot( normalize( q ), w ) ) ); } if ( abs( gpZona - 1.0 ) < 0.5 ) gpBorda = - 1.0; { float y = position.y - gpOlho.y; vgAsa = smoothstep( 0.30, 0.75, abs( normal.x ) ) * ( 1.0 - smoothstep( 0.015, 0.024, abs( position.x ) ) ) * smoothstep( - 0.060, - 0.050, y ) * ( 1.0 - smoothstep( - 0.036, - 0.024, y ) ); }\n'], // (the edge of a lid: near the globe, and turned to the other lid, not outward. vgAsa: the side of the nose's tip and wing)
+    ['v', '#include <common>', '#include <common>\nuniform vec4 gpOlho; varying float gpBorda; attribute float gpLa; attribute float gpZona; varying float vgLa; varying vec3 vgNz;\n'],
+    ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvgLa = gpLa; { vec3 q = vec3( abs( position.x ), position.yz ) - gpOlho.xyz, w = vec3( normal.x * sign( position.x ), normal.yz ); gpBorda = ( 1.0 - smoothstep( 0.0165, 0.022, length( q ) ) ) * ( 1.0 - smoothstep( 0.0065, 0.0085, abs( q.y ) ) ) * ( 1.0 - smoothstep( 0.45, 0.80, dot( normalize( q ), w ) ) ); } if ( abs( gpZona - 1.0 ) < 0.5 ) gpBorda = - 1.0; { float y = position.y - gpOlho.y, x = abs( position.x ), l = abs( normal.x ), b = smoothstep( - 0.060, - 0.050, y ); vgNz.x = smoothstep( 0.30, 0.75, l ) * ( 1.0 - smoothstep( 0.015, 0.024, x ) ) * b * ( 1.0 - smoothstep( - 0.036, - 0.024, y ) ); vgNz.y = smoothstep( 0.22, 0.60, l ) * ( 1.0 - smoothstep( 0.0155, 0.0210, x ) ) * smoothstep( - 0.040, - 0.030, y ) * ( 1.0 - smoothstep( - 0.014, 0.0, y ) ) * ( 0.30 + 0.70 * smoothstep( 0.005, 0.0125, x ) ); vgNz.z = ( 1.0 - smoothstep( 0.0165, 0.0215, x ) ) * b * ( 1.0 - smoothstep( - 0.038, - 0.030, y ) ); }\n'], // (the edge of a lid: near the globe, and turned to the other lid, not outward. vgNz: the side of the nose's tip and wing; its wall above them, fuller toward the cheek; its base)
     ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + PARS],
     ['f', '#include <map_fragment>', LE + '\n'],
     ['f', '#include <normal_fragment_maps>', RELEVO + '\n'],

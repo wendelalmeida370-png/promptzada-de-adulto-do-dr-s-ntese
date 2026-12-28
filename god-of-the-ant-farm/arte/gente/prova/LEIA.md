@@ -128,13 +128,19 @@ As emendas têm dono aqui, e cada uma já foi um defeito que se via:
   quando a pele é pintada; a cova fica, o fio não.
 - **A beira da sombra na pele** é macia e é o mais vermelho do rosto: `gpMole` diz quantos pontos da fotografia ela leva, pelo menos (a pele 2,1; o olho 2,8), e assim não mostra os dentes do mapa.
   Dentro da sombra volta a luz que bateu no peito e na roupa, e a pele que olha para baixo (`gpBaixo`, no `pele.js`) recebe-a neutra: nem o roxo do céu, nem o laranja do chão.
+  A do sol é mais larga do que ele (`fazSombra`, no `palco.js`), como num dia de névoa fina: a que o queixo dele deita entre as clavículas, um palmo abaixo, não tem borda.
 - **Um corpo não tem contorno.** Ao pé do fogo, a beira do queixo e a asa do nariz, vistas de través, viravam-se para o escuro num só ponto da imagem e faziam uma linha de caneta. O peito aceso devolve
   a luz ao queixo, e a maçã do rosto à asa do nariz (`gpVt`, no `pele.js`; o rumo da frente do corpo, `gpFrente`, vem do `vida.js`): a sombra começa em nada na carne e só escurece junto do pescoço.
+  Ao sol baixo da tarde, o mesmo: ali a volta do queixo cabe num só ponto da imagem, e quanto mais de través se vê, mais desta luz recebe.
+- **O nariz dela são três formas**, a bola e as duas asas (`nariz_dela`, no `cabeca.py`): uma barra só, com um brilho de asa a asa, é de boneca. A parede dele que se vira do fogo tem por céu a face acesa ao lado, e não a noite:
+  a sombra é castanha e vermelha, nunca roxa, firme do lado da chama e a morrer em cinco milímetros do lado da face (`vgNz` e `gpPd`, no `pele.js`). De dia, onde o nariz assenta no lábio, a pele
+  corre ao longo do sol e a segunda sombra perdoava-lhe tudo: ficava um fio claro à volta. Quem diz se há sol ali é o lugar três milímetros abaixo.
 - **O pescoço segura a cabeça**: o músculo de trás da orelha à covinha entre as clavículas, os dois ossos, as pregas deitadas e, nele, as duas cordas e o pomo são relevo pintado (`colo`, no `pele.py`).
   Dão a luz e a sombra, não o contorno: esse é da escultura. A parede ao lado da laringe dele (onze milímetros em oito) abre-se em rampa (`alisa`, no `malha.py`): uma sombra pode ter um lado duro, o do fogo, nunca os dois.
 - **O alto do ombro da túnica não tem buraco nem faixa preta.** A dobra que nascia na ponta da fenda virava-se para dentro logo na beira, e via-se o avesso dela, preto: ali abre-se, e só um palmo abaixo volta a ser dobra (`abre`, no `pano.py`).
   A costura vai até onde o pescoço começa (`fecha`): antes, a frente e as costas ficavam a três dedos uma da outra. No ombro em que a gola dela cai aberta, nada disto se faz. A sombra que o pano faz é
   lançada de sete milímetros para dentro (`pano.js`), menos a da bainha: essa olha para dentro, e empurrada saía por cima do ombro numa faixa preta.
+- **A bainha virada do decote** é lisa: à volta da beira a imagem da trama é um só lugar esticado, e cada fio era um dente branco (`pano.js`).
 - **O remendo dele** é outro fio na mesma trama, metade mais grosso e um décimo mais claro, com cada ponta onde calhou: um quadriculado grande e claro lê-se como defeito da imagem.
 - **O pelo curto da testa dela não sobe pela massa do cabelo** (`risco`, em `dela`, no `fios.py`): atravessado, ao fogo, era um arranhão claro.
 
