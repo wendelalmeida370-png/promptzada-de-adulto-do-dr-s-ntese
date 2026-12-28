@@ -114,7 +114,8 @@ CEDO = {'movel': ['comum', 'casa'], 'deco': ['comum']}  # (asked a few seconds a
 # the family's pack at once, in the background — before the body comes near one, so the first of them it walks into is drawn by its
 # models, never by the boxes. The front that makes a family says its types here, with the family (the proof p10 of
 # qa/visual/pacotes.js: every family a building of the ready worlds draws is early or has the building's type here)
-TIPOS = {'movel': {'taverna': ['taverna']}, 'deco': {'mesa': ['taverna'], 'taverna': ['taverna'], 'poder': ['paco', 'palacio', 'grande_palacio', 'palacio_colossal']}}
+SEDES = ['paco', 'palacio', 'grande_palacio', 'palacio_colossal']   # (the seats of power: they cook on the tavern's hearths and drink from its cups)
+TIPOS = {'movel': {'taverna': ['taverna'] + SEDES}, 'deco': {'mesa': ['taverna'] + SEDES, 'taverna': ['taverna'], 'poder': SEDES}}
 MOVEL = {
     # (the shell and the street)
     'folha': 'base', 'mesa-terreiro': 'base',
@@ -151,7 +152,7 @@ DECO = {
 }
 PODER = ('saco-selado', 'lingote', 'lingotes', 'lingote-boi', 'cofrinho', 'tigela-contas', 'presas', 'rolo-pano', 'tecidos', 'pele-rolo', 'plumas-feixe', 'pote-selado', 'rolos', 'rolos-1', 'rolo-aberto', 'tabuletas',
          'tabuletas-1', 'tabuleta-aberta', 'livros', 'livros-1', 'livro-aberto', 'tabuas-barro', 'tabuas-barro-1', 'tabua-barro', 'varas-conta', 'nos-conta', 'tinteiro', 'estilete', 'selo', 'mastro', 'manto', 'trouxa',
-         'manta-dobrada', 'roupa-dobrada', 'brinquedo', 'vaso-flores', 'cebolas', 'tabua-corte')
+         'manta-dobrada', 'roupa-dobrada', 'brinquedo', 'vaso-flores', 'cebolas', 'tabua-corte', 'moedas-colunas', 'balanca', 'novelos', 'guirlanda-gomo', 'guirlanda-ramo', 'guirlanda-laco')
 DECO.update({k: 'poder' for k in PODER}); DECO.update({f'moedas-{f}-{t}': 'poder' for f in ('disco', 'anel', 'barra', 'fio', 'grao') for t in ('p', 'm', 'g')})
 def familia(lib, kind):
     """the family a kind's models are in (lib 'movel' or 'deco'), and whether a line of this module said it"""
