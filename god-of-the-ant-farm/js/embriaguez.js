@@ -209,19 +209,21 @@
     const S = S_();
     if (!(v.ebrioD > 0)) { const h = S.buildings.get(v.home); if (v.inside && v.inside === v.home && G.Village.livable(h) && (G.isNight() || S.time < 0.2)) { v.sleeping = false; return H.setTask(v, { type: 'sleep', pri: 0.5, stay: v.inside, st: 0 }); } return H.end(v); }
     t.pri = E.PRI;
-    if (t.st === 0) { const h = t.casa ? S.buildings.get(t.casa) : null; if (h && G.Village.livable(h) && !v.inside) G.Vg.enter(v, h); t.st = 1; }
+    if (t.st === 0) { if (t.casa && v.inside === t.casa) toBed(v, S.buildings.get(t.casa), t); t.st = 1; } // (the bed one was carried to: kept, one's own while one lies there)
     v.sleeping = true; v.act = 'desmaio'; v.moving = false; v.path = null;
   }
+  const toBed = (v, h, t, passo) => G.Vg.goIn(v, h, t, ['deitar'], { choose: G.Vg.bedChoice(v, h), passo });
   // limp, in the hands of who drags one (who puts one where one goes: runArrastar); let go, down where one is
   function runArrastado(v, t, dt, H) {
     const S = S_(); const a = S.villagers.get(t.id); const at = a && a.task;
-    if (!(v.ebrioD > 0)) return H.end(v); // (woke on the way: on one's own feet)
+    if (!(v.ebrioD > 0)) return v.inside && v.inside === v.home ? G.Vg.pauseIn(v) : H.end(v); // (woke on the way: on one's own feet; at home already, there one stays)
     v.act = 'arrastado'; v.sleeping = false; v.moving = false; v.path = null; if (!v.inside) t.pri = E.PRI;
-    if (!a || !at || at.type !== 'arrastar' || at.id !== v.id || t.age > 150) { v.act = ''; return H.setTask(v, { type: 'desmaio', pri: E.PRI, kind: 'desmaio', st: 0 }); }
+    if (!a || !at || at.type !== 'arrastar' || at.id !== v.id || t.age > 150) { v.act = ''; const em = v.inside && v.inside === v.home ? v.home : 0; return H.setTask(v, { type: 'desmaio', pri: E.PRI, kind: 'desmaio', st: 0, casa: em, stay: em || undefined }); }
   }
   // the one who drags: a friend on the way to one down in the street first (st −1); out of the building by its door with the one dragged
   // — the walk out is the world's —, then down the street to the spot in front of it, or home, slowly, the body behind at the length of
-  // the arms; laid down there
+  // the arms; laid down there. Home: in by the door the two of them, as slowly, to the bed — one laid in it, the friend by it, who goes
+  // out again on foot (st 2; before, the one laid at the door was in the bed at once, L-2289)
   function runArrastar(v, t, dt, H) {
     const S = S_(); const o = S.villagers.get(t.id);
     if (!o || !(o.ebrioD > 0)) return H.end(v);
@@ -232,6 +234,7 @@
       H.move(v, dt); if (t.age > 60) return H.end(v); return;
     }
     if (!isBody(o) && (!o.task || o.task.type !== 'arrastado' || o.task.id !== v.id)) return H.end(v);
+    if (t.st === 2) { v.act = 'arrastar'; if (G.Vg.onWay(v) || G.Vg.onWay(o)) return; lay(v, o, t); return H.end(v); }
     if (v.inside) return; // (still walking out by the door)
     t.pri = E.PRI_ARR; v.act = 'arrastar';
     if (t.st === 0) {
@@ -243,6 +246,11 @@
     }
     const done = H.move(v, dt, E.PUXA); behind(v, o);
     if (!done && t.age < 90) return;
+    const h = t.para === 'casa' && !isBody(o) ? S.buildings.get(o.home) : null;
+    if (h && G.Village.livable(h) && G.Vg.atDoor(o, h, 2.2) && G.Vg.atDoor(v, h, 2.2)) {
+      const q = o.task; q.use = 'deitar'; toBed(o, h, q, E.PUXA); if (o.task === q && o.inside === h.id) { t.near = o.id; G.Vg.goIn(v, h, t, null, { passo: E.PUXA }); if (v.task !== t) return; t.st = 2; return; }
+      if (o.task !== q) return H.end(v); // (a door locked against them)
+    }
     lay(v, o, t); return H.end(v);
   }
   // (the one dragged behind, at the length of the arms — on ground one stands on, else at the feet of the one dragging)
@@ -266,8 +274,8 @@
   function lay(v, o, t) {
     if (isBody(o)) return; // (the body lies where it was let go, till it wakes)
     const S = S_(); const h = t.para === 'casa' ? S.buildings.get(o.home) : null;
-    const home = !!h && G.Village.livable(h) && G.Vg.atDoor(o, h, 2.2);
-    G.Vg.setTask(o, { type: 'desmaio', pri: E.PRI, kind: 'desmaio', st: 0, casa: home ? h.id : 0 });
+    const home = !!h && o.inside === h.id;
+    G.Vg.setTask(o, { type: 'desmaio', pri: E.PRI, kind: 'desmaio', st: 0, casa: home ? h.id : 0, stay: home ? h.id : undefined });
     if (t.para === 'casa' && G.Lacos) { G.Lacos.ato(v, o, 'ajuda'); if (home && G.Life) G.Life.bio(o, 'note', `Desmaiou de bêbado e foi carregad${oa(o)} para casa por ${v.name}`); }
   }
   const Ec = G.Eco;

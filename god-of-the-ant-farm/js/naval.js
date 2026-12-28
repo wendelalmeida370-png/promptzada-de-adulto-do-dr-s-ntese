@@ -55,7 +55,7 @@
   Nv.board = function (v, s) {
     // (off every other roster: the ship one was on, and the fishing boat one was waiting for ashore — L-087)
     for (const o of G.S.ships) if (o !== s && o.crew && o.crew.includes(v.id)) o.crew = o.crew.filter(id => id !== v.id);
-    G.Vg.endTask(v);
+    G.Vg.endTask(v, { now: 'navio' });
     v.aboard = s.id; v.task = { type: 'aboard', ship: s.id, pri: 9, st: 0, age: 0 }; v.path = null;
     if (!s.crew) s.crew = []; if (!s.crew.includes(v.id)) s.crew.push(v.id);
     Nv.abVer++;

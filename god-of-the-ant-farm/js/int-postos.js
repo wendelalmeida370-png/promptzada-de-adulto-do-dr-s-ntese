@@ -56,8 +56,9 @@
 //  (list.semLugar): there the plan must make the room — a P.marks or a P.zone of the recipe (the tavern of 8 m is all way at its door).
 //
 //  TO TAKE A POST. The share-out of the places (In.places) gives the places of pieces and of marks: the errand names it —
-//  t.use = p.use; t.item = p.item —, or holds it, In.hold(v, b, p.use, In.postoEscolhe(p)): the place, or null while another has it. It is
-//  held by who is INSIDE: the errand enters (G.Vg.enter) and holds at once; one still on the way keeps nobody out. A
+//  t.use = p.use; t.item = p.item —, or goes to it through the door, G.Vg.goIn(v, b, t, p.use, { choose: In.postoEscolhe(p) }): in from the
+//  street, or from where one is in there, on foot (G.Vg.onWay while it lasts), the place held from the door on — t.lugar, or none while
+//  another has it. It is held by who is INSIDE: one still on the street keeps nobody out. A
 //  post on a bare floor or in a zone has no place in the share-out (item null): who works standing with no piece is better given a
 //  P.marks by the recipe.
 //  THE SAVE. Errands are not saved, nor what they hold: after a load the post is nobody's until the trade's own G.saveHooks sets its

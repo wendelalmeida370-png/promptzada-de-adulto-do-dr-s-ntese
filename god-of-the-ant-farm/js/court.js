@@ -422,14 +422,18 @@
   // (the errand: to the gate, in by it, at the allotter's place — the ruler on the throne —, until the audience ends)
   function runAud(v, t, dt, H) {
     const S = G.S; const f = G.Fac.get(t.fid); const a = f && f.aud; const b = S.buildings.get(t.b);
-    if (!a || a.b !== t.b || !b || !b.built || b.type === 'ruin') { if (v.inside === t.b) v.inside = 0; return H.end(v); }
+    if (!a || a.b !== t.b || !b || !b.built || b.type === 'ruin') { return H.end(v); }
     if (t.st === 0) {
       if (!t.wk) { if (!G.Vg.gotoB(v, b, 0.2)) return H.end(v); t.wk = 1; }
-      if (H.move(v, dt)) { const dr = G.Vg.door(b); v.x = dr[0]; v.y = dr[1]; v.inside = b.id; t.st = 1; t.at = S.clock; v.actT = 0; }
+      if (H.move(v, dt)) {
+        // (in by the gate, on foot to one's place: the ruler to the throne, who came to the first free before it — held: nobody is put off)
+        t.st = 1; t.at = S.clock; v.actT = 0; const th = t.throne ? throneOf(b) : null;
+        G.Vg.goIn(v, b, t, t.throne ? ['sentar'] : Co.AUD_USES, th ? { choose: L => L.find(p => p.item === th.id) || L[0] } : null);
+      }
       else if (t.age > 60) return H.end(v);
       return;
     }
-    v.act = t.throne ? 'sit' : '';
+    v.act = t.throne && !G.Vg.onWay(v) ? 'sit' : '';
   }
   const oldWarRun = G.War.run;
   G.War.run = function (v, t, dt, H) { if (t.type === 'assembly' && t.kind === 'audiencia') { runAud(v, t, dt, H); return true; } return oldWarRun.apply(this, arguments); };
@@ -467,7 +471,7 @@
       for (const [id, fid, bid, st, th, inn, at] of L) {
         const v = S.villagers.get(id); const f = G.Fac.get(fid); const b = S.buildings.get(bid); if (!v || !f || !f.aud || f.aud.b !== bid || !b) continue;
         const dr = G.Vg.door(b); G.Vg.setTask(v, { type: 'assembly', kind: 'audiencia', b: bid, fid, x: dr[0], y: dr[1], throne: th ? 1 : 0, pri: th ? 1.9 : 1.7, st, at });
-        if (v.task && v.task.kind === 'audiencia' && inn) v.inside = bid;
+        if (v.task && v.task.kind === 'audiencia' && inn) G.Vg.putIn(v, b, 'save');
       }
     },
   });

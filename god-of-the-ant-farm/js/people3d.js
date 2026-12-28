@@ -1492,8 +1492,8 @@
     const OX = d[0] * TL, OZ = d[1] * TL; return { O: [OX, OZ, npcFloor(OX, OZ), -1], E: [b.x * TL + e.x, b.y * TL + e.z, lotY(sh, f, e.lv || 0), e.lv || 0], lv: e.lv || 0 };
   }
   // (a point of the lot — metres, its storey — in the world's metres with its floor)
-  // (on a dais, over its steps: D-1220)
-  const daisY = (p, x, z, lv) => (p && p.estrados && lv >= 0 ? G.Interiors.hAt(p, lv, x, z) : 0);
+  // (on a dais, over its steps: D-1220 —, and up the rows of a theatre: one walked to a seat inside the stone, on the floor under it, D-1047)
+  const daisY = (p, x, z, lv) => (p && p.hgt && lv >= 0 ? G.Interiors.hAt(p, lv, x, z) : 0);
   const ptOf = (b, p, fy, x, z, lv) => [b.x * G.Space.TILE + x, b.y * G.Space.TILE + z, lotY(p, fy, lv) + daisY(p, x, z, lv), lv];
   const inLot = (b, X, Z) => { const TL = G.Space.TILE; return X > b.x * TL && Z > b.y * TL && X < (b.x + b.w) * TL && Z < (b.y + b.h) * TL; };
   // the walk of the plan's cells between two points of one storey (lot metres): the cells a body passes (Interiors.passable: the
@@ -1651,13 +1651,14 @@
     // the table: In.passage, the errand's t.ww and t.mw, D-765 —: nobody at the place before the world has them there, nobody in the
     // middle of the room after; with no clock of the world, at the person's own pace (G.Vg.walkMS) in the body's time. The world's way
     // out kept as it goes, for the catch-up)
+    if (w.until) { const u = untilOf(v); if (u && u < w.until) w.until = u; } // (called to run on the way out: the world's clock of it is shorter now)
     const own = Math.max(0.6, (G.Vg && G.Vg.walkMS ? G.Vg.walkMS(v) : (v.speed || 1.35) * G.Space.TILE) * G.Space.TIME); let sp = own;
     if (w.until && w.len) { const left = w.len - w.d, rs = (w.until - S.clock) / G.Space.TIME; sp = rs > 0.05 ? G.clamp(left / rs, 0.35, 3.2) : Math.max(own, 2.2); }
     if (w.hist) { const h = w.hist[w.hist.length - 1], X = v.x * G.Space.TILE, Z = v.y * G.Space.TILE; if (Math.hypot(X - h[0], Z - h[1]) > 0.12) { w.hist.push([X, Z]); if (w.hist.length > 60) w.hist = w.hist.filter((q, i) => i % 2 === 0 || i === w.hist.length - 1); } }
     const more = Anim.walkWay(s, w, s.waySeat ? Math.min(sp, 0.7) : sp, dt); s.wayY = w.Y;
     { let i = 0; while (i < w.pts.length - 2 && w.cum[i + 1] <= w.d) i++; const lv = w.pts[i][3]; if (lv !== undefined && lv >= 0) s.wlv = lv; s.waySeat = more ? w.pts[i + 1][4] || '' : '';
-      // (over a dais the feet go up and down its steps as they are drawn, never the slope between two points of the way)
-      if (more && w.p && w.p.estrados && lv >= 0 && w.pts[i + 1][3] === lv && !s.waySeat && !w.pts[i][4]) s.wayY = lotY(w.p, G.Space.plinth(w.b).y0 + 0.012, lv) + daisY(w.p, s.X - w.b.x * G.Space.TILE, s.Z - w.b.y * G.Space.TILE, lv); } // (the storey the drawn place is on; on the step onto a seat or off it: sat down, got up)
+      // (over a dais, and on the stairs of a theatre, the feet go up and down the steps as they are drawn, never the slope between two points of the way)
+      if (more && w.p && w.p.hgt && lv >= 0 && w.pts[i + 1][3] === lv && !s.waySeat && !w.pts[i][4]) s.wayY = lotY(w.p, G.Space.plinth(w.b).y0 + 0.012, lv) + daisY(w.p, s.X - w.b.x * G.Space.TILE, s.Z - w.b.y * G.Space.TILE, lv); } // (the storey the drawn place is on; on the step onto a seat or off it: sat down, got up)
     if (more) return true;
     // (the way's end: at the place — the view's drawn place begun again there —; out of the door — on along the world's way since —;
     // at a door not drawn open — not drawn any more)
@@ -1690,6 +1691,18 @@
   const B3open = id => !!(G.Build3D && G.Build3D.isOpen && G.Build3D.isOpen(id));
   const openSkyOf = id => !!(G.Build3D && G.Build3D.openShell && G.Build3D.openShell(id));
   P3.wayOf = id => { const s = vis.get(id); return s && s.way ? { kind: s.way.kind, b: s.way.b.id, pts: s.way.pts.map(q => q.slice()), d: s.way.d, len: s.way.len, until: s.way.until || 0 } : null; }; // (for the proofs)
+  // the inner doors of a building that someone drawn is walking through now — a set of their ids, or null —: the leaf opens for the one
+  // the eye sees at it, on time to the frame, whatever the world's clock of the walk (a change of place inside has none of its own); the
+  // ways' own doors, found once each: G.Portas.cruza (D-1041)
+  P3.nasPortas = function (b) {
+    const Pt = G.Portas; if (!Pt) return null; let out = null; const TL = G.Space.TILE;
+    for (const s of vis.values()) {
+      const w = s.way; if (!w || !w.p || !w.len || w.b !== b) continue;
+      if (!w.dz) w.dz = Pt.cruza(w.p, w.pts.map(q => [q[0] - b.x * TL, q[1] - b.y * TL, q[3] >= 0 ? q[3] : -9])).filter(q => !w.p.doors[q.id].outer);
+      for (const q of w.dz) if (w.d > q.d - Pt.ANTES && w.d < q.d + Pt.DEPOIS) (out = out || new Set()).add(q.id);
+    }
+    return out;
+  };
   const NEAR = [], NEARP = [], INS = [], DRAWN = [], DRAWNP = []; const byD2 = (a, b) => a[0] - b[0]; let frameNo = 0, vt = 0;
   const IN_REACH = 60; // (metres: how far inside its building someone's place can be from where the world has them — the biggest lot, and more)
   const visAt = id => vis.get(id);

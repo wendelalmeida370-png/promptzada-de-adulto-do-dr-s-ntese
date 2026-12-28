@@ -665,7 +665,7 @@
       }
       // (a shelter's barred door holds the one at it till it gives — D-814)
       for (const sh of Wr.shelters) if (sh.door && sh.door(v, t, bd, dt, H)) return;
-      G.Vg.endTask(o); G.Vg.emote(o, 'fear', 2.5);
+      { const sai = G.Vg.leaving(o); G.Vg.endTask(o, { run: 1 }); if (!sai) G.Vg.emote(o, 'fear', 2.5); } // (driven out of the house: at a run, to the door the enemy is at)
       return;
     }
     const d = G.dist(v.x, v.y, o.x, o.y);
@@ -763,7 +763,9 @@
     // (a shelter open nearer than home — or the one one is in —: there, D-813)
     for (const sh of Wr.shelters) { const id = sh.take(v, e); if (id) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', b: id, sh: sh.id, st: v.inside === id ? 2 : 0, stay: v.inside === id ? id : undefined }); G.Vg.emote(v, 'fear', 2.5); return true; } }
     const h = S.buildings.get(v.home);
-    if (h && h.built && h.type !== 'ruin' && G.dist(v.x, v.y, h.x, h.y) < 14 && bd > 9) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide' }); G.Vg.emote(v, 'fear', 2.5); return true; }
+    const la = !!h && v.inside === h.id; // (at home already: there one hides — nobody goes out to come in; with the enemy at three tiles from the bed too: who hid there ran out to the street and into them, L-2289)
+    if (h && h.built && h.type !== 'ruin' && G.dist(v.x, v.y, h.x, h.y) < 14 && (bd > 9 || la)) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', st: la ? 2 : 0, stay: la ? h.id : undefined });
+      G.Vg.emote(v, 'fear', 2.5); return true; }
     H.flee(v, e.x, e.y, 8, 'war'); G.Vg.emote(v, 'fear', 2.5); return true;
   };
 
@@ -913,8 +915,8 @@
     if (t.sh) { const sh = shelterOf(t); if (sh) return sh.run(v, t, dt, H); return H.end(v); } // (a shelter's hiding: its own, D-813)
     const S = G.S; const h = S.buildings.get(v.home);
     if (!h || !h.built || h.type === 'ruin') return H.end(v);
-    if (t.st === 0) { const [fx, fy] = G.Village.frontTile(h); if (!H.goto(v, fx, fy, true)) return H.end(v); t.st = 1; }
-    else if (t.st === 1) { v.act = 'run'; if (H.move(v, dt, 1.4)) { t.st = 2; v.inside = h.id; v.act = ''; } }
+    if (t.st === 0) { if (v.inside === h.id) { t.st = 2; return; } if (!G.Vg.gotoDoor(v, h)) return H.end(v); t.st = 1; }
+    else if (t.st === 1) { v.act = 'run'; if (H.move(v, dt, 1.4)) { t.st = 2; G.Vg.goIn(v, h, t); v.act = ''; } }
     else {
       t.chk = (t.chk || 0) - dt;
       if (t.chk <= 0) {

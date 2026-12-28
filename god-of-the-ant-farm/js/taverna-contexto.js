@@ -281,7 +281,7 @@
       if (c.k === 'abrigar') log(`Com a guerra à porta, ${v.name} abriu a taverna de ${set ? set.name : ''} ao povo da rua: lá dentro, quem não tem onde se esconder fica a salvo.`, 'war', b.x, b.y);
     }
     const ab = b.abrigo;
-    if (t.ks === undefined) t.ks = barred(b) ? 'esconde' : ab.k === 'abrigar' ? 'chama' : 'tranca';
+    if (t.ks === undefined) { t.ks = barred(b) ? 'esconde' : ab.k === 'abrigar' ? 'chama' : 'tranca'; v.actT = 0; } // (the gesture from its start: come running from the town, the seconds of the run had already barred the door, L-2285)
     if (TC.of(b).perigo) ab.calma = r1(S.clock);
     if (t.ks === 'chama') {
       v.act = 'abrigar'; if (!t.said) { t.said = 1; say(v, 'abrigar_chama', {}); }
@@ -324,7 +324,7 @@
     const g = b.tranca ? b.tranca.g || 0 : 0; const def = b.tranca ? b.tranca.def || 0 : 0;
     b.porta = { k: 'arrombada', d: S.day, t: r1(S.clock), por: G.Fac.idOfV(v), quem: v.id, door, golpes: g, def };
     delete b.tranca; b.portaHp = 0; if (b.abrigo) b.abrigo.arrombada = r1(S.clock);
-    let n = 0; for (const o of TC.hiders(b)) { G.Vg.endTask(o); G.Vg.emote(o, 'fear', 2.5); n++; }
+    let n = 0; for (const o of TC.hiders(b)) { G.Vg.endTask(o, { run: 1 }); G.Vg.emote(o, 'fear', 2.5); n++; }
     const set = S.settlements.get(b.set); const f = G.Fac.ofV(v);
     log(`Os soldados de ${f ? f.name : 'o inimigo'} arrombaram a porta da taverna de ${set ? set.name : ''}${n ? `, atrás ${n > 1 ? `dos ${n}` : 'de quem'} que se escondia${n > 1 ? 'm' : ''} lá dentro` : ''}.`, 'war', b.x, b.y);
   }
@@ -488,8 +488,8 @@
       for (const e of L) {
         if (!Array.isArray(e)) continue; const b = S.buildings.get(e[0]); const v = S.villagers.get(e[1]);
         if (!b || b.type !== 'taverna' || !b.built || !v || v.captive || v.jail || broken(b)) continue;
-        v.inside = b.id; G.Vg.setTask(v, Object.assign(hideTask(b, v, !!e[2]), e[2] && typeof e[3] === 'string' && e[3] ? { ks: e[3] } : {}));
-        if (!(v.task && v.task.type === 'hide')) v.inside = 0;
+        G.Vg.putIn(v, b, 'save'); G.Vg.setTask(v, Object.assign(hideTask(b, v, !!e[2]), e[2] && typeof e[3] === 'string' && e[3] ? { ks: e[3] } : {}));
+        if (!(v.task && v.task.type === 'hide')) G.Vg.putOut(v, 'save');
       }
     },
   });

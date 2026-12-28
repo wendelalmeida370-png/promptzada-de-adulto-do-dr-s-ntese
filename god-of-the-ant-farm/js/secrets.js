@@ -580,11 +580,12 @@
       if (t.st === 1) {
         // the robe goes on near the place, never in the street
         if (q && !v.robe && G.dist(v.x, v.y, m.x, m.y) < 5) { v.robe = CREED[q.creed].robe; v.robeMark = CREED[q.creed].mark; }
-        if (H.move(v, dt, 0.95)) { t.st = 2; v.actT = 0; if (q) { v.robe = CREED[q.creed].robe; v.robeMark = CREED[q.creed].mark; } if (m.kind === 'fachada' && m.b && S.buildings.get(m.b)) v.inside = m.b; }
+        if (H.move(v, dt, 0.95)) { t.st = 2; v.actT = 0; if (q) { v.robe = CREED[q.creed].robe; v.robeMark = CREED[q.creed].mark; } const fb = m.kind === 'fachada' && m.b ? S.buildings.get(m.b) : null; if (fb) G.Vg.goIn(v, fb, t); }
         if (t.age > 90) t.st = 2;
         return true;
       }
-      v.moving = false; G.faceTo(v, m.x - v.x, m.y - v.y);
+      v.moving = false; if (G.Vg.onWay(v)) { v.act = ''; return true; } // (in by the front's own door)
+      G.faceTo(v, m.x - v.x, m.y - v.y);
       v.act = m.phase === 'rite' ? (t.master ? (Math.sin(S.clock * 1.4) > 0 ? 'call' : 'pray') : (Math.sin(S.clock * 2 + v.id) > -0.2 ? 'pray' : '')) : '';
       return true;
     }
@@ -759,7 +760,7 @@
         const t0 = { type, m: mid, pri: MEET[type], st: stp >= 2 ? 2 : 0, x, y, kind: type }; if (type === 'conclave') t0.master = master ? 1 : 0;
         const tk = G.Vg.setTask(v, t0); if (!tk) continue;
         tk.age = Number.isFinite(age) ? age : 0;
-        if (tk.st === 2 && type === 'conclave') { const q = soc(m.soc); if (q) { v.robe = CREED[q.creed].robe; v.robeMark = CREED[q.creed].mark; } if (m.kind === 'fachada' && m.b && S.buildings.get(m.b)) v.inside = m.b; }
+        if (tk.st === 2 && type === 'conclave') { const q = soc(m.soc); if (q) { v.robe = CREED[q.creed].robe; v.robeMark = CREED[q.creed].mark; } const fb = m.kind === 'fachada' && m.b ? S.buildings.get(m.b) : null; if (fb) G.Vg.putIn(v, fb, 'save'); }
       }
       const T = o.secretsT; if (Array.isArray(T) && T.length === 3 && T.every(Number.isFinite)) { tA = T[0]; tB = T[1]; lastDay = T[2]; }
       // (not to one another system has just given back what he was doing when the game was saved — the riot's guard (L-190) —:

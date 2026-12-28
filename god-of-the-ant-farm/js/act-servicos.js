@@ -390,8 +390,9 @@
     if (H.move(v, dt)) { t.wk = null; const [fx, fy] = G.Village.frontTile(b); if (G.dist(v.x, v.y, fx, fy) < 2.2 || G.dist(v.x, v.y, b.x + b.w / 2, b.y + b.h / 2) < Math.max(b.w, b.h)) { t.rt = 0; return 1; } t.rt = (t.rt || 0) + 1; return t.rt > 3 ? -1 : 0; }
     return 0;
   }
-  // (inside: the world keeps one at the door, L-217; the interiors give one a free place of the use, t.use)
-  function goIn(v, t, b, use) { const dr = G.Vg.door(b); v.x = dr[0]; v.y = dr[1]; v.inside = b.id; t.use = use; }
+  // (in by the door, and the walk to a free place of the use, t.use, held while one is at it — the pool chosen, it —; from the
+  // pegs to the water and back too: G.Vg.goIn, D-1040)
+  function goIn(v, t, b, use, it) { t.use = use; if (it !== undefined) t.item = it; G.Vg.goIn(v, b, t, use, it ? { choose: L => L.find(p => p.item === it) || L[0] } : null); }
   const faceB = (v, b) => { const [cx, cy] = G.Village.center(b); G.faceTo(v, cx - v.x, cy - v.y); };
   // the entry: in a people of coin, from the bather's house (or purse) to the people's treasury — once (the key of the entry)
   function payEntry(v, op, b) {
@@ -424,6 +425,7 @@
     }
     const m = d.banho[v.id]; if (!m) return leave(v, op, H);
     if (!inHours(b)) return leave(v, op, H);
+    if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; if (t.st === 2) m.t2 = S.clock; return; }
     if (t.st === 1) { // at the pegs: the clothes off — and into the water when there is a place in it
       v.act = AN.despir.act; faceB(v, b); if (v.actT < AN.despir.dur) return;
       if (!water(b)) {
@@ -432,12 +434,12 @@
         refund(v, op, m); say(v, 'termas_cheia', {}); return leave(v, op, H);
       }
       const it = pool(b); // (chosen while still at the pegs: in the water, one would count in a pool already)
-      m.st = 2; m.t2 = S.clock; m.it = it; t.st = 2; t.use = 'banhar'; t.item = it; v.actT = 0;
+      m.st = 2; m.t2 = S.clock; m.it = it; t.st = 2; goIn(v, t, b, 'banhar', it); v.actT = 0;
       say(v, d.calor > EPS ? 'banho_quente' : 'banho_frio', {}); return;
     }
     if (t.st === 2) { // in the water
       v.act = AN.banhar.act; if (v.actT < m.dur) return;
-      bathe(v, op, 1); m.st = 3; t.st = 3; t.use = 'despir'; t.item = 0; v.actT = 0; return;
+      bathe(v, op, 1); m.st = 3; t.st = 3; goIn(v, t, b, 'despir', 0); v.actT = 0; return;
     }
     // dressed again, and out by the door
     v.act = AN.despir.act; if (v.actT < AN.despir.dur) return;
@@ -451,7 +453,7 @@
   Te.task = function (v, b, f, H) {
     const op = Te.dia(b); const isOpen = !!op && op.st === 'on' && inHours(b); const ref = 'b:' + b.id;
     const wood = D.free(ref, 'wood');
-    if (isOpen && op.data.calor < LOW && wood >= 1) { A.join(op, v, 'foguista'); return H.setTask(v, { type: 'fornalha', id: b.id, op: op.id, pri: 1.05, st: 0 }); }
+    if (isOpen && op.data.calor < LOW && wood >= 1) { A.join(op, v, 'foguista'); return H.setTask(v, { type: 'fornalha', id: b.id, op: op.id, pri: 1.05, st: 0, stay: b.id }); }
     if (wood < 2 && !(v.carry && v.carry.n > EPS)) {
       const n = Math.floor(Math.min(3 - wood, D.free('f:' + f.id, 'wood') - SPARE, D.room('v:' + v.id, 'wood', { to: ref })) + EPS);
       if (n >= 1) {
@@ -464,9 +466,9 @@
         return H.setTask(v, { type: 'lenhaTermas', id: b.id, n, pri: 1.05, st: 0, hold: lop ? lop.id : 0 });
       }
     }
-    if (isOpen) { A.join(op, v, 'foguista'); return H.setTask(v, { type: 'fornalha', id: b.id, op: op.id, pri: 1, st: 0, idle: 1 }); }
+    if (isOpen) { A.join(op, v, 'foguista'); return H.setTask(v, { type: 'fornalha', id: b.id, op: op.id, pri: 1, st: 0, idle: 1, stay: b.id }); }
     // (the moments before the doors open: at the furnace, waiting for the hour — D-227)
-    if (!op && Te.onDuty(v)) return H.setTask(v, { type: 'fornalha', id: b.id, op: 0, pri: 1.05, st: 0, pre: 1 });
+    if (!op && Te.onDuty(v)) return H.setTask(v, { type: 'fornalha', id: b.id, op: 0, pri: 1.05, st: 0, pre: 1, stay: b.id });
     return null;
   };
   // a log into the furnace, from the stoker's hands (wood carried in) or from the wood by it — in the ledger, burnt
@@ -492,17 +494,20 @@
     if (!ownPost(v, b)) return H.end(v);
     // (before the doors open: to the furnace, and there until the day opens — the next look feeds it)
     if (t.pre) {
-      if (!b || !b.built || Te.dia(b) || !Te.onDuty(v)) return H.end(v);
-      if (t.st === 0) { const r = walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; goIn(v, t, b, 'alimentar'); } return; }
+      if (!b || !b.built || Te.dia(b) || !Te.onDuty(v)) return b && v.inside === b.id ? G.Vg.pauseIn(v) : H.end(v);
+      if (t.st === 0) { const r = v.inside === b.id ? 1 : walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; goIn(v, t, b, 'alimentar'); } return; }
+      if (G.Vg.onWay(v)) return;
       faceB(v, b); return;
     }
     if (!b || !b.built || !op || !live(op) || !inHours(b)) return H.end(v);
-    if (t.st === 0) { const r = walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; t.wt = 0; goIn(v, t, b, 'alimentar'); } return; }
+    // (one look at the fire after another is the same post: the stoker stays in between them — G.Vg.pauseIn)
+    if (t.st === 0) { const r = v.inside === b.id ? 1 : walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; t.wt = 0; goIn(v, t, b, 'alimentar'); } return; }
+    if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; return; }
     v.act = AN.alimentarFogo.act; faceB(v, b);
     if (v.actT < AN.alimentarFogo.dur) return;
     v.actT = 0;
-    if (op.data.calor <= Te.BURN + EPS && D.free('b:' + b.id, 'wood') >= 1 - EPS) { const r = feed(op, v); if (r.ok) { G.FX && G.FX.sparkle && G.FX.sparkle(v.x, v.y); t.n = (t.n || 0) + 1; if (t.n >= 2) return H.end(v); return; } }
-    t.wt = (t.wt || 0) + AN.alimentarFogo.dur; if (t.wt > (t.idle ? 16 : 4)) return H.end(v);
+    if (op.data.calor <= Te.BURN + EPS && D.free('b:' + b.id, 'wood') >= 1 - EPS) { const r = feed(op, v); if (r.ok) { G.FX && G.FX.sparkle && G.FX.sparkle(v.x, v.y); t.n = (t.n || 0) + 1; if (t.n >= 2) return G.Vg.pauseIn(v); return; } }
+    t.wt = (t.wt || 0) + AN.alimentarFogo.dur; if (t.wt > (t.idle ? 16 : 4)) return G.Vg.pauseIn(v);
   }
   function runLenha(v, t, dt, H) {
     const S = S_(); const b = S.buildings.get(t.id); const f = G.Fac.ofV(v);
@@ -663,7 +668,7 @@
           const st = Math.max(1, Math.min(3, m.st || 1));
           // (in the water, in the pool one was in: the day's book keeps it — D-184)
           G.Vg.setTask(v, { type: 'termas', id: op.at, op: op.id, pri: 0.4, st, use: st === 2 ? 'banhar' : 'despir', item: st === 2 && typeof m.it === 'string' ? m.it : 0, kind: 'leisure' });
-          if (v.task && v.task.type === 'termas') { v.inside = op.at; if (st === 2) v.actT = Math.max(0, S.clock - (m.t2 || S.clock)); } else delete d.banho[id];
+          const b = S.buildings.get(op.at); if (b && v.task && v.task.type === 'termas') { G.Vg.putIn(v, b, 'save'); if (st === 2) v.actT = Math.max(0, S.clock - (m.t2 || S.clock)); } else delete d.banho[id];
         }
       }
     },

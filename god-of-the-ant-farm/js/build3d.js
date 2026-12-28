@@ -5254,7 +5254,7 @@ float m3scale(float p) {
   B3.isOpen = id => opened.has(id);
   B3.insideGroups = () => [...opened.values()].map(o => o.grp).filter(g => g.parent); // (the insides drawn: the flames' lights' pictures of the shadows take only them, D-707)
   // (for the tests: what is drawn open — its leaves' and lids' turns, its cuts)
-  B3.opened = () => [...opened.values()].map(o => ({ id: o.b.id, leaves: o.leaves.map(l => +l.cur.toFixed(2)), lids: o.lids.map(l => +l.cur.toFixed(2)), cuts: o.cuts.length, people: o.people || 0, open: o.open ? [...o.open] : [], src: (o.src || []).length }));
+  B3.opened = () => [...opened.values()].map(o => ({ id: o.b.id, leaves: o.leaves.map(l => +l.cur.toFixed(2)), portas: o.leaves.map(l => l.f.id), lids: o.lids.map(l => +l.cur.toFixed(2)), cuts: o.cuts.length, people: o.people || 0, open: o.open ? [...o.open] : [], src: (o.src || []).length }));
   // is a point of the world under the roof of an inside drawn — the drops of the rain and the flakes stop at a roof (FX3D asks; L-2490): in
   // the room its shell shuts, under its eaves, never over its court open to the sky; of a ground open to the sky, only in its closed rooms.
   // The insides open are three at most: a handful of comparisons a drop
@@ -5337,7 +5337,7 @@ float m3scale(float p) {
     { const ks = G.Modes && G.Modes.inc && G.Modes.inc() && G.Cam3D && G.Cam3D.keepBoxes ? G.Cam3D.keepBoxes() : []; let n = 0; // (the pieces the body uses: whole in the weave)
       for (const c of ks) { if (n >= KEEP_N) break; KEEPU.a.value[n].set(c[0], c[1], c[2]); KEEPU.b.value[n].set(c[3], c[4], c[5]); n++; } KEEPU.n.value = n; }
     // (the one the body is in first: its cut is never the one left out)
-    for (const o of [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)))) { stepOpen(o, rdt, focus); if (G.Dentro3D && G.Dentro3D.step) G.Dentro3D.step(o); if (G.Sala3D) G.Sala3D.step(o, rdt); for (const c of o.cuts) if (boxes.length < CUT_MAX) boxes.push(c);
+    for (const o of [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)))) { stepOpen(o, rdt, focus); if (G.Dentro3D && G.Dentro3D.step) G.Dentro3D.step(o); if (G.Sala3D) G.Sala3D.step(o, rdt); for (const c of B3.cutsNear(o.cuts, CUT_MAX - boxes.length, focus)) boxes.push(c);
       for (const c of o.sunk) if (ns < 4) { SUNKU.a.value[ns].set(c[0], c[1], c[2]); SUNKU.b.value[ns].set(c[3], c[4], c[5]); ns++; } }
     setCut(boxes); SUNKU.n.value = ns;
     if (G.Fachada3D) G.Fachada3D.tick(rdt, focus, made); // (the noble fronts near the eye: a slice of their work in a frame the insides made nothing in)
@@ -5423,9 +5423,11 @@ float m3scale(float p) {
     const In = G.Interiors, b = o.b; const k = 1 - Math.exp(-7 * rdt);
     // (the leaves: open as the world has its doors; a creak and a knock as one turns, as loud as it is near — and the doors standing
     // open, for the light: the sky comes in through them, G.Luz3D)
-    o.open = new Set(); o.vao = new Set();
+    // (an inner one opens for who passes too, as the world has them at it or as the eye sees them, and shuts behind them: the light is not
+    // baked again for that breath of a door — only for one that stands open; the eye sees through it while it is ajar, o.vao)
+    o.open = new Set(); o.vao = new Set(); const passa = G.People3D && G.People3D.nasPortas ? G.People3D.nasPortas(b) : null;
     for (const l of o.leaves) {
-      const st = In.doorState(b, l.f.id); const open = !!st && st.state === 'aberta'; const w = open ? l.f.swing * 1.45 : 0; if (open || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
+      const st = In.doorState(b, l.f.id), inner = !o.p.doors[l.f.id].outer; const open = !!st && (st.state === 'aberta' || (inner && !!passa && passa.has(l.f.id) && st.state !== 'arrombada')); const w = open ? l.f.swing * 1.45 : 0; if ((open && !(inner && (st.by === 'passagem' || st.state !== 'aberta'))) || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
       if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.porta) G.Audio.porta(b, l.f.id, open ? 'abre' : 'fecha'); // (heard where the leaf is, in the echo of the ear's room: L-2352)
       l.was = open; const c0 = l.cur; l.cur += (w - l.cur) * k; l.m.rotation.y = l.f.yaw + l.cur; if (Math.abs(l.cur - c0) > 1e-3) moving = true;
       if (o.open.has(l.f.id) || Math.abs(l.cur) > 0.01) o.vao.add(l.f.id); // (what it lets the eye see, till it is quite shut)
@@ -5495,6 +5497,13 @@ float m3scale(float p) {
       const P = o.portalSet.filter(q => q.door < 0 || (o.vao && o.vao.has(q.door))).map(q => q.q); P.b = o.b; return P;
     }
     return null;
+  };
+  // (more cuts than the shader has room for — a block of three storeys, a window a room —: the ones nearest the eye's place go in, in their
+  // order; the list's last, the court's own, was the one left out, and the town's painted wall stood over every door on it, L-2287)
+  B3.cutsNear = function (cuts, n, f) {
+    if (cuts.length <= n) return cuts; if (n <= 0) return [];
+    const d = c => { const x = Math.max(c[0] - f.X, 0, f.X - c[3]), z = Math.max(c[2] - f.Z, 0, f.Z - c[5]), y = Number.isFinite(f.Y) ? Math.max(c[1] - f.Y - 1, 0, f.Y - c[4]) : 0; return x * x + y * y + z * z; };
+    const L = cuts.map((c, k) => [d(c), k]).sort((a, c) => a[0] - c[0] || a[1] - c[1]).slice(0, n).map(q => q[1]).sort((a, c) => a - c); return L.map(k => cuts[k]);
   };
   // the rooms of a plan and the ways the eye has from one to another (D-1207), in its lot's frame and from its floor: [{ a, b — their places in p.rooms, -1
   // the open air —, door (the leaf that closes it, or -1), q: [4 corners], or null where nothing parts them, n: the way from a to b through it }, …]: every hole

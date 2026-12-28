@@ -415,7 +415,7 @@
     if (s.kind === 'mao') {
       if (!canUnit(op, v).ok) return null;
       A.join(op, v, tradeOf(b).role);
-      return H.setTask(v, { type: 'oficio', do: 'mao', op: op.id, b: b.id, s: d.s, use: s.use, pose: s.pose, pri: 1, st: 0, n: 0 });
+      return H.setTask(v, { type: 'oficio', do: 'mao', op: op.id, b: b.id, s: d.s, use: s.use, pose: s.pose, pri: 1, st: 0, n: 0, stay: b.id });
     }
     if (s.kind === 'busca') {
       const want = s.n - d.got - bringing(op); if (want < 0.5) return null;
@@ -471,16 +471,17 @@
     if (t.op && (!op || !live(op))) { if (v.carry && v.carry.op === t.op) v.carry.op = 0; return H.end(v); }
     switch (t.do) {
       case 'mao': {
-        // (at the work's point inside: the person is in the building — the world keeps them at its door, L-217; the interiors
-        // put them at a free point of the stage's use, t.use, In.places — and any end of the errand puts them out at the door)
-        if (t.st === 0) { const r = walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; const dr = G.Vg.door(b); v.x = dr[0]; v.y = dr[1]; v.inside = b.id; } return; }
-        const s = stageOf(op); if (!s || s.kind !== 'mao' || op.data.s !== t.s) return H.end(v);
+        // (at the work's point inside, a free one of the stage's use, t.use, held: in by the door and on foot to it — from the point
+        // of the stage before, when the hands were in already —, and out on foot at the end of it, D-1040)
+        if (t.st === 0) { const r = v.inside === b.id ? 1 : walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; G.Vg.goIn(v, b, t, t.use); } return; }
+        const s = stageOf(op); if (!s || s.kind !== 'mao' || op.data.s !== t.s) return G.Vg.pauseIn(v);
+        if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; return; }
         const g = AN[s.anim]; v.act = g.act; faceB(v, b);
         if (v.actT < g.dur) return;
-        const r = unit(op, v); if (!r.ok) return H.end(v);
+        const r = unit(op, v); if (!r.ok) return G.Vg.pauseIn(v);
         v.actT = 0; t.n++;
-        // (three units an errand, as a craft always was; the next errand takes up where this one stopped)
-        if (t.n >= 3 || op.data.s !== t.s || !canUnit(op, v).ok) return H.end(v);
+        // (three units an errand, as a craft always was; the next errand takes up where this one stopped, in the same room)
+        if (t.n >= 3 || op.data.s !== t.s || !canUnit(op, v).ok) return G.Vg.pauseIn(v);
         return;
       }
       case 'cavar': {

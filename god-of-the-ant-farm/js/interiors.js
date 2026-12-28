@@ -1545,11 +1545,12 @@
     const cut = (d0, d1) => (fv > 0 ? [r[0], r[3] - d1, r[2], r[3] - d0] : fv < 0 ? [r[0], r[1] + d0, r[2], r[1] + d1] : fu > 0 ? [r[2] - d1, r[1], r[2] - d0, r[3]] : [r[0] + d0, r[1], r[0] + d1, r[3]]);
     for (const q of D.piso) { out.push({ r: cut(a, a + q.d), y: q.y }); a += q.d; } out.push({ r: cut(a, deep), y: it.h }); return out;
   }
-  // (does one step from a cell of a storey to the next: only a plan with a dais asks it — In.steps(p, lv, X, Z, X1, Z1), cells —; the
-  // rows of a theatre keep the walk they had)
-  In.steps = (p, lv, x, z, X, Z) => { const H = p.estrados && p.hgt && p.hgt[lv]; if (!H) return true; const n = p.grid.n; return stepOK(H, z * n + x, Z * n + X); };
+  // (does one step from a cell of a storey to the next: only a plan with a dais or with rows of seats asks it — In.steps(p, lv, X, Z, X1, Z1),
+  // cells —: up a theatre one goes by the stairs between its wedges and along the row, as the world's walk is measured; the line pulled
+  // straight went over four rows of seats and who sat there, D-1047)
+  In.steps = (p, lv, x, z, X, Z) => { const H = p.hgt && p.hgt[lv]; if (!H) return true; const n = p.grid.n; return stepOK(H, z * n + x, Z * n + X); };
   // (and along a straight line of cells: from each to the next, u and w points of the lot)
-  In.stepsLine = (p, lv, u, w) => { const H = p.estrados && p.hgt && p.hgt[lv]; if (!H) return true; const n = p.grid.n, d = Math.hypot(w[0] - u[0], w[1] - u[1]), m = Math.max(1, Math.ceil(d / 0.1)); let was = -1;
+  In.stepsLine = (p, lv, u, w) => { const H = p.hgt && p.hgt[lv]; if (!H) return true; const n = p.grid.n, d = Math.hypot(w[0] - u[0], w[1] - u[1]), m = Math.max(1, Math.ceil(d / 0.1)); let was = -1;
     for (let i = 0; i <= m; i++) { const k = Math.floor((u[1] + (w[1] - u[1]) * i / m) / CS) * n + Math.floor((u[0] + (w[0] - u[0]) * i / m) / CS); if (was >= 0 && k !== was && !stepOK(H, was, k)) return false; was = k; } return true; };
   // (two cells next to each other the walk goes between: within a step of each other — BODY.step —, where a storey has heights)
   const stepOK = (H, a, c) => !H || Math.abs(H[a] - H[c]) <= BODY.step + 1e-6;
@@ -2350,7 +2351,9 @@
   // inside the door — as the plan's walk starts —, to the four neighbours a quarter metre away and the diagonal ones (never
   // across a corner), up and down the flights by their length. For each storey the metres to each cell (Infinity where the door
   // does not reach) and the cell it came from (the storey and the cell: the way back)
-  // (from: a point of a storey to walk from — { lv, x, z }, a place the body stands at —, instead of the way in: In.walkBetween)
+  // (from: a point of a storey to walk from — { lv, x, z, y, D }, where the body stands, y the height of the floor there: a dais, a row of
+  // seats; D the metres from the way in, for the walk to begin on the floor the door reaches, not in a pocket behind the piece —, instead of
+  // the way in: In.walkBetween)
   function* walkFieldG(p, from) {
     const n = p.grid.n; const D = {}, FL = {}, FC = {}; let nset = 0;
     // (the metres in doubles: in floats the heap's sums no longer equal what was kept and the cells would be passed over)
@@ -2362,13 +2365,13 @@
     const push = (c, lv, k, fl, fc) => { if (!D[lv] || c >= D[lv][k]) return; D[lv][k] = c; FL[lv][k] = fl; FC[lv][k] = fc; hc.push(c); hl.push(lv); hk.push(k); up(hc.length - 1); };
     const pass = (lv, x, z) => passable(p, lv, x, z);
     const lv0 = e.lv || 0; const [ex, ez] = cellAt(p, [e.x, e.z]);
-    const HG = p.hgt || {}; const onto = (lv, k) => floorStep(HG[lv], k);
+    const HG = p.hgt || {}; const onto = (lv, k) => floorStep(HG[lv], k), y0 = e.y || 0, D0 = from && from.D ? from.D[lv0] : null, ali = from ? k => (!D0 || D0[k] < Infinity) && (!HG[lv0] || Math.abs(HG[lv0][k] - y0) <= BODY.step + 1e-6) : k => onto(lv0, k);
     // (the first cells: those within 1.25 m the way in sees in a straight line — never round the corner of the doorway's wall: the
     // first leg of the way drawn from the door went through the jamb, L-1920)
     // (no cell in sight — a way in on the threshold's own line —: the cells within 1.25 m, as before)
     const ep = [e.x, e.z];
     for (const seen of [true, false]) {
-      for (let dz = -5; dz <= 5; dz++) for (let dx = -5; dx <= 5; dx++) { const x = ex + dx, z = ez + dz; if (Math.hypot(dx, dz) * CS <= 1.25 && pass(lv0, x, z) && onto(lv0, z * n + x) && (!seen || dx * dx + dz * dz <= 2 || sight(p, lv0, ep, [(x + 0.5) * CS, (z + 0.5) * CS], In.THRESH))) push(Math.hypot((x + 0.5) * CS - e.x, (z + 0.5) * CS - e.z), lv0, z * n + x, -100, -1); }
+      for (let dz = -5; dz <= 5; dz++) for (let dx = -5; dx <= 5; dx++) { const x = ex + dx, z = ez + dz; if (Math.hypot(dx, dz) * CS <= 1.25 && pass(lv0, x, z) && ali(z * n + x) && (!seen || dx * dx + dz * dz <= 2 || sight(p, lv0, ep, [(x + 0.5) * CS, (z + 0.5) * CS], In.THRESH))) push(Math.hypot((x + 0.5) * CS - e.x, (z + 0.5) * CS - e.z), lv0, z * n + x, -100, -1); }
       if (hc.length) break;
     }
     // (the flights: from a cell beside one end to the other end, the flight's length)
@@ -2392,6 +2395,22 @@
   const walkTo = (W, lv, x, z, rad) => { const d = W.D[lv]; if (!d) return Infinity; const n = W.n; const cx = Math.floor(x / CS), cz = Math.floor(z / CS); const k = Math.ceil(rad / CS); let best = Infinity;
     for (let dz = -k; dz <= k; dz++) for (let dx = -k; dx <= k; dx++) { const X = cx + dx, Z = cz + dz; if (X < 0 || Z < 0 || X >= n || Z >= n) continue; const m = d[Z * n + X]; if (m === Infinity) continue; const s = Math.hypot((X + 0.5) * CS - x, (Z + 0.5) * CS - z); if (s <= rad + CS && m + s < best) best = m + s; }
     return best; };
+  // (the cell a walk to a point ends at, and the metres to the point by it — [the cell, the metres], or null —: of the cells near the point that see
+  // it — the next ones, or in a straight line but for the last steps, In.STAND: the last leg never goes round a corner, L-1920 — within a step of its
+  // floor, the one the walk comes to first; then of those a little farther — a standing point wedged between two pieces —; then any. One rule for
+  // the metres and for the line of the way, In.pathIn: measured to the nearest floor, a shelf against a thin wall was in the next room, three
+  // metres short, and a row of a theatre in the row below, L-2289)
+  function fimDe(p, W, lv, x, z) {
+    const D = W.D[lv]; if (!D) return null; const n = W.n, gx = Math.floor(x / CS), gz = Math.floor(z / CS), at = [x, z];
+    for (const [ve, R] of FIM) {
+      let end = -1, eb = Infinity;
+      for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) { const X = gx + dx, Z = gz + dz; if (X < 0 || Z < 0 || X >= n || Z >= n) continue; const m = D[Z * n + X]; if (m === Infinity) continue; const s = m + Math.hypot((X + 0.5) * CS - x, (Z + 0.5) * CS - z);
+        if (s < eb && (!ve || (dx * dx + dz * dz <= 2 && In.steps(p, lv, gx, gz, X, Z)) || sight(p, lv, at, [(X + 0.5) * CS, (Z + 0.5) * CS], In.STAND))) { eb = s; end = Z * n + X; } }
+      if (end >= 0) return [end, eb];
+    }
+    return null;
+  }
+  const FIM = [[true, 2], [true, 3], [false, 2]], walkVe = (p, W, lv, x, z) => { const q = fimDe(p, W, lv, x, z); return q ? q[1] : Infinity; };
   // the places of a plan, made once a record — never the plan itself, which its cache lets go: every piece's places of use but
   // where one stands to get onto it (APPROACH), each usable (ok) where one stands at it (fitStand) — a place on the piece, where
   // one stands at one of its standing points —, with the metres of the walk to it from the way in; the floor where one stands,
@@ -2448,16 +2467,17 @@
   // (made a little at a time when the pump makes it — a yield between its parts and every so many places, the same table:
   // the Colosseum's took 0.2 to 0.7 s in one go, in the frame that asked for it, T-432)
   function* makeTableG(p) {
-    const W = yield* walkFieldG(p); const seen = p.reach || {}; const spots = []; const byUse = new Map(); const keep = []; let nk = 0;
+    const W = yield* walkFieldG(p); fields.set(p, W); const seen = p.reach || {}; const spots = []; const byUse = new Map(); const keep = []; let nk = 0;
     for (const it of p.items) {
       if ((++nk & 15) === 0) yield;
       const at = it.spots.map(sp => (sp.on || !sp.ok ? null : [sp.x, sp.z])); // (fitted when the plan was made: fitBody)
       if (!EATS(it)) for (const pt of at) if (pt) keep.push([it.lv, pt[0], pt[1]]);
-      const din = at.map(pt => (pt ? walkTo(W, it.lv, pt[0], pt[1], 0.35) : Infinity));
+      const din = at.map(pt => (pt ? walkVe(p, W, it.lv, pt[0], pt[1]) : Infinity));
       it.spots.forEach((sp, q) => {
         if (APPROACH[sp.use]) return;
-        // (a place on the piece: from the nearest of its standing points, and the step onto it)
-        let pt = at[q], d = din[q]; if (sp.on) { let bq = -1; const way = ontoOf(it); for (let j = 0; j < at.length; j++) if (at[j] && way.includes(it.spots[j]) && (bq < 0 || din[j] < din[bq])) bq = j; pt = bq >= 0 ? [sp.x, sp.z] : null; d = bq >= 0 ? din[bq] + 0.6 : Infinity; }
+        // (a place on the piece: from where one gets onto it for that place — the seat's own side of a bench of seven metres, not its nearest
+        // end, L-2289 —, and the step onto it; failing that, from the nearest of its standing points)
+        let pt = at[q], d = din[q]; if (sp.on) { let bq = -1; const way = ontoOf(it); for (let j = 0; j < at.length; j++) if (at[j] && way.includes(it.spots[j]) && (bq < 0 || din[j] < din[bq])) bq = j; pt = bq >= 0 ? [sp.x, sp.z] : null; d = bq >= 0 ? ate(p, W, { lv: it.lv, x: sp.x, z: sp.z, it, q }) : Infinity; }
         const e = { k: spots.length, it, q, use: sp.use, on: sp.on ? 1 : 0, lv: it.lv, x: pt ? pt[0] : sp.x, z: pt ? pt[1] : sp.z, ry: sp.ry, ok: pt ? 1 : 0, din: r2(d) };
         spots.push(e); if (e.ok) { let L = byUse.get(sp.use); if (!L) byUse.set(sp.use, L = []); L.push(e); }
       });
@@ -2472,14 +2492,14 @@
       if (!it) { it = { id: p.id + ':t' + key, kind: 'fileira', lv: se.lv, room: se.T.room, tier: 1, h: se.y, y: 0, job: 0, places: 0, spots: [] }; rows.set(key, it); }
       const ok = seatReached(p, se) ? 1 : 0; const q = it.spots.length;
       const use = se.T.use || 'assistir'; it.spots.push({ use, on: 1, x: se.x, z: se.z, ry: se.ry, y: se.y, ok });
-      const e = { k: spots.length, it, q, use, on: 1, lv: se.lv, x: se.x, z: se.z, ry: se.ry, ok, din: ok ? r2(walkTo(W, se.lv, se.x, se.z, 0.35)) : Infinity };
+      const e = { k: spots.length, it, q, use, on: 1, lv: se.lv, x: se.x, z: se.z, ry: se.ry, ok, din: ok ? r2(walkVe(p, W, se.lv, se.x, se.z)) : Infinity };
       spots.push(e); if (ok) { let L = byUse.get(use); if (!L) byUse.set(use, L = []); L.push(e); }
     }
     // (the places with no piece — P.marks —: each set a thing of its own, its points; usable where the body was fitted there)
     for (const M of p.marks || []) {
       const it = { id: p.id + ':m' + M.id, kind: 'marca', lv: M.lv, room: M.room, mark: 1, h: 0, y: 0, job: 0, places: 0, st: M.st, spots: [] };
       M.pts.forEach((q, j) => { const y = r2(hAt(p, M.lv, q.x, q.z)); it.spots.push({ use: M.use, on: 1, x: q.x, z: q.z, ry: q.ry, y, ok: q.ok ? 1 : 0 });
-        const e = { k: spots.length, it, q: j, use: M.use, on: 1, lv: M.lv, x: q.x, z: q.z, ry: q.ry, ok: q.ok ? 1 : 0, din: q.ok ? r2(walkTo(W, M.lv, q.x, q.z, 0.35)) : Infinity };
+        const e = { k: spots.length, it, q: j, use: M.use, on: 1, lv: M.lv, x: q.x, z: q.z, ry: q.ry, ok: q.ok ? 1 : 0, din: q.ok ? r2(walkVe(p, W, M.lv, q.x, q.z)) : Infinity };
         spots.push(e); if (e.ok) { let L = byUse.get(M.use); if (!L) byUse.set(M.use, L = []); L.push(e); } });
     }
     const e0 = p.entryLv || 0;
@@ -2492,7 +2512,7 @@
         if ((++nk & 511) === 0) yield;
         if (m.circ && !inRoomPt(m, x, z, -0.3)) continue;
         if (!standsAt(p, m.lv, x, z, 0.25) || !reachedNear(p, seen, m.lv, [x, z], 0.3)) continue;
-        const fy = hAt(p, m.lv, x, z); const f = { lv: m.lv, room: m.id, x: r2(x), z: r2(z), ry: r2(Math.atan2(cx - x, cz - z)), d: Math.hypot(x - cx, z - cz), din: r2(walkTo(W, m.lv, x, z, 0.35)) }; if (fy) f.y = r2(fy);
+        const fy = hAt(p, m.lv, x, z); const f = { lv: m.lv, room: m.id, x: r2(x), z: r2(z), ry: r2(Math.atan2(cx - x, cz - z)), d: Math.hypot(x - cx, z - cz), din: r2(walkVe(p, W, m.lv, x, z)) }; if (fy) f.y = r2(fy);
         floor.push(f);
       }
     }
@@ -2681,6 +2701,8 @@
     for (const v of people) if (!done(v) && leaving(v)) mine.add(v.id);
     // (1) the prisoners: a cell each, in the order of the cells; awake, sitting on its straw
     if (T.cells) { const cs = In.cells(b); let k = 0;
+      // (the one who has a cell keeps it: another let go moves nobody through the bars — D-1042)
+      for (const v of people) { const h = v.jail === b.id && !done(v) && v.task && v.task.lugar; const e = Array.isArray(h) && cs.some(c => c.bed === h[0]) ? t.spots.find(s => s.it.id === h[0] && s.q === h[1] && s.use === 'deitar') : null; if (e && free(e)) give(v, e, v.sleeping ? 'sleep' : 'rest'); }
       for (const v of people) { if (done(v) || v.jail !== b.id) continue;
         while (k < cs.length) { const c = cs[k++]; const e = c.bed ? t.spots.find(s => s.it.id === c.bed && s.use === 'deitar') : null; if (e && free(e)) { give(v, e, v.sleeping ? 'sleep' : 'rest'); break; } } } }
     // (1b) a baby in the arms of who carries it, in every building — never a place of its own at the stove (D-660, L-1921). A
@@ -2691,7 +2713,7 @@
     // for them if they said so (hold[2]), else let go. Nobody is put off a place they are on: the share-out of before gave the
     // places again in the order of the ids at every look, and whoever came in took the seat of the one sitting on it (L-1922)
     const rule = RULES[T.use];
-    const bedward = v => !v.sleeping && !!v.task && v.task.type === 'sleep' && v.task.inW > S.clock; // (walking in to bed)
+    const bedward = v => !v.sleeping && !!v.task && v.task.type === 'sleep' && v.task.st >= 2; // (on the way to bed, from the door or from the fire, and rising from it: the walk is to that bed and from it, L-2281)
     const usesOf = v => {
       if (v.sleeping || bedward(v)) return ['deitar'];
       const tk = v.task; if (tk && tk.use) return [tk.use];
@@ -2829,12 +2851,30 @@
   // the plan's walk for a body from the first (In.walkIn's own, from there instead of the way in); Infinity where it does not
   // reach. The fields kept a few for each plan: the counter's is asked at every round
   const bfields = new WeakMap();
+  function fieldFrom(p, o) {
+    let M = bfields.get(p); if (!M) { M = new Map(); bfields.set(p, M); }
+    const key = o.lv + ':' + r2(o.x) + ':' + r2(o.z) + ':' + r2(o.y); let W = M.get(key);
+    if (!W) { o.D = fieldOf(p).D; W = run(walkFieldG(p, o)); M.set(key, W); if (M.size > 24) M.delete(M.keys().next().value); }
+    return W;
+  }
+  // (a place on a piece — a bed, a bench —: not a mark on the floor nor a row of seats, where one stands at the place itself)
+  const noMovel = q => { const sp = q.it && !q.it.mark && !q.it.tier && q.it.spots[q.q]; return !!(sp && sp.on); };
+  // (where a walk from a place begins: on a piece, where one stands up beside it (dePe, In.standFor's), d metres off it; at the height of the floor there. From
+  // the place itself, the side of a double bed by the wall had no floor in reach — one was at the fire in the same step —, a throne high on its
+  // dais none either, and through a thin wall or the back of a bench the floor behind was the nearest: L-2289)
+  function deOnde(p, a) {
+    const lv = a.lv || 0, s = noMovel(a) ? dePe(p, a, a.x, a.z) : [a.x, a.z], row = a.it && a.it.tier && a.it.spots[a.q];
+    return { lv, x: s[0], z: s[1], y: row ? row.y || 0 : hAt(p, lv, s[0], s[1]), d: Math.hypot(s[0] - a.x, s[1] - a.z) };
+  }
+  // (and the metres to one, by the same measure: on a piece, to where one gets onto it for that place and the step onto it; one that the walk does
+  // not come to, by the nearest of the piece's standing points)
+  function ate(p, W, c) {
+    const lv = c.lv || 0; if (!noMovel(c)) return walkVe(p, W, lv, c.x, c.z); const s = dePe(p, c, c.x, c.z), d = walkVe(p, W, lv, s[0], s[1]); if (d < Infinity) return d + Math.hypot(s[0] - c.x, s[1] - c.z);
+    let m = Infinity; for (const q of ontoOf(c.it)) if (q.ok) m = Math.min(m, walkVe(p, W, lv, q.x, q.z)); return m + 0.6;
+  }
   In.walkBetween = function (b, a, c) {
     const p = b && b.ip && TYPES[b.ip.t] ? In.plan(b) : null; if (!p || !p.ok || !p.grid || !a || !c) return Infinity;
-    let M = bfields.get(p); if (!M) { M = new Map(); bfields.set(p, M); }
-    const key = (a.lv || 0) + ':' + r2(a.x) + ':' + r2(a.z); let W = M.get(key);
-    if (!W) { W = run(walkFieldG(p, { lv: a.lv || 0, x: a.x, z: a.z })); M.set(key, W); if (M.size > 24) M.delete(M.keys().next().value); }
-    return walkTo(W, c.lv || 0, c.x, c.z, 0.35);
+    const o = deOnde(p, a), m = ate(p, fieldFrom(p, o), c); if (m < Infinity) return m + o.d; const w = In.pathIn(b, c, a); return w ? w.len : Infinity; // (as In.walkIn)
   };
   // who is passing the way in now (D-765): walking in from the door to their place (the errand's t.inW, the clock the walk ends
   // at) or out from their place to the door (v.saiT, G.Vg.leave) — { b, out, until } or null. The door opens for them; the
@@ -2879,25 +2919,31 @@
   // controller's own), reached from the door, the nearest the point asked from: by a piece, one of its standing points (its
   // own uses, where one gets onto it); failing those — or at a place where one stands that is too tight for the rim, between a
   // table and a wall —, the nearest such point round the place, up to 0.7 m; the place itself where there is none
-  In.standFor = function (b, pl, x, z) {
-    const p = b && pl ? In.plan(b) : null; if (!p || !p.ok || !p.grid) return pl ? [pl.x, pl.z] : null;
+  In.standFor = function (b, pl, x, z) { const p = b && pl ? In.plan(b) : null; return !p || !p.ok || !p.grid ? (pl ? [pl.x, pl.z] : null) : dePe(p, pl, x, z); };
+  function dePe(p, pl, x, z) {
     const lv = pl.lv; const okAt = rimOn(p, lv); // (the plan's own rule for it: rimNear, L-430)
     // (on a piece: as the place says, or as the piece's own spot does — In.placeOf's answer does not carry the word, and one got up from the
     // middle of the bed: L-2243, L-2487)
     const on = pl.on || !!(pl.it && (pl.it.spots[pl.q] || {}).on);
     const cand = []; if (on && !pl.it.mark && !pl.it.tier) { for (const sp of ontoOf(pl.it)) if (sp.ok) cand.push([sp.x, sp.z]); } else cand.push([pl.x, pl.z]);
     cand.sort((a, c) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(c[0] - x, c[1] - z));
+    // (first where the floor goes on to the door: behind the mat of a low loft one stood in a pocket the walk does not come out of, L-2289)
+    const D = cand.length > 1 && fieldOf(p).D[lv], n = p.grid.n, chega = c => { const i = Math.floor(c[0] / CS), j = Math.floor(c[1] / CS); for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (i + u >= 0 && j + v >= 0 && i + u < n && j + v < n && D[(j + v) * n + i + u] < Infinity) return true; return false; };
+    if (D) for (const c of cand) if (okAt(c[0], c[1]) && chega(c)) return c;
     for (const c of cand) if (okAt(c[0], c[1])) return c;
     for (const L of RINGS) { let best = null, bd = Infinity; for (const [dx, dz] of L) { const u = r2(pl.x + dx), v = r2(pl.z + dz); if (!okAt(u, v)) continue; const d = Math.hypot(u - x, v - z); if (d < bd) { bd = d; best = [u, v]; } } if (best) return best; }
     return cand[0] || [pl.x, pl.z];
-  };
+  }
   // the metres of the walk from the way in to a place (In.places' or In.freePlace's) — the plan's walk for a body, the flights
   // by their length —, kept with the places: the step times the way from the door to the place by it without the plan;
   // Infinity where the door does not reach it
   In.walkIn = function (b, pl) {
     const t = b && b.ip ? tableOf(b) : null; if (!t || !pl) return Infinity;
-    if (pl.it) { const e = t.spots.find(s => s.it.id === pl.item && s.q === pl.q); return e ? e.din : Infinity; }
-    const L = pl.use === 'chao' ? t.lie : t.floor; const f = L.find(q => q.lv === pl.lv && Math.abs(q.x - pl.x) < 1e-6 && Math.abs(q.z - pl.z) < 1e-6); return f ? f.din : Infinity;
+    const L = pl.use === 'chao' ? t.lie : t.floor; const e = pl.it ? t.spots.find(s => s.it.id === pl.item && s.q === pl.q) : L.find(q => q.lv === pl.lv && Math.abs(q.x - pl.x) < 1e-6 && Math.abs(q.z - pl.z) < 1e-6); if (!e) return Infinity;
+    // (a place one leans over to — the hearth behind the eating mat —, out of the feet's reach of any floor the walk comes to: the way
+    // the drawing takes there. With no metres, whoever was at it was in the street in the same step, L-2283)
+    if (e.din === Infinity && e.ok !== 0) { if (e.away === undefined) { const w = In.pathIn(b, pl); e.away = w ? w.len : Infinity; } return e.away; }
+    return e.din;
   };
   // the way itself (for the drawing — who goes in walks it, as the world times it: In.walkIn): from the door to the place, a few
   // points of the lot, each with its storey, [[x, z, lv], …], cut short where the floor between two of them is open (the walk
@@ -2905,29 +2951,25 @@
   const fields = new WeakMap();
   const fieldOf = p => { let W = fields.get(p); if (!W) { W = walkField(p); fields.set(p, W); } return W; };
   // (skip: the metres from a not asked — the threshold the way in stands on, a doorway the body passes and does not stand in)
-  function sight(p, lv, a, c, skip) { const d = Math.hypot(c[0] - a[0], c[1] - a[1]); const n = Math.max(1, Math.ceil(d / 0.1)); for (let k = 0; k <= n; k++) { if (skip && d * k / n < skip) continue; const x = a[0] + (c[0] - a[0]) * k / n, z = a[1] + (c[1] - a[1]) * k / n; if (!passable(p, lv, Math.floor(x / CS), Math.floor(z / CS))) return false; } return !p.estrados || In.stepsLine(p, lv, a, c); }
+  function sight(p, lv, a, c, skip) { const d = Math.hypot(c[0] - a[0], c[1] - a[1]); const n = Math.max(1, Math.ceil(d / 0.1)); for (let k = 0; k <= n; k++) { if (skip && d * k / n < skip) continue; const x = a[0] + (c[0] - a[0]) * k / n, z = a[1] + (c[1] - a[1]) * k / n; if (!passable(p, lv, Math.floor(x / CS), Math.floor(z / CS))) return false; } return !p.hgt || In.stepsLine(p, lv, a, c); }
   In.sight = sight; // (for the proofs: the plan's straight walk between two points of a storey)
   In.THRESH = 0.4; // (the metres of the threshold from the way in: the first leg's own measure, L-1920)
   In.STAND = 0.35; // (and of the standing point at a piece, the last leg's: the feet's rule there, not the walk's)
-  In.pathIn = function (b, pl) {
+  // (from: another place of the building the walk begins at, in the door's stead — the way between two places, In.walkBetween's)
+  In.pathIn = function (b, pl, from) {
     const p = b && b.ip && TYPES[b.ip.t] ? In.plan(b) : null; if (!p || !p.ok || !p.grid || !pl || !p.entrance) return null;
-    const W = fieldOf(p); const n = W.n;
-    // (the point walked to: the place, standing; on a piece, the standing point of it the walk comes to first)
-    let goal = [pl.x, pl.z];
-    if (pl.it) { let best = Infinity; for (const sp of ontoOf(pl.it)) { const f = fitStand(p, pl.it.lv, sp.x, sp.z, pl.it.niche ? null : pl.it.r); if (!f) continue; const d = walkTo(W, pl.it.lv, f[0], f[1], 0.35); if (d < best) { best = d; goal = f; } } if (!(pl.it.spots[pl.q] || {}).on) goal = [pl.x, pl.z]; }
+    const o = from ? deOnde(p, from) : null, W = o ? fieldFrom(p, o) : fieldOf(p); const n = W.n;
+    // (the point walked to: the place, standing; on a piece, where one gets onto it for that place — or, where the walk does not come to it, the
+    // standing point of the piece it comes to first)
+    let goal = [pl.x, pl.z]; const s0 = noMovel(pl) ? dePe(p, pl, pl.x, pl.z) : null;
+    if (s0 && walkVe(p, W, pl.lv, s0[0], s0[1]) < Infinity) goal = s0;
+    else if (pl.it) { let best = Infinity, any = false; for (const sp of ontoOf(pl.it)) { const f = fitStand(p, pl.it.lv, sp.x, sp.z, pl.it.niche ? null : pl.it.r); if (!f) continue; const d = walkVe(p, W, pl.it.lv, f[0], f[1]); if (d < best || !any) { best = d; goal = f; any = true; } } if (!(pl.it.spots[pl.q] || {}).on) goal = [pl.x, pl.z]; }
     // (the cell the walk ends at, near it; then back cell by cell to the door)
-    const D = W.D[pl.lv]; if (!D) return null; const gx = Math.floor(goal[0] / CS), gz = Math.floor(goal[1] / CS); let end = -1, eb = Infinity;
-    // (a cell the place is seen from in a straight line first — the last leg, as the first, never round a corner: L-1920)
-    // (and a cell a little farther that sees it, before one that does not: a standing point wedged between two pieces)
-    for (const [seen, R] of [[true, 2], [true, 3], [false, 2]]) {
-      for (let dz = -R; dz <= R; dz++) for (let dx = -R; dx <= R; dx++) { const X = gx + dx, Z = gz + dz; if (X < 0 || Z < 0 || X >= n || Z >= n) continue; const m = D[Z * n + X]; if (m === Infinity) continue; const s = m + Math.hypot((X + 0.5) * CS - goal[0], (Z + 0.5) * CS - goal[1]); if (s < eb && (!seen || (dx * dx + dz * dz <= 2) || sight(p, pl.lv, goal, [(X + 0.5) * CS, (Z + 0.5) * CS], In.STAND))) { eb = s; end = Z * n + X; } }
-      if (end >= 0) break;
-    }
-    if (end < 0) return null;
+    const fim = fimDe(p, W, pl.lv, goal[0], goal[1]); if (!fim) return null; const end = fim[0];
     const back = []; let lv = pl.lv, k = end; for (let g = 0; g < n * n * 4 && k >= 0; g++) { back.push([lv, k]); const fl = W.FL[lv][k], fc = W.FC[lv][k]; if (fl === -100) break; lv = fl; k = fc; }
     back.reverse();
     const pt = ([l, c]) => [r2((c % n + 0.5) * CS), r2((Math.floor(c / n) + 0.5) * CS), l];
-    const e = p.entrance; const out = [[r2(e.x), r2(e.z), e.lv || 0]]; let run = [];
+    const e = from || p.entrance; const out = [[r2(e.x), r2(e.z), e.lv || 0]]; if (o && o.d > 0.01) out.push([r2(o.x), r2(o.z), o.lv]); let run = []; // (off the piece first)
     // (a storey's run of cells pulled straight where the floor is open between its points)
     const flush = () => { if (!run.length) return; let i = 0; out.push(run[0]); while (i < run.length - 1) { let j = run.length - 1; while (j > i + 1 && !sight(p, run[i][2], run[i], run[j])) j--; out.push(run[j]); i = j; } run = []; };
     for (let i = 0; i < back.length; i++) {
@@ -2975,19 +3017,28 @@
   // never locks them in, the bar is on the inside (D-910). The world's record of who is inside, v.inside: the body's by its controller, by
   // the side of the wall it is on. A prisoner is the jail's)
   function guestIn(b) { for (const v of insideOf(b.id)) if (!keyed(v, b) && !v.jail && !v.captive) return true; return false; }
-  In.guestIn = guestIn;
+  // (what a hand made of a door today that lets one through it: opened, or left as it is, shut and not locked)
+  In.handAt = (b, id) => { const r = b.ip && b.ip.dr; return !!r && r[id] !== undefined && r[id] !== null && DS[r[id]] !== 'trancada' && DS[r[id]] !== 'bloqueada'; };
+  In.guestIn = guestIn; In.keyed = keyed; In.insideOf = insideOf; // (for the doors to read: portas.js)
   const UMBRAL = { pronaos: 1, portico: 1, plataforma: 1, galeria: 1, patio: 1 }; // (what a temple's great door opens onto: its porch, its court)
   In.doorState = function (b, id) {
     const p = In.plan(b); if (!p) return null; const d = p.doors[id]; if (!d) return null;
     const S = G.S; const rec = b.ip;
-    if (S.fire && S.fire[b.y * N + b.x] > 0.2) return { state: 'bloqueada', by: 'fogo' };
+    const PT = G.Portas;
+    // (someone in the doorway — passing the way in, in from it or out to it, D-766; in an inner door's, D-1041: L-1923, L-2280)
+    let quem; const passa = () => { if (quem === undefined) { quem = false; if (d.outer) { if (p.entrance && p.entrance.door === id) for (const v of insideOf(b.id)) if (In.passage(v)) { quem = true; break; } } else if (d.kind !== 'vao' && PT) quem = PT.passa(b, id).length > 0; } return quem; };
+    // (a fire in the house: no way through — but for who is in the doorway: it is by it that one runs out of the fire, L-2289)
+    if (S.fire && S.fire[b.y * N + b.x] > 0.2 && !passa()) return { state: 'bloqueada', by: 'fogo' };
     const HD = d.outer ? DOOR_HOLD[(TYPES[rec.t] || {}).use] : null; const held = HD ? HD(b, id) : null;
+    // (and what a trade says of it — the porter, the gaoler, the thief: G.Portas.regra, portas.js —: a forced door before all, the rest below)
+    const of = PT ? PT.diz(b, d) : null;
     if (held === 'arrombada') return { state: 'arrombada', by: 'regra' };
-    // (someone passing the way in — in from it or out to it —: the door open for them as they go through, D-766. It stayed shut,
-    // and the drawing walked them through the leaf, L-1923)
-    if (d.outer && p.entrance && p.entrance.door === id) for (const v of insideOf(b.id)) if (In.passage(v)) return { state: 'aberta', by: 'passagem' };
+    if (of && of.state === 'arrombada') return { state: 'arrombada', by: 'oficio' };
+    // (the door open for who passes, and shut behind them: it stayed shut, and the drawing walked them through the leaf)
+    if (passa()) return { state: 'aberta', by: 'passagem' };
     if (held === 'trancada') return { state: 'trancada', by: 'regra' };
     if (rec.dr && rec.dr[id] !== undefined && rec.dr[id] !== null) return { state: DS[rec.dr[id]] || 'fechada', by: 'pessoa' };
+    if (of) return { state: of.state, by: 'oficio' };
     const T = TYPES[rec.t] || {}; const night = G.isNight && G.isNight();
     if (!d.outer) { const RP = T.use === 'templo' && d.kind === 'porta' && d.rooms && d.rooms.some(i => p.rooms[i] && UMBRAL[p.rooms[i].fn]) ? DOOR_RULES.templo : null; return { state: d.kind === 'vao' || (RP && RP(b, id) === 'aberta') ? 'aberta' : 'fechada', by: 'regra' }; } // (a temple's great door is within its porch: open while its use's rule holds it so, D-1251)
     // (the time's rule locks a door only with nobody within who has no key of it — shut, not locked, while a guest is in: the tavern shut

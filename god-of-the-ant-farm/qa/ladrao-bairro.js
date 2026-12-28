@@ -195,7 +195,9 @@ if (on('b6')) {
   // at any instant, 9: on the worlds of the generation 21, after the cases before, Henut, a fisherman 87 houses off, was called
   // to his boat at the first step, and Imhotep, with nobody leading him, was in the cell at the next — the game's rule —, never
   // on the way, T-1143)
-  const p = folk[0] || null, q = folk[1] || null;
+  // (and the led one is not a bold one: with nobody of the watch near, a bold prisoner whose guard is called away runs for it in the
+  // street — the game's rule, L-2289; pela-porta q6 —, and this case is of the one who goes on to the cell, T-2185)
+  const p = folk[0] || null, q = folk.slice(1).find(v => !(v.traits || []).includes('Corajoso')) || null;
   const SEA = { pescador: 1, marinheiro: 1 };
   const g = q ? folk.filter(v => v !== p && v !== q && !SEA[v.role]).sort((a, b) => G.dist2(a.x, a.y, q.x, q.y) - G.dist2(b.x, b.y, q.x, q.y) || a.id - b.id)[0] || null : null;
   let gaps = 0, steps = 0, inCell = false, walkGap = 0, walked = false, out = false, again = 0;
