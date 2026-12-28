@@ -1511,9 +1511,10 @@
       return o;
     });
     if (so.entrance) plan.entrance = so.entrance;
-    // (a composed house, D-1493: whose picture it is, how it goes up, whether in a mirror; its hero, its sign, its people's wall — the
-    // pieces' numbers —, and the corner its mats are rolled up in)
-    if (P.quadroFeito) { const q = P.quadroFeito, k = it => (it && P.items.includes(it) ? P.b.id + ':' + it.k : null); plan.quadro = { povo: q.povo, subida: q.subida, nivel: q.nivel, espelho: q.espelho, room: q.room, lv: q.lv, heroi: k(q.postos.heroi), sinal: k(q.sinal), parede: k(q.parede), rolos: q.rolos ? { r: R(q.rolos.r), face: dirLoc(s, q.rolos.face[0], q.rolos.face[1]) } : null }; }
+    // (a composed house, D-1493: whose picture it is, how it goes up, whether in a mirror; its hero, its sign, its people's wall and every
+    // piece by its name in the picture — postos: the numbers of the pieces —, the side its street door's leaf hangs on — folha —, what of its
+    // recipe the room did not hold — falta: the names —, and the corner its mats are rolled up in)
+    if (P.quadroFeito) { const q = P.quadroFeito, k = it => (it && P.items.includes(it) ? P.b.id + ':' + it.k : null); plan.quadro = { povo: q.povo, subida: q.subida, nivel: q.nivel, espelho: q.espelho, room: q.room, lv: q.lv, heroi: k(q.postos.heroi), sinal: k(q.sinal), parede: k(q.parede), postos: Object.fromEntries(Object.entries(q.postos).map(([n, it]) => [n, k(it)])), folha: q.folha, falta: q.falta, rolos: q.rolos ? { r: R(q.rolos.r), face: dirLoc(s, q.rolos.face[0], q.rolos.face[1]) } : null }; }
     plan.entryLv = so.entryLv;
     plan.cap = { places: P.places(), jobs: plan.items.filter(i => i.job).length, store: plan.items.reduce((n, i) => n + (i.store && i.store.dep === 'povo' ? i.store.cap : 0), 0), seats: plan.items.filter(i => i.spots.some(q => q.use === 'sentar' || q.use === 'comer')).length };
     plan.head = P.headAt ? P.headAt : null; void plan.head; delete plan.head;
