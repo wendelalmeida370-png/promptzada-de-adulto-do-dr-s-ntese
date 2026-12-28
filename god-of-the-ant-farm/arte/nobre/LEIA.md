@@ -8,7 +8,7 @@ outra. A cor vem depois, pintada por máscaras. Nada é baixado, nada é copiado
 |---|---|
 | `forma.py` | a biblioteca de esculpir (numpy + Blender como módulo) |
 | `forno.py` (e `forno.c`) | o forno: o relevo, as sombras e as máscaras da escultura no modelo leve, com todos os fios da máquina |
-| `visto.py` | o que nenhum olho alcança sai da peça antes do pacote, e a figura fica quieta onde já não há face |
+| `visto.py` | o que nenhum olho alcança sai da peça antes do pacote, e a figura fica quieta onde já não há face; e o que um olho veria do avesso fecha-se ou forra-se (a prova: `visto.py`) |
 | `atelie.py` | a máquina comum de todo povo: os conjuntos (`@feito`), o rascunho, a gravação guardada, o peso das figuras, o pacote, a linha de comando |
 | `tinta.py` | a `Tela`: as máscaras gravadas viram mármore, bronze, madeira, marfim, ouro, pano, tinta |
 | `ver.py` (e `ver.c`) | a olhada honesta, em segundos: dia, noite, de perto; a mesma conta de luz do jogo, sem navegador |
@@ -92,6 +92,10 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 - **O que nenhum olho alcança também pesa:** a ponta de uma tábua dentro de outra, a barriga de um braço deitado na tampa, as costas de um colchão no junco. `visto.enxuga(d, SOBRE)`,
   antes do `guarda`, tira essas faces dos dois níveis: a superfície propõe (nenhum raio dela sai da peça) e os olhos têm a última palavra (de umas centenas de lugares, de perto e de longe,
   nenhum a encontrou). `SOBRE` diz em que é que uma peça se deita. No cofre das primeiras cidades foi um terço dos triângulos; na estante, um quinto; à vista não muda nada.
+- **Uma caixa sem um dos lados, um pano sem avesso:** o jogo só desenha a face que está virada para o olho, e a `ver.folha` desenha as duas — o buraco só se vê no jogo (as travessas do pé da arca, o lado
+  da cama ao pé do junco, a fresta da porta do armário). `visto.fecha(q)`, antes de fazer os níveis, devolve à tábua leve o lado que lhe tiraram, dobrado da vizinha e com a beira dela, sem assar outra vez; e o
+  `enxuga` forra do avesso as poucas faces de um pano que o olho do jogo encontra por trás. Onde já há outra tábua nesse mesmo lugar a nova sai: duas no mesmo plano lutam, e a placa mostra ora uma, ora
+  outra (`visto.rentes`; o `enxuga` conta as que ficam a lutar). O que se deita numa coisa mede-se com ela por baixo (`SOBRE`).
 - **A faixa da parede atravessa a estante:** o que se encosta fica a meio centímetro da parede, e as lajes e as faixas de um salão saem dela até seis. O fundo de uma peça aberta (uma estante, um
   oratório) fica a 7 cm das costas da peça, e a parede passa por trás. No rascunho não se vê: foi o estúdio, com a sala de verdade, que mostrou a espiral no meio do jardim do oratório.
 - **O ouro sai metade tinta:** o metal é 0 ou 1; uma figura de metal com metade do lado mistura os dois na borda (D-1214). O `atelie.py` guarda-o inteiro, no alfa da `o`; só a
