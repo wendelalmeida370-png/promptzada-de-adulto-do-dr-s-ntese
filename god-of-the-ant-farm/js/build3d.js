@@ -5388,7 +5388,7 @@ float m3scale(float p) {
       const m = new THREE.InstancedMesh(geo, o.MI, G0.list.length); m.name = 'movel:' + G0.name + '/' + G0.pt; m.receiveShadow = true; o.shade(m); m.matrixAutoUpdate = false;
       G0.list.forEach(([e, col], k) => { MT.fromArray(e); m.setMatrixAt(k, MT); const L = R3.lin(col); m.setColorAt(k, CL.setRGB(L[0], L[1], L[2])); });
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); grp.add(m); meshes.push(m); yield; }
-    if (G.Dentro3D && G.Dentro3D.prepara) { G.Dentro3D.prepara(o); yield; } // (the places of what the building shows, found in a step of their own)
+    if (G.Dentro3D && G.Dentro3D.prepara) { yield* G.Dentro3D.prepara(o); yield; } // (the places of what the building shows, and in a palace the meshes of each room of it, found in steps of their own)
     // (whole: from here to the end in one step — the old furniture out as the new one goes in)
     if (G.Dentro3D && G.Dentro3D.draw) G.Dentro3D.draw(o, grp, meshes); // (what the building shows, with its cause: its own meshes among these — P5, D-740)
     if (o.items) { o.grp.remove(o.items.grp); for (const g of o.items.geos) g.dispose(); for (const m of o.items.meshes) m.dispose(); }

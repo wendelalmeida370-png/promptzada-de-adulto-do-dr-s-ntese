@@ -288,7 +288,7 @@ def prata(T_, claro=(.83, .82, .795), velho=(.125, .120, .122), rug=.33, s=0, ma
 
 
 @feito
-def moeda_disco(tam=TAM or 1024):
+def moeda_disco(tam=TAM or 768):
     _moeda('moeda_disco', discos, tam)
 
 
@@ -315,13 +315,13 @@ def _moeda(set_, fn, tam, tinta=None, **k):
     if not tinta: T_.poe((np.full(3, .010, np.float32), .97, 0.0, 0.0), t.passo(.004, .001, T_['tom']))   # (the floor of the heap, seen between them, is only the dark: never a pool of metal)
     guarda_(set_, r, T_.fim(ao=.95))
 @feito
-def moeda_anel(tam=TAM or 1024): _moeda('moeda_anel', aneis, tam, rug=.38, cav=.6)
+def moeda_anel(tam=TAM or 768): _moeda('moeda_anel', aneis, tam, rug=.38, cav=.6)
 @feito
-def moeda_barra(tam=TAM or 1024): _moeda('moeda_barra', cortes, tam, velho=(.27, .262, .255), rug=.40, cav=.45)
+def moeda_barra(tam=TAM or 768): _moeda('moeda_barra', cortes, tam, velho=(.27, .262, .255), rug=.40, cav=.45)
 @feito
-def moeda_fio(tam=TAM or 1024): _moeda('moeda_fio', fios, tam, rug=.35, cav=.6)
+def moeda_fio(tam=TAM or 768): _moeda('moeda_fio', fios, tam, rug=.35, cav=.6)
 @feito
-def moeda_grao(tam=TAM or 1024): _moeda('moeda_grao', graos, tam, cacau)
+def moeda_grao(tam=TAM or 768): _moeda('moeda_grao', graos, tam, cacau)
 
 
 def olha(set_, lado=520, noite=False, A=A):

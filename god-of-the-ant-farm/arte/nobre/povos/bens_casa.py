@@ -668,7 +668,7 @@ def estandarte(tam=TAM or 1024):
 
 
 @feito
-def festa(tam=TAM or 1024):
+def festa(tam=TAM or 768):
     r = A.assado('festa', lambda: assa((guirlanda, laco), tam, ('tom', 'nervo', 'ponta', 'verso', 'listra'))); T_ = t.Tela(r[1], r[2]); P = T_.P; i = T_.id; K = lambda k: T_[k][..., None]; n = t.ruido(P, .013, 3, 3)[..., None]; fu = np.clip(T_.fundo * .9 + (1 - T_.AO) * .55, 0, 1)[..., None]; fi_ = t.ruido(P, .0018, 5, 1)[..., None]
     c = t.mist(t.lin('#2f5220'), t.lin('#7f9a3f'), np.clip(K('tom') * .75 + (n - .5) * .7, 0, 1)); c = t.mist(c, t.lin('#a9b868'), K('nervo') * .55); c = t.mist(c, t.lin('#93a06a'), K('verso') * .75); c = t.mist(c, t.lin('#8c7a34'), K('ponta') * np.clip(n * 1.6 - .9, 0, 1)); c = c * (1 - .80 * fu) * (1 + (fi_ - .5) * .16); T_.poe((c, .40 + .22 * n[..., 0] + .25 * K('verso')[..., 0], 0.0, 0.0), i(80))
     for k, (dentro_, fora_) in ((81, ('#7d1226', '#d2465a')), (82, ('#cf9a7c', '#f3e6d2'))): c = t.mist(t.lin(dentro_), t.lin(fora_), np.clip(K('ponta') ** 1.4 * .95 + (n - .5) * .25, 0, 1)); c = c * (1 - .70 * fu) * (1 + (fi_ - .5) * .10); T_.poe((c, .62 - .08 * n[..., 0], 0.0, 0.0), i(k))
