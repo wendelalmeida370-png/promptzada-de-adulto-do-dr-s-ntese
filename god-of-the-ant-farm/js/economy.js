@@ -260,6 +260,7 @@
   E.oreWanted = (fid, kind) => kind === 'ouro' || ((kind === 'cobre' || kind === 'estanho') && has(fid, 'bronze')) || (kind === 'ferro' && has(fid, 'ferro')) || !!(G.Dinheiro && G.Dinheiro.quer(fid, kind));
   E.metalNear = (set, f) => { const st = f.stock; return (has(f.id, 'ferro') && ((st.minerio || 0) >= 4 || E.hasMine(set.id, 'ferro'))) || (has(f.id, 'bronze') && ((st.cobre || 0) >= 4 || E.hasMine(set.id, 'cobre'))); };
   E.hasMine = (setId, kind) => { for (const b of E.byType(setId, 'mina')) if (b.ore) { const o = G.S.ores.find(q => q.id === b.ore); if (o && o.kind === kind && o.amt > 0) return true; } return false; };
+  const dug = (fid, k) => { for (const s of G.S.settlements.values()) if (s.fac === fid && E.hasMine(s.id, k)) return true; return false; }; // (a mine of the people's gives it already)
   // the veins a town would open a mine on now, the one it would take first at the head: what the people needs — the gold always; the
   // copper and the tin with the art of the bronze, the iron with the art of the iron, the metal of its money with the art of the coin —,
   // of which it has no store, on ground no roof stands on and its feet reach; the nearest first, but before all of them the stuff of the
@@ -267,8 +268,22 @@
   // with sixty of gold in store went forty years without a denarius (L-2415)
   E.veins = function (set, fac) {
     const S = G.S; const cash = G.Dinheiro ? G.Dinheiro.espera(fac) : null; const L = E.oresNear(set, 22).filter(o => !E.oreTaken(o) && E.oreWanted(fac.id, o.kind) && !E.oreEnough(fac, o.kind) && !S.occ[o.y * N + o.x] && !S.wall[o.y * N + o.x] && W.townReaches(set, o.x, o.y));
-    if (!cash || !L.some(o => E.ORE_GOOD[o.kind] === cash) || [...S.settlements.values()].some(s => s.fac === fac.id && E.hasMine(s.id, cash))) return L;
+    if (!cash || !L.some(o => E.ORE_GOOD[o.kind] === cash) || dug(fac.id, cash)) return L;
     return L.filter(o => E.ORE_GOOD[o.kind] === cash).concat(L.filter(o => E.ORE_GOOD[o.kind] !== cash));
+  };
+  // (the mine going up on that stuff while none of the people's gives it yet, or null: its timber and its four of stone come before any
+  // other work's — village.js, V.workPri and V.stoneFor, L-2415c. Pure)
+  E.cashMine = function (f) {
+    const cash = f && G.Dinheiro ? G.Dinheiro.espera(f) : null; if (!cash || dug(f.id, cash)) return null;
+    for (const o of G.S.ores || []) { const b = o.mine && o.amt > 0 && E.ORE_GOOD[o.kind] === cash ? G.S.buildings.get(o.mine) : null; if (b && b.type === 'mina' && !b.built && G.Village.facOfSet(b.set) === f.id) return b; }
+    return null;
+  };
+  // (and the vein this town would open it on, while no town of its people has it going up — or null: the planner begins it before any other
+  // work. A tin mine half dug and four works under way kept the Greeks of the world 2024 six years beside a silver vein nobody had touched)
+  E.cashVein = function (set, fac) {
+    const cash = G.Dinheiro ? G.Dinheiro.espera(fac) : null; if (!cash || dug(fac.id, cash) || E.cashMine(fac)) return null;
+    for (const o of E.veins(set, fac)) { if (E.ORE_GOOD[o.kind] !== cash) break; if (takes(set, o)) return o; }
+    return null;
   };
   E.riverNear = function (set, R) {
     if (set._rvDay === G.S.day) return set._rv;
@@ -277,20 +292,21 @@
     set._rvDay = S.day; set._rv = ok; return ok;
   };
   E.oresNear = (set, R) => (G.S.ores || []).filter(o => o.amt > 0 && G.dist(o.x + 0.5, o.y + 0.5, set.cx, set.cy) < R).sort((a, b) => G.dist(a.x, a.y, set.cx, set.cy) - G.dist(b.x, b.y, set.cx, set.cy));
+  // (a vein that takes a mine now)
+  function takes(set, o) {
+    const S = G.S, i = o.y * N + o.x; if (S.occ[i] || S.wall[i]) return false;
+    if (G.Village.resOver && G.Village.resOver(set, 'mina', o.x, o.y, 1, 1, true)) return false; // (a lot kept for a great work: D-121)
+    // (its feet reach it: townReaches, E.veins. The path refuses only the long way round — and is asked only where the very middle of the
+    // town can be walked out of: with a roof on it, no path left it and the town never had a mine)
+    return !W.canWalk(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true) || !!W.findPath(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true, 4000);
+  }
   // mines sit on their deposit; everything else uses the town planner
   E.findSite = function (set, type) {
-    const S = G.S;
     if (type === 'mina') {
       // (the first of them that takes a mine: the nearest one alone was asked, and a vein under a house, behind the wall or on a lot kept
       // for a great work left the town with no mine for ever — L-2415)
       const fac = G.Fac.get(set.fac); let L = fac ? E.veins(set, fac) : []; if (!L.length) L = E.oresNear(set, 22).filter(q => !E.oreTaken(q) && W.townReaches(set, q.x, q.y)).slice(0, 1);
-      for (const o of L) {
-        const i = o.y * N + o.x; if (S.occ[i] || S.wall[i]) continue;
-        if (G.Village.resOver && G.Village.resOver(set, type, o.x, o.y, 1, 1, true)) continue; // (a lot kept for a great work: D-121)
-        // (its feet reach it: townReaches, above. The path refuses only the long way round — and is asked only where the very middle of the
-        // town can be walked out of: with a roof on it, no path left it and the town never had a mine)
-        if (!W.canWalk(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true) || W.findPath(set.cx, set.cy, o.x + 0.5, o.y + 0.5, true, 4000)) return [o.x, o.y];
-      }
+      for (const o of L) if (takes(set, o)) return [o.x, o.y];
       return null;
     }
     return undefined;
