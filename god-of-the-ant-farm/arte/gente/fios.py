@@ -206,7 +206,7 @@ def flecha(P, base):
 
 def dela(Cp, H, nv, seed=8):
     """Her hair at a level. Cp: her skin (malha.Campo); H: her numbers."""
-    r = np.random.default_rng(seed); A = Fitas(); C = Cp.C; e = Cp.e; q, L, sg_ = nv['q'], nv['larg'], nv['seg']; n = lambda k: max(3, int(round(k * q))); seg = lambda k: max(4, int(round(k * sg_))); cor = dict(branco=H['branco'])
+    r = np.random.default_rng(seed); A = Fitas(); perdidos = Fitas(); C = Cp.C; e = Cp.e; q, L, sg_ = nv['q'], nv['larg'], nv['seg']; n = lambda k: max(3, int(round(k * q))); seg = lambda k: max(4, int(round(k * sg_))); cor = dict(branco=H['branco'])
     for sg in (1, -1):
         M = Cp.pl[sg] = Cp.pl.get(sg) or Preso(C, sg, H); brilho = lambda S, t: np.interp(t, [0, .05, .14, .85, 1], [.50, .8, 1, .95, .6]) * (1 + H['fundura'] * M.onda(S, t) * np.cos(M.fase(S, t) + .5)) * np.interp(M.altura(S, t) - .5 * (M.altura(np.clip(S + .03, 0, 1), t) + M.altura(np.clip(S - .03, 0, 1), t)), [-1.2, 0, 1.2], [.72, .96, 1.06])
         # the closed layer: no hole ever shows skin where hair is thick; at the edges it goes down into the skin
@@ -221,7 +221,8 @@ def dela(Cp, H, nv, seed=8):
         # the edge of the forehead: hairs born one by one in a band, rising back from the skin and only then lying down along the others. The long ones first, the down before them
         for j in range(n(172)):
             longo = j % 4 < 3; t0 = (r.uniform(0, .56), r.uniform(0, .20), r.uniform(0, .56), r.uniform(0, .56))[j % 4] if j % 3 else .003 + .075 * r.random() ** 1.6; k = seg(6) if longo else seg(5); u = np.r_[0, .12, np.linspace(.32, 1, k - 2)] if longo else np.r_[0, .22, np.linspace(.48, 1, k - 2)]; c = (r.uniform(50, 105) if longo else r.uniform(14, 40)) / 230; q0 = np.interp(t0, [0, .3, .5], [1, 1, .5]); alem = .018 * max(0, 1 - t0 / .15); s0 = (-.006 - alem + ((.054 if j % 3 else .085) + alem) * r.random() ** .8 if longo else r.uniform(-.018, .018) - alem) * q0; S = s0 + (r.uniform(.05, .12) if longo else r.uniform(.03, .13)) * q0 * u ** r.uniform(.55, 1.1); T = np.clip(t0 + c * (u ** 1.35 if longo else u), 0, 1); al = np.maximum(M.altura(np.maximum(S, 0), T) * 1.05 * sst(.0, .62, u) + .2 + .5 * u, 0) ; P, N = M.ponto(S, T, al); P = M.junto(P, S, T); P = Cp.g.sobe(P, N, np.where(u < .01, .12, flecha(P, .25))); N = nrm(N + M.massa(np.maximum(S, 0), T) * u[:, None])
-            A.leve.fita(P, N, (r.uniform(6, 10) * (1.35 if j % 3 == 0 else 1) if longo else r.uniform(5, 10)) * L * np.interp(u, [0, .3, 1], [.8, 1, .9]), ('curta_rala' if j % 3 else 'esparsa') if longo else 'penugem', r.integers(4 if j % 3 == 0 or not longo else 3), arco=.12, fundo=np.interp(u, [0, .5], [.7, .95]), num=r.random(), col=1, ao_longo=(.0, .3) if longo else (.3, .7), espelha=r.random() < .5, v=np.interp(u, [0, 1], [0, r.uniform(.8, 1)]), o=1 if longo else 2, **cor)
+            risco = not longo and abs(P[0, 0]) < 36 and P[0, 2] > 60 and P[-1, 1] - P[0, 1] > 4   # (over the forehead the mass runs outwards and down: a down that climbs on it lay across it like a scratch, a light one by the fire: it goes)
+            (perdidos if risco else A.leve).fita(P, N, (r.uniform(6, 10) * (1.35 if j % 3 == 0 else 1) if longo else r.uniform(5, 10)) * L * np.interp(u, [0, .3, 1], [.8, 1, .9]), ('curta_rala' if j % 3 else 'esparsa') if longo else 'penugem', r.integers(4 if j % 3 == 0 or not longo else 3), arco=.12, fundo=np.interp(u, [0, .5], [.7, .95]), num=r.random(), col=1, ao_longo=(.0, .3) if longo else (.3, .7), espelha=r.random() < .5, v=np.interp(u, [0, 1], [0, r.uniform(.8, 1)]), o=1 if longo else 2, **cor)
         # and that of the nape: short, going up into the knot
         for j in range(n(26)):
             t0 = r.uniform(.56, .86); u = np.linspace(0, 1, 4); S = -r.uniform(.0, .045) + r.uniform(.04, .07) * u; T = np.clip(t0 + r.uniform(16, 36) / 230 * u, 0, 1); P, N = M.ponto(S, T, np.maximum(M.altura(np.maximum(S, 0), T) * sst(.1, .9, u), 0) + .2 ); P = Cp.g.fora(P, np.where(u < .01, .12, flecha(P, .25))); A.leve.fita(P, N, r.uniform(5, 9) * L, 'penugem', r.integers(4), arco=.1, fundo=.85, num=r.random(), col=1, ao_longo=(.2, .6), o=2, **cor)
@@ -327,11 +328,12 @@ def leva(S, p, raiz=None, cima=0):
 
 def cilios(H, S, lin, nv, A, F, r):
     """The lashes: born on the edge of the lid, they leave it forward, a little down, and only the last third of them turns up: from before one sees a dark line along the root and the finest tips over it, never a comb on the lid. In tufts
-    of two or three that lean to one tip, no two as long; short ones fill the root; longest past the middle, toward the outer corner. Below, a few, thin, and none by the nose."""
+    of two or three that lean to one tip, no two as long; short ones fill the root; longest past the middle, toward the outer corner. Below, a few, thin, and none by the nose — or none at all: hers, at a yard, were specks of dirt."""
     q_, L, C = nv['q'], nv['larg'], H['cilios']; mm = lambda k, c='p': (np.array(lin[k][c]) - ([0, 1.7, 0] if c == 'p' else 0)) * (1000 if c == 'p' else 1)
     for lado, sg in (('e', 1), ('d', -1)):
         for nome, cima, nn, comp, curtos, larg, de in (('cilio_cima_', 1, C[0], C[2], C[4], C[5], .025), ('cilio_baixo_', -1, C[1], C[3], 0, C[5] * .55, .58)):
             p, n = mm(nome + lado), mm(nome + lado, 'n'); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; comprida = s[-1]; s /= s[-1]; nn, curtos = (int(k * (1 if q_ > .9 else .5)) for k in (nn, curtos)); k = 5 if q_ > .9 else 4; u = np.linspace(0, 1, k)
+            if nn < 1: continue
             g = np.repeat(np.arange(nn), r.integers(2, 4, nn))[:nn]; passo = r.uniform(.6, 1.2, nn) + np.r_[0, (np.diff(g) > 0) * r.uniform(.1, 1.1, nn - 1)]; x1 = de + (.985 - de) * (np.cumsum(passo) - passo[0] / 2) / passo.sum(); meio = np.array([x1[g == a].mean() for a in g])
             T = [(x, r.uniform(.62, 1.10), (m - x) * comprida * .75, 1.) for x, m in zip(x1, meio)] + [(x, r.uniform(.24, .46), r.normal(0, .5), .9) for x in r.uniform(.03, .98, curtos)]
             for x, cc, junta_, lg in T:
@@ -425,7 +427,7 @@ def Preso_rumo(Cp, H, q):
 
 PESSOAS = {  # the line of numbers of a person's hair
     'filha': dict(quem='dois', faz=dela, ondas=3.5, balanco=9.5, fundura=.30, mechas=1.5, volume=1., no=1., soltos=13, branco=.0, raiz=[.049, .029, .0195], ponta=[.130, .078, .049], alvo=[.62, .56, .48], nasce=12, fios_cm2=230, raiz_mm=5.5, sombra_couro=.34,
-                  sobrancelha=([(10.5, 15.4), (18, 17.6), (28, 20.6), (38, 22.3), (46.5, 20.2), (53, 15.4)], .72, .55, 80, .8), rebelde=.2, branco_sobrancelha=0., branco_cilio=0., cilios=(84, 11, 9., 3.6, 28, .82), barba=0),
+                  sobrancelha=([(10.5, 15.4), (18, 17.6), (28, 20.6), (38, 22.3), (46.5, 20.2), (53, 15.4)], .72, .55, 80, .8), rebelde=.2, branco_sobrancelha=0., branco_cilio=0., cilios=(84, 0, 9., 3.6, 28, .82), barba=0),
     'pai': dict(quem='um', faz=dele, mechas=3750, compr=25, volume=4.6, soltos=60, ralo=.80, branco=.50, raiz=[.066, .044, .027], ponta=[.088, .060, .037], alvo=[.62, .53, .41], nasce=10, fios_cm2=150, raiz_mm=3.2, sombra_couro=.80,
                 sobrancelha=([(9.5, 10.5), (17, 12.6), (27, 14.8), (37, 15.2), (46, 11.8), (53, 6)], 1.12, .85, 100, 1.6), rebelde=1.6, branco_sobrancelha=.32, branco_cilio=.55, cilios=(24, 5, 4.4, 1.8, 0, 1.1), barba=250)}
 
