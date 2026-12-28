@@ -159,6 +159,21 @@ def torno_leve(prof, n, arco=(0, TAU), quina=42, folga=.004, m=None):
     return junta(out)
 
 
+def torneado(prof, n, quina=72):
+    """The turned light piece, its flat rings laid flat in the picture — one frame for all their faces, no star of creases on a dish — and its steep walls
+    unrolled, each at its own girth; its corners sharp only where the profile turns more than quina."""
+    p = np.asarray(prof, float); d = np.diff(p, axis=0); g = nrm(d); a = np.linspace(0, TAU, n + 1); s = np.r_[0, np.cumsum(np.linalg.norm(d, axis=1))]; m = len(d); pl = np.where(np.abs(d[:, 1]) < .8 * np.abs(d[:, 0]), np.sign(d[:, 0]), 0); L = []; k = 0
+    vivo = lambda i: i in (0, m) or math.degrees(math.acos(np.clip(g[i - 1] @ g[i], -1, 1))) > quina; tg = lambda i, e: g[e] if vivo(i) else nrm(g[i - 1] + g[i])
+    while k < m:
+        j = k
+        while j + 1 < m and pl[j + 1] == pl[k]: j += 1
+        r = p[k:j + 2, 0].mean()
+        for e in range(k, j + 1):
+            q = p[e:e + 2]; ts = np.stack([tg(e, e), tg(e + 1, e)]); X = lambda R, Y: np.stack([np.outer(np.sin(a), R), np.broadcast_to(Y, (len(a), 2)), np.outer(np.cos(a), R)], -1); P = X(q[:, 0], q[:, 1]); uv = P[..., [0, 2]] + [k, 0] if pl[k] else np.stack(np.meshgrid(a * r, s[e:e + 2] + k, indexing='ij'), -1); G = grade(P, uv=uv); G.N = X(ts[:, 1], -ts[:, 0]).reshape(-1, 3); L.append(G)
+        k = j + 1
+    G = junta(*L); w = np.unique(np.round(np.concatenate([G.V / 1e-6, G.N * 1e4, G.uv * 1e6], 1)).astype(np.int64), axis=0, return_index=True, return_inverse=True); return limpa(Malha(G.V[w[1]], w[2].ravel()[G.F], None, G.uv[w[1]], G.N[w[1]]))
+
+
 def limpa(m, eps=1e-9):
     """Without its faces of no area (a pole of a turned shape)."""
     T = m.tri(); a = np.linalg.norm(np.cross(m.V[T[:, 1]] - m.V[T[:, 0]], m.V[T[:, 2]] - m.V[T[:, 0]]), axis=1); o = m.copia(); o.F = T[a > eps]; return enxuga(o)

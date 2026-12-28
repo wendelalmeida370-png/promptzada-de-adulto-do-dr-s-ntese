@@ -292,7 +292,7 @@ def prata(T_, claro=(.83, .82, .795), velho=(.125, .120, .122), rug=.33, s=0, ma
 
 
 @feito
-def moeda_disco(tam=TAM or 768):
+def moeda_disco(tam=TAM or 1024):
     _moeda('moeda_disco', discos, tam)
 
 
@@ -302,14 +302,20 @@ def cacau(T_, s=0):
 
 
 def guarda_(set_, r, tex, A=A):
-    """The set kept for the pack: each piece's own far leaf where the hand made one; the flat ones as they are; the others thinned to the count asked of the model."""
-    import pickle
+    """The set kept for the pack: each piece's own far leaf where the hand made one; the flat ones as they are; the others thinned to the count asked of the model (0: no far level — a cup thinned to a quarter is a crumpled one)."""
+    import copy, pickle
     M, _, _, anc, perto = r; n = lambda m: len(m.tri()); out = {}
     for k, ps in M.items():
-        alvo = anc[k][1] or int(.25 * sum(n(p.leve) * len(p.vezes) for p in ps)); feito_ = {p.nome: p.longe for p in ps if p.longe is not None}; rica = [p for p in ps if p.nome not in feito_ and n(p.leve) > 18]; resto = alvo - sum(n(p.longe if p.longe is not None else p.leve) * len(p.vezes) for p in ps if p not in rica); tot = max(1, sum(n(p.leve) * len(p.vezes) for p in rica)); q = min(1.0, max(.12, resto / tot))
+        tudo = sum(n(p.leve) * len(p.vezes) for p in ps); teto = .3 * tudo + 60; miudas = [p for p in ps if p.longe is None and n(p.leve) <= 18]; so_ = {}
+        if sum(n(p.leve) * len(p.vezes) for p in miudas) > .8 * teto:   # (made of many small ones — the leaves of a bunch, the bars of a heap —: they are thinned too, and of two dozen and more every other one is left out; or the far level is the near one again, or its body pays for them)
+            for p in miudas:
+                if n(p.leve) > 8: m = p.leve; p.longe = f.fecha_normais(f.decima(Malha(m.V, m.tri(), uv=m.uv), max(4, n(m) // 2 if len(p.vezes) < 24 else n(m) // 3), uv='mantem'), 100); so_.update({p.nome: p.vezes[::2]} if len(p.vezes) >= 24 else {})
+        alvo = int(.95 * teto) if so_ else anc[k][1] or int(.25 * tudo); feito_ = {p.nome: p.longe for p in ps if p.longe is not None}; rica = [p for p in ps if p.nome not in feito_ and n(p.leve) > 18]; resto = alvo - sum(n(p.longe if p.longe is not None else p.leve) * len(so_.get(p.nome, p.vezes)) for p in ps if p not in rica); tot = max(1, sum(n(p.leve) * len(p.vezes) for p in rica)); q = min(1.0, max(.12, resto / tot))
         for p in ps:
             if p.longe is None: m = p.leve; p.longe = m if p not in rica or q >= .98 else f.fecha_normais(f.decima(Malha(m.V, m.tri(), uv=m.uv), max(8, int(n(m) * q)), uv='mantem'), 100)
-        L = f.lods(ps, 1); L = L[:1] if len(L[0][3]) <= 120 else L; out[k] = dict(lods=L, anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None)
+        L = f.lods(ps, 1)
+        if so_: far = [copy.copy(p) for p in ps]; [setattr(q, 'vezes', so_.get(q.nome, q.vezes)) for q in far]; L = [L[0], f.lods(far, 1)[1]]
+        L = L[:1] if anc[k][1] == 0 or len(L[0][3]) <= 120 or (len(L[0][3]) <= 400 and len(L[1][3]) > teto) else L; out[k] = dict(lods=L, anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None)
         for p in ps: p.longe = feito_.get(p.nome)
     A.guarda(set_, {set_: dict(t=tex)}, out); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
 
@@ -319,13 +325,13 @@ def _moeda(set_, fn, tam, tinta=None, **k):
     if not tinta: T_.poe((np.full(3, .010, np.float32), .97, 0.0, 0.0), t.passo(.004, .001, T_['tom']))   # (the floor of the heap, seen between them, is only the dark: never a pool of metal)
     guarda_(set_, r, T_.fim(ao=.95))
 @feito
-def moeda_anel(tam=TAM or 768): _moeda('moeda_anel', aneis, tam, rug=.38, cav=.6)
+def moeda_anel(tam=TAM or 1024): _moeda('moeda_anel', aneis, tam, rug=.38, cav=.6)
 @feito
-def moeda_barra(tam=TAM or 768): _moeda('moeda_barra', cortes, tam, velho=(.27, .262, .255), rug=.40, cav=.45)
+def moeda_barra(tam=TAM or 1024): _moeda('moeda_barra', cortes, tam, velho=(.27, .262, .255), rug=.40, cav=.45)
 @feito
-def moeda_fio(tam=TAM or 768): _moeda('moeda_fio', fios, tam, rug=.35, cav=.6)
+def moeda_fio(tam=TAM or 1024): _moeda('moeda_fio', fios, tam, rug=.35, cav=.6)
 @feito
-def moeda_grao(tam=TAM or 768): _moeda('moeda_grao', graos, tam, cacau)
+def moeda_grao(tam=TAM or 1024): _moeda('moeda_grao', graos, tam, cacau)
 
 
 def olha(set_, lado=520, noite=False, A=A):

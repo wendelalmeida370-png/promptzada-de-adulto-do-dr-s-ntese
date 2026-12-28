@@ -134,7 +134,7 @@ def ervas(b):
     fo = [f.limpa(f.folha(.036, .0150, lambda q: (q * .95, .40 * q * q), n=(n_(60, 12), n_(30, 8)), fundo=.4, nervura=.10, ponta=1.2, base=.2))]; fo[0].A['tom'] = np.full(len(fo[0].V), .6, F32); lv = f.limpa(f.folha(.037, .0165, lambda q: (q * .95, .40 * q * q), n=(3, 3), fundo=.4, nervura=0, ponta=1.2, base=.2)); b.poe('erva-folha', junta(*duas(fo[0])), junta(*[f.fecha_normais(m, 180) for m in duas(lv)]), id=118, gaiola=.0050, peso=1.2); so = []
     for i in range(38): a = i * 2.39996 + .5; y = .030 + .200 * ((i * 11) % 38) / 38; r = np.interp(y, [.018, .044, .105, .200, .240], [.026, .044, .0600, .0410, .0300]) * .95; e = r_.uniform(.8, 1.15); so.append(T(math.sin(a) * r, y, math.cos(a) * r * .74, a, math.pi - .62 + r_.uniform(-.30, .30), r_.uniform(-.6, .6)) @ np.diag([e, e, e, 1]))
     vo = B.roda(.0118, n_(180, 40), .309, 0, 3.0, .0125, False) * [1, 1, .82]; la = [(.002, .330, -.008), (.006, .346, -.022), (.004, .357, -.034), (-.004, .346, -.022), (-.004, .330, -.008)]; b.poe('ervas-corda', junta(corda(vo, .0021, .010), corda(via(la, n_(80, 18)), .0021, .010)), junta(f.torno_leve([(.0095, .3065), (.0146, .3105), (.0146, .3205), (.0095, .3245)], 8, quina=89).s(1, 1, .82), f.vara(f.redonda(3, .0029), via(la, 4))), id=113, gaiola=.0045, peso=.8)
-    b.monta('ervas', ('ervas-corpo', I), ('erva-folha', *so), ('ervas-corda', I), lod=84); b.perto['ervas'] = [((0, .18, 0), .42, 18, 6)]
+    b.monta('ervas', ('ervas-corpo', I), ('erva-folha', *so), ('ervas-corda', I), lod=236); b.perto['ervas'] = [((0, .18, 0), .42, 18, 6)]
 
 
 def milho(b):

@@ -92,6 +92,10 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   sombra e o polimento vão com metade do lado.
 - **Um corte escuro no meio de uma forma lisa:** a ilha do uv dobrou-se sobre si mesma e dois lugares da peça leem os mesmos pontos. O `decima` e o `abre`
   recortam sozinhos os triângulos que caem uns sobre os outros (`desdobra`, L-2610).
+- **Uma estrela de vincos num prato, num pé, numa tampa:** o `torno_leve` desenrola tudo como uma parede; num anel deitado cada quadrado vira dois triângulos com a figura posta de
+  outro modo, e a quina entre eles vê-se no brilho. `f.torneado(perfil, lados)` deita na figura, vistos de cima, os anéis deitados, e só desenrola as paredes (A3).
+- **Pedaços de um desenho no meio de outro:** duas faces com o mesmo lugar e o mesmo uv num canto são cosidas numa ilha só, e caem uma sobre a outra. Afaste no uv as que são outra
+  folha (`+ [k, 0]`: as seis faces da bola, no `povos/bens_miudo.py`).
 - **Um ponto claro entre o ouro e a tinta:** a tinta parava antes da borda do ouro, e a pedra aparecia no meio. A tinta passa por baixo: `T.sob(tinta, ouro)` (L-2611).
 - **Asa, folha e pena grossas ou rasgadas:** o `leve_de` não segura uma chapa fina. Desenhe a frente (`asa_plana` no `grego.py`) e corte-a pelo contorno das pontas (`recorte(…, verso=True)`).
 - **Nada de sorteio solto:** só `np.random.default_rng(semente)` (o `guard.js`, regra 708). A mesma receita dá o mesmo pacote.

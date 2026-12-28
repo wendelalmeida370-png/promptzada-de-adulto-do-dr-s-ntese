@@ -4281,12 +4281,13 @@ float m3scale(float p) {
       out.inst.push({ id: it.id, lv, name: p.name, lod1: p.lod1, m: Array.from(m.elements), parts, tris: MV.tris(p.name) });
     };
     rec(mv, 0, 0, 0, 0, mv.sx, mv.sy, mv.sz, it.k | 0);
-    for (const a of MV.anchorsOf(mv)) {
+    const anc = MV.anchorsOf(mv), slots = anc.filter(q => q.k === 'nicho'); // (once: asked again, the anchors are other objects, and none is found among them — the rack always full, L-2340)
+    for (const a of anc) {
       if (a.k === 'chamine') {
         // (the flue: from the hood's top to the ceiling, against the wall behind)
         const fl = MV.pick('chamine', look.civ, a.w, a.d, 1); const hh = ceil - a.y; if (fl && hh > 0.05) rec(fl, a.x, a.z, a.y, 0, fl.sx, hh / fl.e.h, fl.sz, (it.k | 0) + 1);
       } else if (a.k === 'nicho' && it.kind === 'anforeira') {
-        const am = MV.pick('anfora', look.civ, 0.3, 0.3, 1.0); if (!am) continue; const slots = MV.anchorsOf(mv).filter(q => q.k === 'nicho');
+        const am = MV.pick('anfora', look.civ, 0.3, 0.3, 1.0); if (!am) continue;
         const i = slots.indexOf(a), n = Number.isFinite(fill) ? Math.round(G.clamp(fill, 0, 1) * slots.length) : slots.length; if (i >= n) continue;
         rec(am, a.x, a.z, a.y - 0.04, TAU * G.hash((it.k | 0) * 17 + i), 1, 1, 1, (it.k | 0) * 5 + i);
       }
@@ -5347,7 +5348,7 @@ float m3scale(float p) {
   };
   // (how full each keeping piece of a building is, as the world says — Interiors.state —, and its signature by the ninth: what is
   // shown on its shelves, in its bays and bins; drawn again when a ninth changes, and only then)
-  B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; return out; };
+  B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; const D = G.Dentro3D, P = D && D.partes ? D.partes(b) : null; if (P) Object.assign(out, P); return out; };
   const fillSig = f => Object.keys(f).sort().map(id => id + ':' + Math.round(f[id] * 9)).join(',');
   B3.fillSig = b => fillSig(B3.fillOf(b));
   function* makeOpen(b, p) {

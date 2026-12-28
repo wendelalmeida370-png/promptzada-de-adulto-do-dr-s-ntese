@@ -21,9 +21,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 JS = os.path.join(ROOT, 'js')
 PARTE = 8 * 1024 * 1024    # (a file of the pack at most)
 TOTAL = 14 * 1024 * 1024   # (a people's pack at most — palace and temple: the contract's budget, D-1288)
-GRUPOS = {'corte': 6 * 1024 * 1024, 'disco': 1536 * 1024, 'anel': 1536 * 1024, 'barra': 1536 * 1024, 'fio': 1536 * 1024, 'grao': 1536 * 1024, 'mesa': 2048 * 1024, 'cozinha': 3072 * 1024}  # (the pack's other groups and what each may weigh, apart from the first: 'corte', the lived palace's — the banquet, the treasury, the study —,
+GRUPOS = {'corte': 6 * 1024 * 1024, 'disco': 1536 * 1024, 'anel': 1536 * 1024, 'barra': 1536 * 1024, 'fio': 1536 * 1024, 'grao': 1536 * 1024, 'mesa': 2048 * 1024, 'cozinha': 3072 * 1024, 'miudo': 2048 * 1024}  # (the pack's other groups and what each may weigh, apart from the first: 'corte', the lived palace's — the banquet, the treasury, the study —,
 #                            come only when a room whose recipe says «grupo» is opened: js/nobre3d.js N.want(povo, g), D-1206; and the moneys of the
-#                            pack every people shares, 'bens' — a group each form of coin —, that come only where a people of that coin shows its treasury; 'mesa', the plain things of a table and a larder, and 'cozinha', what is cooked and hung in a kitchen, only in a seat of power: D-1107)
+#                            pack every people shares, 'bens' — a group each form of coin —, that come only where a people of that coin shows its treasury; 'mesa', the plain things of a table and a larder, 'cozinha', what is cooked and hung in a kitchen, and 'miudo', the small lamps, the cups, the pegs, only in a seat of power: D-1107)
 Q = dict(a=88, n=90, o=84)  # (the pictures' qualities: colour in WebP; relief and ORM in JPEG 4:4:4 — WebP's halved chroma smears both)
 CONTORNO = .25   # (what a far level may lose of its outline: the good ones lose under .08, the leaves about .2)
 TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000, 'deusa': 12000, **dict.fromkeys(('cratera', 'harpa', 'biombo', 'parede', 'aparador', 'arca', 'cofre', 'estante', 'leito', 'cama'), 9000)}  # (triangles, by the first word of a model's name; the others 6000. The nine thousand: what a room of the lived palace may have for its hero, D-1206)

@@ -34,16 +34,22 @@
       ['mastro', [['mastro-pano', 'tinto'], ['mastro-haste', null], ['mastro-sinal', t => (t.de === 'luto' ? false : null)]]], eu('manto', 'tinto'),
       ['rolos', [['rolos', 'papel'], ['rolos-fita', null]]], ['rolos-1', [['rolos-1', 'papel'], ['rolos-fita-1', null]]], eu('rolo-aberto', 'papel'), eu('tabuletas'), eu('tabuletas-1'), eu('tabuleta-aberta'), eu('livros'), eu('livros-1'), eu('livro-aberto'), eu('tabuas-barro'), eu('tabuas-barro-1'), eu('tabua-barro'), eu('varas-conta'), eu('nos-conta'), eu('tinteiro'), eu('estilete'), eu('selo'),
       ['balanca', [['balanca', metal], ['balanca-fio', null]]], ['novelos', [['novelos-cesto', null], ['novelos', 'tinto']]], ['guirlanda-gomo', [['gomo-verde', null], ['gomo-flores', null]]], ['guirlanda-ramo', [['gomo-verde', () => [0.60, 0.78, 0.72]], ['gomo-pinhas', null]]], ['guirlanda-laco', [['laco', 'tinto']]]]) D.gemeo(k, L);
-    D.gemeo('moedas-colunas', [['moedas-disco-c', moeda]], 'disco');
+    D.gemeo('moedas-colunas', [['moedas-disco-c', moeda, [-0.01, 0, -0.008, 1.15]]], 'disco');
     for (const g of ['disco', 'anel', 'barra', 'fio', 'grao']) for (const z of ['g', 'm', 'p']) D.gemeo(`moedas-${g}-${z}`, [[`moedas-${g}-${z}`, g === 'grao' ? null : moeda]], g);
     // (the plain things of a table and a larder, that every house has: the basket by what is in it — t.que: eggs, shells, the beans of cacao; else fruit —, the sack, the flowers, the toy)
     const cheio = (...ques) => t => (ques.includes(t.que || 'fruta') ? G.Realm.lin(cor((t.c && t.c.conteudo) || [176, 54, 44])).map(v => v / D.NEUTRO) : false); D.gemeo('cesto', [['cesto-vime', null], ['cesto-fruta', cheio('fruta')], ['cesto-folhas', t => (t.que ? false : [1, 1, 1])], ['cesto-ovos', cheio('ovos', 'cacau')], ['cesto-conchas', cheio('marisco')]], 'mesa', 1);
     D.gemeo('saco', [['saca', 'saco'], ['saca-corda', null]], 'mesa', 1); D.gemeo('vaso-flores', [['vaso', 'barro'], ['flores', null]], 'mesa'); D.gemeo('brinquedo', [['brinquedo', null]], 'mesa');
     // (and what a kitchen has on its board, in its larder and from its beam: only in a seat of power, as the basket and the sack)
-    for (const k of ['pao', 'queijo', 'presunto', 'peixe-seco', 'cebolas', 'alho', 'ervas', 'milho', 'pimentas', 'carne-tiras', 'tabua-corte', 'tortilhas']) D.gemeo(k, [[k, null]], 'cozinha', 1);
+    for (const k of ['pao', 'queijo', 'presunto', 'peixe-seco', 'cebolas', 'alho', 'ervas', 'milho', 'pimentas', 'tabua-corte', 'tortilhas']) D.gemeo(k, [[k, null]], 'cozinha', 1); D.gemeo('carne-tiras', [['carne-tiras', null, [0, -0.028, 0, 1.08]]], 'cozinha', 1); // (as long as the workshop's, from the same peg)
     D.gemeo('anforeta', [['anforeta', 'barro'], ['anforeta-tampa', null]], 'cozinha', 1); D.gemeo('prato', [['prato', 'louca'], ['prato-papa', 'comida']], 'cozinha', 1); D.gemeo('prato-peixe', [['prato-peixe', 'louca'], ['peixe-frito', null]], 'cozinha', 1); D.gemeo('pote', [['pote', 'barro', [0, 0, 0, 1.48]], ['pote-pano', 'pano', [0, 0, 0, 1.48]]], '', 1);
-    for (const u of P.USOS) D.porComodo(u).arruma(u, 'despensa', 'mesa-escriba'); // (a palace has many rooms of few things: one mesh a room; its larder and its scribes' desks bare, but for what it has)
-    const N = G.Nobre3D, PRONTOS = []; if (N && N.FEITOS) for (const c of PRONTOS) if (!N.FEITOS.includes(c)) N.FEITOS.push(c); // (the packs written: js/nobre-bens*.js)
+    // (and the small things everybody's hand knows: the lamp each people burns, its oil in it while there is some; the candle on its stick, as tall as the night has left it; the cup, what is in it
+    // of the world's colour — [42, 30, 24] is an empty one's dark, dentro3d.js —; the peg, the bracket, the child's ball)
+    const deMat = (...ms) => t => (ms.includes(t.lmat || 'barro') ? null : false), oleo = t => (Number.isFinite(t.oil) && t.oil < 0.02 ? false : null), bebida = t => { const c = t.c && t.c.liquido; return c && c[0] + c[1] + c[2] > 100 ? G.Realm.lin(cor(c)).map(v => v / D.NEUTRO) : false; };
+    D.gemeo('lamparina', [['lucerna', t => (t.lmat === 'bronze' ? false : null)], ['lucerna-bronze', deMat('bronze')]], 'miudo', 1); for (const k of ['lamparina-pires', 'lamparina-pedra', 'lamparina-pe']) D.gemeo(k, [[k, null], [k + '-oleo', oleo]], 'miudo', 1);
+    D.gemeo('vela', [['castical-bronze', deMat('bronze', 'ferro')], ['castical-madeira', deMat('madeira', 'pedra', 'pedra-sabao')], ['castical-barro', deMat('barro')], ...[0, 1, 2, 3].map(n => ['cera-' + n, t => ((t.vs | 0) === n ? null : false)])], 'miudo', 1);
+    for (const k of ['taca', 'copo', 'caneca']) D.gemeo(k, [[k, 'louca'], [k + '-vinho', bebida]], 'miudo', 1); for (const k of ['cavilha', 'suporte']) D.gemeo(k, [[k, null]], 'miudo', 1); for (const m of ['couro', 'vime']) D.gemeo('it:bola.' + m, [['bola-' + m, null]], 'miudo', 1);
+    for (const u of P.USOS) D.porComodo(u).arruma(u, 'despensa', 'mesa-escriba').parte(u, b => { const p = G.Space.planNow(b), W = p && p.ok && p.items.some(it => it.kind === 'anforeira') ? G.Atmos.within(b) : null; return W ? grade(b, p, W).partes : null; }); // (a palace has many rooms of few things: one mesh a room; its larder and its scribes' desks bare, but for what it has)
+    const N = G.Nobre3D, PRONTOS = ['bens', 'bens/disco', 'bens/anel', 'bens/barra', 'bens/fio', 'bens/grao', 'bens/mesa', 'bens/cozinha', 'bens/miudo']; if (N && N.FEITOS) for (const c of PRONTOS) if (!N.FEITOS.includes(c)) N.FEITOS.push(c); // (the packs written: js/nobre-bens*.js)
   }
 
   // ------------------------------ the builder ------------------------------
@@ -67,8 +73,8 @@
   }
   function arruma(ctx, K, s, L) {
     if (!L.length) return; const h = i => K.hv(ctx.b, 1100 + (s.it.k | 0) * 37 + s.i * 13 + i), W = q => D.medida(q.k).w * (q.sc || 1), F = q => Math.max(0, s.d - D.medida(q.k).d * (q.sc || 1)); const cheio = L.reduce((n, q) => n + W(q), 0) + 0.02 * (L.length - 1), sobra = Math.max(0, s.w - 0.05 - cheio);
-    const g = L.map((q, i) => (i + 1 < L.length ? (L[i + 1].g === q.g ? 0.35 : 1) * (0.4 + 1.2 * h(20 + i)) : 0)), G0 = g.reduce((a, z) => a + z, 0), passo = G0 ? Math.min(sobra * 0.8 / G0, 0.11) : 0; const lado = h(3); const ini = (sobra - G0 * passo) * (lado < 0.42 ? 0.12 + lado * 0.4 : lado > 0.62 ? 0.72 + (lado - 0.62) * 0.4 : 0.5);
-    K.pack(ctx, s.it, s, L.map((q, i) => Object.assign({}, q, { gap: 0.02 + g[i] * passo, n: q.n === undefined ? F(q) * (h(40 + i) - 0.42) * 0.7 : q.n, ry: q.ry === undefined ? (h(60 + i) - 0.5) * 0.26 : q.ry })), { room: s.room - 0.015, from: ini });
+    const g = L.map((q, i) => (i + 1 < L.length ? (L[i + 1].g === q.g ? (L[i + 1].k === q.k ? 0.12 : 0.35) : 1) * (0.4 + 1.2 * h(20 + i)) : 0)), G0 = g.reduce((a, z) => a + z, 0), passo = G0 ? Math.min(sobra * 0.8 / G0, 0.11) : 0; const lado = h(3); const ini = (sobra - G0 * passo) * (lado < 0.42 ? 0.12 + lado * 0.4 : lado > 0.62 ? 0.72 + (lado - 0.62) * 0.4 : 0.5);
+    K.pack(ctx, s.it, s, L.map((q, i) => Object.assign({}, q, { gap: 0.02 + g[i] * passo, n: q.n === undefined ? F(q) * (h(40 + i) - 0.42) * 0.7 : q.n, ry: q.ry === undefined ? (h(60 + i) - 0.5) * (q.gira || 0.26) : q.ry })), { room: s.room - 0.015, from: ini }); // (gira: how much a thing may be turned)
   }
 
   // ------------------------------ how each good is set down ------------------------------
@@ -76,8 +82,10 @@
   // one: ARR[k](n, W, B, h) → [[what, along, across, over, turned, how big, the place in the list of what it lies on], …] on W metres of a board B —
   // { d, room } —, from the group's own left end; it gives as many as there is room for. h(i): the building's own numbers)
   const TAM = k => D.medida(k) || { w: 0.3, d: 0.3, h: 0.2 }, meio = (B, d, n) => lim(n, -Math.max(0, B.d - d) / 2, Math.max(0, B.d - d) / 2);
+  // (where a second one rests on the like of it: feathers give under the hand, tusks lie one in the hollow of another, a lid is rounded)
+  const PISA = { 'plumas-feixe': 0.72, presas: 0.87, cofrinho: 0.93, queijo: 0.955, 'lingote-boi': 0.935 }, pisa = k => TAM(k).h * (PISA[k] || 0.97);
   const fila = (k, folga, giro) => (n, W, B, h) => { const M = TAM(k), out = []; for (let i = 0; i < n && (i + 1) * M.w + i * folga <= W; i++) out.push([k, M.w / 2 + i * (M.w + folga), meio(B, M.d, (h(i) - 0.45) * 0.12), 0, (h(i + 9) - 0.5) * giro, i % 2 ? 0.94 : 1, -1]); return out; };
-  const monte_ = (k, alto, giro) => (n, W, B, h) => { const M = TAM(k), out = [], porPilha = Math.max(1, Math.min(alto, Math.floor((B.room - 0.03) / M.h))); for (let i = 0; i < n; i++) { const c = Math.floor(i / porPilha), j = i % porPilha; if ((c + 1) * M.w + c * 0.05 > W) break; out.push([k, M.w / 2 + c * (M.w + 0.05) + (j ? (h(i) - 0.5) * 0.03 : 0), meio(B, M.d, (h(i + 5) - 0.5) * 0.03), j * M.h * 0.97, (h(i + 9) - 0.5) * giro, 1, j ? out.length - 1 : -1]); } return out; };
+  const monte_ = (k, alto, giro) => (n, W, B, h) => { const M = TAM(k), out = [], porPilha = Math.max(1, Math.min(alto, Math.floor((B.room - 0.03) / M.h))); for (let i = 0; i < n; i++) { const c = Math.floor(i / porPilha), j = i % porPilha; if ((c + 1) * M.w + c * 0.05 > W) break; out.push([k, M.w / 2 + c * (M.w + 0.05) + (j ? (h(i) - 0.5) * 0.03 : 0), meio(B, M.d, (h(i + 5) - 0.5) * 0.03), j * pisa(k), (h(i + 9) - 0.5) * giro, 1, j ? out.length - 1 : -1]); } return out; };
   const barras = (n, W, B, h) => { const P = TAM('lingotes'), U = TAM('lingote'), out = []; let x = 0; while (n >= 6 && x + P.w <= W && P.h <= B.room && P.d <= B.d + 0.06) { out.push(['lingotes', x + P.w / 2, meio(B, P.d, -0.02), 0, (h(out.length) - 0.5) * 0.14, 1, -1]); x += P.w + 0.015; n -= 6; }
     if (U.w > B.d + 0.03) return out.concat(fila('lingote', 0.03, 0.5)(n, W - x, B, h).map(q => (q[1] += x, q))); // (a board too narrow for them end out)
     if (n === 1 && x + U.w * 0.8 <= W) { out.push(['lingote', x + U.w * 0.42, meio(B, U.w, 0.01), 0, 0.5 + h(3) * 0.4, 1, -1]); return out; } const e = U.d + 0.006; const chao = Math.min(Math.ceil((n + 1) / 2), Math.floor((W - x) / e)); const b0 = out.length;
@@ -85,7 +93,7 @@
   const ARR = {
     lingote: barras, 'lingote-boi': monte_('lingote-boi', 5, 0.16), 'plumas-feixe': monte_('plumas-feixe', 3, 0.34), presas: monte_('presas', 2, 0.3), tecidos: fila('tecidos', 0.02, 0.16), 'pele-rolo': fila('pele-rolo', 0.03, 0.2), cesto: fila('cesto', 0.02, 2), 'tigela-contas': fila('tigela-contas', 0.03, 3),
     'rolo-pano': (n, W, B, h) => { const M = TAM('rolo-pano'); if (B.d < M.d * 2 - 0.02 || n < 2) return fila('rolo-pano', 0.03, 0.12)(n, W, B, h); const y = M.h * 0.84, L = [['rolo-pano', M.w / 2, -M.d / 2, 0, 0.03, 1, -1], ['rolo-pano', M.w / 2 + 0.02, M.d / 2, 0, -0.04, 0.96, -1], ['rolo-pano', M.w / 2 + 0.01, 0.01, y, 0.06, 0.94, 0]]; return M.w + 0.02 > W ? [] : L.slice(0, B.room > y + M.h ? 3 : 2).slice(0, n); },
-    cofrinho: (n, W, B, h) => { const M = TAM('cofrinho'), L = [['cofrinho', M.w / 2, meio(B, M.d, -0.03), 0, 0.10, 1, -1]]; if (n > 1 && M.w * 1.95 <= W) L.push(['cofrinho', M.w * 1.5, meio(B, M.d, 0.04), 0, -0.42, 0.86, -1]); if (n > L.length && B.room > M.h * 1.8) L.push(['cofrinho', M.w / 2 + 0.012, meio(B, M.d, -0.03), M.h, -0.22, 0.74, 0]); return M.w <= W ? L : []; },
+    cofrinho: (n, W, B, h) => { const M = TAM('cofrinho'), L = [['cofrinho', M.w / 2, meio(B, M.d, -0.03), 0, 0.10, 1, -1]]; if (n > 1 && M.w * 1.95 <= W) L.push(['cofrinho', M.w * 1.5, meio(B, M.d, 0.04), 0, -0.42, 0.86, -1]); if (n > L.length && B.room > M.h * 1.8) L.push(['cofrinho', M.w / 2 + 0.012, meio(B, M.d, -0.03), pisa('cofrinho'), -0.22, 0.74, 0]); return M.w <= W ? L : []; },
     'pote-selado': (n, W, B, h) => { const M = TAM('pote-selado'), e = M.w * 0.96, L = [[0.5, -0.04], [1.5, 0.02], [1, 0.12]]; if (B.d < M.d * 1.8) return fila('pote-selado', 0.012, 3)(n, W, B, h); return L.slice(0, n).filter(q => (q[0] + 0.5) * e <= W).map((q, i) => ['pote-selado', q[0] * e, meio(B, M.d, q[1]), 0, h(i) * 6, [1, 0.92, 0.84][i], -1]); },
   };
   // (the hoard: the great heaps in the middle, run into one another, a small one spilled before them; the bags at one end, their feet in the coin)
@@ -207,6 +215,12 @@
   // (what hangs of the garden and of the meat is what each people grows and keeps: in the land of the maize no garlic and no swine — chillies on a cord, the
   // game cut thin and dried)
   const FIOS = { asteca: ['pimentas', 'ervas'] }, CARNE = { asteca: 'carne-tiras' };
+  // (the kitchen's rack: as many amphorae stand in it as the house has of wine and of oil; what does not fit stands on the larder's shelves)
+  function grade(b, p, W) {
+    const MV = G.Movel3D, partes = {}, resto = new Map(); let fila = W.barro ? W.bens.filter(q => q.como === 'anforeta').flatMap(q => Array(Math.ceil(q.n)).fill(q.k)) : [];
+    for (const it of p.items) if (it.kind === 'anforeira') { const mv = MV && MV.pick(it.kind, MV.look(b).civ, it.w, it.d, it.h), n = mv ? MV.anchorsOf(mv).filter(a => a.k === 'nicho').length : 3; partes[it.id] = n ? Math.min(1, fila.length / n) : 0; fila = fila.slice(n); }
+    for (const k of fila) resto.set(k, (resto.get(k) || 0) + 1); return { partes, resto };
+  }
   function salaCozinha(ctx, K, R, m) {
     const { b, p, W } = ctx; const food = new Map(W.comida.map(q => [q.k, q])); const fogos = R.pecas(m).filter(it => it.fire); const milho = food.get('milho'), pao = W.comida.filter(q => q.pao);
     K.hearth(ctx, food, false, it => it.room === m.id);
@@ -217,10 +231,11 @@
       if (L.length) K.scatter(ctx, mesa, L); luz(ctx, K, mesa, 'cozinha'); }
     // (the larder: the cheese, the loaves, the baskets, the jars of what it has)
     const desp = R.tops(m, ['despensa']); const G1 = [], G2 = []; const bem = k => W.bens.find(q => q.k === k);
-    for (let i = 0; i < Math.min(3, pao.reduce((n, q) => n + q.n, 0) / 2); i++) G1.push({ k: 'pao', key: 'pao' + i, why: 'o pão da casa' }); const qj = bem('queijo'); if (qj) for (let i = 0; i < Math.min(3, qj.n); i++) G1.push({ k: 'queijo', key: 'queijo' + i, why: qj.why });
-    for (const [k, c] of [['fruta', K.FRUIT[W.civ] || K.FRUIT.classico], ['ovos', [236, 226, 200]], ['marisco', [196, 132, 104]]]) if (food.has(k)) G1.push({ k: 'cesto', key: 'c' + k, why: food.get(k).why, c: { conteudo: c }, o: { que: k === 'fruta' ? undefined : k } });
-    for (const q of W.bens) if (q.como === 'anforeta' || q.como === 'pote') for (let i = 0; i < Math.min(2, q.n); i++) G2.push({ k: W.barro ? q.como : 'jarro-madeira', key: q.k + i, why: q.why, c: { liquido: K.DRINK[q.k] || [40, 30, 24] } });
+    for (let i = 0; i < Math.min(3, pao.reduce((n, q) => n + q.n, 0) / 2); i++) G1.push({ k: 'pao', key: 'pao' + i, why: 'o pão da casa', gira: 2.8 }); const qj = bem('queijo'), Mq = D.medida('queijo'), dois = !!qj && qj.n >= 2 && desp.some(s => s.room > Mq.h * 2 + 0.03); if (qj) for (let i = 0; i < Math.min(3, qj.n) - (dois ? 1 : 0); i++) G1.push({ k: 'queijo', key: 'queijo' + i, why: qj.why, gira: 1.2 });
+    for (const [k, c] of [['fruta', K.FRUIT[W.civ] || K.FRUIT.classico], ['ovos', [236, 226, 200]], ['marisco', [196, 132, 104]]]) if (food.has(k)) G1.push({ k: 'cesto', key: 'c' + k, why: food.get(k).why, c: { conteudo: c }, o: { que: k === 'fruta' ? undefined : k }, gira: 0.9 });
+    const fora = grade(b, p, W).resto; for (const q of W.bens) if (q.como === 'anforeta' || q.como === 'pote') for (let i = 0; i < Math.min(2, q.como === 'anforeta' && W.barro ? fora.get(q.k) || 0 : q.n); i++) G2.push({ k: W.barro ? q.como : 'jarro-madeira', key: q.k + i, why: q.why, c: { liquido: K.DRINK[q.k] || [40, 30, 24] } });
     guarda(ctx, K, desp, [[1.15, G1], [0.1, G2]]);
+    if (dois) { const a = ctx.out.find(t => t.k === 'queijo' && desp.some(s => s.it.id === t.it)), s = a && desp.find(q => q.it.id === a.it && Math.abs(q.y - a.y) < 0.01); if (s && s.room > Mq.h * 2 + 0.03) ctx.put('queijo', a.x + 0.012, a.y + pisa('queijo'), a.z - 0.008, a.ry + 2.1, { lv: a.lv, on: 'pilha', it: a.it, sobre: a.key, key: a.key + '/b', why: a.why }); } // (a cheese kept on another)
     const grao = W.comida.filter(q => ['trigo', 'cevada', 'sorgo', 'arroz', 'milho'].includes(q.k)).reduce((n, q) => n + q.n, 0); const junto = desp[0] ? desp[0].it : fogos[0]; if (grao >= 1 && junto) K.near(ctx, junto, Array.from({ length: Math.min(3, Math.ceil(grao / 6)) }, (_, i) => ({ k: 'saco', key: 'saco' + i, why: `o grão da despensa da casa (${grao.toFixed(0)})`, sk: W.weave ? 'pano' : 'couro' })), m.r);
     // (from the pegs by the fire: the hams, the fish, the strings of onions and garlic, the herbs, the maize)
     const H = []; const pend = (k, key, why) => H.push({ k, why, key }); if (food.has('carne') || bem('carne_seca')) for (let i = 0; i < 2; i++) pend(CARNE[W.civ] || 'presunto', 'pr' + i, (bem('carne_seca') || food.get('carne')).why); const pe = bem('bacalhau') || bem('atum') || food.get('peixe'); if (pe) for (let i = 0; i < 2; i++) pend('peixe-seco', 'px' + i, pe.why);
@@ -247,7 +262,7 @@
   function festao(ctx, K, m, q, A, B, barriga, frente, tag) {
     let P = A, Q = B, ry = Math.atan2(-(B[2] - A[2]), B[0] - A[0]); if (Math.sin(ry) * frente[0] + Math.cos(ry) * frente[1] < 0) { P = B; Q = A; ry += Math.PI; }
     const f = t => [0, 1, 2].map(i => P[i] + (Q[i] - P[i]) * t - (i === 1 ? 4 * barriga * t * (1 - t) : 0)), N = 40, S = [0]; let a = f(0); for (let i = 1; i <= N; i++) { const b = f(i / N); S.push(S[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])); a = b; }
-    const em = s => { let i = 1; while (i < N && S[i] < s) i++; return f((i - 1 + (s - S[i - 1]) / Math.max(1e-6, S[i] - S[i - 1])) / N); }, n = Math.max(2, Math.round(S[N] / (GOMO * 0.98)));
+    const em = s => { let i = 1; while (i < N && S[i] < s) i++; return f((i - 1 + (s - S[i - 1]) / Math.max(1e-6, S[i] - S[i - 1])) / N); }, n = Math.max(2, Math.round(S[N] / (GOMO * (q.k === 'guirlanda-ramo' ? 1.12 : 0.98)))); // (a bough is longer than a bunch of flowers)
     for (let i = 0; i < n; i++) { const u = em(S[N] * i / n), v = em(S[N] * (i + 1) / n), h = Math.hypot(v[0] - u[0], v[2] - u[2]), y = v[1] - u[1], L = Math.hypot(h, y); ctx.put(q.k, (u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2, ry, { lv: m.lv, on: 'festao', key: `festao/${tag}/${i}`, why: q.why, pre: gomoEm(Math.atan2(y, h), L / GOMO * 1.05, 0.72 + 0.42 * Math.sin(Math.PI * (i + 0.5) / n), (K.hv(ctx.b, 1200 + i * 7 + tag.length * 31) - 0.5) * 1.1) }); }
   }
   function festoes(ctx, K, R, m) {

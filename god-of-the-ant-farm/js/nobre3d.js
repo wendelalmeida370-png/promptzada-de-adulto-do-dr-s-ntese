@@ -97,7 +97,7 @@
   };
   N.pack = povo => packs.get(povo) || null;
   // (who draws with a people's things says it is using them: given back when no one has for a minute — N.SOLTA)
-  const uso = new Map(); N.SOLTA = 60000; N.uso = (povo, g) => { uso.set(tag(povo, g), VIDA); };
+  const uso = new Map(); N.SOLTA = 60000; N.uso = (povo, g) => { uso.set(tag(povo, g), VIDA); }; N.vida = () => VIDA; // (its clock, for who must ask again before that minute, the world stopped or not: G.Dentro3D.step)
 
   // ------------------------------ the pictures ------------------------------
   // (a set: a — its colour, sRGB —, n — its relief, OpenGL's way —, o — AO, roughness, metal in R, G, B, the metal 0 or 255 — or the

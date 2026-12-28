@@ -1155,7 +1155,8 @@
     g.setAttribute('aP', new THREE.BufferAttribute(aP, 1)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.computeBoundingSphere(); ITGEO.set(id, g); return g;
   }
   function malhaFora(THREE, o, q, lod) {
-    const geo = q.M.item ? itemGeo(THREE, q.M.item, lod + 1) : null, mat = o.MI; if (!geo || !mat) return null; // (a small thing of a noble pack is drawn with the doubles: gemeosDe)
+    const geo = q.M.item ? itemGeo(THREE, q.M.item, lod + (q.list.length > 6 ? 1 : 0)) : null, mat = o.MI; // (a few arms in their finest shape; the many of a barracks one step down)
+    if (!geo || !mat) return null; // (a small thing of a noble pack is drawn with the doubles: gemeosDe)
     const m = new THREE.InstancedMesh(geo, mat, q.list.length); m.name = 'dentro:' + q.k; m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = false; const MT = new THREE.Matrix4(), CL = new THREE.Color(1, 1, 1);
     q.list.forEach((e, k) => { MT.fromArray(e); m.setMatrixAt(k, MT); m.setColorAt(k, CL); }); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); if (o.shade) o.shade(m); return m;
   }
@@ -1192,11 +1193,13 @@
   const usoDe = b => (G.Atmos && G.Atmos.usoOf ? G.Atmos.usoOf(b) : b.type); const COMODOS = new Set(); D.porComodo = uso => { COMODOS.add(uso); return D; }; const umaPorSala = o => COMODOS.has(usoDe(o.b));
   // (the pieces on which a use's decoration sets down itself what they keep: Build3D draws them bare, without the pots and the rolls of its own boxes — L-2340)
   const ARRUMADAS = new Map(); D.arruma = (uso, ...kinds) => { ARRUMADAS.set(uso, new Set([...(ARRUMADAS.get(uso) || []), ...kinds])); return D; }; D.arrumada = (b, it) => { const S = ARRUMADAS.get(usoDe(b)); return !!S && S.has(it.kind); };
+  // (and how full a piece of the use's is drawn where what it keeps is the house's, not the building's own store — the rack of amphorae —: fn(b) → its share by the piece's id; B3.fillOf asks, and draws it again when it changes)
+  const PARTES = new Map(); D.parte = (uso, fn) => { PARTES.set(uso, fn); return D; }; D.partes = b => { const fn = PARTES.get(usoDe(b)); return fn ? fn(b) : null; };
   function salasDe(THREE, o, list, at, lod, velhas) {
     const por = new Map(); for (const t of list) { const k = comodoDe(o.p, t); let L = por.get(k); if (!L) por.set(k, L = []); L.push(t); } const malhas = [], steam = [], words = [];
     for (const [room, ts] of por) { const GR = groupsOf({ list: ts }, o.b, at, lod); for (const q of GR.steam) steam.push(q); for (const q of GR.words) words.push(q); const L = [];
       for (const g of GR) { const geo = G.Movel3D.partGeo(g.name, g.pt, g.pat); if (geo) for (const [e, col] of g.list) L.push({ geo, e, c: G.Realm.lin(col), pat: g.pat }); }
-      for (const q of GR.fora) { const geo = q.M.item ? itemGeo(THREE, q.M.item, lod + 1) : null; if (geo) for (const e of q.list) L.push({ geo, e, c: [1, 1, 1] }); }
+      for (const q of GR.fora) { const geo = q.M.item ? itemGeo(THREE, q.M.item, lod) : null; if (geo) for (const e of q.list) L.push({ geo, e, c: [1, 1, 1] }); }
       if (!L.length) continue; const mk = `c${room}|${lod}|${marcaDe(L)}`, v = velhas && velhas.get(mk); if (v && v.material === o.MI) { malhas.push(v); continue; }
       const O = L[0].e.slice(12, 15).map(z => Math.round(z)), geo = funde(THREE, L, O, 1), m = new THREE.Mesh(geo, o.MI); NOVAS++; m.name = 'dentro:sala/' + room; m.matrixAutoUpdate = false; m.matrix.makeTranslation(O[0], O[1], O[2]); m.receiveShadow = true; m.dispose = () => geo.dispose(); m.userData.room = room; m.userData.marca = mk; if (o.shade) o.shade(m); malhas.push(m); }
     return { malhas, steam, words };
@@ -1248,10 +1251,13 @@
     for (const w of GR.words) { const tw = wordsOf(THREE, o.b, w); const geo = G.Movel3D.partGeo(w.name, 'escrita', 0); if (!tw || !geo) continue;
       const m = new THREE.Mesh(geo, tw.mat); m.name = 'dentro:escrita/' + w.name; m.matrixAutoUpdate = false; m.matrix.fromArray(w.e); m.renderOrder = 2; dg.add(m); words.push(m); }
     grp.add(dg); if (meshes) for (const m of mine) meshes.push(m);
-    DRAWN.set(o, { grp: dg, parent: grp, meshes: mine, list: meshes || null, sig: pl.sig, gs: GM.gs, gsig: GM.sig, gemeos: GM.malhas, porMarca: new Map(GM.malhas.map(m => [m.userData.marca, m])), near, t: G.S.clock, n: pl.list.length, novas: NOVAS - novas0, steam, words });
+    DRAWN.set(o, { grp: dg, parent: grp, meshes: mine, list: meshes || null, sig: pl.sig, gs: GM.gs, gsig: GM.sig, gemeos: GM.malhas, porMarca: new Map(GM.malhas.map(m => [m.userData.marca, m])), near, t: G.S.clock, tv: vida(), n: pl.list.length, novas: NOVAS - novas0, steam, words });
   };
-  // each frame, the steam of the hot plates of an inside open rising and fading as they cool; once a second of the world, the things
-  // drawn again — only them — when their cause has changed (the signature), or the body came near or went (the level of what is drawn)
+  // each frame, the steam of the hot plates of an inside open rising and fading as they cool; once a second of the world — or of the noble packs'
+  // own clock (N.vida), for the world may be stopped: the hall is dressed meanwhile, and a pack nobody asks for during a minute of it is given back,
+  // its things left black (T-2244) —, the things drawn again — only them — when their cause has changed (the signature), or the body came near or went
+  // (the level of what is drawn)
+  const vida = () => (G.Nobre3D && G.Nobre3D.vida ? G.Nobre3D.vida() : 0);
   D.step = function (o) {
     const d = o && DRAWN.get(o); if (!d) return;
     if (d.steam.length && STEAM) {
@@ -1259,7 +1265,7 @@
       const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE; const CL = d.CL || (d.CL = new THREE.Color());
       for (const s of d.steam) { s.t0.forEach((t0, k) => { const h = heatOf(t0); s.m.setColorAt(k, CL.setRGB(h, h, h)); }); if (s.m.instanceColor) s.m.instanceColor.needsUpdate = true; }
     }
-    if (!o.items || d.parent !== o.items.grp || Math.abs(G.S.clock - d.t) < 1) return; d.t = G.S.clock;
+    const tv = vida(); if (!o.items || d.parent !== o.items.grp || (Math.abs(G.S.clock - d.t) < 1 && Math.abs(tv - d.tv) < 1000)) return; d.t = G.S.clock; d.tv = tv;
     const near = nearOf(o.b); if (d.sig === D.sig(o.b, o.p) + (near ? '' : '#far') && d.near === near && d.gsig === estaoGemeos(d.gs)) return; // (or the doubles have come)
     if (d.list) for (const m of d.meshes) { const i = d.list.indexOf(m); if (i >= 0) d.list.splice(i, 1); } D.draw(o, d.parent, d.list, d); const n = DRAWN.get(o), fica = new Set(n && n !== d ? n.meshes : NONE_);
     d.parent.remove(d.grp); for (const m of d.meshes) if (!fica.has(m)) m.dispose();

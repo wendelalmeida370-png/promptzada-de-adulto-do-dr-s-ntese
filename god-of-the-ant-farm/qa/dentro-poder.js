@@ -20,6 +20,10 @@
 //      refaz só o tesouro
 //  a13 o save no meio de tudo: o mesmo plano; o prédio que cai e a cidade tomada (o tesouro é o de quem a tem agora)
 //  a14 a leitura barata: o within de um palácio no mega, medido (< 1 ms na máquina livre)
+//  a15 cada gêmeo nobre no lugar da coisa da oficina: dentro da caixa dela, do tamanho dela, no mesmo pé ou na mesma cavilha; e o que está
+//      sobre outro assenta nele
+//  a16 o mundo parado (a pausa): o que se desenha continua a pedir os seus pacotes — nada fica preto ao fim de um minuto — e o que chegou
+//      entretanto entra (T-2244)
 //   node qa/dentro-poder.js            ONLY=a1,a2 …
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -93,7 +97,10 @@ if (want('a6')) {
     deus(() => { Dp.use(ref, 'food', Dp.get(ref, 'food'), { code: 'prova' }); if (era > 0) Dp.make(ref, 'food', era, { code: 'prova' }); }); fresh(); info.push(`${c}: ${[...new Set(L)].join(' ')}`);
     // (the larder and the scribes' desks as the boxes draw them: bare — full or empty, the same points; the one of a house still shows its fill)
     const p = plan(b), pontos = (kind, fill) => { const F = {}; for (const it of p.items) F[it.id] = fill; const out = G.Build3D.interior(p, b, { fine: true, fill: F }); let n = 0; for (const it of p.items) if (it.kind === kind && out.item[it.id]) n += out.item[it.id][2] - out.item[it.id][1]; return n; }; if (pontos('despensa', 1) !== pontos('despensa', 0)) bad.push(`${c}: a despensa desenha potes seus por dentro das coisas dela`);
-    const arr = D.arrumada; D.arrumada = () => false; const cheia = pontos('despensa', 1), rolos = pontos('mesa-escriba', 1); D.arrumada = arr; if (cheia <= pontos('despensa', 1)) bad.push(`${c}: a despensa de fora de uma sede ficou nua também`); if (rolos && rolos <= pontos('mesa-escriba', 1)) bad.push(`${c}: a mesa do escriba com os rolos das caixas`); }
+    const arr = D.arrumada; D.arrumada = () => false; const cheia = pontos('despensa', 1), rolos = pontos('mesa-escriba', 1); D.arrumada = arr; if (cheia <= pontos('despensa', 1)) bad.push(`${c}: a despensa de fora de uma sede ficou nua também`); if (rolos && rolos <= pontos('mesa-escriba', 1)) bad.push(`${c}: a mesa do escriba com os rolos das caixas`);
+    // (the rack of amphorae: as many as the house has of wine and oil — none without them —, and the shelves only what does not fit in it)
+    const gr = p.items.find(it => it.kind === 'anforeira'); if (gr) { const casa = {}; const poeCasa = (k, n) => deus(() => { const q = n - Dp.get(ref, k); if (q > 0) Dp.make(ref, k, q, { code: 'prova' }); else if (q < 0) Dp.use(ref, k, -q, { code: 'prova' }); }); for (const k of ['vinho', 'azeite']) { casa[k] = Dp.get(ref, k); poeCasa(k, 0); } const mostra = () => { fresh(); const parte = G.Build3D.fillOf(b)[gr.id], out = G.Build3D.interior(p, b, { fine: true, fill: { [gr.id]: parte } }); return [(out.inst || []).filter(q => q.id === gr.id && /anfora/.test(q.name)).length, coisas(b).filter(t => t.k === 'anforeta' && fnDe(b, t) === 'cozinha').length]; };
+      const nada = mostra(); poeCasa('vinho', 2); const duas = mostra(); poeCasa('azeite', 3); const cinco = mostra(); for (const k in casa) poeCasa(k, casa[k]); fresh(); if (nada[0] || nada[1]) bad.push(`${c}: sem vinho nem azeite, ${nada.join(' e ')} ânforas`); if (duas[0] !== 2 || duas[1]) bad.push(`${c}: duas de vinho, ${duas.join(' na grade e ')} na prateleira`); if (cinco[0] !== 3 || !cinco[1]) bad.push(`${c}: cinco ânforas, ${cinco.join(' na grade e ')} na prateleira`); } }
   ok('a6 a cozinha pela comida da casa e pela terra do povo: a carne no gancho, as cebolas (ou as pimentas) em fio; sem comida, nada', !bad.length, `${info.slice(0, 1).concat(info.filter(x => x.startsWith('asteca'))).join(' | ')}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
@@ -151,8 +158,10 @@ if (want('a12')) {
     for (const m of salas) { const k = m.name.split('/')[1]; const q = por[k] = por[k] || { n: 0, t: 0 }; q.n++; q.t += tri(m); } for (const k in por) { if (por[k].t > 25000 || por[k].n > 10) bad.push(`${c} sala ${k}: ${por[k].t | 0} triângulos em ${por[k].n} desenhos`); pior = Math.max(pior, por[k].t); piorN = Math.max(piorN, por[k].n); } if (!salas.length) bad.push(`${c}: nenhuma malha por cômodo`);
     // (made ahead, a room a step: the step that puts them in makes none — D.prepara, rule 560)
     const o2 = openOf(b); let passos = 0; for (const _ of D.prepara(o2)) passos++; D.draw(o2, new THREE.Group(), []); const dd = D.drawn(o2); if (!dd || dd.novas || passos < salas.length) bad.push(`${c}: ${dd ? dd.novas : '?'} malhas feitas no passo que as põe, ${passos} passos para ${salas.length} salas`);
-    // (the same with the noble twins)
-    const list = D.plan(b, o.p, true).list, gem = {}; let g0 = 0; for (const t of list) { const g = D.gemeos.get(t.k); if (!g) continue; const n = g.L.reduce((s, q) => s + (NOBRES[q[0]] || 0), 0); const k = fnDe(b, t) + '/' + t.lv; gem[k] = (gem[k] || 0) + (n || 0); g0++; } for (const k in gem) if (gem[k] > 25000) bad.push(`${c} ${k}: ${gem[k]} triângulos nobres`); const maior = Object.entries(gem).sort((a, z) => z[1] - a[1])[0];
+    // (the same with the noble twins and the arms of the hands' own catalogue, at the worst: winter, whose garlands of boughs weigh more than the flowers, and an embassy being heard)
+    const au = f.aud, frio = At.cold, lenha = poe(f, { wood: 60 }), outro = pals().map(fac).find(q => q !== f); At.cold = () => 3; if (outro) f.aud = Object.assign({}, au, { b: b.id, dom: { de: outro.id, n: 40, p: ['fruta', 'carne'] } }); fresh();
+    const list = D.plan(b, o.p, true).list, gem = {}, WG = G.Atmos.within(b); let g0 = 0; At.cold = frio; f.aud = au; poe(f, lenha); if (!list.some(t => t.k === 'guirlanda-ramo') || (outro && !list.some(t => t.dom))) bad.push(`${c}: o pior caso sem os ramos ou sem a embaixada`);
+    for (const t of list) { const g = D.gemeos.get(t.k), arma = !g && t.k.startsWith('it:') ? t.k.slice(3).split('.') : null; if (!g && !arma) continue; const n = arma ? (M => (M ? M.idx.length / 3 : 0))(G.ItemForma.build(arma[0], arma[1], 0)) : g.L.reduce((s, q) => s + (typeof q[1] === 'function' && q[1](t, WG, null) === false ? 0 : NOBRES[q[0]] || 0), 0); /* (only the shapes it has: a basket of cacao holds no fruit) */ const k = fnDe(b, t) + '/' + t.lv; gem[k] = (gem[k] || 0) + (n || 0); g0++; } for (const k in gem) if (gem[k] > 25000) bad.push(`${c} ${k}: ${gem[k]} triângulos nobres`); const maior = Object.entries(gem).sort((a, z) => z[1] - a[1])[0];
     // (nothing changed: nothing made again; a coin's heap less: the treasury alone)
     const antes = new Map(meshes.map(m => [m.name + '#' + m.uuid, m])); const passo = () => { S().clock += 2; D.step(o); return o.items.meshes.filter(m => !antes.has(m.name + '#' + m.uuid)).map(m => m.name); }; const r0 = passo(); if (r0.length) bad.push(`${c}: refeito sem causa: ${r0.join(' ')}`); poe(f, { moedas: 300 }); const novas = passo(), r1 = novas.length; const tes = o.p.rooms.filter(m => m.fn === 'tesouro').map(m => String(m.id)); if (!G.Moeda.de(f).troca && (!r1 || novas.some(n => /^dentro:sala\//.test(n) && !tes.includes(n.split('/')[1])))) bad.push(`${c}: uma moeda a menos refez ${novas.join(' ') || 'nada'}`);
     larga(); set.feast = fe; poe(f, era); info.push(`${c} ${salas.length} malhas${maior && maior[1] ? `, a maior nobre ${maior[0]} ${(maior[1] / 1000).toFixed(1)} mil` : ''}`); }
@@ -167,11 +176,36 @@ if (want('a13')) {
   ok('a13 o save no meio de tudo, a cidade tomada, o prédio que cai', !bad.length, `${ids.length} palácios, ${a.reduce((n, q) => n + JSON.parse(q).length, 0)} coisas iguais depois do save; tomada, o tesouro e a cor de quem a tem${bad.length ? ' — ' + bad.slice(0, 4).join('; ') : ''}`);
 }
 
+if (want('a16')) {
+  // (the noble material as it is on a card, without one: on, its packs asked for and still on their way, then come; the packs' own clock — N.vida, by which they are given back — by the proof's hand)
+  const bad = [], b = pals()[0], c = povo(b), N0 = G.Nobre3D; let T = 1000, pedidos = 0, veio = false; if (!N0 || typeof N0.vida !== 'function' || typeof N0.vida() !== 'number') bad.push('o relógio dos pacotes (N.vida) não se lê');
+  G.Nobre3D = Object.assign(Object.create(N0 || {}), { on: () => true, nivel: () => 2, vida: () => T, bens: () => { pedidos++; return veio; }, ready: () => false, modelo: () => null, materia: () => ({ precioso: 'ouro' }) }); const f = fac(b), era = poe(f, CHEIO);
+  try {
+    const o = { b, p: plan(b), out: { at: [b.x * Sp.TILE, Sp.plinth(b).y0, b.y * Sp.TILE] }, MI: new THREE.MeshBasicMaterial(), shade: () => { }, items: null }, grp = new THREE.Group(), meshes = []; D.draw(o, grp, meshes); o.items = { grp, meshes }; const g0 = D.drawn(o).gsig, t0 = S().clock;
+    if (!/:0+$/.test(g0)) bad.push(`os pacotes que não vieram ditos em uso (${g0})`); let p0 = pedidos; T += 200; D.step(o); if (pedidos !== p0) bad.push('perguntado a cada quadro'); T += 1000; D.step(o); if (pedidos === p0) bad.push('com o mundo parado ninguém pede os pacotes: em um minuto são devolvidos');
+    veio = true; T += 1200; D.step(o); const g1 = D.drawn(o).gsig; if (!/:1+$/.test(g1)) bad.push(`o que chegou com o mundo parado não entrou (${g1})`); if (S().clock !== t0) bad.push('o relógio do mundo andou'); p0 = pedidos; T += 1200; D.step(o); if (pedidos === p0) bad.push('desenhados os gêmeos, ninguém mais os pede');
+  } finally { G.Nobre3D = N0; poe(f, era); }
+  ok('a16 o mundo parado: os pacotes do que se vê continuam pedidos, e o que chega entra', !bad.length, `${c}${bad.length ? ' — ' + bad.join('; ') : ''}`);
+}
+
 if (want('a14')) {
   // (the time of a reading: processor time, against the machine's own measure of today — fifty million turns of a loop, 60 ms on a free one)
   M.pronto('mega'); const cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; }; const med = L => L.sort((x, y) => x - y)[L.length >> 1]; let t = cpu(), q = 0; for (let i = 0; i < 5e7; i++) q = (q * 31 + i) | 0; const regua = cpu() - t, fator = Math.max(1, regua / 60);
   const sedes = [...S().buildings.values()].filter(b => b.built && G.Atmos.usoOf && P.USOS.includes(G.Atmos.usoOf(b)) && plan(b)); const A = [], semA = []; const semOlhar = new Map(); for (let r = 0; r < 40; r++) for (const b of sedes) { fresh(); G.Atmos.fire(b); t = cpu(); const w = At.within(b); A.push(cpu() - t); const s = JSON.stringify(w); if (r === 0) semOlhar.set(b.id, s); else if (r === 20) { D.plan(b, plan(b), true); if (semOlhar.get(b.id) !== s) semA.push(b.id); } }
   const m = med(A), livre = m / fator; ok('a14 a leitura de um palácio barata no mega, igual com e sem alguém olhando', sedes.length > 0 && livre < 1 && !semA.length, `${sedes.length} sede(s) e ${S().villagers.size} pessoas: ${m.toFixed(2)} ms de processador na mediana de ${A.length} (a máquina hoje ${fator.toFixed(1)}× a livre: ${livre.toFixed(2)} ms)${semA.length ? '; diferente em ' + semA.join(' ') : ''}`);
+}
+
+// (the noble doubles: each in its place of the workshop's — the same box about the same middle, its foot at the same height —, so that a hand that lays
+// one lays the other: what a thing of the workshop's rests on, hides or touches is as true with the noble one)
+if (want('a15')) {
+  const bad = [], box = {}, dir = path.join(__dirname, '..', 'js'); for (const a of fs.readdirSync(dir).filter(n => /^nobre-bens[\w-]*\.js$/.test(n))) new Function('G', fs.readFileSync(path.join(dir, a), 'utf8'))({ Nobre3D: { receive: (q, d) => { for (const k in d.modelos) box[k] = d.modelos[k].box; } } });
+  let n = 0, pior = 0, quem = '', vao = 0, pilhas = 0; const alto = {}; if (!Object.keys(box).length) bad.push('sem pacotes nobres'); else for (const [k, q] of D.gemeos) { const M = D.medida(k); if (!M) { bad.push(`${k}: a oficina não o faz`); continue; } const B = [9, 9, 9, -9, -9, -9]; let falta = ''; for (const [m, , em] of q.L) { const b = box[m]; if (!b) { falta = m; break; } const s = em ? em[3] : 1, o = em || [0, 0, 0]; for (let i = 0; i < 3; i++) { B[i] = Math.min(B[i], b[i] * s + o[i]); B[i + 3] = Math.max(B[i + 3], b[i + 3] * s + o[i]); } } if (falta) { bad.push(`${k}: o pacote não traz «${falta}»`); continue; }
+    alto[k] = B[4]; n++; const w = B[3] - B[0], h = B[4] - B[1], d = B[5] - B[2], monte = /^(moedas-|tigela|plumas)/.test(k), gomo = /^guirlanda/.test(k); const pende = /^(presunto|peixe-seco|cebolas|alho|ervas|milho|pimentas|carne-tiras|manto)$/.test(k); const dw = w - M.w, dh = h - M.h, dd = d - M.d; const teto = monte ? 0.09 : gomo ? 0.16 : 0.045; // (a heap is loose at its edge; a garland's length is laid by its own measure: GOMO)
+    // (what is asked: it goes through nothing beside it — never bigger than the box the decoration kept for it —; it is the same thing — not a small one lost in that box —; and it stands where the other stood, or hangs from the same peg)
+    const e = Math.max(dw, dh, dd), L1 = Math.max(M.w, M.h, M.d); if (e > pior && !gomo) { pior = e; quem = k; } if (e > teto || (!gomo && Math.max(w, h, d) < 0.8 * L1)) bad.push(`${k}: ${[w, d, h].map(v => v.toFixed(2)).join('×')} e a da oficina ${[M.w, M.d, M.h].map(v => v.toFixed(2)).join('×')}`); if (pende ? Math.abs(B[4] - M.h) > 0.03 : !gomo && Math.abs(B[1]) > 0.02) bad.push(pende ? `${k}: o alto a ${B[4].toFixed(3)} m, e a cavilha a ${M.h.toFixed(3)}` : `${k}: o pé a ${B[1].toFixed(3)} m`); }
+  // (and what is laid on another rests on it: the noble one's own top, not the workshop's)
+  for (const b of pals()) { const f = fac(b), era = poe(f, Object.assign({ food: 400 }, CHEIO)), L = coisas(b); poe(f, era); const por = new Map(L.map(t => [t.key, t])); for (const t of L) { if (t.on !== 'pilha') continue; const q = por.get(t.sobre); if (!q || alto[q.k] === undefined) continue; pilhas++; const g = t.y - q.y - alto[q.k] * q.s[1]; vao = Math.max(vao, g); if (g > 0.012) bad.push(`${povo(b)}: ${t.k} no ar, ${(g * 1000).toFixed(0)} mm acima de ${q.k}`); } }
+  ok('a15 os gêmeos nobres no lugar das coisas da oficina: dentro da caixa, do mesmo tamanho, no mesmo pé ou na mesma cavilha; o que está sobre outro, assente nele', !bad.length, `${n} gêmeos; o que mais passa da caixa, ${quem}, ${(pior * 100).toFixed(1)} cm; ${pilhas} coisas sobre outras, o maior vão ${(vao * 1000).toFixed(0)} mm${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
 }
 
 const e = M.erros(); if (!M.limpo()) console.log('  erros:', JSON.stringify(e.mod), e.console.slice(0, 5).join(' | '));
