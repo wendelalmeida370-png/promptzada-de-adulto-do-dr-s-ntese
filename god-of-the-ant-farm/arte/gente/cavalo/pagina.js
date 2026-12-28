@@ -50,7 +50,7 @@
   }
   function gira(M, de, para, e) { const x = de[e], y = de[e + 1], z = de[e + 2], a = M[0] * x + M[1] * y + M[2] * z, b = M[3] * x + M[4] * y + M[5] * z, c = M[6] * x + M[7] * y + M[8] * z, s = 1 / (sqrt(a * a + b * b + c * c) || 1); para[e] = a * s; para[e + 1] = b * s; para[e + 2] = c * s; }
 
-  /** GLSL (ES 3.00, or 1.00 with the derivatives): the hairs of a ribbon. q: m.fita. Returns how much of the pixel is hair (it goes to the alpha, with alpha to coverage: no sorting, no blending), a number that is that hair's own (its tone, how its light runs) and where across it the pixel is, -1 to 1 (its roundness). They stand close at the root, part as they go down, and no two end at the same place; where many fit in a pixel, only their share is told. */
+  /** GLSL (ES 3.00, or 1.00 with the derivatives): the hairs of a ribbon. q: m.fita. Returns how much of the pixel is hair (it goes to the alpha, with alpha to coverage: no sorting, no blending; on a screen without antialiasing, cut it at a half), a number that is that hair's own (its tone, how its light runs) and where across it the pixel is, -1 to 1 (its roundness). They stand close at the root, part as they go down, and no two end at the same place; where many fit in a pixel, only their share is told. */
   const FIO = `
 vec3 fiosDaFita(vec4 q) {
   if (q.w < .004) return vec3(1., .5, 0.);

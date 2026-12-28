@@ -8,8 +8,10 @@ nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom)
 (function () {
   'use strict';
   const P = GENTE.passoCavalo, S = GENTE.peleCavalo, t00 = performance.now(), b = atob(B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
-  const m = S.abre(J, u.buffer), abriu = performance.now() - t00, s = P.cria(), V = new Float32Array(3 * m.n), N = new Float32Array(3 * m.n), T = new Float32Array(3 * m.n), q = document.getElementById('q'), g = q.getContext('webgl2', { antialias: true, alpha: false });
+  const m = S.abre(J, u.buffer), abriu = performance.now() - t00, s = P.cria(), V = new Float32Array(3 * m.n), N = new Float32Array(3 * m.n), T = new Float32Array(3 * m.n), q = document.getElementById('q'), g = q.getContext('webgl2', { antialias: location.hash !== '#liso', alpha: false });  // (#liso: as on a screen that gives no antialiasing)
   if (!g) { document.getElementById('n').textContent = 'este aparelho não abre WebGL 2'; return; }
+
+  const amostras = g.getParameter(g.SAMPLES);
 
   // ---- the shaders. The places of what a point carries are the same in all of them: p where, n the way out, c colour, k how rough, t the way the hair runs, q where in its ribbon (fita)
   const faz = (v, f) => { const p = g.createProgram(); for (const [t, x] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(t); g.shaderSource(h, '#version 300 es\nprecision highp float;\n' + x); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); } ['p', 'n', 'c', 'k', 't', 'q'].forEach((a, i) => g.bindAttribLocation(p, i, a)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); return new Proxy({}, { get: (o, a) => a === 'p' ? p : (o[a] || (o[a] = { l: g.getUniformLocation(p, a) })).l }); };
@@ -18,7 +20,7 @@ float sombra(vec3 x, vec3 n) { vec4 a = L * vec4(x + n * .012, 1.); vec3 c = a.x
 vec3 tom(vec3 c) { c = max(c, 0.); c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); return pow(c, vec3(1. / 2.2)); }
 vec3 longe(float y) { return mix(vec3(.17, .175, .19), vec3(.37, .385, .41), smoothstep(-1., 1., y)); }`;
   // the body: first the wet things (the eyes, a fifth or less rough), then the hair, lit along its strands, last the clay of the skin
-  const corpo = faz(`in vec3 p, n, c, t; in float k; in vec4 q; uniform mat4 M; out vec3 x, nn, cc, tt; out float kk; out vec4 qq; void main() { x = p; nn = n; cc = c; kk = k; tt = t; qq = q; gl_Position = M * vec4(p, 1.); }`, `in vec3 x, nn, cc, tt; in float kk; in vec4 qq; uniform vec3 olho; out vec4 o;
+  const corpo = faz(`in vec3 p, n, c, t; in float k; in vec4 q; uniform mat4 M; out vec3 x, nn, cc, tt; out float kk; out vec4 qq; void main() { x = p; nn = n; cc = c; kk = k; tt = t; qq = q; gl_Position = M * vec4(p, 1.); }`, `in vec3 x, nn, cc, tt; in float kk; in vec4 qq; uniform vec3 olho; uniform float corta; out vec4 o;
 ${LUZ}
 ${S.FIO}
 void main() {
@@ -26,7 +28,7 @@ void main() {
   float s = sombra(x, n), nl = dot(n, key), ao = clamp(.62 + .38 * smoothstep(.05, .9, x.y), 0., 1.); vec3 sol = vec3(1.0, .93, .84) * .92, ceu = mix(vec3(.075, .068, .060), vec3(.17, .19, .225), n.y * .5 + .5), h = normalize(key + v), c = cc;
   if (kk <= .2) { vec3 r = reflect(-v, n); float f = .03 + .97 * pow(1. - max(dot(n, v), 0.), 5.), jan = smoothstep(.985, .992, dot(r, key)); o = vec4(tom(c * (ceu + sol * max(nl, 0.) * .5) * .8 + f * mix(vec3(.10, .09, .08), vec3(.55, .62, .74), smoothstep(-.1, .35, r.y)) * 1.6 + jan * 3.), 1.); return; }
   if (fio) {
-    vec3 q = fiosDaFita(qq); if (q.x < .03) discard; vec3 t = normalize(tt), B = normalize(cross(n, t)); n = normalize(n + B * q.z * .5); nl = dot(n, key); t = normalize(t + B * (q.y - .5) * .36); c *= .66 + .68 * q.y;
+    vec3 q = fiosDaFita(qq); if (q.x < corta) discard; vec3 t = normalize(tt), B = normalize(cross(n, t)); n = normalize(n + B * q.z * .5); nl = dot(n, key); t = normalize(t + B * (q.y - .5) * .36); c *= .66 + .68 * q.y;
     float tl = dot(t, key), th = dot(t, h), d = sqrt(max(0., 1. - tl * tl)) * (.45 + .55 * max(nl, 0.)), e = sqrt(max(0., 1. - th * th)); o = vec4(tom(c * (ceu * ao + sol * d * s * .75) + sol * s * .05 * pow(e, 60.) + c * sol * s * .28 * pow(e, 14.)), q.x); return; }
   float d = max(nl, 0.) * s, borda = pow(1. - max(dot(n, v), 0.), 3.) * max(dot(n, normalize(vec3(-key.x, .35, -key.z))), 0.); o = vec4(tom(c * (ceu * ao + sol * d) + vec3(.55, .66, .82) * borda * .30 + sol * d * .05 * pow(max(dot(n, h), 0.), 18.)), 1.); }`);
   // its shadow: the hair's ends where the hair ends
@@ -67,7 +69,7 @@ void main() { o = vec4(longe(x.y), 1.); }`);
     const a = E.giro * Math.PI / 180, e = E.alto * Math.PI / 180, fov = 26 * Math.PI / 180, asp = w / h, D = E.longe * 1.42 / Math.tan(fov / 2) / Math.min(1, asp / 1.40), olho = [E.alvo[0] + Math.sin(a) * Math.cos(e) * D, E.alvo[1] + Math.sin(e) * D, E.alvo[2] + Math.cos(a) * Math.cos(e) * D], M = vezes(persp(fov, asp, .1, 60), olha(olho, E.alvo));
     for (const [p, va] of [[corpo, VC], [chao, VG]]) {
       g.useProgram(p.p); g.uniformMatrix4fv(p.M, false, M); g.uniformMatrix4fv(p.L, false, LM); g.uniform3fv(p.key, key); g.uniform1i(p.somb, 0); g.bindVertexArray(va);
-      if (p === corpo) { g.uniform3fv(p.olho, olho); g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); g.drawElements(g.TRIANGLES, m.f.length, g.UNSIGNED_SHORT, 0); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); }  // (the hair's alpha is how many of the pixel's samples it covers; both sides are drawn)
+      if (p === corpo) { g.uniform3fv(p.olho, olho); g.uniform1f(p.corta, amostras > 1 ? .03 : .5); g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); g.drawElements(g.TRIANGLES, m.f.length, g.UNSIGNED_SHORT, 0); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); }  // (the hair's alpha is how many of the pixel's samples it covers — where a pixel has only one, a hair takes it or leaves it; both sides are drawn)
       else { g.uniform1f(p.anda, s.w % 512); g.uniform1f(p.alta, q.height); g.drawArrays(g.TRIANGLES, 0, VG.n); }
     } E.quadros++;
   }
