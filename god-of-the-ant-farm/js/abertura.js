@@ -160,13 +160,13 @@
   Ab.porta = function () { const c = $('#btn-continue'); if (!c || !N) return; const b = c.disabled ? $('#btn-new') : c; for (const e of menu.querySelectorAll('.ab-menu button')) e.classList.toggle('ab-luz', e === b); };
   // a door pressed before the game is up is heard — its lamp breathes, a line says why it waits — and opened the moment it can be
   let ouvido = null;
-  function ouveAntes(e) { const b = e.target.closest ? e.target.closest('.ab-menu button') : null; if (Ab.viva || !b || b.disabled) return; e.stopPropagation(); if (ouvido) ouvido.classList.remove('ouvido'); ouvido = b; b.classList.add('ouvido'); Ab.diz('Um instante: o mundo ainda está a chegar.'); }
+  function ouveAntes(e) { const b = e.target.closest ? e.target.closest('.ab-menu button') : null; if (Ab.viva || !b || b.disabled) return; e.stopPropagation(); if (ouvido) ouvido.classList.remove('ouvido'); ouvido = b; b.classList.add('ouvido'); Ab.diz('Só um instante: o mundo ainda está chegando.'); }
 
   // ------------------------------ a throne is a door ------------------------------
   // the slat opens — its neighbours slide away from over the hall, which is already whole behind them —, the words leave, the light settles in the hour it
   // was nearest to; only then the heavy work begins (a world, a people's art), and the hall goes on breathing over it: nothing of this needs the page's own time
   const ABRE = 1150, SAI = 1200, ESPERA = 12000; // (ms: the slat's opening; the photograph's going; the wait after which a way back is offered)
-  const DIZ = { grego: 'Acendem-se os braseiros do palácio grego…', egipcio: 'Acendem-se as lamparinas do palácio egípcio…', romano: 'Acendem-se os candelabros do palácio romano…', asteca: 'Acendem-se os braseiros do palácio asteca…', nordico: 'Atiça-se o fogo comprido do palácio nórdico…', classico: 'Acende-se o lar do palácio das primeiras cidades…' };
+  const DIZ = { grego: 'Acendendo os braseiros do palácio grego…', egipcio: 'Acendendo as lamparinas do palácio egípcio…', romano: 'Acendendo os candelabros do palácio romano…', asteca: 'Acendendo os braseiros do palácio asteca…', nordico: 'Atiçando o fogo comprido do salão nórdico…', classico: 'Acendendo o grande fogo do palácio das primeiras cidades…' };
   const tem3D = () => !!(window.WebGL2RenderingContext || window.WebGLRenderingContext) && !(G.Realm && G.Realm.failed);
   // (the photograph as it ends: over the whole screen, its middle in the middle; h: its height then — the 74° of the eye at the door)
   const cobre = f => { const W = raiz.clientWidth, H = raiz.clientHeight, A = f.larga || conjunto === 'larga' ? 16 / 9 : 9 / 16; return { W, H, A, h: Math.max(H, W / A) }; };
@@ -182,7 +182,7 @@
     // (the tall cuts on a screen wider than they are — a phone lying down —: the whole hall is one picture more, asked for now, laid over its own middle)
     if (f.larga) { f.larga.remove(); f.larga = null; } if (conjunto === 'alta' && raiz.clientWidth / raiz.clientHeight > 9 / 16 + 0.01) { const h = dia ? 'dia' : 'noite'; f.larga = figura(dia ? f.luz : f.olho, 'ab-toda'); if (!dia) f.olho.insertBefore(f.larga, f.noite.nextSibling); pede(f.larga, Ab.figura(f.p, h, 'larga'), true); }
     f.e.classList.add('abriu'); desliza(v, f); raiz.classList.add('passa'); menu.classList.add('passa');
-    v.t.push(setTimeout(() => { if (Ab.vai === v && !v.foi) Ab.diz(DIZ[f.p] || 'Acendem-se os fogos do palácio…'); }, ABRE + 250), setTimeout(() => { if (Ab.vai === v && !v.foi) raiz.classList.add('volta'); }, ESPERA));
+    v.t.push(setTimeout(() => { if (Ab.vai === v && !v.foi) Ab.diz(DIZ[f.p] || 'Acendendo os fogos do palácio…'); }, ABRE + 250), setTimeout(() => { if (Ab.vai === v && !v.foi) raiz.classList.add('volta'); }, ESPERA));
     if (Ab.viva) mundo(v); return true;
   };
   function desliza(v, f) {
@@ -197,14 +197,14 @@
   const solo = v => { if (!uma) SALAS.forEach((e, j) => { e.style.visibility = j === v.i ? '' : 'hidden'; }); }; // (the five that slid away are not drawn any more)
   // the world behind the photograph (js/ready.js, js/passeio.js): asked for at once, opened when the hall has the whole screen — and the art of its people, by far the
   // heaviest of what comes by the net, asked for then too, not after the world
-  const SEM_REDE = 'A rede está de pé?';
+  const SEM_REDE = 'A internet está funcionando?';
   function mundo(v) {
     if (v.pede) return; v.pede = true; const vale = () => Ab.vai === v && !v.foi, falha = t => { if (vale()) Ab.volta(t || 'O palácio não abriu desta vez.'); };
     const aberto = f => v.t.push(setTimeout(() => { if (vale()) f(); }, Math.max(0, v.t0 + ABRE + 80 - agoraMs()))); aberto(() => G.Passeio.chama(v.povo));
     G.Ready.busca('vitrine', () => aberto(() => {
       if (!G.Ready.entra('vitrine')) { falha('O mundo dos palácios veio danificado.'); return; } v.dentro = true;
-      const vai = G.Passeio.entra({ povo: v.povo, hora: v.hora, quieto, dedos: v.dedos, lente: Ab.lente, pronto: () => revela(v), falhou: () => falha('A arte deste palácio não veio. ' + SEM_REDE) }); if (!vai) falha();
-    }), () => falha('O mundo dos palácios não veio. ' + SEM_REDE));
+      const vai = G.Passeio.entra({ povo: v.povo, hora: v.hora, quieto, dedos: v.dedos, lente: Ab.lente, pronto: () => revela(v), falhou: () => falha('A arte deste palácio não chegou. ' + SEM_REDE) }); if (!vai) falha();
+    }), () => falha('O mundo dos palácios não chegou. ' + SEM_REDE));
   }
   // the live lens: what this screen shows of the 74° of the photograph, the push-in of the moment held where it is
   Ab.lente = function () {

@@ -823,7 +823,7 @@
         <button data-m="god" class="big gold">Voltar ao Modo Deus</button>
         ${G.Passeio && G.Passeio.sedes().length ? `<button data-m="passeio">${G.Passeio.on ? 'Fechar o passeio' : 'Passeio pelos palácios'}</button><button data-m="filme">Filme dos palácios</button>` : ''}
         <button data-m="save">Salvar o jogo</button><button data-m="inicio">Menu principal</button></div>
-        ${G.Main.visita ? '<div class="im-note">Você está de visita: este mundo não toma o lugar do seu, que continua guardado. Só fica no lugar dele se você o salvar.</div>' : ''}
+        ${G.Main.visita ? '<div class="im-note">Você está só visitando: o seu mundo continua salvo. Este só fica no lugar dele se você salvar.</div>' : ''}
         <div class="im-row"><label><input type="checkbox" data-h="tela" ${hudOff ? '' : 'checked'}> Mostrar a tela — nome, lugar, hora, avisos <kbd>${esc(G.Input3D.label('tela'))}</kbd></label></div>
         <div class="im-note">Enquanto você vive esta vida, o mundo segue no mesmo relógio — só que no passo de uma pessoa (o tempo corre a ${String(G.Space.TIME).replace(".", ",")}× da velocidade normal do Modo Deus).</div>`;
     } else if (tab === 'controles') {

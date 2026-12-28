@@ -174,7 +174,7 @@
     G.FX.list.length = 0; G.FX.floaters.length = 0;
     const S0 = G.S;
     // (in the menu the notices of the game are silent: there the opening says it — L-2319c)
-    if (!load()) { if (G.S !== S0) { try { M.toMenu(); } catch (e) { console.warn('menu', e); } } if (visita) return false; G.UI.toast('Não foi possível carregar', 'O save parece corrompido ou inexistente.', 'skull'); if (M.mode === 'menu' && G.Abertura) G.Abertura.diz('Não foi possível abrir o mundo guardado: parece danificado ou inexistente.', 9); return false; }
+    if (!load()) { if (G.S !== S0) { try { M.toMenu(); } catch (e) { console.warn('menu', e); } } if (visita) return false; G.UI.toast('Não foi possível carregar', 'O save parece corrompido ou inexistente.', 'skull'); if (M.mode === 'menu' && G.Abertura) G.Abertura.diz('Não foi possível abrir o seu mundo: ele parece danificado, ou não existe mais.', 9); return false; }
     M.visita = !!visita; fechaMenu(700);
     $('#intro').classList.add('hidden');
     M.mode = 'game';
