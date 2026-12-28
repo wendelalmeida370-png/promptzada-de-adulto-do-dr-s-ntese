@@ -175,6 +175,7 @@
   // (the paint of each people: the Greek's blue, the Roman's red, the Egyptian's green and red, the Aztec's red and turquoise)
   V.PAINT = { classico: ['#8a4a2a'], romano: ['#8e2f2f', '#b0782a'], grego: ['#3f6fb0', '#b8452f'], egipcio: ['#2f8f8a', '#b8452f'], nordico: ['#a23c2a'], asteca: ['#b33a2a', '#2fae8f'] };
   V.CLAY = { classico: [176, 102, 66], romano: [178, 96, 60], grego: [186, 108, 66], egipcio: [168, 112, 72], nordico: [150, 96, 66], asteca: [162, 86, 58] };
+  V.CRU = [146, 122, 94]; // (mud dried in the sun: what a people without the potter's art has for its jars — every people's walls and hearths are of it, D-1498)
   V.DRINK = { classico: [70, 26, 26], romano: [64, 22, 26], grego: [60, 20, 28], egipcio: [104, 64, 26], nordico: [98, 60, 24], asteca: [206, 198, 176] };
   // (the patterns of the stack each part is drawn with — Build3D.PAT —, by what it turned out to be)
   const PATK = { madeira: 'jamb', madeira2: 'beam', pintura: 'painted', ferro: 'iron', bronze: 'iron', vime: 'wicker', pano: 'linen', la: 'wool', pele: 'fur',
@@ -220,7 +221,7 @@
   V.trama = look => (look.fibra === 'linho' || look.fibra === 'algodao' ? 'linen' : 'wool');
   V.tinto = function (look, c, twice) { const F = G.Origem && G.Origem.FIBRA && G.Origem.FIBRA[look.fibra]; const k = Math.min(1, (F ? F.tinge : 1) * (twice ? 1.7 : 1)), u = V.fio(look); return u.map((x, i) => x + (c[i] - x) * k); };
   // what one part of a model is drawn as, for a building's look and a piece's key: { c: [r, g, b] (0–255, before the house's soot),
-  // p: the pattern's name — or null where the part is not drawn at all (a jar of clay where the people has no fired clay)
+  // p: the pattern's name — or null where the part is not drawn at all (no part is, now: a piece is whole in what its people has, D-1498)
   V.paint = function (part, look, k) {
     const civ = look.civ, P = PAL()[civ] || {}; const W = V.WOOD[civ]; const tone = 0.9 + hv(look, k, 1) * 0.18;
     switch (part) {
@@ -235,7 +236,8 @@
         : { c: [128, 96, 66], p: PATK.pele };
       case 'couro': return look.couro ? { c: [118, 80, 50], p: PATK.couro } : { c: [176, 152, 98], p: PATK.palha };
       case 'palha': return { c: civ === 'egipcio' ? [182, 160, 104] : civ === 'asteca' ? [188, 164, 100] : [196, 170, 110], p: PATK.palha };
-      case 'barro': return look.barro ? { c: V.CLAY[civ], p: PATK.barro } : null;
+      // (never undrawn: the jar gone, its lid, its ring of straw and its drink hung in the air of every house of a young people — L-2908)
+      case 'barro': return look.barro ? { c: V.CLAY[civ], p: PATK.barro } : { c: mul(V.CRU, tone), p: PATK.barro };
       case 'pedra': { const rich = look.rico >= 2 && (civ === 'romano' || civ === 'grego' || civ === 'classico'); return { c: rich ? [228, 222, 208] : rgb((P.base && P.base[2]) || '#a09a8e'), p: rich ? PATK.marmore : STONE[civ] || PATK.pedra }; }
       case 'reboco': return { c: calm(P.wr || '#d2c19e', 0.9, 0.97), p: RENDER[civ] || PATK.reboco };
       case 'liquido': return { c: V.DRINK[civ], p: PATK.liquido };

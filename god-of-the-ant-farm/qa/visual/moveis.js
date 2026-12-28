@@ -21,6 +21,8 @@
 //   m10. the leaves of the doors by their people's model, inside their opening (interior3d's 7 measures every one of the world's)
 //   m11. the cloth of a piece is its people's (D-1069): the blanket and the rug of wool, of linen, of cotton by the day's record of the cloth
 //       it has — another thread, another weave, a dye as deep as the fibre takes it, the look's signature changed —; with none, hides
+//   m12. a piece is whole in every people (L-2908, D-1498): each part of each model drawn in a people that has nothing but what every people
+//       has — no metal, no hide, no cloth, no potter — as in one that has it all; the jar of the first by its mud, never by its lid alone
 const path = require('path');
 const T = require(path.join(__dirname, 'tres-node.js'));
 const L = T.load(); const G = L.G, M = L.M, THREE = L.THREE;
@@ -144,6 +146,11 @@ if (TAV) {
 }
 // m3, m8
 const chk = MV.check();
+// m12: every part of every model, in the two peoples (no world needed: the look alone)
+{ const nada = { metal: null, bronze: false, couro: false, barro: false, weave: false, fibra: null, rico: 0, id: 7 }, tudo = { metal: 'ferro', bronze: true, couro: true, barro: true, weave: true, fibra: 'la', rico: 1, id: 7 }, some = []; let n = 0, barro = 0;
+  for (const nome of Object.keys(G.MESH3D).filter(q => /^movel-/.test(q) && !/@/.test(q))) for (const civ of CIVS) for (const pt of MV.parts(nome)) { n++; const p = MV.paint(pt, Object.assign({ civ }, nada), 3), q = MV.paint(pt, Object.assign({ civ }, tudo), 3); if (!p || !q || !p.c || !q.c) some.push(`${nome} (${civ}): a parte «${pt}» some`);
+    else if (pt === 'barro') { barro++; if (p.p !== q.p || p.c.map(Math.round).join() === q.c.map(Math.round).join()) some.push(`${nome} (${civ}): o barro cru e o cozido iguais, ou de outro padrão`); } }
+  ok('m12. uma peça é inteira em todo povo: nenhuma parte some no povo que nada tem, e o jarro dele é de barro cru, não uma tampa no ar', n > 1000 && barro > 60 && !some.length, `${n} partes, ${barro} de barro${few(some)}`); }
 ok('m3. cada modelo no seu orçamento, das partes do vocabulário, dentro do retângulo; todo povo com um modelo de cada tipo (G.Movel3D.check)', !chk.length, `${MV.kinds().length} tipos${few(chk)}`);
 {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); B3.dress(mat); const sh = { uniforms: {}, vertexShader: '#include <common>\n#include <worldpos_vertex>\n#include <fog_vertex>\n', fragmentShader: '#include <common>\n#include <clipping_planes_fragment>\n#include <normal_fragment_maps>\n#include <opaque_fragment>\n' };

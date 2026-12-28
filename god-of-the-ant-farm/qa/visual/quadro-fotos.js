@@ -3,7 +3,7 @@
 // receita (B2), a folha e a luz (B4) e as peças (B5: a que ainda não tem modelo aparece pela sua caixa) verem o que as suas mãos mudam.
 //   bash qa/navegador.sh node qa/visual/quadro-fotos.js PASTA [povo,…]
 //      env: SUB (a subida: terreo, lanco, telhado, jirau — a mais comum de cada povo, se não dita), HORA (10.5), NOITE (20.5; 0, só de dia),
-//      Q (media), W, H (960×540), GENTE=1 (com quem esteja lá)
+//      Q (media), W, H (960×540), GENTE=1 (com quem esteja lá), SEM=1 (a terra sem oleiro nem curtume: o jarro de barro cru, a tira de palha)
 //   por povo, a porta mais à esquerda e a mais à direita (o espelho) de dia, e a primeira de noite com o fogo aceso: PASTA/quadro-<povo>-<e|d|n>.jpg e
 //   a folha de todas, PASTA/quadros.jpg
 'use strict';
@@ -21,14 +21,16 @@ const casas = POVOS.map(povo => { const L = PORTAS.filter(p => p[0] === (povo ==
   await page.addScriptTag({ content: 'var module = {};' }); await page.addScriptTag({ path: path.join(__dirname, '..', 'casa-prova.js') });
   const r = await page.evaluate(o => {
     G.Realm.setQuality(o.Q); G.Main.newGame({ type: 'ilha', size: 64, tribes: 2, temper: 'normal', clima: 'variado', seed: 7 }); G.Main.mode = 'game'; document.querySelector('#menu').classList.add('hidden'); G.UI.showHUD(true); G.UI.setSpeed(1); if (G.Audio) G.Audio.mute = true; for (let k = 0; k < 20; k++) G.debug.step(0.1);
-    const S = G.S, C = module.exports(G), set = [...S.settlements.values()][0], At = G.Atmos, ids = [], mal = []; for (const par of o.casas) ids.push(par.map(q => { const b = C.ergue(q, set), p = b && G.Space.planNow(b); if (!p || !p.quadro) { mal.push(`${q.povo} ${q.sub} ${q.W}×${q.D} porta ${q.u}: ${b ? JSON.stringify(p && p.errs) : 'sem lote'}`); return 0; } return b.id; }));
+    // (a world of the first day has no potter yet: his ware and the hides said had, but with SEM=1)
+    if (!o.sem) for (const f of G.S.factions.values()) { const O = (G.S.orig = G.S.orig || { p: {}, had: {}, q: {}, pano: 1, tear: {} }), h = O.had[f.id] || (O.had[f.id] = {}); for (const m of ['barro', 'couro']) h[m] = h[m] || G.S.day || 1; }
+    const S = G.S, C = module.exports(G), sets = [...S.settlements.values()], At = G.Atmos, ids = [], mal = []; for (const par of o.casas) ids.push(par.map(q => { let b = null; for (const sl of [0.6, 1.6]) for (const set of sets) if (!b) b = C.ergue(Object.assign({ slope: sl }, q), set); const p = b && G.Space.planNow(b); if (!p || !p.quadro) { mal.push(`${q.povo} ${q.sub} ${q.W}×${q.D} porta ${q.u}: ${b ? JSON.stringify(p && p.errs) : 'sem lote'}`); return 0; } return b.id; }));
     // (somebody at home, said by the proof's hand: the fire of the kitchen lit, and by night the lamps)
     const nossas = new Set(ids.flat()), fire = At.fire, lit = At.lit; At.fire = b => (b && nossas.has(b.id) ? { k: 1, why: 'cozinha', txt: 'a prova cozinha' } : fire(b)); At.lit = b => (b && nossas.has(b.id) ? true : lit(b));
     const P = G.Post3D, was = P && P.render, body = [...S.villagers.values()].filter(v => v.age >= 20 && v.age < 50 && !v.inside && !v.aboard && G.Possess.can(v).ok).sort((a, c) => a.id - c.id)[0]; if (!body) return { mal: ['faltou gente'] }; window.__body = body.id;
     if (P) P.render = () => true; G.Modes.enter(body); for (let k = 0; k < 400 && G.Modes.state !== 'INC'; k++) G.Main.frameFor(33); if (P) P.render = was; G.Modes.menu(true); G.Cam3D.OPT.follow = false; G.Cam3D.cutBoxes = () => []; G.Cam3D.keepBoxes = () => [];
     document.querySelectorAll('#inc-hud, #hud, #inc-root, #inc-label, #inc-compass, #inc-news, .toast').forEach(e => { e.style.visibility = 'hidden'; });
     if (!o.gente) { const up = G.People3D.update; G.People3D.update = function (r3, f) { const av = G.People3D.avatar, back = []; G.People3D.avatar = null; for (const v of S.villagers.values()) if (!v.held) { back.push(v); v.held = 1; } try { return up.call(this, r3, f); } finally { for (const v of back) v.held = null; G.People3D.avatar = av; } }; }
-    return { ids, mal }; }, { Q: process.env.Q || 'media', casas, gente: !!process.env.GENTE });
+    return { ids, mal }; }, { Q: process.env.Q || 'media', casas, gente: !!process.env.GENTE, sem: !!process.env.SEM });
   for (const m of r.mal) errs.push(m);
   const foto = (id, hora) => page.evaluate(o => {
     const S = G.S, Sp = G.Space, In = G.Interiors, TL = Sp.TILE, b = S.buildings.get(o.id), p = Sp.planNow(b), e = p.entrance, n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[p.side || b.ip.s], v = S.villagers.get(window.__body), olho = [e.x - n[0] * 0.12, e.z - n[1] * 0.12], m = p.rooms.find(q => q.lv === 0); let at = null, bd = 1e9;
