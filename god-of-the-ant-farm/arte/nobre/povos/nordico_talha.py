@@ -203,3 +203,26 @@ def folha(c, saida, luz=(-.5, .62, .6), k=1.0, madeira='#8a5a30'):
     H = c['h']; p = H.shape[0] / c['alt']; gy, gx = np.gradient(H * p * 1.); N = f.nrm(np.stack([-gx, gy, np.ones_like(H)], -1)); L = f.nrm(np.array(luz)); s = np.clip(N @ L, 0, 1); oc = np.clip(1 - (nd.gaussian_filter(H, p * .006) - H) / .008, .25, 1); C = lin(madeira) * (1 - c['pt'][..., None]) + np.stack([c['r'], c['g'], c['b']], -1) * c['pt'][..., None]; C = C + (np.array([.85, .55, .16]) - C) * c['ouro'][..., None]; I = C * (.28 + 1.5 * s[..., None]) * oc[..., None]
     from tinta import srgb
     im = Image.fromarray(np.uint8(srgb(I) * 255)); im = im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS) if k != 1 else im; im.save(saida)
+
+
+# ------------------------------ the war band's shields ------------------------------
+def escudo(k, x, y, px, R=.45):
+    """The painted face of a shield, by its point (x, y) from the boss, y up: the linear colour [.., 3]. Four, one hand — 0 red and yellow, each
+    half turning into the other; 1 a white wave across black, a thin one on each side of it; 2 a white serpent coiled round the boss on blue; 3 boards painted by turns
+    yellow and red. No arm in threes, no cross in the round, no swept rays about a disc: signs that later hands made theirs (D-1094). px: a point's half side [m]."""
+    from scipy.spatial import cKDTree
+    x, y = np.asarray(x, np.float32) * .45 / R, np.asarray(y, np.float32) * .45 / R; r = np.hypot(x, y); fx = lambda v: passo(-px, px, v)
+    cor = np.zeros(x.shape + (3,), np.float32); L = {q: lin(c) for q, c in dict(v=COR['vermelho'], a=COR['amarelo'], p=COR['preto'], z=COR['azul'], b='#cbbd9f').items()}
+    def f_(c, m): cor[:] = cor + (L[c] - cor) * np.asarray(m, np.float32)[..., None]
+    if k == 0:
+        a = np.arctan2(y, x); tw = np.sin(a + 2.7 * (r / .45 - .5)) * r; f_('v', 1); f_('a', fx(tw)); f_('p', fx(.0055 - np.abs(tw)))
+    elif k == 1:
+        f_('p', 1); w = .046 * np.sin(x * 2 * np.pi / .36 + .6); f_('b', fx(.092 - np.abs(y - w))); f_('v', fx(.020 - np.abs(y - w))); f_('b', fx(.013 - np.abs(np.abs(y - w) - .150))); f_('b', fx(.0085 - np.abs(np.abs(y - w) - .205)))
+    elif k == 2:
+        f_('z', 1); q = np.linspace(0, 1, 700); th = -.4 - q * 2 * np.pi * 1.52; ra = .185 + .165 * q ** .9 + .012 * np.sin(q * 30); P = np.stack([np.cos(th) * ra, np.sin(th) * ra], 1); W_ = .040 * np.clip(q / .55, 0, 1) ** .7 * (1 - .25 * passo(.90, .96, q)) + .0015
+        d, i = cKDTree(P).query(np.stack([x, y], -1).reshape(-1, 2), workers=1); d, i = d.reshape(x.shape), i.reshape(x.shape); o = W_[i]; T_ = P[-1] - P[-12]; T_ = T_ / np.hypot(*T_); N_ = np.array([-T_[1], T_[0]]); H = P[-1] + T_ * .030; u, v = (x - H[0]) * T_[0] + (y - H[1]) * T_[1], (x - H[0]) * N_[0] + (y - H[1]) * N_[1]
+        cab = np.minimum(.054 * (1 - (u / .078) ** 2 * np.where(u > 0, .55, 1.0)) - np.abs(v - .006 * np.sign(u)) - .010, .066 - u); bocal_ = np.maximum(np.abs(v) - .0035 - .10 * np.clip(u - .012, 0, 1), .010 - u); f_('p', fx(np.maximum(o - d, cab) + .0065)); f_('b', fx(np.maximum(o - d, cab)))
+        s_ = q[i] * 2 * np.pi * 1.52 * .27; f_('v', fx(.0052 - np.abs(np.abs(d) - o * .56)) * (q[i] > .10) * (q[i] < .975)); f_('v', fx(.0095 - np.hypot((s_ + .035) % .070 - .035, d)) * (q[i] > .30) * (q[i] < .92)); f_('v', fx(-bocal_) * fx(cab)); f_('p', fx(.0085 - np.hypot(u + .012, np.abs(v) - .022))); f_('a', fx(.0062 - np.abs(r - .408)))
+    else:
+        b = np.floor((x + 9.0575) / .115); f_('a', 1); f_('v', (b.astype(int) % 2 == 0) * 1.); e = np.abs((x + 9.0575) / .115 - np.round((x + 9.0575) / .115)) * .115; f_('p', fx(.0048 - e)); f_('p', fx(np.abs(r - .392) * -1 + .0055)); f_('p', fx(r - .392)); f_('a', fx(.0085 - np.abs(r - .418)))
+    return cor

@@ -398,17 +398,19 @@ float m3scale(float p) {
   // too, so the wall behind the body is not drawn between the eye and the room: M3EYE, the inside's only — the town's own cut holds the
   // doors of the outside, the inside keeps its reveals and its leaves there)
   // (the furniture and the decoration — M3FADE, their own material: never cut by the eye, L-1872 —: in the eye's boxes a weave of
-  // holes, the screen's noise under 0,6, the same pixels from frame to frame; never in the boxes of the pieces the body sits on and
-  // uses — Cam3D.keepBoxes: the stool, the table at it and what stands on it. The box of a noble wall cut whole, the last ones — from uEyeF
-  // on —, weaves only what is near the eye: a bench along the far end of it stands as it is, L-2635)
+  // holes, the screen's noise, the same pixels from frame to frame; never in the boxes of the pieces the body sits on and
+  // uses — Cam3D.keepBoxes: the stool, the table at it and what stands on it. Two fifths of it left at two metres and a half from the
+  // eye, and less the nearer it is, none at one: a bookcase at the eye's own nose filled half the screen of a phone with dots, L-2482.
+  // The box of a noble wall cut whole, the last ones — from uEyeF on —, weaves only what is near the eye: a bench along the far end of
+  // it stands as it is, L-2635)
   const KEEP_N = 4;
   const EYEFRAG = `#ifdef M3EYE
   for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) discard; }
   #endif
   #ifdef M3FADE
-  { bool fIn = false; for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN || (i >= uEyeF && distance(vPP.xz, cameraPosition.xz) > 1.5)) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) { fIn = true; break; } }
-    if (fIn) { bool fKeep = false; for (int j = 0; j < ${KEEP_N}; j++) { if (j >= uKeepN) break; vec3 ka = uKeepA[j], kb = uKeepB[j]; if (vPP.x > ka.x && vPP.y > ka.y && vPP.z > ka.z && vPP.x < kb.x && vPP.y < kb.y && vPP.z < kb.z) { fKeep = true; break; } }
-      if (!fKeep && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) < 0.6) discard; } }
+  { float fD = distance(vPP, cameraPosition), fK = 1.0; for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; bool fN = i >= uEyeF; if (fN && fD > 2.4) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) { fK = smoothstep(1.0, 2.4, fD) * (fN ? 1.0 : 0.4); break; } }
+    if (fK < 1.0) { bool fKeep = false; for (int j = 0; j < ${KEEP_N}; j++) { if (j >= uKeepN) break; vec3 ka = uKeepA[j], kb = uKeepB[j]; if (vPP.x > ka.x && vPP.y > ka.y && vPP.z > ka.z && vPP.x < kb.x && vPP.y < kb.y && vPP.z < kb.z) { fKeep = true; break; } }
+      if (!fKeep && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= fK) discard; } }
   #endif
   `;
   const CUTFRAG = `#ifdef M3CUT
@@ -4037,6 +4039,7 @@ float m3scale(float p) {
       F.box(0, 0.2, 0, w - 0.9, 0.08, 0.08, IDARK, 'beam'); F.box(0, h - 0.07, 0, w, 0.07, d, IWOOD, 'plankH'); },
     'cadeira-alta'(F, it) { const { w, d, h } = it; F.legs(w - 0.06, d - 0.06, 0.42, 0.035, IDARK); F.box(0, 0.42, 0, w - 0.04, 0.05, d - 0.04, IWOOD, 'plankH'); F.box(0, 0.47, -d / 2 + 0.05, w - 0.06, h - 0.47, 0.06, IWOOD, 'plankV'); F.box(0, h - 0.06, -d / 2 + 0.05, w, 0.06, 0.08, IDARK, 'beam');
       for (const e of [-1, 1]) { F.box(e * (w / 2 - 0.04), 0.66, 0, 0.05, 0.05, d - 0.08, IDARK, 'beam'); F.box(e * (w / 2 - 0.04), 0.47, d / 2 - 0.07, 0.05, 0.19, 0.05, IDARK, 'beam'); } },
+    cadeira(F, it) { const { w, d, h } = it; F.legs(w - 0.06, d - 0.06, 0.41, 0.03, IDARK); F.box(0, 0.41, 0, w - 0.04, 0.04, d - 0.04, IWOOD, 'plankH'); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.06), 0.45, -d / 2 + 0.05, 0.05, h - 0.45, 0.05, IDARK, 'beam'); for (const y of [0.6, 0.76, h - 0.09]) F.box(0, y, -d / 2 + 0.05, w - 0.14, 0.09, 0.03, IWOOD, 'plankH'); },
     // ---- the rooms of a court (int-poder.js, D-1080): each piece's plain shape, until its people's own model comes
     // (the couch of a feast: its legs, its frame, the mattress, the cushion rolled at its right hand's end — the diners' left elbow — and one between them)
     'leito-banquete'(F, it) { const { w, d } = it; F.legs(w, d, 0.36, 0.045, IDARK); F.box(0, 0.32, 0, w, 0.08, d, IWOOD, 'plankH'); F.box(0, 0.4, 0, w - 0.06, 0.1, d - 0.06, IRUG, 'wool'); const s = it.hand < 0 ? -1 : 1;
@@ -4065,6 +4068,8 @@ float m3scale(float p) {
     'cama-fechada'(F, it) { const { w, d, h } = it; F.box(0, 0, -d / 2 + 0.03, w, h, 0.06, IWOOD, 'plankV'); for (const e of [-1, 1]) { F.box(e * (w / 2 - 0.03), 0, 0, 0.06, h, d, IWOOD, 'plankV'); F.box(e * (w / 2 - 0.06), 0, d / 2 - 0.05, 0.12, h + 0.12, 0.1, IDARK, 'beam'); } F.box(0, h - 0.06, 0, w, 0.06, d, IDARK, 'plankH'); F.box(0, 0, d / 2 - 0.05, w - 0.12, 0.42, 0.06, IDARK, 'plankH');
       F.box(0, 0.3, 0, w - 0.12, 0.08, d - 0.12, IWOOD, 'plankH'); F.box(0, 0.38, 0, w - 0.14, 0.12, d - 0.16, ILINEN, 'linen'); F.box(0, 0.5, d * 0.14, w - 0.16, 0.05, d * 0.6, [112, 88, 68], 'wool'); for (const e of [-1, 1]) F.box(e * w * 0.23, 0.5, -d / 2 + 0.28, w * 0.36, 0.09, 0.32, ILINEN, 'linen'); },
     armario(F, it) { const { w, d, h } = it; F.box(0, 0.08, 0, w, h - 0.08, d, IWOOD, 'plankV'); F.box(0, 0, 0, w - 0.06, 0.08, d - 0.06, IDARK, 'beam'); F.box(0, h - 0.06, 0, w + 0.06, 0.06, d + 0.03, IDARK, 'plankH'); for (const e of [-1, 1]) { F.box(e * w * 0.235, 0.16, d / 2 + 0.005, w * 0.44, h - 0.3, 0.02, dim(IWOOD, 0.88), 'plankV'); F.box(e * 0.05, h * 0.5, d / 2 + 0.02, 0.03, 0.1, 0.03, IIRON, 'iron'); } },
+    // (the one step who receives sits on: its boards within a frame)
+    'estrado-audiencia'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.03, d, IDARK, 'beam'); F.box(0, h - 0.03, 0, w - 0.06, 0.03, d - 0.06, IWOOD, 'plankH'); },
     oratorio(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, 0.75, d, IWOOD, 'plankV'); F.box(0, 0.75, 0, w + 0.04, 0.05, d + 0.02, IDARK, 'plankH'); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.05), 0.8, 0.04, 0.08, h - 1.02, 0.08, IDARK, 'beam'); F.box(0, 0.8, -d / 2 + 0.03, w - 0.04, h - 1.0, 0.05, dim(IWOOD, 0.85), 'plankV'); F.box(0, h - 0.22, 0, w, 0.08, d, IDARK, 'plankH'); F.box(0, h - 0.14, 0, w * 0.5, 0.14, d * 0.6, IDARK, 'plankH'); },
     fonte(F, it) { const { w, h } = it; const r = w / 2 - 0.02; F.cyl(0, 0, 0, r, h - 0.1, ISTONE, 'stone'); F.cyl(0, h - 0.1, 0, r + 0.02, 0.06, dim(ISTONE, 1.08), 'stone'); F.cyl(0, h - 0.12, 0, r - 0.1, 0.02, IWATER);
       F.cyl(0, h - 0.1, 0, 0.09, 0.45, dim(ISTONE, 0.95), 'stone'); F.sph(0, h + 0.38, 0, 0.13, dim(ISTONE, 0.95), 0.07, 'stone'); },
@@ -5456,7 +5461,7 @@ float m3scale(float p) {
     o.open = new Set(); o.vao = new Set();
     for (const l of o.leaves) {
       const st = In.doorState(b, l.f.id); const open = !!st && st.state === 'aberta'; const w = open ? l.f.swing * 1.45 : 0; if (open || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
-      if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.play) { const d = Math.hypot(l.f.at[0] - focus.X, l.f.at[2] - focus.Z); const v = G.clamp(1 - d / 14, 0, 1); if (v > 0.05) G.Audio.play(open ? 'door' : 'doorShut', v); }
+      if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.porta) G.Audio.porta(b, l.f.id, open ? 'abre' : 'fecha'); // (heard where the leaf is, in the echo of the ear's room: L-2352)
       l.was = open; const c0 = l.cur; l.cur += (w - l.cur) * k; l.m.rotation.y = l.f.yaw + l.cur; if (Math.abs(l.cur - c0) > 1e-3) moving = true;
       if (o.open.has(l.f.id) || Math.abs(l.cur) > 0.01) o.vao.add(l.f.id); // (what it lets the eye see, till it is quite shut)
       l.fora = !!(st && st.state === 'arrombada'); l.m.visible = !l.fora && !l.nobre && !B3.semBatente(l, l.f.at[0], l.f.at[1], l.f.at[2]); // (a door broken in: its leaf lies fallen inside — G.Dentro3D, T7 D-882 —, the doorway empty; a noble leaf on its hinges — Sala3D, D-1283: turned with this one)

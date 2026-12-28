@@ -233,8 +233,8 @@
   // bronze: what is painted as bronze is gilded (D-1194) —; 'bronze'; 'tinta', ochre paint. sig: all of it, for who holds a room made of it)
   N.materia = function (b) {
     const f = b && b.set ? G.Fac && G.Fac.ofSet && G.Fac.ofSet(b.set) : null; const fid = f ? f.id : null; const O = G.Origem, sim = !!O && fid !== null; const has = m => sim && !!O.matOK(fid, m), arte = m => sim && !!O.forged(fid, m);
-    const ouro = has('ouro'), bronze = arte('bronze'), ferro = arte('ferro'), la = has('la'), couro = has('couro');
-    return { ouro, bronze, ferro, la, couro, precioso: ouro ? (bronze ? 'ouro' : 'dourado') : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) + (ferro ? 4 : 0) + (la ? 8 : 0) + (couro ? 16 : 0) };
+    const ouro = has('ouro'), bronze = arte('bronze'), ferro = arte('ferro'), la = has('la'), couro = has('couro'), pano = sim && !!(O.pano && O.pano(fid)); // (pano: some cloth, of whatever fibre its looms weave)
+    return { ouro, bronze, ferro, la, couro, pano, precioso: ouro ? (bronze ? 'ouro' : 'dourado') : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) + (ferro ? 4 : 0) + (la ? 8 : 0) + (couro ? 16 : 0) + (pano ? 32 : 0) };
   };
 
   // ------------------------------ the still reflection ------------------------------
@@ -262,11 +262,12 @@
   N.LADO_SONDA = [0, 128, 128, 256]; // (the side of a face of the reflection by the quality: the still one is made as large, one reading for both)
   const ladoS = () => N.LADO_SONDA[N.nivel()] || 128;
   let STILL = null, PG = null, stillN = 0; const cuboRT = n => new THREE.WebGLCubeRenderTarget(n, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  // (a cube copied face by face, each point the one it looks at; what is no number — L-2483 — reflects nothing)
+  const copia = (tx, n) => passe('uniform samplerCube t; uniform float uN; uniform int uF;\nvoid main() { vec2 q = gl_FragCoord.xy / uN * 2.0 - 1.0; vec3 d = uF == 0 ? vec3(1.0, -q.y, -q.x) : uF == 1 ? vec3(-1.0, -q.y, q.x) : uF == 2 ? vec3(q.x, 1.0, q.y) : uF == 3 ? vec3(q.x, -1.0, -q.y) : uF == 4 ? vec3(q.x, -q.y, 1.0) : vec3(-q.x, -q.y, -1.0); vec3 c = texture(t, d).rgb; cor = vec4(any(isnan(c)) || any(isinf(c)) ? vec3(0.0) : c, 1.0); }', { t: { value: tx }, uN: { value: n }, uF: { value: 0 } });
   function parado() {
     const ren = R3.renderer(), n = ladoS(); if (STILL && stillN === n) return STILL; if (STILL) STILL.dispose(); stillN = n;
     const tx = new THREE.CubeTexture(N.parado(64).map(a => { const t = new THREE.DataTexture(a, 64, 64, THREE.RGBAFormat, THREE.FloatType); return t; })); tx.format = THREE.RGBAFormat; tx.type = THREE.FloatType; tx.minFilter = tx.magFilter = THREE.NearestFilter; tx.generateMipmaps = false; tx.flipY = false; tx.needsUpdate = true;
-    const rt = cuboRT(n); const m = passe('uniform samplerCube t; uniform float uN; uniform int uF;\nvoid main() { vec2 q = gl_FragCoord.xy / uN * 2.0 - 1.0; vec3 d = uF == 0 ? vec3(1.0, -q.y, -q.x) : uF == 1 ? vec3(-1.0, -q.y, q.x) : uF == 2 ? vec3(q.x, 1.0, q.y) : uF == 3 ? vec3(q.x, -1.0, -q.y) : uF == 4 ? vec3(q.x, -q.y, 1.0) : vec3(-q.x, -q.y, -1.0); cor = vec4(texture(t, d).rgb, 1.0); }', { t: { value: tx }, uN: { value: n }, uF: { value: 0 } });
-    for (let k = 0; k < 6; k++) { m.uniforms.uF.value = k; pinta(ren, m, rt, k); }
+    const rt = cuboRT(n), m = copia(tx, n); for (let k = 0; k < 6; k++) { m.uniforms.uF.value = k; pinta(ren, m, rt, k); }
     PG = PG || new THREE.PMREMGenerator(ren); STILL = quieto(ren, () => PG.fromCubemap(rt.texture)); rt.dispose(); tx.dispose(); m.dispose(); return STILL;
   }
   // (the renderer's own state round a work of ours: the pictures of the shadows left alone)
@@ -470,7 +471,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   }
   // (is the photograph of a hall in and of its light now — for the photos and the proofs)
   N.sondaPronta = id => !!(SD.novo && SD.ped.get(id) && SD.novo.k === SD.ped.get(id).k && SD.k >= 1 && !SD.job && SD.novo.sig === assina(SD.ped.get(id)));
-  function largaSonda() { for (const r of SD.alvo) if (r) r.dispose(); if (SD.cubo) SD.cubo.dispose(); SD.alvo = [null, null]; SD.cubo = SD.cam = SD.velho = SD.novo = SD.job = null; SD.k = 1; uniformes(); }
+  function largaSonda() { for (const r of SD.alvo) if (r) r.dispose(); if (SD.cubo) SD.cubo.dispose(); if (LIMPO) { LIMPO.rt.dispose(); LIMPO.m.dispose(); LIMPO = null; } SD.alvo = [null, null]; SD.cubo = SD.cam = SD.velho = SD.novo = SD.job = null; SD.k = 1; uniformes(); }
   // (the sky as the room knows it: the light its windows let in, the Luz3D's own strength of it, G.Luz3D.SKY_GAIN — the sky painted for the eye
   // is as bright as its own walls, and gold without a window brighter than the wall is yellow plaster —; the ground below, dimmer)
   let CEU = null; const LCEU = 31;
@@ -488,6 +489,11 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     const ceu = ceuDaSala(j.q.c.p); sc.add(ceu); ceu.updateMatrixWorld(true);
     try { quieto(ren, () => { ren.setRenderTarget(SD.cubo, j.face); ren.clear(); ren.render(sc, cam); SD.calls = ren.info.render.calls; }); } finally { sc.remove(ceu); ren.setRenderTarget(rt); sc.matrixWorldAutoUpdate = mw; if (eye) eye.value = n0; }
   }
+  // (the photograph cleaned before it is spread: a point of the hall with no number — a surface folded on itself, that looks nowhere — is one black
+  // point in the picture, but spread for the rough things it put the whole hall out, every wall and every piece: the study of the Aztec palace by
+  // day, L-2483. The bad point is still to be found and mended — qa/visual/pontas.js, sala.js —; the hall no longer goes dark with it)
+  let LIMPO = null;
+  function limpa(ren) { const n = SD.cubo.width; if (LIMPO && LIMPO.n !== n) { LIMPO.rt.dispose(); LIMPO.m.dispose(); LIMPO = null; } LIMPO = LIMPO || { n, rt: cuboRT(n), m: copia(SD.cubo.texture, n) }; LIMPO.m.uniforms.t.value = SD.cubo.texture; for (let k = 0; k < 6; k++) { LIMPO.m.uniforms.uF.value = k; pinta(ren, LIMPO.m, LIMPO.rt, k); } return LIMPO.rt.texture; }
   function passoSonda(t) {
     const dt = Math.min(0.25, (t - SD.t) / 1000); SD.t = t; for (const [id, q] of [...SD.ped]) if (VIDA - q.t > 1500) SD.ped.delete(id);
     if (SD.k < 1) { SD.k = Math.min(1, SD.k + dt / SD.FADE); uniformes(); }
@@ -496,7 +502,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     if (!SD.job) { if (SD.k < 1) return; let q = null, d0 = 1e9; for (const p of SD.ped.values()) { const d = dist(p.c, E) - (SD.novo && SD.novo.k === p.k ? 0.4 : 0); if (d < d0) { d0 = d; q = p; } }
       const sig = assina(q); if (SD.novo && SD.novo.k === q.k && SD.novo.sig === sig) return; SD.job = { q, sig, face: 0 }; }
     const j = SD.job, t0 = now(); const agora = SD.ped.get(j.q.o.b.id); if (!agora || agora.k !== j.q.k) { SD.job = null; return; } // (the eye went on to another hall: begun again there)
-    if (j.face < 6) { face(ren, j); j.face++; } else { const i = SD.novo ? 1 - SD.novo.i : 0; PG = PG || new THREE.PMREMGenerator(ren); SD.alvo[i] = quieto(ren, () => PG.fromCubemap(SD.cubo.texture, SD.alvo[i])); SD.velho = SD.novo; SD.novo = { id: j.q.o.b.id, k: j.q.k, sig: j.sig, c: j.q.c, i }; SD.k = 0; SD.job = null; SD.feitas++; uniformes(); }
+    if (j.face < 6) { face(ren, j); j.face++; } else { const i = SD.novo ? 1 - SD.novo.i : 0; PG = PG || new THREE.PMREMGenerator(ren); const foto = limpa(ren); SD.alvo[i] = quieto(ren, () => PG.fromCubemap(foto, SD.alvo[i])); SD.velho = SD.novo; SD.novo = { id: j.q.o.b.id, k: j.q.k, sig: j.sig, c: j.q.c, i }; SD.k = 0; SD.job = null; SD.feitas++; uniformes(); }
     SD.ms = now() - t0;
   }
   // (for the measures)
