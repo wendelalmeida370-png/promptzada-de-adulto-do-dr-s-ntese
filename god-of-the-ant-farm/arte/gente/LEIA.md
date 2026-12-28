@@ -22,8 +22,10 @@ esculpe aqui as cabeças, os corpos e os bichos novos. Três regras de sempre: t
   polegar=dict(fora, palma, rola, mcp, ip), concha=0..1)` — e quatro lugares: `Braco(pessoa, gesto, ombro, cotovelo, pulso, mao)`, em
   milímetros, no quadro da pessoa, **sempre um braço esquerdo**; o direito é o espelho (`espelho`). O que uma mão segura ou toca acha-se pela
   carne, não a olho: `fecha` fecha os dedos até a polpa encostar, `mao_da_caneca` e `mao_pousada` procuram o gesto inteiro; `rede_de` diz a cada
-  braço onde está o outro corpo, e a carne cede ali conforme a fundura do aperto. A malha sai do campo e é tecida de novo (`tece`), miúda nas
-  unhas e nas pregas, grossa debaixo da manga; `remenda` conserta o que a trama deixou torto.
-  `python arte/gente/mao.py caneca|dado|pousada|solto|aberta-um|aberta-dois SAIDA.npz [CANECA.npz]` faz um braço (um a três minutos com a
-  máquina livre); `… junta SAIDA A B` põe dois num ficheiro; `… confere PEÇA.npz` abre uma peça e diz o que ela tem de errado; `… mede`
-  compara as duas mãos com as medidas pedidas. Mexeu num campo? As mãos abertas primeiro: é nelas que uma falta se vê.
+  braço onde está o outro corpo, e a carne cede ali conforme a fundura do aperto. A malha sai do campo e é tecida de novo (`tece`): cada fio
+  mede-se pela volta que a pele dá ali (`curva`), miúdo nas unhas, nas pregas e nas veias, grosso na pele lisa e debaixo da manga (`manga`);
+  `remenda` conserta o que a trama deixou torto.
+  `python arte/gente/mao.py caneca|dado|pousada|solto|aberta-um|aberta-dois SAIDA.npz [CANECA.npz [A-CANECA-NO-SEU-LUGAR.npz]]` faz um braço
+  (minuto e meio de processador; no relógio, dois minutos com a máquina livre e um quarto de hora com ela cheia); `… junta SAIDA A B` põe dois
+  num ficheiro; `… confere PEÇA.npz` abre uma peça e diz o que ela tem de errado; `… mede` compara as duas mãos com as medidas pedidas. Mexeu
+  num campo? As mãos abertas primeiro: é nelas que uma falta se vê; e a mesma pele ao lado da malha, de perto e sem sombra, antes de culpar o campo.

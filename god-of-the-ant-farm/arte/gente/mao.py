@@ -73,10 +73,10 @@ def bola(H, nome, osso, c, r, h, curva=None):
     H['B'].append([nome, osso, c, r, h, curva])
 
 
-def linha(H, nome, pts, a, w, costas=True, e=0., alc=7.):
+def linha(H, nome, pts, a, w, costas=True, e=0., alc=7., raio=0.):
     """A line of the skin: (bone, across, part of its length) from place to place — on the forearm and the upper arm `across` is the angle round it (0 the thumb's side, 90 the back, 180 the little
-    finger's, 270 the inside) —, its height (negative: a fold) and its width at each."""
-    H['L'].append(dict(p=pts, a=a, w=w, costas=costas, e=e, alc=alc))
+    finger's, 270 the inside) —, its height (negative: a fold) and its width at each (raio: how far from the bone its way is measured, for one that goes round the arm: on the bone itself it goes nowhere)."""
+    H['L'].append(dict(p=pts, a=a, w=w, costas=costas, e=e, alc=alc, raio=raio))
 
 
 def formas(H, osso=1., veia=1.):
@@ -92,7 +92,7 @@ def formas(H, osso=1., veia=1.):
     linha(H, 'longo', [M(4, -10), M(13, 8), (0, -.35 * b[0], .55), (0, -.1 * b[0], .92), (1, 0, .8)], [0, .30 * osso + .02, .42 * osso + .04, .40 * osso, 0], [3.2, 3.0, 2.6, 2.0, 1.6], e=.9); linha(H, 'curto', [(ANTE, 28, .93), (0, .28 * b[0], .12), (0, .22 * b[0], .55), (0, 0, .95)], [0, .35 * osso + .08, .45 * osso, 0], [3.4, 3.0, 2.5, 2.0], e=.8)
     bola(H, 'tabaqueira', 0, (-.30 * b[0], .10, .95 * b[0]), (6.5 * cx, 11 * cy, 7), -.35 - 1.4 * osso); bola(H, 'primeiro', 4, (.95 * b[1], .45, .25 * b[1]), (6 * cx, 17 * cy, 8 * cx), 1.2)
     # the wrist: the ulna's knob, the thumb side's bone, the cords of the inside, the little hard hill at the palm's corner
-    bola(H, 'cabeca_ulna', ANTE, (128, .945, 'fora'), (8.5 * cx, 9.5 * cy, 8), 2.0 + 1.6 * osso); bola(H, 'radio', ANTE, (6, .985, 'fora'), (9 * cx, 10, 8), .8 + .5 * osso); linha(H, 'palmar', [(ANTE, 268, .62), (ANTE, 270, .8), (ANTE, 270, .96), M(1, 6)], [0, .5 * osso + .1, .85 * osso + .15, 0], [3, 2.6, 2.3, 2.3], e=.5); linha(H, 'flexor', [(ANTE, 296, .60), (ANTE, 300, .8), (ANTE, 304, .97)], [0, .7 * osso + .1, .3 * osso], [3, 2.6, 2.4], e=.5)
+    bola(H, 'cabeca_ulna', ANTE, (128, .945, 'fora'), (8.5 * cx, 9.5 * cy, 8), 2.0 + 1.6 * osso); bola(H, 'radio', ANTE, (6, .985, 'fora'), (9 * cx, 10, 8), .8 + .5 * osso); linha(H, 'palmar', [(ANTE, 268, .62), (ANTE, 270, .8), (ANTE, 270, .96), M(1, 6)], [0, .5 * osso + .1, .85 * osso + .15, 0], [3, 2.6, 2.3, 2.3], costas=False, e=.5); linha(H, 'flexor', [(ANTE, 296, .60), (ANTE, 300, .8), (ANTE, 304, .97)], [0, .7 * osso + .1, .3 * osso], [3, 2.6, 2.4], e=.5)
     bola(H, 'pisiforme', MAO, (-21 * cx, 11 * cy, -14 * cx), (6 * cx, 7 * cy, 7), 1.5)
     # the forearm: the edge of the ulna, the long furrow before the outer muscles, the thumb's muscle coming off the arm
     linha(H, 'ulna', [(ANTE, 118, .06), (ANTE, 142, .3), (ANTE, 150, .6), (ANTE, 138, .88)], [.6 * osso, 1.2 * osso + .2, 1.0 * osso + .15, 0], [6, 5.5, 5, 5], e=1.5, alc=14); linha(H, 'rego', [(ANTE, 104, .10), (ANTE, 122, .3), (ANTE, 126, .55)], [0, -1.1 * osso - .2, 0], [6, 6, 5], e=1, alc=14)
@@ -214,7 +214,7 @@ class Braco:
             p, lado = [], []
             for i, x, y in l['p']: q, d = s.volta(x, y) if i == ANTE else (s.no(i, x, y, 0), s.osso(i)[1][2] * (1 if l['costas'] else -1)); p.append(q); lado.append(d)
             p, lado = np.array(p), np.array(lado)
-            t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; k = min(40, max(6, int(t[-1] / 3) + 2)); q = np.linspace(0, t[-1], k); fn = (lambda A: CubicSpline(t, A)(q)) if len(t) > 2 else (lambda A: np.stack([np.interp(q, t, A[:, j]) for j in range(3)], 1)); c, d = fn(p), nrm(fn(lado)); at = lambda v: PchipInterpolator(t, v)(q) if np.ndim(v) else np.full(k, float(v)) * np.sin(np.pi * np.linspace(0, 1, k)) ** .6
+            t = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p + lado * l.get('raio', 0), axis=0), axis=1))]; k = min(40, max(6, int(t[-1] / 3) + 2)); q = np.linspace(0, t[-1], k); fn = (lambda A: CubicSpline(t, A)(q)) if len(t) > 2 else (lambda A: np.stack([np.interp(q, t, A[:, j]) for j in range(3)], 1)); c, d = fn(p), nrm(fn(lado)); at = lambda v: PchipInterpolator(t, v)(q) if np.ndim(v) else np.full(k, float(v)) * np.sin(np.pi * np.linspace(0, 1, k)) ** .6
             z = np.linspace(-12, 60, 145); g = (c[:, None] + d[:, None] * z[None, :, None]).reshape(-1, 3); v = s.campo(g + s.ori)[0].reshape(k, -1); dentro = v < 0; ult = np.array([np.flatnonzero(dentro[j, :-1] & ~dentro[j, 1:]) for j in range(k)], dtype=object); esc = np.array([z[u[0]] if len(u) else 0 for u in ult]); c = c + d * esc[:, None]; c, n = s.pousa(c + s.ori, 4); c = c - s.ori
             for _ in range(2): c[1:-1] = (c[:-2] + 2 * c[1:-1] + c[2:]) / 4; n[1:-1] = (n[:-2] + 2 * n[1:-1] + n[2:]) / 4
             prontas.append((c, nrm(n), at(l['a']), at(l['w']) if np.ndim(l['w']) else np.full(k, float(l['w'])), l.get('e', 0.), l.get('alc', 7.)))
@@ -245,21 +245,27 @@ def parte(v, T, corta):
     return v2, np.concatenate(r)
 
 
+def manga(B, p, de=45):
+    """What a sleeve covers: the upper arm from so many mm above the elbow (by its own bone: a hand that is lifted lies as high, and is not under it)."""
+    y = nrm(B.S - B.E); k = (p - B.E) @ y; return (k > de) & (np.linalg.norm(p - B.E - k[:, None] * y, axis=1) < 80)
+
+
 def fio(B, p):
-    """How long a thread of the net may be at each place (mm): short at a nail and at a joint's folds, long up the arm."""
-    q = (p - B.W) @ B.R.T; L = np.interp(q[:, 1], [-150, -60, -20, 10], [3.4, 2.4, 1.3, 1.0]); L = np.where(np.linalg.norm(q - [0, 90, -30], axis=1) > 230, 4., L)
-    L = np.where((p - B.E) @ nrm(B.S - B.E) > 45, 5.5, L)                                                                      # (the arm that lies under the sleeve pays for the rest)
+    """How long a thread of the net may be at each place (mm), where the skin is plain: short at a nail and at a joint's folds, long up the arm. (What turns asks for more by itself: `curva`.)"""
+    q = (p - B.W) @ B.R.T; L = np.interp(q[:, 1], [-150, -60, -20, 10], [3.4, 2.4, 1.7, 1.6]); L = np.where(np.linalg.norm(q - [0, 90, -30], axis=1) > 230, 4., L)
+    L = np.where(manga(B, p), 5.5, L)                                                                                          # (the arm that lies under the sleeve pays for the rest)
     for f in range(5):
         n = 3 if f else 2; b = B.H['G']['b'][f]
-        for j in range(2 if f else 1, n + 1): c = B.no(4 * f + j, 0, 0, .4 * b) + B.ori * 0; L = np.minimum(L, .75 + .30 * np.clip(np.linalg.norm(p - B.ori - c, axis=1) / b - 1., 0, None))
-        o, R, l = B.osso(4 * f + n); k = (p - B.ori - o) @ R.T; d = np.sqrt((k[:, 0] / (.85 * b)) ** 2 + ((k[:, 1] - l + .55 * b) / (.95 * b)) ** 2 + (np.minimum(k[:, 2] + .1 * b, 0) / (.5 * b)) ** 2); L = np.minimum(L, .40 + .6 * np.clip(d - 1, 0, None))
+        for j in range(2 if f else 1, n + 1): c = B.no(4 * f + j, 0, 0, .4 * b) + B.ori * 0; L = np.minimum(L, .9 + .5 * np.clip(np.linalg.norm(p - B.ori - c, axis=1) / b - 1., 0, None))
+        o, R, l = B.osso(4 * f + n); k = (p - B.ori - o) @ R.T; d = np.sqrt((k[:, 0] / (.85 * b)) ** 2 + ((k[:, 1] - l + .55 * b) / (.95 * b)) ** 2 + (np.minimum(k[:, 2] + .1 * b, 0) / (.5 * b)) ** 2); L = np.minimum(L, .42 + .6 * np.clip(d - 1, 0, None))
     return L
 
 
-def curva(B, v, T, L, corda=.52):
-    """The threads shorter where the skin turns quickly (a vein, a fold, the side of a finger against its neighbour): as long as the turn lets them (corda: how much of its radius), and changing little by little."""
+def curva(B, v, T, L, corda=(.2, .25)):
+    """The threads shorter where the skin turns quickly (a vein, a fold, the side of a finger against its neighbour): as long as the turn lets them (corda: how much of its radius, on the forearm and on the hand), and changing little by little."""
     n = B.pousa(v, 0, .3)[1]; a = np.concatenate([T[:, 0], T[:, 1], T[:, 2]]); b = np.concatenate([T[:, 1], T[:, 2], T[:, 0]]); l = np.maximum(np.linalg.norm(v[a] - v[b], axis=1), .2); k = np.linalg.norm(n[a] - n[b], axis=1) / l; K = np.zeros(len(v)); np.maximum.at(K, a, k); np.maximum.at(K, b, k); S = np.zeros(len(v)); np.maximum.at(S, a, K[b]); np.maximum.at(S, b, K[a])
-    L = np.minimum(L, np.clip(corda / np.maximum(.35 * K + .65 * S, 1e-3), .34, 9))
+    c = np.interp((v - B.W) @ B.R[1], [-60, -20], corda); L = np.minimum(L, np.clip(c / np.maximum(.35 * K + .65 * S, 1e-3), .34, 9))      # (the forearm is plain and its threads are long: a vein there has to ask for its own, or it comes out with teeth)
+    L = np.where(manga(B, v), np.maximum(L, 1.5), L)                                                                           # (and the edge of the cut, that nobody sees, may not spend them)
     for _ in range(8): q = L.copy(); np.minimum.at(q, a, L[b] + .4 * l); np.minimum.at(q, b, L[a] + .4 * l); L = q
     return L
 
@@ -395,6 +401,7 @@ class Caneca:
         v, f = s.v * 1000, s.f; n = normais(v, f); k = vezes; g = [(i, j) for i in range(k + 1) for j in range(k + 1 - i)]; onde = {p: q for q, p in enumerate(g)}; w = np.array([(k - i - j, i, j) for i, j in g]) / k
         t = [(onde[i, j], onde[i + 1, j], onde[i, j + 1]) for i in range(k) for j in range(k - i)] + [(onde[i + 1, j], onde[i + 1, j + 1], onde[i, j + 1]) for i in range(k) for j in range(k - 1 - i)]
         V = np.einsum('ab,cbk->cak', w, v[f]).reshape(-1, 3) @ s.R + s.c; N = nrm(np.einsum('ab,cbk->cak', w, n[f]).reshape(-1, 3)) @ s.R; F = (np.arange(len(f))[:, None, None] * len(g) + np.array(t)).reshape(-1, 3)
+        q = np.repeat(nrm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])), len(g), 0) @ s.R; N = nrm(N + np.maximum(.2 - (N * q).sum(1), 0)[:, None] * q)    # (the game's own handle is wrung a quarter of a turn at both its ends: no point there may look into its own face)
         if espelho: V, N = V * [-1, 1, 1], N * [-1, 1, 1]
         return dict(v=(V / 1000).astype(F32), f=F.astype(np.int32), n=N.astype(F32), c=np.tile(F32([[.36, .30, .25]]), (len(V), 1)))
 
@@ -595,7 +602,7 @@ def rugas(H, dele, dela):
     """The skin of his arm before her thumb: pushed a little toward his hand, it stands in two fine folds."""
     p = do_mundo(ao_mundo((dela.no(2, 0, .62, 0) + dela.ori) * ESP, 'dois'), 'um') - dele.ori; o, R, L = dele.osso(ANTE); y = (p - o) @ R[1] / L; k = dele.H['T']['giro']; x = sorted(k)
     a = lambda y: math.degrees(math.atan2((p - o) @ R[2], (p - o) @ R[0]) - dele.P['giro'] * float(PchipInterpolator(x, [k[v] for v in x])(y)))
-    for d, h, s in ((13.5, -.42, 0), (18., -.26, 5)): c = y + d / L; linha(H, 'ruga', [(ANTE, a(c) + s + g, c + q / L) for g, q in ((-20, -2.6), (-7, .3), (7, .4), (20, -2.4))], [0, h, h, 0], 1.05, e=.1)
+    for d, h, s in ((13.5, -.42, 0), (18., -.26, 5)): c = y + d / L; linha(H, 'ruga', [(ANTE, a(c) + s + g, c + q / L) for g, q in ((-20, -2.6), (-7, .3), (7, .4), (20, -2.4))], [0, h, h, 0], 1.05, e=.1, raio=25)
 
 
 def lugares(nome, B):
