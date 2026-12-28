@@ -24,7 +24,7 @@
   const Md = G.Medidor = { on: false, placa: false };
   Md.CADA = 4; const MAXQ = 380, ESPERA = 8, ALISA = 0.8, agora = () => performance.now();
   // (the pieces by the names the line and the workbench show)
-  const NOMES = Md.NOMES = { chao: 'chão', cidade: 'cidade', interior: 'interiores', sala: 'salas e fachadas', gente: 'gente', bichos: 'bichos', coisas: 'coisas', arvores: 'árvores e mata', capim: 'capim', agua: 'água', ceu: 'céu e nuvens', fogo: 'fogo, chuva e fumaça', relevo: 'rochas', sombra: 'sombras', acabamento: 'mistura final', fila: 'fila', resto: 'resto' };
+  const NOMES = Md.NOMES = { chao: 'chão', cidade: 'cidade', interior: 'interiores', sala: 'salas e fachadas', gente: 'gente', bichos: 'bichos', coisas: 'coisas', arvores: 'árvores e mata', capim: 'capim', agua: 'água', ceu: 'céu e nuvens', fogo: 'fogo, chuva e fumaça', relevo: 'rochas e horizonte', sombra: 'sombras', acabamento: 'mistura final', fila: 'fila', resto: 'resto' };
   let ren = null, gl = null, EXT = null, original = null, frame = 0, modo = '', aqui = null, usadas = 0;
   const PILHA = [], VAGOS = [], PEND = []; let atual = null; // (whose the work is now; free queries; the frames the card has not answered)
   const PLACA = new Map(), CPU = new Map(), DES = new Map(); let inteiro = 0, soma = 0, entre = 0, cpuT = 0, tCpu = 0, tQuadro = 0;
@@ -41,10 +41,11 @@
   };
   // the scene, as it is made: what is put in it from now on carries the name of who put it there
   Md.cena = function (scene) { const add = scene.add; MATS = null; scene.add = function (...L) { const n = PILHA.length ? PILHA[PILHA.length - 1] : null; if (n && n !== 'fila') for (const o of L) if (o && o.userData && !o.userData.peca) o.userData.peca = n; return add.apply(this, L); };
-    // (the beasts live in the people's house, the reflections and the fronts in others': their doors say whose they are)
+    // (the beasts live in the people's house, the rocks and the land beyond the edge in the ground's, the reflections and the fronts in others': their doors say whose they are — a
+    // door that is not there wraps nothing, and what it puts in the scene is said to be another's: rule 858, L-2806)
     for (const [m, n, ...F] of DE) for (const f of F) embrulha(G[m], f, n); };
-  const DE = [['Ceu3D', 'ceu', 'init', 'light'], ['Agua3D', 'agua', 'init', 'light', 'frame'], ['Build3D', 'interior', 'init', 'insideTick'], ['Sala3D', 'sala', 'make', 'entra'], ['Fachada3D', 'sala', 'tick'], ['People3D', 'gente', 'init', 'update'], ['Feras3D', 'bichos', 'pecas', 'liga', 'desenha'],
-    ['Things3D', 'coisas', 'init', 'update'], ['Combate3D', 'coisas', 'init', 'update'], ['FX3D', 'fogo', 'init', 'update'], ['Dragon3D', 'bichos', 'init', 'update'], ['Geo3D', 'relevo', 'init', 'update'], ['Mata3D', 'arvores', 'init', 'update'], ['Arvore3D', 'arvores', 'init', 'update'], ['Grass3D', 'capim', 'init', 'update'], ['Fila', 'fila', 'quadro']];
+  const DE = [['Ceu3D', 'ceu', 'init', 'light'], ['Agua3D', 'agua', 'light', 'frame'], ['Build3D', 'interior', 'init', 'insideTick'], ['Sala3D', 'sala', 'make', 'entra'], ['Fachada3D', 'sala', 'tick'], ['People3D', 'gente', 'init', 'update'], ['Feras3D', 'bichos', 'pecas', 'liga', 'desenha'],
+    ['Things3D', 'coisas', 'init', 'update'], ['Combate3D', 'coisas', 'frame'], ['FX3D', 'fogo', 'init', 'update'], ['Dragon3D', 'bichos', 'init', 'update'], ['Geo3D', 'relevo', 'init', 'partInto'], ['Mata3D', 'arvores', 'init', 'update'], ['Grass3D', 'capim', 'init', 'update'], ['Fila', 'fila', 'quadro']];
   function embrulha(M, f, n) { if (!M || typeof M[f] !== 'function' || M[f].medido) return; const g = M[f]; M[f] = function () { Md.abre(n); try { return g.apply(this, arguments); } finally { Md.fecha(n); } }; M[f].medido = true; }
 
   // ------------------------------ the card's clock ------------------------------

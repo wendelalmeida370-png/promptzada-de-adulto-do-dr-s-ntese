@@ -8,11 +8,21 @@
 //       que não aguenta é desfeita e a seguinte demora mais; desligar o medidor solta o freio
 //   m6  a placa tomada e devolvida (outro programa, o controlador): as perguntas e a extensão do contexto velho morrem com ele, e o medidor começa de novo sozinho; o quadro que quebra no meio não deixa
 //       a sua parte aberta; nunca mais perguntas num quadro do que o teto
+//   m7  quem pôs o quê, com os módulos de verdade (o mundo da cidade, em Node): as rochas e a terra além da borda nascem a meio do chão e são das rochas; as setas e o rasto do golpe, das coisas —
+//       a tabela do medidor nomeava portas que os módulos não têm, tudo isso era dito do chão ou de ninguém, e a chave «rochas» não desligava nada (L-2806)
 //   node qa/visual/medidor.js
 //   bash qa/navegador.sh node qa/visual/medidor.js tela PASTA [jogo=PASTA_DE_ANTES]   no navegador: cada parte desligada muda a imagem e, ligada de novo, os mesmos pontos; o medidor ligado, os mesmos pontos (≈ 6 min)
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'); const JOGO = path.join(__dirname, '..', '..'), JS = path.join(JOGO, 'js');
 if (process.argv[2] === 'tela') return void require('./medidor-tela.js');
+if (process.argv[2] === 'donos') return void donos();
+// (the modules themselves, each called as the game calls it: the ground's work open round the rocks', the blow's drawing on its own; the noise of the horizon's air is a painted picture, and Node has no brush)
+function donos() {
+  const { G, M, scene, THREE } = require('./tres-node.js').load({ qa: false, medidor: true, pacotes: false }), Md = G.Medidor; G.Realm.scene = () => scene; G.Ground3D.cloudNoise = () => new THREE.DataTexture(new Uint8Array(4), 1, 1);
+  G.Geo3D.init(THREE, G.Realm); const S = M.pronto('cidade'), r = [...S.rocks.values()][0], C = 16, novos = f => { const antes = new Set(scene.children); f(); const o = {}; for (const m of scene.children) if (!antes.has(m)) { const k = Md.de(m, m.material); o[k] = (o[k] || 0) + 1; } return JSON.stringify(o); };
+  const pedras = novos(() => { Md.abre('chao'); G.Geo3D.partInto(new THREE.Group(), Math.floor(r.x / C) * C, Math.floor(r.y / C) * C, C); Md.fecha('chao'); }), golpe = novos(() => { G.Modes.inc = () => false; G.Combate3D.frame(0.03); });
+  console.log(`o que as rochas puseram na cena é de ${pedras}; o que o golpe pôs, de ${golpe}`); process.exit(/^\{"relevo":\d+\}$/.test(pedras) && /^\{"coisas":2\}$/.test(golpe) ? 0 : 1);
+}
 global.window = global; const G = global.G = { modErr: {}, worldHooks: [] }; vm.runInThisContext(fs.readFileSync(path.join(JS, 'lib/three.min.js'), 'utf8')); const THREE = global.THREE;
 let T = 0; Object.defineProperty(global, 'performance', { value: { now: () => T }, configurable: true });
 let ruins = 0; const ok = (k, c, t) => { console.log(`${c ? 'ok    ' : 'FALHOU'} ${k} ${t}`); if (!c) ruins++; };
@@ -52,4 +62,5 @@ function monta(o) {
 { const { Md, P, quadro, scene, geo } = monta(); Md.liga(true); for (let i = 0; i < 200; i++) quadro(); const n = Md.lidos, e0 = P.st.erros; P.perde(); for (let i = 0; i < 30; i++) quadro(); const no = Md.info(), txt = Md.texto()[0]; P.volta(); for (let i = 0; i < 400; i++) quadro(); const i = Md.info(); ok('m6', n > 8 && !e0 && !P.st.erros && !no.placa && !no.inteiro && /não diz/.test(txt) && i.placa && i.lidos > 40 && Math.abs(i.acerto - 1) < 0.01, `perdida: placa ${no.placa}, nada dito; devolvida: ${i.lidos} quadros lidos, a soma sobre o inteiro ${i.acerto}, ${P.st.erros} erros`);
   let q = 0; for (let k = 0; k < 40; k++) { T += 16; Md.comeca(); try { Md.abre('chao'); throw new Error('o chão quebrou'); } catch (e) { q++; } } for (let k = 0; k < 9; k++) quadro(); const m = new THREE.Mesh(geo); scene.add(m); ok('m6', q === 40 && !P.st.erros && !m.userData.peca, `quarenta quadros que quebram no chão: o que nasce depois é de «${m.userData.peca || 'ninguém'}», ${P.st.erros} erros`);
   const o1 = new THREE.Mesh(geo), o2 = new THREE.Mesh(geo); o1.userData.peca = 'gente'; o2.userData.peca = 'bichos'; o1.dono = 'gente'; o2.dono = 'bichos'; let mx = 0; const cam = new THREE.PerspectiveCamera(); for (let f = 0; f < 40; f++) { const p = P.st.perguntas; T += 16; Md.comeca(); for (let k = 0; k < 1500; k++) P.ren.renderBufferDirect(cam, scene, geo, o1.material, k & 1 ? o1 : o2, null); Md.termina(); P.passa(); mx = Math.max(mx, P.st.perguntas - p); } ok('m6', mx === 380 && Md.info().cheios > 0 && !P.st.erros, `1500 trocas num quadro: ${mx} perguntas; ${Md.info().cheios} quadros ditos cheios`); Md.liga(false); }
+{ const r = require('child_process').spawnSync(process.execPath, [__filename, 'donos'], { encoding: 'utf8' }); ok('m7', r.status === 0, ((r.stdout || '').trim() || r.stderr).split('\n').pop()); }
 console.log(ruins ? `FALHOU | medidor | ${ruins}` : 'PASSOU | medidor'); process.exit(ruins ? 1 : 0);
