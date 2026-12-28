@@ -57,6 +57,15 @@ def sopra(g, rng, abre, dirw, amp, onda=.55, cedo=0., largo=.30, e0=1.5, rabo=Fa
     q[:, o] = em(abre) * e * so; w = em(dirw) * e * amp * so ** .5; q[:, o + 1] = w * np.cos(k * d - fase)[:, None]; q[:, o + 2] = w * np.sin(k * d - fase)[:, None]
 
 
+def _entre_orelhas(v, M, H, mole=.005):
+    """No strand of the forelock goes into an ear or through it: about each ear stands the room it sweeps when it turns, and what would be in it is drawn in toward the middle, softly, so that the strands keep their order."""
+    v = v.copy()
+    for l, sx in (('E', 1), ('D', -1)):
+        R, t = M['orelha%s1' % l]; b, p = (R @ H(*q) + t for q in ((.052, -.002, .046 * sx), (-.019, .1115, .0687 * sx))); ax = p - b; L = np.linalg.norm(ax); ax = ax / L; m = M['cabeca'][0][:, 0] * -sx; m = nrm(m - ax * (m @ ax)); x = v - b; s = x @ ax; y = x @ m; f = np.abs(x @ np.cross(ax, m)); r = np.interp(s, np.array([-.010, .0, .015, .040, .070, .098, .122, .146]) * .93, [.0, .024, .0285, .0370, .0412, .0352, .0232, .0]); y0 = np.sqrt(np.maximum(r * r - f * f, 0))
+        v += m * (np.clip((r - f) / (.2 * r + 1e-9), 0, 1) * (y0 - y + mole * np.logaddexp(0, (y - y0) / mole)) * (r > 0))[:, None]
+    return v
+
+
 def _junta(L):
     o = 0; out = {}
     for m, dono in L:
@@ -103,9 +112,9 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     # the forelock: from between the ears, over the brow, parting round the eyes; no two of its locks as long
     R, t0 = M['cabeca']; X = R[:, 0]; fr, fo = R @ (H(1, 0) - H(0, 0)), R @ (H(0, 1) - H(0, 0))
     for x0, s0, L, w_, desvio, alto, k in ((-.013, .006, .205, .017, -.30, .005, 3), (.012, .004, .225, .018, .26, .006, 3), (-.002, .000, .275, .019, -.05, .011, 3), (.007, -.012, .250, .012, .13, .016, 2), (-.010, -.014, .300, .011, -.17, .017, 2), (.017, -.004, .165, .009, .46, .010, 2), (-.019, -.002, .150, .008, -.52, .010, 2)):
-        mm = max(int(round(m * (w_ / .020))), 2 if pagina else 6); p0 = R @ H(.014 + s0, .002, x0) + t0; P2, G2 = cai(c, p0[None], (fr * .62 + fo * (.42 + 12 * alto) + X * desvio)[None], np.array([L]), np.array([alto]), rng.uniform(.35, .6, 1), rng.uniform(0, 1, 1), n=n, peso=.15, leva=X * desvio * .45); x = np.linspace(-1, 1, mm); rz = np.array([R @ H(.008 + s0 + .010 * math.sin(i * 2.4), -.004, x0 + .012 * z) + t0 for i, z in enumerate(x)])
+        mm = max(int(round(m * (w_ / .020))), 2 if pagina else 6); p0 = R @ H(.014 + s0, .002, x0) + t0; P2, G2 = cai(c, p0[None], (fr * .62 + fo * (.42 + 12 * alto) + X * desvio)[None], np.array([L]), np.array([alto]), rng.uniform(.35, .6, 1), rng.uniform(0, 1, 1), n=n, peso=.15, leva=X * desvio * .45, freio=X[None]); x = np.linspace(-1, 1, mm); rz = np.array([R @ H(.008 + s0 + .010 * math.sin(i * 2.4), -.004, x0 + .012 * z) + t0 for i, z in enumerate(x)])
         if np.dot(nrm(np.cross(P2[6, 0] - P2[4, 0], G2[5, 0])), X) < 0: rz = rz[::-1]
-        g = mecha(c, P2[:, 0], G2[:, 0], rz, w_, .0065, rng, mm, k=k if not pagina else 1, q=q, so=so, comp=L, folga=.003 + alto * .4, onda=.006, curto=.30, abre=.6, larg=1.3 if pagina else 1.); sopra(g, rng, X * (-.88 * ((P2[:, 0] - t0) @ X) + rng.uniform(-.006, .006) * np.linspace(0, 1, n))[:, None] + fo * rng.uniform(.006, .018), np.tile(X * .8 + fo * .3, (n, 1)), rng.uniform(.010, .018), largo=.12, e0=1.); out.append((g, 2.))  # (the wind that puts it back over the poll gathers it: it goes between the ears)
+        g = mecha(c, P2[:, 0], G2[:, 0], rz, w_, .0065, rng, mm, k=k if not pagina else 1, q=q, so=so, comp=L, folga=.003 + alto * .4, onda=.006, curto=.30, abre=.6, larg=1.3 if pagina else 1.); g['v'] = _entre_orelhas(g['v'], M, H); sopra(g, rng, X * (-.88 * ((P2[:, 0] - t0) @ X) + rng.uniform(-.006, .006) * np.linspace(0, 1, n))[:, None] + fo * rng.uniform(.006, .018), np.tile(X * .8 + fo * .3, (n, 1)), rng.uniform(.010, .018), largo=.12, e0=1.); out.append((g, 2.))  # (the wind that puts it back over the poll gathers it: it goes between the ears)
     # the lashes of the upper lid: a row of long stiff hairs, out and down, longest past the middle
     if olho:
         mm = 9 if pagina else 34
