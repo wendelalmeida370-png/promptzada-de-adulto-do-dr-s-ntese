@@ -231,7 +231,7 @@
     const high = grp === 'nobreza' || grp === 'mercadores', low = grp === 'povo' || grp === 'artesaos';
     const mantle = high ? !odd : low ? odd : wealth >= 2;
     o.body = fem && ad >= 18 ? 'corpoF' : 'corpoM'; // (a child has a child's body: the woman's form is of the grown — L-2618)
-    o.headK = kid ? 1 + 0.32 * G.clamp(1 - ad / 13, 0, 1) : 1;
+    o.headK = ad < 15 ? G.Esqueleto.HOJE.proporcao(ad).cabeca : 1; // (for a look with no feature of its own; the number lives in one place, D-1429)
     // (the colours: the trade's, softened; the people's trim; the trousers and boots of leather and wool)
     const base = v.captive ? '#8b8478' : kid ? (v.kidCloth || '#4fa0d8') : role === 'guerreiro' ? (L.cloth) : L.cloth;
     o.cloth = wool(base); o.trim = CV.trim ? mixHex(CV.trim, ['#b33a2a', '#3f6fb0', '#c8a040', '#2f7a5a'][Math.floor(hh(1) * 4)], hh(2) * 0.5) : '#9a3a2a';

@@ -131,7 +131,7 @@
     [88.5, 1622.5, 20, 0, 0, 0], [88.5, 1680.5, 31.5, 0, 0, 0], [10, 1598.5, 107, 0, 0, 0], [9.5, 1636, 110, 0, 0, 0], [46.5, 1560.5, 46, 0, 0, 0], [81, 1604.5, 6.5, 0, 0, 0],
     [85, 1696, 45.5, 0, 0, 0], [6.5, 1696.5, 121, 0, 0, 0], [19.5, 1569.5, 105, 0, 0, 0], [56, 1565.5, 25, 0, 0, 0], [25.5, 1546.5, 57, 0, 0, 0], [69, 1715.5, 70, 0, 0, 0], [0, 1718.5, 113, 0, 0, 0],
     [0, 1545, 61, 0, 0, 0], [55, 1733.5, 96.5, 0, 0, 0], [80.5, 1722.5, 46, 0, 0, 0], [89.5, 1726.5, 19, 0, 0, 0]];
-  const INFEYE = [-0.004, -0.029, -0.004]; // (the eyes, whole)
+  const INFEYE = [-0.004, -0.029, -0.004], INFOLHO = 0.22; // (the eyes, whole; and a fifth greater: a child's ball is nearly a grown one's)
   // a smooth web through the places of a list (a multiquadric and the turn and stretch of the whole): what each goes by, and all between them
   function teia(T, c) {
     const P = []; for (const q of T) { const t = q.map(v => v / 1000); P.push(t); if (q[0]) P.push([-t[0], t[1], t[2], -t[3], t[4], t[5]]); }
@@ -150,9 +150,9 @@
   function macio(o, x, y, z) { const k = sm(-0.01, 0.02, z) * sm(1.54, 1.56, y) * sm(1.725, 1.7, y); if (!k) return; MACW(IW, x, y, z); for (let i = 0; i < 3; i++) o[i] += IW[i] * k; }
   function infante(o, x, y, z) {
     const k = sm(1.49, 1.53, y); if (!k) return; INFW(IW, x, y, z);
-    const sd = x >= 0 ? 1 : -1, e = sm(0.036, 0.024, Math.hypot(x - EYE[0] * sd, y - EYE[1], z - EYE[2])); // (round each eye all of one piece with it: its lids lie on this flesh)
+    const sd = x >= 0 ? 1 : -1, e = sm(0.040, 0.022, Math.hypot(x - EYE[0] * sd, y - EYE[1], z - EYE[2])); // (round each eye all of one piece with it: its lids lie on this flesh)
     o[0] += (IW[0] + (INFEYE[0] * sd - IW[0]) * e) * k; o[1] += (IW[1] + (INFEYE[1] - IW[1]) * e) * k; o[2] += (IW[2] + (INFEYE[2] - IW[2]) * e) * k;
-    cova(o, x - EYE[0] * sd, y - EYE[1], z - EYE[2], sd, COVA);
+    cova(o, x - EYE[0] * sd, y - EYE[1], z - EYE[2], sd, COVA); swell(o, x, y, z, EYE, 0.026, INFOLHO * k);
     const l = Math.hypot(o[0], o[1], o[2]); if (l > 0.033) { const q = (0.033 + 0.0018 * (1 - Math.exp((0.033 - l) / 0.0018))) / l; o[0] *= q; o[1] *= q; o[2] *= q; } // (no place goes further than 3.5 cm: the foot of the pocket under the lid, unseen, asked for a millimetre more)
   }
   // the socket filled: the modelled one is a grown man's — the brow's flesh ends at the ball's equator and leaves the whole dome of the lid bare, with a hollow over it: heavy, tired
@@ -162,7 +162,7 @@
   function cova(o, dx, dy, dz, sd, K) {
     const r = Math.hypot(dx, dy, dz); if (r < 0.0145 || r > K.fim) return;
     const psi = Math.acos(clamp(dz / r, -1, 1)), h = Math.hypot(dx, dy) || 1e-6, c = dx * sd / h, up = dy / h, alvo = ((c > 0 ? K.fora : K.dentro) * c * c + (up > 0 ? K.cima : K.baixo) * up * up) * Math.PI / 180; if (psi <= alvo) return;
-    const f = clamp((K.fim - r) / (K.fim - K.anel), 0, 1), w = (f + sm(0, 1, f)) / 2, s = sm(0.0145, 0.0151, r) * sm(2.2, 2.0, psi), p2 = psi + (alvo - psi) * w * s, r2 = r + (K.fim - (K.fim - K.raio) * f - r) * s;
+    const f = clamp((K.fim - r) / (K.fim - K.anel), 0, 1), w = (f + sm(0, 1, f)) / 2, s = sm(0.0145, 0.0151, r) * sm(2.2, 2.0, psi), p2 = psi + (alvo - psi) * w * s, r2 = r + (K.fim - (K.fim - K.raio) * f - r) * s * sm(0, 0.2, psi - alvo); // (the ball's own radius little by little too: begun at one line, it left a step under the eye, a child's skin folded over it — L-2876)
     o[0] += dx / h * Math.sin(p2) * r2 - dx; o[1] += dy / h * Math.sin(p2) * r2 - dy; o[2] += Math.cos(p2) * r2 - dz;
   }
   // the stump of a lost limb: what is past the cut closes in a round end at it
@@ -177,7 +177,7 @@
 
   // ------------------------------ the targets ------------------------------
   // [name, kind, field(out, x, y, z), the box it reaches (lo, hi), eye: how the eyeballs and their lids follow — 'move' (as the
-  // field at the eye's centre: they move whole), 'scale' (the field itself: they grow), none (the eyes stay as they are)]
+  // field at the eye's centre: they move whole), 'scale' (the field itself: they grow), none (the eyes stay as they are); olho: what they grow by as they move whole]
   const FACEBOX = [[-0.13, 1.48, -0.06], [0.13, 1.84, 0.16]], HEADBOX = [[-0.16, 1.5, -0.16], [0.16, 1.9, 0.17]], BODYBOX = [[-0.75, -0.05, -0.3], [0.75, 1.62, 0.36]];
   const A = [
     // the face of the genes (each a gene — or two, for the finer turns — about the middle of every people); the main lines of the
@@ -205,7 +205,7 @@
     ['bochechas', 'id', (o, x, y, z) => blob(o, x, y, z, [0.055, 1.62, 0.05], 0.03, [0.01, 0, 0.005]), FACEBOX],
     // the face of the years (the identity stays under them: the same person at five and at seventy)
     // (a child's face, L-2821, L-2829: the grown one's places taken to where a child of four has them; nearly all of it at six, four fifths at nine, half at twelve, a fifth at fifteen)
-    ['infancia', 'idade', (o, x, y, z) => infante(o, x, y, z), HEADBOX, 'move'],
+    ['infancia', 'idade', (o, x, y, z) => infante(o, x, y, z), HEADBOX, 'move', (o, x, y, z) => swell(o, x, y, z, EYE, 0.026, INFOLHO)],
     // (the fold of the lid, L-2831: of everyone, as the child's own goes away)
     ['dobra', 'idade', (o, x, y, z) => { const sd = x >= 0 ? 1 : -1; cova(o, x - EYE[0] * sd, y - EYE[1], z - EYE[2], sd, DOBRA); }, FACEBOX],
     ['adolescente', 'idade', (o, x, y, z) => { swell(o, x, y, z, TIP, 0.02, 0.1); blob(o, x, y, z, JAWA, 0.03, [-0.002, 0, 0]); }, FACEBOX],
@@ -253,7 +253,7 @@
     ['aperta', 'rosto', (o, x, y, z) => { const w = g2(x * 0.7, y - MY, z - 0.11, 0.015); o[1] -= (y - MY) * 0.4 * w; o[2] -= 0.001 * w; }, FACEBOX],
     ['estica', 'rosto', (o, x, y, z) => blob(o, x, y, z, CORNER, 0.012, [0.005, -0.001, -0.002]), FACEBOX],
   ];
-  F.ALVOS = Object.freeze(A.map(([name, kind, field, box, eye], i) => Object.freeze({ i, name, kind, field, box, eye: eye || null })));
+  F.ALVOS = Object.freeze(A.map(([name, kind, field, box, eye, olho], i) => Object.freeze({ i, name, kind, field, box, eye: eye || null, olho: olho || null })));
   F.NT = F.ALVOS.length;
   F.IDX = Object.freeze(Object.fromEntries(F.ALVOS.map(a => [a.name, a.i])));
   // (the drawing reads the targets of a kind in one run of the list: the shadow pass only the body's)
@@ -296,7 +296,7 @@
     w[X.bocaLarga] = (zs(P[I.labios]) - zs(P[I.mandibula])) * 0.25 * idK; w[X.testa] = (zs(P[I.cranio]) - zs(P[I.arcada])) * 0.32 * idK;
     w[X.narizPonta] = (zs(P[I.narizPonte]) - zs(P[I.narizLongo])) * 0.25 * idK; w[X.olhosFundos] = (zs(P[I.arcada]) - zs(P[I.olhoTam])) * 0.22 * idK;
     w[X.queixoLargo] = (zs(P[I.mandibula]) - zs(P[I.queixo])) * 0.22 * idK; w[X.bochechas] = (zs(P[I.macas]) + zs(P[I.massa])) * 0.2 * idK;
-    w[X.infancia] = 1 - sm(5, 19, aQ); w[X.dobra] = 1 - w[X.infancia]; w[X.olhoTam] = clamp(w[X.olhoTam], -0.9, 1.4) + 2.2 * w[X.infancia]; w[X.adolescente] = sm(11, 15, aQ) * (1 - sm(17, 22, aQ));
+    w[X.infancia] = 1 - sm(5, 19, aQ); w[X.dobra] = 1 - w[X.infancia]; w[X.olhoTam] = clamp(w[X.olhoTam], -0.9, 1.4); w[X.adolescente] = sm(11, 15, aQ) * (1 - sm(17, 22, aQ));
     w[X.maduro] = sm(32, 50, aQ); w[X.velho] = sm(52, 74, aQ); w[X.anciao] = sm(72, 90, aQ);
     // (the body: the genes, and a little of the life — never «the rich are fat»: the house plays no part, D-548)
     const grown = sm(10, 18, aQ); const mass = zs(P[I.massa]) * 0.45 - hungry * 0.45, musc = zs(P[I.musculo]) * 0.4 + heavy * 0.35 * grown - (aQ > 65 ? 0.25 : 0);
