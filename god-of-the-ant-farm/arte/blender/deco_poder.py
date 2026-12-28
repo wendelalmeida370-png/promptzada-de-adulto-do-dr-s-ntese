@@ -388,11 +388,32 @@ def cebolas(M, w, d, h):
     for i in range(n):
         y = h * .74 - i * h * .073; s = (-1, 1, 0)[i % 3]; x, z = s * w * .24, d * (.13 if s else .2); rr = .0315 * r.uniform(.9, 1.1); c = ((184, 108, 48), (146, 52, 62), (204, 142, 72))[i % 3]
         with cor(lambda p, c=c, x=x, y=y: mix(c, (226, 188, 120), .5 * max(0, math.cos(math.atan2(p[2] - z, p[0] - x) * 6)) * (1 if p[1] < y else .5))): torno(M, 'x-cor', [(y - rr, .003), (y - rr * .7, rr * .7), (y, rr), (y + rr * .55, rr * .72), (y + rr * 1.1, .008), (y + rr * 1.6, .005)], seg=9, x=x, z=z, sharp=89, cap1=False)
+def pimentas(M, w, d, h):
+    r = R(23); n = 24 if not M.lod else 12
+    with cor((168, 132, 78)): tubo(M, 'x-cor', curva([(0, h - .006, -.012), (.003, h * .7, -.014), (0, h * .16, -.012)], 6), .0062, seg=5 if not M.lod else 8); tubo(M, 'x-cor', arco_pts((0, h - .022, -.012), .015, 0, TAU * .96, 7), .0030, seg=4 if not M.lod else 8)
+    for i in range(n):
+        q = i / (n - 1); a = (i * 2.4) % 3.5 - 1.75; t = r.uniform(.42, .78); k = r.uniform(.88, 1.1) * (1 if not M.lod else 1.25); c = ((150, 30, 24), (118, 22, 22), (172, 46, 28))[i % 3]
+        M.push(Matrix.Translation((math.sin(a) * .010, h * (.86 - .62 * q), -.012 + math.cos(a) * .008)) @ Matrix.Rotation(a, 4, 'Y') @ Matrix.Rotation(-t, 4, 'X'))
+        with cor(c): torno(M, 'x-cor', [(-.066 * k, .0010), (-.044 * k, .0068 * k), (-.016 * k, .0092 * k), (-.002, .0060 * k)], seg=5 if not M.lod else 8, sharp=89, cap0=False, cap1=False)
+        with cor((126, 112, 62)): torno(M, 'x-cor', [(-.003, .0068 * k), (.004, .0036), (.016, .0014)], seg=4 if not M.lod else 8, cap0=False, cap1=False)
+        M.pop()
+def carne_tiras(M, w, d, h):
+    r = R(31); n = 6 if not M.lod else 5; yp = h * .80
+    with cor((122, 88, 54)): tubo(M, 'x-cor', [(-w * .48, yp - .003, -.008), (0, yp + .001, -.008), (w * .48, yp - .001, -.008)], .0062, seg=6)
+    with cor((168, 132, 78)):
+        for s in (-1, 1): tubo(M, 'x-cor', curva([(s * w * .40, yp + .007, -.008), (s * w * .2, h * .92, -.014), (0, h - .008, -.020)], 4 if not M.lod else 2), .0028, seg=4 if not M.lod else 8)
+    for i in range(n):
+        x0 = (i - (n - 1) / 2) * w * .86 / n; L = h * r.uniform(.46, .70); b = r.uniform(.012, .0155); f0 = r.uniform(0, 6)
+        def f(u, v, x0=x0, L=L, b=b, f0=f0):
+            s = v * (L + .060) - .060; y = yp + .0072 - abs(s) if abs(s) > .008 else yp + .0085; z = -.008 + (.0085 if s > 0 else -.0085) * min(1, abs(s) / .010) + (.010 * math.sin(s * 16 + f0) * s / L if s > 0 else 0); return (x0 + (u - .5) * 2 * b * (1 - .22 * max(0, s) / L + .16 * math.sin(s * 44 + f0)) + .006 * math.sin(s * 11 + f0) * max(0, s) / L, y, z)
+        with cor(lambda p, x0=x0, f0=f0: mix((116, 46, 32), (176, 112, 74), .5 + .5 * math.sin((p[0] - x0) * 420 + f0))): lamina(M, 'x-cor', f, 2 if not M.lod else 1, 8 if not M.lod else 4, both=True)
 def tabua_corte(M, w, d, h):
     caixa(M, 'madeira', (-w * .49, 0, -d * .47), (w * .34, .022, d * .47), ch=.005); caixa(M, 'madeira', (w * .33, .003, -.022), (w * .49, .019, .022), ch=.005); y = .022; r = R(29)
-    with cor((224, 118, 40)):
-        for i in range(6): M.at(-w * .36 + i * .016, y, d * .22 + r.uniform(-.004, .004), rz=-.5 if i else 0); cilindro(M, 'x-cor', 0, .001 if i else 0, 0, .0125 - i * .0007, .005, seg=9, ch=0); M.pop()
-        M.push(Matrix.Translation((-w * .10, y + .0135, d * .24)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z')); torno(M, 'x-cor', [(-.03, .0125), (.05, .009), (.085, .002)], seg=9); M.pop()
+    with cor((222, 226, 186)):   # (a stalk of the garden's onion, sliced from its root: every people has one)
+        for i in range(5): M.at(-w * .36 + i * .018, y, d * .22 + r.uniform(-.004, .004), rz=-.5 if i else 0); cilindro(M, 'x-cor', 0, .001 if i else 0, 0, .0105, .005, seg=9, ch=0); M.pop()
+    with cor(lambda p: mix((228, 230, 198), (92, 132, 58), min(1, max(0, (p[0] + w * .08) / .07)))):
+        M.push(Matrix.Translation((-w * .10, y + .0105, d * .24)) @ Matrix.Rotation(-math.pi / 2, 4, 'Z')); torno(M, 'x-cor', [(-.03, .0100), (.03, .0092), (.055, .0100)], seg=9, cap1=False); M.pop()
+        for i in range(3): lamina(M, 'x-cor', lambda u, v, i=i: (-w * .10 + .050 + v * (.062 - .008 * i), y + .0105 + (.007 - .008 * v) * (i - .6) + .004 * math.sin(v * 3), d * .24 + (i - 1) * .016 * v + (u - .5) * (.016 - .005 * v)), 1, 2, both=True)
     with cor((206, 222, 164)): ovo(M, 'x-cor', w * .16, y + .024, -d * .1, .03, .0245, seg=9, nv=5)
     with cor((88, 128, 52)):
         for i in range(6): a = i * GA; lamina(M, 'x-cor', lambda u, v: (w * .16 + math.cos(a) * .03 * v - math.sin(a) * (u - .5) * .018, y + .040 + .010 * math.sin(v * 2.5), -d * .1 + math.sin(a) * .03 * v + math.cos(a) * (u - .5) * .018), 1, 3, both=True)
@@ -402,6 +423,72 @@ def tabua_corte(M, w, d, h):
     M.at(w * .02, y, -d * .28, ry=.3)
     with cor((92, 58, 34)): caixa(M, 'x-cor', (.038, 0, -.007), (.105, .013, .011), ch=.003)
     M.pop()
+
+# ------------------------------ the money told and weighed, the yarn, the feast ------------------------------
+def colunas(M, w, d, h):
+    """the coins already told: in columns by the heap, the last one begun, two left over"""
+    r = R(33); e = .0033; rc = .0122; sg = 8 if not M.lod else 12
+    for x, z, n in ((-.068, -.034, 9), (-.037, -.035, 9), (-.006, -.033, 9), (-.067, -.002, 9), (-.036, -.001, 9), (-.005, .000, 9), (.026, -.018, 5)):
+        for y in range(0, n, 3 if not M.lod else n): # (three and three, each lot a hair out of line and of its own shade)
+            q = min(3 if not M.lod else n, n - y)
+            with cor(cinza(r.uniform(.66, 1))): torno(M, 'moeda', [(y * e, rc), ((y + q) * e - .0004, rc)], seg=sg, x=x + r.uniform(-.0014, .0014), z=z + r.uniform(-.0014, .0014), cap0=False, cap1=y + q >= n)
+    for x, z in ((.058, .022), (.040, .034), (.070, -.006)):
+        with cor(cinza(r.uniform(.8, 1))): torno(M, 'moeda', [(0, rc), (e, rc)], seg=sg, x=x, z=z, cap0=False)
+def balanca(M, w, d, h):
+    """the money that is a weight of metal: the foot, the post, the beam that swings on its ring, two pans on their cords, the weight left in one"""
+    torno(M, 'metal', [(0, .046), (.004, .047), (.0085, .044), (.0165, .016), (.04, .0062), (.245, .005), (.252, .0082), (.262, .0044), (.279, .0068), (.288, 0)], seg=10, sharp=40); g = .085; L = .118; cy, cz = .253, .0088
+    P = [(q * L * math.cos(g), cy + q * L * math.sin(g) + .008 * (1 - q * q), cz) for q in (-1, -.5, 0, .5, 1)]; tubo(M, 'metal', P, .004, seg=6, rs=[.0026, .0036, .0044, .0036, .0026])
+    for q, (x, y, z) in ((-1, P[0]), (1, P[4])):
+        yb = y - .152; torno(M, 'metal', [(yb, 0), (yb + .0008, .017), (yb + .005, .030), (yb + .0114, .037), (yb + .0062, .0285), (yb + .0018, 0)], seg=10, x=x, z=z, cap0=False, cap1=False)
+        with cor((150, 104, 62)):
+            for k in range(3): a = k * TAU / 3 + .5 * q; tubo(M, 'x-cor', [(x, y, z), (x + .034 * math.sin(a), yb + .011, z + .034 * math.cos(a))], .0012, seg=3 if not M.lod else 8, caps=False)
+        if q < 0: torno(M, 'metal', [(yb + .002, .009), (yb + .008, .013), (yb + .0145, .0095), (yb + .017, 0)], seg=8, x=x + .004, z=z - .002, cap0=False, cap1=False)
+def novelos(M, w, d, h):
+    """by the loom, the wool of the day: a coiled basket, the balls in it, the spindle stuck in them"""
+    r = .118; H = .100
+    with cor(lambda p: mix((206, 166, 100), (128, 88, 46), .5 + .5 * math.cos(p[1] * 300))): torno(M, 'x-cor', [(0, r * .80), (H * .18, r * .955), (H * .48, r), (H * .82, r * .98), (H, r * .955), (H, r * .905), (H * .52, r * .90), (H * .50, 0)], seg=14, sharp=60, cap1=False)
+    for x, y, z, q, k in ((-.052, .083, -.022, 1, .96), (.040, .080, -.046, .94, .82), (.050, .085, .038, .98, 1), (-.030, .080, .054, .90, .88), (.004, .128, 0, .88, .94)):
+        with cor(lambda p, x=x, y=y, k=k: cinza(k * (.80 + .20 * math.cos((p[0] - x) * 130 + (p[1] - y) * 170)))): ovo(M, 'tinto', x, y, z, .046 * q, .046 * q, seg=8 if not M.lod else 12, nv=5 if not M.lod else 4)
+    A, B = (.030, .060, .010), (.118, .268, .098); at = lambda t: tuple(a + (b - a) * t for a, b in zip(A, B))
+    with cor((150, 100, 58)): tubo(M, 'x-cor', [at(0), at(1)], .0034, seg=4 if not M.lod else 8); tubo(M, 'x-cor', [at(.22), at(.26)], .0132, seg=8)
+    with cor(cinza(.92)): tubo(M, 'tinto', [at(.30), at(.40), at(.70)], .010, seg=6, rs=[.0055, .0145, .0046])
+def gomo(tipo):
+    """a length of garland (.42 m), to be hung one after another from column to column: the leaves all one way on the rope; roses in it, or — in the cold — cones and red berries"""
+    def f(M, w, d, h):
+        L, y0 = .42, .108; r = R(61); n = 28 if not M.lod else 11
+        with cor((38, 60, 30)): M.push(Matrix.Translation((0, y0, 0)) @ Matrix.Rotation(math.pi / 2, 4, 'Z')); torno(M, 'x-cor', [(-L / 2, .026), (L / 2, .026)], seg=6 if not M.lod else 10, cap0=False, cap1=False); M.pop()
+        for i in range(n):
+            x = -L / 2 + L * (i + .3) / n; a = i * GA; t = r.uniform(.34, .80); ry, rz = math.cos(a), math.sin(a); k = r.uniform(.88, 1.04) * (1 if not M.lod else 1.12); c = mix((44, 82, 34), (128, 154, 68), r.random())
+            def fo(u, v, x=x, ry=ry, rz=rz, t=t, k=k): s = (u - .5) * .033 * k * math.sin(math.pi * min(.985, v * .84 + .145)); l = v * .084 * k; o = .020 + l * math.sin(t) + .008 * v * v - .010 * abs(u - .5); return (x + l * math.cos(t), y0 + ry * o - rz * s, rz * o + ry * s)
+            with cor(lambda p, c=c: mix(c, (164, 178, 98), .25 * manchas(p, 60))): lamina(M, 'x-cor', fo, 1, 2, both=True)
+        def em(x, a, o): return Matrix.Translation((x, y0 + math.cos(a) * o, math.sin(a) * o)) @ Vector((0, 1, 0)).rotation_difference(Vector((0, math.cos(a), math.sin(a)))).to_matrix().to_4x4()
+        if tipo == 'flores':
+            for j, (x, a, q) in enumerate(((-.150, 1.15, 1), (-.010, 1.75, 1), (.125, .75, 1), (-.080, 2.35, .76), (.060, 1.20, .76), (.185, 2.05, .76), (-.045, .35, .76))):
+                if M.lod and j in (3, 6): continue
+                c0, c1 = ((112, 22, 38), (214, 78, 98)) if q == 1 else ((208, 160, 130), (246, 234, 214)); M.push(em(x, a, .032))
+                with cor(lambda p, c0=c0, c1=c1, q=q: mix(c0, c1, min(1, .35 + .65 * manchas(p, 90)))): torno(M, 'x-cor', [(0, .029 * q), (.012 * q, .032 * q), (.025 * q, .016 * q), (.024 * q, 0)] if not M.lod else [(0, .029 * q), (.012 * q, .032 * q), (.022 * q, .022 * q), (.027 * q, .010 * q), (.024 * q, 0)], seg=6 if not M.lod else 10, sharp=30, cap0=False, cap1=False)
+                M.pop()
+        else:
+            for x, a in ((-.130, 1.2), (.020, 1.9), (.150, .9)):
+                M.push(em(x, a, .046) @ Matrix.Rotation(-1.15, 4, 'Z'))
+                with cor(lambda p: mix((66, 42, 24), (170, 122, 78), manchas(p, 150))): torno(M, 'x-cor', [(-.030, .004), (-.022, .0175), (-.006, .0215), (.012, .0178), (.034, 0)], seg=6 if not M.lod else 10, sharp=30, cap0=False, cap1=False)
+                M.pop()
+            for x, a in ((-.190, 1.9), (-.065, .8), (-.020, 2.5), (.080, 1.25), (.110, 2.4)):
+                M.push(em(x, a, .036))
+                with cor((172, 28, 30)): [ovo(M, 'x-cor', bx, by, bz, .0072, .0072, seg=4 if not M.lod else 8, nv=2) for bx, by, bz in ((0, .011, 0), (.011, .007, .004), (-.009, .008, -.005))[:3 if not M.lod else 1]]
+                M.pop()
+    return f
+def laco(M, w, d, h):
+    """the ribbon that ties it: a knot, two loops, two tails that hang and turn (its back at z = 0)"""
+    y0 = .400
+    def faixa(pts, dirs, n, forma, k=1.0):
+        P = curva(pts, n + 1); D = curva(dirs, n + 1)
+        def f(u, v): i = min(n, int(round(v * n))); s = (u - .5) * .038 * forma(i / n); return tuple(P[i][a] + D[i][a] * s for a in range(3))
+        with cor(lambda p: cinza(k * (.80 + .20 * math.cos(p[1] * 60 + p[0] * 40)))): lamina(M, 'tinto', f, 2, n, both=True, uvs=(.038, .3))
+    al = lambda q: .34 + .66 * max(0.0, math.sin(math.pi * q)) ** .55; pd = lambda q: .42 + .58 * min(1, q / .22) ** .7
+    faixa([(.004, y0, .020), (.046, y0 + .016, .040), (.100, y0 + .018, .038), (.126, y0 + .002, .024), (.102, y0 - .010, .010), (.048, y0 - .004, .008), (.004, y0, .012)], [(0, 1, .1)] * 7, 8, al); faixa([(-.004, y0, .020), (-.042, y0 + .010, .042), (-.092, y0 + .004, .040), (-.116, y0 - .016, .026), (-.094, y0 - .024, .011), (-.046, y0 - .010, .008), (-.004, y0, .012)], [(.1, .99, .1)] * 7, 8, al)
+    faixa([(.004, y0 - .004, .020), (.026, y0 - .070, .026), (.050, y0 - .170, .012), (.046, y0 - .270, .020), (.066, y0 - .385, .010)], [(1, 0, .2), (1, .1, -.25), (1, .1, .45), (1, .1, -.3), (1, .1, .25)], 6, pd, .94); faixa([(-.004, y0 - .004, .020), (-.024, y0 - .060, .028), (-.036, y0 - .140, .014), (-.056, y0 - .220, .020), (-.054, y0 - .310, .010)], [(1, 0, -.2), (1, -.1, .3), (1, -.1, -.4), (1, -.1, .3), (1, -.1, -.2)], 6, pd, .94)
+    with cor(cinza(.82)): torno(M, 'tinto', [(y0 - .019, .009), (y0, .015), (y0 + .019, .009)], seg=8, z=.016, sharp=80)
 
 # (kind, w, d, h, the builder, how it rests)
 M3 = {'p': (0.13, 0.11, 0.035), 'm': (0.21, 0.18, 0.07), 'g': (0.29, 0.24, 0.115)}
@@ -415,6 +502,7 @@ TABLE = [(f'moedas-{f}-{t}', *M3[t], monte(f, t), 'base') for f in ('disco', 'an
     ('tabuas-barro', 0.26, 0.17, 0.095, tabuas_barro, 'base'), ('tabuas-barro-1', 0.11, 0.14, 0.03, tabua_barro, 'base'), ('tabua-barro', 0.13, 0.165, 0.032, tabua_barro, 'base'),
     ('varas-conta', 0.30, 0.12, 0.04, varas, 'base'), ('nos-conta', 0.26, 0.20, 0.015, nos, 'base'), ('tinteiro', 0.15, 0.09, 0.14, tinteiro, 'base'), ('estilete', 0.14, 0.015, 0.012, estilete, 'base'), ('selo', 0.10, 0.05, 0.065, selo, 'base'),
     ('mastro', 0.62, 0.62, 2.35, mastro, 'base'), ('manto', 0.44, 0.16, 0.95, manto, 'pende'), ('trouxa', 0.32, 0.28, 0.22, trouxa, 'base'), ('manta-dobrada', 0.42, 0.30, 0.09, manta, 'base'), ('roupa-dobrada', 0.36, 0.27, 0.12, roupa, 'base'),
-    ('brinquedo', 0.20, 0.07, 0.16, brinquedo, 'base'), ('vaso-flores', 0.26, 0.26, 0.36, vaso_flores, 'base'), ('cebolas', 0.14, 0.10, 0.50, cebolas, 'pende'), ('tabua-corte', 0.36, 0.22, 0.075, tabua_corte, 'base'),
+    ('brinquedo', 0.20, 0.07, 0.16, brinquedo, 'base'), ('vaso-flores', 0.26, 0.26, 0.36, vaso_flores, 'base'), ('cebolas', 0.14, 0.10, 0.50, cebolas, 'pende'), ('pimentas', 0.14, 0.10, 0.46, pimentas, 'pende'), ('carne-tiras', 0.24, 0.09, 0.40, carne_tiras, 'pende'), ('tabua-corte', 0.36, 0.22, 0.075, tabua_corte, 'base'),
+    ('moedas-colunas', 0.19, 0.13, 0.045, colunas, 'base'), ('balanca', 0.32, 0.10, 0.30, balanca, 'base'), ('novelos', 0.30, 0.26, 0.29, novelos, 'base'), ('guirlanda-gomo', 0.60, 0.22, 0.22, gomo('flores'), 'base'), ('guirlanda-ramo', 0.60, 0.22, 0.22, gomo('ramos'), 'base'), ('guirlanda-laco', 0.28, 0.10, 0.45, laco, 'base'),
 ]
-GRANDES = {f'moedas-{f}-g' for f in ('disco', 'anel', 'barra', 'fio', 'grao')} | {'mastro', 'vaso-flores', 'livro-aberto', 'rolo-aberto', 'tabuleta-aberta', 'livros', 'tabuas-barro', 'plumas-feixe', 'cebolas', 'tecidos', 'tigela-contas'}
+GRANDES = {f'moedas-{f}-g' for f in ('disco', 'anel', 'barra', 'fio', 'grao')} | {'mastro', 'vaso-flores', 'livro-aberto', 'rolo-aberto', 'tabuleta-aberta', 'livros', 'tabuas-barro', 'plumas-feixe', 'cebolas', 'pimentas', 'tecidos', 'tigela-contas'}

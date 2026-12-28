@@ -152,7 +152,7 @@ DECO = {
 }
 PODER = ('saco-selado', 'lingote', 'lingotes', 'lingote-boi', 'cofrinho', 'tigela-contas', 'presas', 'rolo-pano', 'tecidos', 'pele-rolo', 'plumas-feixe', 'pote-selado', 'rolos', 'rolos-1', 'rolo-aberto', 'tabuletas',
          'tabuletas-1', 'tabuleta-aberta', 'livros', 'livros-1', 'livro-aberto', 'tabuas-barro', 'tabuas-barro-1', 'tabua-barro', 'varas-conta', 'nos-conta', 'tinteiro', 'estilete', 'selo', 'mastro', 'manto', 'trouxa',
-         'manta-dobrada', 'roupa-dobrada', 'brinquedo', 'vaso-flores', 'cebolas', 'tabua-corte', 'moedas-colunas', 'balanca', 'novelos', 'guirlanda-gomo', 'guirlanda-ramo', 'guirlanda-laco')
+         'manta-dobrada', 'roupa-dobrada', 'brinquedo', 'vaso-flores', 'cebolas', 'pimentas', 'carne-tiras', 'tabua-corte', 'moedas-colunas', 'balanca', 'novelos', 'guirlanda-gomo', 'guirlanda-ramo', 'guirlanda-laco')
 DECO.update({k: 'poder' for k in PODER}); DECO.update({f'moedas-{f}-{t}': 'poder' for f in ('disco', 'anel', 'barra', 'fio', 'grao') for t in ('p', 'm', 'g')})
 def familia(lib, kind):
     """the family a kind's models are in (lib 'movel' or 'deco'), and whether a line of this module said it"""

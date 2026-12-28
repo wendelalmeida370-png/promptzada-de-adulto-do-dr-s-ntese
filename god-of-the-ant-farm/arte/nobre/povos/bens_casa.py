@@ -39,7 +39,7 @@ def lacre(b, nome, R=.0155, e=.0060, seed=1, **k):
         r, a = np.meshgrid(np.linspace(0, 1, nr), np.linspace(0, TAU, na + 1), indexing='ij'); ro = R * (1 + .07 * np.cos(3 * a + seed) + .05 * np.cos(5 * a + 2 * seed) + .02 * np.cos(9 * a)); X, Y = r * ro * np.cos(a), r * ro * np.sin(a); z = e * np.sqrt(np.clip(1 - r ** 5, 0, 1)); fu = passo(.72, .62, r); z = z - .34 * e * fu
         if det: z = z + .26 * e * estrela(X, Y, R * .56) * fu + .10 * e * passo(.05, .02, np.abs(r - .60)) + .0005 * (t.ruido(np.stack([X, Y, 0 * X + seed], -1).astype(F32), .004, seed, 2) - .5)
         return fora(f.limpa(f.grade(np.stack([X, Y, z], -1), uv=np.stack([X, Y], -1))), (0, 0, -.1))
-    k.setdefault('gaiola', .0048); return b.poe(nome, gr(n_(46), n_(150), True), f.fecha_normais(gr(3, 9, False), 80), **k)
+    k.setdefault('gaiola', .0048); return b.poe(nome, gr(n_(46), n_(150), True), f.fecha_normais(gr(3, 14, False), 80), **k)
 
 
 # ------------------------------ the sealed bag ------------------------------
@@ -58,7 +58,7 @@ def saco(b):
                 du = ((A_ - g + math.pi) % TAU - math.pi) * .075; dv = (Y - yy) * 1.06; q1, q2 = du * math.cos(ro) + dv * math.sin(ro), (-du * math.sin(ro) + dv * math.cos(ro)) / k; b_ = np.maximum(b_, al * passo(1.07, .90, np.hypot(q1, q2) / .0113))
             R = R + b_ * fr * passo(.66, .5, y) - .0006 * fr * passo(.0, .1, y) + .0016 * (t.ruido(np.stack([A_ * .075, Y, 0 * Y], -1).astype(F32), .016, 5, 3) - .5) * passo(.75, .4, y)
         X = np.stack([R * np.sin(A_), Y, R * np.cos(A_) * .90], -1); m = f.limpa(f.grade(X, uv=np.stack([A_ * .075, V_ * s0[-1]], -1))); m.V = incl(m.V); return m
-    b.poe('saco', pele(n_(420, 60), np.linspace(0, 1, n_(300, 60)), True), f.fecha_normais(pele(16, [0, .10, .24, .39, .50, .575, .66, it, .82, 1.0], False), 89), id=10, gaiola=.0095, peso=1.0)
+    b.poe('saco', pele(n_(420, 60), np.linspace(0, 1, n_(300, 60)), True), f.fecha_normais(pele(22, [0, .10, .24, .39, .50, .575, .66, it, .82, 1.0], False), 89), id=10, gaiola=.0095, peso=1.0)
     # its cord: twice round the neck, a knot, its two ends
     C = B.roda(Rn + .0012, n_(260, 60), yn - .0030, 0, 2.06, .0062, False); anel = corda(C, .0024, .0085); no = junta([corda(via([(x0, yn + .001, Rn + .0005), (x0 * -.4, yn + .004, Rn + .0046), (-x0, yn - .003, Rn + .003)], n_(40, 12)), .0024, .0085) for x0 in (.0055, -.0055)]); lv = f.torno_leve([(Rn + .0005, yn - .0062), (Rn + .0044, yn - .0030), (Rn + .0044, yn + .0042), (Rn + .0005, yn + .0070)], 9, quina=89)
     for m in (anel, no, lv): m.V = incl(m.V)
@@ -136,7 +136,7 @@ def cofrinho(b):
 def contas(b):
     """A bowl turned in wood, heaped with drilled beads; a strand of them gone over its rim."""
     R, H = .064, .056; K = [(.40, 0), (.44, .06), (.47, .10), (.80, .46), (.97, .86), (1.0, .97), (.965, 1.0), (.90, .95), (.72, .55), (.52, .36), (.0, .30)]; P = np.array(K) * [R, H]
-    pr = liso(P, n_(170, 44)); tor = f.torno(pr, n_(330, 60), lambda u, v, a, y: .00018 * np.sin(v * 1400 + .3 * np.sin(a * 3)) - .0010 * passo(.0014, .0004, np.abs(y - H * .74)) * (v < .075) + .0006 * (t.ruido(np.stack([u, v, 0 * u], -1).astype(F32), .02, 3, 2) - .5)); b.poe('tigela-pau', tor, f.torno_leve(np.array([K[i] for i in (0, 3, 4, 6, 8, 10)]) * [R, H], 15), id=32, gaiola=.0075, peso=1.0); b.monta('tigela', ('tigela-pau', np.eye(4)), lod=60)
+    pr = liso(P, n_(170, 44)); tor = f.torno(pr, n_(330, 60), lambda u, v, a, y: .00018 * np.sin(v * 1400 + .3 * np.sin(a * 3)) - .0010 * passo(.0014, .0004, np.abs(y - H * .74)) * (v < .075) + .0006 * (t.ruido(np.stack([u, v, 0 * u], -1).astype(F32), .02, 3, 2) - .5)); b.poe('tigela-pau', tor, f.torno_leve(np.array([K[i] for i in (0, 3, 4, 6, 8, 10)]) * [R, H], 22), id=32, gaiola=.0075, peso=1.0); b.monta('tigela', ('tigela-pau', np.eye(4)), lod=60)
     rc = .0046
     def esf(nu, nv, furo=True):
         u, v = np.meshgrid(np.linspace(0, TAU, nu + 1), np.linspace(0, math.pi, nv), indexing='ij'); h = passo(.40, .28, v) if furo else 0 * v; r_ = 1 - .55 * h; return f.limpa(f.grade(np.stack([np.sin(v) * np.sin(u), 1 + np.cos(v) * r_, np.sin(v) * np.cos(u)], -1) * rc, uv=np.stack([u * rc, v * rc], -1)))
@@ -152,7 +152,7 @@ def contas(b):
         for i in range(n):
             m = altas[r_.integers(4)].copia(); m.V = m.V - [0, rc, 0]; m = m.move(T(X[i, 0], domo(np.hypot(*X[i])) + dy - rc * .55 + r_.uniform(-.0011, .0011), X[i, 1], *(r_.uniform(0, TAU, 3)))); al.append(tom(m, r_.uniform(.35, 1.0)))
     ro, A_ = np.meshgrid(np.linspace(0, 1, n_(26, 10)), np.linspace(0, TAU, n_(80, 24) + 1), indexing='ij'); al.append(tom(acima(f.limpa(f.grade(np.stack([ro * ra * np.sin(A_), domo(ro * ra) - .012, ro * ra * np.cos(A_)], -1)))), .2))
-    b.poe('contas-monte', junta(*al), f.torno_leve([(ra * 1.02, H * .70), (ra * 1.0, H * .80 + .0020), (ra * .70, float(domo(ra * .70)) + .0006), (ra * .34, float(domo(ra * .34)) + .0008), (0, float(domo(0)) + .0008)], 15, quina=89), id=33, gaiola=.0065, peso=1.5)
+    b.poe('contas-monte', junta(*al), f.torno_leve([(ra * 1.02, H * .70), (ra * 1.0, H * .80 + .0020), (ra * .70, float(domo(ra * .70)) + .0006), (ra * .34, float(domo(ra * .34)) + .0008), (0, float(domo(0)) + .0008)], 20, quina=89), id=33, gaiola=.0065, peso=1.5)
     # the strand: from the heap over the rim, down its side and along the board
     C = via([(.004, H + .012, .012), (.024, H + .0125, .028), (.0410, H + .0080, .0425), (.0500, H * .80, .0505), (.0505, H * .42, .0520), (.0500, .0085, .0535), (.0560, rc, .0600), (.0400, rc, .0730), (.0180, rc, .0745), (.0000, rc, .0690)], 900); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]; n = int(L[-1] / (2 * rc * 1.03)); q = np.stack([np.interp(np.arange(n) * 2 * rc * 1.03, L, C[:, i]) for i in range(3)], 1); fio = [T(*(p - [0, rc, 0]), r_.uniform(0, TAU)) for p in q]
     b.monta('contas', ('contas-monte', np.eye(4)), ('conta', *fio), lod=190); b.perto['contas'] = [((.02, .06, .03), .20, 25, 30)]
@@ -164,19 +164,19 @@ def presas(b):
     w, d = .60, .21; n = 9; L = w - .02; x = np.linspace(-.5, .5, 13); C = np.stack([x * L, 0 * x + .031 + .006 * (x + .5), (.5 - 4 * x ** 2 * 1.0) * d * .36], 1); rs = lambda s: .0310 * (1 - .90 * s ** 1.55) * (1 + .015 * np.sin(s * 7)); Ch = via(C, n_(460, 60)); sh = np.linspace(0, 1, len(Ch)); th = np.arange(n_(110, 24)) / n_(110, 24) * TAU
     def rel(u, v): s = u / u.max(); a = v / v.max() * TAU; p = np.stack([u * .10, np.cos(a) * .03, np.sin(a) * .03], -1).astype(F32); fe = passo(.018, .0, np.abs(t.ruido(p, .012, 3, 2) - .5)) * passo(.45, .7, t.ruido(p, .05, 5, 2)); return -.0009 * fe * passo(.86, .70, s) + .0010 * (t.ruido(np.stack([u * .35, np.cos(a) * .03, np.sin(a) * .03], -1).astype(F32), .024, 7, 2) - .5) + .00022 * (t.ruido(np.stack([u * .06, np.cos(a) * .03, np.sin(a) * .03], -1).astype(F32), .0022, 8, 1) - .5) - .0007 * passo(.0016, .0, np.abs(u - .055 - .003 * np.sin(a)))
     al = f.varre(np.stack([np.cos(th), np.sin(th)], 1), Ch, escala=rs(sh), up=(0, 1, 0), relevo=rel, tampas=False); oco = f.varre(np.stack([np.cos(th), np.sin(th)], 1), via([Ch[0] - 0 * Ch[0], Ch[0] + (Ch[1] - Ch[0]) / np.linalg.norm(Ch[1] - Ch[0]) * .045], 12), escala=np.linspace(.92, .25, 12) * rs(0) , up=(0, 1, 0), tampas=False); oco.F = oco.F[:, ::-1]
-    cl = np.array([0, .02, .12, .24, .36, .48, .60, .72, .84, .94, 1.0]); Cl = np.stack([np.interp(cl, sh, Ch[:, i]) for i in range(3)], 1); le = f.vara(f.redonda(9), Cl, escala=rs(cl) * 1.02, up=(0, 1, 0)); b.poe('presa', junta(al, oco), f.fecha_normais(le, 89), id=34, gaiola=.0050, peso=.9)
+    cl = np.array([0, .02, .12, .24, .36, .48, .60, .72, .84, .94, 1.0]); Cl = np.stack([np.interp(cl, sh, Ch[:, i]) for i in range(3)], 1); le = f.vara(f.redonda(12), Cl, escala=rs(cl) * 1.02, up=(0, 1, 0)); b.poe('presa', junta(al, oco), f.fecha_normais(le, 89), id=34, gaiola=.0050, peso=.9)
     # (the root's end: a rim, and the dark of the hollow)
-    tg = f.nrm(Ch[1] - Ch[0]); r0 = rs(0); a = np.linspace(0, TAU, n_(80, 20) + 1); ro, A_ = np.meshgrid(np.linspace(0, 1, n_(30, 8)), a, indexing='ij'); z = -.030 * passo(.86, .55, ro) + .0008 * np.sin(A_ * 5); top = fora(f.limpa(f.grade(np.stack([np.cos(A_) * ro * r0, np.sin(A_) * ro * r0, z], -1))), (0, 0, -.2)); ro, A_ = np.meshgrid([0, 1.0], np.linspace(0, TAU, 8), indexing='ij'); lt = fora(f.limpa(f.grade(np.stack([np.cos(A_) * ro * r0, np.sin(A_) * ro * r0, 0 * ro], -1), uv=np.stack([np.cos(A_) * ro * r0, np.sin(A_) * ro * r0], -1))), (0, 0, -.2)); M = np.eye(4); u_ = f.nrm(np.cross([0, 1.0, 0], -tg)); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = u_, np.cross(-tg, u_), -tg, Ch[0]
+    tg = f.nrm(Ch[1] - Ch[0]); r0 = rs(0); a = np.linspace(0, TAU, n_(80, 20) + 1); ro, A_ = np.meshgrid(np.linspace(0, 1, n_(30, 8)), a, indexing='ij'); z = -.030 * passo(.86, .55, ro) + .0008 * np.sin(A_ * 5); top = fora(f.limpa(f.grade(np.stack([np.cos(A_) * ro * r0, np.sin(A_) * ro * r0, z], -1))), (0, 0, -.2)); ro, A_ = np.meshgrid([0, 1.0], np.linspace(0, TAU, 13), indexing='ij'); lt = fora(f.limpa(f.grade(np.stack([np.cos(A_) * ro * r0, np.sin(A_) * ro * r0, 0 * ro], -1), uv=np.stack([np.cos(A_) * ro * r0, np.sin(A_) * ro * r0], -1))), (0, 0, -.2)); M = np.eye(4); u_ = f.nrm(np.cross([0, 1.0, 0], -tg)); M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = u_, np.cross(-tg, u_), -tg, Ch[0]
     b.poe('presa-raiz', top, lt, id=34, gaiola=.034, peso=1.0); M2 = T(.010, .036, .006, math.pi, .0, .0) @ T(0, 0, 0, 0, .16, 0); I = np.eye(4); b.monta('presas', ('presa', I, M2), ('presa-raiz', M, M2 @ M), lod=84); b.perto['presas'] = [((-.20, .04, 0), .30, -40, 22)]
 def balanca(b):
     """Where the money is a weight of metal it is told on this: a foot, a post, a beam that swings on its ring, two pans on their cords, the weight left in one."""
     H = .268; po = np.array([(.0460, 0), (.0470, .0040), (.0440, .0085), (.0300, .0120), (.0160, .0165), (.0085, .0260), (.0062, .0400), (.0078, .0440), (.0062, .0480), (.0056, .1500), (.0076, .1545), (.0056, .1590), (.0050, .2450), (.0082, .2500), (.0082, .2560), (.0044, .2620), (.0060, .2720), (.0068, .2790), (.0, .2880)])
-    b.poe('bal-poste', tom(f.torno(liso(po, n_(620, 120)), n_(130, 30), lambda u, v, a, y: .0007 * np.abs(np.sin(a * 8)) * passo(.0095, .0110, y) * passo(.0215, .0180, y) - .0005 * passo(.0007, .0002, np.abs(y - .0060))), .6), f.torno_leve(po[[0, 2, 4, 6, 12, 13, 15, 17, 18]], 9, quina=60), id=37, gaiola=.0045, peso=1.2)
+    b.poe('bal-poste', tom(f.torno(liso(po, n_(620, 120)), n_(130, 30), lambda u, v, a, y: .0007 * np.abs(np.sin(a * 8)) * passo(.0095, .0110, y) * passo(.0215, .0180, y) - .0005 * passo(.0007, .0002, np.abs(y - .0060))), .6), f.torno_leve(po[[0, 2, 4, 6, 12, 13, 15, 17, 18]], 14, quina=60), id=37, gaiola=.0045, peso=1.2)
     g = .085; dx = np.array([math.cos(g), math.sin(g), 0]); L = .118; x = np.linspace(-1, 1, n_(300, 60)); cur = lambda q: np.stack([q * L, .0080 * (1 - q * q) + .0055 * np.abs(q) ** 6, 0 * q], 1); R_ = T(0, .2530, .0088, 0, 0, g); es = lambda q: np.stack([.0042 * (1 - .52 * np.abs(q) ** 1.2) + .0012 * passo(.93, .985, np.abs(q)), .0032 * (1 - .40 * np.abs(q)) + .0008 * passo(.93, .985, np.abs(q))], 1)
     xl = np.array([-1.0, -.55, 0, .55, 1.0]); b.poe('bal-braco', tom(f.varre(f.redonda(n_(26, 10)), cur(x), escala=es(x), up=(0, 0, 1), relevo=lambda u, v: -.0005 * passo(.0010, .0002, np.abs((u + .002) % .0105 - .00525))), .6), f.vara(f.redonda(5), cur(xl), escala=es(xl) * 1.12, up=(0, 0, 1), pontas=True), id=37, gaiola=.0036, peso=1.4)
     b.poe('bal-anel', tom(f.varre(f.redonda(n_(14, 7), .0012), B.roda(.0085, n_(60, 18)), fecha=True, up=(0, 1, 0)), .6), tubo_leve(B.roda(.0085, 6), .0016, 3, True), id=37, gaiola=.0020, peso=1.2)
-    pr = np.array([(0, 0), (.0170, .0008), (.0300, .0050), (.0362, .0112), (.0372, .0118), (.0350, .0112), (.0285, .0062), (.0160, .0022), (.0, .0016)]); b.poe('bal-prato', tom(f.torno(liso(pr, n_(190, 44)), n_(200, 40), lambda u, v, a, y: .0004 * (t.ruido(np.stack([u, v, 0 * u], -1).astype(F32), .006, 4, 2) - .5) - .0004 * passo(.0006, .0002, np.abs((v % .012) - .006))), .6), f.torno_leve(pr[[0, 2, 4, 6, 8]], 10, quina=70), id=37, gaiola=.0030, peso=1.3)
-    pe = np.array([(.0090, 0), (.0125, .0030), (.0130, .0070), (.0095, .0125), (.0, .0150)]); b.poe('bal-peso', tom(f.torno(liso(pe, n_(60, 20)), n_(70, 20), lambda u, v, a, y: -.0007 * passo(.0010, .0003, np.abs(y - .0088))), .6), f.torno_leve(pe[[0, 2, 3, 4]], 7, quina=80), id=37, gaiola=.0026, peso=1.4)
+    pr = np.array([(0, 0), (.0170, .0008), (.0300, .0050), (.0362, .0112), (.0372, .0118), (.0350, .0112), (.0285, .0062), (.0160, .0022), (.0, .0016)]); b.poe('bal-prato', tom(f.torno(liso(pr, n_(190, 44)), n_(200, 40), lambda u, v, a, y: .0004 * (t.ruido(np.stack([u, v, 0 * u], -1).astype(F32), .006, 4, 2) - .5) - .0004 * passo(.0006, .0002, np.abs((v % .012) - .006))), .6), f.torno_leve(pr[[0, 2, 4, 6, 8]], 18, quina=70), id=37, gaiola=.0030, peso=1.3)
+    pe = np.array([(.0090, 0), (.0125, .0030), (.0130, .0070), (.0095, .0125), (.0, .0150)]); b.poe('bal-peso', tom(f.torno(liso(pe, n_(60, 20)), n_(70, 20), lambda u, v, a, y: -.0007 * passo(.0010, .0003, np.abs(y - .0088))), .6), f.torno_leve(pe[[0, 2, 3, 4]], 12, quina=80), id=37, gaiola=.0026, peso=1.4)
     pontas = [(R_ @ np.array([*cur(np.array([q]))[0] * [1, 1, 1], 1.0]))[:3] for q in (-1, 1)]; pratos, fios, pesos = [], [], []
     for (px, py, pz), q in zip(pontas, (-1, 1)):
         yb = py - .152; pratos.append(T(px, yb, pz, .4 * q)); ag = [k * TAU / 3 + .5 * q for k in range(3)]; fios += [np.array([(px, py - .001, pz), (px + .0345 * math.sin(a) * .97, yb + .0114, pz + .0345 * math.cos(a) * .97)]) for a in ag]
@@ -188,12 +188,12 @@ def pote(b):
     """A jar of what is worth its weight: a belt of thumbed clay, a cloth tied over the mouth and its skirt of folds."""
     R, h = .0715, .184; H = h * .86; K = [(.50, 0), (.60, .055), (.86, .24), (.985, .46), (.965, .62), (.80, .78), (.62, .885), (.575, .93), (.60, .97), (.655, 1.0), (.50, 1.0)]; P = np.array(K) * [R, H]; pr = liso(P, n_(190, 50))
     def rel(u, v, a, y): q = np.stack([u, v, 0 * u], -1).astype(F32); return .00016 * np.sin(v * 900 + 1.5 * np.sin(a * 2)) * (.4 + 1.2 * t.ruido(q, .05, 5, 1)) + .0014 * (t.ruido(q, .035, 2, 3) - .5) + .0028 * passo(.0052, .0010, np.abs(y - H * .66)) * (.35 + .65 * np.abs(np.sin(a * 15)) ** .7) - .0010 * passo(.0011, .0002, np.abs(y - H * .58)) - .0010 * passo(.0011, .0002, np.abs(y - H * .54 - .0024 * np.sin(a * 12)))
-    b.poe('pote-barro', f.torno(pr, n_(420, 70), rel), f.torno_leve(np.array([K[i] for i in (0, 2, 3, 4, 6, 9)]) * [R, H], 13, quina=89), id=35, gaiola=.0060, peso=.95); b.monta('pote', ('pote-barro', np.eye(4)), lod=62)
+    b.poe('pote-barro', f.torno(pr, n_(420, 70), rel), f.torno_leve(np.array([K[i] for i in (0, 2, 3, 4, 6, 9)]) * [R, H], 20, quina=89), id=35, gaiola=.0060, peso=.95); b.monta('pote', ('pote-barro', np.eye(4)), lod=62)
     # the cloth: over the mouth, drawn in by its cord, a skirt below it
     yc = H * .945; S = [(0, .994 * h), (.30 * R, .992 * h), (.60 * R, .978 * h), (.690 * R, .962 * h), (.705 * R, H * .985), (.640 * R, yc), (.700 * R, H * .915), (.830 * R, H * .865), (.900 * R, H * .815)]; pr = liso(S, n_(130, 40))[::-1]
     def rs(u, v, a, y): s = passo(.985 * H, .84 * H, y); ac = a + .10 * np.sin(3 * a + 1); lo = np.sin(ac * 13 + 1.5 * np.sin(y * 60)); return .0060 * s * lo * passo(.93 * H, .83 * H, y) + .0014 * lo * passo(.92 * H, .96 * H, y) + .0008 * (t.ruido(np.stack([u, v, 0 * u], -1).astype(F32), .012, 5, 2) - .5)
-    m = f.torno(pr, n_(420, 70), rs); m.V[:, 1] += .0050 * np.sin(np.arctan2(m.V[:, 0], m.V[:, 2]) * 6.5 + 1) * passo(H * .90, H * .82, m.V[:, 1]); le = f.torno_leve(np.array([S[i] for i in (8, 7, 5, 3, 0)]), 13, quina=89); vz = m.copia(); vz.F = vz.F[:, ::-1]; b.poe('pote-pano', m, le, id=36, gaiola=.0100, peso=1.1)
-    C = B.roda(.665 * R, n_(260, 60), yc - .0030, 0, 2.05, .0058, False); b.poe('pote-corda', [corda(C, .0024, .008), corda(via([(0, yc, .66 * R), (.010, yc - .008, .74 * R), (.013, yc - .030, .99 * R)], n_(80, 20)), .0019, .008), corda(via([(0, yc, .66 * R), (-.012, yc - .010, .74 * R), (-.019, yc - .024, .94 * R)], n_(80, 20)), .0019, .008)], f.torno_leve([(.65 * R, yc - .0065), (.73 * R, yc - .003), (.73 * R, yc + .0035), (.66 * R, yc + .0068)], 9, quina=89), id=11, gaiola=.0055, peso=1.1)
+    m = f.torno(pr, n_(420, 70), rs); m.V[:, 1] += .0050 * np.sin(np.arctan2(m.V[:, 0], m.V[:, 2]) * 6.5 + 1) * passo(H * .90, H * .82, m.V[:, 1]); le = f.torno_leve(np.array([S[i] for i in (8, 7, 5, 3, 0)]), 20, quina=89); vz = m.copia(); vz.F = vz.F[:, ::-1]; b.poe('pote-pano', m, le, id=36, gaiola=.0100, peso=1.1)
+    C = B.roda(.665 * R, n_(260, 60), yc - .0030, 0, 2.05, .0058, False); b.poe('pote-corda', [corda(C, .0024, .008), corda(via([(0, yc, .66 * R), (.010, yc - .008, .74 * R), (.013, yc - .030, .99 * R)], n_(80, 20)), .0019, .008), corda(via([(0, yc, .66 * R), (-.012, yc - .010, .74 * R), (-.019, yc - .024, .94 * R)], n_(80, 20)), .0019, .008)], f.torno_leve([(.65 * R, yc - .0065), (.73 * R, yc - .003), (.73 * R, yc + .0035), (.66 * R, yc + .0068)], 16, quina=89), id=11, gaiola=.0055, peso=1.1)
     b.monta('pote-pano', ('pote-pano', np.eye(4)), ('pote-corda', np.eye(4)), lod=50); b.perto['pote'] = [((0, .10, 0), .30, 14, 20)]; b.perto['pote-pano'] = [((0, .16, 0), .16, 14, 28)]
 
 
@@ -270,7 +270,7 @@ def trouxa(b):
         a = np.linspace(0, TAU, na + 1); q = np.stack([PchipInterpolator(s0, P[:, i])(np.asarray(v) * s0[-1]) for i in (0, 1)], 1); A_, R = np.meshgrid(a, q[:, 0], indexing='ij'); Y = np.broadcast_to(q[:, 1], A_.shape).copy(); y = Y / hb; qd = np.abs(np.cos(2 * (A_ - .5))) ** 1.6; R = R * (1 + .055 * np.cos(2 * A_ + 1) * (1 - y) + .05 * np.sin(3 * A_ + 2) * (1 - y) * passo(0, .3, y)); Y = Y + .012 * np.sin(2 * A_ + .3) * passo(.2, .7, y) * (1 - y) * 2
         if det: am = .22 * passo(.10, 1.0, y); ac = A_ + .13 * np.sin(4 * A_ + y * 3) + .05 * np.sin(9 * A_ + 2); lo = np.abs(np.cos(ac * 8 + 2.2 * np.sin(y * 5 + A_ * 2))) ** 1.3; q_ = np.stack([np.sin(A_) * .13, Y, np.cos(A_) * .13], -1).astype(F32); R = R * (1 - am * (1 - lo) * (.45 + .75 * t.ruido(q_, .06, 3, 2))) + .0060 * (t.ruido(q_, .045, 4, 2) - .5) + .0016 * (t.ruido(q_, .012, 5, 2) - .5)
         return f.limpa(f.grade(np.stack([R * np.sin(A_), Y, R * np.cos(A_) * d / w], -1), uv=np.stack([A_ * w * .44, np.broadcast_to(np.asarray(v), A_.shape) * s0[-1]], -1), A=dict(listra=(passo(.06, .03, np.abs(qd - .02)) * 0 + passo(.055, .03, np.abs(np.abs(np.cos(2 * (A_ - .5))) - .16))).ravel())))
-    b.poe('trouxa-pano', sup(n_(420, 60), np.linspace(0, 1, n_(210, 50)), True), f.fecha_normais(sup(14, [0, .10, .27, .47, .70, 1.0], False), 89), id=45, gaiola=.0170, peso=.85)
+    b.poe('trouxa-pano', sup(n_(420, 60), np.linspace(0, 1, n_(210, 50)), True), f.fecha_normais(sup(20, [0, .10, .27, .47, .70, 1.0], False), 89), id=45, gaiola=.0170, peso=.85)
     def orelha(ns, nt, det, sg):
         u, v = np.meshgrid(np.linspace(-1, 1, nt), np.linspace(0, 1, ns), indexing='ij'); la = .012 + .036 * np.sin(np.clip(v * 1.25, 0, 1) * math.pi * .62) * (1 - np.clip((v - .72) / .28, 0, 1)) ** .8; x = v * .098; y = .030 * np.sin(v * 2.5) - .030 * v ** 2 + .006 * (1 - u * u) + (.0050 * np.sin(u * 5 + v * 4) * v if det else 0) + (.0016 * (t.ruido(np.stack([x, u * .03, 0 * u], -1).astype(F32), .012, 6, 2) - .5) if det else 0); m = acima(f.grade(np.stack([x, y, u * la], -1), uv=np.stack([v * .10, u * .036], -1), A=dict(listra=passo(.10, .05, np.abs(np.abs(u) - .72)).ravel())))
         if sg < 0: m.F = m.F[:, ::-1]; m.uv = m.uv + [0, .08]; m.V = m.V - [0, .0016, 0]
@@ -282,7 +282,7 @@ def novelos(b):
     """By the loom, the wool of the day: a coiled basket, the balls wound this way and that, the spindle stuck in them with what was spun last."""
     R, H = .118, .100; K = [(.80, 0), (.90, .03), (.985, .30), (1.0, .60), (.965, .90), (.955, 1.0), (.905, 1.0), (.90, .86), (.925, .55)]; P = np.array(K) * [R, H]; pr = liso(P, n_(420, 80)); vo = .0112
     def trans(u, v, a, y): k = v / vo; fi = np.floor(k); c = np.abs(np.sin(math.pi * k)) ** .62; pt = np.abs(np.sin((u / .0078 + .37 * fi + .30 * (k - fi)) * math.pi)) ** .8; q = np.stack([u, v, 0 * u], -1).astype(F32); return .0030 * c + .0011 * pt * c + .0010 * (t.ruido(q, .02, 3, 3) - .5) + .0016 * (t.ruido(q, .16, 5, 1) - .5), dict(listra=passo(.30, .10, c), fita=passo(.55, .75, np.sin(a * 12 + 2.2) * passo(.42, .50, y / H) * passo(.80, .72, y / H)))
-    b.poe('cesto-palha', f.torno(pr, n_(900, 90), trans), f.torno_leve(P[[0, 2, 3, 5, 6, 8]], 13, quina=60), id=48, gaiola=.0120, peso=1.0)
+    b.poe('cesto-palha', f.torno(pr, n_(900, 90), trans), f.torno_leve(P[[0, 2, 3, 5, 6, 8]], 20, quina=60), id=48, gaiola=.0120, peso=1.0)
     fu = np.linspace(0, 1, 6); r_ = RNG(41)
     def bola(nu, nv, det, seed):
         u, v = np.meshgrid(np.linspace(0, TAU, nu + 1), np.linspace(0, math.pi, nv), indexing='ij'); D = np.stack([np.sin(v) * np.sin(u), np.cos(v), np.sin(v) * np.cos(u)], -1); r0 = .0445; r = r0 * np.ones(u.shape) * (1 if det else 1.018); A_ = {}
@@ -292,7 +292,7 @@ def novelos(b):
                 e = f.nrm(q.normal(size=3)); la = np.arcsin(np.clip(D @ e, -1, 1)); c0, w0 = q.uniform(-.25, .25), (9, .30, .26, .30, .22, .26)[k]; m = np.abs(la - c0) < w0; x = (la - c0) * r0 / .0031; h = np.abs(np.cos(math.pi * x)) ** .55; h = h * passo(w0, w0 - .03, np.abs(la - c0)); alt = np.where(m, .0009 * k + .0016 * h, alt); fi = np.where(m, h, fi)
             r = r + alt - .0022 + .0010 * (t.ruido((D * r0).astype(F32), .03, 50 + seed, 2) - .5); A_ = dict(dobra=passo(.55, .20, fi).ravel())
         m = f.limpa(f.grade(D * r[..., None], uv=np.stack([u * r0 * .8, -v * r0], -1), A=A_)); return fora(m, (0, 0, 0))
-    for i in range(2): b.poe('novelo-%d' % i, bola(n_(460, 70), n_(240, 40), True, i), f.fecha_normais(bola(11, 7, False, i), 180), id=49, gaiola=.0062, peso=1.0)
+    for i in range(2): b.poe('novelo-%d' % i, bola(n_(460, 70), n_(240, 40), True, i), f.fecha_normais(bola(13, 8, False, i), 180), id=49, gaiola=.0062, peso=1.0)
     po = {0: [], 1: []}
     for i, (x, y, z, q) in enumerate(((-.052, .083, -.022, 1.0), (.040, .080, -.046, .94), (.050, .085, .038, .98), (-.030, .080, .054, .90), (.004, .128, .000, .88))): M = T(x, y, z, *r_.uniform(0, TAU, 3)); M[:3, :3] *= q; po[i % 2].append(M)
     ro, A2 = np.meshgrid(np.linspace(0, 1, 5), np.linspace(0, TAU, 14), indexing='ij'); fundo = acima(f.limpa(f.grade(np.stack([ro * R * .92 * np.sin(A2), .052 + 0 * ro, ro * R * .92 * np.cos(A2)], -1), uv=np.stack([ro * np.sin(A2), ro * np.cos(A2)], -1) * R))); ro, A2 = np.meshgrid([0, 1.0], np.linspace(0, TAU, 9), indexing='ij'); fl = acima(f.limpa(f.grade(np.stack([ro * R * .93 * np.sin(A2), .052 + 0 * ro, ro * R * .93 * np.cos(A2)], -1), uv=np.stack([ro * np.sin(A2), ro * np.cos(A2)], -1) * R))); b.poe('cesto-fundo', fundo, fl, id=48, gaiola=.0050, peso=.3)
@@ -327,7 +327,7 @@ def mastro(b):
     largas = lambda k: k + .055 * np.sin(TAU * k + .5) + .022 * np.sin(TAU * 2.3 * k + 2.0)
     def cai_(k, q):
         alto = np.clip(q / .34, 0, 1); alto = alto * alto * (3 - 2 * alto); c1 = np.cos(TAU * (an - 1) * k); c3 = np.cos(TAU * 3 * largas(k) + .7 + .5 * q); z = .010 * (1 - alto) * c1 + (.0245 + .007 * np.sin(4.1 * k + 1)) * alto * (np.sign(c3) * np.abs(c3) ** .84)
-        x = (k - .5) * W * (1 - .035 * np.sin(math.pi * q)) + .0045 * alto * np.sin(TAU * 6 * largas(k) + 1.4 + q); y = yb - .012 - q * H + .0085 * (1 - alto) * (np.abs(np.sin(math.pi * (an - 1) * k)) * -1) + .008 * q * np.sin(3.4 * k + .8); return np.stack([x, y, .050 + z + .010 * q * np.sin(2.2 * k + .3)], -1)
+        x = (k - .5) * W * (1 - .035 * np.sin(math.pi * q)) + .0045 * alto * np.sin(TAU * 6 * largas(k) + 1.4 + q); y = yb - .012 - q * H + .0085 * (1 - alto) * (np.abs(np.sin(math.pi * (an - 1) * k)) * -1) + .008 * q * np.sin(3.4 * k + .8); z = .050 + z + .010 * q * np.sin(2.2 * k + .3); return np.stack([x, y, z + np.exp(-(x / .036) ** 2) * .004 * np.log1p(np.exp((.034 - z) / .004))], -1)   # (before its pole, never through it)
     s_, t_ = np.meshgrid(np.linspace(0, 1, nu), np.linspace(0, 1, nv), indexing='ij'); S = cai_(s_, t_)
     def m_(s, q):
         x, y = s - L / 2, q; ax = np.abs(x); bo = np.maximum.reduce([passo(.0065, .0055, np.abs(ax - (L / 2 - .030))), passo(.0022, .0014, np.abs(ax - (L / 2 - .045))), passo(.0065, .0055, np.abs(y - .075)) * (ax < L / 2 - .02), passo(.0065, .0055, np.abs(y - (H - .120))) * (ax < L / 2 - .02), passo(.0022, .0014, np.abs(y - .090)), passo(.0022, .0014, np.abs(y - (H - .135)))])
@@ -354,10 +354,10 @@ def mastro(b):
     be = S[:, -1]; q = np.linspace(0, len(be) - 1, 13); fr = [T(float(np.interp(i, np.arange(len(be)), be[:, 0])), float(np.interp(i, np.arange(len(be)), be[:, 1])) - .052, float(np.interp(i, np.arange(len(be)), be[:, 2])), i) for i in q]; pr_ = np.array([(.0072, 0), (.0088, .010), (.0070, .034), (.0040, .0405), (.0062, .046), (.0040, .054)]); b.poe('est-franja', f.torno(liso(pr_, n_(60, 16)), n_(60, 14), lambda u, v, a, y: .0016 * np.abs(np.sin(a * 7)) * (y < .040)), f.torno_leve(pr_[[0, 1, 3, 5]], 4, quina=89), id=51, gaiola=.0056, peso=.9)
     b.monta('mastro-pano', ('est-pano', np.eye(4)), ('est-franja', *fr), lod=190, duplo=True); b.perto['mastro-pano'] = [((0, 1.65, .05), .9, 18, 6), ((0, 1.10, .05), .5, 14, 10)]
     # the pole, its bar with the rings, its foot of two crossed timbers, its head
-    ha = np.array([(.0185, .03), (.0190, .60), (.0205, .64), (.0190, .68), (.0180, 1.6), (.0172, 2.215)]); b.poe('est-haste', f.torno(liso(ha, n_(900, 80)), n_(90, 18), lambda u, v, a, y: .0009 * (t.ruido(np.stack([np.cos(a) * .02, y * .1, np.sin(a) * .02], -1).astype(F32), .02, 3, 2) - .5) - .0016 * passo(.0022, .0008, np.abs(((y - .62) % .60) - .30))), f.torno_leve(ha[[0, 2, 5]], 7), id=52, gaiola=.0050, peso=.42)
+    ha = np.array([(.0185, .03), (.0190, .60), (.0205, .64), (.0190, .68), (.0180, 1.6), (.0172, 2.215)]); b.poe('est-haste', f.torno(liso(ha, n_(900, 80)), n_(90, 18), lambda u, v, a, y: .0009 * (t.ruido(np.stack([np.cos(a) * .02, y * .1, np.sin(a) * .02], -1).astype(F32), .02, 3, 2) - .5) - .0016 * passo(.0022, .0008, np.abs(((y - .62) % .60) - .30))), f.torno_leve(ha[[0, 2, 5]], 10), id=52, gaiola=.0050, peso=.42)
     tr = f.varre(f.redonda(n_(40, 12), .0108), np.stack([np.linspace(-.285, .285, n_(200, 24)), 0 * np.linspace(0, 1, n_(200, 24)), 0 * np.linspace(0, 1, n_(200, 24))], 1), relevo=lambda u, v: .0010 * (t.ruido(np.stack([u * .1, v, 0 * u], -1).astype(F32), .01, 4, 2) - .5)); b.poe('est-barra', tr, f.vara(f.redonda(5, .0118), np.array([(-.285, 0, 0), (0, 0, 0), (.285, 0, 0)])), id=52, gaiola=.0045, peso=.6)
     pe = Des(.52, .056, 2600); b.prancha('est-pe', .52, .050, .060, None, r=.006, id=52, ch=.006, passo=.0024, peso=.6)
-    pt = np.array([(.0165, 0), (.0250, .010), (.0165, .022), (.0140, .030), (.0225, .050), (.0215, .070), (.0110, .100), (.0012, .132)]); b.poe('est-ponta', f.torno(liso(pt, n_(90, 24)), n_(90, 24), lambda u, v, a, y: -.0014 * passo(.35, .0, np.abs(np.cos(a * 2))) * (y > .034)), f.torno_leve(pt[[0, 1, 2, 4, 5, 7]], 7, quina=89), id=53, gaiola=.0045, peso=1.0); b.poe('est-bola', f.torno(liso(np.array([(.002, -.018), (.0165, -.008), (.0165, .008), (.002, .018)]), n_(40, 12)), n_(60, 16)), f.torno_leve([(.002, -.018), (.0175, -.007), (.0175, .007), (.002, .018)], 6, quina=89), id=53, gaiola=.0040, peso=.9)
+    pt = np.array([(.0165, 0), (.0250, .010), (.0165, .022), (.0140, .030), (.0225, .050), (.0215, .070), (.0110, .100), (.0012, .132)]); b.poe('est-ponta', f.torno(liso(pt, n_(90, 24)), n_(90, 24), lambda u, v, a, y: -.0014 * passo(.35, .0, np.abs(np.cos(a * 2))) * (y > .034)), f.torno_leve(pt[[0, 1, 2, 4, 5, 7]], 11, quina=89), id=53, gaiola=.0045, peso=1.0); b.poe('est-bola', f.torno(liso(np.array([(.002, -.018), (.0165, -.008), (.0165, .008), (.002, .018)]), n_(40, 12)), n_(60, 16)), f.torno_leve([(.002, -.018), (.0175, -.007), (.0175, .007), (.002, .018)], 10, quina=89), id=53, gaiola=.0040, peso=.9)
     b.poe('est-anel', f.varre(f.redonda(n_(18, 8), .0022), B.roda(.0150, n_(60, 18)), fecha=True, up=(0, 1, 0)), tubo_leve(B.roda(.0150, 6), .0026, 3, True), id=53, gaiola=.0030, peso=.7); an_ = [T(float(S[i, 0, 0]), yb, .0285, 0, math.pi / 2, 0) for i in ia]
     b.monta('mastro-haste', ('est-haste', np.eye(4)), ('est-barra', T(0, yb, .0285)), ('est-pe', T(0, .026, 0, math.pi / 4), T(0, .0262, 0, -math.pi / 4)), ('est-ponta', T(0, 2.213, 0)), ('est-bola', T(.292, yb, .0285, 0, 0, -math.pi / 2), T(-.292, yb, .0285, 0, 0, math.pi / 2)), ('est-anel', *an_), lod=150); b.perto['mastro-haste'] = [((0, 2.20, 0), .5, 20, 8), ((0, .12, 0), .9, 24, 20)]
 def manto(b):
@@ -413,15 +413,16 @@ def guirlanda(b):
     for s in (0, 1): a_, v_ = folhinha(n_(130, 30), n_(60, 15), True, s); l_, w_ = leve_(s); b.poe('gomo-folha-%d' % s, tom(junta(a_, v_), .35 + .4 * s), junta(f.fecha_normais(l_, 180), f.fecha_normais(w_, 180)), id=80, gaiola=.0085, peso=1.1)
     fo = {0: [], 1: []}; nf = 40; [fo[i % 2].append(up @ poe_(-L / 2 + L * (i + .3) / nf, i * GA * 1.0 + .9, r_.uniform(.14, .62), .0315, r_.uniform(-.6, .6), r_.uniform(.88, 1.12))) for i in range(nf)]
     b.monta('gomo-verde', ('gomo-corpo', up), *[('gomo-folha-%d' % k, *v) for k, v in fo.items()], lod=70); b.perto['gomo-verde'] = [((0, EIXO, 0), .46, 10, 18), ((0, EIXO, .03), .20, 20, 30)]
-    # (the rose: three rounds of petals about their bud, each lip rolled back)
+    # (the rose: its petals one after another round the bud by the golden turn, as a rose has them — never in rings —, each lip rolled back; a floor of its own
+    # colour under them, that no ray falls through)
     def rosa(R, H, seed):
-        q = RNG(seed); al = []
-        for j, (n, r1, h1, ab) in enumerate(((5, 1.0, .62, .78), (5, .74, .88, .80), (4, .46, 1.02, .98), (3, .24, 1.04, 1.25))):
-            for i in range(n):
-                a0 = i * TAU / n + j * .7 + q.uniform(-.12, .12); s_, t_ = np.meshgrid(np.linspace(-1, 1, n_(46, 14)), np.linspace(0, 1, n_(40, 12)), indexing='ij'); la = ab * (.35 + .65 * np.sin(math.pi * np.clip(t_, 0, 1) ** .8 * .62)) / math.sin(math.pi * .62); a = a0 + s_ * la; lip = np.clip((t_ - .74) / .26, 0, 1) ** 1.6; bico = 1 - .10 * np.abs(s_) ** 2.4 * t_
-                r = R * r1 * (.10 + .90 * np.clip(t_, 0, 1) ** .72) * bico + R * .15 * lip * (1 - .3 * j) + .0010 * np.sin(s_ * 5 + i) * t_; z = H * h1 * (np.clip(t_, 0, 1) ** 1.25) * bico - H * .20 * lip; P = np.stack([r * np.sin(a), r * np.cos(a), z + .0012], -1); g = f.grade(P, uv=np.stack([s_ * .01, t_ * .02], -1), A=dict(ponta=(t_ * 1.0).ravel(), nervo=(.30 * passo(.10, .03, np.abs((s_ * 6) % 1 - .5))).ravel(), verso=np.zeros(s_.size, F32))); g2 = g.copia(); g2.V = g2.V - g.normais() * .0004; g2.F = g2.F[:, ::-1]; al += [tom(g, .2 + .2 * j), tom(g2, .2 + .2 * j)]
-        return junta(*al)
-    for k, (R, H, id_) in enumerate(((.0310, .0265, 81), (.0235, .0215, 82))): pr = [(R * 1.10, .0), (R * .92, H * .66), (R * .40, H * 1.02), (0, H * .98)] if not k else [(R * 1.12, .0), (R * .72, H * .94), (0, H * 1.02)]; le = f.torno_leve(pr, 7 - k, quina=89); le = le.move(T(0, 0, 0, 0, math.pi / 2, 0)); b.poe('gomo-rosa-%d' % k, rosa(R, H, 70 + k), le, id=id_, gaiola=.0130, peso=1.25)
+        q = RNG(seed); al = []; NP = 17
+        for k in range(NP):
+            u = k / (NP - 1); r1, h1, ab = 1.0 - .80 * u ** .85, .60 + .44 * u ** .75, .80 + .44 * u
+            a0 = k * GA + q.uniform(-.12, .12); s_, t_ = np.meshgrid(np.linspace(-1, 1, n_(46, 14)), np.linspace(0, 1, n_(40, 12)), indexing='ij'); la = ab * (.35 + .65 * np.sin(math.pi * np.clip(t_, 0, 1) ** .8 * .62)) / math.sin(math.pi * .62); a = a0 + s_ * la; lip = np.clip((t_ - .74) / .26, 0, 1) ** 1.6; bico = 1 - .13 * np.abs(s_) ** 2.4 * t_
+            r = R * r1 * (.10 + .90 * np.clip(t_, 0, 1) ** .72) * bico + R * .15 * lip * (1 - .75 * u) + .0010 * np.sin(s_ * 5 + k) * t_; z = H * h1 * (np.clip(t_, 0, 1) ** 1.25) * bico - H * .20 * lip; P = np.stack([r * np.sin(a), r * np.cos(a), z + .0012], -1); g = f.grade(P, uv=np.stack([s_ * .01, t_ * .02], -1), A=dict(ponta=(t_ * 1.0).ravel(), nervo=(.30 * passo(.10, .03, np.abs((s_ * 6) % 1 - .5))).ravel(), verso=np.zeros(s_.size, F32))); g2 = g.copia(); g2.V = g2.V - g.normais() * .0004; g2.F = g2.F[:, ::-1]; al += [tom(g, .2 + .5 * u), tom(g2, .2 + .5 * u)]
+        fu = f.torno(liso(np.array([(R * 1.20, -.0010), (R * 1.02, .0030), (R * .70, H * .42), (R * .24, H * .66), (.0, H * .68)]), n_(60, 14)), n_(80, 20)).move(T(0, 0, 0, 0, math.pi / 2, 0)); fu.A['ponta'] = np.full(len(fu.V), .22, F32); return junta(*al, tom(fu, .2))
+    for k, (R, H, id_) in enumerate(((.0310, .0265, 81), (.0235, .0215, 82))): pr = [(R * 1.10, .0), (R * .92, H * .66), (R * .40, H * 1.02), (0, H * .98)] if not k else [(R * 1.12, .0), (R * .72, H * .94), (0, H * 1.02)]; le = f.torno_leve(pr, 8 - k, quina=89); le = le.move(T(0, 0, 0, 0, math.pi / 2, 0)); b.poe('gomo-rosa-%d' % k, rosa(R, H, 70 + k), le, id=id_, gaiola=.0130, peso=1.25)
     def fl(x, a, r0): ra = np.array([0, math.cos(a), math.sin(a)]); M = np.eye(4); M[:3, 2] = f.nrm(ra + [.10 * math.sin(a * 3), 0, 0]); M[:3, 0] = f.nrm(np.cross([0, 1.0, .01], M[:3, 2])); M[:3, 1] = np.cross(M[:3, 2], M[:3, 0]); M[:3, 3] = np.array([x, 0, 0]) + ra * r0; return up @ M
     b.monta('gomo-flores', ('gomo-rosa-0', fl(-.150, 1.15, .034), fl(-.010, 1.75, .034), fl(.125, .75, .034)), ('gomo-rosa-1', fl(-.080, 2.35, .036), fl(.060, 1.20, .036), fl(.185, 2.05, .035), fl(-.045, .35, .035)), lod=54); b.perto['gomo-flores'] = [((0, EIXO, .03), .30, 20, 12)]
     # (the winter's: a cone with its scales, a bunch of berries)
@@ -451,21 +452,20 @@ def laco(b):
 
 # ------------------------------ the writings ------------------------------
 def tracos(D, x0, x1, y0, y1, linhas, seed, alto, mat_, col=1, ar=.016):
-    """Lines of strokes of a pen: upright, leaning, hooked, a dot — nobody's letters."""
+    """Lines of a running hand: each word one stroke of unequal humps, now and then one that climbs or falls out of the line — it looks written and says nothing: no letter, no sign of anybody's."""
     r_ = RNG(700 + seed); lc = (x1 - x0 - ar * (col - 1)) / col; hl = (y1 - y0) / linhas; F_ = []
     for q in range(col):
         for j in range(linhas):
-            y = y1 - hl * (j + .55); x = x0 + q * (lc + ar); fim = x + lc * (1 if j % 7 < 6 else r_.uniform(.35, .7))
-            while x < fim - hl * .3:
-                k = r_.integers(6); g = hl * r_.uniform(.26, .36); e = hl * .085
-                if k == 0: F_.append([(x, y - g), (x + g * .1, y + g)]); x += g * .7
-                elif k == 1: F_.append([(x, y + g), (x + g * .8, y + g * .9), (x + g * .5, y - g)]); x += g * 1.3
-                elif k == 2: F_.append([(x, y), (x + g, y + g * .1)]); F_.append([(x + g * .5, y + g), (x + g * .4, y - g)]); x += g * 1.5
-                elif k == 3: F_.append([(x + g * .8, y + g * .7), (x + g * .1, y + g * .3), (x + g * .7, y - g * .2), (x, y - g)]); x += g * 1.3
-                elif k == 4: F_.append([(x, y - g), (x + g * .5, y + g), (x + g, y - g)]); x += g * 1.5
-                else: x += g * 1.1
-                x += e
-            pass
+            y = y1 - hl * (j + .55); x = x0 + q * (lc + ar) + hl * r_.uniform(0, .15); fim = x0 + q * (lc + ar) + lc * (1 if j % 7 < 6 else r_.uniform(.35, .7))
+            while x < fim - hl * .9:
+                n_h = int(r_.integers(3, 9)); w = hl * r_.uniform(.19, .27); P_ = [(x, y - hl * .10)]
+                for i in range(n_h):
+                    if x + w * 2 > fim: break
+                    k = r_.uniform(0, 1); al_, ba_ = hl * r_.uniform(.07, .15), hl * r_.uniform(.08, .13)
+                    if k > .90: al_ = hl * r_.uniform(.26, .34)
+                    elif k < .08: ba_ = hl * r_.uniform(.26, .34)
+                    P_ += [(x + w * r_.uniform(.42, .62), y + al_), (x + w * r_.uniform(.92, 1.08), y - ba_)]; x += w * r_.uniform(.92, 1.12)
+                P_.append((x + w * .55, y - hl * r_.uniform(-.02, .06))); F_.append(P_); x += w * .55 + hl * r_.uniform(.24, .40)
     D.poe(D.m(lambda c, p: [c.drawPath(mo.fita(np.array(q) if len(q) == 2 else mo.curva(q, 5), hl * .050), p) for q in F_]), alto, mat_, .0006); return D
 def rolos(b):
     """Rolls of a people's sheets: the ends show their turns, a cord round two of them, its bit of clay."""
@@ -473,7 +473,7 @@ def rolos(b):
     def rel(s):
         def fn(X, A_): p = np.stack([X, np.cos(A_) * r, np.sin(A_) * r], -1).astype(F32); fi = t.ruido(p, .0016, 3 + s, 1, estica=((1, 0, 0), 14)); return .0010 * (fi - .5) + .0014 * (t.ruido(p, .03, 5 + s, 2) - .5) + .0016 * ((A_ - 1.0) % TAU) / TAU - .0009 * passo(.02, .0, (A_ - 1.0) % TAU), dict(listra=passo(.05, .0, (A_ - 1.0) % TAU))
         return fn
-    ps = [rolo_('rolo-%d' % i, b, l * (1, .955)[i], r * (1, .95)[i], i, 60, rel(i * 7), (lambda s: lambda ro, A_, fa: .0022 * np.sin(A_ * 3 + s) * ro + .0035 * (t.ruido(np.stack([ro * 6 + s, A_ * .1, 0 * ro], -1).astype(F32), .9, 9, 1) - .5) - .0045 * (1 - ro))(i), 8, 9, 1.0, .0050, passo_=.0011) for i in range(2)]
+    ps = [rolo_('rolo-%d' % i, b, l * (1, .955)[i], r * (1, .95)[i], i, 60, rel(i * 7), (lambda s: lambda ro, A_, fa: .0022 * np.sin(A_ * 3 + s) * ro + .0035 * (t.ruido(np.stack([ro * 6 + s, A_ * .1, 0 * ro], -1).astype(F32), .9, 9, 1) - .5) - .0045 * (1 - ro))(i), 8, 13, 1.0, .0050, passo_=.0011) for i in range(2)]
     e = r * 1.72; po = [(-2.05 * r, r, .004, .4, 0), (0, r, -.004, 2.0, 1), (2.05 * r, r, .002, 4.0, 0), (-1.02 * r, r + e, -.003, 1.2, 1), (1.04 * r, r + e, .005, 5.1, 0)]; por = {}
     for x, y, z, g, k in po:
         for n, *Ms in ps[k]: por.setdefault(n, []).extend(Gz(x, y, z, g) @ M for M in Ms)
@@ -606,11 +606,11 @@ def contas_(b):
     pend('no-0', (.040, .072, .104), 1, .150, 69); pend('no-1', (.052, .092), 2, .128, 70); pend('no-2', (.036, .058, .080, .112), 3, .158, 71); b.monta('nos-conta', ('no-mestre', np.eye(4)), *[('no-%d' % k, *[T(x, 0, -d * .40 + .002, g) for x, g in v]) for k, v in ((0, ((-.108, .03), (.020, -.02))), (1, ((-.066, -.04), (.064, .03))), (2, ((-.024, .02), (.104, -.03))))], lod=150); b.perto['nos-conta'] = [((0, .01, .01), .30, 10, 50)]
 def escrivaninha(b):
     """What the hand writes with: the ink in its little pot, reeds cut to a point; a point of bone for wax and clay; who rules' own seal, its wax by it."""
-    P = np.array([(.0205, 0), (.0265, .006), (.0280, .016), (.0250, .029), (.0165, .0365), (.0160, .0395), (.0195, .0430), (.0185, .0445), (.0135, .0425), (.0120, .0360), (.0, .0345)]); b.poe('tinta-pote', f.torno(liso(P, n_(150, 44)), n_(150, 40), lambda u, v, a, y: .0005 * (t.ruido(np.stack([u, v, 0 * u], -1).astype(F32), .010, 3, 2) - .5) - .0009 * passo(.0012, .0003, np.abs(y - .0215)), A=None), f.torno_leve(P[[0, 1, 2, 3, 4, 6, 8, 10]], 10), id=72, gaiola=.0052, peso=1.3); ta = f.torno_leve([(.0126, .0368), (.0, .0369)], 10, quina=89); b.poe('tinta-tinta', f.torno(liso([(.0126, .0366), (.0085, .0371), (0, .0369)], n_(20, 8)), n_(60, 20)), ta, id=73, gaiola=.0020, peso=.6)
+    P = np.array([(.0205, 0), (.0265, .006), (.0280, .016), (.0250, .029), (.0165, .0365), (.0160, .0395), (.0195, .0430), (.0185, .0445), (.0135, .0425), (.0120, .0360), (.0, .0345)]); b.poe('tinta-pote', f.torno(liso(P, n_(150, 44)), n_(150, 40), lambda u, v, a, y: .0005 * (t.ruido(np.stack([u, v, 0 * u], -1).astype(F32), .010, 3, 2) - .5) - .0009 * passo(.0012, .0003, np.abs(y - .0215)), A=None), f.torno_leve(P[[0, 1, 2, 3, 4, 6, 8, 10]], 18), id=72, gaiola=.0052, peso=1.3); ta = f.torno_leve([(.0126, .0368), (.0, .0369)], 18, quina=89); b.poe('tinta-tinta', f.torno(liso([(.0126, .0366), (.0085, .0371), (0, .0369)], n_(20, 8)), n_(60, 20)), ta, id=73, gaiola=.0020, peso=.6)
     cp = .118; q = np.linspace(0, 1, n_(190, 40)); r = np.interp(q, [0, .10, .16, 1], [.0006, .0022, .0030, .0027]); al = f.varre(f.redonda(n_(28, 10), 1.0), np.stack([(q - .5) * cp, 0 * q, 0 * q], 1), escala=r, relevo=lambda u, v: .10 * passo(.0016, .0, np.abs((u % .034) - .030)) * 1.0); b.poe('cana', al, f.vara(f.redonda(4, 1.0), np.array([(-cp / 2, 0, 0), (-cp * .36, 0, 0), (cp / 2, 0, 0)]), escala=np.array([.0008, .0034, .0031]), pontas=True), id=74, gaiola=.0030, peso=1.0); X = -.042
     b.monta('tinteiro', ('tinta-pote', T(X, 0, 0)), ('tinta-tinta', T(X, 0, 0)), ('cana', T(X + .020, .081, -.008, .35, 0, math.radians(66)), T(.032, .0032, .012, .32)), lod=66); b.perto['tinteiro'] = [((-.02, .03, 0), .18, 20, 28)]
     q = np.linspace(-.5, .5, n_(190, 40)); r = np.interp(q, [-.5, -.40, -.1, .22, .33, .36, .38, .5], [.0004, .0020, .0030, .0033, .0036, .0046, .0024, .0022]); es = np.stack([r, r * np.interp(q, [-.5, .36, .40, .5], [1, 1, .45, .30])], 1); es[:, 0] = es[:, 0] * np.interp(q, [-.5, .37, .43, .5], [1, 1, 2.6, 2.9]); al = f.varre(f.redonda(n_(30, 12), 1.0), np.stack([q * .136, 0 * q + .0052, 0 * q], 1), escala=es, up=(0, 0, 1), relevo=lambda u, v: -.0004 * passo(.0012, .0003, np.abs((u - .098) % .0042 - .0021)) * (u > .094) * (u < .112)); ql = [-.5, -.38, .28, .37, .43, .5]; b.poe('estilete', al, f.vara(f.redonda(4, 1.0), np.array([(k * .136, .0052, 0) for k in ql]), escala=np.stack([np.interp(ql, q, es[:, k]) * 1.12 for k in (0, 1)], 1), up=(0, 0, 1), pontas=True), id=75, gaiola=.0030, peso=1.0); b.monta('estilete', ('estilete', np.eye(4)), lod=30); b.perto['estilete'] = [((.02, .005, 0), .16, 10, 40)]
-    P = np.array([(.0150, 0), (.0158, .0030), (.0155, .0120), (.0110, .0150), (.0078, .0230), (.0092, .0330), (.0128, .0430), (.0125, .0520), (.0070, .0590), (.0, .0605)]); b.poe('selo-cabo', f.torno(liso(P, n_(120, 40)), n_(110, 32), lambda u, v, a, y: .0007 * np.abs(np.sin(a * 6)) * passo(.036, .042, y) - .0008 * passo(.0010, .0003, np.abs(y - .0135))), f.torno_leve(P[[0, 2, 3, 4, 6, 7, 9]], 9), id=76, gaiola=.0040, peso=1.3); lacre(b, 'selo-cera', .0205, .0072, 5, id=77, peso=1.5)
+    P = np.array([(.0150, 0), (.0158, .0030), (.0155, .0120), (.0110, .0150), (.0078, .0230), (.0092, .0330), (.0128, .0430), (.0125, .0520), (.0070, .0590), (.0, .0605)]); b.poe('selo-cabo', f.torno(liso(P, n_(120, 40)), n_(110, 32), lambda u, v, a, y: .0007 * np.abs(np.sin(a * 6)) * passo(.036, .042, y) - .0008 * passo(.0010, .0003, np.abs(y - .0135))), f.torno_leve(P[[0, 2, 3, 4, 6, 7, 9]], 15), id=76, gaiola=.0040, peso=1.3); lacre(b, 'selo-cera', .0205, .0072, 5, id=77, peso=1.5)
     b.monta('selo', ('selo-cabo', T(-.022, 0, 0)), ('selo-cera', T(.0265, .0002, .003, 0, -math.pi / 2)), lod=60); b.perto['selo'] = [((.005, .02, 0), .15, 20, 34)]
 
 
@@ -629,7 +629,7 @@ def neutro(T_, k=.72, mancha=.18, esc=.05, s=0, sombra=.55, quente=0.0):
 
 @feito
 def metais(tam=TAM or 1024):
-    r = A.assado('metais', lambda: assa((saco, metais_, boi, cofrinho, contas, presas, pote, balanca), tam, ('tom', 'osso'))); T_ = t.Tela(r[1], r[2]); P = T_.P; i = T_.id
+    r = A.assado('metais', lambda: assa((saco, metais_, boi, cofrinho, contas, presas, pote, balanca), tam, ('tom', 'osso'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id
     T_.poe(couro(T_), i(10)); T_.poe(linho(T_, '#b79a68', 3), i(11)); T_.poe(cera(T_), i(12))
     T_.poe(B.prata(T_, rug=.30, mancha=.55, cav=1.0), i(20)); T_.poe(B.prata(T_, (.80, .79, .77), (.17, .15, .14), rug=.52, s=9, mancha=1.5, cav=1.1), i(21)); T_.poe(B.prata(T_, rug=.27, s=4, mancha=.6), i(31)); T_.poe(B.prata(T_, rug=.26, s=17, mancha=.5), i(37)); T_.poe(linho(T_, '#8a5a34', 19), i(38))
     T_.poe(t.madeira(T_, (1, 0, 0), '#5e2f1a', '#1c0d07', .010, .34, 3), i(30)); T_.poe(t.marfim(T_, '#ead9b6', '#8a5a30', .34, 5), i(30) * T_['osso']); T_.poe(t.madeira(T_, (1, .2, .1), '#7c4a28', '#2f190d', .011, .42, 6), i(32))
@@ -646,7 +646,7 @@ def trama(T_, k=.72, fio=.0026, mancha=.12, s=0, sombra=.62, claro=1.0):
 
 @feito
 def panos(tam=TAM or 1024):
-    r = A.assado('panos', lambda: assa((tecidos, rolo_pano, pele, plumas, trouxa, mantas, novelos), tam, ('listra', 'dobra', 'fita', 'borda', 'tom'))); T_ = t.Tela(r[1], r[2]); P = T_.P; i = T_.id; li, do, fi = T_['listra'], T_['dobra'], T_['fita']; esc = lambda c, k, m: c * (1 - (1 - k) * m[..., None])
+    r = A.assado('panos', lambda: assa((tecidos, rolo_pano, pele, plumas, trouxa, mantas, novelos), tam, ('listra', 'dobra', 'fita', 'borda', 'tom'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; li, do, fi = T_['listra'], T_['dobra'], T_['fita']; esc = lambda c, k, m: c * (1 - (1 - k) * m[..., None])
     c, ru, m, h = trama(T_, .74); c = esc(c, .34, li); c = esc(c, .55, do); T_.poe((c, ru, m, h), i(40)); c, ru, m, h = trama(T_, .74, s=9); T_.poe((esc(esc(c * t.lin('#f1e4c6'), .60, do), .30, li * 0) * (1 - li[..., None]) + li[..., None] * t.lin('#7a3b28') * .9, ru, m, h), i(41))
     c, n, fu = neutro(T_, .78, .05, .09, 3, .60); q = t.ruido(P, .0016, 5, 1); c = esc(esc(c, .55, do), .42, np.maximum(fi, T_['borda'])); c = esc(c, .62, li); T_.poe((c * (1 + (q[..., None] - .5) * .10), .40 + .16 * n + .2 * fu, 0.0, (q - .5) * F32(.00012)), i(42))
     c, n, fu = neutro(T_, .74, .20, .04, 6, .72); c = c * (.58 + .75 * li[..., None]); c = esc(c, .40, do * .8); T_.poe((c, .78 - .10 * li, 0.0, 0.0), i(43)); T_.poe(couro(T_, '#4a2d1a', 7), i(43) * fi)
@@ -660,7 +660,7 @@ def panos(tam=TAM or 1024):
 
 @feito
 def estandarte(tam=TAM or 1024):
-    r = A.assado('estandarte', lambda: assa((mastro, manto), tam, ('listra', 'fita'))); T_ = t.Tela(r[1], r[2]); P = T_.P; i = T_.id; li, fi = T_['listra'], T_['fita']
+    r = A.assado('estandarte', lambda: assa((mastro, manto), tam, ('listra', 'fita'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; li, fi = T_['listra'], T_['fita']
     c, ru, m, h = trama(T_, .50, .0030, .14, 3, .66); c = t.mist(c, np.full(3, .96, F32) * (.88 + .24 * t.ruido(P, .0022, 5, 1)[..., None]), li); c = t.mist(c, np.full(3, .20, F32), fi); T_.poe((c, ru - .10 * li, m, h), i(50)); c, ru, m, h = trama(T_, .90, .0020, .10, 6, .75); T_.poe((c, ru, m, h), i(51))
     T_.poe(t.madeira(T_, (0, 1, 0), '#6b4021', '#251208', .012, .44, 4), i(52)); T_.poe(t.bronze(T_, rug=.32, quanto=.35, s=6), i(53)); c, ru, m, h = trama(T_, .72, .0036, .18, 12, .74); c = t.mist(c, np.full(3, .34, F32), li); T_.poe((c, ru, m, h), i(54))
     c, ru, m, h = trama(T_, .90, .0024, .12, 31, .66); T_.poe((c * t.lin('#f3e6c6'), ru, m, h), i(55)); T_.poe((t.lin('#cf8f24') * (.72 + .56 * t.ruido(P, .0018, 32, 1)[..., None]) * (1 - .4 * T_.fundo[..., None]), .56, 0.0, 0.0), i(55) * li); T_.poe((t.lin('#5a2417') * (.75 + .5 * t.ruido(P, .0018, 33, 1)[..., None]), .70, 0.0, 0.0), i(55) * fi)
@@ -669,9 +669,9 @@ def estandarte(tam=TAM or 1024):
 
 @feito
 def festa(tam=TAM or 768):
-    r = A.assado('festa', lambda: assa((guirlanda, laco), tam, ('tom', 'nervo', 'ponta', 'verso', 'listra'))); T_ = t.Tela(r[1], r[2]); P = T_.P; i = T_.id; K = lambda k: T_[k][..., None]; n = t.ruido(P, .013, 3, 3)[..., None]; fu = np.clip(T_.fundo * .9 + (1 - T_.AO) * .55, 0, 1)[..., None]; fi_ = t.ruido(P, .0018, 5, 1)[..., None]
+    r = A.assado('festa', lambda: assa((guirlanda, laco), tam, ('tom', 'nervo', 'ponta', 'verso', 'listra'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; K = lambda k: T_[k][..., None]; n = t.ruido(P, .013, 3, 3)[..., None]; fu = np.clip(T_.fundo * .9 + (1 - T_.AO) * .55, 0, 1)[..., None]; fi_ = t.ruido(P, .0018, 5, 1)[..., None]
     c = t.mist(t.lin('#2f5220'), t.lin('#7f9a3f'), np.clip(K('tom') * .75 + (n - .5) * .7, 0, 1)); c = t.mist(c, t.lin('#a9b868'), K('nervo') * .55); c = t.mist(c, t.lin('#93a06a'), K('verso') * .75); c = t.mist(c, t.lin('#8c7a34'), K('ponta') * np.clip(n * 1.6 - .9, 0, 1)); c = c * (1 - .80 * fu) * (1 + (fi_ - .5) * .16); T_.poe((c, .40 + .22 * n[..., 0] + .25 * K('verso')[..., 0], 0.0, 0.0), i(80))
-    for k, (dentro_, fora_) in ((81, ('#7d1226', '#d2465a')), (82, ('#cf9a7c', '#f3e6d2'))): c = t.mist(t.lin(dentro_), t.lin(fora_), np.clip(K('ponta') ** 1.4 * .95 + (n - .5) * .25, 0, 1)); c = c * (1 - .70 * fu) * (1 + (fi_ - .5) * .10); T_.poe((c, .62 - .08 * n[..., 0], 0.0, 0.0), i(k))
+    for k, (dentro_, fora_, fresta) in ((81, ('#9a1d33', '#d2465a', '#6c1123')), (82, ('#e2bfa2', '#f3e6d2', '#c39470'))): c = t.mist(t.lin(dentro_), t.lin(fora_), np.clip(K('ponta') ** 1.4 * .95 + (n - .5) * .25, 0, 1)); c = t.mist(c, t.lin(fresta), fu * .75) * (1 + (fi_ - .5) * .10); T_.poe((c, .62 - .08 * n[..., 0], 0.0, 0.0), i(k)); T_.AO = np.where(i(k) > .5, .55 + .45 * T_.AO, T_.AO)   # (light goes through a petal: no pit of a rose is black)
     c = t.mist(t.lin('#3a2413'), t.lin('#a8774a'), np.clip(K('ponta') * .9 + (n - .5) * .4, 0, 1)); c = c * (1 - .80 * fu); T_.poe((c, .72, 0.0, 0.0), i(83)); c = t.lin('#a3171b') * (1 + (n - .5) * .5) * (1 - .75 * fu); T_.poe((c, .22 + .2 * n[..., 0], 0.0, 0.0), i(84))
     c, ru, m, h = trama(T_, .74, .0018, .10, 9, .66); c = t.mist(c, np.full(3, .93, F32), T_['listra']); T_.poe((c, ru - .22, m, h), i(85))
     B.guarda_('festa', r, T_.fim(ao=.95), A)
@@ -682,7 +682,7 @@ def folha_(T_, base='#d8c290', s=0, neutra=True):
     P = T_.P; n = t.ruido(P, .05, s, 4); q = t.ruido(P, .0030, s + 1, 2); fu = np.clip(T_.fundo * .9 + (1 - T_.AO) * .5, 0, 1); c = (np.full(3, .80, F32) if neutra else t.lin(base)) * (1 + (n[..., None] - .5) * .30) * (1 + (q[..., None] - .5) * .22); return t.mist(c, c * np.array([.42, .32, .22], F32), fu * .8), .78 + .1 * (n - .5), 0.0, (q - .5) * F32(.0002)
 @feito
 def escrita(tam=TAM or 1024):
-    r = A.assado('escrita', lambda: assa((rolos, tabuletas, livros, barro_, contas_, escrivaninha), tam, ('listra', 'dobra', 'tinta', 'cera', 'risco', 'embute', 'miolo', 'pu', 'pv', 'pagina'))); T_ = t.Tela(r[1], r[2]); P = T_.P; i = T_.id; K = lambda k: T_[k]
+    r = A.assado('escrita', lambda: assa((rolos, tabuletas, livros, barro_, contas_, escrivaninha), tam, ('listra', 'dobra', 'tinta', 'cera', 'risco', 'embute', 'miolo', 'pu', 'pv', 'pagina'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; K = lambda k: T_[k]
     c, ru, m, h = folha_(T_); c = c * (1 - .45 * K('dobra')[..., None]) * (1 - .35 * K('listra')[..., None]); T_.poe((c, ru, m, h), i(60)); T_.poe((t.mist(c, np.full(3, .035, F32), K('tinta') * (.72 + .28 * t.ruido(P, .006, 9, 2))), ru, m, h), i(61)); T_.poe(linho(T_, '#8a3a24', 5), i(62)); T_.poe(cera(T_, '#7a4a30'), i(63))
     c, ru, m, h = t.madeira(T_, (0, 0, 1), '#8a5630', '#3a1f0f', .009, .46, 6); T_.poe((c, ru, m, h), i(64)); w = K('cera'); n = t.ruido(P, .03, 7, 3); T_.poe((t.lin('#2a1713') * (1 + (n[..., None] - .5) * .5), .34 + .15 * n, 0.0, 0.0), i(64) * w); T_.poe((t.mist(t.lin('#2a1713'), t.lin('#a5784e'), np.full(n.shape, .8, F32)), .6, 0.0, 0.0), i(64) * K('risco') * np.maximum(w, .0) )
     # (the painted pages: the picture laid on the sheet, rubbed where it folds)

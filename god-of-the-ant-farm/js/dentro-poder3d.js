@@ -24,7 +24,7 @@
   // ------------------------------ their doubles, in the noble stuff (D-1107; arte/nobre/povos/bens.py and bens_casa.py) ------------------------------
   // (a metal is what it throws back — silver, gold, copper, bronze, tin —, laid over the picture's own bright and beaten grey; a cloth or a clay takes
   // the world's colour over the picture's neutral one)
-  const BRILHO = { prata: [0.95, 0.93, 0.88], ouro: [1.0, 0.77, 0.34], cobre: [0.82, 0.50, 0.37], bronze: [0.80, 0.58, 0.34], estanho: [0.78, 0.79, 0.80], ferro: [0.46, 0.45, 0.44] };
+  const BRILHO = { prata: [0.95, 0.93, 0.88], ouro: [1.0, 0.68, 0.27], cobre: [0.82, 0.50, 0.37], bronze: [0.80, 0.58, 0.34], estanho: [0.78, 0.79, 0.80], ferro: [0.46, 0.45, 0.44] };
   const deQue = h => { const [r, g, b] = cor(h), M = Math.max(r, g, b), d = M - Math.min(r, g, b); if (d < 0.17 * M) return 'prata'; const m = (r === M ? (g - b) / d : 2) * 60; return m < 24 ? 'cobre' : m < 37 ? 'bronze' : 'ouro'; }; // (which metal a colour of the world's says)
   const luzes_ = nome => BRILHO[nome].map(v => v / 0.83), metal = t => luzes_(t.mt || deQue((t.c && t.c.metal) || [178, 98, 58])), moeda = t => luzes_(deQue((t.c && t.c.moeda) || [214, 210, 200]));
   if (D.gemeo) {
@@ -40,9 +40,9 @@
     const cheio = (...ques) => t => (ques.includes(t.que || 'fruta') ? G.Realm.lin(cor((t.c && t.c.conteudo) || [176, 54, 44])).map(v => v / D.NEUTRO) : false); D.gemeo('cesto', [['cesto-vime', null], ['cesto-fruta', cheio('fruta')], ['cesto-folhas', t => (t.que ? false : [1, 1, 1])], ['cesto-ovos', cheio('ovos', 'cacau')], ['cesto-conchas', cheio('marisco')]], 'mesa', 1);
     D.gemeo('saco', [['saca', 'saco'], ['saca-corda', null]], 'mesa', 1); D.gemeo('vaso-flores', [['vaso', 'barro'], ['flores', null]], 'mesa'); D.gemeo('brinquedo', [['brinquedo', null]], 'mesa');
     // (and what a kitchen has on its board, in its larder and from its beam: only in a seat of power, as the basket and the sack)
-    for (const k of ['pao', 'queijo', 'presunto', 'peixe-seco', 'cebolas', 'alho', 'ervas', 'milho', 'tabua-corte', 'tortilhas']) D.gemeo(k, [[k, null]], 'cozinha', 1);
+    for (const k of ['pao', 'queijo', 'presunto', 'peixe-seco', 'cebolas', 'alho', 'ervas', 'milho', 'pimentas', 'carne-tiras', 'tabua-corte', 'tortilhas']) D.gemeo(k, [[k, null]], 'cozinha', 1);
     D.gemeo('anforeta', [['anforeta', 'barro'], ['anforeta-tampa', null]], 'cozinha', 1); D.gemeo('prato', [['prato', 'louca'], ['prato-papa', 'comida']], 'cozinha', 1); D.gemeo('prato-peixe', [['prato-peixe', 'louca'], ['peixe-frito', null]], 'cozinha', 1); D.gemeo('pote', [['pote', 'barro', [0, 0, 0, 1.48]], ['pote-pano', 'pano', [0, 0, 0, 1.48]]], '', 1);
-    for (const u of P.USOS) D.porComodo(u); // (a palace has many rooms of few things: one mesh a room)
+    for (const u of P.USOS) D.porComodo(u).arruma(u, 'despensa', 'mesa-escriba'); // (a palace has many rooms of few things: one mesh a room; its larder and its scribes' desks bare, but for what it has)
     const N = G.Nobre3D, PRONTOS = []; if (N && N.FEITOS) for (const c of PRONTOS) if (!N.FEITOS.includes(c)) N.FEITOS.push(c); // (the packs written: js/nobre-bens*.js)
   }
 
@@ -204,6 +204,9 @@
     L.forEach((it, i) => { const meu = i < n; const k = meu ? 'trouxa' : 'manta-dobrada', M = D.medida(k); if (!M) return; const lado = it.w > it.d; const o = K.frame(it)(lado ? (it.w / 2 - 0.24) : 0, lado ? 0 : it.d / 2 - 0.24); const l = K.lvOf(ctx.p, it.lv); const s = ctx.S.find(q => q.it === it);
       ctx.put(k, o[0], s ? s.y : l.y + (it.y || 0) + K.FLOOR_UP + it.h, o[1], (it.ry || 0) + (K.hv(b, 1000 + i) - 0.5) * 0.5, { lv: it.lv, on: 'cama', it: it.id, key: `${it.id}/cama`, why: meu ? `a trouxa de ${quem}` : 'a manta dobrada: ninguém dorme neste catre', c: { tinto: W.weave ? [[150, 116, 82], [126, 104, 86], [162, 138, 104]][i % 3] : [122, 92, 62] }, pt: W.weave ? 'wool' : 'fur' }); });
   }
+  // (what hangs of the garden and of the meat is what each people grows and keeps: in the land of the maize no garlic and no swine — chillies on a cord, the
+  // game cut thin and dried)
+  const FIOS = { asteca: ['pimentas', 'ervas'] }, CARNE = { asteca: 'carne-tiras' };
   function salaCozinha(ctx, K, R, m) {
     const { b, p, W } = ctx; const food = new Map(W.comida.map(q => [q.k, q])); const fogos = R.pecas(m).filter(it => it.fire); const milho = food.get('milho'), pao = W.comida.filter(q => q.pao);
     K.hearth(ctx, food, false, it => it.room === m.id);
@@ -220,8 +223,8 @@
     guarda(ctx, K, desp, [[1.15, G1], [0.1, G2]]);
     const grao = W.comida.filter(q => ['trigo', 'cevada', 'sorgo', 'arroz', 'milho'].includes(q.k)).reduce((n, q) => n + q.n, 0); const junto = desp[0] ? desp[0].it : fogos[0]; if (grao >= 1 && junto) K.near(ctx, junto, Array.from({ length: Math.min(3, Math.ceil(grao / 6)) }, (_, i) => ({ k: 'saco', key: 'saco' + i, why: `o grão da despensa da casa (${grao.toFixed(0)})`, sk: W.weave ? 'pano' : 'couro' })), m.r);
     // (from the pegs by the fire: the hams, the fish, the strings of onions and garlic, the herbs, the maize)
-    const H = []; const pend = (k, key, why) => H.push({ k, why, key }); if (food.has('carne') || bem('carne_seca')) for (let i = 0; i < 2; i++) pend('presunto', 'pr' + i, (bem('carne_seca') || food.get('carne')).why); const pe = bem('bacalhau') || bem('atum') || food.get('peixe'); if (pe) for (let i = 0; i < 2; i++) pend('peixe-seco', 'px' + i, pe.why);
-    if (food.has('horta')) for (const k of ['cebolas', 'alho', 'ervas']) pend(k, k, food.get('horta').why); if (milho) for (let i = 0; i < 2; i++) pend('milho', 'mi' + i, milho.why); cabides(ctx, K, m, fogos.length ? fogos : R.pecas(m), H.slice(0, 7));
+    const H = []; const pend = (k, key, why) => H.push({ k, why, key }); if (food.has('carne') || bem('carne_seca')) for (let i = 0; i < 2; i++) pend(CARNE[W.civ] || 'presunto', 'pr' + i, (bem('carne_seca') || food.get('carne')).why); const pe = bem('bacalhau') || bem('atum') || food.get('peixe'); if (pe) for (let i = 0; i < 2; i++) pend('peixe-seco', 'px' + i, pe.why);
+    if (food.has('horta')) for (const k of FIOS[W.civ] || ['cebolas', 'alho', 'ervas']) pend(k, k, food.get('horta').why); if (milho) for (let i = 0; i < 2; i++) pend('milho', 'mi' + i, milho.why); cabides(ctx, K, m, fogos.length ? fogos : R.pecas(m), H.slice(0, 7));
   }
   // (the standards: planted on the floor by the columns — or by the walls — of the hall, on the clear floor of the plan)
   function mastros(ctx, K, R, m, lista) {

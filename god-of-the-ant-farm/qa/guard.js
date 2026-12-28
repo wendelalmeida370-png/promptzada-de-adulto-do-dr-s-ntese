@@ -3914,8 +3914,11 @@ for (const f of ['esqueleto.js', 'tradutor.js']) (src[f] || []).forEach((l, k) =
   if (n < 10) fails.push(`${F}: a regra só achou ${n} bens no P.TESOURO (regra 591)`);
   if (!/const T = G\.Moeda\.de\(f\);/.test(all)) fails.push(`${F}: as moedas do tesouro sem perguntar ao G.Moeda.de (regra 592)`);
   for (const m of (src['moeda.js'] || []).map(semC).join('\n').matchAll(/\bforma: '(\w+)'/g)) if (!new RegExp(`\\b${m[1]}: 'moedas-`).test(all)) fails.push(`${F}: a moeda de forma «${m[1]}» sem o seu monte no dentro-poder.js (regra 592)`);
-// 594. "as armas do armeiro são as do povo" (L-2340): o armeiro que as caixas desenham é só a armação — as lanças vêm do dentro-poder.js, tantas quantas a parte da casa no armazém, do metal de que foram forjadas
+// 594. "as armas do armeiro são as do povo" (L-2340): o armeiro que as caixas desenham é só a armação — as lanças vêm do dentro-poder.js, tantas quantas a parte da casa no armazém, do metal de que foram forjadas;
+// e a despensa e a mesa do escriba de uma sede desenham-se nuas (cx.nua, D.arruma): os potes e os rolos das caixas entravam pelos queijos e pelas tabuinhas que a decoração lá põe
   const ar = (/\n    armeiro\(F, it\) \{([\s\S]*?)\n    manequim/.exec((src['build3d.js'] || []).join('\n')) || [])[1]; if (ar === undefined || /F\.log\(|IIRON/.test(ar)) fails.push(`${F}: o armeiro do build3d.js desenha armas sem causa (regra 594)`);
+  { const b3 = (src['build3d.js'] || []).join('\n'); if (!/nua: !!\(G\.Dentro3D && G\.Dentro3D\.arrumada/.test(b3) || !/\.arruma\(u, 'despensa', 'mesa-escriba'\)/.test(all)) fails.push(`${F}: a despensa e a mesa do escriba de uma sede desenham o seu próprio recheio (regra 594)`);
+    for (const k of ['despensa', "'mesa-escriba'"]) if (!new RegExp(`\\n    ${k}\\(F, it, cx\\)[^\\n]*if \\(cx && cx\\.nua\\) return;`).test(b3)) fails.push(`${F}: ${k} do build3d.js não se desenha nua (regra 594)`); }
 // 595. "a mesa posta só com um banquete do mundo" (D-1106): a marca banq só no mesasPostas, que só o salaBanquete chama e só depois de o registro dizer um banquete, e no ramo dele que é do banquete (o jarro
 // de quem serve); quem o diz entra pela porta G.DentroPoder.banquete
   const fdo = n => (new RegExp(`function ${n}\\([\\s\\S]*?\\n  \\}`).exec(all) || [''])[0], marcas = q => (q.match(/banq: 1/g) || []).length, bq = fdo('salaBanquete'), mp = fdo('mesasPostas'), ramo = (/if \(B\) \{.*?return; \}/.exec(bq) || [''])[0];

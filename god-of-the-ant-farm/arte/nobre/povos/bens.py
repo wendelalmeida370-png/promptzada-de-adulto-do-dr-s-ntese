@@ -242,7 +242,7 @@ def aneis(b):
     altas, nomes = [], []; r = .0042; R0 = .0200
     for i in range(5):
         r_ = RNG(70 + i); R = R0 * r_.uniform(.90, 1.06); C = roda(R, int(120 / FINO)); C[:, 1] += r + .0004 * np.sin(np.linspace(0, TAU, len(C), endpoint=False) * 2 + i); C *= [1 + .03 * math.sin(i * 2.1), 1, 1 - .03 * math.sin(i * 2.1)]; m = f.varre(f.redonda(int(24 / FINO), r, r * .92), C, fecha=True, up=(0, 1, 0)); a = np.arctan2(m.V[:, 2], m.V[:, 0]); m = bate(m, .0010, .007, i); m.V[:, 1] *= 1 - .10 * np.exp(-((a - 1) / .07) ** 2); altas.append(m); nomes.append('anel')   # (where its two ends were beaten together)
-    C = roda(R0, 10); C[:, 1] += r; poe(b, 'anel', tom(altas[0].copia(), .62), tubo_leve(C, r * 1.10, 4, True), gaiola=.0030, peso=1.7); q = Coisa(altas, nomes, pe_disco(R0 * .98 + r, lambda U, V: r + np.sqrt(np.clip(r * r - (np.hypot(U, V) - R0) ** 2, 0, None)), R0 - r))
+    C = roda(R0, 13); C[:, 1] += r; poe(b, 'anel', tom(altas[0].copia(), .62), tubo_leve(C, r * 1.10, 4, True), gaiola=.0030, peso=1.7); q = Coisa(altas, nomes, pe_disco(R0 * .98 + r, lambda U, V: r + np.sqrt(np.clip(r * r - (np.hypot(U, V) - R0) ** 2, 0, None)), R0 - r))
     tres(b, 'anel', q, (.72, .80, .85), (.030, .025, .016), (190, 110, 44), ((24, 7), (13, 5), ()), (5, 8, 2), (560, 330, 150), mao=8, forro=(170, 100, 0), poro=31, cava=.0075, gaiola=.015)
 
 
@@ -267,7 +267,7 @@ def fios(b):
     altas = []; r, R0 = .0029, .0195
     for i in range(4):
         r_ = RNG(90 + i); v = r_.uniform(2.5, 3.4); n = int(150 * v / 2.5 / FINO); a = np.linspace(0, TAU * v, n) + i; q = np.linspace(0, 1, n); rr = R0 * (1 + .05 * np.sin(a * .37 + i)) - .0016 * np.sin(q * TAU * v / 2); C = np.stack([rr * np.cos(a), r + q * (2 * r * (v - 1)) * .92, rr * np.sin(a)], 1); C[-int(n * .05):] += np.linspace(0, 1, int(n * .05))[:, None] * [.004, .002, .003]; altas.append(bate(f.varre(f.redonda(int(16 / FINO), r), C), .0004, .004, i))
-    H = 2 * r * 2.9 * .92; C = roda(R0, 10); C[:, 1] += H / 2; b.poe('rolo-fio', tom(altas[0].copia(), .62), tubo_leve(C, H * .60, 4, True, r * 1.25), id=1, gaiola=.0050, peso=1.6)
+    H = 2 * r * 2.9 * .92; C = roda(R0, 14); C[:, 1] += H / 2; b.poe('rolo-fio', tom(altas[0].copia(), .62), tubo_leve(C, H * .60, 4, True, r * 1.25), id=1, gaiola=.0050, peso=1.6)
     q = Coisa(altas, ['rolo-fio'] * 4, pe_disco(R0 + r, H, R0 - r)); tres(b, 'fio', q, (.72, .80, .85), (.038, .030, .018), (130, 76, 36), ((17, 5), (9, 4), ()), (5, 8, 2), (480, 300, 150), mao=6, forro=(200, 115, 0), poro=31, cava=.0105, gaiola=.018)
 
 
@@ -282,6 +282,10 @@ def graos(b):
 
 
 # ------------------------------ the paint ------------------------------
+def limpo(T_, k=.55):
+    """The relief's stray points — where a ray of the bake slipped past a rim — given their neighbours' own lean; else each glitters by itself on a metal."""
+    from scipy import ndimage as nd
+    n = np.asarray(T_.mapa, np.float32); m = np.stack([nd.median_filter(n[..., i], 5) for i in range(3)], -1); m /= np.maximum(np.linalg.norm(m, axis=-1, keepdims=True), 1e-6); mal = (n * m).sum(-1) < k; T_.mapa = np.where(mal[..., None], m, n); print('  pontos soltos: %d em %d' % (mal.sum(), mal.size), flush=True); return T_
 def prata(T_, claro=(.83, .82, .795), velho=(.125, .120, .122), rug=.33, s=0, mancha=1.0, cav=1.1):
     """A white metal, whatever people's it will be: bright where the hands turned it, black in what they do not reach; each piece its own age. (Neutral: the game lays the world's colour over it, the metal kept.)"""
     P = T_.P; n = t.ruido(P, .045, s, 3); tom = T_['tom']; g = np.clip(T_.fundo * cav + (1 - T_.AO) * .42 + (.34 * (n - .42) + .16 * (.55 - tom)) * mancha + (tom < .004) * .6, 0, 1); c = t.mist(np.asarray(claro, np.float32), np.asarray(velho, np.float32), t.passo(.10, .92, g) * .90) * (.80 + .30 * tom[..., None]); return np.clip(c, 0, 1), np.clip(rug + .30 * g + .14 * (t.ruido(P, .010, s + 2, 2) - .5) + .10 * (.6 - tom) - .06 * T_.aresta, .12, .9), 1.0, (t.ruido(P, .0032, s + 4, 2) - .5) * np.float32(.00006)
@@ -311,7 +315,7 @@ def guarda_(set_, r, tex, A=A):
 
 
 def _moeda(set_, fn, tam, tinta=None, **k):
-    r = A.assado(set_, lambda: assa((fn,), tam, ('tom',))); T_ = t.Tela(r[1], r[2]); T_.poe((tinta or prata)(T_, **k))
+    r = A.assado(set_, lambda: assa((fn,), tam, ('tom',))); T_ = limpo(t.Tela(r[1], r[2])); T_.poe((tinta or prata)(T_, **k))
     if not tinta: T_.poe((np.full(3, .010, np.float32), .97, 0.0, 0.0), t.passo(.004, .001, T_['tom']))   # (the floor of the heap, seen between them, is only the dark: never a pool of metal)
     guarda_(set_, r, T_.fim(ao=.95))
 @feito

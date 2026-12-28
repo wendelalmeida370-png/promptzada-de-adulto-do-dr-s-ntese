@@ -7,7 +7,8 @@
 //   a4 as armas do armeiro: tantas quantas a parte da casa no armazém; nenhuma sem armas
 //   a5 a guarda, a gente do serviço, os filhos: o manto, a trouxa, a caneca e o brinquedo de quem está lá — e, com a pessoa morta no
 //      meio, nem eles; o catre vazio com a manta dobrada
-//   a6 a cozinha: o que pende e o que está na tábua pela comida da casa; sem comida, nada
+//   a6 a cozinha: o que pende e o que está na tábua pela comida da casa e pelo que o povo planta e cria (na terra do milho, nem alho nem
+//      porco: pimentas em fio, a carne em tiras); sem comida, nada
 //   a7 os estandartes dos vencidos: só de uma guerra acabada e vencida por este povo, na cor do vencido; a perdida, a de agora e a paz
 //      sem vencedor, nenhum
 //   a8 a festa e o luto: as guirlandas só com a festa da cidade (de flores; no frio, de ramos, e só com lenha), o pano escuro no luto
@@ -87,10 +88,13 @@ if (want('a5')) {
 
 if (want('a6')) {
   const bad = [], info = [];
-  for (const b of pals()) { const c = povo(b), ref = 'h:' + b.id, era = Dp.get(ref, 'food'); const soCarne = () => coisas(b).filter(t => fnDe(b, t) === 'cozinha'); if (era > 0) deus(() => Dp.use(ref, 'food', era, { code: 'prova' })); const zero = soCarne().filter(t => /^(presunto|peixe-seco|cebolas|alho|ervas|milho|pao|tortilhas|tabua-corte|saco|cesto)$|^prato/.test(t.k) && !/cera|ficou/.test(t.why)); if (zero.length) bad.push(`${c}: sem comida, ${zero.map(t => t.k).join(' ')}`);
-    deus(() => { Dp.make(ref, 'food', 12, { code: 'prova', of: 'carne' }); Dp.make(ref, 'food', 12, { code: 'prova', of: 'horta' }); }); const L = soCarne().map(t => t.k); if (!L.includes('presunto')) bad.push(`${c}: carne na despensa e nenhum presunto (${L.join(' ')})`); if (!['cebolas', 'alho', 'ervas'].some(k => L.includes(k))) bad.push(`${c}: horta na despensa e nenhum fio de cebolas`); if (L.includes('peixe-seco')) bad.push(`${c}: peixe sem peixe`); const q = limpo([b]); if (q.length) bad.push(`${c}: ${q.slice(0, 2).join(' | ')}`);
-    deus(() => { Dp.use(ref, 'food', Dp.get(ref, 'food'), { code: 'prova' }); if (era > 0) Dp.make(ref, 'food', era, { code: 'prova' }); }); fresh(); info.push(`${c}: ${[...new Set(L)].join(' ')}`); }
-  ok('a6 a cozinha pela comida da casa: a carne no gancho, as cebolas em fio; sem comida, nada', !bad.length, `${info[0]}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
+  for (const b of pals()) { const c = povo(b), ref = 'h:' + b.id, era = Dp.get(ref, 'food'); const soCarne = () => coisas(b).filter(t => fnDe(b, t) === 'cozinha'); if (era > 0) deus(() => Dp.use(ref, 'food', era, { code: 'prova' })); const zero = soCarne().filter(t => /^(presunto|carne-tiras|peixe-seco|cebolas|alho|ervas|pimentas|milho|pao|tortilhas|tabua-corte|saco|cesto)$|^prato/.test(t.k) && !/cera|ficou/.test(t.why)); if (zero.length) bad.push(`${c}: sem comida, ${zero.map(t => t.k).join(' ')}`);
+    deus(() => { Dp.make(ref, 'food', 12, { code: 'prova', of: 'carne' }); Dp.make(ref, 'food', 12, { code: 'prova', of: 'horta' }); }); const L = soCarne().map(t => t.k); const [carne, fio, alheio] = c === 'asteca' ? ['carne-tiras', 'pimentas', ['presunto', 'cebolas', 'alho']] : ['presunto', 'cebolas', ['carne-tiras', 'pimentas']]; if (!L.includes(carne)) bad.push(`${c}: carne na despensa e nenhuma pendurada — ${carne} — (${L.join(' ')})`); if (!L.includes(fio)) bad.push(`${c}: horta na despensa e nenhum fio de ${fio}`); for (const k of alheio) if (L.includes(k)) bad.push(`${c}: ${k}, que não é da terra dele`); if (L.includes('peixe-seco')) bad.push(`${c}: peixe sem peixe`); const q = limpo([b]); if (q.length) bad.push(`${c}: ${q.slice(0, 2).join(' | ')}`);
+    deus(() => { Dp.use(ref, 'food', Dp.get(ref, 'food'), { code: 'prova' }); if (era > 0) Dp.make(ref, 'food', era, { code: 'prova' }); }); fresh(); info.push(`${c}: ${[...new Set(L)].join(' ')}`);
+    // (the larder and the scribes' desks as the boxes draw them: bare — full or empty, the same points; the one of a house still shows its fill)
+    const p = plan(b), pontos = (kind, fill) => { const F = {}; for (const it of p.items) F[it.id] = fill; const out = G.Build3D.interior(p, b, { fine: true, fill: F }); let n = 0; for (const it of p.items) if (it.kind === kind && out.item[it.id]) n += out.item[it.id][2] - out.item[it.id][1]; return n; }; if (pontos('despensa', 1) !== pontos('despensa', 0)) bad.push(`${c}: a despensa desenha potes seus por dentro das coisas dela`);
+    const arr = D.arrumada; D.arrumada = () => false; const cheia = pontos('despensa', 1), rolos = pontos('mesa-escriba', 1); D.arrumada = arr; if (cheia <= pontos('despensa', 1)) bad.push(`${c}: a despensa de fora de uma sede ficou nua também`); if (rolos && rolos <= pontos('mesa-escriba', 1)) bad.push(`${c}: a mesa do escriba com os rolos das caixas`); }
+  ok('a6 a cozinha pela comida da casa e pela terra do povo: a carne no gancho, as cebolas (ou as pimentas) em fio; sem comida, nada', !bad.length, `${info.slice(0, 1).concat(info.filter(x => x.startsWith('asteca'))).join(' | ')}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
 if (want('a7')) {

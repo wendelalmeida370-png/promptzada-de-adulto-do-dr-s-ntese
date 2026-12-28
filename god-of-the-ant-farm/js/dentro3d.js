@@ -1189,7 +1189,9 @@
   // ---- the houses of many rooms — the seats of power (D-1108): all the workshop's and the hands' catalogue's things of one room are one mesh, their patterns and
   // colours in its points. (The instances are for a hall of thirty cups alike, not for twelve rooms of three things each: a palace asked a hundred and more
   // draws.) A room costs a call, is left out where the eye sees nothing of it (D.oculta), and is made again only when that room changes
-  const COMODOS = new Set(); D.porComodo = uso => { COMODOS.add(uso); return D; }; const umaPorSala = o => COMODOS.has(G.Atmos && G.Atmos.usoOf ? G.Atmos.usoOf(o.b) : o.b.type);
+  const usoDe = b => (G.Atmos && G.Atmos.usoOf ? G.Atmos.usoOf(b) : b.type); const COMODOS = new Set(); D.porComodo = uso => { COMODOS.add(uso); return D; }; const umaPorSala = o => COMODOS.has(usoDe(o.b));
+  // (the pieces on which a use's decoration sets down itself what they keep: Build3D draws them bare, without the pots and the rolls of its own boxes — L-2340)
+  const ARRUMADAS = new Map(); D.arruma = (uso, ...kinds) => { ARRUMADAS.set(uso, new Set([...(ARRUMADAS.get(uso) || []), ...kinds])); return D; }; D.arrumada = (b, it) => { const S = ARRUMADAS.get(usoDe(b)); return !!S && S.has(it.kind); };
   function salasDe(THREE, o, list, at, lod, velhas) {
     const por = new Map(); for (const t of list) { const k = comodoDe(o.p, t); let L = por.get(k); if (!L) por.set(k, L = []); L.push(t); } const malhas = [], steam = [], words = [];
     for (const [room, ts] of por) { const GR = groupsOf({ list: ts }, o.b, at, lod); for (const q of GR.steam) steam.push(q); for (const q of GR.words) words.push(q); const L = [];
