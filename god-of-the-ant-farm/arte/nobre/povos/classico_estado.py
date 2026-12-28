@@ -21,9 +21,10 @@ from tela import bola, mix, caixa
 from asteca_estado import assa, niveis, Des, M, vira, quatro, R_, T_, C_, E_, TAM, PPM, PI, q90
 from cores import CLASSICO as K
 mo = tl.mo; VERM, CREME, AZUL, OCRE, PRETO, GESSO, ROSA, VERDE, CINZA = (K[k] for k in ('vermelho', 'creme', 'azul', 'ocre', 'preto', 'gesso', 'rosa', 'verde', 'cinza')); AZUL2, MARE, BRANCO, RISCO = '#1f4b66', '#7fb0c4', '#f4ecd9', '#2a211c'
-# (the relief goes in WebP: at the weight of a JPEG of 15 it errs a quarter less and has no blocks — on the octopus's gold every block was a facet; the wool bears a harder press than the metal)
-q_ = lambda a, n, o: dict(a=a, n=('webp', n), o=o)
-A = Atelie('classico', herois=('est_arquivo',), grupo='corte', sufixo='-3', Q=dict(est_arquivo=q_(52, 64, 34), est_cofre=q_(40, 74, 30), est_porta=q_(42, 72, 30), est_camara=q_(36, 40, 20), est_cama=q_(34, 38, 20)), Q0=q_(38, 54, 24)); feito, assado, guarda = A.feito, A.assado, A.guarda
+# (everything goes by the packer's fine press: the lilies stay red on the blue, the carved edges keep their own slope. In WebP a relief of a JPEG of 15's weight errs a quarter less and has no blocks — on the octopus's gold every
+# block was a facet; the wool bears a harder press than the metal, and what is drawn thin asks for more than what is broad)
+q_ = lambda a, n, o: dict(a=('fino', a), n=('fino', n), o=o)
+A = Atelie('classico', herois=('est_arquivo',), grupo='corte', sufixo='-3', Q=dict(est_arquivo=q_(52, 50, 28), est_cofre=q_(52, 56, 24), est_porta=q_(48, 54, 24), est_camara=q_(37, 24, 16), est_cama=q_(37, 24, 16), est_arca=q_(48, 40, 18), est_familia=q_(40, 36, 18)), Q0=q_(44, 42, 18)); feito, assado, guarda = A.feito, A.assado, A.guarda
 
 
 # (what a piece lies on, or hangs from: the faces between the two are nobody's to see, and they do not go to the pack — visto.py)
@@ -627,10 +628,10 @@ def arquivo(b):
     cesta(b, 'a-cesta', .180, .150, .235); b.cx('a-placa', .058, .040, .010, .003, 'xXyYzZ', passo_=.002, peso=1.5); a = np.linspace(0, TAU, 60); cordao(b, 'a-corda', np.stack([.010 * np.sin(a), .040 * np.cos(a) + .038, .004 * np.sin(a)], 1)[2:-2], .0030)
     b.longe_pele('a-cesta', 2, 2); b.longe_pele('a-cestat', 2, 2)
     xs = (-.735, -.245, .245, .735); bx = (-.49, 0, .49); y0 = .10; pr = [.560 + .365 * j for j in range(3)]; zl = .165; cs, sn = math.cos(INCL), math.sin(INCL); L = .385
-    b.monta('estante-arquivo', ('a-base', M(0, .05)), ('a-lado', M(-.735, y0 + .80, -.020), vira(M(.735, y0 + .80, -.020))), ('a-muro', M(-.245, y0 + .80, -.025), M(.245, y0 + .80, -.025)), ('a-fundo', M(0, y0 + .80, -.205)), ('a-coluna', *[M(x, y0, .178) for x in xs]), ('a-piso', *[M(x, .450, -.015) for x in bx]),
+    b.monta('estante-arquivo', ('a-base', M(0, .05)), ('a-lado', M(-.735, y0 + .80, -.020), vira(M(.735, y0 + .80, -.020))), ('a-muro', M(-.245, y0 + .80, -.025), M(.245, y0 + .80, -.025)), ('a-fundo', M(0, y0 + .80, -.161)), ('a-coluna', *[M(x, y0, .178) for x in xs]), ('a-piso', *[M(x, .450, -.015) for x in bx]),
         ('a-tabua', *[M(x, y - .008 * cs + L / 2 * sn, zl - .008 * sn - L / 2 * cs, 0, INCL) for x in bx for y in pr]), ('a-labio', *[M(x, y + .003, zl + .012) for x in bx for y in pr]), ('a-friso', M(0, 1.7925, -.005)), ('a-viga', M(0, 1.930)), crista('a-crista', 8, .195, 1.971, .13),
         ('a-cesta', *[M(x, y0, -.005) for x in bx]), ('a-cestat', *[M(x, y0 + .232, -.005) for x in bx]), ('a-placa', *[M(x + .02, y0 + .150, .152, .12, -.05) for x in bx]), ('a-corda', *[M(x + .02, y0 + .165, .152, 0, -.10) for x in bx]),
-        anc={**{'nicho%d' % (3 * j + i + 1): (bx[i], pr[j], 0, .40, .20, .33) for j in range(3) for i in range(3)}, 'apoio1': (-.49, .465, -.02, .40, .10), 'apoio2': (0, 1.975, -.08, 1.4, .24)})
+        anc={**{'nicho%d' % (3 * j + i + 1): (bx[i], pr[j], .006, .40, .20, .318) for j in range(3) for i in range(3)}, 'apoio1': (-.49, .465, -.02, .40, .10), 'apoio2': (0, 1.975, -.08, 1.4, .24)})
 
 
 def d_murol(w, h, vi=False):
@@ -711,9 +712,9 @@ def figura(b):
 
 def oratorio(b):
     """The shrine: a bench of plaster with its waves, two red columns that hold the beam ends and the horns of the altar, the garden behind; between two pairs of stone horns the small lady, shells before her."""
-    b.parte('t-banco', .88, .340, .43, 2, 1, r=.004, faces='XZz', peso=.95); b.parte('t-laje', .90, .040, .45, 2, 1, r=.006, faces='XzZyY', peso=.7); b.parte('t-parede', .84, .860, .050, 2, 1, r=.003, faces='XZ', peso=1.35); b.cx('t-tras', .84, .860, .008, .002, 'z', peso=.25); b.cx('t-degrau', .30, .100, .20, .004, 'xXZY', peso=.8); poste(b, 't-coluna', .860, .031, 12, peso=.75, voltas=110); b.parte('t-verga', .90, .100, .30, 2, 1, r=.005, faces='XyYzZ', peso=1.0)
+    b.parte('t-banco', .88, .340, .43, 2, 1, r=.004, faces='XZz', peso=.95); b.parte('t-laje', .90, .040, .45, 2, 1, r=.006, faces='XzZyY', peso=.7); b.parte('t-parede', .84, .860, .067, 2, 1, r=.003, faces='XZ', peso=1.35); b.cx('t-tras', .84, .860, .008, .002, 'z', peso=.25); b.cx('t-degrau', .30, .100, .20, .004, 'xXZY', peso=.8); poste(b, 't-coluna', .860, .031, 12, peso=.75, voltas=110); b.parte('t-verga', .90, .100, .30, 2, 1, r=.005, faces='XyYzZ', peso=1.0)
     b.corte('t-chifre', .30, .150, chifres(.30, .150), .044, 46, 13, 1000, .005, peso=1.3); b.corte('t-chifre2', .20, .165, chifres(.20, .165), .046, 44, 11, 1000, .005, peso=1.4); concha = lambda c, p: c.drawPath(mo.via(np.vstack([[(.040, .004)], [(.045 + math.sin(a) * .043 * (1 + .05 * math.cos(a * 9)), .028 + math.cos(a) * .040 * (1 + .05 * math.cos(a * 9))) for a in np.linspace(-1.9, 1.9, 40)], [(.050, .004)]]), True), p); b.corte('t-concha', .09, .075, concha, .016, 22, 4, 1100, .010, verso=False, peso=1.0); figura(b)
-    b.monta('oratorio', ('t-banco', M(0, .170, -.005), vira(M(0, .170, -.005))), ('t-laje', M(0, .360), vira(M(0, .360))), ('t-parede', M(0, .810, -.195), vira(M(0, .810, -.195))), ('t-tras', M(0, .810, -.217)), ('t-degrau', M(0, .430, -.060)), ('t-coluna', M(.375, .380, .020), M(-.375, .380, .020)), ('t-verga', M(0, 1.290, -.065), vira(M(0, 1.290, -.065))), ('t-chifre', *[M(x, 1.338, -.040) for x in (-.29, 0, .29)]), ('t-chifre2', M(-.245, .380, -.055, .10), M(.245, .380, -.055, -.10)), ('s-saia', M(0, .480, -.065, 0, 0, 0, (.98, .98, .98))), ('s-corpo', M(0, .480, -.065, 0, 0, 0, (.98, .98, .98))),
+    b.monta('oratorio', ('t-banco', M(0, .170, -.005), vira(M(0, .170, -.005))), ('t-laje', M(0, .360), vira(M(0, .360))), ('t-parede', M(0, .810, -.1865), vira(M(0, .810, -.1865))), ('t-tras', M(0, .810, -.217)), ('t-degrau', M(0, .430, -.060)), ('t-coluna', M(.375, .380, .020), M(-.375, .380, .020)), ('t-verga', M(0, 1.290, -.065), vira(M(0, 1.290, -.065))), ('t-chifre', *[M(x, 1.338, -.040) for x in (-.29, 0, .29)]), ('t-chifre2', M(-.245, .380, -.055, .10), M(.245, .380, -.055, -.10)), ('s-saia', M(0, .480, -.065, 0, 0, 0, (.98, .98, .98))), ('s-corpo', M(0, .480, -.065, 0, 0, 0, (.98, .98, .98))),
         ('t-concha', *[M(x, .384, z, g, -1.25) for x, z, g in ((-.13, .135, .3), (-.045, .160, -.1), (.050, .158, .12), (.135, .130, -.35))]), anc=dict(apoio1=(0, .38, .085, .56, .10), apoio2=(-.27, .38, .130, .14, .12), apoio3=(.27, .38, .130, .14, .12)))
 
 
@@ -803,7 +804,7 @@ def tesouro(b):
     """The treasure's: nine deep niches in the plaster, their lintels painted, the beam ends over them."""
     b.cx('t-base', 1.60, .090, .50, .006, 'xXzZY', peso=.55); b.cx('t-muro', .100, 1.62, .42, .004, 'xXZ', peso=.62); b.cx('t-lado', .100, 1.62, .42, .004, 'xXZ', peso=.72); b.cx('t-fundo', 1.50, 1.62, .016, .002, 'zZ', peso=.38); b.cx('t-piso', 1.414, .030, .450, .004, 'yYZ', peso=.45); b.cx('t-lintel', 1.41, .095, .050, .004, 'yYzZ', peso=1.05); b.cx('t-viga', 1.60, .105, .48, .005, 'xXyzZ', peso=.85); b.cx('t-capa', 1.56, .085, .46, .012, 'xXzZY', peso=.7)
     y = [.090, .660, 1.200]; h = [.445, .415, .385]; xs = (-.750, -.255, .255, .750); bx = (-.5025, 0, .5025); w = (.395, .410, .395)
-    b.monta('estante-tesouro', ('t-base', M(0, .045)), ('t-lado', M(-.750, .900, .0), vira(M(.750, .900, 0))), ('t-muro', M(-.255, .900, .0), M(.255, .900, 0)), ('t-fundo', M(0, .900, -.212)), ('t-piso', M(0, y[1] - .015, .015), M(0, y[2] - .015, .015)), ('t-lintel', *[M(0, y[i] + h[i] + .0475 + .015, .212) for i in range(3)]), ('t-viga', M(0, 1.7625)), ('t-capa', M(0, 1.8575)), anc={'nicho%d' % (3 * j + i + 1): (bx[i], y[j], -.005, w[i], h[j], .38) for j in range(3) for i in range(3)})
+    b.monta('estante-tesouro', ('t-base', M(0, .045)), ('t-lado', M(-.750, .900, .0), vira(M(.750, .900, 0))), ('t-muro', M(-.255, .900, .0), M(.255, .900, 0)), ('t-fundo', M(0, .900, -.186)), ('t-piso', M(0, y[1] - .015, .015), M(0, y[2] - .015, .015)), ('t-lintel', *[M(0, y[i] + h[i] + .0475 + .015, .212) for i in range(3)]), ('t-viga', M(0, 1.7625)), ('t-capa', M(0, 1.8575)), anc={'nicho%d' % (3 * j + i + 1): (bx[i], y[j], .0035, w[i], h[j], .363) for j in range(3) for i in range(3)})
 
 
 def d_pilastra(w, h):
