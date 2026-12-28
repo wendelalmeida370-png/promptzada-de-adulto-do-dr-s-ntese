@@ -104,6 +104,12 @@ if (on('q3')) {
       god(() => { v.jailUntil = G.S.day; }); let saiu = 0, abriu = false, fora = -1; for (let j = 0; j < 150; j++) { paz(); M.viver(0.1); if (v.inside === jail.id && v.saiT > G.S.clock) { saiu++; if (cel && In.doorState(jail, cel.porta).state === 'aberta') abriu = true; } if (!v.inside) { fora = j; break; } }
       const nv = novas(base); bom = rua > 0 && !salto && andou > 0 && !!cel && grade.has(cel.porta) && fecha !== 'aberta' && sozinho && saiu > 0 && abriu && fora >= 0 && !nv.length;
       info = `${v.name} #${v.id}, cadeia#${jail.id}: ${rua / 10} s amarrado pela rua desde ${x0.map(q => q.toFixed(1))}${salto ? ' COM ' + salto + ' SALTOS' : ''}, entrou pela porta e andou ${andou} s até a cela ${cel ? cel.sala : '—'} (a grade ${cel ? cel.porta : '—'} ${cel && grade.has(cel.porta) ? 'abriu' : 'NÃO abriu'} e está ${fecha}); ${sozinho ? 'sozinho nela' : 'NÃO sozinho'}; solto, andou ${saiu / 10} s para fora (a grade ${abriu ? 'abriu' : 'NÃO abriu'})${fora < 0 ? ', NÃO saiu' : ''}; verificador ${nv.slice(0, 3).join(' · ') || 'limpo'}`;
+      // (and one whose sentence ends between the jail's door and the straw: let go there, from where they are, and not once at the straw — L-2286)
+      if (fora >= 0) {
+        god(() => { Vg.endTask(v); v.jail = jail.id; v.jailUntil = G.S.day + 2; Vg.setTask(v, { type: 'wander', pri: 0 }); }); let k2 = 0; while (k2++ < 600 && v.jail && !(v.inside === jail.id && Vg.entering(v))) { if (k2 % 10 === 0) paz(); M.viver(0.1); }
+        const vinha = v.inside === jail.id && Vg.entering(v); if (vinha) M.viver(0.1); const falta = vinha && Vg.entering(v) ? v.task.inW - G.S.clock : 0, a = P.em(v); god(() => { v.jailUntil = G.S.day; }); M.viver(0.1); const c = P.em(v), pulo = a && c ? Math.hypot(a.x - c.x, a.z - c.z) : 0;
+        const solto = !v.jail && (Vg.leaving(v) || !v.inside); bom = bom && falta > 0.1 && solto && pulo < 1; info += `; a pena que acaba a caminho da palha, a ${falta.toFixed(1)} s dela: ${solto ? `solto ali${c ? `, a ${pulo.toFixed(2)} m de onde ia` : ''}` : `${v.name} NÃO foi solto (ainda a caminho da cela)`}`;
+      }
     } else info = 'ninguém livre com caminho até a cadeia';
   }
   ok('q3 o preso entra pela porta da cadeia e pela grade da cela, e sai por elas', bom, info);

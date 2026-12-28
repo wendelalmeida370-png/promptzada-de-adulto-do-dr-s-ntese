@@ -370,7 +370,10 @@ function vila(civ, n, wood) {
 // (the checker's rules of the trades and of the thermae, alone — the rest of QA.check wants a whole world —, every second)
 const bad = [];
 const look = () => { for (const rule of [QA.oficio, QA.termasGrandes]) rule((sys, sev, msg) => { if ((sys === 'oficio' || sys === 'termas') && bad.length < 8 && !bad.includes(`S${sev} ${msg}`)) bad.push(`S${sev} ${msg}`); }, G.S); };
-const sec = (n, people, each) => { for (let k = 0; k < n; k++) { G.S.clock += 1; G.S.time = (G.S.time + 1 / G.DAY_LEN) % 1; for (const v of people) { if (!v.task) continue; v.task.age += 1; v.actT += 1; E.run(v, v.task, 1, H); } A.update(1); look(); if (each) each(); } };
+// (the walk inside is the game's — D-1040, T-2188 —: in the street at the end of the walk out, as the people's own loop has it, villagers.js)
+const sec = (n, people, each) => { for (let k = 0; k < n; k++) { G.S.clock += 1; G.S.time = (G.S.time + 1 / G.DAY_LEN) % 1; for (const v of people) { if (v.saiT && G.S.clock >= v.saiT) G.Vg.putOut(v, 'à porta'); if (!v.task) continue; v.task.age += 1; v.actT += 1; E.run(v, v.task, 1, H); } A.update(1); look(); if (each) each(); } };
+const ate = (max, people, cond, each) => { let s = 0; while (s < max && !cond()) { sec(1, people, each); s++; } return s; };
+const naAgua = v => !!v.task && v.task.st === 2 && v.task.use === 'banhar' && !G.Vg.onWay(v);
 const lines = code => G.S.ledger.filter(e => e[8] === code);
 const inWater = op => Object.values(op.data.banho).filter(m => m.st === 2).length;
 // (where each of them is inside, by the allotter: the use of the place, its piece, its point)
@@ -397,17 +400,17 @@ function D1() {
     const tasks = c.map(v => Te.visit(v, ba, H)); const tp = Te.visit(poor, ba, H); const t0 = f.stock.moedas;
     sec(1, all); const inn = c.filter(v => op.data.banho[v.id] && v.inside === ba.id).length; const paid1 = r2(f.stock.moedas - t0);
     const pegs = c.map(at).filter(q => q && q.use === 'despir'); const npegs = (t.byUse.get('despir') || []).length;
-    let most = 0, off = 0; const used = new Set(), pools = new Set(); const e0 = c.map(v => v.energy);    sec(3, all); const wet = c.filter(v => v.task && v.task.st === 2 && v.task.use === 'banhar').length;
+    let most = 0, off = 0; const used = new Set(), pools = new Set(); const e0 = c.map(v => v.energy); let first = null; /* (who is undressed first chooses first: the pegs are not all at the same steps from the door) */ const noAnda = ate(24, all, () => c.every(naAgua), () => { const v = first ? null : c.find(q => q.task && q.task.st === 2); if (v) first = at(v); }); const wet = c.filter(naAgua).length;
     const watch = () => { most = Math.max(most, inWater(op)); for (const v of c) if (v.task && v.task.st === 2) { const q = at(v); if (!q || q.use !== 'banhar' || q.kind !== 'piscina') off++; else { used.add(q.key); pools.add(q.item); } } };
     watch(); const keys = c.filter(v => v.task && v.task.st === 2).map(v => (at(v) || {}).key); const twice = keys.length - new Set(keys).size;
     // (each one into the emptiest pool, the hot one first — D-184: with as many bathers as pools or more, people in them all)
-    const first = at(c[0]); const spread = pools.size === Math.min(npools, nb) && !!first && first.fn === 'quente';
+    const spread = pools.size === Math.min(npools, nb) && !!first && first.fn === 'quente';
     if (process.env.VERB) console.log('  na água: ' + c.map(v => { const q = at(v); return `${v.task ? v.task.item : '-'}→${q ? q.item + '@' + q.fn : '-'}`; }).join(' '));
-    sec(36, all, watch); const sick = c[1].sick; sec(4, all, watch);
+    ate(80, all, () => c.every(v => !v.task && !v.inside), watch); const sick = c[1].sick;
     const outN = c.filter(v => !v.task && !v.inside).length; const book = r2(lines('termas').filter(e => e[5] === 'moedas').reduce((s, e) => s + e[6], 0));
     ok(`D1 o dia d${nomes[n]} (${civ}): abrem na hora, o foguista traz a lenha e fica na fornalha da planta, quem pode pagar vem e paga, despe-se num cabide, entra na água num lugar de piscina — cada um no seu, na piscina mais vazia, a quente primeiro —, banha-se e sai; o caixa é o do livro`,
       shut && cold && fire && tasks.every(q => q && q.type === 'termas') && !tp && inn === nb && paid1 === r2(Te.FEE * nb) && pegs.length === Math.min(nb, npegs) && wet === nb && !twice && !off && spread && most === nb && most <= places && sick < 60 && c.every((v, i) => v.energy > e0[i]) && outN === nb && !Object.keys(op.data.banho).length && Math.abs(book - op.data.receita) < 0.01 && op.data.entradas === nb && op.data.quentes === nb && !bad.length,
-      `${places} lugares na água em ${npools} piscinas, ${npegs} cabides; fechadas antes da hora ${shut ? 'sim' : 'NÃO'}, abertas com a água ${cold ? 'fria' : 'QUENTE'}; o foguista: ${t1}, ${got} de lenha junto à fornalha (armazém ${w0} → ${f.stock.wood}), ${t2}, ${kat ? `no lugar de ${kat.use} d${kat.kind === 'fornalha-banho' ? 'a fornalha' : 'e ' + kat.kind}` : 'SEM LUGAR'}, ${op.data.lenha} achas, ${op.data.calor} s de fogo; ${tasks.filter(Boolean).length} de ${nb} vêm, quem não pode pagar ${tp ? 'VEIO' : 'não'}; ${inn} dentro, tesouro +${paid1}; ${pegs.length} num cabide (os outros esperam de pé); na água ${wet}, ${twice} no lugar de outro, ${off} fora de um lugar de piscina, até ${most} juntos em ${pools.size} das ${npools} piscinas, o primeiro na d${first && first.fn === 'quente' ? 'o caldário' : 'e ' + (first ? first.fn : '-')}; a doença de um 60 → ${r2(sick)}; ${outN} saíram; caixa ${op.data.receita}, o livro ${book}; ${op.data.quentes} banhos quentes; ${bad.slice(0, 2).join(' | ') || 'verificador limpo em todos os segundos'}`);
+      `${places} lugares na água em ${npools} piscinas, ${npegs} cabides; fechadas antes da hora ${shut ? 'sim' : 'NÃO'}, abertas com a água ${cold ? 'fria' : 'QUENTE'}; o foguista: ${t1}, ${got} de lenha junto à fornalha (armazém ${w0} → ${f.stock.wood}), ${t2}, ${kat ? `no lugar de ${kat.use} d${kat.kind === 'fornalha-banho' ? 'a fornalha' : 'e ' + kat.kind}` : 'SEM LUGAR'}, ${op.data.lenha} achas, ${op.data.calor} s de fogo; ${tasks.filter(Boolean).length} de ${nb} vêm, quem não pode pagar ${tp ? 'VEIO' : 'não'}; ${inn} dentro, tesouro +${paid1}; ${pegs.length} num cabide (os outros esperam de pé), ${noAnda} s da porta à água; na água ${wet}, ${twice} no lugar de outro, ${off} fora de um lugar de piscina, até ${most} juntos em ${pools.size} das ${npools} piscinas, o primeiro na d${first && first.fn === 'quente' ? 'o caldário' : 'e ' + (first ? first.fn : '-')}; a doença de um 60 → ${r2(sick)}; ${outN} saíram; caixa ${op.data.receita}, o livro ${book}; ${op.data.quentes} banhos quentes; ${bad.slice(0, 2).join(' | ') || 'verificador limpo em todos os segundos'}`);
   });
 }
 function D2() {
@@ -423,13 +426,13 @@ function D2() {
       for (const v of c) if (v.task && v.task.st === 2) { const q = at(v); if (!q || q.use !== 'banhar') off++; else { keys.push(q.key); pools.set(q.item, Math.max(pools.get(q.item) || 0, 1)); } }
       twice += keys.length - new Set(keys).size;
       if (w === places && fullAt === null) { fullAt = S.clock; const lv = person('Atrasado', 3); late = Te.full(ba) && !Te.visit(lv, ba, H) ? 'não veio' : 'VEIO'; } };
-    sec(3, c, watch); const waiting = c.filter(v => v.task && v.task.type === 'termas' && v.task.st === 1);
+    ate(24, c, () => inWater(op) >= places && c.every(v => !G.Vg.onWay(v)), watch); const waiting = c.filter(v => v.task && v.task.type === 'termas' && v.task.st === 1);
     // (who is in the water stays — the proof's hand on the length of their bath — past the wait at the pegs: the six who wait
     // dress again, have the entry back, and go; then the baths end as they would)
     for (const v of c) { const m = op.data.banho[v.id]; if (m && m.st === 2) m.dur = 200; } const coin0 = waiting.map(v => S.buildings.get(v.home).coin);
     sec(Te.WAIT + 2, c, watch); const refunded = waiting.filter((v, i) => !op.data.banho[v.id] && !(v.task && v.task.type === 'termas') && r2(S.buildings.get(v.home).coin - coin0[i]) === Te.FEE).length;
     for (const v of c) { const m = op.data.banho[v.id]; if (m && m.st === 2) m.dur = 20; }
-    for (let s = 0; s < 80 && c.some(v => v.task); s++) sec(1, c, watch);
+    ate(80, c, () => c.every(v => !v.task && !v.inside), watch);
     const d = op.data; const back = lines('termas-volta').length; const book = r2(lines('termas').filter(e => e[5] === 'moedas').reduce((s, e) => s + e[6], 0) - lines('termas-volta').reduce((s, e) => s + e[6], 0));
     const bathed = d.quentes + d.frios; const left = c.filter(v => v.task || v.inside).length;
     ok(`D2 a casa cheia n${nomes[n]} (${civ}): ${nb} chegam juntos para ${places} lugares — todas as piscinas se enchem, nunca mais gente na água que os lugares, ninguém no lugar de outro; quem não acha lugar espera nos cabides e recebe a entrada de volta; com a água cheia ninguém mais vem`,
@@ -440,7 +443,7 @@ function D2() {
 function D3() {
   fake(() => {
     bad.length = 0; const { S, ba, person } = vila('romano', 7); S.time = 0.3; A.update(1); const op = Te.dia(ba);
-    const c = []; for (let i = 0; i < 20; i++) c.push(person('B' + i, 3)); for (const v of c) Te.visit(v, ba, H); sec(4, c);
+    const c = []; for (let i = 0; i < 20; i++) c.push(person('B' + i, 3)); for (const v of c) Te.visit(v, ba, H); ate(24, c, () => c.every(naAgua));
     const where = () => c.filter(v => v.task && v.task.type === 'termas' && v.task.st === 2 && v.inside === ba.id).map(v => (at(v) || {}).key).sort().join(' ');
     const n0 = inWater(op), w0 = where(); const hook = G.saveHooks.find(h => /termas/.test(String(h.load)) && /banho/.test(String(h.load)));
     // (a save of before the list of who is in: the errands are not saved — everyone in the day's book back in the water)
@@ -451,7 +454,7 @@ function D3() {
     for (const v of S.villagers.values()) v.task = null; In.uncache(); for (const h of G.worldHooks) h(); hook.load(sv);
     const back = !!gone.task && gone.task.type === 'termas'; const rest = c.slice(1).filter(v => v.task && v.task.type === 'termas' && v.task.st === 2 && v.inside === ba.id).length;
     const spots = c.slice(1).map(at); const offW = spots.filter(q => !q || q.use !== 'banhar').length; const twice = spots.length - new Set(spots.map(q => q && q.key)).size;
-    sec(40, c.slice(1)); const d = op.data;
+    ate(80, c.slice(1), () => c.slice(1).every(v => !v.task && !v.inside)); const d = op.data;
     ok('D3 o save no meio do banho nas grandes termas: quem estava na água volta à água, cada um num lugar de piscina (os mesmos lugares); quem tinha saído um momento antes não volta; o dia segue e todos terminam',
       !!op && n0 === 20 && w1 === w0 && w0.split(' ').length === 20 && !back && rest === 19 && !offW && !twice && d.quentes + d.frios === 19 && !Object.keys(d.banho).length && !bad.length,
       `${n0} na água antes; depois do gancho de um save antigo: ${w1 === w0 ? 'os mesmos 20 lugares' : 'OUTROS LUGARES'}; depois de salvar com um chamado para fora: ele ${back ? 'DE VOLTA À ÁGUA' : 'fora'}, ${rest} de 19 na água, ${offW} fora de um lugar de piscina, ${twice} no lugar de outro; ao fim ${d.quentes + d.frios} banhos contados, ${Object.keys(d.banho).length} no livro do dia; ${bad.slice(0, 2).join(' | ') || 'verificador limpo'}`);

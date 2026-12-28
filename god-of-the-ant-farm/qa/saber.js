@@ -246,7 +246,8 @@ function b6() {
       E.ensure(f); return { S, f, set, big, small, person };
     };
     const bad = [];
-    const sec = (n, people) => { for (let k = 0; k < n; k++) { G.S.clock += 1; G.S.time = (G.S.time + 1 / G.DAY_LEN) % 1; for (const v of people) { if (!v.task) continue; v.task.age += 1; v.actT += 1; E.run(v, v.task, 1, H); } A.update(1);
+    // (in the street at the end of the walk out, as the people's own loop has it, villagers.js: D-1040, T-2188)
+    const sec = (n, people) => { for (let k = 0; k < n; k++) { G.S.clock += 1; G.S.time = (G.S.time + 1 / G.DAY_LEN) % 1; for (const v of people) { if (v.saiT && G.S.clock >= v.saiT) G.Vg.putOut(v, 'à porta'); if (!v.task) continue; v.task.age += 1; v.actT += 1; E.run(v, v.task, 1, H); } A.update(1);
       for (const rule of [QA.oficio, QA.saber]) rule((sys, sev, msg) => { if (sys === 'oficio' || sys === 'saber') bad.push(`S${sev} ${msg}`); }, G.S); } };
     const seats = (b, use) => { const t = In.table(b); return ((t && t.byUse.get(use)) || []).filter(e => e.ok).length; };
     for (const civ of ['romano', 'grego']) {
