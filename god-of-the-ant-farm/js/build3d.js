@@ -3511,6 +3511,18 @@ float m3scale(float p) {
         if (yb + 0.08 < H) { const c = P(h.at, yb, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.16, 0.08, 0.04, IDARK, ry); }
         if (ya <= 0.001) { const c = P(h.at, FLOOR_UP, 0); K.box(c[0], c[1], c[2], h1 - h0, 0.02, t, IDARK, ry); } else { const c = P(h.at, ya - 0.04, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.12, 0.04, 0.08, IWOOD, ry); } } });
   }
+  // a wall under a storey (sobre: the storeys over its own): the joists stand on it and the boards are a hand over their feet, so it goes on between
+  // the joists up to the boards, a hair behind its face. Ended at the joists' feet, it left a strip of 7 cm open all round the room, and the street
+  // or the sky in it as a line of light under the ceiling: L-2906
+  function wallUp(K, plan, w, l, sobre) {
+    if (w.kind === 'borda' || w.kind === 'guarda-corpo') return; const ax = w.b[0] - w.a[0], az = w.b[1] - w.a[1], L = Math.hypot(ax, az); if (L < 0.02) return;
+    const tx = ax / L, tz = az / L, H = w.h, t = w.t, P = (s, y, o) => [w.a[0] + tx * s - tz * o, l.y + y, w.a[1] + tz * s + tx * o], k = Math.abs(tx) > 0.99 ? 0 : Math.abs(tz) > 0.99 ? 1 : -1;
+    for (const q of sobre) { const S = slabOf(K, q, l); if (!S.jh || Math.abs(l.y + H - S.yb) > 0.03) continue;
+      const [pat, col] = innerMat(K, w.mat || plan.shell.mat), sg = w.outer && !roomsBoth(plan, w) ? sideIn(plan, w, l) : 0, y0 = H - 0.01, y1 = S.yb + S.jh + 0.004 - l.y;
+      for (const r of [q.area, ...(q.areas || []).filter(e => !clipR(e, q.area))]) { let s0 = 0, s1 = L; // (only along what of it is under that storey)
+        if (k >= 0) { const m = t + 0.06, c = w.a[1 - k], d = k ? tz : tx; if (c < r[1 - k] - m || c > r[3 - k] + m) continue; const u = (r[k] - m - w.a[k]) / d, v = (r[2 + k] + m - w.a[k]) / d; s0 = Math.max(0, Math.min(u, v)); s1 = Math.min(L, Math.max(u, v)); if (s1 - s0 < 0.02) continue; }
+        K.as(pat, () => { for (const e of sg ? [sg] : [1, -1]) { const o = e * (t / 2 - 0.003); K.quad(P(s0, y0, o), P(s1, y0, o), P(s1, y1, o), P(s0, y1, o), col, [-tz * e, 0, tx * e]); } }); } }
+  }
   // the ring of a round hut: its inner face from the floor to the eaves, open where the straight piece with the door stands
   function inRing(K, plan, l) {
     const sh = plan.shell; const ri = sh.r - sh.t; const [pat, col] = innerMat(K, sh.mat); const H = sh.eave - l.y; if (H <= 0) return;
@@ -3546,6 +3558,8 @@ float m3scale(float p) {
       const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const tx = (w.b[0] - w.a[0]) / L, tz = (w.b[1] - w.a[1]) / L;
       K.box(w.a[0] + tx * h.at, l.y, w.a[1] + tz * h.at, h.w, FLOOR_UP + 0.008, w.t + 0.02, IDARK, Math.atan2(-tz, tx)); } });
   }
+  // (the slab of a storey over another: the feet of its joists — the ceiling of the room below — and how much higher the boards between them are)
+  const slabOf = (K, l, below) => { const th = l.slab > 0 ? l.slab : G.clamp(l.y - (below.y + below.h), 0.1, 0.3); return { yb: l.y - th, jh: K.fine ? Math.min(0.07, th - 0.03) : 0 }; };
   // a storey's floor over its area less the holes of the ladders and stairs that come up through it; where another storey
   // is under it, its slab — the underside (the ceiling of the room below), the edges (a loft's front, a hatch's sides), the
   // joists under it
@@ -3573,7 +3587,7 @@ float m3scale(float p) {
     if (!below) return;
     // (the slab the plan gives the storey — from y − slab to y —, the joists within it, their feet at the ceiling of the room
     // below — the boards between them a hand higher: the headroom drawn is the plan's)
-    const th = l.slab > 0 ? l.slab : G.clamp(l.y - (below.y + below.h), 0.1, 0.3), yb = l.y - th; const A = below.area; const more = (l.areas || []).filter(r => !clipR(r, l.area)); const wd = l.kind === 'jirau' ? IWOOD : dim(ICEIL, 0.95); const jh = K.fine ? Math.min(0.07, th - 0.03) : 0;
+    const { yb, jh } = slabOf(K, l, below); const A = below.area; const more = (l.areas || []).filter(r => !clipR(r, l.area)); const wd = l.kind === 'jirau' ? IWOOD : dim(ICEIL, 0.95);
     K.as('tabuado', () => {
       for (const r of pieces) { const q = clipR(r, A); if (q) flatQ(K, q, yb + jh, wd, -1); }
       // (the edges: of the storey's own area where it stands free over the room, and round each hole)
@@ -4225,7 +4239,8 @@ float m3scale(float p) {
       const K = Ks[l.lv]; const g = out.lv[l.lv];
       if (shellOn) {
         if (CP) closedFloor(K, plan, l, CP); else inFloor(K, plan, l, under(l)); yield;
-        if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) { inWall(K, plan, w, l); yield; }
+        const sobre = levels.filter(q => under(q) === l);
+        if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) { inWall(K, plan, w, l); wallUp(K, plan, w, l, sobre); yield; }
         if (round && l.lv === levels[0].lv) inRing(K, plan, l);
         for (const s of plan.stairs) if ((s.kind === 'degraus' ? s.lv1 : s.lv0) === l.lv && !outSteps.has(s) && inCP(l.lv, s.r)) { inStair(K, plan, s); yield; }
         for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) { wellRail(K, plan, s, l); yield; }

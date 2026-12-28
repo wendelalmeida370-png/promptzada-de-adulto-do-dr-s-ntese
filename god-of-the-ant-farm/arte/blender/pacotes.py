@@ -115,7 +115,9 @@ CEDO = {'movel': ['comum', 'casa'], 'deco': ['comum']}  # (asked a few seconds a
 # qa/visual/pacotes.js: every family a building of the ready worlds draws is early or has the building's type here)
 # (the houses' decoration, D-1490: only where a household lives — the common pack keeps what a tavern shows too)
 MORADIAS = ['hut', 'house', 'sobrado', 'insula', 'quarteirao', 'barraco']
-TIPOS = {'movel': {'taverna': ['taverna']}, 'deco': {'mesa': ['taverna'], 'taverna': ['taverna'], 'casa': MORADIAS}}
+# (the tavern's furniture, the palaces' too: the hearth and the rack of amphorae of their kitchen, the stage of their banquet, the
+# long fire of a northern hall — L-2905)
+TIPOS = {'movel': {'taverna': ['taverna', 'palacio', 'grande_palacio', 'palacio_colossal']}, 'deco': {'mesa': ['taverna'], 'taverna': ['taverna'], 'casa': MORADIAS}}
 MOVEL = {
     # (the shell and the street)
     'folha': 'base', 'mesa-terreiro': 'base',

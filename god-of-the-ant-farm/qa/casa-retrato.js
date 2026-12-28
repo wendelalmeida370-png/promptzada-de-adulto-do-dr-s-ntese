@@ -7,14 +7,16 @@
 //   bash qa/navegador.sh node qa/casa-retrato.js dez PASTA        r2, as dez portas, pelo desenho do jogo:
 //      por rua (a mais rica e a mais pobre de cada povo do mundo pronto: ruas() da qa/casa-prova.js), dez casas vizinhas desenhadas do olho
 //      da soleira, na mesma hora e sem ninguém, e lidas a 64 × 36 pontos. Entre duas do mesmo povo: quantos pontos em cada 100 mudam de cor
-//      além da tolerância (a média de todos os pares da rua ≥ 12); entre dois povos: quantos mudam de cinza (≥ 30). E a folha das dez portas de
-//      cada rua (PASTA/dez-<povo>-<rica|pobre>.png), para um olho humano, e PASTA/dez.json
+//      além da tolerância (a média de todos os pares da rua ≥ 12); entre dois povos: quantos mudam de cinza (≥ 30). Essas duas também uma rua de
+//      plantas ao acaso as passa (o jogo de antes da onda: 43 a 76, 46 a 54), e por isso a terceira: de quem é esta porta? — só pelas linhas da
+//      figura, sem a cor nem a luz e com o espelho, a porta mais parecida é do mesmo povo em 75 de cada 100 (o jogo de antes: 56; 2 em 10 no
+//      romano, 1 em 10 no nórdico). E a folha das dez portas de cada rua (PASTA/dez-<povo>-<rica|pobre>.png), para um olho humano, e PASTA/dez.json
 //      env: MUNDO (metropole), POVOS (romano,grego,egipcio,asteca,nordico), RUAS (as duas), HORA (10.5), Q (media), N (10), QUADROS (70),
 //      JOGO (a pasta de uma cópia do jogo: o antes), MEDE=1 (só mede: o que não chega ao alvo é dito, não acusado)
 'use strict';
 const path = require('path'), fs = require('fs');
-const ALVO = { mesmo: 12, outro: 30, sinal: 5 }, TOL = 24, PW = 64, PH = 36; // (the tolerance: 24 of 255 in any of the three colours, or in the grey)
-// THE GAME OF BEFORE THE WAVE (the v30, 24/12/2026), measured by this very part — what the wave has to beat: see qa/AUDIT.md, D-1495
+const ALVO = { mesmo: 12, outro: 30, dono: 75, sinal: 5 }, TOL = 24, PW = 64, PH = 36; // (the tolerance: 24 of 255 in any of the three colours, or in the grey)
+// THE GAME OF BEFORE THE WAVE (the v31, 28/12/2026), measured by this very part — what the wave has to beat — is in qa/AUDIT.md, D-1495
 const fails = [], diz = (n, st, i) => { console.log(`${st} | casa-retrato ${n} | ${i}`); if (st === 'FALHOU') fails.push(n); };
 const fim = () => { console.log(fails.length ? `FALHOU (${fails.join(', ')})` : 'PASSOU (o que está escrito)'); process.exit(fails.length ? 1 : 0); };
 if (process.argv[2] === 'dez') dez().catch(e => { console.log('FALHOU | casa-retrato r2 | ' + (e && e.stack || e)); process.exit(1); }); else emNode();
@@ -83,8 +85,14 @@ async function dez() {
   const med = l => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0), r1 = x => Math.round(x * 10) / 10, conta = { ruas: {}, povos: {} }, baixo = [];
   for (const r of ruas) { const l = []; for (let i = 0; i < r.fotos.length; i++) for (let j = i + 1; j < r.fotos.length; j++) l.push(cor(r.fotos[i].px, r.fotos[j].px)); const m = r1(med(l)); conta.ruas[r.nome] = { media: m, menor: r1(Math.min(...l)), gemeas: l.filter(q => q < 5).length, pares: l.length }; if (m < ALVO.mesmo) baixo.push(`${r.nome} ${m}`); }
   const de = p => F.filter(([r]) => r.povo === p).map(q => q[1]), PV = [...new Set(ruas.map(r => r.povo))]; for (let i = 0; i < PV.length; i++) for (let j = i + 1; j < PV.length; j++) { const l = []; for (const a of de(PV[i])) for (const b of de(PV[j])) l.push(cinza(a.px, b.px)); const m = r1(med(l)); conta.povos[PV[i] + '-' + PV[j]] = m; if (m < ALVO.outro) baixo.push(`${PV[i]}-${PV[j]} ${m}`); }
+  // whose door is it? the nearest of all the others by the lines alone: the grey, evened out of its light by what is around each point; a door on
+  // the other side has the house in a mirror (P.quadro), so the better of the two ways counts
+  const linhas = px => { const g = [], out = []; for (let i = 0; i < px.length; i += 3) g.push(Y(px, i)); const em = (v, m) => Math.min(m - 1, Math.max(0, v)); for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { let q = 0; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) q += g[em(y + j, PH) * PW + em(x + i, PW)]; out.push(Math.log((g[y * PW + x] + 6) / (q / 25 + 6))); } const m = med(out), k = Math.sqrt(out.reduce((a, v) => a + (v - m) * (v - m), 0)) || 1; return out.map(v => (v - m) / k); };
+  const igual = (a, b) => { let q = 0, e = 0; for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { q += a[y * PW + x] * b[y * PW + x]; e += a[y * PW + x] * b[y * PW + PW - 1 - x]; } return Math.max(q, e); };
+  const T = F.map(([r, f]) => ({ povo: r.povo, l: linhas(f.px) })), acha = {}; for (const a of T) { let quem = null, d = -9; for (const b of T) if (b !== a) { const v = igual(a.l, b.l); if (v > d) { d = v; quem = b.povo; } } const c = acha[a.povo] = acha[a.povo] || [0, 0]; c[1]++; if (quem === a.povo) c[0]++; }
+  conta.dono = { em100: T.length ? Math.round(100 * Object.values(acha).reduce((q, c) => q + c[0], 0) / T.length) : 0, povos: acha }; if (PV.length > 1 && conta.dono.em100 < ALVO.dono) baixo.push(`de quem é a porta ${conta.dono.em100}`);
   const me = await page.evaluate(() => JSON.stringify(G.modErr || {})); await browser.close(); if (me !== '{}') errs.push('erros de módulo: ' + me);
   fs.writeFileSync(path.join(OUT, 'dez.json'), JSON.stringify({ mundo: MUNDO, hora: +process.env.HORA || 10.5, alvo: ALVO, tolerancia: TOL, conta, casas: ruas.map(r => [r.nome, r.casas]) }, null, 1));
-  for (const k in conta.ruas) console.log(`  ${k}: ${conta.ruas[k].media} em cada 100 (o par mais igual ${conta.ruas[k].menor}; ${conta.ruas[k].gemeas} de ${conta.ruas[k].pares} pares gêmeos)`); console.log('  entre povos, em cinza: ' + Object.entries(conta.povos).map(([k, m]) => `${k} ${m}`).join(', '));
-  if (errs.length) diz('r2 dez portas', 'FALHOU', errs.slice(0, 4).join(' / ')); else diz('r2 dez portas', baixo.length ? (process.env.MEDE ? 'MEDIDO' : 'FALHOU') : 'PASSOU', baixo.length ? 'abaixo do alvo: ' + baixo.join(', ') : `as ${ruas.length} ruas ≥ ${ALVO.mesmo}, os povos ≥ ${ALVO.outro}`); fim();
+  for (const k in conta.ruas) console.log(`  ${k}: ${conta.ruas[k].media} em cada 100 (o par mais igual ${conta.ruas[k].menor}; ${conta.ruas[k].gemeas} de ${conta.ruas[k].pares} pares gêmeos)`); console.log('  entre povos, em cinza: ' + Object.entries(conta.povos).map(([k, m]) => `${k} ${m}`).join(', ')); console.log(`  de quem é a porta, só pelas linhas: ${conta.dono.em100} em cada 100 (${Object.entries(acha).map(([k, c]) => `${k} ${c[0]} de ${c[1]}`).join(', ')})`);
+  if (errs.length) diz('r2 dez portas', 'FALHOU', errs.slice(0, 4).join(' / ')); else diz('r2 dez portas', baixo.length ? (process.env.MEDE ? 'MEDIDO' : 'FALHOU') : 'PASSOU', baixo.length ? 'abaixo do alvo: ' + baixo.join(', ') : `as ${ruas.length} ruas ≥ ${ALVO.mesmo}, os povos ≥ ${ALVO.outro}, o dono da porta ≥ ${ALVO.dono}`); fim();
 }

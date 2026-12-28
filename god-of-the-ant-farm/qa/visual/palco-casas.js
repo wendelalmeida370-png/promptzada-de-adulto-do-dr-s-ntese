@@ -4,7 +4,7 @@
 // casa, 2 o sobrado. As famílias: «cheia» — um casal, dois filhos, uma avó — e «moça» — um casal novo com o ofício deles (o oleiro, a tecelã…).
 // Para as fotos (qa/visual/estudio.js) e as provas do que se vê; não é um mundo vivido nem vem com o jogo: a mão da prova guarda as trinta e
 // seis casas e as suas famílias do ano que vivem (a obra da cidade, o motim, a velhice: T-2724).
-//   node qa/visual/palco-casas.js SAIDA.json          (≈ 1 min) → SAIDA.json (o save) e SAIDA.ids.json: { casa: { grego: id, … }, bolsa: { … },
+//   node qa/visual/palco-casas.js SAIDA.json          (≈ 3 min; 12 a 15 com a máquina cheia) → SAIDA.json (o save) e SAIDA.ids.json: { casa: { grego: id, … }, bolsa: { … },
 //                                                     casas: [{ povo, bolsa, familia, id, tipo, lado }] }
 //   SEM=1 node qa/visual/palco-casas.js SAIDA.json    a mesma rua numa terra que não tem olaria nem tear, nem nunca teve um pote ou um pano (D-1226: «a
 //                                                     cidade já tem tijolo, então já dá para botar tijolo»): o que se vê na casa tem de mudar com isso
