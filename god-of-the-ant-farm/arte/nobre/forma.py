@@ -640,10 +640,11 @@ def _limpo():
 
 def para_bl(m, nome='m', M=None, solda=False, cores=None, liso=True):
     """A Malha into Blender. solda: the points alike in place made one, the uv kept by corner."""
-    bpy = bl(); V, F = m.V, m.F
+    bpy = bl(); V, F, F0 = m.V, m.F, m.F
     if solda: V, F, _ = solda_lugar(m)
+    if solda and F.shape[1] == 3: ok = (F != np.roll(F, 1, 1)).all(1); F, F0 = F[ok], F0[ok]     # (a face whose points became one: Blender's decimator went round it for ever, L-2691)
     me = bpy.data.meshes.new(nome); k = F.shape[1]; me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, k, dtype=np.int32)); me.update(calc_edges=True)
-    if m.uv is not None: L = me.uv_layers.new(name='uv'); L.data.foreach_set('uv', m.uv[m.F.ravel()].astype(np.float32).ravel())
+    if m.uv is not None: L = me.uv_layers.new(name='uv'); L.data.foreach_set('uv', m.uv[F0.ravel()].astype(np.float32).ravel())
     if liso: me.polygons.foreach_set('use_smooth', np.ones(len(F), bool))
     for n, c in (cores or {}).items(): a = me.attributes.new(n, 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.concatenate([c, np.ones((len(c), 1))], 1).astype(np.float32).ravel())
     if m.N is not None: me.normals_split_custom_set(m.N[m.F.ravel()].astype(np.float32))
