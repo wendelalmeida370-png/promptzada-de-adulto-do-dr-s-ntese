@@ -19,8 +19,10 @@
 //  d15 o que se conta é o que se pagou: o tributo da paz com o armazém cheio, a fala do suborno sem moeda
 //  d16 a prata do saque: de um bando que saqueia, o primeiro a chegar ao armazém leva o material do dinheiro do seu povo (a prata; o cacau do
 //      asteca), se o inimigo o tem e o seu povo sabe a moeda; os outros, a comida; pelo livro até o armazém de casa, e a crônica o diz
-//  d17 a guerra pela prata: quem compra a prata de um povo que tem a mina dela cobiça a mina — nunca dez pedaços que alguém achou e vendeu —,
-//      e a guerra, a causa e a história dizem o bem com o seu artigo
+//  d17 a guerra pela prata: cobiça-se uma coisa onde ela nasce, nunca de quem a revende — o metal, onde está a mina que ainda dá; os outros bens,
+//      de quem os fez nestes anos —, e a guerra, a causa e a história dizem o bem com o seu artigo
+//  d18 o que se faz conta-se: cada fornada e cada tina de um ano entram na conta do povo (f.eco.made: o «Ontem: produziu…» do painel, quem o
+//      mercador deixa em paz porque já faz o bem, e de quem ele é cobiçado), à unidade com o livro
 //  d10 nada do nada: num mundo de dez anos, toda moeda que nasceu nasceu do material, e a soma das moedas do mundo fecha com o livro
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/feicao.js'] });
 const D = G.Depot, E = G.Eco, V = G.Village, Di = G.Dinheiro;
@@ -189,7 +191,9 @@ parte('d17', () => {
   const mina = k => { const s = G.Fac.capitalOf(B.id), p = V.findSite(s, 'house'); G.inSim++; const b = V.addBuilding('mina', p[0], p[1], s.id, true), o = { id: S.nextId++, kind: k, x: b.x, y: b.y, amt: 60, mine: b.id }; S.ores.push(o); b.ore = o.id; G.inSim--; return o; };
   for (const [k, o, lugar] of [['prata', 'a prata', 1], ['ouro', 'o ouro', 1], ['cobre', 'o cobre', 1], ['estanho', 'o estanho', 1], ['joias', 'as joias'], ['tecido', 'o tecido'], ['ceramica', 'a cerâmica'], ['peles', 'as peles']]) {
     const de = o.replace(/^o/, 'do').replace(/^as/, 'das').replace(/^a(?= )/, 'da'), T = de.replace(/ (.)/, (m, c) => ' ' + c.toUpperCase()), quer = lugar ? `as minas de ${E.name(k)}` : o; const w0 = G.Wars.warOf(A.id, B.id); if (w0) w0.end = S.day; r.st = 'paz'; S.saga.seeds = []; S.saga.stories = [];
-    if (lugar) { for (const q of S.ores) if (q.kind === k && q.mine) q.amt = 0; if (cobica(k)) mau.push(`${k}: cobiçado sem mina nenhuma`); const v = mina(k); v.amt = 0; if (cobica(k)) mau.push(`${k}: cobiçado com a mina esgotada`); v.amt = 60; }
+    const fez = d => { G.inSim++; E.made(B, k, 1); G.inSim--; B.eco.fez[k] = S.day - d; };
+    if (lugar) { for (const q of S.ores) if (q.kind === k && q.mine) q.amt = 0; fez(0); if (cobica(k)) mau.push(`${k}: cobiçado sem mina nenhuma`); const v = mina(k); v.amt = 0; if (cobica(k)) mau.push(`${k}: cobiçado com a mina esgotada`); v.amt = 60; }
+    else { if (B.eco.fez) delete B.eco.fez[k]; if (cobica(k)) mau.push(`${k}: cobiçado de quem nunca o fez`); fez(9); if (cobica(k)) mau.push(`${k}: cobiçado de quem o fez há nove anos`); fez(2); }
     const c = cobica(k); G.inSim++; G.Trade._why = c && c.why; G.Politics.declareWar(A, B, 'riqueza'); G.Stories.update(0.5); const sd = S.saga.seeds.find(q => q.type === 'guerra-rica'), h = S.saga.stories.find(q => q.type === 'guerra-rica') || sd && G.Stories._promote(sd); G.inSim--;
     const w = G.Wars.warOf(A.id, B.id); if (!c || c.why !== `para tomar ${quer} de ${B.name}`) mau.push(`${k}: «${c && c.why}»`); if (!w || !w.name.endsWith(`Guerra ${de}`)) mau.push(`${k}: «${w && w.name}»`); if (!h || !(h.title === `A Guerra ${T}` || /^A Cobiça de /.test(h.title))) mau.push(`${k}: «${h && h.title}»`); if (h && !h.log.includes(`tomar ${quer} de`)) mau.push(`${k}: «${h.log}»`); if (c && w && h) diz.push(`${w.name} («${h.title}», ${c.why.replace(` de ${B.name}`, '')})`);
   }
@@ -226,6 +230,13 @@ parte('d9', () => {
     const Q = G.Cunho.SINAIS, t = Q.romano.concat(Q.grego); if (new Set(t).size !== t.length || t.length < 12) mau.push('os sinais repetidos'); }
   const N = [...S.factions.values()].find(q => q.civ === 'nordico'); if (G.Moeda.de(N).rei || G.Moeda.de(N).chave !== 'nordico') mau.push('o nórdico com um rei'); for (const c of CIVS) if (/NaN|undefined/.test(G.Moeda.svg(c))) mau.push(c + ' quebrado'); const igual = G.Save.serialize().replace(/"savedAt":\d+/, '') === s0.replace(/"savedAt":\d+/, ''); if (!igual) mau.push('o mundo mudou');
   ok('d9 o rosto de quem governa', !mau.length, `${n} governantes, ${K.romano} cunhos romanos e ${K.grego} gregos, cada um o seu; o mundo igual: ${igual}${mau.length ? ' — ' + [...new Set(mau)].slice(0, 4).join('; ') : ''}`);
+});
+
+parte('d18', () => {
+  M.pronto('metropole'); const S = G.S, conta = {}, livro = {}, made0 = E.made; linhas.length = 0; E.made = function (f, k, n) { conta[k] = (conta[k] || 0) + n; return made0.apply(this, arguments); }; M.saltar(1); E.made = made0;
+  for (const e of linhas) if (e[3][0] === '@' && e[8] === 'fornada') livro[e[5]] = (livro[e[5]] || 0) + e[6]; const forno = Object.keys(livro), fora = forno.filter(k => Math.abs((conta[k] || 0) - livro[k]) > 0.02); let dito = '';
+  for (const f of G.Fac.all()) { const m = (f.eco.last || {}).made || {}, k = forno.find(q => m[q] >= 1); if (k && !dito) { const t = (E.realmHTML(f, x => x).match(/Ontem: [^<]*/) || [''])[0]; dito = t.includes(E.name(k)) ? `${f.name}, ${t}` : ''; } }
+  ok('d18 o que se faz conta-se', forno.length > 0 && !fora.length && !!dito && M.limpo(), `um ano da metrópole, das fornadas e das tinas: ${forno.map(k => `${E.name(k)} ${r2(livro[k])}`).join(', ') || 'nada'}${fora.length ? ' — FORA DA CONTA: ' + fora.map(k => `${E.name(k)} ${r2(conta[k] || 0)} de ${r2(livro[k])}`).join(', ') : ', tudo na conta do povo'}; ${dito || 'O PAINEL DO POVO NÃO O DIZ'}`);
 });
 
 parte('d10', () => {
