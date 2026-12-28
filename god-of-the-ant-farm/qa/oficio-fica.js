@@ -136,7 +136,7 @@ function ready(key, name, dias) {
   ok(`${name} ninguém troca duas vezes às pressas`, !bad, bad ? `a pessoa #${bad.id} trocou pela necessidade duas vezes em menos de ${TMIN} dias (${bad.from} → ${bad.to}, no dia ${bad.day})` : `nenhuma pessoa trocou pela necessidade duas vezes em menos de ${TMIN} dias (${new Set(L.filter(e => e.why === 'falta').map(e => e.id)).size} pessoas trocaram: a idade do meio delas ${ages.length ? Math.floor(ages[ages.length >> 1]) : '-'} anos, a de todos os adultos ${all.length ? Math.floor(all[all.length >> 1]) : '-'})`);
   // (an emergency does not call the same hand twice in a day: the pull is the instant's and so is the way home, but the count
   // of a town's grown hands blinks by one, and while the war lasts the army lets its hands go only with two too many)
-  const again = (() => { const last = new Map(); let n = 0; for (const e of L) { if (!(e.why === 'guerra' || e.why === 'fome' || e.why === 'obra')) continue; const k = e.id + ':' + e.why; const q = last.get(k); if (q !== undefined && e.t - q < DAY) n++; last.set(k, e.t); } return n; })();
+  const again = (() => { const last = new Map(); let n = 0; for (const e of L) { if (!(e.why === 'guerra' || e.why === 'fome' || e.why === 'obra' || e.why === 'mina')) continue; const k = e.id + ':' + e.why; const q = last.get(k); if (q !== undefined && e.t - q < DAY) n++; last.set(k, e.t); } return n; })();
   console.log(`  (${name} chamados de novo pela mesma emergência em menos de um dia: ${again})`);
   ok(`${name} toda troca com a causa dita`, !un.length && L.every(e => e.why), un.length ? `${un.length} trocas sem causa dita: ${un.slice(0, 4).map(c => `#${c.id} ${c.from} → ${c.to}`).join(', ')}` : `${T.ch.filter(c => c.to && !KID[c.to]).length} mudanças para um ofício, todas ditas pelo repartidor (ou a porta do mercado clandestino)`);
   ok(`${name} nenhum cativo no repartidor`, !capt.length, capt.length ? `${capt.length} cativos com o ofício trocado: #${capt[0].id}` : `${[...G.S.villagers.values()].filter(v => v.captive).length} cativos no mundo, nenhum com ofício dado`);
@@ -195,7 +195,7 @@ if (on('x4')) {
   const FOOD = { coletor: 1, agricultor: 1, pescador: 1, fruticultor: 1 };
   // each one pulled, once: the trade kept to go back to — the one left, or the one an emergency before had already kept
   // (… or the one the first emergency of these seconds took him from: the great work's gang gives its hands to the hunger too)
-  const first = new Map(); for (const e of T.log()) if ((e.why === 'fome' || e.why === 'guerra' || e.why === 'obra') && !first.has(e.id)) first.set(e.id, e.from);
+  const first = new Map(); for (const e of T.log()) if ((e.why === 'fome' || e.why === 'guerra' || e.why === 'obra' || e.why === 'mina') && !first.has(e.id)) first.set(e.id, e.from);
   const own = new Map(); for (const e of T.log()) if (e.why === 'fome' && !own.has(e.id)) own.set(e.id, { e, keep: back0.get(e.id) || first.get(e.id) || e.from });
   const P = [...own.values()].map(o => ({ o, v: G.S.villagers.get(o.e.id) })).filter(p => p.v);
   // (one sent on to a third trade by the need meanwhile keeps the trade to go back to; his days start over)
@@ -289,7 +289,7 @@ if (on('x5')) {
     // march; with ninety the war had its first battle inside the case, and what the instant asked was the war's doing)
     const T = watch(); god(() => { G.Politics.declareWar(a, b, 'ambicao'); }); T.live(30, () => fresh(a));
     // (the trade kept: the one the first emergency of these seconds took him from — the great work's gang goes to war too)
-    const first5 = new Map(); for (const e of T.log()) if ((e.why === 'fome' || e.why === 'guerra' || e.why === 'obra') && !first5.has(e.id)) first5.set(e.id, e.from);
+    const first5 = new Map(); for (const e of T.log()) if ((e.why === 'fome' || e.why === 'guerra' || e.why === 'obra' || e.why === 'mina') && !first5.has(e.id)) first5.set(e.id, e.from);
     const L = T.log().filter(e => e.why === 'guerra'); const P = L.map(e => ({ e: { from: back5.get(e.id) || first5.get(e.id) || e.from }, v: G.S.villagers.get(e.id) })).filter(p => p.v && p.v.role === 'guerreiro');
     if (process.env.DBG) for (const p of P) if (p.v.roleBack !== p.e.from) console.log(`  #${p.v.id}: é ${p.v.role}, volta a ${p.v.roleBack}, esperado ${p.e.from} (antes ${back5.get(p.v.id)}) | ` + T.log().filter(e => e.id === p.v.id).map(e => `${e.from}→${e.to} ${e.why}`).join(' '));
     const w1 = adults(v => G.Fac.idOfV(v) === a.id && v.role === 'guerreiro').length;
@@ -297,7 +297,7 @@ if (on('x5')) {
     // the trade by an emergency only: they go first wherever the next one calls, D-212 — the miners of Tenochtitlan in the
     // metrópole of the generation 21 had one from the fields, #6441, pulled by the great work, called before the two brave
     // ones with the courage of the others: «a primeira chamada foi #6441», T-1088. They are read apart: `pre`)
-    const L5 = T.log(); const pre = e => back5.has(e.id) || L5.slice(0, L5.indexOf(e)).some(o => o.id === e.id && (o.why === 'fome' || o.why === 'obra'));
+    const L5 = T.log(); const pre = e => back5.has(e.id) || L5.slice(0, L5.indexOf(e)).some(o => o.id === e.id && (o.why === 'fome' || o.why === 'obra' || o.why === 'mina'));
     const called = stages.map(st => { const all = L.filter(e => e.set === st.s.id && e.from === st.q); return { st, ids: all.filter(e => !pre(e)).map(e => e.id), pre: all.filter(pre).map(e => e.id) }; }).filter(c => c.ids.length);
     const say = c => `${c.st.s.name}, ${c.st.hs.length} mãos de ${c.st.q} (bravas #${c.st.x.id}, #${c.st.y.id}): chamou ${c.pre.length ? `antes #${c.pre.join(', #')}, já fora do seu ofício (${c.pre.map(id => back5.get(id) || first5.get(id)).join(', ')}), e depois ` : ''}#${c.ids.join(', #')}`;
     ok('x5 a guerra chama os bravos', called.length >= 1 && called.every(c => c.ids.slice(0, 2).every(id => id === c.st.x.id || id === c.st.y.id)), stages.length ? `${stages.length} ofício(s) de três mãos ou mais nas cidades de ${a.name} (${stages.map(st => `${st.s.name}/${st.q}: ${st.hs.length} mãos, ${st.sur >= 1 ? Math.round(st.sur * 10) / 10 + ' de sobra' : 'sem sobra'}`).join('; ')}), em cada um duas mãos feitas bravas pela mão da prova; a guerra tirou gente de ${called.length}: ${called.map(say).join(' · ') || 'NENHUM'}` : `nenhum ofício de três mãos ou mais numa cidade de ${a.name}`);

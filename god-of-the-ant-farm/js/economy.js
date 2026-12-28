@@ -223,6 +223,9 @@
     }
     S.oresV = 3;
   };
+  // (a lot with a vein that still gives under it: the mine's alone — the search of every lot asks, village.js. The temple of a Rome stood
+  // on the one silver its people could reach, and five years after learning the coin it had never struck one — L-2415d)
+  E.overVein = (x, y, w, h) => (G.S.ores || []).some(o => o.amt > 0 && o.x >= x && o.x < x + w && o.y >= y && o.y < y + h);
   E.oreAt = i => { const S = G.S; if (!S.ores) return null; const x = i % N, y = (i / N) | 0; return S.ores.find(o => o.x === x && o.y === y) || null; };
   // (a deposit is taken while its mine stands: the mine a meteor, a fire or a war brought down left the deposit marked as
   // mined for ever, and no town opened it again — L-1361)
@@ -263,11 +266,14 @@
   const dug = (fid, k) => { for (const s of G.S.settlements.values()) if (s.fac === fid && E.hasMine(s.id, k)) return true; return false; }; // (a mine of the people's gives it already)
   // the veins a town would open a mine on now, the one it would take first at the head: what the people needs — the gold always; the
   // copper and the tin with the art of the bronze, the iron with the art of the iron, the metal of its money with the art of the coin —,
-  // of which it has no store, on ground no roof stands on and its feet reach; the nearest first, but before all of them the stuff of the
+  // of which it has no store, on ground no roof stands on and its feet reach; the nearest first — each beast people dread that lives by one
+  // like three tiles more: the nearest copper of a Mênfis lay on a bank where nine of them lived, crocodiles most, and of the fifty-two times
+  // its builders set out for that mine in a year forty-three ended in flight, with another vein a tile farther and two beasts by it, L-2415e —, but before all of them the stuff of the
   // money it still waits for, while none of its mines is on it: at the end of the line, behind every gold and copper of the hills, a Rome
   // with sixty of gold in store went forty years without a denarius (L-2415)
   E.veins = function (set, fac) {
     const S = G.S; const cash = G.Dinheiro ? G.Dinheiro.espera(fac) : null; const L = E.oresNear(set, 22).filter(o => !E.oreTaken(o) && E.oreWanted(fac.id, o.kind) && !E.oreEnough(fac, o.kind) && !S.occ[o.y * N + o.x] && !S.wall[o.y * N + o.x] && W.townReaches(set, o.x, o.y));
+    if (L.length > 1) { const far = new Map(L.map(o => [o, G.dist(o.x, o.y, set.cx, set.cy) + 3 * G.Vg.haunts(o.x + 0.5, o.y + 0.5)])); L.sort((a, b) => far.get(a) - far.get(b)); }
     if (!cash || !L.some(o => E.ORE_GOOD[o.kind] === cash) || dug(fac.id, cash)) return L;
     return L.filter(o => E.ORE_GOOD[o.kind] === cash).concat(L.filter(o => E.ORE_GOOD[o.kind] !== cash));
   };
@@ -385,6 +391,9 @@
     for (const r of E.SERVICE) if (o[r] && ask[r] > 0) (k || (k = {}))[r] = Math.min(ask[r], o[r]);
     return k;
   };
+  // (whether that first hand is owed: a mine of the town on the stuff of the money its people waits for, and bread. Village.js counts it among
+  // the trades too, before it deals the rest: L-2415f)
+  E.firstHand = (set, fac) => { const cash = G.Dinheiro && (fac.stock.food || 0) >= G.Village.pop(set.id) * 1.5 ? G.Dinheiro.espera(fac) : null; return !!cash && E.hasMine(set.id, cash); };
   E.share = function (out, set, fac, A) {
     const pop = G.Village.pop(set.id); const hungry = (fac.stock.food || 0) < pop * 1.5;
     const capN = Math.floor(A * (hungry ? 0.18 : 0.38));
@@ -396,7 +405,7 @@
     // (the mine of the money a people still waits for has its first hand before any craft — one hand, till the first batch is made; a hungry
     // town none: in a town of ten grown hands the ceiling is three, the collector with nothing to collect, the potter and the butcher took
     // them all, and the silver mine a Rome opened in its third year had nobody down it till the thirteenth: L-2415b)
-    const cash = !hungry && ask.mineiro > 0 && G.Dinheiro ? G.Dinheiro.espera(fac) : null; const first = cash && E.hasMine(set.id, cash) ? 'mineiro' : null;
+    const first = ask.mineiro > 0 && E.firstHand(set, fac) ? 'mineiro' : null;
     const rk = k => (k === first ? -1 : rank(k));
     for (const k of keys.slice().sort((a, b) => rk(a) - rk(b) || (a < b ? -1 : 1))) { if (given >= capN) break; got[k] = 1; given++; }
     // (then the quay's hands, whole, while the ceiling holds them: as many as the crates waiting on it ask — harbor.js, up to

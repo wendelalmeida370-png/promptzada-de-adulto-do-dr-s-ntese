@@ -655,6 +655,12 @@
   // how far a person keeps from a beast it dreads (in tiles): a lion is fled at nine, a hippo stepped round at five — less in the
   // dark, when it is seen later
   Vg.dreadReach = (k, night) => (2.5 + 6.5 * k) * (night ? 0.7 : 1);
+  // (how many beasts people dread live — a.hx, a.hy: the ground each keeps to — as near there as it is fled by day, wherever each is now: whoever
+  // chooses where people go to work, day after day, asks it — economy.js, E.veins; L-2415e)
+  Vg.haunts = (x, y) => {
+    let n = 0; for (const a of G.S.animals.values()) { const k = a.dead || a.tamed || a.dom || a.pen || a.held || a.hx === undefined ? 0 : DREAD[a.kind] || 0; if (k >= 0.35 && G.dist(x, y, a.hx, a.hy) < (HUNTS[a.kind] ? Vg.dreadReach(k, false) : 2 + 3 * k)) n++; }
+    return n;
+  };
   // can this one go out against a beast? (a fighter or a hunter, or a brave grown body — never a child, an elder, the wounded)
   const armedFor = v => v.age >= 16 && v.age < 62 && v.hp > 45 && (v.role === 'guerreiro' || v.role === 'arqueiro' || v.role === 'cacador' || !!v.unit || v.courage > 0.62);
   Vg.armedFor = armedFor;
