@@ -16,3 +16,14 @@ esculpe aqui as cabeças, os corpos e os bichos novos. Três regras de sempre: t
   junta tudo. `python arte/gente/cabeca.py PASTA [um|dois] [passo=.62] [teto=390000]` faz os dois bustos (uns três minutos cada; os
   modelos ficam fora do repositório). **`medidas.py`** mede os dois contra as medidas pedidas.
 - **`criticas/`** — o parecer de quem não fez, volta por volta.
+- **`mao.py` (com o `mao.c`; a malha, com o `trama.c`) — os braços e as mãos.** Um braço, da ponta dos dedos ao corte da manga, é um sólido
+  só sobre os seus ossos. As medidas, os tendões, as veias, as linhas da palma e as unhas de cada um são números (`mestra`, `anos`, `formas`,
+  `palmares`; `pessoa('um'|'dois')` junta). Um gesto são os graus das juntas — `dict(dedos=[None, (para o lado, nó, meio, ponta) × 4],
+  polegar=dict(fora, palma, rola, mcp, ip), concha=0..1)` — e quatro lugares: `Braco(pessoa, gesto, ombro, cotovelo, pulso, mao)`, em
+  milímetros, no quadro da pessoa, **sempre um braço esquerdo**; o direito é o espelho (`espelho`). O que uma mão segura ou toca acha-se pela
+  carne, não a olho: `fecha` fecha os dedos até a polpa encostar, `mao_da_caneca` e `mao_pousada` procuram o gesto inteiro; `rede_de` diz a cada
+  braço onde está o outro corpo, e a carne cede ali conforme a fundura do aperto. A malha sai do campo e é tecida de novo (`tece`), miúda nas
+  unhas e nas pregas, grossa debaixo da manga; `remenda` conserta o que a trama deixou torto.
+  `python arte/gente/mao.py caneca|dado|pousada|solto|aberta-um|aberta-dois SAIDA.npz [CANECA.npz]` faz um braço (um a três minutos com a
+  máquina livre); `… junta SAIDA A B` põe dois num ficheiro; `… confere PEÇA.npz` abre uma peça e diz o que ela tem de errado; `… mede`
+  compara as duas mãos com as medidas pedidas. Mexeu num campo? As mãos abertas primeiro: é nelas que uma falta se vê.

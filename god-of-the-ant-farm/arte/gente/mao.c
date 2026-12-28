@@ -96,12 +96,12 @@ static F linhas(F x, F y, F z) {
 }
 
 /* ---- what the arm touches: a distance on a net of points (what is hard cuts the flesh; what is soft shares the way with it) ---- */
-typedef struct { F *g, o[3], h, mole; int n[3]; } Toque;
+typedef struct { F *g, *u, o[3], h, mole; int n[3]; } Toque;      /* u: how deep the two are pressed together round each place, on the same net (none: a hard thing) */
 static Toque TQ[4]; static int NTQ;
-void tira_toques(void) { for (int i = 0; i < NTQ; i++) free(TQ[i].g); NTQ = 0; }
-void poe_toque(const F *g, F ox, F oy, F oz, F h, long nx, long ny, long nz, F mole) { Toque *t = TQ + NTQ++; t->g = malloc(nx * ny * nz * sizeof(F)); memcpy(t->g, g, nx * ny * nz * sizeof(F)); t->o[0] = ox; t->o[1] = oy; t->o[2] = oz; t->h = h; t->n[0] = nx; t->n[1] = ny; t->n[2] = nz; t->mole = mole; }
-static F toque(const Toque *t, F x, F y, F z) { F q[3] = {(x - t->o[0]) / t->h, (y - t->o[1]) / t->h, (z - t->o[2]) / t->h}; int i[3]; for (int k = 0; k < 3; k++) { if (q[k] < 0 || q[k] >= t->n[k] - 1) return 99; i[k] = (int)q[k]; q[k] -= i[k]; }
-  F r = 0; for (int c = 0; c < 8; c++) r += t->g[((long)(i[2] + (c >> 2)) * t->n[1] + i[1] + (c >> 1 & 1)) * t->n[0] + i[0] + (c & 1)] * ((c & 1) ? q[0] : 1 - q[0]) * ((c >> 1 & 1) ? q[1] : 1 - q[1]) * ((c >> 2) ? q[2] : 1 - q[2]); return r; }
+void tira_toques(void) { for (int i = 0; i < NTQ; i++) { free(TQ[i].g); free(TQ[i].u); } NTQ = 0; }
+void poe_toque(const F *g, const F *u, F ox, F oy, F oz, F h, long nx, long ny, long nz, F mole) { Toque *t = TQ + NTQ++; long n = nx * ny * nz * sizeof(F); t->g = malloc(n); memcpy(t->g, g, n); t->u = 0; if (u) { t->u = malloc(n); memcpy(t->u, u, n); } t->o[0] = ox; t->o[1] = oy; t->o[2] = oz; t->h = h; t->n[0] = nx; t->n[1] = ny; t->n[2] = nz; t->mole = mole; }
+static F toque(const Toque *t, F x, F y, F z, F *fundo) { F q[3] = {(x - t->o[0]) / t->h, (y - t->o[1]) / t->h, (z - t->o[2]) / t->h}; int i[3]; for (int k = 0; k < 3; k++) { if (q[k] < 0 || q[k] >= t->n[k] - 1) return 99; i[k] = (int)q[k]; q[k] -= i[k]; }
+  F r = 0, u = 0; for (int c = 0; c < 8; c++) { long l = ((long)(i[2] + (c >> 2)) * t->n[1] + i[1] + (c >> 1 & 1)) * t->n[0] + i[0] + (c & 1); F w = ((c & 1) ? q[0] : 1 - q[0]) * ((c >> 1 & 1) ? q[1] : 1 - q[1]) * ((c >> 2) ? q[2] : 1 - q[2]); r += t->g[l] * w; if (t->u) u += t->u[l] * w; } *fundo = u; return r; }
 
 /* ---- the forearm that turns, the elbow, the upper arm ---- */
 /* a place near the wrist or past it, brought back to where it would be if the hand went straight on from the arm */
@@ -120,17 +120,34 @@ static F cotovelo_reto(F da, F db, const F *q, const F *p, F BL) {
   for (int i = 0; i < 2; i++) { F e = (y - (i ? 5.5f : -2.5f) - .012f * (x + 3) * (x + 3) - .8f * grao(.12f * x, i * 3.f, 1)) / 2.0f; d += P(reto_ruga) * (i ? .7f : 1) * expf(-e * e) * sst(13, 4, fabsf(x + 3)) * sst(-8, -20, z); }
   return d;
 }
+/* a flat strap in the plane of the bend (x goes across it), from one place to another: its half breadths and half thicknesses at the two ends */
+static F fita(F x, F y, F z, F ay, F az, F by, F bz, F wa, F wb, F ha, F hb) {
+  F u = by - ay, v = bz - az, t = cl(((y - ay) * u + (z - az) * v) / (u * u + v * v), 0, 1), r = len3(y - ay - t * u, z - az - t * v, 0), w = wa + (wb - wa) * t, h = ha + (hb - ha) * t, a = mx(fabsf(x) / w, 1e-4f), e = mx(r / h, 1e-4f), k = powf(powf(a, 2.2f) + powf(e, 2.2f), 1 / 2.2f), g = sqrtf(a * a / (w * w) + e * e / (h * h)); return g < 1e-5f ? -mn(w, h) : k * (k - 1) / g;
+}
+/* the elbow of a bent arm: the two lengths end in a ball, the end of the upper arm's bone; the flat tendon of the back of the arm comes down over it and takes the point of the elbow, and from the point the
+   edge of the ulna runs on under the skin of the forearm. On each side of the point a hollow, above it the knob of the bone. In front the flesh of the two lengths meets on one fold, and the long muscle of
+   the thumb's side goes over it from the one to the other. (An egg set under the two tubes was a ball hung on a step.) */
+static F cotovelo_dobrado(F da, F db, const F *q, const F *p, F BL) {
+  F k = P(reto_k), o = P(cot_osso), c = ponto(OS[ANTE].m + 3, OS[BRACO].m + 3), s = sqrtf(mx(1 - c * c, 1e-4f)), x = q[0] / k, y = q[1] / k, z = q[2] / k, X = p[0] / k, Y = (p[1] - BL) / k, Z = p[2] / k;
+  F dentro = (y * (1 - c) - z * s) / sqrtf(mx(2 - 2 * c, 1e-3f)), d = smin(smax(da, -q[1] - 2, 22), smax(db, p[1] - BL + 8, 22), 24 - 11 * sst(10, 34, dentro)); if (len3(x, y, z) > 125) return d;
+  d = smin(d, k * elip(x + 1, y, z, 33, 27, 27), 15);
+  d = smin(d, k * cap(x, y, z, 17, -52 * c + 1 * s, -52 * s - 1 * c, 26, 44, -3, 7, 13), 18);
+  d = smin(d, k * fita(x + 2, y, z, -58 * c - 13 * s, -58 * s + 13 * c, -7, 15.5f, 20, 14, 8, 12), 15);
+  d = smin(d, k * fita(x + 3 + .08f * mx(y, 0), y, z, -7, 15.5f, 66, 21, 14, 7, 12, 6), 14);
+  d = smin(d, k * elip(X + 25, Y + 4, Z + 1, 9, 10.5f, 9.5f), 14); d = smin(d, k * elip(X - 21.5f, Y + 5, Z - 1, 9, 12, 10), 15);
+  return d + k * o * (2.1f * G3(-21, 0, 17, 11, 20, 12) + 1.6f * G3(21, 4, 19, 12, 22, 12));
+}
 static F braco(F x, F y, F z) {
   F q[3], d; { F p[3] = {x, y, z}; estica(p); x = p[0]; y = p[1]; z = p[2]; } const Osso *A = OS + ANTE, *B = OS + BRACO; lo(A, x, y, z, q); F L = A->L, s = q[1] / L, u = cl(s, -.25f, 1.24f);
   /* the frame turns from the elbow to the wrist, late: the radius goes round the ulna */
   F a = P(giro) * tb(T_giro, u), c = cosf(a), e = sinf(a), X = q[0] * c + q[2] * e, Z = -q[0] * e + q[2] * c;
-  d = torno(X, Z, u, T_ante_r, T_ante_u, T_ante_d, T_ante_v, 2.15f); F da = d; F e0 = -q[1] - .06f * L, e1 = q[1] - L * 1.20f; if (e0 > -20) d = smax(d, e0, 22); if (e1 > -20) d = smax(d, e1, 20);
-  F p[3]; lo(B, x, y, z, p); F t = cl(p[1] / B->L, 0, 1.12f), b = torno(p[0], p[2], t, T_braco_l, T_braco_m, T_braco_f, T_braco_t, 2.1f), db = b; b = smax(b, p[1] - B->L * 1.03f, 24);
-  d = smin(d, b, P(cotovelo_junta));
-  /* the point of the elbow, and the bone's two sides */
-  { F g[3]; lo(A, x, y, z, g); F fx = g[0] + P(olec_x), fy = g[1] + P(olec_y), fz = g[2] - P(olec_z); d = smin(d, elip(fx, fy, fz, 21, 23, 14), P(olec_k)); }
-  { F g[3]; lo(B, x, y, z, g); g[1] -= B->L; d = smin(d, elip(g[0] + P(epi_m), g[1] + 4, g[2] + 2, 9, 11, 10), 13); d = smin(d, elip(g[0] - P(epi_l), g[1] + 4, g[2] + 1, 9, 13, 11), 15); }
-  if (RETO > 0) d += (cotovelo_reto(da, db, q, p, B->L) - d) * RETO;
+  F da = torno(X, Z, u, T_ante_r, T_ante_u, T_ante_d, T_ante_v, 2.15f), p[3]; lo(B, x, y, z, p); F t = cl(p[1] / B->L, 0, 1.12f), db = torno(p[0], p[2], t, T_braco_l, T_braco_m, T_braco_f, T_braco_t, 2.1f), e1 = q[1] - L * 1.20f;
+  /* two muscles make the upper arm. The one in front swells as the arm bends and runs out in its tendon above the fold; the one behind is full high up and flat toward the elbow. Between them a soft valley
+     down each side, that comes forward on its way down */
+  { F w = p[0] > 0 ? tb(T_braco_l, t) : tb(T_braco_m, t), h = p[2] > 0 ? tb(T_braco_f, t) : tb(T_braco_t, t), a = p[0] / w, b = p[2] / h, g = (p[2] - (.46f * sst(.45f, 1, t) - .16f) * w) / (.44f * w), i = (t - .67f) / .13f, k = (t - .50f) / .17f;
+    db += P(braco_sulco) * expf(-g * g) * sst(.30f, .95f, fabsf(a)) * sst(1.04f, .80f, t);
+    db -= P(braco_ventre) * expf(-1.8f * a * a) * (b > 0 ? (1 - .7f * RETO) * expf(-i * i) * sst(.05f, .95f, b) : .5f * expf(-k * k) * sst(.05f, .95f, -b)); }
+  d = RETO < 1 ? cotovelo_dobrado(e1 > -20 ? smax(da, e1, 20) : da, db, q, p, B->L) : 0; if (RETO > 0) d += (cotovelo_reto(da, db, q, p, B->L) - d) * RETO;
   /* it ends as a sculptor cuts it: one clean plane at the middle of the upper arm */
   return smax(d, B->L * P(corte) - p[1], 3);
 }
@@ -159,7 +176,9 @@ static void dedo(int f, F x, F y, F z, Dedo *D) {
       F La = OS[i - 1].L, Lb = OS[i].L; F v = u < .5f ? perna(f, j - 1, q, xx, La - ARC[i].t * (1 - 2 * u), zz) : perna(f, j, r, xx, ARC[i].t * (2 * u - 1), zz); (void)Lb; D->c[j] = (2 * u - 1) * meio; D->c[j] += (cb - D->c[j]) * kb;
       if (g > 0 && fundo > 0) { w = g * sst(.02f * b, .45f * b, fundo); F e = -(q[1] - La), k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); v += (smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k) - v) * w; } d = mn(d, v); }
     else { D->c[j] = e2 <= 0 ? meio - e2 : -meio + e1; D->c[j] += (cb - D->c[j]) * kb; if (g > 0 && q[1] > OS[i - 1].L - 26 && r[1] < 26 && r[1] > -26) { F e = OS[i - 1].L - q[1], k = P(junta_k) * b + (f && j == 1 ? 5.f : 0); U[j] = smin(perna(f, j - 1, q, q[0], q[1], q[2]) + alem(e, q[2], b), perna(f, j, r, r[0], r[1], r[2]) + alem(r[1], r[2], b), k); wU[j] = g * sst(.02f * b, .45f * b, fundo) * sst(26, 15, -e1 + ARC[i].t) * sst(26, 15, r[1]) * sst(-26, -15, r[1]); } } }      /* (it dies out with the way: cut off, it left a step in the palm) */
-  for (int j = 0; j <= n; j++) if (reg[j] < 900) { F v = reg[j]; if (j && wU[j] > 0) v += (U[j] - v) * wU[j]; if (j < n && wU[j + 1] > 0) v += (U[j + 1] - v) * wU[j + 1]; d = mn(d, v); }
+  F pe[5] = {0}; for (int j = 0; j <= n; j++) if (reg[j] < 900) { if (j && wU[j] > 0) reg[j] += (U[j] - reg[j]) * wU[j]; if (j < n && wU[j + 1] > 0) reg[j] += (U[j + 1] - reg[j]) * wU[j + 1]; pe[j] = 1e-4f + mn(j ? D->q[j][1] - ARC[i0 + j].t : 99, j < n ? OS[i0 + j].L - ARC[i0 + j + 1].t - D->q[j][1] : 99); }
+  /* (beside a finger that also leans to the side two lengths claim one place: each weighs as much as the place is within its own reach. The nearer of the two alone gave way at once to the other, and by the little finger the palm had a step) */
+  for (int j = 0; j <= n; j++) if (pe[j] > 0) { if (j && pe[j - 1] > 0) d = mn(d, (reg[j - 1] * pe[j - 1] + reg[j] * pe[j]) / (pe[j - 1] + pe[j])); else if (!(pe[j + 1] > 0)) d = mn(d, reg[j]); }
   D->d = d;
 }
 
@@ -253,7 +272,10 @@ static F pele(F x, F y, F z, int *mat) {
 
 static F campo_(F x, F y, F z, int *mat) {
   int m; F d = pele(x, y, z, &m);
-  for (int i = 0; i < NTQ; i++) { F o = toque(TQ + i, x, y, z); if (o > 12) continue; F s = TQ[i].mole; if (s <= 0) { d -= P(incha) * sst(3.5f, 0, fabsf(d)) * sst(5, .3f, o); d = smax(d, -o - P(aperta), .5f); } else { d -= P(rebordo) * sst(4.f, 0, fabsf(d)) * sst(.2f, 1.6f, o) * sst(7.5f, 2.4f, o); d = smax(d, d * s - o * (1 - s), 1.9f); } }
+  for (int i = 0; i < NTQ; i++) { F u, o = toque(TQ + i, x, y, z, &u); if (o > 16) continue; F s = TQ[i].mole;
+    if (s <= 0) { d -= P(incha) * sst(3.5f, 0, fabsf(d)) * sst(5, .3f, o); d = smax(d, -o - P(aperta), .5f); }
+    else {      /* (flesh on flesh: each gives its share, and the deeper it goes in the further round it the skin goes down with it and the more it stands up beyond. With one rim and one softness for every place, a palm that hardly sinks was drawn round like a stain) */
+      F e = (1 - s) * u; d -= P(rebordo) * e * sst(4.f, 0, fabsf(d)) * sst(.2f, 1.6f, o) * sst(7.5f, 2.4f, o); d = smax(d, d * s - o * (1 - s), mx(P(cede) * e, .5f)); } }
   if (mat) *mat = m; return d;
 }
 void campo(const F *p, long n, F *d, int *m) {
@@ -267,6 +289,18 @@ void assenta(F *p, long n, F *nn, long voltas, F h) {
   for (long i = 0; i < n; i++) { F g[3], *q = p + 3 * i; for (int v = 0; v < voltas; v++) { grad(q, h, g); F l2 = g[0] * g[0] + g[1] * g[1] + g[2] * g[2], d = campo_(q[0], q[1], q[2], 0), s = cl(d / mx(l2, .15f), -6, 6); for (int k = 0; k < 3; k++) q[k] -= s * g[k]; } grad(q, h, g); F l = len3(g[0], g[1], g[2]); for (int k = 0; k < 3; k++) nn[3 * i + k] = g[k] / mx(l, 1e-6f); }
 }
 
+/* the sheets of skin inside one cell of the grid: which of its twelve edges belong together, for each way its eight corners can lie in or out. One point for a whole cell sewed the two walls of a narrow
+   gap (two fingers side by side) into one another: the net crossed itself there and no weaving could open it. Where a side of the cell can be read two ways, the two places outside are kept apart: a slit
+   thinner than the grid closes. */
+static signed char LAM[256][12], NLAM[256];
+static void laminas(void) {
+  static const int L[6][4] = {{4, 6, 8, 10}, {5, 7, 9, 11}, {0, 2, 8, 9}, {1, 3, 10, 11}, {0, 1, 4, 5}, {2, 3, 6, 7}}, E[12][2] = {{0,1},{2,3},{4,5},{6,7},{0,2},{1,3},{4,6},{5,7},{0,4},{1,5},{2,6},{3,7}}; if (NLAM[1]) return;
+  for (int s = 1; s < 255; s++) { int p[12], x[12]; for (int e = 0; e < 12; e++) { p[e] = e; x[e] = ((s >> E[e][0]) ^ (s >> E[e][1])) & 1; }
+    for (int l = 0; l < 6; l++) { int n = 0; for (int a = 0; a < 4; a++) n += x[L[l][a]];
+      for (int a = 0; a < 4; a++) for (int b = a + 1; b < 4; b++) { int u = L[l][a], w = L[l][b]; if (!x[u] || !x[w]) continue; if (n == 4) { int c = E[u][0] == E[w][0] || E[u][0] == E[w][1] ? E[u][0] : E[u][1] == E[w][0] || E[u][1] == E[w][1] ? E[u][1] : -1; if (c < 0 || (s >> c) & 1) continue; }
+        int ru = p[u], rw = p[w]; for (int e = 0; e < 12; e++) if (p[e] == rw) p[e] = ru; } }
+    int n = 0, de[12]; for (int e = 0; e < 12; e++) de[e] = -1; for (int e = 0; e < 12; e++) { LAM[s][e] = -1; if (x[e]) { if (de[p[e]] < 0) de[p[e]] = n++; LAM[s][e] = de[p[e]]; } } NLAM[s] = n; }
+}
 /* the skin as a net of quads, on a grid whose steps are finer where the face is. Returns the number of points; the second call takes them. */
 static F *RV; static int *RF, *RM; static long RNV, RNF;
 long malha(const F *gx, long nx, const F *gy, long ny, const F *gz, long nz, long *nf) {
@@ -277,18 +311,20 @@ long malha(const F *gx, long nx, const F *gy, long ny, const F *gz, long nz, lon
   for (long c = 0; c < bz; c++) for (long b = 0; b < by; b++) for (long a = 0; a < bx; a++) {
     long i0 = a * B, j0 = b * B, k0 = c * B, i1 = i0 + B < nx ? i0 + B : nx, j1 = j0 + B < ny ? j0 + B : ny, k1 = k0 + B < nz ? k0 + B : nz; F X = (gx[i0] + gx[i1 - 1]) / 2, Y = (gy[j0] + gy[j1 - 1]) / 2, Z = (gz[k0] + gz[k1 - 1]) / 2, r = len3(gx[i1 - 1] - X, gy[j1 - 1] - Y, gz[k1 - 1] - Z), d = campo_(X, Y, Z, 0);
     int fora = fabsf(d) > 1.7f * r + 2.5f; for (long k = k0; k < k1; k++) for (long j = j0; j < j1; j++) for (long i = i0; i < i1; i++) D[ID(i, j, k)] = fora ? d : campo_(gx[i], gy[j], gz[k], 0); }
-  int *V = malloc(sizeof(int) * N); memset(V, -1, sizeof(int) * N); long cap_ = 1 << 20, nv = 0; free(RV); free(RF); free(RM); RV = malloc(cap_ * 3 * sizeof(F));
+  laminas(); unsigned char *S = calloc(N, 1); int *V = malloc(sizeof(int) * N); memset(V, -1, sizeof(int) * N); long cap_ = 1 << 20, nv = 0; free(RV); free(RF); free(RM); RV = malloc(cap_ * 3 * sizeof(F));
   for (long k = 0; k < nz - 1; k++) for (long j = 0; j < ny - 1; j++) for (long i = 0; i < nx - 1; i++) {
     F c[8]; int s = 0; for (int q = 0; q < 8; q++) { c[q] = D[ID(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))]; s |= (c[q] < 0) << q; } if (s == 0 || s == 255) continue;
-    static const int E[12][2] = {{0,1},{2,3},{4,5},{6,7},{0,2},{1,3},{4,6},{5,7},{0,4},{1,5},{2,6},{3,7}}; F p[3] = {0, 0, 0}; int m = 0;
-    for (int e = 0; e < 12; e++) { int A = E[e][0], Q = E[e][1]; if ((c[A] < 0) == (c[Q] < 0)) continue; F t = c[A] / (c[A] - c[Q]); p[0] += (A & 1) + t * ((Q & 1) - (A & 1)); p[1] += ((A >> 1) & 1) + t * (((Q >> 1) & 1) - ((A >> 1) & 1)); p[2] += (A >> 2) + t * ((Q >> 2) - (A >> 2)); m++; }
-    if (nv >= cap_) { cap_ *= 2; RV = realloc(RV, cap_ * 3 * sizeof(F)); } RV[3 * nv] = gx[i] + (gx[i + 1] - gx[i]) * p[0] / m; RV[3 * nv + 1] = gy[j] + (gy[j + 1] - gy[j]) * p[1] / m; RV[3 * nv + 2] = gz[k] + (gz[k + 1] - gz[k]) * p[2] / m; V[ID(i, j, k)] = nv++; }
+    static const int E[12][2] = {{0,1},{2,3},{4,5},{6,7},{0,2},{1,3},{4,6},{5,7},{0,4},{1,5},{2,6},{3,7}}; F p[4][3] = {{0}}; int m[4] = {0};
+    for (int e = 0; e < 12; e++) { int A = E[e][0], Q = E[e][1], w = LAM[s][e]; if (w < 0) continue; F t = c[A] / (c[A] - c[Q]); p[w][0] += (A & 1) + t * ((Q & 1) - (A & 1)); p[w][1] += ((A >> 1) & 1) + t * (((Q >> 1) & 1) - ((A >> 1) & 1)); p[w][2] += (A >> 2) + t * ((Q >> 2) - (A >> 2)); m[w]++; }
+    if (nv + 4 >= cap_) { cap_ *= 2; RV = realloc(RV, cap_ * 3 * sizeof(F)); } V[ID(i, j, k)] = nv; S[ID(i, j, k)] = s;
+    for (int w = 0; w < NLAM[s]; w++) { RV[3 * nv] = gx[i] + (gx[i + 1] - gx[i]) * p[w][0] / m[w]; RV[3 * nv + 1] = gy[j] + (gy[j + 1] - gy[j]) * p[w][1] / m[w]; RV[3 * nv + 2] = gz[k] + (gz[k + 1] - gz[k]) * p[w][2] / m[w]; nv++; } }
   long cf = nv * 2 + 16, f = 0; RF = malloc(cf * 4 * sizeof(int));
   for (long k = 1; k < nz - 1; k++) for (long j = 1; j < ny - 1; j++) for (long i = 1; i < nx - 1; i++) { F a = D[ID(i, j, k)];
     for (int e = 0; e < 3; e++) { F b = D[ID(i + (e == 0), j + (e == 1), k + (e == 2))]; if ((a < 0) == (b < 0)) continue; int q[4];
-      if (e == 0) { q[0] = V[ID(i, j - 1, k - 1)]; q[1] = V[ID(i, j, k - 1)]; q[2] = V[ID(i, j, k)]; q[3] = V[ID(i, j - 1, k)]; } else if (e == 1) { q[0] = V[ID(i - 1, j, k - 1)]; q[1] = V[ID(i - 1, j, k)]; q[2] = V[ID(i, j, k)]; q[3] = V[ID(i, j, k - 1)]; } else { q[0] = V[ID(i - 1, j - 1, k)]; q[1] = V[ID(i, j - 1, k)]; q[2] = V[ID(i, j, k)]; q[3] = V[ID(i - 1, j, k)]; }
+#define PT(I, w) (V[I] < 0 ? -1 : V[I] + LAM[S[I]][w])
+      if (e == 0) { q[0] = PT(ID(i, j - 1, k - 1), 3); q[1] = PT(ID(i, j, k - 1), 2); q[2] = PT(ID(i, j, k), 0); q[3] = PT(ID(i, j - 1, k), 1); } else if (e == 1) { q[0] = PT(ID(i - 1, j, k - 1), 7); q[1] = PT(ID(i - 1, j, k), 5); q[2] = PT(ID(i, j, k), 4); q[3] = PT(ID(i, j, k - 1), 6); } else { q[0] = PT(ID(i - 1, j - 1, k), 11); q[1] = PT(ID(i, j - 1, k), 10); q[2] = PT(ID(i, j, k), 8); q[3] = PT(ID(i - 1, j, k), 9); }
       if (q[0] < 0 || q[1] < 0 || q[2] < 0 || q[3] < 0) continue; if (f >= cf) { cf *= 2; RF = realloc(RF, cf * 4 * sizeof(int)); } if (a < 0) { for (int u = 0; u < 4; u++) RF[4 * f + u] = q[u]; } else { for (int u = 0; u < 4; u++) RF[4 * f + u] = q[3 - u]; } f++; } }
-  free(D); free(V); RNV = nv; RNF = f; *nf = f; return nv;
+  free(D); free(V); free(S); RNV = nv; RNF = f; *nf = f; return nv;
 }
 /* the points onto the true skin (a crease is found, not rounded), their way out and what they are */
 void toma(F *v, F *n, int *m, int *f, F passo, long voltas) {

@@ -249,3 +249,20 @@ Cada rodada: a foto olhada, os três piores defeitos, um por linha, e o que mudo
    - um risquinho atravessado no polegar dela → a pele da teia dava um degrau de 0,3 mm: fora do triângulo, a conta tomava o primeiro lado e não o mais perto
    - uma costura ao longo da teia → sete folhas viraram vinte, e juntam-se pela média, que não deixa crista
    - um vinco fino onde o indicador se afasta dos outros → o desvio para o lado entra e sai devagar pelo arco do nó, não em linha reta
+65. **O estúdio, antes de julgar**
+   - dentes de serra na borda da sombra entre os tendões dele, riscos claros no polegar aberto → a forma sozinha, sem sombra nenhuma, é lisa: era a luz. O estúdio é agora o do ramo da cabeça, com uma lâmpada de quarenta raios só seus
+66. **O cotovelo dobrado, por trás e de lado**
+   - uma bola pequena e dura num degrau, como a ponta de uma bengala → era forma, não luz (vê-se sem sombra nenhuma). A bola, a ponta e os dois nós eram peças postas umas sobre as outras; agora é uma massa só, com o tendão chato do tríceps a chegar à ponta, a aresta da ulna a sair dela para o pulso, os dois nós a morrer na carne, as covas de cada lado da ponta, a prega de dentro e o músculo do lado do polegar que passa por cima da dobra
+   - nele o osso lê-se, nela mal se adivinha
+67. **O braço acima do cotovelo**
+   - um cano liso → dois músculos, um na frente que engrossa com a dobra e um atrás que cresce para cima, com um vale mole de cada lado que foge para a frente
+   - o primeiro vale saiu uma risca direita, dura → mais largo, mais raso e torto
+   - o corte do braço, que a manga cobre, fechado em plano
+68. **A marca da mão dela no antebraço dele**
+   - uma mancha chata de borda dura onde a palma dela mal encosta → a carne cedia o mesmo e levantava o mesmo em toda a parte. Agora cada sítio cede, amolece e levanta à volta conforme a fundura do aperto **ali**: a palma quase não marca, só as cinco polpas deixam a sua cova
+   - ceder mais devagar abria uma fresta entre as duas peles (quase dois milímetros numa polpa) → medido com a conta de antes, pela mesma régua, e escolhido o ponto em que a fresta é menor do que era em toda a parte: 0,38 mm em vez de 0,63 onde mal encostam, 0,19 em vez de 0,32 com um milímetro de aperto, 0,04 nas duas no fundo
+69. **Um degrau de dois décimos na palma**
+   - um risco que nem a luz nem a malha explicavam → dois comprimentos do dedo mínimo queriam o mesmo sítio e ganhava o mais perto; agora pesam os dois, cada um pelo quanto alcança. A caça aos saltos só acha três, escondidos dentro de uma ponta de dedo
+70. **A malha onde dois dedos quase se tocam**
+   - a peça aberta de novo e conferida ponto a ponto: quarenta faces viradas e catorze arestas passadas duas vezes, na fenda entre o indicador e o médio e debaixo da unha do polegar → numa fenda mais fina do que a grade, as duas paredes ficavam cosidas no mesmo ponto. Cada folha de pele tem agora o seu ponto em cada casa da grade, e o que sobra torto é remendado ali mesmo (`remenda`): tira-se o pedaço e fecha-se num ponto da pele verdadeira
+   - ninguém conferia → `mao.py confere PEÇA.npz` diz o que uma peça guardada tem de errado: um buraco, uma face virada, uma vazia, um ponto sem direção, duas peles pegadas num ponto
