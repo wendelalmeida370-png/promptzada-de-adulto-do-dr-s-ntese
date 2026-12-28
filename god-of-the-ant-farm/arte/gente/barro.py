@@ -68,28 +68,42 @@ def _disco(D, d, raio, cor):
 
 
 def luz(nome, D, R):
-    """The light that comes from each direction D (the share of the sphere already in it), the lamp's own direction and its strength. R: the camera's axes (right, up, back): the
-    studio's lamps go with the camera, the sun does not."""
+    """The light that comes from each direction D (the share of the sphere already in it) but the key lamp's, and of this the direction, the strength and how wide it is (degrees): it is
+    looked at apart, with directions of its own. R: the camera's axes (right, up, back): the studio's lamps go with the camera, the sun does not."""
     L = D @ R.T; dw = 4 * math.pi / len(D); y = D[:, 1]; de = lambda az, el: np.array([math.sin(math.radians(az)) * math.cos(math.radians(el)), math.sin(math.radians(el)), math.cos(math.radians(az)) * math.cos(math.radians(el))])
     if nome == 'fogo':  # a fire low at the right, the night behind
-        k = de(52, -14); return _disco(L, k, 11, (2.5, 1.34, .62)) + (.045 + .03 * np.maximum(y, 0))[:, None] * np.array([.62, .75, 1.]) * dw + _disco(L, de(-150, 25), 18, (.22, .30, .42)), R.T @ k, (2.5, 1.34, .62)
+        k = de(52, -14); return (.045 + .03 * np.maximum(y, 0))[:, None] * np.array([.62, .75, 1.]) * dw + _disco(L, de(-150, 25), 18, (.22, .30, .42)), R.T @ k, (2.5, 1.34, .62), 11
     if nome == 'sol':  # noon in the street: a hard sun, a blue sky, the pale ground
-        k = nrm(np.array([-.42, 1.55, .62])); return _disco(D, k, 4, (2.15, 2.02, 1.8)) + np.where(y[:, None] > 0, np.array([.20, .245, .31]) * (.75 + .5 * np.maximum(y, 0)[:, None]), np.array([.17, .15, .12])) * dw, k, (2.15, 2.02, 1.8)
-    k = de(-44, 40); return _disco(L, k, 13, (1.62, 1.56, 1.46)) + (.055 + .07 * np.maximum(y, 0) + .03 * np.maximum(L[:, 0], 0))[:, None] * np.array([.92, 1., 1.12]) * dw + _disco(L, de(148, 22), 12, (.55, .61, .72)), R.T @ k, (1.62, 1.56, 1.46)
+        k = nrm(np.array([-.42, 1.55, .62])); return np.where(y[:, None] > 0, np.array([.20, .245, .31]) * (.75 + .5 * np.maximum(y, 0)[:, None]), np.array([.17, .15, .12])) * dw, k, (2.15, 2.02, 1.8), 4
+    k = de(-44, 40); return (.055 + .07 * np.maximum(y, 0) + .03 * np.maximum(L[:, 0], 0))[:, None] * np.array([.92, 1., 1.12]) * dw + _disco(L, de(148, 22), 12, (.55, .61, .72)), R.T @ k, (1.62, 1.56, 1.46), 13
 
 
 FUNDO = {'atelie': ((.105, .11, .12), (.035, .036, .04)), 'fogo': ((.030, .026, .028), (.008, .008, .010)), 'sol': ((.40, .45, .52), (.30, .29, .27))}
 def tom(x): x = np.maximum(x, 0); y = 1 - np.exp(-1.15 * x); y = np.where(y <= .0031308, y * 12.92, 1.055 * y ** (1 / 2.4) - .055); return (np.clip(y, 0, 1) * 255 + .5).astype(np.uint8)
 
 
+def feixe(k, raio, n):
+    """n directions that fill a round lamp evenly."""
+    k = nrm(np.asarray(k, float)); a = nrm(np.cross(k, [0, 1, 0] if abs(k[1]) < .9 else [1, 0, 0])); b = np.cross(k, a); i = np.arange(n) + .5; r = np.tan(np.radians(raio)) * np.sqrt(i / n); t = i * 2.399963; return nrm(k + (r * np.cos(t))[:, None] * a + (r * np.sin(t))[:, None] * b).astype(F32)
+
+
 class Cena:
     """The models of one picture, together (one shades the other)."""
+    LAMPADA = 40  # directions given to the key lamp alone: with the three or four of the sky's that fell in it, every cast shadow had steps and a saw's edge that were the photographer's, not the form's
     def __init__(s, modelos, dirs=512, res=900, folga=None):
         V, F, N, C, K, k = [], [], [], [], [], 0
         for m in modelos: v, f, n, c, r = leva(m); V.append(v); F.append(f + k); N.append(n); C.append(c); K.append(r); k += len(v)
-        s.v = np.concatenate(V); s.f = np.ascontiguousarray(np.concatenate(F), np.int32); s.n = np.concatenate(N); s.c = np.concatenate(C); s.k = np.concatenate(K); s.meio = (s.v.min(0) + s.v.max(0)) / 2; s.R = float(np.linalg.norm(s.v - s.meio, axis=1).max()) * 1.01; s.D = esfera(dirs)
+        s.v = np.concatenate(V); s.f = np.ascontiguousarray(np.concatenate(F), np.int32); s.n = np.concatenate(N); s.c = np.concatenate(C); s.k = np.concatenate(K); s.meio = (s.v.min(0) + s.v.max(0)) / 2; s.R = float(np.linalg.norm(s.v - s.meio, axis=1).max()) * 1.01; s.D = esfera(dirs); s.lampadas = {}
         q = np.ascontiguousarray(s.v - s.meio, F32); n = np.ascontiguousarray(s.n, F32); s.O = np.zeros((len(q), dirs), np.uint8); fo = folga or max(2.2 * s.R / res, .0006)
-        lib().veus(_p(q), _p(n), _l(len(q)), _p(s.f), _l(len(s.f)), _p(s.D), _l(dirs), _l(res), _f(s.R), _f(fo), _p(s.O)); s.ao = np.clip(s.O.sum(1, dtype=np.int64) / 255. * (4 / dirs), 0, 1)
+        lib().veus(_p(q), _p(n), _l(len(q)), _p(s.f), _l(len(s.f)), _p(s.D), _l(dirs), _l(res), _f(s.R), _f(fo), _p(s.O)); s.fo, s.res = fo, res; s.ao = np.clip(s.O.sum(1, dtype=np.int64) / 255. * (4 / dirs), 0, 1)
+
+    def lampada(s, k, raio):
+        """How much of the key lamp each point receives (seen, times the cosine)."""
+        c = tuple(np.round(k, 4)) + (raio,)
+        if c not in s.lampadas:
+            D = feixe(k, raio, s.LAMPADA); O = np.zeros((len(s.v), len(D)), np.uint8); q = np.ascontiguousarray(s.v - s.meio, F32); n = np.ascontiguousarray(s.n, F32)
+            lib().veus(_p(q), _p(n), _l(len(q)), _p(s.f), _l(len(s.f)), _p(D), _l(len(D)), _l(s.res), _f(s.R), _f(s.fo), _p(O)); s.lampadas = {c: O.mean(1) / 255.}  # (one is kept: the sun is the same from every side)
+        return s.lampadas[c]
 
     def foto(s, giro=0., alto=0., nome='atelie', w=420, h=520, alvo=None, campo=None, fov=16., ss=2, olho=None, fundo=None):
         """giro, alto: where the camera stands (degrees; 0 before the face, 90 at its left cheek… seen from +x). campo: how many metres the picture's height covers."""
@@ -98,9 +112,9 @@ class Cena:
         olho = np.asarray(olho, float); z = nrm(olho - alvo); x = nrm(np.cross([0, 1, 0], z)); y = np.cross(z, x); R = np.stack([x, y, z]); foc = H / 2 / math.tan(math.radians(fov) / 2)
         q = s.v - olho; d = -(q @ z); ok = d > .02; d1 = np.where(ok, d, 1.); S = np.stack([W / 2 + (q @ x) / d1 * foc, H / 2 - (q @ y) / d1 * foc, -1 / d1], 1).astype(F32); S[~ok] = -1e6
         Z = np.full(W * H, 1e30, F32); T = np.full(W * H, -1, np.int32); B = np.zeros((W * H, 2), F32); lib().traca(_p(np.ascontiguousarray(S)), _p(s.f), _l(len(s.f)), _l(W), _l(H), _p(Z), _p(T), _p(B))
-        L, k, forca = luz(nome, s.D, R); E = np.zeros_like(s.v)
+        L, k, forca, raio = luz(nome, s.D, R); E = np.zeros_like(s.v)
         for i in range(0, len(E), 20000): E[i:i + 20000] = s.O[i:i + 20000].astype(F32) @ (L / 255.).astype(F32)
-        nk = np.maximum(s.n @ k, 0); near = np.argsort(-(s.D @ k))[:max(3, len(s.D) // 80)]; vk = np.clip(s.O[:, near].mean(1) / 255. / np.maximum(nk, .06), 0, 1)  # (how much of the lamp a point sees: for its sheen)
+        lamp = s.lampada(k, raio); E += lamp[:, None] * np.asarray(forca, float); nk = np.maximum(s.n @ k, 0); vk = np.clip(lamp / np.maximum(nk, .06), 0, 1)  # (how much of the lamp a point sees: for its sheen)
         media = (E * s.ao[:, None]).mean(0); E = E + (1 - s.ao)[:, None] * s.c * (media * .55 + E * .55)
         c0, c1 = [np.array(v) for v in (fundo or FUNDO[nome])]; img = (c0 + (c1 - c0) * np.linspace(0, 1, H)[:, None, None]) * np.ones((H, W, 1)); img = img.reshape(-1, 3); g = np.flatnonzero(T >= 0); t = s.f[T[g]]; b = np.stack([1 - B[g, 0] - B[g, 1], B[g, 0], B[g, 1]], 1) / d1[t]; b /= b.sum(1, keepdims=True); mix = lambda A: (A[t] * (b[..., None] if A.ndim > 1 else b)).sum(1)
         n = nrm(mix(s.n)); P = mix(s.v); v = nrm(olho - P); n = np.where(((n * v).sum(1) < 0)[:, None], nrm(n - v * (n * v).sum(1, keepdims=True) * 1.001), n); hh = nrm(v + k); nh = np.clip((n * hh).sum(1), 0, 1); r2 = np.clip(mix(s.k), .2, 1) ** 4; g_ = r2 / (math.pi * (nh * nh * (r2 - 1) + 1) ** 2); fr = .04 + .96 * (1 - np.clip((v * hh).sum(1), 0, 1)) ** 5
