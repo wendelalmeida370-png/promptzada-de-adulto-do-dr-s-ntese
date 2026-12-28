@@ -125,7 +125,7 @@
     if (esc) { for (const e of ESCRITA[c.civ] || NONE) if (!E.some(q => q.doc === e.doc) && e.mat.every(m => c.ok(m))) E.push(e); if (!E.length) E = [TABUA]; } else E = [VARA];
     const anos = Math.max(0, Math.floor(S.day - (f.founded || 0))); let vilas = 0; for (const s of S.settlements.values()) if (s.fac === f.id) vilas++; let guerras = 0; for (const w of (S.wz && S.wz.wars) || NONE) if (w.a.includes(f.id) || w.b.includes(f.id)) guerras++;
     const atos = (f.rulers || NONE).length + Object.keys(f.pol || {}).length + vilas + guerras; const n = lim(Math.ceil((anos + 2 * atos) / 5), 1, 30);
-    return fz({ n, tipos: fz(E.map(e => e.doc)), nome: E.map(e => e.nome).join(' e '), esc: esc ? 1 : 0, aberto: E[0].aberto, pena: E[0].pena });
+    return fz({ n, tipos: fz(E.map(e => e.doc)), nome: E.map(e => e.nome).join(' e '), esc: esc ? 1 : 0, aberto: E[0].aberto, pena: E[0].pena, faca: E[0].nos ? c.ler.coisa('faca', f.id) || '' : '' }); // (who keeps the count by notches has a knife by it, of the stuff the people has)
   }
   P.escreve = (civ, doc) => (doc === VARA.doc ? VARA : (ESCRITA[civ] || NONE).find(e => e.doc === doc) || TABUA);
   // the arms: of the people's store, the share of this house among its seats and its barracks — each by the metal it was forged of (the parts of

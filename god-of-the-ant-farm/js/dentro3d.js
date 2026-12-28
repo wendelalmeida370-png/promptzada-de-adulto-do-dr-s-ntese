@@ -224,11 +224,13 @@
   }
   // (things laid about a top, each at the free point nearest its own spot along it — clear of what is on it already and of the
   // pots Build3D puts on its own pieces)
+  // (deita: a thing kept standing in its library — a knife of the hands' catalogue — laid on its side, its long way along the table)
+  const deitada = m => ({ w: m.h, d: m.d, h: m.w }), DEITA = m => [0, -1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, -m.h / 2, m.w / 2, 0, 1];
   function scatter(ctx, s, list, why0) {
     const fr = frame(s.it); const done = [];
-    const taken = ctx.out.filter(t => t.it === s.it.id && t.on === s.k).map(t => { const m = COISA(t.k); const c = Math.cos(s.it.ry || 0), sn = Math.sin(s.it.ry || 0); const dx = t.x - s.it.x, dz = t.z - s.it.z; return [dx * c - dz * sn, dx * sn + dz * c, m ? Math.max(m.w, m.d) / 2 * t.s[0] : 0.08]; });
+    const taken = ctx.out.filter(t => t.it === s.it.id && t.on === s.k).map(t => { const m0 = COISA(t.k), m = m0 && t.deita ? deitada(m0) : m0; const c = Math.cos(s.it.ry || 0), sn = Math.sin(s.it.ry || 0); const dx = t.x - s.it.x, dz = t.z - s.it.z; return [dx * c - dz * sn, dx * sn + dz * c, m ? Math.max(m.w, m.d) / 2 * t.s[0] : 0.08]; });
     list.forEach((q, i) => {
-      const m = COISA(q.k); if (!m) return; const sc = q.sc || 1; if (m.h * sc > s.room) return; const rad = Math.max(m.w, m.d) / 2 * sc * 0.82;
+      const m0 = COISA(q.k); if (!m0) return; const m = q.deita ? deitada(m0) : m0; const sc = q.sc || 1; if (m.h * sc > s.room) return; const rad = Math.max(m.w, m.d) / 2 * sc * 0.82;
       const ta = q.at ? s.x + q.at[0] : s.x - s.w / 2 + (i + 0.5) * s.w / list.length, tn = q.at ? s.z + q.at[1] : s.z + (i % 2 ? -1 : 1) * s.d * 0.12;
       let best = null, bd = 1e9;
       for (let a = s.x - s.w / 2 + rad; a <= s.x + s.w / 2 - rad + EPS; a += 0.03) for (let n = s.z - s.d / 2 + rad; n <= s.z + s.d / 2 - rad + EPS; n += 0.03) {
@@ -237,7 +239,7 @@
         if (taken.some(v => Math.hypot(v[0] - a, v[1] - n) < v[2] * 0.82 + rad + 0.012)) continue;
         bd = dd; best = [a, n]; }
       if (!best) return; taken.push([best[0], best[1], rad / 0.82]);
-      const P = fr(best[0], best[1]); const t = ctx.put(q.k, P[0], s.y, P[1], (s.it.ry || 0) + (q.ry !== undefined ? q.ry : (hv(ctx.b, 200 + i + (s.it.k | 0) * 7) - 0.5) * 2), Object.assign({ lv: s.lv, on: s.k, it: s.it.id, key: `${s.it.id}/${s.k}${s.i}/${q.key || q.k}`, why: q.why || why0, c: q.c || null, s: [sc, sc, sc] }, q.o || {}));
+      const P = fr(best[0], best[1]); const t = ctx.put(q.k, P[0], s.y, P[1], (s.it.ry || 0) + (q.ry !== undefined ? q.ry : (hv(ctx.b, 200 + i + (s.it.k | 0) * 7) - 0.5) * 2), Object.assign({ lv: s.lv, on: s.k, it: s.it.id, key: `${s.it.id}/${s.k}${s.i}/${q.key || q.k}`, why: q.why || why0, c: q.c || null, s: [sc, sc, sc] }, q.deita ? { deita: 1, pre: DEITA(m0) } : null, q.o || {}));
       if (t) done.push(t);
     });
     return done;
@@ -1162,16 +1164,17 @@
   // the signature and a light quality know; where the noble material is drawn and the pack is in, one sees the double. D.gemeo(k, L, g): L, its shapes —
   // [modelo, tinta], tinta the part of the workshop's whose paint the world gives it, or fn(t, W, look) → the linear colour laid over the picture's (false: this
   // shape is left out), or null, the picture's own; a third, [x, y, z, how big], where it sits in the thing —, g the group of the pack it comes in. Drawn one mesh a room and a set of pictures, the colours in its points
-  const GEMEO = new Map(), NEUTRO = 0.72; // (NEUTRO: the linear grey the pack's own cloths and clays are painted round — what a colour of the world's is laid over)
-  D.gemeo = (k, L, g) => { GEMEO.set(k, { L, g: g || '' }); }; D.gemeos = GEMEO;
+  const GEMEO = new Map(), NEUTRO = D.NEUTRO = 0.72; // (NEUTRO: the linear grey the pack's own cloths and clays are painted round — what a colour of the world's is laid over)
+  // (sede: the double of a thing every house has — a basket, a sack —: seen only in a seat of power, whose rooms the pack is loaded for)
+  D.gemeo = (k, L, g, sede) => { GEMEO.set(k, { L, g: g || '', sede: !!sede }); }; D.gemeos = GEMEO; const gemeoDe = (o, k) => { const q = GEMEO.get(k); return q && (!q.sede || umaPorSala(o)) ? q : null; };
   const estaoGemeos = gs => { const N = G.Nobre3D; return N && N.bens && N.on() && gs.length ? N.nivel() + ':' + gs.map(g => ((g[0] === '=' ? N.ready(g.slice(1), 'corte') : N.bens(g)) ? '1' : '0')).join('') : ''; }; // (which of the pack's groups can be drawn now: asked for, and said to be in use)
   const comodoDe = (p, t) => p.rooms.findIndex(m => (m.lv || 0) === (t.lv || 0) && t.x >= m.r[0] - 0.01 && t.x <= m.r[2] + 0.01 && t.z >= m.r[1] - 0.01 && t.z <= m.r[3] + 0.01);
   // (and with them the small things of a people's own noble pack, 'nb:' — they are of the same stuff)
   function gemeosDe(THREE, o, list, at, lod, velhas) { // (velhas: the meshes there were, by their room's mark: the same is kept)
-    const N = G.Nobre3D, gs = new Set(); for (const t of list) { const q = GEMEO.get(t.k); if (q) gs.add(q.g); else if (t.k.startsWith('nb:')) gs.add('=' + t.k.slice(3, t.k.indexOf('/'))); } // (=povo: the people's own pack, that its dressed rooms ask for)
+    const N = G.Nobre3D, gs = new Set(); for (const t of list) { const q = gemeoDe(o, t.k); if (q) gs.add(q.g); else if (t.k.startsWith('nb:')) gs.add('=' + t.k.slice(3, t.k.indexOf('/'))); } // (=povo: the people's own pack, that its dressed rooms ask for)
     const L0 = [...gs].sort(), sig = estaoGemeos(L0), tem = new Set(sig ? L0.filter(g => g[0] !== '=' && N.bens(g)) : []);
     const W = G.Atmos.within(o.b), look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(o.b) : null, R3 = G.Realm; let prec = null; const resto = [], por = new Map();
-    for (const t of list) { let L = null, off = null; const q = GEMEO.get(t.k);
+    for (const t of list) { let L = null, off = null; const q = gemeoDe(o, t.k);
       if (q && tem.has(q.g)) L = q.L.map(([m, c, em]) => ({ povo: 'bens', M: N.modelo('bens', m), geo: N.geo('bens', m, lod), c, em }));
       else if (t.k.startsWith('nb:') && N) { const F = COISA(t.k); if (!F) continue; const [povo, nome] = F.nobre; off = F.o; L = [{ povo, M: N.modelo(povo, nome), geo: N.geo(povo, nome, lod), c: null }]; if (!prec) prec = N.materia(o.b).precioso; }
       if (!L || !L.every(x => x.M && x.geo && N.tex(x.povo, x.M.set))) { if (!off) resto.push(t); continue; }

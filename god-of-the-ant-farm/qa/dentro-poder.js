@@ -3,7 +3,7 @@
 //   a1 puro: o within e o plano iguais duas vezes; nenhum sorteio; o armazém, a gente e as guerras como estavam
 //   a2 o tesouro é o do povo: cada bem à vista só com o bem no armazém (a parte da casa entre as sedes), as moedas na forma do dinheiro do
 //      povo, nenhuma num povo que troca; a mão do deus leva tudo — as prateleiras vazias —, e devolve
-//   a3 o gabinete: tantos escritos quantos os anos e os atos; quem não escreve conta em varas e nós
+//   a3 o gabinete: tantos escritos quantos os anos e os atos; quem não escreve conta em varas e nós, com a faca ao lado
 //   a4 as armas do armeiro: tantas quantas a parte da casa no armazém; nenhuma sem armas
 //   a5 a guarda, a gente do serviço, os filhos: o manto, a trouxa, a caneca e o brinquedo de quem está lá — e, com a pessoa morta no
 //      meio, nem eles; o catre vazio com a manta dobrada
@@ -63,9 +63,9 @@ if (want('a3')) {
   const bad = [], info = [];
   for (const b of pals()) { const f = fac(b), c = povo(b), w = W(b).poder, A = w.arq, L = coisas(b).filter(t => t.arq); const fechados = L.filter(t => /\/b$/.test(t.key) || t.on === 'prateleira').length; if (A.n < 1 || A.n > 30) bad.push(`${c}: ${A.n} pilhas`); if (!L.length) bad.push(`${c}: nenhum escrito`); if (fechados > A.n * 5) bad.push(`${c}: ${fechados} nos nichos, e o povo tem ${A.n} pilhas`);
     const f0 = f.founded; f.founded = f0 - 200; const mais = W(b).poder.arq.n; f.founded = f0; if (!(mais > A.n)) bad.push(`${c}: duzentos anos a mais e ${mais} pilhas (${A.n})`);
-    const kn = f.tech && f.tech.known, e0 = kn && kn.escrita; if (kn) { kn.escrita = 0; const q = W(b).poder.arq, l2 = coisas(b).filter(t => t.arq); kn.escrita = e0; fresh(); if (q.tipos.join() !== 'varas-conta' || q.pena || l2.some(t => !/^(varas-conta|nos-conta|nb:.*\/varas)$/.test(t.k))) bad.push(`${c}: sem a escrita, ${q.tipos.join('+')} e ${[...new Set(l2.map(t => t.k))].join(' ')}`); }
+    const kn = f.tech && f.tech.known, e0 = kn && kn.escrita; if (kn) { kn.escrita = 0; const q = W(b).poder.arq, l2 = coisas(b).filter(t => t.arq); kn.escrita = e0; fresh(); if (q.tipos.join() !== 'varas-conta' || q.pena || l2.some(t => !/^(varas-conta|nos-conta|it:faca\..*|nb:.*\/varas)$/.test(t.k))) bad.push(`${c}: sem a escrita, ${q.tipos.join('+')} e ${[...new Set(l2.map(t => t.k))].join(' ')}`); if (!q.faca || !l2.some(t => t.k === 'it:' + q.faca && t.deita)) bad.push(`${c}: conta em varas sem a faca que as entalha (${q.faca})`); }
     info.push(`${c} ${A.n} × ${A.nome}`); }
-  ok('a3 o gabinete: os escritos dos anos e dos atos; quem não escreve conta em varas e nós', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
+  ok('a3 o gabinete: os escritos dos anos e dos atos; quem não escreve conta em varas e nós, com a faca que as entalha', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
 if (want('a4')) {
@@ -97,7 +97,8 @@ if (want('a7')) {
   const bad = [], info = []; const s = S(); const era = s.wz ? s.wz.wars.slice() : null; if (!s.wz) s.wz = { wars: [] };
   for (const b of pals()) { const c = povo(b), f = fac(b), g = pals().map(fac).find(q => q && q !== f && q.id !== f.id); const guerra = (win, end, treaty = true) => ({ id: 90000 + f.id, name: 'a Guerra da Prova', a: [f.id], b: [g.id], start: 1, end, treaty: treaty ? { winner: win, terms: [] } : null }); const v = () => { const L = coisas(b).filter(t => t.k === 'mastro' && typeof t.de === 'number' && t.de === g.id); return L; }; const base = v().length; if (base) { info.push(`${c} já o tinha vencido`); continue; }
     const com = q => { s.wz.wars.push(q); const L = v(); const x = limpo([b]); if (x.length) bad.push(`${c}: ${x[0]}`); s.wz.wars.pop(); return L; };
-    const venceu = com(guerra(f.id, 10)), perdeu = com(guerra(g.id, 10)), agora = com(guerra(f.id, 0)), nada = com(guerra(0, 10)); if (venceu.length !== 1) bad.push(`${c}: vencida, ${venceu.length} estandarte(s)`); else if (JSON.stringify(venceu[0].c.tinto) !== JSON.stringify(G.Fac.hex(g.id))) bad.push(`${c}: a cor não é a do vencido`); if (perdeu.length || agora.length || nada.length) bad.push(`${c}: estandarte de uma guerra ${perdeu.length ? 'perdida' : agora.length ? 'que corre' : 'sem vencedor'}`); info.push(`${c} vence ${povo(pals().find(q => fac(q) === g))}`); }
+    const venceu = com(guerra(f.id, 10)), perdeu = com(guerra(g.id, 10)), agora = com(guerra(f.id, 0)), nada = com(guerra(0, 10)); if (venceu.length !== 1) bad.push(`${c}: vencida, ${venceu.length} estandarte(s)`); else { const pano = venceu[0].c.tinto, longe = q => { const h = G.Fac.hex(q.id), r = typeof h === 'string' ? G.hex2rgb(h) : h; return Math.hypot(...r.map((x, j) => x - pano[j])); }, eu = longe(g); if (eu > 60 || pals().map(fac).some(q => q && longe(q) < eu - 1)) bad.push(`${c}: a cor do pano não é a do vencido (${pano.join(',')})`); } // (dyed wool: a little of its own tone in it, and yet of all the peoples' colours the nearest is the beaten one's)
+    if (perdeu.length || agora.length || nada.length) bad.push(`${c}: estandarte de uma guerra ${perdeu.length ? 'perdida' : agora.length ? 'que corre' : 'sem vencedor'}`); info.push(`${c} vence ${povo(pals().find(q => fac(q) === g))}`); }
   if (era) s.wz.wars = era; fresh(); ok('a7 os estandartes: só dos povos vencidos numa guerra acabada, na cor deles', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 

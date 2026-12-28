@@ -43,7 +43,7 @@ def poe(b, n, alta, leve, longe=None, **k):
 class Coisa:
     """One of the things a heap is made of: its high shapes (each lying on its foot, y up from 0), the names of their light ones, and its
     foot: the places it covers, a millimetre apart, and how high it stands on each."""
-    def __init__(s, altas, nomes, pe): s.altas, s.nomes, s.pe = altas, nomes, pe
+    def __init__(s, altas, nomes, pe): s.altas, s.nomes, s.pe = altas, nomes, pe; s.teto = float(np.max(pe[2])) * 1.2 + .0022; s.oca = s.pe[0].size and np.hypot(pe[0], pe[1]).min() > .004
 def pe_disco(R, alto, oco=0.0, c=.001): U, V = np.meshgrid(np.arange(-R, R + c / 2, c), np.arange(-R, R + c / 2, c), indexing='ij'); r = np.hypot(U, V); q = (r <= R) & (r >= oco); return U[q], V[q], np.broadcast_to(alto(U[q], V[q]) if callable(alto) else alto, U[q].shape)
 def pe_ret(a, b, alto, c=.001): U, V = np.meshgrid(np.arange(-a, a + c / 2, c), np.arange(-b, b + c / 2, c), indexing='ij'); return U.ravel(), V.ravel(), np.broadcast_to(alto(U.ravel(), V.ravel()) if callable(alto) else alto, U.size)
 
@@ -66,17 +66,36 @@ class Monte:
             x, z = onde(); g = s.rng.uniform(0, TAU); q = s.lugar(k, x, z, g, afunda=.0011)
             if q is not None and (bom is None or s.oco < bom[0]): bom = (s.oco, x, z, g)
         return bom is not None and s.cai(k, *bom[1:], solta=True, afunda=.0011)
-    def cai(s, k, x, z, g=None, solta=False, **o):
+    def cai(s, k, x, z, g=None, solta=False, teto=None, **o):
+        """It falls there and stays — unless it would stand out of the shape the heap is to have by more than teto (its own thickness and a little: a heap
+        whose things pile up as they come has walls at its foot)."""
         q = s.lugar(k, x, z, s.rng.uniform(0, TAU) if g is None else g, **o)
-        if q is None: return False
+        if q is None or (teto is not None and float(np.percentile(q[2] - s.alvo[q[0], q[1]], 92)) > teto): return False
         i, j, topo, M = q; m = topo > s.H[i, j]; n = len(s.L); s.H[i[m], j[m]] = topo[m]; s.D[i[m], j[m]] = n; s.S[i[m], j[m]] = float(solta); s.L.append((k, int(s.rng.integers(len(k.altas))), M, solta)); return True
     def enche(s, ks, n, folga=.0012, tenta=9):
         """Up to n of them (ks: a kind, or several by turns), until the shape is full."""
-        ks = ks if isinstance(ks, (list, tuple)) else [ks]; a, b = s.w / 2, s.d / 2; o = s.poro // 2 if s.poro > 20 else 0   # (a thing with a hole in it: how high the heap stands is how high its rims do, never the floor seen through one)
+        ks = ks if isinstance(ks, (list, tuple)) else [ks]; a, b = s.w / 2, s.d / 2; o = s.poro // 5 if s.poro > 20 else 0   # (a thing with a hole in it: how high the heap stands is how high its rims do, never the floor seen through one)
         nivel = (lambda u, v: np.array([s.H[max(0, i - o):i + o + 1, max(0, j - o):j + o + 1].max() for i, j in zip(u, v)])) if o else (lambda u, v: s.H[u, v])
-        for i in range(n):
-            k = ks[int(s.rng.integers(len(ks)))]; r = np.sqrt(s.rng.uniform(0, 1, tenta)); g = s.rng.uniform(0, TAU, tenta); x, z = r * np.cos(g) * a, r * np.sin(g) * b; u, v = np.clip(((x + a) / s.c).astype(int), 0, s.H.shape[0] - 1), np.clip(((z + b) / s.c).astype(int), 0, s.H.shape[1] - 1); fa = s.alvo[u, v] - nivel(u, v); q = int(fa.argmax())
-            if fa[q] > folga: s.cai(k, x[q], z[q])
+        posta = nada = 0
+        while posta < n and nada < 140:
+            nada += 1; k = ks[int(s.rng.integers(len(ks)))]; r = np.sqrt(s.rng.uniform(0, 1, tenta)); g = s.rng.uniform(0, TAU, tenta); x, z = r * np.cos(g) * a, r * np.sin(g) * b; u, v = np.clip(((x + a) / s.c).astype(int), 0, s.H.shape[0] - 1), np.clip(((z + b) / s.c).astype(int), 0, s.H.shape[1] - 1); fa = s.alvo[u, v] - nivel(u, v); q = int(fa.argmax())
+            if fa[q] > folga and any(s.cai(k, x[q], z[q], teto=k.teto) for _ in range(3)): posta += 1; nada = 0
+        return s
+    def forra(s, ks, n):
+        """The heap's floor strewn with them, all lying on it and through one another (nobody sees that: only the dark between the upper ones, and metal in it)."""
+        ks = ks if isinstance(ks, (list, tuple)) else [ks]; chao = s.H.copy(); H, D = s.H.copy(), s.D.copy(); a, b = s.w / 2, s.d / 2
+        for _ in range(n):
+            k = ks[int(s.rng.integers(len(ks)))]; r, g = math.sqrt(s.rng.uniform(0, 1)), s.rng.uniform(0, TAU); s.H = chao; q = s.lugar(k, r * math.cos(g) * a * .93, r * math.sin(g) * b * .93, s.rng.uniform(0, TAU), afunda=.0015)
+            if q is None: continue
+            i, j, topo, M = q; topo = topo - s.rng.uniform(0, .5) * k.pe[2].max(); m = topo > H[i, j]; M = M.copy(); M[1, 3] -= float(np.median(q[2] - topo)); H[i[m], j[m]] = topo[m]; D[i[m], j[m]] = len(s.L); s.L.append((k, int(s.rng.integers(len(k.altas))), M, False))
+        s.H, s.D = H, D; return s
+    def cobre(s, ks, n, menos=.0020):
+        """Then, wherever the floor of the heap still shows, one more: at most n (never the things with a hole in them, which show it always)."""
+        ks = [k for k in (ks if isinstance(ks, (list, tuple)) else [ks]) if not k.oca]; n = n if ks else 0
+        for _ in range(n):
+            u, v = np.nonzero((s.D < 0) & (s.alvo > menos))
+            if len(u) < 60: break
+            q = int(s.rng.integers(len(u))); k = ks[int(s.rng.integers(len(ks)))]; s.cai(k, s.X[u[q], v[q]], s.Z[u[q], v[q]], teto=k.teto * 1.15)
         return s
     def borda(s, n=96, menos=.0015):
         """How far the heap goes, from its middle, each way."""
@@ -102,19 +121,39 @@ class Monte:
         return m, longe
 
 
-def monte(b, nome, tam, ks, alvo, fundo, n, soltas, manta=(24, 7), seed=1, extra=(), lod=None, peso=1.0, perto=None, poro=15, cava=.0045):
-    """A heap put together: the skin baked from all that lies in it, and its loose ones, true, on its slopes and round its foot."""
-    w, d, h = M3[tam]; s = Monte(w, d, lambda X, Z: alvo(X, Z, w, d, h), fundo, seed); s.poro, s.cava = poro, cava; s.enche(ks, n); kk = ks if isinstance(ks, (list, tuple)) else [ks]; na, pe = soltas; al = s.alta(); le, lg = s.manta(*manta); bo = s.borda(64)
+    def alto(s, m):
+        """How high a light skin stands, place by place."""
+        h = np.zeros(s.H.shape); T_ = np.asarray(m.tri())
+        for t_ in T_:
+            (x0, y0, z0), (x1, y1, z1), (x2, y2, z2) = m.V[t_]; a, b = s.w / 2, s.d / 2; i0, i1 = [int(np.clip((q + a) / s.c, 0, h.shape[0])) for q in (min(x0, x1, x2) - s.c, max(x0, x1, x2) + s.c)]; j0, j1 = [int(np.clip((q + b) / s.c, 0, h.shape[1])) for q in (min(z0, z1, z2) - s.c, max(z0, z1, z2) + s.c)]
+            de = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2)
+            if abs(de) < 1e-12 or i1 <= i0 or j1 <= j0: continue
+            X, Z = s.X[i0:i1, j0:j1], s.Z[i0:i1, j0:j1]; p = ((z1 - z2) * (X - x2) + (x2 - x1) * (Z - z2)) / de; q = ((z2 - z0) * (X - x2) + (x0 - x2) * (Z - z2)) / de; k = (p > -.02) & (q > -.02) & (p + q < 1.02); h[i0:i1, j0:j1][k] = np.maximum(h[i0:i1, j0:j1][k], (p * y0 + q * y1 + (1 - p - q) * y2)[k])
+        return h
+
+
+def monte(b, nome, tam, ks, alvo, fundo, n, soltas, manta=(24, 7), seed=1, extra=(), lod=None, peso=1.0, perto=None, poro=15, cava=.0045, miudos=(), gaiola=.009, forro=0):
+    """A heap put together: the skin baked from all that lies in it, and its loose ones, true, on its slopes and round its foot. (miudos: what is too small to lie loose, and fills it)"""
+    w, d, h = M3[tam]; s = Monte(w, d, lambda X, Z: alvo(X, Z, w, d, h), fundo, seed); s.poro, s.cava = poro, cava; s.forra(ks, forro) if forro else None; s.enche(ks, n); s.cobre(ks, n // 3); s.cobre(miudos or ks, n); kk = ks if isinstance(ks, (list, tuple)) else [ks]; na, pe = soltas; al = s.alta(); le, lg = s.manta(*manta); bo = s.borda(64); s.H = s.alto(le)   # (the loose ones lie on what is seen, the skin: none in the air over it)
     def la(r0, r1, a0=0.0, a1=TAU):
         def fn(): g, r = s.rng.uniform(a0, a1) % TAU, math.sqrt(s.rng.uniform(r0 * r0, r1 * r1)); q = bo[int(g / TAU * 64) % 64] * r; return q * math.cos(g), q * math.sin(g)
         return fn
     esc = lambda: kk[int(s.rng.integers(len(kk)))]
     for i in range(na): a, r = i * 2.39996 + seed, math.sqrt((i + .5) / na) * .90; s.pousa(esc(), la(max(.02, r - .12), min(.93, r + .10), a - .45, a + .45), 14)   # (all over it, no two in one place)
     for i in range(pe): s.pousa(esc(), la(.96, 1.22, i * TAU / pe, (i + 1) * TAU / pe), 12)   # (fallen round the foot)
-    p = poe(b, nome + '-manta', al, le, lg, gaiola=.009, peso=peso); por = {}
+    p = poe(b, nome + '-manta', al, le, lg, gaiola=gaiola, peso=peso); por = {}
     for k, v, M, solta in s.L:
         if solta: por.setdefault(k.nomes[v], []).append(M)
     b.monta(nome, (p, np.eye(4)), *[(q, *L) for q, L in por.items()], *extra, lod=lod); b.perto[nome] = perto or [((0, h * .5, 0), w * 2.0, 25, 28), ((w * .16, h * .5, d * .2), w * .9, 20, 32)]; return s
+
+
+def punhado(b, nome, tam, k, n, seed, lod):
+    """A handful of big things: so few that each is itself, and there is no heap under them — they lie on the board and on one another."""
+    w, d, h = M3[tam]; s = Monte(w * 1.25, d * 1.25, lambda X, Z: np.full(X.shape, h), 1.0, seed); r_ = s.rng
+    for i in range(n): a, r = i * 2.39996 + seed, math.sqrt((i + .35) / n) * .5; s.pousa(k, lambda: ((r * math.cos(a) + r_.uniform(-.05, .05)) * (w - .045), (r * math.sin(a) + r_.uniform(-.05, .05)) * (d - .045)), 10)
+    por = {}
+    for q, v, M, _ in s.L: por.setdefault(q.nomes[v], []).append(M)
+    b.monta(nome, *[(q, *L) for q, L in por.items()], lod=lod); b.perto[nome] = [((0, h * .4, 0), w * 2.0, 25, 28), ((w * .12, h * .4, d * .15), w * .9, 20, 32)]; return s
 
 
 def cone(sobe=1.0, seed=3, foot=.96):
@@ -169,7 +208,7 @@ def discos(b):
         if n not in b: al2 = al.copia(); al2.A['tom'] = np.full(len(al2.V), .62, np.float32); poe(b, n, al2, moeda_leve(R, e), moeda_leve(R, e, lado=False), gaiola=.0022, peso=2.3)
         nomes.append(n)
     k = Coisa(altas, nomes, pe_disco(R * .97, e * .98)); n = lambda x: int(x / FINO ** 0)
-    monte(b, 'moedas-disco-g', 'g', k, cone(.74, 5, .93), .0105, n(460), (20, 9), (26, 8), 3, lod=230); monte(b, 'moedas-disco-m', 'm', k, cone(.80, 8, .89), .0095, n(260), (13, 8), (22, 7), 4, lod=170); monte(b, 'moedas-disco-p', 'p', k, cone(.80, 2, .82), .0075, n(90), (8, 8), (18, 5), 6, lod=110)
+    monte(b, 'moedas-disco-g', 'g', k, cone(.74, 5, .93), .0105, n(460), (20, 9), (26, 8), 3, lod=230, forro=260); monte(b, 'moedas-disco-m', 'm', k, cone(.80, 8, .89), .0095, n(260), (13, 8), (22, 7), 4, lod=170, forro=140); monte(b, 'moedas-disco-p', 'p', k, cone(.80, 2, .82), .0075, n(90), (8, 8), (18, 5), 6, lod=110, forro=50)
     # (the coin counted: columns of so many each, no two set down quite alike, and what is over)
     r_ = RNG(12)
     for nome, q in (('a', 13), ('b', 9), ('c', 5)):
@@ -192,8 +231,10 @@ def roda(R, n, y=0.0, a0=0.0, voltas=1.0, sobe=0.0, fecha=True): a = a0 + np.ara
 def tubo_leve(C, r, lados=4, fecha=False, r2=None): return f.vara(f.redonda(lados, r, r2), C, fecha=fecha, up=(0, 1, 0) if fecha else None, pontas=True)
 
 
-def tres(b, forma, ks, sobe, fundo, n, soltas, sementes, lods, mantas=((26, 8), (22, 7), (18, 5)), pes=(.93, .89, .82), **k):
-    for i, z in enumerate('gmp'): monte(b, 'moedas-%s-%s' % (forma, z), z, ks, cone(sobe[i], sementes[i], pes[i]), fundo[i], n[i], soltas[i], mantas[i], sementes[i], lod=lods[i], **k)
+def tres(b, forma, ks, sobe, fundo, n, soltas, sementes, lods, mantas=((26, 8), (22, 7), (18, 5)), pes=(.93, .89, .82), mao=0, **k):
+    if mao: punhado(b, 'moedas-%s-p' % forma, 'p', ks, mao, sementes[2], lods[2])
+    forro = k.pop('forro', (0, 0, 0))
+    for i, z in enumerate('gm' if mao else 'gmp'): monte(b, 'moedas-%s-%s' % (forma, z), z, ks, cone(sobe[i], sementes[i], pes[i]), fundo[i], n[i], soltas[i], mantas[i], sementes[i], lod=lods[i], forro=forro[i], **k)
 
 
 def aneis(b):
@@ -201,8 +242,8 @@ def aneis(b):
     altas, nomes = [], []; r = .0042; R0 = .0200
     for i in range(5):
         r_ = RNG(70 + i); R = R0 * r_.uniform(.90, 1.06); C = roda(R, int(120 / FINO)); C[:, 1] += r + .0004 * np.sin(np.linspace(0, TAU, len(C), endpoint=False) * 2 + i); C *= [1 + .03 * math.sin(i * 2.1), 1, 1 - .03 * math.sin(i * 2.1)]; m = f.varre(f.redonda(int(24 / FINO), r, r * .92), C, fecha=True, up=(0, 1, 0)); a = np.arctan2(m.V[:, 2], m.V[:, 0]); m = bate(m, .0010, .007, i); m.V[:, 1] *= 1 - .10 * np.exp(-((a - 1) / .07) ** 2); altas.append(m); nomes.append('anel')   # (where its two ends were beaten together)
-    C = roda(R0, 9); C[:, 1] += r; poe(b, 'anel', tom(altas[0].copia(), .62), tubo_leve(C, r * 1.10, 4, True), gaiola=.0030, peso=1.7); q = Coisa(altas, nomes, pe_disco(R0 * .98 + r, lambda U, V: r + np.sqrt(np.clip(r * r - (np.hypot(U, V) - R0) ** 2, 0, None)), R0 - r))
-    tres(b, 'anel', q, (.72, .80, .85), (.017, .015, .012), (170, 95, 40), ((10, 5), (7, 4), (4, 4)), (5, 8, 2), (260, 200, 130), poro=31, cava=.0075)
+    C = roda(R0, 10); C[:, 1] += r; poe(b, 'anel', tom(altas[0].copia(), .62), tubo_leve(C, r * 1.10, 4, True), gaiola=.0030, peso=1.7); q = Coisa(altas, nomes, pe_disco(R0 * .98 + r, lambda U, V: r + np.sqrt(np.clip(r * r - (np.hypot(U, V) - R0) ** 2, 0, None)), R0 - r))
+    tres(b, 'anel', q, (.72, .80, .85), (.030, .025, .016), (190, 110, 44), ((24, 7), (13, 5), ()), (5, 8, 2), (560, 330, 150), mao=8, forro=(170, 100, 0), poro=31, cava=.0075, gaiola=.015)
 
 
 def cortes(b):
@@ -216,7 +257,9 @@ def cortes(b):
     # half a foreign coin, cut with the chisel
     D = cunho('astro', .0125); r, a = np.meshgrid(np.linspace(0, 1, int(26 / FINO)), np.linspace(0, math.pi, int(70 / FINO)), indexing='ij'); X, Z = .0125 * r * np.cos(a), .0125 * r * np.sin(a) - .0050; tp = acima(f.grade(np.stack([X, .0020 + D.le(X, Z + .0050)[0] * (r < .99), Z], -1))); q = np.linspace(0, math.pi, int(70 / FINO)); ar = np.concatenate([np.stack([.0125 * np.cos(q), .0125 * np.sin(q) - .005], 1), [[.0125, -.005]]]); ld = f.grade(np.stack([np.stack([ar[:, 0], 0 * ar[:, 0] + y, ar[:, 1]], 1) for y in (0, .0010, .0020)], 1), vira=True); m = junta(tp, ld)
     q = np.linspace(0, math.pi, 6); ar = np.stack([.0125 * np.cos(q), .0125 * np.sin(q) - .005], 1); lv = Malha(np.stack([ar[:, 0], 0 * ar[:, 0] + .0021, ar[:, 1]], 1), np.stack([np.zeros(4, int), np.arange(1, 5), np.arange(2, 6)], 1), uv=ar.copy()); lv = acima(lv); lv.N = np.tile([0., 1, 0], (len(lv.V), 1)); b.poe('meia', tom(m.copia(), .5), lv, id=1, gaiola=.0024, peso=2.0); U, V_, _ = pe_disco(.0120, 0); g = V_ > 0; ks.append(Coisa([m], ['meia'], (U[g], V_[g] - .005, np.full(g.sum(), .0022))))
-    tres(b, 'barra', ks + ks[:2], (.70, .78, .82), (.0125, .011, .009), (420, 240, 100), ((26, 10), (17, 8), (11, 7)), (5, 8, 2), (240, 170, 110), cava=.0085)
+    # (and the crumbs of the chisel, that fill it)
+    mi = [Coisa([caixa_(l, a_, e_, 7 + i)], ['barra-0'], pe_ret(l / 2, e_ / 2 - .0003, a_)) for i, (l, a_, e_) in enumerate(((.0125, .0050, .0085), (.0170, .0042, .0070), (.0095, .0060, .0090)))] + [ks[-1]]
+    tres(b, 'barra', ks + ks[:2], (.70, .78, .82), (.0165, .0145, .011), (420, 240, 100), ((26, 10), (17, 8), (11, 7)), (5, 8, 2), (240, 170, 110), cava=.0085, miudos=mi, gaiola=.012, forro=(240, 130, 60))
 
 
 def fios(b):
@@ -225,7 +268,7 @@ def fios(b):
     for i in range(4):
         r_ = RNG(90 + i); v = r_.uniform(2.5, 3.4); n = int(150 * v / 2.5 / FINO); a = np.linspace(0, TAU * v, n) + i; q = np.linspace(0, 1, n); rr = R0 * (1 + .05 * np.sin(a * .37 + i)) - .0016 * np.sin(q * TAU * v / 2); C = np.stack([rr * np.cos(a), r + q * (2 * r * (v - 1)) * .92, rr * np.sin(a)], 1); C[-int(n * .05):] += np.linspace(0, 1, int(n * .05))[:, None] * [.004, .002, .003]; altas.append(bate(f.varre(f.redonda(int(16 / FINO), r), C), .0004, .004, i))
     H = 2 * r * 2.9 * .92; C = roda(R0, 10); C[:, 1] += H / 2; b.poe('rolo-fio', tom(altas[0].copia(), .62), tubo_leve(C, H * .60, 4, True, r * 1.25), id=1, gaiola=.0050, peso=1.6)
-    q = Coisa(altas, ['rolo-fio'] * 4, pe_disco(R0 + r, H, R0 - r)); tres(b, 'fio', q, (.72, .80, .85), (.022, .020, .015), (130, 76, 36), ((9, 4), (6, 3), (3, 3)), (5, 8, 2), (260, 200, 130), poro=31, cava=.0105)
+    q = Coisa(altas, ['rolo-fio'] * 4, pe_disco(R0 + r, H, R0 - r)); tres(b, 'fio', q, (.72, .80, .85), (.038, .030, .018), (130, 76, 36), ((17, 5), (9, 4), ()), (5, 8, 2), (480, 300, 150), mao=6, forro=(200, 115, 0), poro=31, cava=.0105, gaiola=.018)
 
 
 def graos(b):
@@ -235,7 +278,7 @@ def graos(b):
         r_ = RNG(110 + i); a, c, h = .0112 * r_.uniform(.9, 1.1), .0062 * r_.uniform(.9, 1.1), .0040 * r_.uniform(.9, 1.1); u, v = np.meshgrid(np.linspace(0, TAU, int(40 / FINO) + 1), np.linspace(0, math.pi, int(26 / FINO)), indexing='ij'); k = 1 + .045 * np.cos(u * 9 + 2 * np.sin(v * 2)) * np.sin(v); X = -np.cos(v) * a * (1 + .08 * math.sin(i)); la = np.sin(v) ** .82 * k; P = np.stack([X, h + np.sin(u) * la * h, np.cos(u) * la * c * (1 + .18 * X / a)], -1); m = f.grade(P); m = m if (m.normais() * (m.V - [0, h, 0])).sum() > 0 else f.grade(P, vira=True); altas.append(m.desloca(.0006 * (t.ruido(m.V, .0030, i, 3) - .5)))
     u, v = np.meshgrid(np.linspace(0, TAU, 7), np.linspace(0, math.pi, 5), indexing='ij'); Pl = np.stack([-np.cos(v) * .0114, .0040 + np.sin(u) * np.sin(v) ** .8 * .0043, np.cos(u) * np.sin(v) ** .8 * .0066], -1); lv = f.limpa(f.grade(Pl, uv=np.stack([v * .0085, u * .0062], -1))); lv = lv if (lv.copia().normais() * (lv.V - [0, .004, 0])).sum() > 0 else f.limpa(f.grade(Pl, uv=np.stack([v * .0085, u * .0062], -1), vira=True)); lv.N = None
     for i in range(3): b.poe('fava-%d' % i, tom(altas[i].copia(), (.25, .55, .9)[i]), f.fecha_normais(lv.copia(), 89), id=2, gaiola=.0026, peso=2.2)
-    pe = pe_disco(.0112, lambda U, V: .0082 * np.sqrt(np.clip(1 - (U / .0114) ** 2 - (V / .0066) ** 2, 0, 1))); g = (pe[0] / .0112) ** 2 + (pe[1] / .0062) ** 2 < 1; pe = tuple(x[g] for x in pe); k = Coisa(altas, ['fava-%d' % (i % 3) for i in range(6)], pe); tres(b, 'grao', k, (.66, .74, .80), (.017, .015, .012), (950, 500, 200), ((20, 12), (13, 9), (9, 9)), (5, 8, 2), (300, 220, 130), cava=.0060)
+    pe = pe_disco(.0112, lambda U, V: .0082 * np.sqrt(np.clip(1 - (U / .0114) ** 2 - (V / .0066) ** 2, 0, 1))); g = (pe[0] / .0112) ** 2 + (pe[1] / .0062) ** 2 < 1; pe = tuple(x[g] for x in pe); k = Coisa(altas, ['fava-%d' % (i % 3) for i in range(6)], pe); tres(b, 'grao', k, (.66, .74, .80), (.017, .015, .012), (950, 500, 200), ((20, 12), (13, 9), (9, 9)), (5, 8, 2), (300, 220, 130), cava=.0060, forro=(420, 230, 90))
 
 
 # ------------------------------ the paint ------------------------------
@@ -246,7 +289,7 @@ def prata(T_, claro=(.83, .82, .795), velho=(.125, .120, .122), rug=.33, s=0, ma
 
 @feito
 def moeda_disco(tam=TAM or 1024):
-    r = A.assado('moeda_disco', lambda: assa((discos,), tam, ('tom',))); T_ = t.Tela(r[1], r[2]); T_.poe(prata(T_)); guarda_('moeda_disco', r, T_.fim(ao=.95))
+    _moeda('moeda_disco', discos, tam)
 
 
 def cacau(T_, s=0):
@@ -268,11 +311,13 @@ def guarda_(set_, r, tex, A=A):
 
 
 def _moeda(set_, fn, tam, tinta=None, **k):
-    r = A.assado(set_, lambda: assa((fn,), tam, ('tom',))); T_ = t.Tela(r[1], r[2]); T_.poe((tinta or prata)(T_, **k)); guarda_(set_, r, T_.fim(ao=.95))
+    r = A.assado(set_, lambda: assa((fn,), tam, ('tom',))); T_ = t.Tela(r[1], r[2]); T_.poe((tinta or prata)(T_, **k))
+    if not tinta: T_.poe((np.full(3, .010, np.float32), .97, 0.0, 0.0), t.passo(.004, .001, T_['tom']))   # (the floor of the heap, seen between them, is only the dark: never a pool of metal)
+    guarda_(set_, r, T_.fim(ao=.95))
 @feito
 def moeda_anel(tam=TAM or 1024): _moeda('moeda_anel', aneis, tam, rug=.38, cav=.6)
 @feito
-def moeda_barra(tam=TAM or 1024): _moeda('moeda_barra', cortes, tam, rug=.36, cav=.5)
+def moeda_barra(tam=TAM or 1024): _moeda('moeda_barra', cortes, tam, velho=(.27, .262, .255), rug=.40, cav=.45)
 @feito
 def moeda_fio(tam=TAM or 1024): _moeda('moeda_fio', fios, tam, rug=.35, cav=.6)
 @feito

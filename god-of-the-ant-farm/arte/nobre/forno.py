@@ -35,6 +35,7 @@ def grava(pecas, lado, mascaras=(), super=2, ao=20, ao_longe=.6, ao_perto=.03, d
     """The high onto the light, in the atlas: returns the maps (lado × lado, the first row the top): N (tangent, unit), AO, AOP (the near
     hollows alone), P (the place in metres, in the piece's own frame), NO (its normal there), C (curvature −1..1), id, and each mask by
     name; ok where a piece is. super: samples along a point's side; ao: twice the rays of the far shade (each point is given its neighbours' as well)."""
+    import sonda; sonda.talvez(pecas, lado)   # (SONDA=1: the set measured, not baked)
     t0 = time.time(); L = lib(); S = max(2, super) if lado <= 1024 else 2; G = lado * S; n2 = lado * lado; T = np.full(G * G, -1, np.int32); B1, B2 = np.zeros(G * G, np.float32), np.zeros(G * G, np.float32); ini = [0]; vi = [0]; Vs, Ns, Us, Fs = [], [], [], []
     for p in pecas:
         t = np.asarray(p.leve.tri(), np.int64); Vs.append(p.leve.V); Ns.append(p.leve.N); Us.append(p.leve.uv); Fs.append(t + vi[-1]); vi.append(vi[-1] + len(p.leve.V)); ini.append(ini[-1] + len(t))
