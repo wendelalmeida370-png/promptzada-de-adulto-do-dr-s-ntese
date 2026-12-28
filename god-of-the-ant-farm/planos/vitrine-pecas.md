@@ -193,7 +193,7 @@ mostra o seu lastro de junco trançado. Nada se estica, a não ser onde diz «co
 
 | peça | medida | âncoras | onde |
 |---|---|---|---|
-| ● `estante-arquivo` + `tabletes-prateleira` | 1,60 × 0,47 × 2,10 | `nicho1` a `nicho9` (três fileiras de três, de baixo para cima, da esquerda para a direita; y é o lábio da tábua inclinada), `apoio1`, `apoio2` (o alto) | o herói do gabinete; as tabuinhas põem-se em (x do nicho, y do nicho + 0,005, 0): a inclinação já é delas |
+| ● `estante-arquivo` + `tabletes-prateleira` | 1,60 × 0,47 × 2,10 | `nicho1` a `nicho9` (três fileiras de três, de baixo para cima, da esquerda para a direita; y é o lábio da tábua inclinada), `apoio1`, `apoio2` (o alto) | o herói do gabinete; as tabuinhas põem-se em (x do nicho, y do nicho, z 0 da peça): a inclinação já é delas. **As tábuas caem 26,4° para a frente** (17 cm em 34,5): o que se deitasse direito no chão do nicho ficava 8 cm enterrado no meio dele — ali só entra uma `tabletes-prateleira` por nicho |
 | ● `cofre` | 0,70 × 0,64 × 0,68 | — | o herói do tesouro: o polvo que dorme na tampa selada; nada se põe em cima dele |
 | `estante-tesouro` | 1,60 × 0,50 × 1,90 | `nicho1` a `nicho9` (0,40 × 0,38 a 0,44 × 0,36) | o tesouro |
 | `folha-tesouro` | 0,90 × 0,08 × 2,60, uma face só, a dobradiça em x = 0 | `argola` | a porta forte, pelo `K.porta(vão, 'folha-tesouro')` |
@@ -204,8 +204,8 @@ mostra o seu lastro de junco trançado. Nada se estica, a não ser onde diz «co
 | `berco` + `berco-roupa` | 0,53 × 0,87 × 0,48 | — | a proa para +z |
 | `banco-cama` + `banco-cama-roupa` ou `-roupa-2` | 0,70 × 0,85 × 0,42 (um lugar; 0,82 na almofada do encosto) | `apoio1` | **repetido** de 0,70 em 0,70, encostado à parede de −z; a almofada azul e a ocre à vez |
 | `oratorio` | 0,90 × 0,45 × 1,49 | `apoio1` (a laje diante do degrau), `apoio2`, `apoio3` (os lados) | o aposento |
-| `armario`, `arca`, `mesa-casa` | 1,11 × 0,51 × 1,77 · 0,90 × 0,53 × 0,55 · 1,25 × 1,00 × 0,75 | `apoio1` | os quartos; a mesa tem o metro de fundo da planta (o catálogo diz 1,10) e os seus dois bancos |
-| `tabletes`, `lingote`, `sinete` | 0,39 × 0,17 · 0,42 × 0,26 · 0,13 × 0,08 | — | para a decoração com causa: as tabuinhas na sua bandeja, a pele de cobre (deitada), o selo na sua corda |
+| `armario`, `arca`, `mesa-casa` | 1,11 × 0,51 × 1,77 · 0,90 × 0,53 × 0,55 · 1,25 × 1,00 × 0,75 | `apoio1` | os quartos; a mesa tem o metro de fundo da planta (o catálogo diz 1,10) e os seus dois bancos; a de 1,30 × 2,80 do jantar do maior palácio são três em fila, nunca uma esticada |
+| `tabletes`, `lingote`, `sinete` | 0,39 × 0,17 · 0,42 × 0,26 · 0,13 × 0,08 | — | para a decoração com causa: as tabuinhas na sua bandeja, a pele de cobre (deitada; num nicho da `estante-tesouro`, com 0,395 ou 0,41 livres, só com `k` [0,92, 1, 0,92]), o selo na sua corda |
 
 ## 6. As outras salas (depois do salão, com as mesmas peças)
 
