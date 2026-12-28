@@ -36,7 +36,11 @@
 //     fibra nunca; sem pano, o couro ou a esteira; igual antes de um save e depois do load;
 //  o22 quem tem fibra ergue o tear: o campo de linho basta ao planejador; sem ovelha nem campo nem fibra, nenhum;
 //  o23 a mão da fibra: com o teto dos ofícios cheio, o campo maduro ainda tem a sua mão, e o tear a dele enquanto não há pano; com a comida
-//     em risco, ou sem campo de fibra, a conta de sempre; e o lavrador de duas plantações vai à que espera a colheita (L-2303).
+//     em risco, ou sem campo de fibra, a conta de sempre; e o lavrador de duas plantações vai à que espera a colheita (L-2303);
+//  o24 o que volta de um bando e o ouro da chuva debaixo de uma obra (T-2552): o bando da caverna rouba o ouro e o pano, os guerreiros
+//     os trazem de volta, um monte de moedas fica debaixo de um muro — o verificador sabe de onde vêm; mais do que o bando tinha, não;
+//  o25 o tesouro da caverna com o armazém quase cheio (L-2546): entra o que cabe, e a história só diz «levou para» quando entrou;
+//  o26 a estrada (L-2547): a caravana de prata cercada em terra inimiga perde a carga como a de joias.
 const fs = require('fs'), path = require('path');
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true, extra: ['js/space.js', 'qa/origem-inv.js'] });
@@ -662,6 +666,50 @@ if (on('o23')) {
     }
   }
   ok('o23 a mão da fibra: o campo maduro e o tear têm a sua, com o teto dos ofícios cheio; com fome ou sem campo, a conta de sempre', !bad.length && !errs(), `${set.name}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+}
+
+// ================================================================ o24–o26 what comes back, a full store before a cave's treasure, the silver on the road
+if (on('o24') || on('o25') || on('o26')) {
+  // (a small new world: a people whose town reaches the mouth of a cave with a treasure)
+  let f = null, cv = null; for (const seed of [3, 7, 11, 13, 17, 19, 23]) {
+    M.novo({ seed, type: 'continente', size: 96, tribes: 2, civs: ['romano', 'nordico'] }); S = G.S; f = cv = null; let bd = 40;
+    for (const q of facs()) { const c = capOf(q); for (const x of G.Caves.all()) { if (!x.treasures.length || !x.mouths.length) continue; const m = x.mouths[0], d = G.dist(c.cx, c.cy, m.x, m.y); if (d < bd && W.townReaches(c, m.x, m.y)) { bd = d; f = q; cv = x; } } }
+    if (cv) break;
+  }
+  const set = f && capOf(f), tr = cv && cv.treasures[0], cel = tr && tr.y * G.N + tr.x; const orig = () => QA.check().filter(q => q.sys === 'origem' && q.sev <= 2).map(q => q.msg); const diz = n0 => (S.history || []).slice(n0).map(h => h.txt);
+  const vila = () => people(v => v.set === set.id && v.age >= 18 && !v.ug); const farta = () => { for (const v of vila()) { v.hunger = 5; v.energy = 95; } for (const a of [...S.animals.values()]) if (G.Vg.dread(a) > 0) G.Animals.remove(a); };
+  const manda = (v, kind, o) => { v.sleeping = false; return G.Caves.give(v, kind, cv, cel, Object.assign({ pri: 3.1, stay: 40, force: 1 }, o)); };
+  if (!cv) ok('o24 o mundo da prova', false, 'nenhuma caverna com tesouro ao alcance de uma cidade em sete mundos');
+  if (cv && on('o25')) {
+    const bad = []; for (const t of cv.treasures) t.found = 1; const busca = (deixa) => { clear('f:' + f.id, 'ouro'); give('f:' + f.id, 'ouro', V.cap(f.id) - deixa); tr.kind = 'idolo'; tr.found = 0; farta(); const n0 = lastN(), h0 = S.history.length, g0 = f.stock.ouro;
+      const v = vila().find(o => manda(o, 'treasure', { tr })); for (let i = 0; v && i < 500 && !tr.found; i++) { v.hunger = 5; S.time = 0.3; M.viver(0.5); } return { foi: !!tr.found, entrou: Math.round((f.stock.ouro - g0) * 100) / 100, livro: lines(n0, e => e[8] === 'achado').reduce((a, e) => a + e[6], 0), conto: diz(h0).find(t => /achou .*ídolo/.test(t)) || '' }; };
+    const a = busca(2), b = busca(0); const leva = t => / e levou para /.test(t);
+    if (!a.foi || !b.foi) bad.push('ninguém chegou ao tesouro'); if (Math.abs(a.entrou - 2) > 0.01 || Math.abs(a.livro - 2) > 0.01 || !leva(a.conto)) bad.push(`com lugar para dois: ${JSON.stringify(a)}`); if (b.livro > 0 || leva(b.conto) || !b.conto) bad.push(`sem lugar: ${JSON.stringify(b)}`);
+    ok('o25 o tesouro de uma caverna com o armazém cheio: entra o que cabe, e a história só diz que o levaram quando entrou', !bad.length && !errs(), `${f.name}: com lugar para dois entraram ${a.entrou}; sem lugar, ${b.livro}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+  }
+  if (cv && on('o24')) {
+    const bad = []; for (const t of cv.treasures) t.found = 1; for (const k of ['ouro', 'tecido']) { clear('f:' + f.id, k); give('f:' + f.id, k, 12, k === 'tecido' ? 'la' : undefined); } orig();
+    cv.bandits = { name: 'Os Lobos da Prova', leader: 'Prova', g: 'm', n: 1, loot: { food: 0, ouro: 0, tecido: 0, moedas: 0 }, day: S.day, raids: 0, camp: cel, night: S.day, victims: {} };
+    for (let r = 0; r < 20 && cv.bandits && !cv.bandits.raids; r++) { cv.bandits.n = 3; G.Caves.actors.push({ kind: 'bandit', cave: cv.id, set: set.id, path: [[set.cx, set.cy]], pi: 0, x: set.cx, y: set.cy, st: 0, lead: true, look: { act: '', walkPh: 0 }, delay: 0, ox: 0, oy: 0 }); S.time = 0.77; farta(); M.viver(3); }
+    const lt = cv.bandits ? Object.assign({}, cv.bandits.loot) : {}; let v1 = orig(); const n0 = lastN();
+    for (let r = 0; r < 6 && cv.bandits; r++) { cv.bandits.n = 0.1; farta(); const g = vila().filter(o => manda(o, 'raid', {})).slice(0, 6); cv.bandits.hunt = { fac: f.id, ids: g.map(o => o.id), t: 0, day: S.day }; for (let i = 0; i < 500 && cv.bandits && cv.bandits.hunt; i++) { S.time = 0.3; for (const o of g) o.hunger = 5; M.viver(0.5); if (i % 40 === 0) v1 = v1.concat(orig()); } }
+    v1 = v1.concat(orig()); const volta = {}; for (const e of lines(n0, e => e[8] === 'resgate')) volta[e[5]] = (volta[e[5]] || 0) + e[6];
+    if (!(lt.ouro > 0) || !(lt.tecido > 0)) bad.push(`o bando não roubou: ${JSON.stringify(lt)}`); if (cv.bandits) bad.push('o bando ficou de pé'); if (!(volta.ouro > 0) || !(volta.tecido > 0)) bad.push(`nada voltou: ${JSON.stringify(volta)}`); if (v1.length) bad.push(`o verificador acusou: ${[...new Set(v1)].join(' | ')}`);
+    // (more than the band had: that is made of nothing, and it is caught)
+    give('f:' + f.id, 'ouro', 9, undefined, 'resgate'); if (!orig().length) bad.push('nove de ouro «de volta» de bando nenhum passaram');
+    // (gold on the ground, and a wall over it; then with no rain in the memory of the world)
+    G.Powers.spillGold(set.cx, set.cy, 12, f.id, 'prova'); const q = S.gifts.piles[S.gifts.piles.length - 1], w = [...S.buildings.values()].sort(byId).find(b => b.set === set.id && b.built && !W.walkable(b.y * G.N + b.x)); orig(); const n1 = lastN(); if (q && w) { q.x = w.x + 0.5; q.y = w.y + 0.5; } M.viver(0.3); const deb = lines(n1, e => e[8] === 'ouro-achado'); const v2 = orig();
+    if (!deb.length) bad.push('o monte debaixo do muro não foi achado'); if (v2.length) bad.push(`o ouro da chuva acusado: ${v2.join(' | ')}`);
+    S.gifts.rains.length = 0; S.history = S.history.filter(h => h.ic !== 'gold'); give('f:' + f.id, 'ouro', 0.5, undefined, 'ouro-achado'); if (!orig().length) bad.push('ouro «achado» onde nunca choveu passou');
+    ok('o24 o que volta de um bando e o ouro da chuva debaixo de uma obra têm a sua fonte; mais do que isso, o verificador apanha', !bad.length && !errs(), `${f.name}: levaram ${lt.ouro} de ouro e ${lt.tecido} de tecido, voltaram ${volta.ouro} e ${volta.tecido}; debaixo do muro ${deb.map(e => e[6] + ' de ' + e[5]).join(', ')}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+  }
+  if (cv && on('o26')) {
+    const bad = [], say = []; const o = facs().find(x => x.id !== f.id), os = capOf(o), rel = G.Fac.rel(f.id, o.id); if (G.Fac.ownerAt(os.cx | 0, os.cy | 0) !== o.id) bad.push('a capital do outro não é terra dele');
+    for (const k of ['joias', 'prata']) { farta(); const m = vila().find(v => !v.carry && !v.task) || vila().find(v => !v.carry); G.Vg.endTask(m); clear('f:' + f.id, k); give('f:' + f.id, k, 8); god(() => D.move('f:' + f.id, 'v:' + m.id, k, 5, { code: 'caravana', pack: true })); let n = 0; const n0 = lastN();
+      for (; n < 400 && m.carry; n++) { if (!m.task || m.task.type !== 'trade') god(() => G.Vg.setTask(m, { type: 'trade', to: 0, from: f.id, give: k, n: 5, want: 'moedas', lux: 1, pri: 3, kind: 'trade' })); m.task.st = 0; m.x = os.cx + 0.5; m.y = os.cy + 0.5; rel.st = 'guerra'; god(() => G.Trade.update(2)); }
+      const r = lines(n0, e => e[8] === 'roubo' && e[5] === k).reduce((a, e) => a + e[6], 0); say.push(`${k} ${r} de 5`); if (m.carry || !(r > 0)) bad.push(`a carga de ${k} passou ${n} vezes`); G.Vg.endTask(m); }
+    ok('o26 a estrada: a caravana de prata cercada em terra inimiga perde a carga como a de joias', !bad.length && !errs(), `${f.name} por ${o.name}: ${say.join(' · ')}${bad.length ? ' — FALHOU: ' + bad.join(' | ') : ''} ${errs()}`);
+  }
 }
 
 console.log(fails.length ? `FALHARAM: ${fails.join(', ')}` : 'tudo passou');

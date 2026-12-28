@@ -695,8 +695,8 @@
     const tr = t.tr; if (!tr || tr.found) return;
     const S = G.S; const f = G.Fac.ofV(v); const T0 = TREASURE[tr.kind] || TREASURE.tesouro;
     tr.found = S.day; tr.by = v.name;
-    if (T0.good && f) G.Depot.make('f:' + f.id, T0.good, T0.n, { code: 'achado', by: v.id }); // (what an old people left there, into the store by the ledger: T-063)
-    log(`${v.name} achou ${C.na(cv)} ${T0.name}${T0.good ? ' e levou para ' + (f ? f.name : 'o seu povo') : ''}.`, 'star', tr.x, tr.y);
+    const r = T0.good && f ? G.Depot.make('f:' + f.id, T0.good, T0.n, { code: 'achado', by: v.id, part: true }) : null; // (what an old people left there, into the store by the ledger, T-063: what there is room for — whole or nothing, a full store lost it all and the tale said it was there, L-2546)
+    log(`${v.name} achou ${C.na(cv)} ${T0.name}${r && r.ok ? ' e levou para ' + f.name : ''}.`, 'star', tr.x, tr.y);
     bio(v, `Achou ${T0.name} ${C.na(cv)}.`, `Achei ${T0.name} no fundo ${C.da(cv)}`);
     if (T0.legend && G.Lore && G.Lore.legend) G.Lore.legend('cave-tr:' + cv.id + ':' + tr.kind, tr.kind === 'ossada' ? `Os Ossos ${C.da(cv)}` : `O Achado ${C.da(cv)}`, `No ano ${S.day}, ${v.name} desceu ${C.a(cv)} com uma tocha e voltou com ${T0.name}. ${tr.kind === 'ossada' ? 'Os velhos dizem que eram os ossos do primeiro dragão.' : 'Ninguém sabe quem o deixou lá.'}`, { kind: 'cave' });
     G.Vg.emote(v, 'joy', 2.5);

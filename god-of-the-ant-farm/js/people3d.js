@@ -1717,9 +1717,10 @@
     'ato-esconder': 2, 'crianca-cao': 2, 'fam-festa': 3, 'ato-alegria': 3, 'ato-rito': 3, 'ato-motim': 3, 'ato-gritar': 3, 'ato-vaia': 3, mourn: 4, 'ato-luto-roda': 0, 'ato-desmascarar': 4, sleep: 5, sick: 5 };
   function crowdPose(v, L) { if (v.moving) return 0; const st = Anim.stateOf(v, 0, L); return POSE_OF[st] || 0; }
   P3.crowdPose = crowdPose;
+  // (the skin and the hair as the whole body draws them, G.Body3D.corDe: raw, a face changed its colour as it crossed from the crowd to the body — L-2545)
   function crowdLook(v) {
     let e = CROWD.get(v.id); if (!e) { e = { L: {}, t: -1e9 }; CROWD.set(v.id, e); }
-    if (vt - e.t > 0.75 + (v.id % 17) * 0.03) { const L = P3.lookInto(e.L, v); e.t = vt; e.cF = color(P3.farCol(L)); e.cS = color(L.skin); e.cH = color(L.hair); e.cL = color(L.robe ? L.cloth : L.pants); e.p = crowdPose(v, L); }
+    if (vt - e.t > 0.75 + (v.id % 17) * 0.03) { const L = P3.lookInto(e.L, v); e.t = vt; e.cF = color(P3.farCol(L)); e.cS = skin ? G.Body3D.corDe(color(L.skin), 'pele', e.oS || (e.oS = new THREE.Color())) : color(L.skin); e.cH = skin ? G.Body3D.corDe(color(L.hair), 'cabelo', e.oH || (e.oH = new THREE.Color())) : color(L.hair); e.cL = color(L.robe ? L.cloth : L.pants); e.p = crowdPose(v, L); }
     return e;
   }
   P3.update = function (dt, focus) {

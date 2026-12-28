@@ -285,7 +285,7 @@
   function roadTick() {
     const S = G.S;
     for (const v of S.villagers.values()) {
-      const t = v.task; if (!t || t.type !== 'trade' || !t.lux || t.st !== 0 || !v.carry || !R.is(v.carry.k) && v.carry.k !== 'joias') continue;
+      const t = v.task; if (!t || t.type !== 'trade' || !t.lux || t.st !== 0 || !v.carry || !TRADE.includes(v.carry.k)) continue; // (any load of the road, by the list it is loaded from: the silver and the gold always passed, L-2547)
       const own = G.Fac.ownerAt(v.x | 0, v.y | 0); if (!own || own === t.from || own === t.to) continue;
       const o = G.Fac.get(own); const r = G.Fac.rel(own, t.from); if (!o || !r) continue;
       const pe = P.leaderPe(o); const hostile = r.st === 'guerra' || (r.op < -10 && pe.agg > 0.5) || (pe.cru > 0.7 && pe.agg > 0.6);

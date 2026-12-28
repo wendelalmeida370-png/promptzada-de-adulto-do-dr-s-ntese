@@ -99,7 +99,7 @@ void f3marksV() { int row = int(aRow + 0.5); vec4 w0 = texelFetch(uFauna, ivec2(
   // the nose's leather amount) · 7 hoof and claws (rgb, -) · 8 beak and bare legs (rgb, -) · 9 iris (rgb, pupil: 0 round
   // 1 slit 2 bar) · 10 ear tips (rgb, amount) · 11 the back's line (rgb, amount) · 12 throat and breast (rgb, amount) ·
   // 13 (the pattern's contrast, its seed, the fur's grain, the eyes forward) · 14 the face's mask (rgb, amount) · 15 wings
-  // (rgb, the wing's bars) · 16 (young, the size in metres, wet, -) · 17 comb and wattle, the inside of the ear (rgb, -)
+  // (rgb, the wing's bars) · 16 (young, the height of its body in metres, wet, -) · 17 comb and wattle, the inside of the ear (rgb, -)
   // The dragon (G.FaunaAnim.dragonCoat) uses three of the w's no other kind uses — 7.w the eyes' own light, 8 the breath's
   // colour (rgb) and how much the sun shows through the wings (w), 17.w the mouth's glow (its rgb the inside of the mouth) —,
   // the pupil 3 (the eye shut: the lid) and the pattern 15 (its scales, and the plates down its belly by reg2.x, how far
