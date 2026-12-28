@@ -1,7 +1,7 @@
 # cavalo: a light riding horse of the ancient world, a stallion of eight years, 1.48 m at the withers — the bones, the masses that hang from them, the
 # skin over all. Metres, +y up, the head toward +z, the animal's left at +x, the ground at y = 0. The numbers are ours, written from the published
 # proportions (the head's length, 0.58, is the measure); medidas.py holds them against the ruler.
-#   python arte/gente/cavalo/cavalo.py SAIDA.npz [h=.003] [pose=repouso|quadrado] [crina=1] [pele=290000 pelo=190000 (triangles of the skin and of the hair; 0: as they were made)]
+#   python arte/gente/cavalo/cavalo.py SAIDA.npz [h=.003] [pose=repouso|quadrado] [crina=1] [pele=290000 (triangles of the skin; 0: as it was made)] [m=30 so=13 (the hair: strands to a lock, stations to a strand)]
 import math, os, sys, time
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
@@ -17,6 +17,8 @@ ARTIC = {  # the joints of the left legs: before — the blade's top, the should
     'escapula': (.085, 1.40, .385), 'umero': (.150, .985, .655), 'antebraco': (.142, .815, .478), 'canela': (.116, .446, .492), 'quartela': (.112, .180, .490), 'casco': (.112, .086, .560), 'ponta': (.112, .0, .664),
     'femur': (.125, 1.165, -.575), 'tibia': (.178, .872, -.402), 'canelaT': (.118, .522, -.640), 'quartelaT': (.118, .187, -.645), 'cascoT': (.120, .086, -.577), 'pontaT': (.120, .0, -.476)}
 
+RABO = [(0, 1.345, -.655), (0, 1.300, -.745), (0, 1.160, -.797), (0, .950, -.806), (0, .720, -.808), (0, .490, -.806), (0, .245, -.800)]  # (the dock is the first two and a half; the rest is hair, that swings by itself)
+PENDE = [('torax2', (-.036, 1.515, .387)), ('pescoco2', (-.055, 1.745, .658)), ('pescoco4', (-.050, 1.970, .967)), ('pescoco2', (.055, 1.700, .621))]  # (where the mane is hung: three places on the right, each in two reaches, crina1 to 3 and 4 to 6; one on the left, crinaE)
 def _ossos():
     o = [('raiz', None, (0, 1.2, -.05), (0, 1.3, -.05)), ('bacia', 'raiz', (0, 1.36, -.36), (0, 1.33, -.64)), ('lombar1', 'raiz', (0, 1.36, -.36), (0, 1.35, -.24)), ('lombar2', 'lombar1', (0, 1.35, -.24), (0, 1.335, -.12)), ('lombar3', 'lombar2', (0, 1.335, -.12), (0, 1.325, 0)),
          ('torax1', 'lombar3', (0, 1.325, 0), (0, 1.33, .22)), ('torax2', 'torax1', (0, 1.33, .22), (0, 1.28, .54)),
@@ -30,13 +32,13 @@ def _ossos():
     for L, sx in (('E', 1), ('D', -1)):
         q = lambda n: tuple(np.array(A[n]) * (sx, 1, 1)); c = ['femur', 'tibia', 'canelaT', 'quartelaT', 'cascoT', 'pontaT']; pai = 'bacia'
         for a, b in zip(c, c[1:]): o.append((a + L, pai, q(a), q(b))); pai = a + L
-    c = [(0, 1.345, -.655), (0, 1.322, -.728), (0, 1.262, -.772), (0, 1.17, -.795), (0, 1.07, -.803), (0, .97, -.806), (0, .87, -.804)]; pai = 'bacia'
-    for i in range(6): o.append(('cauda%d' % (i + 1), pai, c[i], c[i + 1])); pai = 'cauda%d' % (i + 1)
+    pai = 'bacia'
+    for i in range(6): o.append(('cauda%d' % (i + 1), pai, RABO[i], RABO[i + 1])); pai = 'cauda%d' % (i + 1)
     o += [('barriga', 'lombar3', (0, .95, 0), (0, .82, 0)), ('costelas', 'torax1', (0, 1.1, .1), (0, 1.1, -.1)), ('papada', 'pescoco2', (0, 1.4, .8), (0, 1.3, .8)), ('corcova', 'torax2', (0, 1.4, .4), (0, 1.48, .4)), ('ubere', 'bacia', (0, .98, -.42), (0, .9, -.4)),
           ('flancoE', 'lombar2', (.2, 1.1, -.28), (.2, 1., -.3)), ('flancoD', 'lombar2', (-.2, 1.1, -.28), (-.2, 1., -.3)), ('ombroE', 'umeroE', (.17, 1.05, .42), (.17, .9, .45)), ('ombroD', 'umeroD', (-.17, 1.05, .42), (-.17, .9, .45)), ('coxaE', 'femurE', (.19, 1.1, -.55), (.18, .95, -.5)), ('coxaD', 'femurD', (-.19, 1.1, -.55), (-.18, .95, -.5))]
-    cr = [(0, 1.5, .47), (0, 1.60, .575), (0, 1.71, .665), (0, 1.81, .75), (0, 1.91, .86), (0, 1.975, .955), (0, 2.0, 1.03)]; dono = ['torax2', 'pescoco1', 'pescoco2', 'pescoco3', 'pescoco4', 'cabeca']
-    for i in range(6): o.append(('crina%d' % (i + 1), dono[i], cr[i], (-.08, cr[i][1] - .12, cr[i][2])))
-    o += [('topete1', 'cabeca', H(.02, .02), H(.12, .03)), ('topete2', 'topete1', H(.12, .03), H(.22, .03)), ('sela', 'torax1', (0, 1.41, .12), (0, 1.41, 0)), ('arreio', 'torax2', (0, 1.0, .7), (0, .95, .7)), ('livre', 'raiz', (0, 1.2, -.05), (0, 1.2, -.04))]
+    cai = lambda p, d: (p[0] * (1 + .5 * d), p[1] - d, p[2])
+    for i in range(6): b, p = PENDE[i % 3]; o.append(('crina%d' % (i + 1), b, p, cai(p, .24 if i > 2 else .11)))
+    o += [('topete1', 'cabeca', H(.02, .02), H(.12, .03)), ('topete2', 'topete1', H(.12, .03), H(.22, .03)), ('sela', 'torax1', (0, 1.41, .12), (0, 1.41, 0)), ('arreio', 'torax2', (0, 1.0, .7), (0, .95, .7)), ('crinaE', PENDE[3][0], PENDE[3][1], cai(PENDE[3][1], .24))]
     return o
 OSSOS = _ossos(); assert len(OSSOS) == 72, len(OSSOS); ESQ = Esqueleto(OSSOS)
 ANCORAS = {'boca': ('cabeca', H(.47, -.128)), 'garganta': ('pescoco4', (0, 1.66, .95)), 'nuca': ('cabeca', H(0, .01)), 'cernelha': ('torax2', (0, 1.48, .42)), 'dorso': ('torax1', (0, 1.40, .0)), 'garupa': ('bacia', (0, 1.47, -.36)), 'sela': ('sela', (0, 1.41, .1)), 'peitoral': ('torax2', (0, 1.03, .72)), 'canga': ('torax2', (0, 1.50, .47)),
@@ -49,7 +51,7 @@ POSES = {'quadrado': {}, 'repouso': {
     'raiz': {'giro': (-1, 0, 2.1), 'leva': (-0.03, -0.007, 0)}, 'bacia': (0, 0, 6.5), 'lombar1': (0, 0, -3.4), 'lombar2': (0, 0, -1.7), 'lombar3': (0, 0, -0.9), 'torax1': (0, 0, -0.4), 'escapulaE': (-0.1, 0, 0), 'umeroE': (0.4, 0, 8.4),
     'antebracoE': (-3, 0, 0), 'quartelaE': (-0.9, 0, 0), 'cascoE': (4.6, 0, -4.1), 'escapulaD': {'giro': (1.7, 0, 0), 'leva': (0, 0.002, 0.004)}, 'umeroD': (-5.2, -0.6, 8.3), 'antebracoD': (8, 0, 0), 'quartelaD': (-0.9, 0, 0), 'cascoD': (-2.6, 0, -4),
     'femurE': (-15.3, 2.4, -9.2), 'tibiaE': (11.4, 0, 0), 'canelaTE': (-12.2, 0, 0), 'quartelaTE': (39.8, 0, 0), 'cascoTE': (10.4, 0.1, 0.2), 'femurD': (-1.2, 0.1, -7.6), 'tibiaD': (7.3, 0, 0), 'canelaTD': (-7.5, 0, 0), 'quartelaTD': (-0.2, 0, 0),
-    'cascoTD': (2.6, 0, -1)}}
+    'cascoTD': (2.6, 0, -1), 'cauda1': (0, 0, -3.6), 'cauda2': (0, 0, -5)}}  # (the haunch drops, the tail hangs plumb)
 
 # ================================================================================================================ the masses
 Y, X = (0, 1, 0), (1, 0, 0)
@@ -375,13 +377,14 @@ def pelos(c, M, **k):
     import crina as cr; cab = {o[0]: o[2] for o in OSSOS}; G = H(OLHO['s'], OLHO['t'], OLHO['x']); return [cr.crina(c, M, CRISTA, H, olho=lambda i, j, x: G + OE1 * i + OE2 * j + np.array([x, 0, 0]), **k), cr.cauda(c, M, [('cauda%d' % i, cab['cauda%d' % i]) for i in range(1, 7)], **k)]
 
 
-def modelo(h=.004, pose='repouso', regiao=None, crina=True):
-    """Every body of the horse, for the studio."""
-    import barro; m, M, c = esculpe(h, pose, regiao); out = [m] + globos(M)
-    if crina:
-        import crina as cr
-        for g in pelos(c, M): f = g['f']; f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); out.append(dict(v=g['v'], f=f, n=barro.normais(g['v'], f3), c=np.where(g['dono'][:, None] == 4, (.05, .045, .04), cr.COR), t=g['t'], dono=g['dono']))
-    return out
+def de_pelo(g):
+    """The hair as the studio wants it: its normals, each strand in its own tone, and what its light needs (tg, lg)."""
+    import barro, crina as cr; f = g['f']; return dict(g, n=barro.normais(g['v'], np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])), c=np.asarray(cr.COR) * g['tom'][:, None])
+
+
+def modelo(h=.004, pose='repouso', regiao=None, crina=True, **k):
+    """Every body of the horse, for the studio. k: how fine the hair (m, n, q, so)."""
+    m, M, c = esculpe(h, pose, regiao); return [m] + globos(M) + ([de_pelo(g) for g in pelos(c, M, **k)] if crina else [])
 
 
 # ================================================================================================================ looking
@@ -455,14 +458,13 @@ def alisa(m, M, n=10, fina=None):
 
 
 def junta_corpos(L):
-    """One model of many bodies: v, f, n, c, k."""
-    V, F, N, C_, K, o = [], [], [], [], [], 0
-    for m in L: f = np.asarray(m['f']); f = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]) if f.shape[1] == 4 else f; V.append(m['v']); F.append(f + o); N.append(m['n']); C_.append(m['c']); K.append(m.get('k', np.full(len(m['v']), .55))); o += len(m['v'])
-    return dict(v=np.concatenate(V).astype(np.float32), f=np.concatenate(F).astype(np.int32), n=np.concatenate(N).astype(np.float32), c=np.concatenate(C_).astype(np.float32), k=np.concatenate(K).astype(np.float32))
+    """One model of many bodies: v, f, n, c, k, and what the light of the hair needs (tg, lg: nothing where there is no hair)."""
+    V, F, o = [], [], 0; q = lambda a, nada: np.concatenate([np.asarray(m[a]) if m.get(a) is not None else nada(len(m['v'])) for m in L]).astype(np.float32); zero = lambda n: np.zeros((n, 3))
+    for m in L: f = np.asarray(m['f']); F.append((np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]) if f.shape[1] == 4 else f) + o); o += len(m['v'])
+    return dict(v=q('v', zero), f=np.concatenate(F).astype(np.int32), n=q('n', zero), c=q('c', zero), k=q('k', lambda n: np.full(n, .55)), tg=q('tg', zero), lg=q('lg', zero))
 
 
 if __name__ == '__main__':
-    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); L = modelo(float(k.get('h', .003)), k.get('pose', 'repouso'), crina=k.get('crina', '1') != '0'); t1 = time.time() - t
+    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; t = time.time(); L = modelo(float(k.get('h', .003)), k.get('pose', 'repouso'), crina=k.get('crina', '1') != '0', m=int(k.get('m', 30)), so=int(k.get('so', 13)), q=3); t1 = time.time() - t
     if int(k.get('pele', 290000)): M = ESQ.quadros(POSES[k.get('pose', 'repouso')]); L[0] = alisa(reduz(L[0], int(k.get('pele', 290000)), poupa(L[0], M)), M, fina='corta')
-    if int(k.get('pelo', 172000)) and len(L) > 3: g = junta_corpos(L[3:]); L[3:] = [reduz(g, int(k.get('pelo', 172000)), np.full(len(g['v']), .5))]
     m = junta_corpos(L); np.savez_compressed(r[0], **m); print('%d points, %d triangles; %.1f s the sculpture, %.1f s in all' % (len(m['v']), len(m['f']), t1, time.time() - t))
