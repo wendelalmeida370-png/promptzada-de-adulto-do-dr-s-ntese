@@ -58,7 +58,7 @@
     const k = [q.M.chave, q.casa, q.troca, q.n >= 0.005 ? 1 : 0, Math.abs(q.n - 1) < 0.005, digitos, q.bolso, nova, innerWidth, !!el.offsetParent].join(); if (cur.k === k) return; cur.k = k; BU.veste(v);
     el.classList.toggle('bo-g1', digitos > 6); el.classList.toggle('bo-g2', digitos > 8); // (a fortune in the place of a purse: smaller figures, never a number nor a name cut)
     el.querySelector('.bo-f').innerHTML = Mo().fig(v, 26); const nm = el.querySelector('.bo-nm'); const seco = q.troca && q.n < 0.005;
-    nm.firstChild.textContent = seco ? 'Aqui se troca' : Mo().nome(q.n, v); nm.lastChild.textContent = seco ? 'o povo não usa moeda' : (q.casa ? (nova ? 'da casa nova' : q.bolso >= 0.005 ? `da casa · bolso ${Mo().num(q.bolso)}` : 'da casa') : 'no bolso') + (q.troca ? ' · o povo troca' : '');
+    nm.firstChild.textContent = seco ? 'Aqui se troca' : Mo().nome(q.n, v); nm.lastChild.textContent = seco ? (innerWidth < 380 ? 'não há moeda' : 'o povo não usa moeda') : (q.casa ? (nova ? 'da casa nova' : q.bolso >= 0.005 ? `da casa · bolso ${Mo().num(q.bolso)}` : 'da casa') : 'no bolso') + (q.troca ? ' · o povo troca' : '');
     // (no room for «grãos de cacau» on a phone held upright: the short name, never one cut in the middle)
     const nome = nm.firstChild; if (!seco && BU.cortado(nome)) nome.textContent = Math.abs(q.n - 1) < 0.005 ? q.M.curto : q.M.curtos;
     el.classList.toggle('seco', !!seco); el.dataset.forma = q.M.forma; el.title = `${seco ? 'O seu povo troca uma coisa por outra' : q.casa ? 'O pote da sua casa' : 'O que há no seu bolso'} — ${G.Input3D.label('diario')} abre o diário`;
