@@ -152,18 +152,22 @@ A folha de acanto é uma só: `acanto(largura, altura, lobos=)` desenha, `folha_
 
 A espiral corrida deste povo é uma só, `espirais()` (a altura, o olho e a folha dos cantos), e o lírio também, `lirio(X, Y, ox, oy, tamanho, H, M)`: desenham-se num campo de alturas e passam a um `torno`, a uma `caixa_alta` ou a um `recorte` com as suas máscaras.
 
-A festa (`povos/classico_festa.py`, o grupo «corte»), «a sala das mil taças»: os móveis vão vazios, com as âncoras do que se põe neles:
+A festa (`povos/classico_festa.py`, com a bancada dela em `classico_festa_mao.py` e a parede em `classico_festa_tacas.py`; o primeiro arquivo do grupo «corte»), «a sala das mil taças».
+Os móveis vão vazios; as medidas, as âncoras e como se veste a parede estão no `planos/vitrine-pecas.md` §5:
 
 | modelo | o que é | triângulos |
 |---|---|---|
-| `parede-tacas` | o herói: seis fileiras de três vãos entre quatro colunas vermelhas, cada fileira com o seu fundo pintado (azul, mel, rosa); `nicho1`…`nicho18` (de baixo para cima, da esquerda para a direita) e `fila1`…`fila6` | 5,7 mil |
-| `mesa-banquete` `banquinho` `banquinho-almofada` | a mesinha oval de três pés, as ondas em volta e o mar dentro; o banquinho de dobrar; a almofada, à parte, só com a lã | 1,9 · 1,2 · 0,9 mil |
-| `aparador-tacas` `estrado-musico` | a bancada dos juncos com dois poços (`nicho1`, `nicho2`); o estrado do músico, com o banquinho dele | 1,7 e 1,3 mil |
-| `cadeira` `banco` `esteira-comer` `tear` `tear-pano` | o resto da casa; o pano do tear, à parte, só com a lã | ≤ 1,8 mil |
-| `taca` `copinho` `jarra` `rhyton` `prato` | a taça do polvo, o copinho molhado de vermelho, a jarra dos juncos, o vaso-touro, o prato da roseta | ≤ 900 |
+| `parede-tacas` | o herói: entre quatro colunas vermelhas que afinam para o pé, seis fileiras de fundos de cor com as sombras das taças pintadas neles, as tábuas de beira em bicos, a gruta do polvo no meio e a crista dourada das ondas, dos pássaros e do lírio | 8,9 mil |
+| `taca` `copinho` `pilha-copinhos` `jarra` `rhyton` `prato` | a louça de barro claro: a taça do polvo, o copinho molhado de vermelho, cinco deles um dentro do outro, a jarra dos juncos, a cabeça de touro de pedra escura com os chifres dourados, o prato da roseta | ≤ 900 |
+| `mesa-banquete` `banquinho` `banquinho-almofada` | a mesinha oval de três pés, o friso das espirais em volta e o mar dentro; o banquinho de dobrar; a almofada, à parte, só com a lã | 2,4 · 2,5 · 1,2 mil |
+| `aparador-tacas` `estrado-musico` | a bancada das garças com os seus dois poços e o sol que sai das ondas; o estrado do músico, com o banquinho dele | 4,2 · 2,8 mil |
+| `cadeira` `banco` `esteira-comer` `tear` `tear-pano` | o resto da casa; o pano do tear, à parte, só com a lã | ≤ 2,5 mil |
 
 O desenho é pintado em metros e lido pelo lugar na peça (`Mao.cola`). A densidade de um atlas é a da sua faixa mais comprida: uma cornija de 2,4 m vai em
-três compridos iguais, uma beira redonda em duas metades — inteira, a mesa inteira saía a 168 pontos por metro; em metades, a 288.
+três compridos iguais, uma beira redonda em duas metades — inteira, a mesa saía a 168 pontos por metro; em metades, a 506. O que o pintor precisa de saber de
+cada ponto (a que altura da linha do vaso ele está) tem de sobreviver ao corte: `meio` leva as máscaras com ele, senão o friso da beira some em silêncio. Um vaso costura
+a sua figura atrás (`volta(…, gira=PI)`), e uma tábua pintada dos dois lados tem uma metade só: a outra é ela ao espelho. Um fio que a escultura faz em curva
+e a malha leve em reta foge da gaiola, e onde nenhum raio chega a figura fica com a cor da peça ao lado: fio esticado é reto nas duas.
 
 ## O peso do pacote
 

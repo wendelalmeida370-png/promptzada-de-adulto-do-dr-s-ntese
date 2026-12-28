@@ -187,6 +187,30 @@ segunda faixa, com cabeças de touro e escudos de oito, 5,9–7,2; os discos de 
 veios e luz por dentro), `ondas-fresco`, `quadros` (o chão: dezesseis padrões), `teto-espiral`. **Murais:** `lirios` (7,0 × 3,8), `procissao` (7,0 × 3,8),
 `polvo` (1,8 × 1,8), `golfinhos` (3,6 × 1,8), `palmeira` (3,0 × 3,6).
 
+**As salas vividas — a festa, «a sala das mil taças»** (o grupo «corte»: `js/nobre-classico-corte.js`; a oficina, `arte/nobre/povos/classico_festa.py`,
+com a bancada em `classico_festa_mao.py` e a parede em `classico_festa_tacas.py`). Tudo desenhado **vazio**: o que há em cada coisa é do mundo, pelas
+âncoras. Medidas em metros, largura × altura × fundo; a frente olha para +z, o pé em y = 0. Âncoras: `apoio` = um tampo [x, y, z, largura, fundo];
+`nicho` = um vão [x, y do chão dele, z, largura, altura, fundo]; `fila` = uma prateleira inteira [x, y, z, largura, fundo]; `assento`.
+
+| peça | medida | âncoras | onde |
+|---|---|---|---|
+| `parede-tacas` | 2,40 × 2,10 × 0,35 | `fila1` a `fila6` (y 0,10 · 0,475 · 0,79 · 1,075 · 1,34 · 1,58; 2,245 de largura, 0,253 de fundo), `nicho1` a `nicho17` (de baixo para cima, da esquerda para a direita) | o herói: encostada à parede do fundo, vista da outra sala pelo vão largo. O `nicho11` (0,52 × 0,36) é a gruta do polvo: fica livre |
+| `mesa-banquete` | 0,99 × 0,50 × 0,69 | `apoio1` [0; 0,493; 0; 0,62; 0,42] | no meio de quatro banquinhos |
+| `banquinho` + `banquinho-almofada` | 0,37 × 0,45 × 0,40 | `assento` a 0,427; com a almofada, a 0,470 | a almofada, na mesma origem, **só com** `S.tem('la')` |
+| `aparador-tacas` | 1,40 × 1,07 × 0,45 (o tampo a 0,78) | `apoio1` [0; 0,78; 0,02; 0,42; 0,34], `nicho1` e `nicho2` [∓0,43; 0,63; 0; 0,16; 0,16; 0,15] | os dois nichos são os poços do tampo: um jarro em cada um |
+| `estrado-musico` | 1,60 × 0,70 × 1,20 (o estrado, 0,25) | `assento` [0; 0,677; -0,36], `apoio1` [0; 0,25; 0,20; 1,30; 0,60] | o canto do músico; o banquinho dele é da peça |
+| `cadeira` · `banco` | 0,50 × 0,90 × 0,51 · 1,10 × 0,45 × 0,36 | `assento` a 0,443 · `assento` e `apoio1` a 0,45 | o resto da casa |
+| `esteira-comer` | 0,83 × 0,03 × 0,83 | `apoio1` [0; 0,021; 0; 0,72; 0,72] | no chão, onde se come |
+| `tear` + `tear-pano` | 1,32 × 1,60 × 0,80 | — | o pano, os fios e os pesos, na mesma origem, **só com** `S.tem('la')`; sem lã, o tear fica armado e nu |
+| `taca` · `copinho` · `pilha-copinhos` | 0,23 × 0,18 × 0,17 · ⌀ 0,09 × 0,07 · ⌀ 0,09 × 0,12 | — | a taça do polvo; o copinho molhado de vermelho; cinco deles, um dentro do outro (fileiras 1 a 5) |
+| `jarra` · `rhyton` · `prato` | 0,17 × 0,30 × 0,21 · 0,21 × 0,24 × 0,21 · ⌀ 0,26 × 0,04 | — | a jarra dos juncos, com o bico para +z; a cabeça de touro (ouro: só com `S.precioso`); o prato da roseta |
+
+**A parede vestida** (a conta da folha de provas: 119 peças, 26 mil triângulos com a parede, todas com `lod: 1`): cada fileira tem um anel pintado a cada
+0,11 m, por baixo de cada bico da beira (os vãos do lado em x = ±0,7925 + (k − 2,5) · 0,11, k de 0 a 5; o do meio em (k − 3) · 0,11, k de 0 a 6), em
+duas linhas, z = 0,020 e −0,088. Fileira 1: jarras com cabeças de touro entre elas, três por vão (a jarra, de 0,295, cabe atrás da beira de bicos); 2: quatro taças por vão,
+desencontradas; 3: taças (0,86) e copinhos à vez; 4: pilhas de copinhos, com um copinho atrás de cada uma; 5: taças (0,80) e copinhos à vez; 6: copinhos, em
+duas linhas, com uma falha aqui e ali. Um pouco menos do que cabe, e nenhuma virada igual à outra: uma parede que se usa.
+
 ## 6. As outras salas (depois do salão, com as mesmas peças)
 
 - **O conselho:** a mesa gigante é a heroína: o tampo com desenho, os pés esculpidos; as cadeiras altas; na ponta, atrás do governante, o painel
