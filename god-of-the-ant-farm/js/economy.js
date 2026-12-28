@@ -391,8 +391,8 @@
     for (const r of E.SERVICE) if (o[r] && ask[r] > 0) (k || (k = {}))[r] = Math.min(ask[r], o[r]);
     return k;
   };
-  // (whether that first hand is owed: a mine of the town on the stuff of the money its people waits for, and bread. Village.js counts it among
-  // the trades too, before it deals the rest: L-2415f)
+  // (whether that first hand is owed: a mine of the town on the stuff of the money its people waits for, and bread. Village.js asks it too, for a
+  // town with no quarryman nor woodcutter to send down: L-2415f)
   E.firstHand = (set, fac) => { const cash = G.Dinheiro && (fac.stock.food || 0) >= G.Village.pop(set.id) * 1.5 ? G.Dinheiro.espera(fac) : null; return !!cash && E.hasMine(set.id, cash); };
   E.share = function (out, set, fac, A) {
     const pop = G.Village.pop(set.id); const hungry = (fac.stock.food || 0) < pop * 1.5;

@@ -1848,10 +1848,7 @@
     // workplaces: shepherds, weavers, smiths, merchants... — what they ask, under the ceiling of the trades once (D-090)
     const eco = G.Eco ? (G.Eco.share ? G.Eco.share(G.Eco.demand(set, fac, A), set, fac, A) : G.Eco.demand(set, fac, A)) : {};
     let ecoN = 0; for (const r in eco) { if (r === 'mineiro') continue; want[r] = eco[r]; ecoN += eco[r]; }
-    // (the first hand of the mine of the awaited money is one of the trades', not a quarryman's or a woodcutter's to spare: a Rome of twenty-six,
-    // with its fishers, its quay, its tavern and its fields, had neither, and seven years after its silver mine was ready nobody had dug a load of it — L-2415f)
-    const dig = eco.mineiro > 0 && G.Eco.firstHand(set, fac) ? 1 : 0; ecoN += dig;
-    const mineJobs = (eco.mineiro || 0) - dig;
+    const mineJobs = eco.mineiro || 0;
     want.sacerdote = templeBuilt ? (pop >= 45 ? 2 : 1) : 0;
     want.guerreiro = G.War.warriorWant(set, fac, A);
     // full granaries send half the farmers to the quarries and the woods (sooner in years of plenty) — by degrees (D-210): two
@@ -1908,15 +1905,19 @@
       want.mineiro = Math.round(rest * wS / tot);
       want.lenhador = Math.max(0, rest - want.coletor - want.mineiro);
     }
-    want.mineiro += dig;
     // the mines take their crews from the quarrymen and woodcutters
     if (mineJobs) { const m = Math.min(mineJobs, want.lenhador + want.coletor - 1); if (m > 0) { want.mineiro += m; const fromL = Math.min(m, want.lenhador); want.lenhador -= fromL; want.coletor -= m - fromL; } }
+    // (and where there is neither to take, the mine of the money its people waits for has its first hand all the same: a Rome of twenty-six, with its
+    // fishers, its quay, its tavern and its fields, asked for no miner at all, and seven years after its silver mine was ready nobody had dug a load
+    // of it — L-2415f. Asked after the cut above, never through it: the cut takes from the crafts, the one keeper of the tavern too, however many
+    // are at the nets)
+    const dig = !want.mineiro && mineJobs > 0 && G.Eco.firstHand(set, fac) ? 1 : 0; want.mineiro += dig;
     // current counts
     const have = {}; for (const r of WORK_ROLES) have[r] = [];
     const none = [];
     for (const v of adults) { if (v.role) have[v.role].push(v); else none.push(v); }
-    // (that first hand, in a town whose trades ask for more hands than it has: nobody is to spare, so the trade with the most gives one up, never
-    // its last — the fields and the nets only with the store full, the army only in peace —, and at once: urgent, below)
+    // (who gives that first hand: whom the town can spare, or, where its trades ask for more hands than it has, the trade with the most, never its
+    // last — the fields and the nets only with the store full, the army only in peace —, and at once: urgent, below)
     if (dig && !keep && !have.mineiro.length && !none.length && !WORK_ROLES.some(r => want[r] - have[r].length <= -1 && pickHand(have[r], 'mineiro'))) {
       const gives = q => (q === 'guerreiro' ? !G.Fac.enemiesOf(fac.id).length : fed || (q !== 'agricultor' && q !== 'coletor' && !G.Eco.FOOD_TRADES[q]));
       const r = WORK_ROLES.filter(q => have[q].length > 1 && gives(q) && pickHand(have[q], 'mineiro')).sort((a, b) => have[b].length - have[a].length)[0]; if (r) want[r] = have[r].length - 1;
