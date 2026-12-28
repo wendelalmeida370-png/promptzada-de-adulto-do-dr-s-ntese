@@ -70,6 +70,7 @@
     // against their own normals, and turned about they left holes at the nose's bridge — L-2834)
     for (let t = 0; t < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2], z = zone[a]; if ((z !== 22 && z !== 28) || zone[c] !== 28) continue; if (z === 22) { idx[t] = b; idx[t + 1] = c; idx[t + 2] = a; } else if (zone[b] === 22) { idx[t] = c; idx[t + 1] = a; idx[t + 2] = b; } }
     if (zone.includes(23)) idx = costura(pos, zone, idx);
+    if (zone.includes(26)) idx = aVista(pos, zone, idx);
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     const rows = new Float32Array(MAXR); const ra = new THREE.InstancedBufferAttribute(rows, 1); ra.setUsage(THREE.DynamicDrawUsage);
     g.setAttribute('aRow', ra); g.instanceCount = 0;
@@ -86,6 +87,17 @@
     for (const t of sos) { const a = I[t], b = I[seg(t)], d = [0, 1, 2].map(k => P[b * 3 + k] - P[a * 3 + k]), l2 = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
       for (const u of sos) { const v = I[u], q = [0, 1, 2].map(k => P[v * 3 + k] - P[a * 3 + k]), s = (q[0] * d[0] + q[1] * d[1] + q[2] * d[2]) / l2; if (s < 0.02 || s > 0.98 || Math.hypot(q[0] - s * d[0], q[1] - s * d[1], q[2] - s * d[2]) > 1e-4) continue; mais.push(v, b, I[seg(seg(t))]); I[seg(t)] = v; break; } }
     const J = new I.constructor(I.length + mais.length); J.set(I); J.set(mais, I.length); return J;
+  }
+
+  // (the ball of each eye was modelled whole, all the way round: two triangles in three of it nobody ever sees, and its outline, edge on right behind the lids, came through them
+  // in a row of pale specks, L-2835. Drawn is what the lids ever leave bare — wide with fright, sixty-five degrees from straight ahead at the corners, forty-nine up and down: r2 of qa/visual/rostos.js)
+  function aVista(P, Z, I) {
+    const B = {}; for (let i = 0; i < Z.length; i++) { if (Z[i] !== 26 && Z[i] !== 27) continue; const b = B[Z[i]] = B[Z[i]] || [9, -9, -9]; b[0] = Math.min(b[0], P[i * 3 + 1]); b[1] = Math.max(b[1], P[i * 3 + 1]); b[2] = Math.max(b[2], P[i * 3 + 2]); }
+    const J = I.slice(); let n = 0;
+    for (let t = 0; t < I.length; t += 3) { const b = B[Z[I[t + 2]]]; let frente = -1, alto = -1, baixo = 1;
+      if (b) { const R = (b[1] - b[0]) / 2; for (let c = t; c < t + 3; c++) { const y = (P[I[c] * 3 + 1] - b[0]) / R - 1; frente = Math.max(frente, (P[I[c] * 3 + 2] - b[2]) / R + 1); alto = Math.max(alto, y); baixo = Math.min(baixo, y); } }
+      if (b && (frente < 0.35 || baixo > 0.78 || alto < -0.78)) continue; J[n++] = I[t]; J[n++] = I[t + 1]; J[n++] = I[t + 2]; }
+    return J.slice(0, n);
   }
 
   // ------------------------------ the shaders ------------------------------
@@ -768,7 +780,10 @@ float b3aba() {
       for (let c = 0; c < 3; c++) {
         const o = (t + c) * 3, a = c === 0 ? i0 : c === 1 ? i1 : i2, q = L.id[I[t + c]] * 3; if (velho) { N[q] += C[o]; N[q + 1] += C[o + 1]; N[q + 2] += C[o + 2]; continue; }
         const b = c === 0 ? i1 : c === 1 ? i2 : i0, e = c === 0 ? i2 : c === 1 ? i0 : i1, e0 = Q[b] - Q[a], e1 = Q[b + 1] - Q[a + 1], e2 = Q[b + 2] - Q[a + 2], f0 = Q[e] - Q[a], f1 = Q[e + 1] - Q[a + 1], f2 = Q[e + 2] - Q[a + 2];
-        const x = e1 * f2 - e2 * f1, y = e2 * f0 - e0 * f2, z = e0 * f1 - e1 * f0, l = Math.sqrt(x * x + y * y + z * z); if (l < 1e-14) continue; const g = Math.atan2(l, e0 * f0 + e1 * f1 + e2 * f2) / l;
+        const x = e1 * f2 - e2 * f1, y = e2 * f0 - e0 * f2, z = e0 * f1 - e1 * f0, l = Math.sqrt(x * x + y * y + z * z); if (l < 1e-14) continue;
+        // (by the angle, as the modeller's own; but a sliver — thinner than a tenth of its length — counts for next to nothing: its flat corner, nearly half a turn, outweighed with a
+        // direction worth nothing the whole cheek round it, a dark comma under a child's eye, L-2877)
+        const ef = e0 * f0 + e1 * f1 + e2 * f2, ee = e0 * e0 + e1 * e1 + e2 * e2, ff = f0 * f0 + f1 * f1 + f2 * f2, fino = 10 * l / Math.max(ee, ff, ee + ff - 2 * ef), g = Math.atan2(l, ef) / l * (fino < 1 ? fino * fino : 1);
         N[q] += x * g; N[q + 1] += y * g; N[q + 2] += z * g; if (!d) { C[o] = x * g; C[o + 1] = y * g; C[o + 2] = z * g; }
       }
     }
@@ -778,6 +793,13 @@ float b3aba() {
   function girada(A, B, o, n0, n1, n2) {
     const a0 = A[o], a1 = A[o + 1], a2 = A[o + 2], b0 = B[o], b1 = B[o + 1], b2 = B[o + 2], c = a0 * b0 + a1 * b1 + a2 * b2; if (c < -0.99) { DN[0] = DN[1] = DN[2] = 0; return DN; }
     const v0 = a1 * b2 - a2 * b1, v1 = a2 * b0 - a0 * b2, v2 = a0 * b1 - a1 * b0, k = (v0 * n0 + v1 * n1 + v2 * n2) / (1 + c); return passo(n0 * c + v1 * n2 - v2 * n1 + v0 * k, n1 * c + v2 * n0 - v0 * n2 + v1 * k, n2 * c + v0 * n1 - v1 * n0 + v2 * k, n0, n1, n2);
+  }
+  // (a child's face: n taken to its own surface's, b. What the modeller cut finer than the triangles — the furrows of a grown man under the eyes and by the mouth — turned with
+  // the skin and stayed on every child as marks of weariness, L-2875. Not where the modelled normal is far from its surface, a lip or a lid that folds back on itself, nor where
+  // the face hardly moves, at the edge of the target)
+  function propria(A, B, o, n0, n1, n2, anda) {
+    const c = A[o] * n0 + A[o + 1] * n1 + A[o + 2] * n2, s = Math.min(1, Math.max(0, (c - 0.8) / 0.12)) * Math.min(1, anda / 0.0006), g = girada(A, B, o, n0, n1, n2); if (!(s > 0)) return g;
+    const g0 = g[0], g1 = g[1], g2 = g[2]; passo(B[o], B[o + 1], B[o + 2], n0, n1, n2); DN[0] = g0 + (DN[0] - g0) * s; DN[1] = g1 + (DN[1] - g1) * s; DN[2] = g2 + (DN[2] - g2) * s; return DN;
   }
   const axes = (n0, n1, n2, o) => { const s = n2 >= 0 ? 1 : -1, a = -1 / (s + n2), b = n0 * n1 * a; o[0] = 1 + s * n0 * n0 * a; o[1] = s * b; o[2] = -s * n0; o[3] = b; o[4] = s + n1 * n1 * a; o[5] = -n1; return o; }; // (the shader's own: b3nor)
   const bitsOf = c => (c < NHALF ? 0x0400 + c : 0x8400 + c - NHALF), codeOf = u => (u & 0x7fff) - 1024 + (u & 0x8000 ? NHALF : 0);
@@ -820,7 +842,7 @@ float b3aba() {
           if (EYEZ.has(z) || LIDZ.has(z)) {
             // (the eye and its lids are one: they move whole, or grow, with the targets that move the eye — never bent by the others,
             // or a lid pushed into its globe lets the eye through it when it closes)
-            if (T.eye === 'move') { const c = eyes[x >= 0 ? 0 : 1]; q = Fe.at(k, c[0], c[1], c[2]); }
+            if (T.eye === 'move') { const c = eyes[x >= 0 ? 0 : 1]; q = Fe.at(k, c[0], c[1], c[2]); if (T.olho) T.olho(q, x, y, zz); }
             else if (T.eye === 'scale') q = Fe.at(k, x, y, zz); else continue;
           } else if (worn) { const r = NI[i]; if (r < 0) continue; Q3[0] = RD[r * 3]; Q3[1] = RD[r * 3 + 1]; Q3[2] = RD[r * 3 + 2]; q = Q3; }
           else q = Fe.at(k, x, y, zz);
@@ -833,7 +855,7 @@ float b3aba() {
           guarda(i, g, n0, n1, n2);
         }
         if (first < 0) { hdr.push(-1, 0, 0, 0); continue; }
-        if (!worn) { const A1 = lisa(I, LG, P, d); for (let i = first; i <= last; i++) { if (Z[i] !== 0 || !(d[i * 3] || d[i * 3 + 1] || d[i * 3 + 2])) continue; const l = Math.hypot(NR[i * 3], NR[i * 3 + 1], NR[i * 3 + 2]) || 1, n0 = NR[i * 3] / l, n1 = NR[i * 3 + 1] / l, n2 = NR[i * 3 + 2] / l; guarda(i, girada(A0, A1, LG.id[i] * 3, n0, n1, n2), n0, n1, n2); } }
+        if (!worn) { const A1 = lisa(I, LG, P, d); for (let i = first; i <= last; i++) { if (Z[i] !== 0 || !(d[i * 3] || d[i * 3 + 1] || d[i * 3 + 2])) continue; const l = Math.hypot(NR[i * 3], NR[i * 3 + 1], NR[i * 3 + 2]) || 1, n0 = NR[i * 3] / l, n1 = NR[i * 3 + 1] / l, n2 = NR[i * 3 + 2] / l; const o = LG.id[i] * 3; guarda(i, T.name === 'infancia' ? propria(A0, A1, o, n0, n1, n2, Math.hypot(d[i * 3], d[i * 3 + 1], d[i * 3 + 2])) : girada(A0, A1, o, n0, n1, n2), n0, n1, n2); } }
         const cnt = last - first + 1; const st = big / (NQ >> 1); hdr.push(off, first, cnt, st); runs.push(d.subarray(first * 3, (last + 1) * 3)); turns.push([tn.subarray(first * 2, (last + 1) * 2), st]); rk.push(T.kind !== 'corpo' ? 'rosto' : /^coto/.test(T.name) ? 'coto' : 'corpo'); off += cnt;
       }
       for (let i = 0; i < n; i++) M.mo[i * 2] = base; M.geo.attributes.aMorph.needsUpdate = true;
