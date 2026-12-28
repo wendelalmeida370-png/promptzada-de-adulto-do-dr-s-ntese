@@ -3,6 +3,7 @@
 //   r1 os alvos       every target of G.Feicao on every mesh: numbers, inside a box, the eyes followed whole or grown
 //   r2 a pálpebra     the closed lids cover the globe — rays from the front find no eye behind them —, with the eyes of every
 //                     extreme of the face's genes; open, they see the eye; and wide with fright there is eye behind all their rim (L-2835)
+//                     and the eye's glint gives from far the light it gives from near (L-2882)
 //   r3 a boca         at rest the mouth closes — rays from the front find no inside of the mouth —; open, they find its dark,
 //                     the teeth, the tongue; and the open jaw does not go into the neck
 //   r4 o cabelo e o chapéu  no hair and no hat lets the head through it, for every face of the genes taken to its edge and a
@@ -128,6 +129,15 @@ else {
     const dobra = [...rest, ...menor].every(q => q[2] >= 0.1 && q[2] <= 0.6), pc = (l, i) => l.map(q => (q[i] * 100).toFixed(0) + '%').join(' e ');
     ok('r2 o olho calmo no repouso, o branco só no arregalado', calm && awe, `em repouso a pálpebra de cima cobre ${pc(rest, 0)} da íris (de 7 a 20%), a de baixo a ${pc(rest, 1)} da borda dela (até 7%); na criança, ${pc(menor, 0)} (de 2 a 15%) e ${pc(menor, 1)} · arregalado: ${[...wide, ...susto].map(([u]) => (u < 0 ? 'branco acima, ' + (-u * 100).toFixed(0) + '%' : 'SEM branco acima')).join(', ')}`);
     ok('r2 a dobra da pálpebra', dobra, `a pálpebra à mostra acima do olho, no meio dele, em raios do globo: ${rest.map(q => q[2].toFixed(2)).join(' e ')} no crescido, ${menor.map(q => q[2].toFixed(2)).join(' e ')} na criança (de 0,1 a 0,6; a cabeça como modelada, sem dobra, ${antes.map(q => q[2].toFixed(2)).join(' e ')})`);
+    // (the glint, L-2882: the shader's own sum on a ball seen by pixels of four widths, in radii of the ball — a portrait, and three, six and a half and eleven metres off on a screen of 1080 —, each at 64 places of the grid)
+    { const t = /float gr = ([\d.]+) \+ dot\(gf, gf\) \* ([\d.]+)[^;]*;\s*float gl = smoothstep\(1\.0 - ([\d.]+) \* gr, 1\.0 - ([\d.]+) \* gr, hl\) \* ([\d.]+) \/ gr;/.exec(fs.readFileSync(path.join(ROOT, 'js/body3d.js'), 'utf8'));
+      const [, r0, k, fora, dentro, forca] = (t || [0, 0, 0, 0, 0, 0]).map(Number), g = [-0.15, 0.1, 1].map((v, i, l) => v / Math.hypot(...l)), dir = (x, y) => [x, y, Math.sqrt(Math.max(0, 1 - x * x - y * y))];
+      const degrau = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+      const luz = q => { const n = Math.ceil(1 / q) + 1; let soma = 0; for (let v = 0; v < 64; v++) for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const x = (i + v * 0.618034 % 1) * q, y = (j + v * 0.754878 % 1) * q; if (x * x + y * y >= 1) continue;
+        const d = dir(x, y), dx = dir(x + q, y), dy = dir(x, y + q); let f2 = 0, hl = 0; for (let a = 0; a < 3; a++) { const f = Math.abs(dx[a] - d[a]) + Math.abs(dy[a] - d[a]); f2 += f * f; hl += d[a] * g[a]; } const gr = r0 + f2 * k; soma += degrau(1 - fora * gr, 1 - dentro * gr, hl) * forca / gr; }
+        return soma / 64 * q * q / Math.PI * 100; };
+      const l = t ? [0.03, 0.17, 0.35, 0.6].map(luz) : [];
+      ok('r2 o brilho do olho dá de longe a mesma luz que de perto', l.length && l.every(v => v > 0.5 && Math.abs(v / l[0] - 1) < 0.35), t ? `branco em ${l[0].toFixed(2)}% do globo num retrato; ${l.slice(1).map((v, i) => `${v.toFixed(2)}% a ${['3', '6,5', '11'][i]} m`).join(', ')} (o olho do jogo numa tela de 1080 pontos)` : 'a conta do brilho no b3eye do body3d.js já não é a que se mede aqui'); }
   }
   // ------------------------------ r3 the mouth ------------------------------
   if (want('r3')) {

@@ -9,7 +9,7 @@ names = [f for p in PRE.split(',') for f in sorted(os.listdir(D)) if fits(f, p) 
 if not names: sys.exit('nenhum par')
 # (the pictures' names in words: the sheet is for who does not know the tool)
 QUEM = {'moca': 'moça', 'cao': 'cão', 'deer': 'veado', 'wolf': 'lobo', 'lion': 'leão', 'tiger': 'tigre', 'bear': 'urso', 'fox': 'raposa', 'camel': 'camelo'}
-LUZ = {'sol': 'ao sol das 11 h', 'sombra': 'à sombra', 'fogo': 'ao pé do fogo, à noite', 'lua': 'ao luar'}
+LUZ = {'sol': 'ao sol do meio-dia', 'sombra': 'à sombra', 'fogo': 'ao pé do fogo, à noite', 'lua': 'ao luar'}
 def legenda(n):
     q = n.split('-'); w = QUEM.get(q[2] if q[0] == 'gente' else q[1] if q[0] == 'bicho' else q[-1], q[2] if q[0] == 'gente' else q[1] if len(q) > 1 else n)
     if q[0] == 'gente': return f"{w}, {q[3]} anos · a {q[4].replace('.', ',')} m"
@@ -25,6 +25,8 @@ F, FT = fonte(15), fonte(21); L = 2 * W + M
 rows = (len(names) + COLS - 1) // COLS; S = Image.new('RGB', (COLS * (L + G) + G, TOPO + rows * (H + T + G) + G), (24, 24, 26)); d = ImageDraw.Draw(S)
 if TIT: d.text((G + 2, 14), TIT, fill=(240, 234, 220), font=FT)
 for i, n in enumerate(names):
-    x, y = G + (i % COLS) * (L + G), TOPO + G + (i // COLS) * (H + T + G); d.text((x + 2, y + 3), legenda(n[:-4]) + ' · antes', fill=(200, 196, 186), font=F); d.text((x + W + M + 2, y + 3), 'agora', fill=(240, 234, 220), font=F)
+    x, y = G + (i % COLS) * (L + G), TOPO + G + (i // COLS) * (H + T + G); t = legenda(n[:-4]) + ' · antes'; k = 15
+    while k > 9 and fonte(k).getlength(t) > W - 8: k -= 1 # (a long one smaller, never over its neighbour)
+    d.text((x + 2, y + 3), t, fill=(200, 196, 186), font=fonte(k)); d.text((x + W + M + 2, y + 3), 'agora', fill=(240, 234, 220), font=F)
     for k, p in enumerate((A, D)): S.paste(ImageOps.fit(Image.open(os.path.join(p, n)).convert('RGB'), (W, H), Image.LANCZOS), (x + k * (W + M), y + T)) # (cut to the same shape, never squeezed)
 S.save(OUT, quality=92); print(OUT, S.size, len(names), 'pares')

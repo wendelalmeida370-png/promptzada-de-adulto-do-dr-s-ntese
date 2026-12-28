@@ -29,6 +29,15 @@ function dist(T, p) { let best = 1e9; for (const [a, b, c] of T) { const ab = su
   const bb = dot(n, n) || 1; const w1 = dot(crs(sub(p, a), ac), n) / bb, w2 = dot(crs(ab, sub(p, a)), n) / bb; if (w1 >= 0 && w2 >= 0 && w1 + w2 <= 1) dd = pd; else { dd = 1e9; for (const [x, y] of [[a, b], [b, c], [c, a]]) { const e = sub(y, x), t = Math.max(0, Math.min(1, dot(sub(p, x), e) / (dot(e, e) || 1))); const q = [x[0] + e[0] * t, x[1] + e[1] * t, x[2] + e[2] * t]; dd = Math.min(dd, Math.hypot(...sub(p, q))); } } void d1; void d2; best = Math.min(best, dd); } return best; }
 const centroid = T => { const c = [0, 0, 0]; let n = 0; for (const t of T) for (const p of t) { c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; n++; } return n ? c.map(x => x / n) : null; };
 
+// ---------------- 0. no tube wrung: from one ring to the next its frame turns with the bend of the path and by nothing else (L-2853) ----------------
+{ const own = F.frames, bad = new Map(); let now = '', tubes = 0; const nrm = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); };
+  const bend = (X, A, B) => { const w = crs(A, B), c = dot(A, B), s2 = dot(w, w); if (s2 < 1e-12) return X; const q = dot(w, X) * (1 - c) / s2, u = crs(w, X); return nrm([0, 1, 2].map(i => X[i] * c + u[i] + w[i] * q)); };
+  F.frames = (path, o, nr) => { const fr = own(path, o, nr); tubes++; let worst = 1; const last = o.loop ? nr : nr - 1;
+    for (let k = 0; k < last; k++) { const n = (k + 1) % nr; worst = Math.min(worst, dot(bend(fr.Xs[k], fr.Ts[k], fr.Ts[n]), fr.Xs[n])); }
+    if (worst < 0.866) bad.set(now, Math.max(bad.get(now) || 0, Math.round(Math.acos(Math.max(-1, worst)) * 180 / Math.PI))); return fr; };
+  for (const k of KEYS) for (let l = 0; l < 3; l++) { now = `${k} nível ${l}`; IA.geo(k, l); } F.frames = own;
+  ok('tubos', !bad.size && tubes > 500, bad.size ? `${bad.size} formas com um tubo torcido: ` + [...bad].slice(0, 8).map(([k, g]) => `${k} (${g}°)`).join(', ') : `${tubes} tubos e lâminas, nenhum torcido de um anel para o outro`); }
+
 // ---------------- 1. every key, three levels, within the budget, sound numbers ----------------
 { const bad = []; let n = 0;
   for (const k of KEYS) { const bud = IA.budgetOf(k); let prev = 1e9;
