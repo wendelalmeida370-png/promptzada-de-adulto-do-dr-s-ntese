@@ -1,4 +1,4 @@
-# retratos: the horse before the studio's lens — the ten pictures by which it is judged.
+# retratos: the horse before the studio's lens — the eleven pictures by which it is judged.
 #   python arte/gente/cavalo/retratos.py CAVALO.npz PASTA [so=perfil,frente] [dirs=420]
 #   python arte/gente/cavalo/retratos.py resumo ENTREGA        one sheet of what is there already: ENTREGA/forma/*.jpg and the twelve moments of each gait -> ENTREGA/folha.jpg
 import os, sys, time
@@ -6,8 +6,10 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [AQUI, os.path.dirname(AQUI)]
 import barro, lampada
 A = lambda x, y, z: (x, y, z)
-FOTOS = {'tres-quartos': dict(lamp=(-32, 50), giro=44, alto=3, campo=2.36, alvo=A(0, 1.03, .10), w=1400, h=1400), 'perfil': dict(giro=90, alto=0, campo=2.36, alvo=A(0, 1.05, .18), w=1500, h=1400), 'frente': dict(giro=4, alto=2, campo=2.36, alvo=A(0, 1.04, .2), w=900, h=1400), 'costas': dict(giro=196, alto=4, campo=2.30, alvo=A(0, 1.02, 0), w=900, h=1400),
-         'cabeca': dict(lamp=(-32, 46), giro=66, alto=1, campo=.86, alvo=A(.10, 1.76, 1.10), w=1400, h=1400), 'crina': dict(lamp=(32, 46), giro=-60, alto=1, campo=1.04, alvo=A(-.04, 1.70, .95), w=1400, h=1400), 'outro-lado': dict(lamp=(32, 50), giro=-46, alto=3, campo=2.36, alvo=A(0, 1.03, .10), w=1400, h=1400), 'pernas': dict(giro=66, alto=3, campo=1.10, alvo=A(0, .46, .0), w=1700, h=1000), 'fogo': dict(giro=50, alto=2, campo=2.40, alvo=A(0, 1.02, .10), w=1400, h=1400, nome='fogueira')}
+# (brilho: where the small lamp of the eye stands, degrees from the lens — its window falls on the part of the globe that this portrait sees; from most sides the common one does)
+FOTOS = {'tres-quartos': dict(lamp=(-32, 50), brilho=(24, 18), giro=44, alto=3, campo=2.36, alvo=A(0, 1.03, .10), w=1400, h=1400), 'perfil': dict(brilho=(-30, 20), giro=90, alto=0, campo=2.36, alvo=A(0, 1.05, .18), w=1500, h=1400), 'frente': dict(giro=4, alto=2, campo=2.36, alvo=A(0, 1.04, .2), w=900, h=1400), 'costas': dict(giro=196, alto=4, campo=2.30, alvo=A(0, 1.02, 0), w=900, h=1400),
+         'cabeca': dict(lamp=(-32, 46), brilho=(16, 18), giro=66, alto=1, campo=.86, alvo=A(.10, 1.76, 1.10), w=1400, h=1400), 'crina': dict(lamp=(32, 46), giro=-60, alto=1, campo=1.04, alvo=A(-.04, 1.70, .95), w=1400, h=1400), 'outro-lado': dict(lamp=(32, 50), giro=-46, alto=3, campo=2.36, alvo=A(0, 1.03, .10), w=1400, h=1400), 'pernas': dict(giro=66, alto=3, campo=1.10, alvo=A(0, .46, .0), w=1700, h=1000), 'fogo': dict(giro=50, alto=2, campo=2.40, alvo=A(0, 1.02, .10), w=1400, h=1400, nome='fogueira'),
+         'olho': dict(lamp=(-36, 46), brilho=(-32, 26), giro=99, alto=-2, campo=.108, fov=12, alvo=A(.204, 1.7235, 1.103), w=1400, h=1000, perto=.30)}  # (perto: only what is so near the middle, on a net and a lamp's grain of its own)
 def resumo(pasta, W=2960, alto=1180, faixa=400):
     """The delivery on one sheet: three portraits, and six moments of each gait under them."""
     from PIL import Image
@@ -22,9 +24,10 @@ def resumo(pasta, W=2960, alto=1180, faixa=400):
 
 if __name__ == '__main__' and sys.argv[1] == 'resumo': resumo(sys.argv[2])
 elif __name__ == '__main__':
-    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; m = dict(np.load(r[0])); so = k['so'].split(',') if 'so' in k else [*FOTOS, 'folha']; dirs = int(k.get('dirs', 420)); t = time.time()
+    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; m = dict(np.load(r[0])); so = k['so'].split(',') if 'so' in k else [*FOTOS, 'folha']; dirs = int(k.get('dirs', 420)); t = time.time(); brilho = lampada.BRILHO
     for n in so:
         if n not in FOTOS: continue
-        q = {'nome': 'sela', **FOTOS[n]}; lampada.mira(q['nome'], q['giro'], q['alto'], q.pop('lamp', None))
+        q = {'nome': 'sela', **FOTOS[n]}; lampada.mira(q['nome'], q['giro'], q['alto'], q.pop('lamp', None)); perto = q.pop('perto', None); lampada.BRILHO = q.pop('brilho', brilho)
+        if perto: f = m['f']; barro.Cena([dict(m, f=f[(np.linalg.norm(m['v'] - q['alvo'], axis=1) < perto)[f].all(1)])], dirs, int(k.get('res', 1400))).foto(**q).save(os.path.join(r[1], n + '.jpg'), quality=94); print(n, '%.0f s' % (time.time() - t), flush=True); continue
         barro.Cena([m, lampada.chao(cor=(.150, .128, .108), ate=4.0) if n == 'fogo' else lampada.chao()], 2 * dirs if n == 'fogo' else dirs, int(k.get('res', 1400))).foto(**q).save(os.path.join(r[1], n + '.jpg'), quality=93); print(n, '%.0f s' % (time.time() - t), flush=True)
     if 'folha' in so: lampada.mira(); barro.folha(os.path.join(r[1], 'folha.jpg'), [('', m)], lado=430, dirs=dirs, campo=2.5, alvo=(0, 1.02, .1), prop=1.0); print('folha', '%.0f s' % (time.time() - t))

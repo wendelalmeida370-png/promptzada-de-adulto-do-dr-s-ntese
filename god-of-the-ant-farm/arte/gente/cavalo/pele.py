@@ -3,6 +3,7 @@ The sculpture itself says both. Each mass of the form knows the bones that carry
 few centimetres (skin is not nailed to the flesh). And the masses, posed and grown together again, are the horse sculpted in that pose: where the turned skin
 departs from it (point of the shoulder, stifle, throat, flank) the difference is learnt over many moments of the three gaits, as a few shapes that the joints' angles call.
     VENV/bin/python arte/gente/cavalo/pele.py faz PASTA [h=.0034]       -> PASTA/cavalo-estudio.npz (fine), PASTA/cavalo-pagina.npz (for a page), and the page's own cavalo-pagina.bin + .json (pagina.js opens them)
+    VENV/bin/python arte/gente/cavalo/pele.py pagina PASTA [tmp=]       the page's alone, out of PASTA/cavalo-estudio.npz and of the sculpture kept in tmp
     VENV/bin/python arte/gente/cavalo/pele.py confere PASTA             the page's file dressed by pagina.js against the same frames dressed here
 """
 import ctypes, json, math, os, subprocess, sys, time
@@ -11,6 +12,7 @@ sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.dirname(os.p
 import barro, cavalo as C, crina as cr, massa
 from massa import ABRE, CORDA, FECHA, LOFT, OVO, RELEVO, Campo, nrm
 from scipy.sparse import coo_matrix, csr_matrix, diags
+from scipy.sparse.csgraph import connected_components
 AQUI = os.path.dirname(os.path.abspath(__file__)); NOMES = [o[0] for o in C.OSSOS]; IDX = {n: i for i, n in enumerate(NOMES)}; F32 = np.float32
 
 
@@ -78,7 +80,7 @@ def pesos_pelo(g):
     for k, w in ((0, 1 - u), (1, u)): sol[r, IDX['crina1'] + j + k] += w * (1 - z); sol[r, IDX['crina4'] + j + k] += w * z
     sol[esq] = 0; sol[esq, IDX['crinaE']] = 1; q = np.where(esq, sobe((m[a] - .004) / .080) * np.clip((.125 - np.abs(x - eu)) / .04, 0, 1), q)[:, None]; W[a] = raiz * (1 - q) + sol * q
     a = np.flatnonzero((d > 1.5) & (d < 2.5)); q = sobe(m[a] / .045); z = sobe((m[a] - .060) / .100); W[a, IDX['cabeca']] = 1 - q; W[a, IDX['topete1']] = q * (1 - z); W[a, IDX['topete2']] = q * z
-    a = np.flatnonzero((d > 3.5) & (d < 5)); w = palpebras(g['v'][a] - g['tg'][a] * m[a][:, None])[0]; W[a, IDX['cabeca']] = 1 - w; W[a, np.where(g['v'][a, 0] >= 0, IDX['palpebraE'], IDX['palpebraD'])] = w  # (a lash goes with the rim it grows on)
+    a = np.flatnonzero((d > 3.5) & (d < 5)); f = g['f'][(g['f'] >= a[0]).all(1) & (g['f'] <= a[-1]).all(1)] - a[0] if len(a) else np.zeros((0, 4), int); fio = connected_components(coo_matrix((np.ones(3 * len(f)), (np.repeat(f[:, 0], 3), f[:, 1:].ravel())), (len(a), len(a))), False)[1]; w = palpebras(g['v'][a][np.unique(fio, return_index=True)[1][fio]])[0]; W[a, IDX['cabeca']] = 1 - w; W[a, np.where(g['v'][a, 0] >= 0, IDX['palpebraE'], IDX['palpebraD'])] = w  # (a lash goes, whole, with the rim at its root: the first point of each strand)
     a = np.flatnonzero((d > 2.5) & (d < 3.5)); y = np.array(C.RABO); e = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]); x = g['t'][a] * e[-1]; c = np.clip(np.interp(x, e, np.arange(7)) - .5, -.5, 5); j = np.clip(np.floor(c).astype(int), 0, 4); u = np.clip(c - j, 0, 1); W[a, IDX['cauda1'] + j] = 1 - u; W[a, IDX['cauda1'] + j + 1] += u
     b = np.clip(-c, 0, .5); W[a] *= (1 - b)[:, None]; W[a, IDX['bacia']] += b
     return W
@@ -260,7 +262,7 @@ def veste(m, R, t, ajuste=None):
 
 
 def faz(pasta, h=.0034, tmp=None, pele=130000, pagina=18450):
-    """Both models. The fine one keeps the sculptor's form for the studio; the other is what a page carries: thirty thousand triangles in all, four carriers a point."""
+    """Both models. The fine one keeps the sculptor's form for the studio; the other is what a page carries."""
     t0 = time.time(); fala = lambda s: print('%5.0f s  %s' % (time.time() - t0, s), flush=True); tmp = tmp or pasta; os.makedirs(pasta, exist_ok=True); L = C.massas(); M = C.ESQ.quadros({})
     guarda = os.path.join(tmp, 'forma-%g.npz' % h); c = Campo(L, M)
     if not os.path.exists(guarda): g, _, _ = C.esculpe(.006, {}); W0 = pesos_pele(g['v'], g['f'], L); fina, _, _ = C.esculpe(h, {}); np.savez(guarda, W0=W0.astype(np.float16), **{'g_' + a: g[a] for a in 'vfnc'}, **{'f_' + a: fina[a] for a in 'vfnc'})  # (kept: throw it away when the sculpture changes)
@@ -270,14 +272,16 @@ def faz(pasta, h=.0034, tmp=None, pele=130000, pagina=18450):
     if not os.path.exists(guarda): reg, F, cham = aprende(est['v'], est['f'], W, L, tmp); np.savez(guarda, v=est['v'], reg=reg, F=F, cham=np.array(cham, object))
     z = np.load(guarda, allow_pickle=True); igual = len(z['v']) == len(est['v']) and np.abs(z['v'] - est['v']).max() < 1e-6; reg, F, cham = (z['reg'], z['F'], [np.array(q, float) for q in z['cham']]) if igual else leva_a_licao(z, est['v'], W); print('' if igual else '  the lesson kept is of an earlier form: carried over'); prova(est['v'], W, reg, F, cham, L, tmp); F, cham = pontes(est['v'], est['f'], W, reg, F, cham, tmp); O = obras(est['v'], est['n'], L); fala('the corrections')
     a = junta(est, ol, [C.de_pelo(q) for q in C.pelos(c, M, m=30, so=13, q=3)], W, reg, F, cham, O, 8); np.savez_compressed(os.path.join(pasta, 'cavalo-estudio.npz'), **a); fala('the studio\'s model: %d points, %d triangles' % (len(a['v']), len(a['f'])))
-    # the page's
-    pag = C.alisa(C.reduz(fina, pagina, poupar), M, 6); w, f2, o2 = _passa(est, pag['v'], pag['n'], W, F, O); from scipy.spatial import cKDTree; r2 = reg[cKDTree(est['v']).query(pag['v'])[1]]; w = nas_palpebras(pag['v'], w / w.sum(1, keepdims=True)); o2[:, 2] = obras(pag['v'], pag['n'], L)[:, 2]; f2, cham = pontes_da_pagina(pag['v'], pag['f'], w, r2, f2, cham, tmp); ol2 = [_olho_simples(q) for q in ol]; pe2 = [C.de_pelo(q) for q in C.pelos(c, M, m=4, so=7, q=3)]; fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pe2])
-    b = junta(pag, ol2, pe2, w, r2, f2, cham, o2, 4); assert len(b['f']) <= 30000, len(b['f']); np.savez_compressed(os.path.join(pasta, 'cavalo-pagina.npz'), **b); escreve_pagina(pasta, b); fala('the page\'s model: %d points, %d triangles' % (len(b['v']), len(b['f'])))
+    faz_pagina(pasta, h, tmp, pagina)
 
 
-def _olho_simples(q, passo=4):
-    """A globe with a quarter of the rings and of the meridians."""
-    n = len(q['v']) // 64; i = np.arange(0, n, passo); i = np.append(i, n - 1) if i[-1] != n - 1 else i; j = np.arange(0, 64, passo); g = (i[:, None] * 64 + j).ravel(); w = len(j); a = (np.arange(len(i) - 1)[:, None] * w + np.arange(w)).ravel(); b = np.where((a + 1) % w == 0, a + 1 - w, a + 1); f = np.stack([a, a + w, b + w, b], 1); f = f if (np.asarray(q['f'])[0, 1] == 64) else f[:, ::-1]; return dict(v=q['v'][g], n=q['n'][g], c=q['c'][g], k=q['k'][g], f=f)
+def faz_pagina(pasta, h=.0034, tmp=None, pele=18450, olho=(40, 12)):
+    """What a page carries, out of the sculpture kept in tmp and of the studio's model in PASTA, which teaches it all it knows: thirty thousand triangles in all, four carriers a point."""
+    t0 = time.time(); fala = lambda s: print('%5.0f s  %s' % (time.time() - t0, s), flush=True); tmp = tmp or pasta; L = C.massas(); M = C.ESQ.quadros({}); c = Campo(L, M); z = np.load(os.path.join(tmp, 'forma-%g.npz' % h)); fina = {a: z['f_' + a] for a in 'vfnc'}
+    z = np.load(os.path.join(pasta, 'cavalo-estudio.npz')); p = int(z['partes'][0]); est = dict(v=z['v'][:p].astype(float), n=z['n'][:p].astype(float), f=z['f'][(z['f'] < p).all(1)]); W, reg, F, O, cham = np.asarray(esparsa(z['i'][:p], z['w'][:p]).todense(), F32), z['reg'][:p], z['F'][:p], z['O'][:p], [z['cham%d' % r].astype(float) for r in range(5)]
+    pag = C.arestas_do_fino(C.alisa(C.reduz(fina, pele, C.poupa(fina, M)), M, 6, olho=olho), est, M); fala('the page\'s skin: %d points, %d triangles' % (len(pag['v']), len(pag['f']))); w, f2, o2 = _passa(est, pag['v'], pag['n'], W, F, O); from scipy.spatial import cKDTree; r2 = reg[cKDTree(est['v']).query(pag['v'])[1]]; w = nas_palpebras(pag['v'], w / w.sum(1, keepdims=True)); o2[:, 2] = obras(pag['v'], pag['n'], L)[:, 2]
+    f2, cham = pontes_da_pagina(pag['v'], pag['f'], w, r2, f2, cham, tmp); pag = C.luz_do_fino(pag, est, M); fala('its corrections and its light'); pelos = [C.de_pelo(q) for q in C.pelos(c, M, m=4, so=7, q=3)]; fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pelos])
+    b = junta(pag, C.globos(M, 24), pelos, w, r2, f2, cham, o2, 4); assert len(b['f']) <= 30000, len(b['f']); np.savez_compressed(os.path.join(pasta, 'cavalo-pagina.npz'), **b); escreve_pagina(pasta, b); fala('the page\'s model: %d points, %d triangles' % (len(b['v']), len(b['f'])))
 
 
 def escreve_pagina(pasta, m):
@@ -304,4 +308,5 @@ def abre(arquivo): z = np.load(arquivo); return {k: z[k] for k in z.files}
 if __name__ == '__main__':
     k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]
     if r[0] == 'faz': faz(r[1], float(k.get('h', .0034)))
+    if r[0] == 'pagina': faz_pagina(r[1], float(k.get('h', .0034)), k.get('tmp'))
     if r[0] == 'confere': sys.exit(1 if confere(r[1], k.get('tmp')) else 0)

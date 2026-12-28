@@ -43,7 +43,7 @@ def filma(m, nome, saida, tmp, seg=None, w=1280, h=720, fps=30):
 def volta(m, saida, tmp, seg=5.6, w=1280, h=720, fps=30):
     n = int(seg * fps); q = P.quadros(os.path.join(tmp, 'volta.f32'), v=3.6, n=n, fps=fps)
     def olho(i): g, a = -40 - 360 * i / n, 9 + 5 * math.sin(2 * math.pi * i / n); lampada.mira(LUZ, g, a); return g, a
-    return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 72, 450, foto=lambda i: dict(zip(('giro', 'alto'), olho(i)),  nome=LUZ, alvo=(0, .98, .12), campo=2.7, fov=22))
+    return barro.filme(saida, lambda i: [veste(m, q, i), terra(q['w'][i], -3.3, 3.3, -3.3, 3.3, .04, 3.2)], n, fps, w, h, 72, 450, foto=lambda i: dict(zip(('giro', 'alto'), olho(i)),  nome=LUZ, alvo=(0, .90, .10), campo=2.9, fov=18))  # (the hoof that comes nearest the lens stays well within the frame)
 
 
 def parado(m, saida, tmp, seg=4.5, w=1280, h=720, fps=30, desde=58.9):
