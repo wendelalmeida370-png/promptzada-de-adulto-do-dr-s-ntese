@@ -178,7 +178,7 @@ function reown() {
   if (away2.length) start += ` (${m1.name} chamado a ${away2.join(', ')} antes do armazém; de novo)`;
   const legs = book('atacado', e => e[0] > L0 && e[9] === m1.id);
   const goods = legs.find(e => e[5] === k), coin = goods ? legs.find(e => e[5] === 'moedas' && e[0] === goods[0] + 1) || legs.find(e => e[5] === 'moedas' && e[0] > goods[0]) : null;
-  const paidOk = !!goods && !!coin && coin[0] === goods[0] + 1 && coin[3] === payer && coin[4] === 'f:' + fac.id && Math.abs(coin[6] - r2((E.PRICE[k] || 0.3) * goods[6] * 0.6)) < 0.011;
+  const paidOk = !!goods && !!coin && coin[0] === goods[0] + 1 && coin[3] === payer && coin[4] === 'f:' + fac.id && Math.abs(coin[6] - r2(G.Dinheiro.atacado(fac, k) * goods[6])) < 0.011;
   const arrived = live(120, () => !!book('entrega', e => e[0] > L0 && e[4] === 'z:' + z1.id).length || watch());
   // (now with an empty purse: the store gives nothing)
   D.use(payer, 'moedas', D.get(payer, 'moedas'), { code: 'teste' });
@@ -191,7 +191,7 @@ function reown() {
   // housemate's wage reached the house's pot 4 s after the proof emptied it, and Irene bought one of leather and paid its 0,54:
   // «2 lançamento(s)!» were the goods and their coin, T-866)
   const lines1 = book('atacado', e => e[0] > L1 && e[9] === m1.id);
-  const unpaid = lines1.filter(e => e[5] !== 'moedas' && !lines1.some(c => c[5] === 'moedas' && c[0] === e[0] + 1 && c[3] === payer && c[4] === 'f:' + fac.id && Math.abs(c[6] - r2((E.PRICE[e[5]] || 0.3) * e[6] * 0.6)) < 0.011)).length;
+  const unpaid = lines1.filter(e => e[5] !== 'moedas' && !lines1.some(c => c[5] === 'moedas' && c[0] === e[0] + 1 && c[3] === payer && c[4] === 'f:' + fac.id && Math.abs(c[6] - r2(G.Dinheiro.atacado(fac, e[5]) * e[6])) < 0.011)).length;
   const free = unpaid + book('fiado', e => e[0] > L1 && e[9] === m1.id).length;
   // (nothing of the store to his hands, by the ledger: the store's own count moves with the town's other errands meanwhile)
   const handed = D.ledger().filter(e => e[0] > L1 && e[3] === 'f:' + fac.id && e[4] === 'v:' + m1.id && e[5] === k).length;
@@ -380,7 +380,7 @@ function attempt(hour, one, done) {
     sale ? `${v.name} perguntou e comprou ${sale[6]} de ${E.name(k)} de ${m1.name} por ${pay ? pay[6] : '?'} ${B.money(fac.id).plural} (da casa dele à do vendedor); levou nas mãos marcado para casa (${carry ? 'sim' : 'NÃO'}) e ${home ? `chegou lá em ${took4} s` : `NÃO chegou em ${took4} s`}${away4.length ? ` (no caminho, chamado para ${away4.map(a => `${a[0]} ${Math.round(a[1])} s`).join(', ')})` : ''}; falas: ${talk.join(', ')} (o preço pedido ${asked}; com a margem de antes, −10%, seria ${asked10}; o preço da cidade ${E.PRICE[k]})` : `não comprou (${v.task ? v.task.type + ' ' + v.task.talk : 'sem tarefa'}; o preço pedido ${asked}, o preço da cidade ${E.PRICE[k]}; ${talk.join(', ')})`);
 }
 // the price that makes a buyer haggle, refuse: the margin set so the stall asks f × what the buyer would give
-function priceAt(k, v, f) { const h = E.homeOf(v); const w = B.wtp(v, h, z1, k); z1.margin[k] = 0; const p0 = B.price(z1, k); const base = E.PRICE[k] || 0.3; z1.margin[k] = r2((w * f) / base - p0 / base); return { w, p: B.price(z1, k) }; }
+function priceAt(k, v, f) { const h = E.homeOf(v); const w = B.wtp(v, h, z1, k); z1.margin[k] = 0; const p0 = B.price(z1, k); const base = G.Dinheiro.preco(z1.fac, k); z1.margin[k] = r2((w * f) / base - p0 / base); return { w, p: B.price(z1, k) }; }
 // ---------------- n5: the haggle — an offer, a counter-offer, a deal below the asking price
 {
   let k, w, p, n0, h0, L0, t0, t5;
@@ -914,7 +914,7 @@ function stallNow() {
       const Lw = S.ledgerN; const r = owe0 >= 1 ? { ok: true, msg: `a banca já devia ${owe0}` } : ow ? A.perform(mer17, ow) : { ok: false, why: 'sem oferta de atacado' };
       // (what the body bought on account goes on the counter at once — the god's hand, through the depot)
       if (mer17.carry && mer17.carry.to === 'z:' + z17.id) D.move('v:' + mer17.id, 'z:' + z17.id, mer17.carry.k, mer17.carry.n, { code: 'expor', by: mer17.id, part: true });
-      const unit = k => z17.cost[k] || r2((E.PRICE[k] || 0.3) * 0.6);
+      const unit = k => z17.cost[k] || r2(G.Dinheiro.atacado(f, k));
       const oweA = r2(Object.values(z17.owe).reduce((a, b) => a + b, 0)); const stockV = r2(Object.keys(z17.inv).reduce((a, k) => a + (z17.inv[k] || 0) * unit(k), 0)); const cost0 = Object.assign({}, z17.cost);
       // (what the store has room for: a store full of a good takes none of it back — in the new «cidade» the store of Argos
       // was full of food, and the stall's 3 of it went home with the rest, T-098)
@@ -923,7 +923,7 @@ function stallNow() {
       B.close(z17, 'teste');
       G.Possess.release('deus'); M.viver(0.2);
       const lines = book('acerto', e => e[0] > Lw);
-      const paid = r2(lines.reduce((a, e) => a + e[6] * (e[3][0] === 'z' ? (cost0[e[5]] || r2((E.PRICE[e[5]] || 0.3) * 0.6)) : (E.PRICE[e[5]] || 0.3)), 0));
+      const paid = r2(lines.reduce((a, e) => a + e[6] * (e[3][0] === 'z' ? (cost0[e[5]] || r2(G.Dinheiro.atacado(f, e[5]))) : G.Dinheiro.preco(f, e[5])), 0));
       const toStore = lines.every(e => e[4] === 'f:' + f.id);
       ok17 = tk.ok && r.ok && (fiado >= 1 || owe0 >= 1) && oweA > 0 && !Object.keys(z17.owe).length && toStore && paid <= oweA + 0.06 && paid >= Math.min(oweA, backV) - 0.06 && !bad().length;
       info17 = `${mer17.name} pelo deus: ${r.ok ? r.msg : r.why}; a banca devia ${oweA} e fechou: voltaram ao armazém ${lines.length} lançamento(s) de acerto que valem ${paid} (o estoque valia ${stockV} pelo custo${backV < stockV - 1e-6 ? `, ${backV} no que cabia no armazém` : ''})${toStore ? '' : ' — MAS NEM TODOS AO ARMAZÉM'}; a dívida ${Object.keys(z17.owe).length ? 'FICOU' : 'acabou'}`;
