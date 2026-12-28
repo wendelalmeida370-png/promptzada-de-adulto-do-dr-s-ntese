@@ -17,6 +17,25 @@
 //  the buildings in village.js calls in here); the plan, its
 //  inner grid, the state of its doors and who sleeps in which bed
 //  are read from anywhere, and never change the world.
+//
+//  What the houses of the interiors 3 (the wave B, D-1490 to D-1497)
+//  ask of it — besides P.quadro and P.noite, the kit's two tools
+//  of int-quadro.js, whose head is their manual:
+//   P.volta(lv0, lv1, [{ r, du, dv, mao }], top) → the stair | null
+//     the stair that turns at the wall, up one lane and back by the
+//     other, coming out over where it began: the first of the boxes
+//     that takes it (r, the climb of its first lane, the hand it
+//     turns to: 1 the right); top(room) → 1 where it may come out.
+//     In a stacked house, the same box storey over storey.
+//   In.viaOf(plan, stair, lv) → [[x, z, y]…] the points between its
+//     two ends, from the storey lv ([] for a straight flight);
+//   In.peDe(stair), In.topoDe(stair) → { r, dir } where one steps on
+//     it below and off it above: every flight's, straight or not;
+//   item.noite: a mat of the night, on the floor only while somebody
+//     sleeps on it; item.mole: a soft mat one eats round, always
+//     there. Neither stops anybody, and nothing stands on them;
+//   In.esteiras(b) → [{ it, donos, deitados }] the night's mats of a
+//     house: whose each is tonight, and who lies on it now.
 // ============================================================
 (function (G) {
   let N = G.N; G.mapHooks.push(n => { N = n; });

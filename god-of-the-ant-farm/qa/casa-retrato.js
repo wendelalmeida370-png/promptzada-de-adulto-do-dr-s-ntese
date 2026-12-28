@@ -65,11 +65,16 @@ async function dez() {
     const olho = [e.x - n[0] * 0.12, e.z - n[1] * 0.12]; let at = null, bd = 1e9; const l = p.levels.find(q => q.lv === lv); for (const m of p.rooms) if (m.lv === lv) for (let z = m.r[1] + 0.3; z < m.r[3] - 0.2; z += 0.2) for (let x = m.r[0] + 0.3; x < m.r[2] - 0.2; x += 0.2) { if (In.cell(b, lv, x, z) !== In.CELL.FLOOR) continue; const d = Math.hypot(x - olho[0], z - olho[1]); if (d < bd) { bd = d; at = [x, z]; } } if (!at) return { err: 'sem chão' };
     G.inSim++; try { v.sleeping = false; v.inside = b.id; v.x = b.x + at[0] / TL; v.y = b.y + at[1] / TL; v.tx = v.x; v.ty = v.y; v.path = null; v.moving = false; } finally { G.inSim--; } G.Avatar.attach(v, 0); G.Cam3D.attach(G.Avatar.pos(), 0); S.time = o.hora / 24; if (G.Atmos.flush) G.Atmos.flush();
     const R3 = G.Realm, LZ = G.Luz3D, b0 = LZ ? LZ.BUDGET : 0, P = G.Post3D, was = P && P.render; if (LZ) LZ.BUDGET = 400; if (P) P.render = () => true; let k = 0; const pronto = () => { const q = LZ && LZ.state ? LZ.state(b.id) : null; return G.Build3D.isOpen(b.id) && (!LZ || !!(q && q.sig && !q.jsig)); };
-    try { while (k < o.quadros && (k < 20 || !pronto())) { R3.folga = 12; G.Main.frameFor(33); k++; } } finally { if (LZ) LZ.BUDGET = b0; if (P) P.render = was; }
+    // (the street door open, as it is while somebody stands on its sill: nobody is there but the eye, and the leaf shut a hand before it was
+    // the whole picture — T-2723)
+    const ds = In.doorState; In.doorState = (c, i, ...r) => (c && c.id === b.id && i === e.door ? { state: 'aberta', by: 'prova' } : ds(c, i, ...r));
+    try {
+    try { while (k < o.quadros && (k < 24 || !pronto())) { R3.folga = 12; G.Main.frameFor(33); k++; } } finally { if (LZ) LZ.BUDGET = b0; if (P) P.render = was; }
     const cam = R3.camera(), Y = Sp.plinth(b).y0 + (l ? l.y : 0), X = b.x * TL + olho[0], Z = b.y * TL + olho[1]; const olha = () => { cam.position.set(X, Y + 1.6, Z); cam.lookAt(X - n[0] * 3, Y + 1.15, Z - n[1] * 3); cam.fov = 58; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); }; const F = G.Avatar.pos(), foco = { X: F.X, Y: F.Y, Z: F.Z };
     if (P) P.render = () => true; try { for (let j = 0; j < 2; j++) { olha(); R3.frame(0.033, foco, 12); } } finally { if (P) P.render = was; } olha(); R3.frame(0.001, foco, 0);
     const c = document.createElement('canvas'); c.width = o.w; c.height = o.h; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; const tela = R3.canvas(); x.drawImage(tela, 0, 0, o.w, o.h); const d = x.getImageData(0, 0, o.w, o.h).data, px = []; for (let i = 0; i < d.length; i += 4) px.push(d[i], d[i + 1], d[i + 2]);
     return { px, png: tela.toDataURL('image/jpeg', 0.9), tipo: b.type, k, pronto: pronto() };
+    } finally { In.doorState = ds; }
   }, { id, hora: +process.env.HORA || 10.5, quadros: +process.env.QUADROS || 70, w: PW, h: PH });
   const F = []; for (const r of ruas) { r.nome = `${r.povo} ${r.rica ? 'rica' : 'pobre'}`; r.fotos = []; for (const id of r.casas) { const t = Date.now(), f = await foto(id); if (f.err) { console.log(`${r.nome} #${id}: ${f.err}`); continue; } f.id = id; r.fotos.push(f); F.push([r, f]); console.log(`${r.nome} ${f.tipo}#${id} ${f.k} quadros${f.pronto ? '' : ' (a luz por acabar)'} ${Math.round((Date.now() - t) / 1000)} s`); }
     // (the sheet of the ten doors)

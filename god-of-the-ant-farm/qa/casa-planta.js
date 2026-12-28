@@ -5,7 +5,8 @@
 //      arma-se, com o validador do motor limpo (nada sobreposto, tudo dentro, a soleira livre, o corpo em todo lugar) e o da casa (QA.casaPlanta)
 //   c2 as portas de verdade das duas cidades prontas (qa/casa-portas.json: 449, [povo, largura, fundo, porta, vão, subida, casas]): uma em
 //      cada sete, ou todas com TUDO=1; quantas se armam, quantos dormem nelas, e o que cada quadro tem: toda peça da receita do seu povo, menos
-//      as duas que a sala pode não comportar — a mó do Nilo, o segundo banco do Norte —, que a planta então diz (plan.quadro.falta)
+//      as duas que a sala pode não comportar — a mó do Nilo, o segundo banco do Norte —, que a planta então diz (plan.quadro.falta) —, e os
+//      postos lidos dela (js/int-postos.js): onde se cozinha, se come e se dorme, sem nada que o verificador deles acuse
 //   c3 o olhar: do olho na soleira, a peça do povo no terço do meio do quadro e o sinal do ofício dentro dele; e o espelho: a porta à direita dá
 //      a mesma casa, virada, com a folha da porta no outro batente (D-1496)
 //   c4 a chave: a planta e a chave dela iguais de dia e de noite, com gente e sem ninguém (regra 931)
@@ -43,6 +44,9 @@ if (want('c2')) {
   vazio(); const L = JSON.parse(fs.readFileSync(path.join(__dirname, 'casa-portas.json'), 'utf8')), out = [], sem = [], soma = {}; let n = 0;
   L.forEach(([povo, W, D, u, dw, sub], k) => { if (!TUDO && k % 7) return; n++; const p = C.planta({ povo, W, D, u, dw, sub, n: lote(W, D), casais: 1, lugares: 6 }), tag = `${povo} ${sub} ${W}×${D} porta ${u}`; if (!p.quadro) { sem.push(tag + ' (' + p.errs[0] + ')'); return; } const e = mal(p); if (e.length) out.push(`${tag}: ${e[0]}`); const s = soma[povo] = soma[povo] || [0, 0, 0, 0]; s[0] += dorme(p); s[1]++; const Q = p.quadro; if (Q.falta.length) s[2]++;
     for (const f of Q.falta) if (!PODE[povo] || !PODE[povo].includes(f)) out.push(`${tag}: sem ${f}`); for (const f of TEM[povo] || []) if (!Q.falta.includes(f) && !Q.postos[f]) out.push(`${tag}: ${f} não está no quadro nem se diz em falta`); for (const [f, id] of Object.entries(Q.postos)) if (!p.items.some(i => i.id === id)) out.push(`${tag}: ${f} sem a sua peça na planta`);
+    // (where they cook, eat and sleep, by the posts read off the plan: js/int-postos.js, its own checker — a room that sleeps fewer than
+    // the six of a house, read as the shack of three it would be: a plan short of its type's beds has no posts)
+    const q = p.ok ? p : C.planta({ povo, W, D, u, dw, sub, n: lote(W, D), casais: 1, lugares: 6, t: 'barraco' }), P = In.postosDaPlanta(q); if (!q.ok) out.push(`${tag}: sem postos (${q.errs[0]})`); for (const w of new Set(QA.postosJulga(q, P))) out.push(`${tag}: ${w}`); for (const f of ['cozinhar', 'comer', 'dormir']) if (!P.some(q => q.papel === 'morador' && q.faz === f)) out.push(`${tag}: sem lugar de ${f}`);
     if (!Q.sinal) out.push(`${tag}: sem o lugar do sinal`); if (Q.folha === 'longe') { s[3]++; const i = p.items.find(q => q.id === Q.sinal), x = i && (i.r[0] + i.r[2]) / 2, e = p.entrance.x; if (!i || !(Q.espelho ? x > e : x < e)) out.push(`${tag}: a folha da porta no batente de longe, diante da sala, e o sinal não está do lado de perto`); } });
   ok('c2 as portas de verdade', !out.length && !sem.length, `${n - sem.length} de ${n} com o seu quadro${sem.length ? ' · sem: ' + some(sem) : ''}${out.length ? ' · ' + some(out) : ''} · dormem nas esteiras ${Object.entries(soma).map(([k, s]) => `${k} ${r2(s[0] / s[1])}`).join(', ')} · sem uma peça das que podem faltar: ${Object.entries(soma).filter(([, s]) => s[2]).map(([k, s]) => `${k} ${s[2]} de ${s[1]}`).join(', ') || 'nenhuma'} · a folha da porta no batente de longe em ${Object.values(soma).reduce((a, s) => a + s[3], 0)}`);
 }

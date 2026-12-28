@@ -15,7 +15,12 @@
 //    job: a work station of the building's trade; chao: one at a
 //    place by it sits on the ground (the fire on the ground, the
 //    mat one eats round); min: its least places of a use;
-//    noite: may be laid as a piece of the night (P.noite).
+//    noite: may be laid as a piece of the night (P.noite);
+//    mount 'parede': hangs on a wall, y its height, and takes no
+//    floor; it.casa (given to spots): laid by a composed house
+//    (P.quadro), where a piece has places it has not elsewhere.
+//  The pieces of the houses of ordinary people are one block, at
+//  the end: every name the wave B lays, with its measure.
 // ============================================================
 (function (G) {
   const In = G.Interiors;
@@ -264,4 +269,6 @@
   });
   // (what who uses them does, for whoever draws them: the quern and the well worked standing or kneeling over them)
   Object.assign(In.USE_ST, { moer: 'low', tirar: 'low', parir: 'rest' });
+  // (and whose work it is, for the posts of int-postos.js: the household's — a mill's own rule says its miller)
+  for (const use of ['moer', 'tirar', 'parir']) In.postoUso(use, { papel: 'morador' });
 })(window.G);

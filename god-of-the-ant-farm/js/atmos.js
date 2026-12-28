@@ -18,6 +18,9 @@
 //  At.oficioRule, a wave's in a file of its own —, with the true
 //  readings (At.guardado, At.oficio): the interiors 3, F7 (D-1010,
 //  D-1011; the manual: planos/interiores-3-decoracao.md).
+//  The portrait of a household is At.within(b).casa, the fields of
+//  At.CASA — each with its empty value until the houses' own rule
+//  (js/dentro-casa.js) says it: the interiors 3, wave B (D-1490).
 // ============================================================
 (function (G) {
   const W = G.W, T = G.T;

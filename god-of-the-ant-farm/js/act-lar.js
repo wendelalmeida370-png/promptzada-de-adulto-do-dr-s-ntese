@@ -13,6 +13,20 @@
 //  quem está fora está fora pela causa que o mundo tem — o
 //  trabalho, o mar, a guerra, a festa, a cadeia —, lida, nunca
 //  inventada (G.Lar.why, G.Lar.roster).
+//
+//  O que uma casa sabe de si (os interiores 3, a onda B; puro, e
+//  cada um com o seu vazio num save de antes):
+//    L.comodos(b)  [{ id, andar, porta, fam: [ids], camas: [[peça,
+//                  lugar]] }] — de quem é cada cômodo; até haver o
+//                  lote (b.lote), um só, de todos;
+//    L.nasceu(b)   { como, dia, quem } ou null — como a casa nasceu:
+//                  'povo', 'maos', 'comprada', 'dada', 'aluguel';
+//    L.riscos(b)   { id: [o ano em que chegou, o ano em que saiu ou 0] }
+//                  — as alturas das crianças no batente, até doze;
+//    L.lote(b)     { família: cômodo };
+//    L.uso(b)      { bem: [quanto, o dia] } — o que se gastou;
+//    L.mudou(v)    o código da última mudança de alguém, ou ''.
+//  Quem os escreve é só o act-casa.js; quem os lê lê por aqui.
 // ============================================================
 (function (G) {
   const A = G.Act, D = G.Depot; if (!A || !D) return;
