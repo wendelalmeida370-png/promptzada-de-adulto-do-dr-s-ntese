@@ -380,7 +380,7 @@ def modelo(h=.004, pose='repouso', regiao=None, crina=True):
     import barro; m, M, c = esculpe(h, pose, regiao); out = [m] + globos(M)
     if crina:
         import crina as cr
-        for g in pelos(c, M): f = g['f']; f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); out.append(dict(v=g['v'], f=f, n=barro.normais(g['v'], f3), c=np.where(g['dono'][:, None] == 3, (.05, .045, .04), cr.COR), t=g['t'], dono=g['dono']))
+        for g in pelos(c, M): f = g['f']; f3 = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); out.append(dict(v=g['v'], f=f, n=barro.normais(g['v'], f3), c=np.where(g['dono'][:, None] == 4, (.05, .045, .04), cr.COR), t=g['t'], dono=g['dono']))
     return out
 
 

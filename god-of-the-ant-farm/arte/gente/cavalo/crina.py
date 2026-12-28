@@ -85,7 +85,7 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     if olho and not so:
         for sx in (1, -1):
             x = np.linspace(-.0165, .0145, 27); a = np.stack([olho(i, .0145 - 26 * (i + .001) ** 2 - .0052, .0205 - 14 * (i + .002) ** 2) for i in x]); d = nrm(np.stack([olho(i * 1.35, .0125, .036) for i in x]) - np.stack([olho(i, .0085, .0195) for i in x])); lg_ = .0105 * (1 - (x / .024) ** 2) * rng.uniform(.8, 1.1, len(x)); tt = np.linspace(0, 1, 6)[:, None, None]
-            Pl = a[None] + d[None] * lg_[None, :, None] * tt + np.array([0, -.0035, 0]) * tt ** 2; Pl = Pl * (sx, 1, 1); Pl = Pl @ R.T + t0; v, f, t = fios(Pl, np.tile(R[:, 1], (6, len(x), 1)), np.full(len(x), .00045), np.full(len(x), .00045), 5, ponta=.2, raiz=1.); out.append((v, f if sx > 0 else f, t * 0, 3.))
+            Pl = a[None] + d[None] * lg_[None, :, None] * tt + np.array([0, -.0035, 0]) * tt ** 2; Pl = Pl * (sx, 1, 1); Pl = Pl @ R.T + t0; v, f, t = fios(Pl, np.tile(R[:, 1], (6, len(x), 1)), np.full(len(x), .00045), np.full(len(x), .00045), 5, ponta=.2, raiz=1.); out.append((v, f if sx > 0 else f, t * 0, 4.))  # (4: the lashes, which are dark; 3 is the tail)
     return _junta(out)
 
 
