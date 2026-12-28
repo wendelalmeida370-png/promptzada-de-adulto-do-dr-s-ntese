@@ -233,7 +233,7 @@ function b6() {
   G.inSim++;
   try {
     const world = civ => {
-      const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 200, wood: 30, moedas: 40 }, tech: { known: { moeda: 1, escrita: 1 }, cur: 'filosofia', pts: 0 }, rel: {}, eco: null };
+      const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 200, wood: 30, moedas: 40 }, din: { d: 0, de: 'prova', n: {} }, tech: { known: { moeda: 1, escrita: 1 }, cur: 'filosofia', pts: 0 }, rel: {}, eco: null };
       const set = { id: 2, name: 'Vila', fac: 1, cx: 10, cy: 10, tier: 3, loyalty: 60 };
       const B = (id, n, x, y) => { const b = { id, type: T, x, y, w: n, h: n, esc: n === N ? 'grande' : T, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 240, maxHp: 240, ip: null, style: civ };
         b.ip = In.newRecord(b, { t: T, c: civ, e: 3, k: 'ae', cl: 't', fl: 0, d: 1, w: 1, pw: 0, s: 'S', o: (1 << n) - 1, n }); return b; };
@@ -246,7 +246,8 @@ function b6() {
       E.ensure(f); return { S, f, set, big, small, person };
     };
     const bad = [];
-    const sec = (n, people) => { for (let k = 0; k < n; k++) { G.S.clock += 1; G.S.time = (G.S.time + 1 / G.DAY_LEN) % 1; for (const v of people) { if (!v.task) continue; v.task.age += 1; v.actT += 1; E.run(v, v.task, 1, H); } A.update(1);
+    // (in the street at the end of the walk out, as the people's own loop has it, villagers.js: D-1040, T-2188)
+    const sec = (n, people) => { for (let k = 0; k < n; k++) { G.S.clock += 1; G.S.time = (G.S.time + 1 / G.DAY_LEN) % 1; for (const v of people) { if (v.saiT && G.S.clock >= v.saiT) G.Vg.putOut(v, 'à porta'); if (!v.task) continue; v.task.age += 1; v.actT += 1; E.run(v, v.task, 1, H); } A.update(1);
       for (const rule of [QA.oficio, QA.saber]) rule((sys, sev, msg) => { if (sys === 'oficio' || sys === 'saber') bad.push(`S${sev} ${msg}`); }, G.S); } };
     const seats = (b, use) => { const t = In.table(b); return ((t && t.byUse.get(use)) || []).filter(e => e.ok).length; };
     for (const civ of ['romano', 'grego']) {
@@ -309,6 +310,9 @@ const capitais = () => [...new Set(G.Fac.all().filter(f => f.alive).map(f => G.F
 const said = L => (L.length ? ' (' + L.slice(0, 2).map(q => `S${q.sev} ${q.sys}: ${q.msg.slice(0, 110)}`).join('; ') + ')' : '');
 function b7() {
   const WORLD = process.env.MUNDO || 'metropole'; M.pronto(WORLD); const V = G.Village; let S = G.S; const q0 = qaS(); const res = [];
+  // (the sky held clear by the test's hand: the ready metrópole opens in a storm, which sends everyone home — three free to read in
+  // the fullest capital, the others under their roofs — and whose bolts put a reader on the way to flight, T-2188)
+  const passo = () => { S.weather.rain = 0; if (S.weather.storm) S.weather.storm = 0; G.debug.step(0.1); };
   for (const set of capitais()) { const civ = G.Civ.idOfFac(set.fac); const b = sim(() => V.handFound(set, T, 'grande', { built: true, R: 60 })); if (!b) continue;
     const p = Sp.planNow(b); const rep = p && p.ok ? In.report(b, p, {}).filter(q => q.k === 'FALHA') : [{ what: 'sem planta' }];
     res.push({ set, civ, b, ok: !!p && p.ok && b.w === N && b.esc === 'grande' && b.ip.f === FAM && b.ip.n === N && !rep.length && In.entrySaid(b) !== false, why: `${civ} #${b.id} em ${b.x},${b.y} lado ${b.ip.s}: ${p && p.ok ? 'planta ok' : 'planta NÃO: ' + (p ? p.errs[0] : '-')}${rep.length ? ', ' + rep[0].what : ''}, a entrada ${In.entrySaid(b)}` }); }
@@ -332,7 +336,8 @@ function b7() {
   // half a morning, their errands gave out on the road, and one sat — «1 sentados ao mesmo tempo», T-1245)
   // (the readers: the free of the town within 35 tiles of the door, nearest first — the capital with the most of them, of those
   // whose library stands within reach)
-  S.time = 0.33; for (let k = 0; k < 60; k++) G.debug.step(0.1);
+  // (and eight seconds more, the longest walk there is inside a building: who wakes in a house leaves it on foot now, D-1040 — T-2188)
+  S.time = 0.33; for (let k = 0; k < 140; k++) passo();
   const LER = { type: 'ler', pri: 2 };
   const freeR = v => !(v.age < 16 || v.captive || v.jail || v.aboard || v.sleeping || v.inside || v.merchant || (v.carry && v.carry.n > 1e-6) || G.Vg.busy(v, LER));
   const nearOf = r => { const d = G.Vg.door(r.b); return [...S.villagers.values()].filter(v => v.set === r.b.set && freeR(v) && G.dist2(v.x, v.y, d[0], d[1]) <= 35 * 35).length; };
@@ -341,9 +346,10 @@ function b7() {
   for (const v of [...S.villagers.values()].filter(v => v.set === lib.set).sort((a, c) => far(a) - far(c) || a.id - c.id)) { if (rs.length >= 14) break; if (!freeR(v)) continue;
     const t = Bi.visit(v, lib); if (t) { v.energy = Math.max(v.energy, 70); v.hunger = Math.min(v.hunger, 30); t.kind = 'work'; t.leisure = true; t.pri = 2.9; rs.push(v); } }
   let most = 0, mostKeys = 0, wrong = 0; const bad = [];
-  const look = () => { const ids = Object.keys(Bi.book(lib).quem).map(Number); const pl = ids.map(id => In.placeOf(S.villagers.get(id))); const keys = new Set(pl.map(q => (q ? q.item + ':' + q.q : '-'))); if (pl.some(q => !q || q.use !== 'ler')) wrong++; if (ids.length > most) { most = ids.length; mostKeys = keys.size; } return ids; };
+  // (in the book from the door on: seated, once the walk to the table is over)
+  const look = () => { const ids = Object.keys(Bi.book(lib).quem).map(Number).filter(id => !G.Vg.onWay(S.villagers.get(id))); const pl = ids.map(id => In.placeOf(S.villagers.get(id))); const keys = new Set(pl.map(q => (q ? q.item + ':' + q.q : '-'))); if (pl.some(q => !q || q.use !== 'ler')) wrong++; if (ids.length > most) { most = ids.length; mostKeys = keys.size; } return ids; };
   let saved = null;
-  for (let k = 0; k < 1500; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; // (the library's hours held by the test's hand: the walk across a capital takes its time)
+  for (let k = 0; k < 1500; k++) { passo(); if (S.time > 0.6) S.time = 0.4; // (the library's hours held by the test's hand: the walk across a capital takes its time)
     if (k % 5 === 0) { const ids = look(); if (!saved && ids.length >= 9) { saved = ids.slice(); break; } }
     if (k % 50 === 0) for (const q of qaS()) bad.push(q); if (rs.every(v => !(v.task && v.task.type === 'ler'))) break; }
   ok('b7b os leitores pela porta do jogo, andando de verdade: mais de oito sentados ao mesmo tempo (a clássica senta oito no máximo), cada um num lugar de ler', rs.length >= 10 && most >= 9 && mostKeys === most && !wrong && !bad.length, `${rs.length} mandados ler em ${r0.set.name} (${r0.civ}): ${most} sentados ao mesmo tempo em ${mostKeys} lugares diferentes; olhares com alguém fora de um lugar de ler: ${wrong}; o verificador${bad.length ? said(bad) : ' limpo'}`);
@@ -351,7 +357,7 @@ function b7() {
   if (saved) { const id = lib.id; M.salvarCarregar(); S = G.S; const lib2 = S.buildings.get(id); const back = saved.filter(v => { const p = S.villagers.get(v); return p && p.task && p.task.type === 'ler' && p.inside === id; }).length;
     // (the load gives the reading back as the lightest errand of the world, 0.35: held above the day's calls by the test's hand, as before the save)
     for (const v of saved) { const p = S.villagers.get(v); if (p && p.task && p.task.type === 'ler') { p.task.kind = 'work'; p.task.leisure = true; p.task.pri = 2.9; p.energy = Math.max(p.energy, 70); p.hunger = Math.min(p.hunger, 30); } }
-    const l0 = Bi.book(lib2).lidos; for (let k = 0; k < 600; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; if (!Object.keys(Bi.book(lib2).quem).length) break; } const q2 = qaS();
+    const l0 = Bi.book(lib2).lidos; for (let k = 0; k < 600; k++) { passo(); if (S.time > 0.6) S.time = 0.4; if (!Object.keys(Bi.book(lib2).quem).length) break; } const q2 = qaS();
     ok('b7c salvar e carregar com eles sentados: os mesmos de volta à mesa, e a leitura segue até o fim', back === saved.length && Bi.book(lib2).lidos - l0 >= saved.length - 1 && !q2.length && In.plan(lib2).ok, `${back} de ${saved.length} de volta; depois, ${Bi.book(lib2).lidos - l0} leituras contadas (o livro do dia: ${Bi.book(lib2).lidos}); o verificador ${q2.length ? said(q2) : 'limpo'}`);
   } else ok('b7c salvar e carregar com eles sentados', false, 'nunca houve nove sentados');
   // ---- the god's body: a reader who walked in is taken in the reading room — inside, on the plan's floor —; its hands take a
@@ -365,7 +371,7 @@ function b7() {
     const cand = [...S.villagers.values()].filter(v => v.set === lib2.set && v.age >= 16 && !v.captive && !v.jail && !v.aboard && !v.sleeping && v.inside !== lib2.id && !v.merchant && !(v.carry && v.carry.n > 1e-6) && !G.Vg.busy(v, { type: 'ler', pri: 2 }) && v.readDay !== S.day && Po.can(v).ok)
       .sort((a, c) => G.dist2(a.x, a.y, dr2[0], dr2[1]) - G.dist2(c.x, c.y, dr2[0], dr2[1]) || a.id - c.id);
     let me = null; for (const v of cand.slice(0, 4)) { const t = Bi.visit(v, lib2); if (t) { t.kind = 'work'; t.leisure = true; t.pri = 2.9; v.energy = Math.max(v.energy, 70); v.hunger = Math.min(v.hunger, 30); me = v; break; } }
-    let seated = false; if (me) for (let k = 0; k < 1500 && !seated; k++) { G.debug.step(0.1); if (S.time > 0.6) S.time = 0.4; const pl = me.inside === lib2.id ? In.placeOf(me) : null; seated = !!pl && pl.use === 'ler' && Bi.book(lib2).quem[me.id] !== undefined; if (!seated && !(me.task && me.task.type === 'ler')) break; }
+    let seated = false; if (me) for (let k = 0; k < 1500 && !seated; k++) { passo(); if (S.time > 0.6) S.time = 0.4; const pl = me.inside === lib2.id ? In.placeOf(me) : null; seated = !!pl && pl.use === 'ler' && !G.Vg.onWay(me) && Bi.book(lib2).quem[me.id] !== undefined; if (!seated && !(me.task && me.task.type === 'ler')) break; }
     let told = '';
     if (!me || !seated) out.push(me ? `${me.name} não chegou à mesa` : 'ninguém para ler');
     else { const r = sim(() => Po.take(me)); const a = S.avatar;
@@ -381,15 +387,16 @@ function b7() {
           told = `${me.name} tomado na sala (piso ${a.lv}), senta em ${pl.item}:${pl.q}, «${rr.ok ? rr.msg : rr.why}» (o livro do dia ${l0} → ${Bi.book(lib2).lidos})`;
           sim(() => Po.unuse(me)); }
         const q4 = qaS(); if (q4.length) out.push('o verificador com o corpo dentro' + said(q4));
-        sim(() => Po.release('deus')); let outside = false; for (let k = 0; k < 900 && !outside; k++) { G.debug.step(0.1); outside = !me.inside; }
+        sim(() => Po.release('deus')); let outside = false; for (let k = 0; k < 900 && !outside; k++) { passo(); outside = !me.inside; }
         if (S.avatar) out.push('o corpo não foi devolvido'); if (!outside) out.push(`devolvido, ${me.name} não saiu (tarefa ${me.task ? me.task.type : 'nenhuma'})`);
         const q5 = qaS(); if (q5.length) out.push('o verificador depois' + said(q5)); told += `; devolvido, sai pela porta: ${outside ? 'sim' : 'NÃO'}`; } }
     ok('b7e o corpo do deus: um leitor tomado na sala de leitura fica dentro, num chão da planta; as mãos dele tomam um lugar de ler livre, lê pelo ato do corpo (o livro do dia conta), e, devolvido, sai pela porta; o verificador limpo', !out.length && M.limpo(), out.length ? out.join(' / ') : told); }
   // ---- the work saved in the middle and finished; the grand library pulled down by the god
   { const out = []; const sets = capitais(); const set = sets[sets.length - 1]; const b = sim(() => G.Village.handFound(set, T, 'grande', { built: false, R: 60, x: set.cx + 6, y: set.cy + 6 }));
-    if (!b) out.push('a obra sem lote'); else { const id = b.id; M.salvarCarregar(); S = G.S; const b1 = S.buildings.get(id);
+    if (!b) out.push('a obra sem lote'); else { const id = b.id, terra = b.terra || 0; M.salvarCarregar(); S = G.S; const b1 = S.buildings.get(id);
       if (!b1 || b1.built || b1.w !== N || b1.esc !== 'grande') out.push(`a obra depois do save: ${b1 ? `${b1.w} casas, ${b1.esc}, ${b1.built ? 'pronta' : 'em obra'}` : 'sumiu'}`);
-      else { const bill = Es.bill(T, Es.steps(T).find(s => s.n === N)); if (G.Village.workOf(b1) !== bill.work) out.push(`o trabalho ${G.Village.workOf(b1)} (o degrau: ${bill.work})`);
+      else { const bill = Es.bill(T, Es.steps(T).find(s => s.n === N)), work = bill.work + terra * G.Village.EARTH; // (the step's and the earth its lot moved: D-217)
+        if (G.Village.workOf(b1) !== work) out.push(`o trabalho ${G.Village.workOf(b1)} (o degrau: ${bill.work}; a terra aplainada: ${terra})`);
         sim(() => G.Village.completeBuilding(b1)); const p = In.plan(b1); if (!p || !p.ok || b1.ip.f !== FAM) out.push(`a obra acabada: ${b1.ip ? b1.ip.f : 'sem registro'}, ${p && p.ok ? 'planta ok' : 'planta NÃO'}`); } }
     const victim = [...S.buildings.values()].find(q => q.type === T && q.w === N && q.built && q.id !== lib.id);
     if (!victim) out.push('nenhuma para derrubar'); else { const id = victim.id; sim(() => G.Village.destroyBuilding(victim, 'deus')); const r = S.buildings.get(id); const p = r && In.plan(r);

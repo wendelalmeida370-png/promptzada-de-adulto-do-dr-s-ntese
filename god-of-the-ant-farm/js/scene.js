@@ -156,7 +156,7 @@
     const prev = o.keep && t ? t : null;
     // (the errand put aside: its own cleanup runs, and it is given back with its steps from the start)
     if (prev) { v.task = null; } else if (t) G.Vg.endTask(v);
-    if (v.inside) { const b = G.S.buildings.get(v.inside); if (b) { const d = G.Vg.door(b); v.x = d[0]; v.y = d[1]; } v.inside = 0; }
+    if (v.inside) { const b = G.S.buildings.get(v.inside); if (b) { const d = G.Vg.door(b); v.x = d[0]; v.y = d[1]; } G.Vg.putOut(v, 'cena'); }
     v.sleeping = false; v.path = null;
     v.task = { type: 'scene', sc: sc.id, pri: 5.5, st: 0, age: 0, mv: null, act: '', kind: 'scene', calm: o.calm ? 1 : 0 };
     v.act = ''; v.actT = 0;

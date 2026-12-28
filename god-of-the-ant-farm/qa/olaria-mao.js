@@ -12,7 +12,7 @@ const D = G.Depot, A = G.Act, O = G.Oficio, E = G.Eco;
 const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | olaria-mao ${name} | ${info}`); if (!c) fails.push(name); };
 // (the world by hand: what the depot, the operations and the trade read of it)
 function world() {
-  const f = { id: 1, name: 'Pólis de teste', alive: true, civ: 'grego', stock: { food: 70, wood: 30, moedas: 40, argila: 0 }, tech: { known: { moeda: 1 } }, rel: {} };
+  const f = { id: 1, name: 'Pólis de teste', alive: true, civ: 'grego', stock: { food: 70, wood: 30, moedas: 40, argila: 0 }, din: { d: 0, de: 'prova', n: {} }, tech: { known: { moeda: 1 } }, rel: {} };
   const set = { id: 2, name: 'Argos', fac: 1, cx: 10, cy: 10, tier: 2 };
   const ol = { id: 3, type: 'olaria', x: 8, y: 8, w: 2, h: 2, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 130, maxHp: 130, ip: null, style: 'grego' };
   const v = { id: 4, name: 'Teseu', set: 2, age: 30, hp: 100, carry: null, purse: 0, home: 0, job: 3, role: 'oleiro', traits: [], x: 9, y: 10.2, st: {}, diary: [] };

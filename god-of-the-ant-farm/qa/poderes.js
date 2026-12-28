@@ -91,7 +91,7 @@ const key = process.argv[2] || 'cidade';
   {
     const r = await page.evaluate(() => {
       const H = __H; H.fresh(); const S = G.S;
-      const set = H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) G.Civ.learn(f, 'moeda', 'teste');
+      const set = H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) { G.Civ.learn(f, 'moeda', 'teste'); G.Dinheiro.prova(f); }
       const ok = G.Powers.cast('goldrain', set.cx, set.cy); const rn = S.gifts && S.gifts.rains[0];
       let runners = 0; const seen = new Set();
       H.run(60, () => { const t = H.tasks('ouro'); runners = Math.max(runners, t.length); for (const v of t) seen.add(v.id); });
@@ -108,7 +108,7 @@ const key = process.argv[2] || 'cidade';
   {
     const r = await page.evaluate(() => {
       const H = __H; H.fresh(); const S = G.S;
-      const set = H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) G.Civ.learn(f, 'moeda', 'teste');
+      const set = H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) { G.Civ.learn(f, 'moeda', 'teste'); G.Dinheiro.prova(f); }
       G.Powers.cast('goldrain', set.cx, set.cy);
       H.run(3);
       const save = G.Save.serialize(); const mid = S.gifts.piles.length;
@@ -125,7 +125,7 @@ const key = process.argv[2] || 'cidade';
   {
     const r = await page.evaluate(() => {
       const H = __H; H.fresh(); const S = G.S; const T = G.T, W = G.W;
-      const set = H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) G.Civ.learn(f, 'moeda', 'teste');
+      const set = H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) { G.Civ.learn(f, 'moeda', 'teste'); G.Dinheiro.prova(f); }
       G.Powers.cast('goldrain', set.cx, set.cy); const rn = S.gifts.rains[0];
       let died = null, bolt = null, sunk = null; const bad = [];
       H.run(40, k => {
@@ -153,7 +153,7 @@ const key = process.argv[2] || 'cidade';
       const H = __H; const W = G.W; const out = [];
       for (const off of [0, 7, 14]) {
         H.fresh(); H.toDay(); const S = G.S;
-        const set = H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) G.Civ.learn(f, 'moeda', 'teste');
+        const set = H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) { G.Civ.learn(f, 'moeda', 'teste'); G.Dinheiro.prova(f); }
         G.Powers.cast('goldrain', set.cx, set.cy); H.run(3 + off * 0.05);
         const v = H.tasks('ouro').filter(o => !o.inside && !o.air && W.isLand(W.idx(o.x, o.y))).sort((a, b) => a.id - b.id)[0]; if (!v) continue;
         const x = v.x, y = v.y; const near = new Set([...S.villagers.values()].filter(o => G.dist(o.x, o.y, x, y) < 8).map(o => o.id));
@@ -666,7 +666,7 @@ const key = process.argv[2] || 'cidade';
   await page.evaluate(() => {
     // (a fire dragon over the biggest town, a purse in each of its houses, coins in the people's hands)
     __H.dragon = () => {
-      const S = G.S; const set = __H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) G.Civ.learn(f, 'moeda', 'teste');
+      const S = G.S; const set = __H.town(); const f = G.Fac.get(set.fac); if (!G.Eco.coinage(f.id)) { G.Civ.learn(f, 'moeda', 'teste'); G.Dinheiro.prova(f); }
       for (const b of S.buildings.values()) if (b.set === set.id && b.built && G.BDEF[b.type].housing) b.coin = (b.coin || 0) + 20;
       const ok = G.Powers.cast('dragon', set.cx + 6, set.cy + 6); const d = S.dragons[S.dragons.length - 1]; d.hue = 0;
       return { ok, d, set, f };

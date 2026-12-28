@@ -13,19 +13,19 @@
 //  so the pattern stays where it belongs whatever the pose.
 //  One draw call a mesh for every beast of that kind.
 //  Only seen: nothing here is saved, nothing changes the world.
-//  If it cannot start (no data, a shader refused), People3D
+//  If it cannot start (no data, a shader refused), Feras3D
 //  keeps drawing its old pieces.
 // ============================================================
 (function (G) {
   const F3 = G.Fauna3D = { ready: false, failed: null, rows: 0, calls: 0, tris: 0, lod: true, live: false };
   let THREE = null, scene = null;
-  const MAXR = 64; // (rows: People3D's MAXA — the beasts drawn)
+  const MAXR = 64; // (rows: Feras3D's MAXA — the beasts drawn)
   const MAXS = 16, MAXD = 4, ROWS = MAXR + MAXS + MAXD; // (and after them, rows kept for the sea's beasts — Things3D, D-267 — and for the dragons — G.Dragon3D, D-270)
   let D = null, NB = 0, PB = 0, TW = 0, buf = null, tex = null, mat = null, depth = null, TU = null;
   const NP = 29; // texels of coat a row (18 of the coat of the kind, 4 of the marks of the beast: D-283, 5 of the face of its mesh and 2 more of the coat: D-321)
   const NC = 18; // (the coat's own)
   const FT = NC + 4, NF = 5, CT2 = FT + NF; // (the face's texels — the eye's centre and axis, the mouth, the nostril — and after them the coat's two more: the ring round the eye, the eye's white)
-  F3.MAXR = MAXR; F3.MAXS = MAXS; F3.MAXD = MAXD; F3.ROWS = ROWS; F3.rim = (G.Body3D && G.Body3D.rim) || { value: 0.2 }; F3.frame = 0;
+  F3.MAXR = MAXR; F3.MAXS = MAXS; F3.MAXD = MAXD; F3.ROWS = ROWS; F3.rim = (G.Body3D && G.Body3D.rim) || { value: 0.2 }; F3.frame = 0; F3.pelo = { value: { x: 0.4, y: 0, z: 0, w: 0.87 } }; // (the light on a coat: how much of its colour is left out · - · - · how much of a tawny coat's chroma is painted — the picture's curve gives the rest back, L-2872)
   const MESH = {}; // name → { mesh, geo, rows, ra, n, tris }
   const FORM = {}; // mesh name → { J: Float32Array(NB*3) the bind joints, box, meta }
 
@@ -99,7 +99,7 @@ void f3marksV() { int row = int(aRow + 0.5); vec4 w0 = texelFetch(uFauna, ivec2(
   // the nose's leather amount) · 7 hoof and claws (rgb, -) · 8 beak and bare legs (rgb, -) · 9 iris (rgb, pupil: 0 round
   // 1 slit 2 bar) · 10 ear tips (rgb, amount) · 11 the back's line (rgb, amount) · 12 throat and breast (rgb, amount) ·
   // 13 (the pattern's contrast, its seed, the fur's grain, the eyes forward) · 14 the face's mask (rgb, amount) · 15 wings
-  // (rgb, the wing's bars) · 16 (young, the size in metres, wet, -) · 17 comb and wattle, the inside of the ear (rgb, -)
+  // (rgb, the wing's bars) · 16 (young, the height of its body in metres, wet, -) · 17 comb and wattle, the inside of the ear (rgb, -)
   // The dragon (G.FaunaAnim.dragonCoat) uses three of the w's no other kind uses — 7.w the eyes' own light, 8 the breath's
   // colour (rgb) and how much the sun shows through the wings (w), 17.w the mouth's glow (its rgb the inside of the mouth) —,
   // the pupil 3 (the eye shut: the lid) and the pattern 15 (its scales, and the plates down its belly by reg2.x, how far
@@ -290,14 +290,14 @@ vec3 f3coat() {
   vec3 c = C.rgb;
   float iv = f3T(21).z; // (this beast's own: its pattern not its kin's, its coat a shade its own — D-324)
   c = f3pattern(c, p, C.w, Dk.rgb, Dk.w, X.x, X.y + iv * 31.0);
-  vec4 Bk = f3T(11); c = mix(c, Bk.rgb, vReg2.z * Bk.w);                                  // (the back's line)
+  vec4 Bk = f3T(11); c = mix(c, Bk.rgb, clamp(vReg2.z, 0.0, 1.0) * Bk.w);                 // (the back's line)
   vec4 Th = f3T(12); c = mix(c, Th.rgb, smoothstep(0.15, 0.85, vReg2.w) * Th.w);           // (the throat and breast)
   c = mix(c, Be.rgb, smoothstep(0.12, 0.8, vReg.x) * Be.w);                               // (the belly, lighter)
   if (C.w > 14.5 && C.w < 15.5) { float pl = fract(vReg2.x * 64.0); float bw = smoothstep(0.12, 0.8, vReg.x) * Be.w;   // (the dragon's belly: plates across it, a seam between each two)
     c = mix(c, c * (0.84 + 0.26 * pl), bw); c = mix(c, Dk.rgb * 0.9, f3aa(min(pl, 1.0 - pl) * 2.0 - 0.1) * bw * 0.85); }
   c = mix(c, Dk.rgb, smoothstep(0.1, 0.32, vReg.x) * smoothstep(0.62, 0.36, vReg.x) * Ey.z); // (the flank's dark band, where the belly begins)
   c = mix(c, So.rgb, smoothstep(0.25, 0.85, vReg.y) * So.w);                              // (the socks)
-  vec4 Mk = f3T(14); c = mix(c, Mk.rgb, smoothstep(0.3, 0.9, vReg.w) * (1.0 - vReg.z) * Mk.w); // (the face)
+  vec4 Mk = f3T(14); c = mix(c, Mk.rgb, smoothstep(0.3, 0.9, vReg.w) * (1.0 - clamp(vReg.z, 0.0, 1.0)) * Mk.w); // (the face)
   c = mix(c, Mz.rgb, smoothstep(0.1, 0.7, vReg.z) * Mz.w);                                // (the muzzle)
   vec4 Hn = f3T(6); c = mix(c, vec3(0.05, 0.04, 0.035), smoothstep(0.86, 0.97, vReg.z) * Hn.w); // (the nose's leather)
   f3sp = 0.6 * smoothstep(0.86, 0.97, vReg.z) * Hn.w; f3shn = 60.0;                       // (wet)
@@ -391,17 +391,27 @@ vec3 f3paint() {
     const pb = '#define PB ' + PB + '\n';
     mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     mat.onBeforeCompile = sh => {
-      sh.uniforms.uFauna = F3.U; sh.uniforms.uRim = F3.rim;
-      sh.vertexShader = pb + SKIN + VARY + ZONES + sh.vertexShader
+      sh.uniforms.uFauna = F3.U; sh.uniforms.uRim = F3.rim; sh.uniforms.uPelo = F3.pelo;
+      sh.vertexShader = pb + SKIN + 'vec4 f3T0(int k) { return texelFetch(uFauna, ivec2(PB + k, int(aRow + 0.5)), 0); }\n' + VARY + ZONES + sh.vertexShader
         .replace('#include <beginnormal_vertex>', `vec3 f3P, f3N; f3skin(position, normal, f3P, f3N);
           vec3 objectNormal = f3N;
           #ifdef USE_TANGENT
           vec3 objectTangent = vec3( tangent.xyz );
           #endif
           vBind = position; vBindN = normal; vAO = aAO; vReg = aReg; vReg2 = aReg2; vRowI = int(aRow + 0.5); vZoneI = int(aZone + 0.5); f3marksV();`)
-        .replace('#include <begin_vertex>', 'vec3 transformed = f3P;');
-      sh.fragmentShader = pb + 'uniform highp sampler2D uFauna; uniform float uRim;\n' + VARY + PAINT + sh.fragmentShader
-        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = vZoneI == 1 || vZoneI == 2 ? f3paint() : f3marks(f3paint()); diffuseColor.rgb *= mix(1.0, vAO, 0.7);')
+        .replace('#include <begin_vertex>', 'vec3 transformed = f3P;')
+        // (the shade of the houses, the trees and the other beasts, never its own: D-1476, the people's own rule — G.Body3D.sombra)
+        .replace('#include <shadowmap_vertex>', G.Body3D && G.Body3D.sombra ? G.Body3D.sombra('0.5 * f3T0(16).y', '1.15 * f3T0(16).y - position.y') : '#include <shadowmap_vertex>');
+      // (of the light's colour a coat takes a share only, as the skin does: the sun and the tone's curve made of a straw dog a gold one — L-2872)
+      const LC = THREE.ShaderChunk.lights_lambert_pars_fragment, LA = 'vec3 irradiance = dotNL * directLight.color;', LB = 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );';
+      if (LC.indexOf(LA) < 0 || LC.indexOf(LB) < 0) console.warn('3D: a luz do three.js mudou — o pelo fica sem a sua');
+      const LIGHT = `// (a tawny coat — straw, sand, fox, never a parrot's red nor a green — keeps its brightness and gives up part of its chroma)
+vec3 f3tawny(vec3 c) { float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)), ch = (mx - mn) / max(mx, 1e-4), t = (c.g - c.b) / max(c.r - c.b, 1e-4);
+  float k = smoothstep(0.3, 0.8, ch) * step(c.g, c.r) * step(c.b, c.g) * smoothstep(0.06, 0.18, t) * (1.0 - smoothstep(0.75, 0.92, t)); return mix(c, max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, uPelo.w), 0.0), k); }
+` + 'vec3 f3olho(vec3 c) { return mix(c, vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), uPelo.x); }\n' + LC.replace(LA, 'vec3 irradiance = dotNL * f3olho( directLight.color );').replace(LB, 'reflectedLight.indirectDiffuse += f3olho( irradiance ) * BRDF_Lambert( material.diffuseColor );');
+      sh.fragmentShader = pb + 'uniform highp sampler2D uFauna; uniform float uRim; uniform vec4 uPelo;\n' + VARY + PAINT + sh.fragmentShader.replace('#include <lights_lambert_pars_fragment>', LIGHT)
+        // (the baked shade and the coat's weights held: a triangle seen edge on reads them from outside it — L-2881)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = vZoneI == 1 || vZoneI == 2 ? f3paint() : f3tawny(f3marks(f3paint())); diffuseColor.rgb *= mix(1.0, clamp(vAO, 0.0, 1.0), 0.7);')
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n  normal = f3bump(normal, vViewPosition, faceDirection);')
         .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * uRim * (1.0 + 2.5 * f3wet) + vec3(0.92, 0.94, 1.0) * f3gl * 0.4 + f3em;
           #if NUM_DIR_LIGHTS > 0
@@ -413,7 +423,7 @@ vec3 f3paint() {
           #endif
           #include <opaque_fragment>`);
     };
-    mat.customProgramCacheKey = () => 'fauna3d-v6';
+    mat.customProgramCacheKey = () => 'fauna3d-v8';
     depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     depth.onBeforeCompile = sh => {
       sh.uniforms.uFauna = F3.U;
@@ -436,7 +446,7 @@ vec3 f3paint() {
       shaders();
       for (const name in D.meshes) {
         const o = geometryOf(D.meshes[name]);
-        const m = new THREE.Mesh(o.g, mat); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = false; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.visible = false;
+        const m = new THREE.Mesh(o.g, mat); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.visible = false;
         scene.add(m); MESH[name] = { mesh: m, geo: o.g, rows: o.rows, ra: o.ra, n: 0, tris: o.tris, u: o.u };
       }
       for (const name in D.forms) { const f = D.forms[name]; FORM[name] = { J: new Float32Array(f.bind), box: f.box, meta: f.meta, ft: faceOf(f.meta) }; }
@@ -511,15 +521,15 @@ vec3 f3paint() {
   // ------------------------------ a frame ------------------------------
   const AT = []; // (where each row's beast stands, for the verifier: X, Y, Z, size, root X, Y, Z)
   F3.begin = function () { for (const k in MESH) MESH[k].n = 0; F3.rows = 0; F3.frame++; F3.live = true; };
-  // (a drawer after People3D's beasts in the same frame takes the next free row, puts its beast there and ends the frame again:
-  // the beasts' rows are People3D's MAXR; the sea's — Things3D, F3.take — the MAXS after them; the dragons' — G.Dragon3D,
+  // (a drawer after Feras3D's beasts in the same frame takes the next free row, puts its beast there and ends the frame again:
+  // the beasts' rows are Feras3D's MAXR; the sea's — Things3D, F3.take — the MAXS after them; the dragons' — G.Dragon3D,
   // F3.extra — whatever is left, the MAXD last ones always theirs; -1 when none is left or the frame was not opened. F3.frame
-  // counts the frames People3D began: one that did not begin a frame here — it fell back to its pieces — has no rows)
+  // counts the frames Feras3D began: one that did not begin a frame here — it fell back to its pieces — has no rows)
   F3.take = () => (F3.ready && F3.live && F3.rows < MAXR + MAXS ? F3.rows : -1);
   F3.extra = () => (F3.ready && F3.rows < ROWS ? F3.rows : -1);
   // a beast in row `row`: R its bones' frames in the world (G.FaunaAnim), its kind, its coat (G.FaunaAnim.coat), its level of
   // detail (0 near, 1 far)
-  // mk: the marks of this beast (16 numbers — People3D's marksOf: the blood on the muzzle, what is eaten of it, its bones, the eyes,
+  // mk: the marks of this beast (16 numbers — Feras3D's marksOf: the blood on the muzzle, what is eaten of it, its bones, the eyes,
   // the six wounds, the wet, the mud, the dust, the frost); none: no marks
   F3.put = function (row, R, kind, coat, lod, X, Y, Z, fly, mk) {
     const s = D.species[kind]; const mn = fly && s.fly ? s.fly : s.mesh; const f = FORM[mn]; const J = f.J; const o = row * TW * 4;

@@ -110,7 +110,7 @@
   function place(v, x, y) {
     if (!v) return false;
     const p = G.W.nearestLand(x, y, 8); if (!p) return false;
-    G.Vg.endTask(v); v.x = p[0]; v.y = p[1]; v.path = null; v.inside = 0; v.sleeping = false; v.moving = false; v._wd = null; v.think = 0;
+    G.Vg.endTask(v); G.Vg.putOut(v, 'deus'); v.x = p[0]; v.y = p[1]; v.path = null; v.sleeping = false; v.moving = false; v._wd = null; v.think = 0;
     return true;
   }
   function families(f, n) {
@@ -120,8 +120,9 @@
       const a = G.Vg.create({ set: set.id, x: p0[0], y: p0[1], age: G.rr(19, 36), g: 'm' });
       const b = G.Vg.create({ set: set.id, x: p0[0] + 0.4, y: p0[1], age: G.rr(18, 34), g: 'f' });
       if (a && b) { G.Vg.pair(a, b, 'dev'); made += 2; }
-      // (a child born at least 12 years after each parent — the family rule of the checker is 11, L-219)
-      for (let c = 0, nc = Math.floor(G.rr(0, 3)); c < nc && a && b; c++) { const kid = G.Vg.create({ set: set.id, x: p0[0], y: p0[1] + 0.4, age: G.rr(1, Math.min(14, a.age - 12, b.age - 12)), mother: b.id, father: a.id }); if (kid) { (a.kids = a.kids || []).push(kid.id); (b.kids = b.kids || []).push(kid.id); made++; } }
+      // (a child born when both parents were grown — D-1196, L-219, L-2544: the youngest couple has none yet)
+      const top = a && b ? Math.min(14, a.age - G.Vg.LOVE_AGE, b.age - G.Vg.LOVE_AGE) : 0;
+      for (let c = 0, nc = Math.floor(G.rr(0, 3)); c < nc && top > 0.5; c++) { const kid = G.Vg.create({ set: set.id, x: p0[0], y: p0[1] + 0.4, age: G.rr(Math.min(1, top / 2), top), mother: b.id, father: a.id }); if (kid) { (a.kids = a.kids || []).push(kid.id); (b.kids = b.kids || []).push(kid.id); made++; } }
     }
     return made;
   }
@@ -572,6 +573,7 @@
       + sec('Caçar bugs', row(btn('scan', 1, 'Procurar problemas agora', false, 'hot'), btn('watch', 1, D.watch ? 'Vigiando (a cada 10 s)' : 'Vigiar sozinho', D.watch)) + '<div data-live="scan"></div>')
       + sec(`Erros e avisos engolidos (${errs.length})`, '<div data-live="errs"></div>' + row(btn('clearerrs', 1, 'Limpar'), btn('copy', 1, 'Copiar relatório completo')), 'O jogo captura as próprias falhas para o mundo não parar — aqui elas aparecem. O relatório vai para a área de transferência: cole na conversa para eu investigar.')
       + sec('Onde o tempo da máquina vai', row(btn('prof', 1, D.prof ? 'Medindo — parar' : 'Medir', D.prof), btn('profreset', 1, 'Zerar')) + '<div data-live="prof"></div>')
+      + (G.Medidor ? sec('O que cada parte da imagem custa (Modo Encarnado)', row(btn('medir', 1, G.Medidor.on ? 'Medindo — parar' : 'Medir a placa', G.Medidor.on), btn('medcanto', 1, 'Linha no canto da tela', G.Medidor.canto), btn('medfreio', 1, 'Freio automático', G.Medidor.freio.ligado)) + '<div class="dv-kv" data-live="placa"></div>' + row(...G.Medidor.pecas().map(k => btn('medpeca', k, G.Medidor.NOMES[k] || k, G.Medidor.vale(k))), btn('medtudo', 1, 'Tudo de volta')), 'Milissegundos da placa de vídeo por parte. Desligar uma parte só deixa de desenhá-la; ligada de novo, a imagem é a de antes. A linha no canto fica na tela ao fechar este painel: é ela que se fotografa.') : '') // (js/medidor.js)
       + sec('Sinais que o motor de histórias ouviu', `<input class="dv-in" data-k="sigf" placeholder="filtrar (ex.: death, exp, war)" value="${esc(D.sigf || '')}"><div data-live="sigs"></div>`)
       + sec('Selecionado', sel ? `${sel.name && !sel.kind && sel.age !== undefined ? row(btn('vkill', 1, 'Matar'), btn('vheal', 1, 'Curar'), btn('vage', 10, '+10 anos'), btn('vcrown', 1, 'Coroar'), btn('vfollow', 1, 'Câmera')) : ''}<pre class="dv-pre" data-live="sel"></pre>` + row(btn('copysel', 1, 'Copiar')) : '<p class="dv-note">Clique em alguém, num bicho, num prédio ou num navio.</p>');
   };
@@ -643,6 +645,7 @@
     },
     scan: () => { const s = D.lastScan; if (!s) return '<p class="dv-note">Ainda não procurei.</p>'; if (!s.list.length) return `<p class="dv-ok">Nada de estranho no ano ${s.day}.</p>`; return `<p class="dv-note">${s.list.length} problema(s) no ano ${s.day}:</p>` + s.list.slice(0, 40).map((q, i) => `<div class="dv-row dv-iss s${q.sev}"><span class="dv-grow">${esc(q.what)}</span>${q.x !== undefined && isFinite(q.x) ? btn('issue', i, 'ir') : ''}</div>`).join(''); },
     errs: () => (errs.length ? errs.slice(-30).reverse().map(e => `<div class="dv-err ${e.k === 'aviso' ? '' : 'bad'}"><i>ano ${e.d} ${e.h}h${e.n > 1 ? ' ×' + e.n : ''}</i> ${esc(e.m)}</div>`).join('') : '<p class="dv-ok">Nenhum.</p>'),
+    placa: () => { const M = G.Medidor; if (!M || !M.on) return '<span>placa</span><b>desligado</b>'; const q = M.quadro(), c = M.cpu(), D = M.desenhos(), i = M.info(); const N = [...new Set([...Object.keys(q), ...Object.keys(c)])].sort((a, b) => (q[b] || 0) - (q[a] || 0) || (c[b] || 0) - (c[a] || 0)); return `<span>placa</span><b>${i.placa ? (i.lidos ? 'mede por parte' : 'medindo…') : 'não diz o tempo por parte: só o quadro'}</b>` + N.map(k => `<span>${esc(k === 'inteiro' ? 'o quadro inteiro' : M.NOMES[k] || k)}</span><b>${q[k] === undefined ? '—' : q[k].toFixed(2)} ms · processador ${(c[k] || 0).toFixed(2)}${D[k] ? ` · ${Math.round(D[k].tris / 1000)} mil tri, ${D[k].chamadas} ch.` : ''}</b>`).join(''); },
     prof: () => {
       const ks = Object.keys(PROF); if (!ks.length) return '<p class="dv-note">' + (D.prof ? 'Medindo…' : 'Desligado.') + '</p>';
       const secs = Math.max(0.5, (performance.now() - profT0) / 1000);
@@ -860,6 +863,11 @@
     issue(i) { const q = D.lastScan && D.lastScan.list[+i]; if (!q) return; const v = q.id && live(q.id); if (v) goV(v, true); else go(q.x, q.y); },
     clearerrs() { errs.length = 0; },
     copy() { copy(report()); },
+    medir() { G.Medidor.liga(!G.Medidor.on); },
+    medcanto() { G.Medidor.mostra(!G.Medidor.canto); },
+    medfreio() { G.Medidor.freio.poe(!G.Medidor.freio.ligado); },
+    medpeca(k) { G.Medidor.liga(k, G.Medidor.vale(k) ? 0 : 1); },
+    medtudo() { G.Medidor.tudo(); },
     prof() { wrapProf(); D.prof = !D.prof; if (D.prof) profReset(); },
     profreset() { profReset(); },
     copysel() { const s = G.UI.selected; if (s) copy(dump(s)); },

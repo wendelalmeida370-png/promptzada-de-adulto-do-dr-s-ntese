@@ -114,11 +114,11 @@
   // ------------------------------ the models of the file ------------------------------
   // (kind → the people's tag — 'romano', 'romano~rico' — → its models, by size; made once, from what the files hold — the index's
   // base and the packs in)
-  let IDX = null, IDXN = -1;
+  // (made again when a pack comes, GEN: to list the thousand names of the file at every piece asked for was half of what a decoration cost — D-1072)
+  let IDX = null, IDXG = -1, IDXM = null;
   function index() {
-    const M = G.MESH3D || {}; const names = Object.keys(M);
-    if (IDX && IDXN === names.length) return IDX;
-    IDX = {}; IDXN = names.length;
+    const M = G.MESH3D || {}; if (IDX && IDXG === GEN && IDXM === M) return IDX;
+    const names = Object.keys(M); IDX = {}; IDXG = GEN; IDXM = M;
     for (const name of names) {
       if (name.slice(0, 6) !== 'movel-' || name.slice(-2) === '@1') continue; const d = M[name]; if (!d || !d.kind) continue;
       const tag = d.civ + (d.var ? '~' + d.var : ''); const k = IDX[d.kind] || (IDX[d.kind] = {}); const l = k[tag] || (k[tag] = []);
@@ -175,6 +175,7 @@
   // (the paint of each people: the Greek's blue, the Roman's red, the Egyptian's green and red, the Aztec's red and turquoise)
   V.PAINT = { classico: ['#8a4a2a'], romano: ['#8e2f2f', '#b0782a'], grego: ['#3f6fb0', '#b8452f'], egipcio: ['#2f8f8a', '#b8452f'], nordico: ['#a23c2a'], asteca: ['#b33a2a', '#2fae8f'] };
   V.CLAY = { classico: [176, 102, 66], romano: [178, 96, 60], grego: [186, 108, 66], egipcio: [168, 112, 72], nordico: [150, 96, 66], asteca: [162, 86, 58] };
+  V.CRU = [146, 122, 94]; // (mud dried in the sun: what a people without the potter's art has for its jars — every people's walls and hearths are of it, D-1498)
   V.DRINK = { classico: [70, 26, 26], romano: [64, 22, 26], grego: [60, 20, 28], egipcio: [104, 64, 26], nordico: [98, 60, 24], asteca: [206, 198, 176] };
   // (the patterns of the stack each part is drawn with — Build3D.PAT —, by what it turned out to be)
   const PATK = { madeira: 'jamb', madeira2: 'beam', pintura: 'painted', ferro: 'iron', bronze: 'iron', vime: 'wicker', pano: 'linen', la: 'wool', pele: 'fur',
@@ -204,17 +205,23 @@
     const f = G.Fac && G.Fac.ofSet ? G.Fac.ofSet(b.set) : null; const fid = f ? f.id : 0; const arts = f && f.tech ? f.tech.known : null; const O = G.Origem;
     const ok = m => (O && O.matOK ? !!O.matOK(fid, m, arts) : true);
     const metal = ok('ferro') ? 'ferro' : ok('bronze') ? 'bronze' : null;
-    const L = f && f.eco && f.eco.last; const w = L && L.veste; const weave = w && typeof w === 'object' ? w.tear > 0 || w.pano >= 1 : true;
+    const T = O && O.pano ? O.pano(fid) : null, weave = !!T, fibra = T ? T.fibra : null; // (the people's cloth, as its clothes and its sails are of it: none, and the pieces are of hides — D-1063)
     const r = V.rico(b);
-    const out = { civ, metal, bronze: ok('bronze'), couro: ok('couro'), barro: ok('barro'), weave, rico: r, id: b.id | 0 };
+    const out = { civ, metal, bronze: ok('bronze'), couro: ok('couro'), barro: ok('barro'), weave, fibra, rico: r, id: b.id | 0 };
     // (and the packs come so far: one more in, and what is drawn of an inside is made again — its pieces by their models, D-1022)
-    out.sig = [civ, metal || '-', out.bronze ? 1 : 0, out.couro ? 1 : 0, out.barro ? 1 : 0, weave ? 1 : 0, r, 'p' + GEN].join('|');
+    out.sig = [civ, metal || '-', out.bronze ? 1 : 0, out.couro ? 1 : 0, out.barro ? 1 : 0, fibra || '-', r, 'p' + GEN].join('|');
     return out;
   };
   // (a number of the piece, the same at every look: its building and its own key — the wood's tone, the paint's choice)
   const hv = (look, k, n) => G.hash(look.id * 7919 + (k | 0) * 131 + n);
+  // the cloth of a building's people, for whoever draws a thing of it — a sheet, a blanket, a rug, a hanging —: its thread undyed and its
+  // weave's picture (fio), and a dye as deep as the thread takes it (tinto; twice: the figures of a rug, of thread dipped twice)
+  const FIO = { la: [206, 192, 164], linho: [226, 217, 196], algodao: [240, 235, 222] };
+  V.fio = look => (look.fibra === 'la' && look.civ === 'nordico' ? [170, 152, 126] : FIO[look.fibra] || FIO.la);
+  V.trama = look => (look.fibra === 'linho' || look.fibra === 'algodao' ? 'linen' : 'wool');
+  V.tinto = function (look, c, twice) { const F = G.Origem && G.Origem.FIBRA && G.Origem.FIBRA[look.fibra]; const k = Math.min(1, (F ? F.tinge : 1) * (twice ? 1.7 : 1)), u = V.fio(look); return u.map((x, i) => x + (c[i] - x) * k); };
   // what one part of a model is drawn as, for a building's look and a piece's key: { c: [r, g, b] (0–255, before the house's soot),
-  // p: the pattern's name — or null where the part is not drawn at all (a jar of clay where the people has no fired clay)
+  // p: the pattern's name — or null where the part is not drawn at all (no part is, now: a piece is whole in what its people has, D-1498)
   V.paint = function (part, look, k) {
     const civ = look.civ, P = PAL()[civ] || {}; const W = V.WOOD[civ]; const tone = 0.9 + hv(look, k, 1) * 0.18;
     switch (part) {
@@ -223,13 +230,14 @@
       case 'pintura': { const L = V.PAINT[civ] || V.PAINT.classico; return { c: calm(L[Math.floor(hv(look, 0, 3) * L.length) % L.length], 0.8, 0.9), p: PATK.pintura }; }
       case 'ferro': return look.metal === 'ferro' ? { c: [60, 58, 56], p: PATK.ferro } : look.metal === 'bronze' ? { c: [150, 108, 56], p: PATK.bronze } : { c: [138, 112, 74], p: PATK.vime };
       case 'bronze': return look.bronze ? { c: [158, 114, 58], p: PATK.bronze } : look.metal === 'ferro' ? { c: [62, 60, 58], p: PATK.ferro } : { c: mul(W[1], 1.05), p: PATK.madeira2 };
-      case 'pano': return look.weave ? { c: civ === 'nordico' ? [170, 152, 126] : look.rico >= 2 ? calm((V.PAINT[civ] || ['#8a4a2a'])[0], 0.55, 1.35) : [222, 212, 190], p: civ === 'nordico' ? PATK.la : PATK.pano }
+      case 'pano': return look.weave ? { c: look.rico >= 2 && civ !== 'nordico' ? V.tinto(look, calm((V.PAINT[civ] || ['#8a4a2a'])[0], 0.55, 1.35)) : V.fio(look), p: V.trama(look) }
         : { c: [150, 116, 82], p: PATK.pele };
-      case 'pano2': return look.weave ? { c: look.rico >= 1 ? calm((V.PAINT[civ] || ['#8a4a2a'])[(look.id | 0) % (V.PAINT[civ] || [0]).length], 0.7, 0.95) : civ === 'nordico' ? [104, 96, 84] : [150, 128, 100], p: PATK.la }
+      case 'pano2': return look.weave ? { c: look.rico >= 1 ? V.tinto(look, calm((V.PAINT[civ] || ['#8a4a2a'])[(look.id | 0) % (V.PAINT[civ] || [0]).length], 0.7, 0.95), true) : civ === 'nordico' ? [104, 96, 84] : mul(V.fio(look), 0.72), p: V.trama(look) }
         : { c: [128, 96, 66], p: PATK.pele };
       case 'couro': return look.couro ? { c: [118, 80, 50], p: PATK.couro } : { c: [176, 152, 98], p: PATK.palha };
       case 'palha': return { c: civ === 'egipcio' ? [182, 160, 104] : civ === 'asteca' ? [188, 164, 100] : [196, 170, 110], p: PATK.palha };
-      case 'barro': return look.barro ? { c: V.CLAY[civ], p: PATK.barro } : null;
+      // (never undrawn: the jar gone, its lid, its ring of straw and its drink hung in the air of every house of a young people — L-2908)
+      case 'barro': return look.barro ? { c: V.CLAY[civ], p: PATK.barro } : { c: mul(V.CRU, tone), p: PATK.barro };
       case 'pedra': { const rich = look.rico >= 2 && (civ === 'romano' || civ === 'grego' || civ === 'classico'); return { c: rich ? [228, 222, 208] : rgb((P.base && P.base[2]) || '#a09a8e'), p: rich ? PATK.marmore : STONE[civ] || PATK.pedra }; }
       case 'reboco': return { c: calm(P.wr || '#d2c19e', 0.9, 0.97), p: RENDER[civ] || PATK.reboco };
       case 'liquido': return { c: V.DRINK[civ], p: PATK.liquido };

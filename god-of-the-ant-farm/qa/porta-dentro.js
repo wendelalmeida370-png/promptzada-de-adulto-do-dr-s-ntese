@@ -94,9 +94,14 @@ function walkOut(b) {
   for (let q = 0; q < 360; q++) { const dx = X - st.X, dz = Z - st.Z; if (Math.hypot(dx, dz) < 0.15) break; IN.camYaw = Math.atan2(dz, dx); IN.mz = 1; frame(); if (Math.hypot(st.X - last[0], st.Z - last[1]) < 0.004) { if (++still > 30) break; } else still = 0; last = [st.X, st.Z]; }
   stop(); for (let q = 0; q < 10; q++) frame(); return Math.hypot(X - st.X, Z - st.Z);
 }
-// (a tavern of the snapshot with a keeper at its counter, a plan with seats, and a body for it)
-let PICK = null;
-for (const b of taverns()) { const kp = T.keeperOf(b); if (!kp || !T.atHand(b) || !leafed(b)) continue; const v = bodyFor(b); if (v) { PICK = { b: b.id, v: v.id }; break; } }
+// (a tavern of the snapshot with its keeper at the counter, a plan with seats, and a body for it. At the counter in truth, and the world lived a
+// little till one is: a keeper may have gone to buy, 26 tiles off, when the war of p2 came — past where the shelter calls one back from, TC.DONO
+// —, and the levy took her before she was home: nobody there to put the bar up, T-2186)
+let PICK = null; const noBalcao = (b, k) => k.inside === b.id && !G.Vg.leaving(k) && !!k.task && k.task.type === 'atender' && k.task.st >= 1;
+for (let g = 0; g < 600 && !PICK; g++) {
+  for (const b of taverns()) { const kp = T.keeperOf(b); if (!kp || !T.atHand(b) || !leafed(b) || !noBalcao(b, kp)) continue; const v = bodyFor(b); if (v) { PICK = { b: b.id, v: v.id }; break; } }
+  if (!PICK) { calm(); M.viver(0.5); }
+}
 if (!PICK) { ok('o retrato', false, 'nenhuma taverna aberta com taverneiro e um corpo'); process.exit(1); }
 const SNAP = G.Save.serialize();
 const fresh = (snap) => { said.length = 0; calls.length = 0; logs.length = 0; bad.length = 0; if (Po.body()) Po.release('deus'); G.Avatar.detach(); stop(); M.reseed(4242); G.Save.apply(JSON.parse(snap || SNAP)); G.Main.mode = 'game'; if (G.UI && G.UI.setSpeed) G.UI.setSpeed(0); calm(); };

@@ -352,23 +352,32 @@ static F *RV; static int *RF, *RM; static long RNV, RNF;
 long malha(const F *gx, long nx, const F *gy, long ny, const F *gz, long nz, long *nf) {
   const int B = 6; F *D = malloc(sizeof(F) * nx * ny * nz); long N = nx * ny * nz;
 #define ID(i, j, k) (((long)(k) * ny + (j)) * nx + (i))
+#define DE(i, j, k, e) (V[ID(i, j, k)] + ((W[ID(i, j, k)] >> 2 * (e)) & 3))  /* the point of a cell on the wall that crosses its edge e */
   long bx = (nx + B - 1) / B, by = (ny + B - 1) / B, bz = (nz + B - 1) / B;
 #pragma omp parallel for collapse(3) schedule(dynamic, 16) num_threads(2)
   for (long c = 0; c < bz; c++) for (long b = 0; b < by; b++) for (long a = 0; a < bx; a++) {
     long i0 = a * B, j0 = b * B, k0 = c * B, i1 = i0 + B < nx ? i0 + B : nx, j1 = j0 + B < ny ? j0 + B : ny, k1 = k0 + B < nz ? k0 + B : nz; F X = (gx[i0] + gx[i1 - 1]) / 2, Y = (gy[j0] + gy[j1 - 1]) / 2, Z = (gz[k0] + gz[k1 - 1]) / 2, r = len3(gx[i1 - 1] - X, gy[j1 - 1] - Y, gz[k1 - 1] - Z), d = campo_(X, Y, Z, 0);
     int fora = fabsf(d) > 1.7f * r + 2.5f; for (long k = k0; k < k1; k++) for (long j = j0; j < j1; j++) for (long i = i0; i < i1; i++) D[ID(i, j, k)] = fora ? d : campo_(gx[i], gy[j], gz[k], 0); }
-  int *V = malloc(sizeof(int) * N); memset(V, -1, sizeof(int) * N); long cap_ = 1 << 20, nv = 0; free(RV); free(RF); free(RM); RV = malloc(cap_ * 3 * sizeof(F));
+  int *V = malloc(sizeof(int) * N), *W = calloc(N, sizeof(int)); memset(V, -1, sizeof(int) * N); long cap_ = 1 << 20, nv = 0; free(RV); free(RF); free(RM); RV = malloc(cap_ * 3 * sizeof(F));
   for (long k = 0; k < nz - 1; k++) for (long j = 0; j < ny - 1; j++) for (long i = 0; i < nx - 1; i++) {
     F c[8]; int s = 0; for (int q = 0; q < 8; q++) { c[q] = D[ID(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))]; s |= (c[q] < 0) << q; } if (s == 0 || s == 255) continue;
-    static const int E[12][2] = {{0,1},{2,3},{4,5},{6,7},{0,2},{1,3},{4,6},{5,7},{0,4},{1,5},{2,6},{3,7}}; F p[3] = {0, 0, 0}; int m = 0;
-    for (int e = 0; e < 12; e++) { int A = E[e][0], Q = E[e][1]; if ((c[A] < 0) == (c[Q] < 0)) continue; F t = c[A] / (c[A] - c[Q]); p[0] += (A & 1) + t * ((Q & 1) - (A & 1)); p[1] += ((A >> 1) & 1) + t * (((Q >> 1) & 1) - ((A >> 1) & 1)); p[2] += (A >> 2) + t * ((Q >> 2) - (A >> 2)); m++; }
-    if (nv >= cap_) { cap_ *= 2; RV = realloc(RV, cap_ * 3 * sizeof(F)); } RV[3 * nv] = gx[i] + (gx[i + 1] - gx[i]) * p[0] / m; RV[3 * nv + 1] = gy[j] + (gy[j + 1] - gy[j]) * p[1] / m; RV[3 * nv + 2] = gz[k] + (gz[k + 1] - gz[k]) * p[2] / m; V[ID(i, j, k)] = nv++; }
+    static const int E[12][2] = {{0,1},{2,3},{4,5},{6,7},{0,2},{1,3},{4,6},{5,7},{0,4},{1,5},{2,6},{3,7}}, K[6][4] = {{0,1,3,2},{4,5,7,6},{0,1,5,4},{2,3,7,6},{0,2,6,4},{1,3,7,5}}, KE[6][4] = {{0,5,1,4},{2,7,3,6},{0,9,2,8},{1,11,3,10},{4,10,6,8},{5,11,7,9}};
+    /* two walls that pass through one cell have a point each (with one for both they stood glued along an edge, and no weaving unfolds that): the crossings are strung face by face, and where a face
+       is crossed four times the field at its middle says which of the two goes through, the clay or the air */
+    int g[12]; for (int e = 0; e < 12; e++) g[e] = e;
+    for (int h = 0; h < 6; h++) { const int *o = K[h], *u = KE[h]; int cr = 0; for (int t = 0; t < 4; t++) cr += (c[o[t]] < 0) != (c[o[(t + 1) & 3]] < 0); if (!cr) continue; int meio = 0;
+      if (cr == 4) { F x = 0, y = 0, z = 0; for (int t = 0; t < 4; t++) { x += gx[i + (o[t] & 1)]; y += gy[j + ((o[t] >> 1) & 1)]; z += gz[k + (o[t] >> 2)]; } meio = campo_(x / 4, y / 4, z / 4, 0) < 0; }
+      int q0 = -1; for (int t = 0; t < 4; t++) { int A, Q; if (cr == 4) { if ((c[o[t]] < 0) == meio) continue; A = u[(t + 3) & 3]; Q = u[t]; } else { if ((c[o[t]] < 0) == (c[o[(t + 1) & 3]] < 0)) continue; if (q0 < 0) { q0 = u[t]; continue; } A = q0; Q = u[t]; } A = g[A]; Q = g[Q]; for (int e = 0; e < 12; e++) if (g[e] == Q) g[e] = A; } }
+    int nc = 0; V[ID(i, j, k)] = nv;
+    for (int r = 0; r < 12; r++) { F p[3] = {0, 0, 0}; int m = 0;
+      for (int e = 0; e < 12; e++) { int A = E[e][0], Q = E[e][1]; if (g[e] != r || (c[A] < 0) == (c[Q] < 0)) continue; F t = c[A] / (c[A] - c[Q]); p[0] += (A & 1) + t * ((Q & 1) - (A & 1)); p[1] += ((A >> 1) & 1) + t * (((Q >> 1) & 1) - ((A >> 1) & 1)); p[2] += (A >> 2) + t * ((Q >> 2) - (A >> 2)); m++; if (nc) W[ID(i, j, k)] |= nc << 2 * e; }
+      if (!m) continue; if (nv >= cap_) { cap_ *= 2; RV = realloc(RV, cap_ * 3 * sizeof(F)); } RV[3 * nv] = gx[i] + (gx[i + 1] - gx[i]) * p[0] / m; RV[3 * nv + 1] = gy[j] + (gy[j + 1] - gy[j]) * p[1] / m; RV[3 * nv + 2] = gz[k] + (gz[k + 1] - gz[k]) * p[2] / m; nv++; nc++; } }
   long cf = nv * 2 + 16, f = 0; RF = malloc(cf * 4 * sizeof(int));
   for (long k = 1; k < nz - 1; k++) for (long j = 1; j < ny - 1; j++) for (long i = 1; i < nx - 1; i++) { F a = D[ID(i, j, k)];
     for (int e = 0; e < 3; e++) { F b = D[ID(i + (e == 0), j + (e == 1), k + (e == 2))]; if ((a < 0) == (b < 0)) continue; int q[4];
-      if (e == 0) { q[0] = V[ID(i, j - 1, k - 1)]; q[1] = V[ID(i, j, k - 1)]; q[2] = V[ID(i, j, k)]; q[3] = V[ID(i, j - 1, k)]; } else if (e == 1) { q[0] = V[ID(i - 1, j, k - 1)]; q[1] = V[ID(i - 1, j, k)]; q[2] = V[ID(i, j, k)]; q[3] = V[ID(i, j, k - 1)]; } else { q[0] = V[ID(i - 1, j - 1, k)]; q[1] = V[ID(i, j - 1, k)]; q[2] = V[ID(i, j, k)]; q[3] = V[ID(i - 1, j, k)]; }
+      if (e == 0) { q[0] = DE(i, j - 1, k - 1, 3); q[1] = DE(i, j, k - 1, 2); q[2] = DE(i, j, k, 0); q[3] = DE(i, j - 1, k, 1); } else if (e == 1) { q[0] = DE(i - 1, j, k - 1, 7); q[1] = DE(i - 1, j, k, 5); q[2] = DE(i, j, k, 4); q[3] = DE(i, j, k - 1, 6); } else { q[0] = DE(i - 1, j - 1, k, 11); q[1] = DE(i, j - 1, k, 10); q[2] = DE(i, j, k, 8); q[3] = DE(i - 1, j, k, 9); }
       if (q[0] < 0 || q[1] < 0 || q[2] < 0 || q[3] < 0) continue; if (f >= cf) { cf *= 2; RF = realloc(RF, cf * 4 * sizeof(int)); } if (a < 0) { for (int u = 0; u < 4; u++) RF[4 * f + u] = q[u]; } else { for (int u = 0; u < 4; u++) RF[4 * f + u] = q[3 - u]; } f++; } }
-  free(D); free(V); RNV = nv; RNF = f; *nf = f; return nv;
+  free(D); free(V); free(W); RNV = nv; RNF = f; *nf = f; return nv;
 }
 /* the points onto the true skin (a crease is found, not rounded), their way out and what they are */
 void toma(F *v, F *n, int *m, int *f, F passo, long voltas) {

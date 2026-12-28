@@ -13,6 +13,20 @@
 //  quem está fora está fora pela causa que o mundo tem — o
 //  trabalho, o mar, a guerra, a festa, a cadeia —, lida, nunca
 //  inventada (G.Lar.why, G.Lar.roster).
+//
+//  O que uma casa sabe de si (os interiores 3, a onda B; puro, e
+//  cada um com o seu vazio num save de antes):
+//    L.comodos(b)  [{ id, andar, porta, fam: [ids], camas: [[peça,
+//                  lugar]] }] — de quem é cada cômodo; até haver o
+//                  lote (b.lote), um só, de todos;
+//    L.nasceu(b)   { como, dia, quem } ou null — como a casa nasceu:
+//                  'povo', 'maos', 'comprada', 'dada', 'aluguel';
+//    L.riscos(b)   { id: [o ano em que chegou, o ano em que saiu ou 0] }
+//                  — as alturas das crianças no batente, até doze;
+//    L.lote(b)     { família: cômodo };
+//    L.uso(b)      { bem: [quanto, o dia] } — o que se gastou;
+//    L.mudou(v)    o código da última mudança de alguém, ou ''.
+//  Quem os escreve é só o act-casa.js; quem os lê lê por aqui.
 // ============================================================
 (function (G) {
   const A = G.Act, D = G.Depot; if (!A || !D) return;
@@ -199,14 +213,14 @@
     return t;
   }
   // (in: the house's jar, if one came home with it, is already in the house — setTask, by G.Life.jarHome, L-300. From the door: in,
-  // and the walk to one's place before the evening at home goes on — D-765)
-  function arrive(v, t, h) { if (v.inside !== h.id && G.Vg.enter) G.Vg.enter(v, h, t); else v.inside = h.id; t.st = 2; v.actT = 0; v.moving = false; v.path = null; }
+  // and the walk to one's place before the evening at home goes on — D-765 —; from another place of the house, the walk to this one)
+  function arrive(v, t, h) { G.Vg.goIn(v, h, t); t.st = 2; v.actT = 0; v.moving = false; v.path = null; }
   // (the place at home one takes for what one does there — the table for the supper, the fire for the pot, one's own bed ill —
   // is one's own while one is at it: In.hold, D-762; taken again when what one does changes)
   function seat(v, t, h) {
     const In = G.Interiors; if (!In || !In.hold || t.hw === t.what) return; t.hw = t.what;
     In.unhold(v); const w = L.want(v, h); if (!w || !w.use) return;
-    In.hold(v, h, w.use, w.item ? Lst => Lst.find(p => p.item === w.item) || Lst[0] : null);
+    G.Vg.goIn(v, h, t, w.use, { choose: w.item ? Lst => Lst.find(p => p.item === w.item) || Lst[0] : null }); // (and the walk to it, D-1040)
   }
   // (the meal of need over, or nothing left to eat: the evening at home weighs its own — L-774)
   function mealDone(t) { if (t.meal) { t.meal = 0; t.pri = pri(t.what); } }
@@ -219,15 +233,14 @@
     if (!livable(h) || v.home !== h.id || !WHAT[t.what]) return H.end(v);
     if (t.st === 0) {
       if (v.inside === h.id) return arrive(v, t, h);
-      const [fx, fy] = G.Village.frontTile(h);
-      if (!H.goto(v, fx, fy, true)) { noWay.set(v.id, S.clock); return H.end(v); }
+      if (!G.Vg.gotoDoor(v, h)) { noWay.set(v.id, S.clock); return H.end(v); }
       t.st = 1; return;
     }
     // (in only from its door: a way that ended away from it is no way in — the way again, twice, then the errand ends, L-231)
     if (t.st === 1) { if (H.move(v, dt)) { if (!G.Vg.atDoor || G.Vg.atDoor(v, h, G.Vg.IN_R)) arrive(v, t, h); else if ((t.re = (t.re || 0) + 1) <= 2) t.st = 0; else { noWay.set(v.id, S.clock); H.end(v); } } else if (t.age > 60) H.end(v); return; }
     v.moving = false; v.path = null;
-    if (G.Vg.entering && G.Vg.entering(v)) { v.act = ''; return; } // (walking from the door to one's place)
-    seat(v, t, h);
+    if (G.Vg.onWay(v)) { v.act = ''; return; } // (walking from the door to one's place, or from one to another)
+    seat(v, t, h); if (G.Vg.onWay(v)) { v.act = ''; return; }
     const night = G.isNight();
     switch (t.what) {
       case 'acamado': {
@@ -372,6 +385,28 @@
     return out;
   };
 
+  // ------------------------------ whose each room is, and what a house knows of itself (the interiors 3, wave B) ------------------------------
+  // the rooms of a building where people live, each with whose it is: [{ id, andar (its storey), porta (the door that shuts it, the
+  // plan's id), fam: [ids], camas: [[piece, place]] }]. Until the lots are drawn (b.lote, { family: room }: the wave's front B1) a
+  // house is one room, everybody's: with every bed of its plan. Pure, asked of the plan as it is
+  L.comodos = function (b) {
+    const S = G.S, In = G.Interiors; if (!S || !b || !b.built) return []; const fam = [];
+    for (const v of S.villagers.values()) if (v.home === b.id) fam.push(v.id);
+    const p = In && b.ip ? In.plan(b) : null; const camas = p && p.ok ? In.beds(b).places.map(q => [q.it.id, q.q]) : [];
+    return [{ id: 0, andar: p && p.ok ? p.entryLv || 0 : 0, porta: p && p.entrance ? p.entrance.door : null, fam: fam.sort((x, y) => x - y), camas }];
+  };
+  // (what a house keeps of its own life, each with the empty value a save of before has — nothing is shown of it —: how it was born,
+  // { como: 'povo' | 'maos' | 'comprada' | 'dada' | 'aluguel', dia, quem }; the marks of the children on its door post,
+  // { id: [the year they came, the year they left or 0] }, twelve at the most; whose room each family's is, { family: room }; what was
+  // used of each good, { good: [how much, the day] }. Written by the wave's front B1 — js/act-casa.js —, read by everyone here)
+  const NADA = Object.freeze({});
+  L.nasceu = b => (b && b.nasceu) || null;
+  L.riscos = b => (b && b.riscos) || NADA;
+  L.lote = b => (b && b.lote) || NADA;
+  L.uso = b => (b && b.uso) || NADA;
+  // (the code of a person's last move — v.moves[i][2] —, never its prose; '' where none was kept)
+  L.mudou = v => { const M = v && v.moves; const m = M && M.length ? M[M.length - 1] : null; return (m && m[2]) || ''; };
+
   // ------------------------------ the place at home: what each one wants of the plan ------------------------------
   // (for the interiors' one share-out of places, In.places: the rule of the houses and of the temple — pure, asked only of
   // those the world has inside the building, in the step and in the frame alike. A use in order of liking, the 3D's state and
@@ -424,7 +459,9 @@
       const m = [S.villagers.get(v.mother), S.villagers.get(v.carrier), S.villagers.get(v.father)].find(o => o && here.has(o.id) && o.age >= 14);
       if (m) withM.set(v.id, m.id);
     }
-    return { order, pair, with: withM, crib, floor };
+    // (in a seat of power the first to choose is who governs: the bed of state is theirs — L-2326)
+    const r = G.Casa && G.Casa.lordOf ? G.Casa.lordOf(b) : null, lord = r && here.has(r.id) && order.includes(r.id) ? r.id : 0; if (lord) { order.splice(order.indexOf(lord), 1); order.unshift(lord); }
+    return { order, pair, with: withM, crib, floor, lord };
   };
   // (the great doors of a temple stand open by day while its town has a priest at home to keep it: the god looks out to the altar in the court and
   // the daylight comes in to the image — D-1251; by night, and with none, the common rule of the hour)
@@ -565,7 +602,7 @@
           if (!b || !b.built || b.type !== 'temple') continue;
           const t = { type: 'pray', pri: 0.6, st: 2, b: b.id, inT: b.id, priest: !!e[6], kind: 'pray' };
           G.Vg.setTask(v, t); if (v.task !== t) continue;
-          v.x = e[2]; v.y = e[3]; v.path = null; v.moving = false; v.inside = b.id; v.actT = Number.isFinite(e[7]) ? e[7] : 0;
+          G.Vg.putIn(v, b, 'save'); v.x = e[2]; v.y = e[3]; v.actT = Number.isFinite(e[7]) ? e[7] : 0;
           continue;
         }
         if (e[1] && !livable(b)) continue; // (the house is gone, or a ruin: at the door, as the save left them)
@@ -575,8 +612,8 @@
         else if (WHAT[k] && b && b.id === v.home) { t = { type: 'lar', what: k, home: b.id, pri: pri(k), st: 2, stay: b.id, kind: 'lar' }; if (e[6]) t.ate = 1; if (Number.isFinite(e[7]) && e[7] > 0) t.w = e[7]; }
         if (!t) continue;
         G.Vg.setTask(v, t); if (v.task !== t) continue;
-        v.x = e[2]; v.y = e[3]; v.path = null; v.moving = false;
-        v.inside = b ? b.id : 0; v.sleeping = !!e[4];
+        if (b) G.Vg.putIn(v, b, 'save'); else G.Vg.putOut(v, 'save');
+        v.x = e[2]; v.y = e[3]; v.path = null; v.moving = false; v.sleeping = !!e[4];
       }
       ix = null;
     },

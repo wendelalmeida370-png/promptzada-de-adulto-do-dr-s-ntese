@@ -191,13 +191,13 @@
   // ------------------------------ the pay ------------------------------
   // per crate delivered: a part of what it is worth, from the treasury to the carrier's house (or purse); no coin in the
   // treasury, it is owed and paid when there is; a people without coin gives a ration of the store instead
-  P.payOf = (k, n) => Math.max(0.1, r2((E.PRICE[k] || 0.3) * n * 0.12));
+  P.payOf = (k, n, x) => Math.max(0.1, r2(G.Dinheiro.preco(x, k) * n * 0.12)); // (x: whose quay)
   function pay(op, v, k, n, root, share) {
     const S = S_(); const f = G.Fac.get(op.fac); if (!f || !v) return 0;
     const payee = v.home && D.exists('h:' + v.home) ? 'h:' + v.home : 'p:' + v.id;
     const pd = op.data.paid || (op.data.paid = {}), ow = op.data.owed || (op.data.owed = {});
     if (E.coinage(f.id)) {
-      const due = r2(P.payOf(k, n) * (share || 1));
+      const due = r2(P.payOf(k, n, f) * (share || 1));
       const r = D.move('f:' + f.id, payee, 'moedas', due, { op: op.id, code: 'paga', by: v.id, key: 'paga:' + root + ':' + v.id });
       if (r.ok) { pd[v.id] = r2((pd[v.id] || 0) + due); f.eco.wages = (f.eco.wages || 0) + due; return due; }
       ow[v.id] = r2((ow[v.id] || 0) + due); return 0;
@@ -222,7 +222,7 @@
   function drop(op, v, why) {
     const c = v.carry; if (!c || c.op !== op.id) return;
     const S = S_(); const dock = S.buildings.get(op.at); const dest = P.destOf(op);
-    if (dest) { const [fx, fy] = G.Village.frontTile(dest); if (G.dist(v.x, v.y, fx, fy) < 1.6) { const nmL = loadName(c, v), k = c.k; const r = D.move('v:' + v.id, op.to, c.k, c.n, { op: op.id, code: 'depositar', by: v.id, key: 'dep:' + nmL }); if (r.ok && !v.carry) { pay(op, v, k, r.n, nmL); return; } } }
+    if (dest) { if (G.Vg.atDoor(v, dest, 1.6)) { const nmL = loadName(c, v), k = c.k; const r = D.move('v:' + v.id, op.to, c.k, c.n, { op: op.id, code: 'depositar', by: v.id, key: 'dep:' + nmL }); if (r.ok && !v.carry) { pay(op, v, k, r.n, nmL); return; } } }
     if (dock && dock.type === 'doca') { const p = crateSpot(dock); if (G.dist(v.x, v.y, p[0], p[1]) < 2.5) { const r = D.move('v:' + v.id, 'q:' + dock.id, c.k, c.n, { op: op.id, code: 'devolveu', by: v.id }); if (r.ok) return; } }
     D.drop('v:' + v.id, c.k, c.n, v.x, v.y, { op: op.id, code: why === 'morte' ? 'caiu' : 'pousou', by: v.id, fac: op.fac });
     A.log(op, 'pousou', v.id, why || '');

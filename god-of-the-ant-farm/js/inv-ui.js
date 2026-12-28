@@ -142,7 +142,8 @@
     const v = G.Possess.body(); if (!panel || !v) return;
     const I = Inv(); const list = I.list(v); const e = I.equipOf(v); const w = I.weight(v), cap = I.cap(v);
     const st = I.storeNear(v); const ground = I.near(v);
-    const s = JSON.stringify([list.map(x => [x.k, x.n, x.on]), e, v.carry ? [v.carry.k, v.carry.n] : 0, st ? st.id : 0, ground.map(o => [o.g, o.k, o.n]), sel, cap, st ? G.Fac.get(G.Fac.idOfV(v)).stock.ferramentas + ':' + G.Fac.get(G.Fac.idOfV(v)).stock.armas : 0]);
+    const din = G.BolsaUI ? G.BolsaUI.linha(v) : ''; // (the coins: the house's, the purse's, what the hands carry — bolsa-ui.js)
+    const s = JSON.stringify([din, list.map(x => [x.k, x.n, x.on]), e, v.carry ? [v.carry.k, v.carry.n] : 0, st ? st.id : 0, ground.map(o => [o.g, o.k, o.n]), sel, cap, st ? G.Fac.get(G.Fac.idOfV(v)).stock.ferramentas + ':' + G.Fac.get(G.Fac.idOfV(v)).stock.armas : 0]);
     if (!force && s === sig) return; sig = s;
     const held = I.held(v);
     // (what is in no place: the grid; the placed ones show on the body, and in the grid dimmed with their count)
@@ -153,7 +154,7 @@
     let h = `<button class="x" data-a="close" title="Fechar (${esc(G.Input3D.label('inventario'))} ou Esc)">×</button>
       <div class="iv-head"><h3>Mochila e equipamento</h3><div class="sub">${esc(v.name)} · leva até ${String(cap).replace('.', ',')} kg${v.carry && v.carry.n > 0 ? ` · nas mãos: ${esc(G.Eco.name(v.carry.k))}` : ''}</div></div>
       <div class="iv-body"><div class="iv-doll">${DOLL}${It().SLOTS.map(s2 => slotHTML(s2, e, held, v)).join('')}</div>
-      <div class="iv-bag"><div class="iv-wt${over ? ' over' : ''}"><span>Peso</span><i><b style="width:${Math.min(100, cap ? w / cap * 100 : 100).toFixed(1)}%"></b></i><span>${(Math.round(w * 10) / 10).toString().replace('.', ',')} / ${String(cap).replace('.', ',')} kg${over ? ' · pesado demais' : ''}</span></div>
+      <div class="iv-bag">${din}<div class="iv-wt${over ? ' over' : ''}"><span>Peso</span><i><b style="width:${Math.min(100, cap ? w / cap * 100 : 100).toFixed(1)}%"></b></i><span>${(Math.round(w * 10) / 10).toString().replace('.', ',')} / ${String(cap).replace('.', ',')} kg${over ? ' · pesado demais' : ''}</span></div>
       <div class="iv-grid" data-drop="bag">${cells.join('')}</div>
       <div class="iv-drops"><div class="iv-zone" data-drop="chao">Largar no chão</div>${st ? '<div class="iv-zone" data-drop="armazem">Devolver ao armazém</div>' : ''}</div></div>
       <div class="iv-card"></div></div>`;
@@ -285,10 +286,11 @@
     upT -= rdt || 0; if (upT > 0) return; upT = 0.15;
     // (the first time a life is lived with things: what the body carries, and how to open the bag — once a body)
     if (v.id !== lastBody) { lastBody = v.id; sig = ''; barSig = ''; }
-    if (!told.has(v.id) && Inv().real(v)) { told.add(v.id); const L = Inv().list(v); if (L.length) G.IncUI.toast(`Você leva ${L.slice(0, 3).map(x => It().nome(x.k, x.n)).join(', ')}${L.length > 3 ? '…' : ''} — ${G.Input3D.touch ? 'toque na mochila, no fim da barra de baixo, para abri-la' : G.Input3D.label('inventario') + ' abre a mochila'}.`, 5); } // (the phone has no keys: its bag is the button at the end of the quick bar, L-2272)
+    const dica = G.IncUI.hud().querySelector('.ih-hint'), lendo = !!dica && !dica.classList.contains('hidden') && dica.offsetParent !== null;
+    if (!told.has(v.id) && Inv().real(v) && !(G.Input3D.touch && lendo)) { told.add(v.id); const L = Inv().list(v); if (L.length) G.IncUI.toast(`Você leva ${L.slice(0, 3).map(x => It().nome(x.k, x.n)).join(', ')}${L.length > 3 ? '…' : ''} — ${G.Input3D.touch ? 'toque na mochila, embaixo, para ver tudo' : G.Input3D.label('inventario') + ' abre a mochila'}.`, 5); } // (the phone has no keys: its bag is the button at the end of the quick bar, L-2272)
     renderBar(); if (open) render();
     // (the keys' hint of the first seconds of a life sits where the bar does: the bar comes in as it goes)
-    const hint = G.IncUI.hud().querySelector('.ih-hint'); if (bar) bar.classList.toggle('later', !!hint && !hint.classList.contains('hidden') && hint.offsetParent !== null && !open);
+    if (bar) bar.classList.toggle('later', lendo && !open);
   };
   // (the body's screen's own frame carries this one: the same beat, the same pause — the frames the proofs drive by hand too)
   const frame0 = G.IncUI.frame;

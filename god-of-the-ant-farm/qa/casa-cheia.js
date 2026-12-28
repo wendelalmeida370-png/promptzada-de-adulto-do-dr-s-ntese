@@ -1,5 +1,5 @@
 // casa-cheia: «a casa cheia que não esvazia» (L-718; Bairros Vivos, o agente H — D-220 a D-224), em Node, num mundo pronto (a
-// «cidade» por padrão — quatro cidades de moeda, pequena e rápida —; `node qa/casa-cheia.js metropole` para a metrópole).
+// «vitrine» por padrão — seis cidades de moeda, pequena e rápida —; `node qa/casa-cheia.js metropole` para a metrópole).
 // A família que não cabe mais nas camas da casa em que mora (ou o casal na casa cheia dos outros) e não junta o preço de um teto
 // tem duas estradas (act-casa.js): a casa vazia do povo, dada pelo que a família tem além do pouco que guarda (D-221); e, depois
 // de K.HANDS_DAYS dias juntando sem chegar ao preço, a cabana levantada com as próprias mãos — os crescidos da família são os
@@ -41,7 +41,7 @@
 process.chdir(__dirname);
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true, extra: ['js/space.js', 'js/possess.js', 'qa/casa-cheia-inv.js', 'qa/casa-cheia2-inv.js'] });
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; const MUNDO = process.argv[2] || process.env.MUNDO || 'cidade';
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null; const MUNDO = process.argv[2] || process.env.MUNDO || 'vitrine'; // (six towns of coin: the ready city of today has one, and its cases found no two families — T-2259)
 const hr = process.hrtime.bigint(); const ms = () => Number((process.hrtime.bigint() - hr) / 1000000n);
 const fails = [];
 const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | casa-cheia ${name} | ${info}`); if (!c) fails.push(name); return c; };
@@ -954,18 +954,22 @@ run('c22', () => {
   // between the two is found; with none, and a ruler with no parents in the world — a founder —, the ruler is made older)
   const idade = (m, n) => { m.age = n; if (m.born !== undefined) m.born = S.day - n; };
   const anos = m => (m.born !== undefined ? S.day - m.born : m.age); // (as the checker counts them)
-  const cand = ela && ele ? [...S.villagers.values()].filter(m => anos(m) >= 29 && m.age < 46 && daqui(m) && m.id !== ela.mother && m.id !== ela.father && m.id !== ele.mother && m.id !== ele.father).sort((x, y) => anos(x) - anos(y) || x.id - y.id) : [];
+  const cand = ela && ele ? [...S.villagers.values()].filter(m => anos(m) >= 31 && m.age < 48 && daqui(m) && m.id !== ela.mother && m.id !== ela.father && m.id !== ele.mother && m.id !== ele.father).sort((x, y) => anos(x) - anos(y) || x.id - y.id) : [];
   const filho = cand.find(m => anos(r) - anos(m) >= 12) || (!r.mother && !r.father ? cand[0] : null) || null;
   // (a brother or a sister of the ruler, made so by the test's hand — the same mother —, where no one of the capital fits
   // between the ruler's years and the girl's as a child of the ruler: the niece is of the seat as the granddaughter is)
   const mae = r.mother ? P(r.mother) : null; const irmao = !filho && r.mother ? cand.find(m => !mae || anos(mae) - anos(m) >= 12) || null : null;
   const pai = filho || irmao;
-  if (ela && ele && !pai) { console.log(`(c22i sem caso em ${o3.set.name}: ninguém da capital cabe, pelos anos, entre ${r.name} (${Math.floor(anos(r))}) e uma moça de 16 como filho ou irmão de quem governa)`); return; }
+  if (ela && ele && !pai) { console.log(`(c22i sem caso em ${o3.set.name}: ninguém da capital cabe, pelos anos, entre ${r.name} (${Math.floor(anos(r))}) e uma moça de 18 como filho ou irmão de quem governa)`); return; }
   if (!ok('c22i a neta (ou a sobrinha) de quem governa, e o par dela', !!ela && !!ele && !!pai, ela && ele && pai ? `${ela.name} #${ela.id} feita filha de ${pai.name} (${Math.floor(pai.age)}), e ${pai.name} ${filho ? (pai.g === 'f' ? 'filha' : 'filho') : (pai.g === 'f' ? 'irmã' : 'irmão')} de ${r.name}, pela mão da prova; ela é posta na sede e casada com ${ele.name} #${ele.id}, que fica na ${lado(S.buildings.get(ele.home))} dos pais` : 'faltam dois jovens de duas casas na capital')) return;
-  idade(ela, Math.max(ela.age, 16.5)); idade(ele, Math.max(ele.age, 17));
+  idade(ela, Math.max(ela.age, 18.5)); idade(ele, Math.max(ele.age, 19)); // (grown, both: the couple's door is for who is eighteen, D-1196)
   if (filho) { if (anos(r) - anos(pai) < 12) idade(r, anos(pai) + 12.5); if (r.g === 'f') pai.mother = r.id; else pai.father = r.id; if (!(r.kids || (r.kids = [])).includes(pai.id)) r.kids.push(pai.id); }
   else { pai.mother = r.mother; if (mae && !(mae.kids || (mae.kids = [])).includes(pai.id)) mae.kids.push(pai.id); }
+  // (one parent alone, the one the hand gave: her own mother and father let go of her — grown older by the hand, she had a mother ten
+  // years her elder —, and her genome that parent's child's, by the birth's own door)
+  for (const q of [P(ela.mother), P(ela.father)]) if (q && q.kids) q.kids = q.kids.filter(k => k !== ela.id); ela.mother = 0; ela.father = 0;
   if (pai.g === 'f') ela.mother = pai.id; else ela.father = pai.id; if (!(pai.kids || (pai.kids = [])).includes(ela.id)) pai.kids.push(ela.id);
+  if (ela.genoma) ela.genoma = G.Genoma.bornOf(ela, pai.g === 'f' ? pai : null, pai.g === 'f' ? null : pai) || ela.genoma;
   const hEla = S.buildings.get(ela.home); sim(() => { if (ela.task) G.Vg.endTask(ela); if (ele.task) G.Vg.endTask(ele); }); ela.inside = 0; ela.sleeping = false; ela.home = o3.b.id; ela.hh = o3.b.id; if (hEla) hEla.res = mora(hEla).length; o3.b.res = moramS(o3.b).length;
   ela.partner = ele.id; ele.partner = ela.id;
   let saiu = 0; const log0 = V.log; V.log = function (txt) { if (new RegExp('^' + ele.name + ' deixou ').test(String(txt))) saiu++; return log0.apply(this, arguments); };

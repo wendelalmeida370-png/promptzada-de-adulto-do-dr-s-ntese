@@ -191,7 +191,7 @@
       for (const h of houses) { const k = Math.round(h.coin * 0.35 * 100) / 100; const r = G.Depot.use('h:' + h.id, 'moedas', k, { code: 'dragao', mine: true }); if (r.ok) n += r.n; }
       const k = Math.round((f.stock.moedas || 0) * 0.25 * 100) / 100; const r = G.Depot.use('f:' + f.id, 'moedas', k, { code: 'dragao', mine: true }); if (r.ok) n += r.n;
     } else {
-      const k = Math.round((f.stock.ouro || 0) * 0.3 * 100) / 100; f.stock.ouro = (f.stock.ouro || 0) - k; n += k * 6;
+      const k = Math.round((f.stock.ouro || 0) * 0.3 * 100) / 100; const r = G.Depot.use('f:' + f.id, 'ouro', k, { code: 'dragao', mine: true }); if (r.ok) n += r.n * 6;
     }
     n = Math.round(n * 100) / 100;
     d.hoard = Math.round((d.hoard + n) * 100) / 100; d.took = Math.round((d.took + n) * 100) / 100;
@@ -319,7 +319,7 @@
           if (dd < 1.5 || d.t > 12) {
             const n = rob(d, s);
             G.Render && G.Render.shake(0.25);
-            log(n > 0 ? `${d.name} mergulhou sobre ${s.name} e levou ${n >= 2 ? Math.round(n) + ' moedas' : 'o pouco ouro que havia'} nas garras.` : `${d.name} revirou ${s.name} atrás de ouro e não achou nada — o povo ri, de longe.`, 'gold', s.cx, s.cy);
+            log(n > 0 ? `${d.name} mergulhou sobre ${s.name} e levou ${n < 2 ? 'o pouco ouro que havia' : G.Eco.coinage(s.fac) ? G.Moeda.quanto(Math.round(n), G.Fac.get(s.fac)) : 'o ouro do armazém'} nas garras.` : `${d.name} revirou ${s.name} atrás de ouro e não achou nada — o povo ri, de longe.`, 'gold', s.cx, s.cy);
             d.st = 'volta'; d.t = 0;
           }
           break;

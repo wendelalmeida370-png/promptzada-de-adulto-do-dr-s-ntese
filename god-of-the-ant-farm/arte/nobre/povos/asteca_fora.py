@@ -447,7 +447,7 @@ def liso_(prims, h):
 def pinta_(m, lado, tri, dens_id, faz, gaiola=.03, claro=None, **k):
     from tinta import Tela
     import tinta as t
-    leve = f.decima(m if claro is None else claro, tri, uv=True, angulo=60); pc = [f.Peca(dens_id, m, leve, gaiola=gaiola, id=1)]; dens = f.empacota(pc, lado, 4); nomes = tuple(q for q in m.A if q != 'x'); T = Tela(f.grava(pc, lado, nomes, ao=14, ao_longe=1.0, ao_perto=.06), dens if np.isscalar(dens) else 300); g = t.ruido(T.P, .05, 3, 3); T.poe((lin(hexa(REB)) * (1 + (g[..., None] - .5) * .25), .66, 0., (g - .5) * .003)); faz(T, t); T.suja('#3a281c', .75, .12, longe=.45); T.gasta(.45, 1.25); a, n, o = T.fim(); return dict(mapa=[a, n, o], lods=f.lods(pc, None, .16), visto=1)
+    leve = f.decima(m if claro is None else claro, tri, uv=True, angulo=60); pc = [f.Peca(dens_id, m, leve, gaiola=gaiola, id=1)]; dens = f.empacota(pc, lado, 4); nomes = tuple(q for q in m.A if q != 'x'); T = Tela(f.grava(pc, lado, nomes, ao=14, ao_longe=1.0, ao_perto=.06), dens if np.isscalar(dens) else 300); g = t.ruido(T.P, .05, 3, 3); T.poe((lin(hexa(REB)) * (1 + (g[..., None] - .5) * .25), .66, 0., (g - .5) * .003)); faz(T, t); T.suja('#3a281c', .75, .12, longe=.45); T.gasta(.45, 1.25); a, n, o = T.fim(); return dict(mapa=[a, n, o], lods=f.lods(pc, None, .30), visto=1)
 
 
 def inteira(m):

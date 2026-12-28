@@ -238,7 +238,7 @@
   // a save holding a body opens into it (the save hook only says who; the eye comes here)
   function pollWake() { if (G.S && G.S.avatar && G.Main.mode === 'game' && !(G.Skip && G.Skip.on) && !G.Main.modalOpen) M3.wake(); }
   M3.frame = function (rdt) {
-    if (M3.state === 'GOD') { pollWake(); return; }
+    if (M3.state === 'GOD') { pollWake(); G.Fila && G.Fila.pagina(rdt); return; } // (a pack asked for up here opens too: js/fila3d.js, D-1417)
     M3.t += rdt; cClock += rdt;
     const R3 = G.Realm, cam = R3.camera(), IN = G.Avatar.input;
     // the hands: only in the body, with no panel open
@@ -325,7 +325,7 @@
       }
     }
     // (the plans asked for round the body made, a few ms a frame — Interiors' own line: the frame never makes a whole one)
-    if (M3.state !== 'GOD') { G.Space.pump(M3.state === 'INC' ? 3 : 2); R3.frame(rdt, focus, M3.state === 'INC' ? 6 : 12); G.IncUI.frame(rdt); }
+    if (M3.state !== 'GOD') { G.Space.pump((M3.state === 'INC' ? 3 : 2) * (R3.folga || 1)); R3.frame(rdt, focus, M3.state === 'INC' ? 6 : 12); G.IncUI.frame(rdt); }
   };
   function finish(v) {
     M3._zoomed = false;

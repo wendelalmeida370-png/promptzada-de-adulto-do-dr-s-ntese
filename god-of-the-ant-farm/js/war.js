@@ -199,6 +199,7 @@
     if (b.kills) bits.push(`${b.kills} ${b.kills > 1 ? 'inimigos mortos' : 'inimigo morto'}`);
     if (b.captives) bits.push(`${b.captives} ${b.captives > 1 ? 'cativos' : 'cativo'}`);
     if (loot) bits.push(`${loot} em saque`);
+    for (const k in b.loot) if (!MAT[k] && b.loot[k] >= 1) bits.push(`${Math.round(b.loot[k])} de ${mat(k)}`); // (the silver, the drink of a tavern's shelf)
     if (b.lost) bits.push(`${b.lost} ${b.lost > 1 ? 'guerreiros perdidos' : 'guerreiro perdido'}`);
     log(`${b.retreat ? 'Derrotado, o' : 'O'} ataque de ${f.name}${set ? ' a ' + set.name : en ? ' contra ' + en.name : ''} terminou${bits.length ? ': ' + bits.join(', ') : ''}.`, 'war', set ? set.cx : undefined, set ? set.cy : undefined);
   };
@@ -664,7 +665,10 @@
       }
       // (a shelter's barred door holds the one at it till it gives — D-814)
       for (const sh of Wr.shelters) if (sh.door && sh.door(v, t, bd, dt, H)) return;
-      G.Vg.endTask(o); G.Vg.emote(o, 'fear', 2.5);
+      // (driven out of the house: at a run, to the door the enemy is at — once, with what they will do there, to fight or to flee, waiting at it. With no
+      // errand at all who does not fight turned back to hide at every half-step of the skip, and never came out: L-2549. The god's body is the player's: it stays)
+      if (G.S.avatar && G.S.avatar.id === o.id) return;
+      if (!(G.Vg.leaving(o) && o.task && (o.task.type === 'flee' || o.task.type === 'combat'))) { G.Vg.endTask(o, { run: 1 }); Wr.react(o, v); G.Vg.emote(o, 'fear', 2.5); }
       return;
     }
     const d = G.dist(v.x, v.y, o.x, o.y);
@@ -762,7 +766,9 @@
     // (a shelter open nearer than home — or the one one is in —: there, D-813)
     for (const sh of Wr.shelters) { const id = sh.take(v, e); if (id) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', b: id, sh: sh.id, st: v.inside === id ? 2 : 0, stay: v.inside === id ? id : undefined }); G.Vg.emote(v, 'fear', 2.5); return true; } }
     const h = S.buildings.get(v.home);
-    if (h && h.built && h.type !== 'ruin' && G.dist(v.x, v.y, h.x, h.y) < 14 && bd > 9) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide' }); G.Vg.emote(v, 'fear', 2.5); return true; }
+    const la = !!h && v.inside === h.id; // (at home already: there one hides — nobody goes out to come in; with the enemy at three tiles from the bed too: who hid there ran out to the street and into them, L-2289)
+    if (h && h.built && h.type !== 'ruin' && G.dist(v.x, v.y, h.x, h.y) < 14 && (bd > 9 || la)) { H.setTask(v, { type: 'hide', pri: 4.4, kind: 'hide', st: la ? 2 : 0, stay: la ? h.id : undefined });
+      G.Vg.emote(v, 'fear', 2.5); return true; }
     H.flee(v, e.x, e.y, 8, 'war'); G.Vg.emote(v, 'fear', 2.5); return true;
   };
 
@@ -823,6 +829,9 @@
       }
     }
   }
+  // what a band carries off before the food: the stuff of its own people's money, if the enemy's store keeps any — the silver «of the sack»
+  // of the peoples that pay in it (planos/moeda.md, ORIGEM.md 3b) —, one raider's load to a band. Who knows no coin passes it by. Pure
+  function prize(b, en) { const Di = G.Dinheiro, k = Di ? Di.do(b.fac).k : null; return k && Di.quer(b.fac, k) && !(b.loot[k] > 0) && G.Depot.free('f:' + en.id, k) >= 1 ? k : null; }
   function attackActions(v, t, b, set, dt, H) {
     const S = G.S; const en = G.Fac.get(b.enemy);
     // walls first: batter the gate until it gives
@@ -873,10 +882,12 @@
     // (a barred shelter with people in it: the raider who loots or hunts may force its door — D-814)
     for (const sh of Wr.shelters) if (sh.force && sh.force(v, t, b, set, dt, H)) return;
     // loot the stores
-    if ((b.goal === 'saque' || b.goal === 'captura' || b.goal === 'massacre') && !v.carry && en && en.stock.food + en.stock.wood + en.stock.stone >= 1) {
+    if ((b.goal === 'saque' || b.goal === 'captura' || b.goal === 'massacre') && !v.carry && en && (en.stock.food + en.stock.wood + en.stock.stone >= 1 || prize(b, en))) {
       const drop = G.Village.nearestDropoff(set.cx, set.cy, set.id);
       if (drop && drop.set === set.id) {
         if (goFront(v, t, drop, dt, H)) {
+          const q = prize(b, en), D = G.Depot; const pn = q ? Math.floor(Math.min(6, D.free('f:' + en.id, q), D.strength(v) / D.weight(q, 1)) + 1e-6) : 0;
+          if (pn >= 1 && D.move('f:' + en.id, 'v:' + v.id, q, pn, { code: 'saque', by: v.id }).ok) { b.loot[q] = (b.loot[q] || 0) + pn; G.Vg.emote(v, 'happy', 1.5); t.dest = null; return; }
           const k = en.stock.food >= 3 ? 'food' : en.stock.stone >= 3 ? 'stone' : 'wood';
           const n = Math.min(Math.floor(en.stock[k]), 6);
           if (n > 0) { en.stock[k] -= n; v.carry = { k, n }; if (G.Origem) G.Origem.carried('f:' + en.id, 'v:' + v.id, k, n); b.loot[k] += n; G.Vg.emote(v, 'happy', 1.5); } // (the loot keeps where it came from: 20h)
@@ -907,8 +918,8 @@
     if (t.sh) { const sh = shelterOf(t); if (sh) return sh.run(v, t, dt, H); return H.end(v); } // (a shelter's hiding: its own, D-813)
     const S = G.S; const h = S.buildings.get(v.home);
     if (!h || !h.built || h.type === 'ruin') return H.end(v);
-    if (t.st === 0) { const [fx, fy] = G.Village.frontTile(h); if (!H.goto(v, fx, fy, true)) return H.end(v); t.st = 1; }
-    else if (t.st === 1) { v.act = 'run'; if (H.move(v, dt, 1.4)) { t.st = 2; v.inside = h.id; v.act = ''; } }
+    if (t.st === 0) { if (v.inside === h.id) { t.st = 2; return; } if (!G.Vg.gotoDoor(v, h)) return H.end(v); t.st = 1; }
+    else if (t.st === 1) { v.act = 'run'; if (H.move(v, dt, 1.4)) { t.st = 2; G.Vg.goIn(v, h, t); v.act = ''; } }
     else {
       t.chk = (t.chk || 0) - dt;
       if (t.chk <= 0) {

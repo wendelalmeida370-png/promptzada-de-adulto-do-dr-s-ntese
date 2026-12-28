@@ -29,7 +29,8 @@
   // (the shell — from the record and the family alone, the same in every attempt — is the outside: the court, the wings'
   // outer walls storey by storey, the way in, the terrace's parapets, the windows; the inside lays out the rooms, the court's
   // walls and the doors between them, the stair and the things)
-  function block(P) {
+  // (in steps — D-1070 —: a tall block's hundred pieces were one step of tens of milliseconds)
+  function* block(P) {
     const F = P.fam, rec = P.rec, tr = P.tr, L = P.L; const need = (G.BDEF[rec.t] || {}).housing || 0;
     const H = F.H.slice(7); const SV = K.parseV(F.V); const N = SV.n;
     const t = tr.t, ti = Math.min(t, 0.22); const h0 = tr.h0, h1 = tr.h1 || 2.4;
@@ -102,7 +103,7 @@
       P.walls4(lvR, [C[0] - 0.07, C[1] - 0.07, C[2] + 0.07, C[3] + 0.07], 0.14, 0.9, 0, 'parapeito', { frente: C[3] >= I[3] - 1e-6 ? 1 : 0, esquerda: C[0] <= I[0] + 1e-6 ? 1 : 0, direita: C[2] >= I[2] - 1e-6 ? 1 : 0 });
     }
     blockWindows(P);
-    if (P.inside()) return;
+    if (P.inside()) return; yield;
     // ======== the inside: each attempt's own dice ========
     const rooms = { up: [], ground: [] };
     // (a door somewhere along a stretch of wall, its way clear of the stair's corner — the flights come later, but where they
@@ -157,6 +158,7 @@
         if (ids.front !== undefined && ids.right !== undefined) need2(doorAt(frontW, C[2] + ti, I[2], ids.right, ids.front));
         rooms.up.push(...['back', 'left', 'right', 'front'].map(q => ids[q]).filter(x => x !== undefined));
       }
+      yield;
     }
     // the terrace over each wing (the wings' tops meet at the corners: one walk round the court)
     if (SV.top === 'terraco') {
@@ -169,9 +171,9 @@
     }
     // the way up to each storey: the stacked stair in the back wing's corner (and in the front bar's, between bars), on up to
     // the terrace
-    for (let k = 1; k < N; k++) { flight(P, k - 1, k, W.back, 'back'); if (H === 'barras') flight(P, k - 1, k, W.front, 'front'); }
+    for (let k = 1; k < N; k++) { flight(P, k - 1, k, W.back, 'back'); if (H === 'barras') flight(P, k - 1, k, W.front, 'front'); yield; }
     if (SV.top === 'terraco') { flight(P, lvT, lvR, W.back, 'back'); if (H === 'barras') flight(P, lvT, lvR, W.front, 'front'); }
-    furnishBlock(P, rooms, need);
+    yield; yield* furnishBlock(P, rooms, need);
   }
   // the corner a wing's stair column takes (both lanes, their feet and tops) — the foot against the wing's end wall with room
   // for a body before it, off the flight (L-391: at 0.65 m the body had no place there)
@@ -201,7 +203,7 @@
   }
   // the furniture of a block: the households' mats and beds through the wings (the storeys above first), the common
   // hearth, where they eat by it and the pantry on the ground, a chest on every storey; braziers above, if they fit
-  function furnishBlock(P, rooms, need) {
+  function* furnishBlock(P, rooms, need) {
     const tr = P.tr; const rich = P.rec.w >= 2; const kinds = rich ? tr.rich : tr.bed;
     const lvOf = id => P.rooms[id].lv;
     const sides = id => (P.attempt % 2 ? ['fundo', 'frente', 'esquerda', 'direita'] : P.shuffle(['fundo', 'esquerda', 'direita', 'frente']));
@@ -210,9 +212,9 @@
       let g = 0; while (P.places() < upto && g++ < 16) if (!P.place(k, lvOf(id), id, { sides: sides(id) })) break;
     };
     const order = rooms.up.concat(rooms.ground);
-    const beds = () => {
-      for (const id of order) { if (P.places() >= need) break; fill(tr.couple || 'esteira-casal', id, need - 1); for (const k of kinds) fill(k, id, need); }
-      for (const id of order) { if (P.places() >= need) break; fill('esteira-casal', id, need - 1); fill('esteira', id, need); }
+    const beds = function* () {
+      for (const id of order) { if (P.places() >= need) break; fill(tr.couple || 'esteira-casal', id, need - 1); for (const k of kinds) fill(k, id, need); yield; }
+      for (const id of order) { if (P.places() >= need) break; fill('esteira-casal', id, need - 1); fill('esteira', id, need); yield; }
     };
     const fire = () => {
       let lit = false; const f = tr.fire;
@@ -245,7 +247,7 @@
     };
     const core = () => { fire(); keepEat(); };
     const plans = [[core, keep, beds], [keepEat, beds, fire, keep], [core, beds, keep], [keep, core, beds]];
-    for (const step of plans[P.attempt % plans.length]) step();
+    for (const step of plans[P.attempt % plans.length]) { const g = step(); if (In.steps1(g)) yield* g; yield; }
     // (still short: the free stretches left along the walls filled with beds in rows — K.rowOf —, wing by wing, the longest
     // walls first; and the last of all, in the hot lands and where the people sleeps on its flat roofs out of the cold ones,
     // the roof terrace: who does not fit inside sleeps under the stars rather than on the floor. A block that holds its
@@ -254,11 +256,11 @@
       const rk = [tr.couple || 'esteira-casal'].concat(kinds, ['esteira-casal', 'esteira']).filter(k => k && In.ITEMS[k] && !In.ITEMS[k].per);
       const wl = (R, s) => (s === 'fundo' || s === 'frente' ? R.r[2] - R.r[0] : R.r[3] - R.r[1]);
       const roofTo = rooms.terr && (P.rec.cl === 'q' || (tr.roofSleep && P.rec.cl !== 'f')) ? rooms.terr : [];
-      for (const id of order.concat(roofTo)) { const R = P.rooms[id]; if (!R || R.circ || P.places() >= need) continue; for (const s of ['fundo', 'esquerda', 'direita', 'frente'].sort((a, b) => wl(R, b) - wl(R, a))) { if (P.places() >= need) break; K.rowOf(P, id, s, rk, need); } }
+      for (const id of order.concat(roofTo)) { const R = P.rooms[id]; if (!R || R.circ || P.places() >= need) continue; for (const s of ['fundo', 'esquerda', 'direita', 'frente'].sort((a, b) => wl(R, b) - wl(R, a))) { if (P.places() >= need) break; K.rowOf(P, id, s, rk, need); } yield; }
     }
     // (a brazier for each storey above, and a chest, where they still go)
-    P.opt(() => { for (const id of rooms.up) P.place('braseiro', lvOf(id), id); });
-    eatUp();
+    for (const id of rooms.up) { P.opt(() => { P.place('braseiro', lvOf(id), id); }); yield; }
+    eatUp(); yield;
     P.opt(() => { for (const id of rooms.ground) if (!P.items.some(it => it.room === id && In.ITEMS[it.kind].min && In.ITEMS[it.kind].min.comer)) eatIn(id, EAT.slice(0, 2)); });
   }
   K.blockWindows = blockWindows; // (for the palace's wings: int-palacio.js)

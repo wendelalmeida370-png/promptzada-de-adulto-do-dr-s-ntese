@@ -75,9 +75,9 @@
         <div class="ih-touch hidden"><div class="ih-stick"><i></i></div><div class="ih-tb"></div></div>
       </div>
       <div id="inc-label" class="hidden"></div>
+      <div id="inc-banner" class="hidden"></div>
       <div id="inc-card" class="panel hidden"></div>
       <div id="inc-menu" class="panel hidden"></div>
-      <div id="inc-banner" class="hidden"></div>
       <div id="inc-hurt"><i></i></div>
       <div id="inc-death" class="hidden"></div>
       <div id="inc-fade"></div>`;
@@ -94,27 +94,53 @@
     // (the cards and the menu are the mouse's: a click there is not a look-around)
     for (const el of [card, menu]) el.addEventListener('mousedown', e => e.stopPropagation());
   };
-  IU.show = function (on) { if (!root) return; hud.classList.toggle('hidden', !on); if (on) { hintT = 14; } if (!on) { label.classList.add('hidden'); } };
+  IU.show = function (on) { if (!root) return; hud.classList.toggle('hidden', !on); if (on) { hintT = 14; if (G.Input3D.touch) IU.touchOn(); } if (!on) { label.classList.add('hidden'); } };
   IU.touchOn = () => { if (root) hud.querySelector('.ih-touch').classList.remove('hidden'); };
   // (the thumb's knob where the thumb is, to the ring's edge; past the ring — the sprint — the ring glows)
-  IU.stick = function (s) { if (!stickEl) return; stickEl.classList.toggle('on', !!s); if (s) { stickEl.style.left = (s.ox - 60) + 'px'; stickEl.style.top = (s.oy - 60) + 'px'; stickEl.firstChild.style.transform = `translate(${(s.vx !== undefined ? s.vx : s.x) * 40}px, ${(s.vy !== undefined ? s.vy : s.y) * 40}px)`; stickEl.classList.toggle('run', !!s.run); } };
+  let stickSeen = false; // (the player's, not a world's: who has pushed the ring once knows where it is)
+  IU.stick = function (s) { if (!stickEl) return; stickEl.classList.toggle('on', !!s); if (s) { stickSeen = true; stickEl.classList.remove('ghost'); stickEl.style.left = (s.ox - 60) + 'px'; stickEl.style.top = (s.oy - 60) + 'px'; stickEl.firstChild.style.transform = `translate(${(s.vx !== undefined ? s.vx : s.x) * 40}px, ${(s.vy !== undefined ? s.vy : s.y) * 40}px)`; stickEl.classList.toggle('run', !!s.run); } };
   // ------------------------------ the fingers' buttons (20b, D-355) ------------------------------
   // built from Input3D's registry of buttons (each action brings its own: the jump, the hands, the sprint, the dodge, the crouch,
   // the target; the second wave the blow and the guard), shown when their moment is — asked a few times a second —, laid round
   // the right thumb in the order they come; the menu in the corner. A held one is pressed and let go with the finger; a toggle
   // shows whether it is on
+  // the signs of the thumb's buttons (D-1077): little figures as on a painted vase — a filled head, the limbs in one stroke —, read before the word under them. Drawn by us, on a grid of 24
+  const SINAL = (() => {
+    const T = 'fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"', F = 'fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
+    return {
+      pular: `<circle cx="13.1" cy="4.3" r="2.05" fill="currentColor"/><path d="M12.5 8.1L11 13.2M12.4 8.6L8.3 6.4 6.6 3.4M12.5 8.6L16.9 7.6 19 4.4M11 13.2L14.9 14.9 13.7 18.7M11 13.2L8 16.2 4.6 15.2" ${T}/><path d="M7.2 21.6h3.2M13 21.6h4.6" ${F} opacity=".6"/>`, // the leap: arms up, a knee drawn, the ground left behind
+      correr: `<circle cx="15.9" cy="4.2" r="2.05" fill="currentColor"/><path d="M14.2 7.7L11.2 13M14 8.3L10 8 8 11M14 8.4L16.4 11.3 19.6 10.3M11.2 13L14.9 15.5 14.4 20.4M11.2 13L9.3 16.8 4.9 17" ${T}/><path d="M2.4 8.4h3.6M1.8 12h3" ${F} opacity=".6"/>`, // the run: the body thrown forward
+      esquivar: `<circle cx="8.2" cy="5.6" r="2.05" fill="currentColor"/><path d="M9.4 9L12.6 14.2M9.6 9.4L5.6 11.6M9.9 9.7L13.6 9.2M12.6 14.2L9.6 17 9.9 21M12.6 14.2L16.6 16.4 17.6 20.6" ${T}/><path d="M14.2 3.2C18 3.6 20.6 6.4 20.9 10.4M18.5 8.9L21 10.9 22.8 8.3" ${F} opacity=".85"/>`, // the dodge: the body slips aside of a blow that goes by
+      agachar: `<circle cx="15" cy="8.7" r="2.05" fill="currentColor"/><path d="M13.3 12L8.4 14.6M13.5 12.5L17.2 14.6M8.4 14.6L13.4 16.6 11.6 20.8H15M8.4 14.6L6.6 20.8" ${T}/><path d="M6.8 3.2v5M4.6 6.2l2.2 2.3L9 6.2" ${F} opacity=".85"/>`, // the crouch: the knees bent, the weight low
+      travar: `<path d="M12 8.3L15.7 12 12 15.7 8.3 12z" fill="currentColor"/><path d="M3.4 8V3.4H8M16 3.4h4.6V8M20.6 16v4.6H16M8 20.6H3.4V16" ${T}/>`, // the target held: the mark's own diamond between four corners
+      vista: `<path d="M3.2 11.2L12 3.4 20.8 11.2M5.2 10.2V20.4H18.8V10.2" ${T}/><path d="M7.7 14.9s1.6-2.7 4.3-2.7 4.3 2.7 4.3 2.7-1.6 2.7-4.3 2.7-4.3-2.7-4.3-2.7z" ${F}/><circle cx="12" cy="14.9" r="1.15" fill="currentColor"/>`, // the room seen from its corner
+      golpe: `<path d="M20.8 3.2L19.7 8.1 11 16.4 7.8 13.2 15.9 4.4z" fill="currentColor"/><path d="M5.6 12.4L11.7 18.5M8.3 15.8L4.6 19.5" ${T}/><circle cx="3.9" cy="20.2" r="1.5" fill="currentColor"/>`, // the blow
+      arco: `<path d="M8.2 3.2C15.8 4.2 19.8 8.2 20.8 15.8" ${T}/><path d="M8.2 3.2L7.4 16.6 20.8 15.8" ${F} opacity=".8"/><path d="M4.2 19.8L20.2 3.8M20.6 8.2V3.4H15.8" ${T}/>`, // the bow drawn
+      escudo: `<path d="M12 2.8L19.9 5.5V11.4C19.9 16.3 16.5 19.7 12 21.4 7.5 19.7 4.1 16.3 4.1 11.4V5.5z" ${T}/><path d="M12 6.2L16.8 7.8V11.4C16.8 14.5 14.8 16.8 12 18.1z" fill="currentColor"/><path d="M12 6.2V18.1" ${F}/>`, // the guard
+      mira: `<circle cx="12" cy="12" r="7" ${T}/><path d="M12 2.4v5.2M12 16.4v5.2M2.4 12h5.2M16.4 12h5.2" ${T}/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>`, // the aim
+      acoes: `<circle cx="12" cy="12" r="6.9" ${F} opacity=".55"/><circle cx="12" cy="5.1" r="2.75" fill="currentColor"/><circle cx="18.9" cy="12" r="2.75" fill="currentColor"/><circle cx="12" cy="18.9" r="2.75" fill="currentColor"/><circle cx="5.1" cy="12" r="2.75" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>`, // what one can do here: the ring of choices
+      usar: `<path d="M8.2 11.8V5.4a1.55 1.55 0 0 1 3.1 0v5.8M11.3 5.2V4a1.55 1.55 0 0 1 3.1 0v7M14.4 5.7a1.55 1.55 0 0 1 3.1 0V12.6c0 4.9-2.8 8.2-6.8 8.2-3 0-4.9-1.8-5.8-4.6l-1.2-3.9a1.55 1.55 0 0 1 2.9-1l1.6 3.1" ${T}/>`, // the hand
+      menu: `<path d="M4.6 6.8H19.4M4.6 12H19.4M4.6 17.2H19.4" ${T}/>`, // the menu: three lines
+      anda: `<circle cx="13.4" cy="4.1" r="2.05" fill="currentColor"/><path d="M12.6 7.8L11.6 13.6M12.7 8.4L9.2 10.6 8.6 13.4M12.8 8.5L15.6 10.6 17.6 12.8M11.6 13.6L14.4 16.6 15.2 21M11.6 13.6L9.8 17.2 6.8 20.8" ${T}/>`, // the walk
+      olha: `<path d="M5.4 12s2.5-4 6.6-4 6.6 4 6.6 4-2.5 4-6.6 4-6.6-4-6.6-4z" ${T}/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><path d="M4 8.2L1.6 12 4 15.8M20 8.2L22.4 12 20 15.8" ${F} opacity=".85"/>`, // the look around
+      toca: `<path d="M9.6 13.6V7.4a1.75 1.75 0 0 1 3.5 0v4.7l4.4.9a2.3 2.3 0 0 1 1.8 2.7l-.7 3.4a2.6 2.6 0 0 1-2.6 2.1h-3.6a3 3 0 0 1-2.4-1.2l-3.4-4.5a1.45 1.45 0 0 1 2.1-2z" ${T}/><path d="M6.6 9.3a5.2 5.2 0 1 1 9.4-.2" ${F}/>`, // the finger that touches
+    };
+  })();
   let tbVer = -1, tbT = 0; const tbEls = new Map();
-  const ARC = [[22, 110], [98, 146], [94, 64], [166, 100], [170, 22], [22, 192], [100, 226], [176, 178]];
+  // (a tablet: the thumb's rings — the jump in the middle, three round it, then four, then the rest —, each [from the right edge, from the foot], the most used nearest; there were
+  // eight places for ten buttons, and the last ones fell one on another, L-2315)
+  const ARC = [[23, 27], [111, 31], [86, 90], [27, 115], [177, 31], [157, 106], [102, 161], [27, 181], [232, 98], [202, 158], [154, 206], [94, 236]];
   function touchBuild() {
     const In = G.Input3D, box = root && $('.ih-tb', hud); if (!box || tbVer === In.btnVer) return; tbVer = In.btnVer;
     box.innerHTML = ''; tbEls.clear();
     for (const d of In.BUTTONS) {
       const el = document.createElement('button'); el.dataset.k = d.a; el.className = 'ih-tbtn' + (d.slot === 'canto' ? ' canto' : '') + (d.a === 'pular' ? ' main' : '');
+      if (d.sinal) el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span>'; // (its sign and, under it, its word)
       el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); if (G.Audio && G.Audio.init) G.Audio.init();
         if (d.a === 'correr') In.touchRun(); else if (d.hold) In.press(d.a, true); else In.press(d.a); tbT = 0; }, { passive: false });
       el.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); if (d.hold) In.press(d.a, false); }, { passive: false });
       el.addEventListener('touchcancel', () => { if (d.hold) In.press(d.a, false); });
-      box.appendChild(el); tbEls.set(d.a, { el, d, vis: null, lab: null, on: null });
+      box.appendChild(el); tbEls.set(d.a, { el, d, vis: null, lab: null, sin: null, on: null });
     }
     tbT = 0;
   }
@@ -128,6 +154,27 @@
     return Math.max(0, Math.round(innerHeight - top));
   }
   IU.compactTouch = () => innerWidth < 600 || innerHeight < 500;
+  // (a phone's left foot, clear of the thumb's buttons: from the ground up, the first words or the bag, the goal followed, who calls, what the body faces, the news under a roof, the words
+  // of the moment — each over the one before, by the height it has now. Each had its own place in style.css, and on a phone they lay one on another and under the buttons: L-2315)
+  const PILHA = [['.ih-lead', '--pe-lead'], ['.ih-calls', '--pe-calls'], ['.ih-prompt', '--pe-prompt'], ['.ih-news', '--pe-news'], ['.ih-toasts', '--pe-fala']];
+  function peEsquerdo() {
+    const ve = e => !!e && !e.classList.contains('hidden') && e.offsetHeight > 0, base = e => (ve(e) ? e.getBoundingClientRect().bottom : 0); const deitado = innerHeight < 500, sob = root.classList.contains('under');
+    const verbos = $('.ih-prompt', hud); if (verbos) verbos.classList.remove('duas');
+    const P = PILHA.map(([s, k]) => { const e = $(s, hud); return { k, e, a: ve(e) && !(s === '.ih-prompt' && e.classList.contains('at')) && !(s === '.ih-news' && !sob) ? e.offsetHeight : 0 }; });
+    const dica = $('.ih-hint', hud), bolsa = $('.ih-hotbar', hud), h = ve(dica) ? dica.offsetHeight : 0; const teto = Math.max(base($('.ih-who', hud)), deitado || sob ? 0 : base($('.ih-news', hud))) + 8;
+    let y = (h ? h + 14 : Math.max(footBand(), 14)) + 8, anel = deitado ? h + 140 : 330;
+    // (lying there is no height to spare: the column stands on the ground, beside the bag, when its widest line leaves it free; and the goal, then the calls, step back while what the
+    // body faces needs the room)
+    if (deitado && !h && ve(bolsa) && !$('.ac-mesa:not(.hidden)', hud) && Math.max(0, ...P.slice(0, 3).filter(p => p.a).map(p => p.e.getBoundingClientRect().right)) + 10 < bolsa.getBoundingClientRect().left) y = 14;
+    // (more verbs than there is height under the panel of who one is: in two columns, each still a finger high)
+    if (deitado && P[2].a && P[2].a > innerHeight - teto - y) { verbos.classList.add('duas'); P[2].a = verbos.offsetHeight; }
+    let resta = deitado ? innerHeight - teto - y : Infinity; for (const p of [P[2], P[1], P[0]]) { if (!p.e) continue; const cede = p !== P[2] && p.a + 6 > resta; if (p.e.classList.contains('cede') !== cede) p.e.classList.toggle('cede', cede); if (cede) p.a = 0; else if (p.a) resta -= p.a + 6; }
+    for (const p of P) { if (!p.e) continue; if (p.e['_' + p.k] !== y) { p.e['_' + p.k] = y; hud.style.setProperty(p.k, y + 'px'); } if (p.a) { y += p.a + 6; if (!deitado && p !== P[4]) anel = Math.max(anel, y + 120); } }
+    // (the words of the moment never climb on the panel of who one is — nor, lying, take more than the sky —: the oldest leaves first)
+    if (toasts.length > 1 && (deitado ? toasts.length > 2 : innerHeight - y < teto)) { toasts.shift().el.remove(); tbT = 0; }
+    // (lying, the words of the moment and the news are over the picture's middle, one under the other)
+    const f = deitado ? P[4].a : 0; if (hud._topo !== f) { hud._topo = f; hud.style.setProperty('--ih-topo', f + 'px'); } return anel; // (and how high the waiting ring stands: over them all)
+  }
   // ------------------------------ the screen by the place (the interiors 2.0, D-733) ------------------------------
   // under a roof with nothing to fight, the run and the fight's three rest (Input3D.CALM): inside the tavern five of the eight
   // buttons were of a fight. They come back with one — a blow just taken, the aim or a target held, a weapon in the hand, a duel of
@@ -143,23 +190,39 @@
   };
   let calmNow = false; IU.calm = () => calmNow; // (the screen at rest under a roof, as the fingers' buttons last asked)
   function touchFrame(rdt) {
-    if (!root || !G.Input3D.touch) return; touchBuild(); tbT -= rdt; if (tbT > 0) return; tbT = 0.25;
-    let k = 0; const foot = footBand(), tight = IU.compactTouch();
+    if (!root) return; const maos = $('.ih-touch', hud);
+    // (the hand took the keys, the mouse or a controller: the fingers' screen goes, whole, till the next touch — L-2316b)
+    if (!G.Input3D.touch) { if (root.classList.contains('toque')) { root.classList.remove('toque', 'compact'); maos.classList.add('hidden'); tbT = 0; hud.querySelectorAll('.cede').forEach(e => e.classList.remove('cede')); } return; }
+    if (maos.classList.contains('hidden')) { maos.classList.remove('hidden'); tbT = 0; }
+    touchBuild(); tbT -= rdt; if (tbT > 0) return; tbT = 0.25;
+    let k = 0; const foot = footBand(), tight = IU.compactTouch(), anel = peEsquerdo();
+    // (before the first push the ring waits, drawn, where the left thumb rests, its knob leaning forward: nothing on the screen said where to put it. The first words are read before it comes)
+    { const g = hintT > 0 && !stickSeen && !toasts.length && !G.Modes.panel() && !stickEl.classList.contains('on'); if (stickEl.classList.contains('ghost') !== g) stickEl.classList.toggle('ghost', g);
+      if (g) { stickEl.style.left = 'calc(26px + env(safe-area-inset-left, 0px))'; stickEl.style.top = Math.round(innerHeight - anel) + 'px'; stickEl.firstChild.style.transform = ''; } }
     calmNow = !!(G.Cam3D.under && G.Cam3D.under()) && !IU.fightNear(G.Possess.body());
     // (a phone: the hotbar folded into the bag — the bag and the thing in the hand —, the corner's buttons by their signs: D-733)
-    root.classList.toggle('compact', tight);
+    root.classList.toggle('compact', tight); root.classList.add('toque');
     for (const [, q] of tbEls) {
       const d = q.d; const vis = (!d.when || !!d.when()) && !(calmNow && G.Input3D.CALM && G.Input3D.CALM[d.a]);
       if (vis !== q.vis) { q.vis = vis; q.el.classList.toggle('hidden', !vis); }
       if (!vis) continue;
-      const lab = typeof d.label === 'function' ? d.label() : d.label; if (lab !== q.lab) { q.lab = lab; q.el.textContent = lab; }
-      const on = d.toggle && d.on ? !!d.on() : false; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); }
+      const lab = typeof d.label === 'function' ? d.label() : d.label; if (lab !== q.lab) { q.lab = lab; if (d.sinal) q.el.lastChild.textContent = lab; else q.el.textContent = lab; q.el.setAttribute('aria-label', d.a === 'menu' ? 'Menu' : lab); }
+      const sin = d.sinal ? (typeof d.sinal === 'function' ? d.sinal() : d.sinal) : null; if (sin !== q.sin) { q.sin = sin; q.el.firstChild.innerHTML = SINAL[sin] || ''; }
+      const on = d.toggle && d.on ? !!d.on() : false; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); } q.box = null;
       if (d.slot !== 'canto') {
-        let r, b; if (tight) { const cols = innerWidth < 600 ? 2 : 4; r = 8 + (k % cols) * 52; b = foot + 8 + Math.floor(k / cols) * 52; } else { const p = ARC[Math.min(k, ARC.length - 1)]; r = p[0]; b = foot + 8 + p[1] - 22; }
+        let r, b; if (tight) { const cols = innerWidth < 600 ? 2 : 4; r = 8 + (k % cols) * 62; b = foot + 8 + Math.floor(k / cols) * 62; } else { const p = ARC[Math.min(k, ARC.length - 1)]; r = p[0]; b = foot + p[1] - 13; }
         k++; const st = `${r}px|${b}px`; if (q.el._at !== st) { q.el._at = st; q.el.style.right = `calc(${r}px + env(safe-area-inset-right, 0px))`; q.el.style.bottom = b + 'px'; } }
     }
   }
   IU.touchButtons = () => [...tbEls.values()].filter(q => q.vis).map(q => q.d.a); // (for the proofs: the buttons shown now)
+  IU.touchLay = () => { tbT = 0; touchFrame(0); }; // (and: the fingers' screen laid now, by what is on it)
+  // (the top of the thumb's buttons between two heights of the picture's width, or none: what is written beside a target stays over
+  // them — on the phone the words lay behind «Travar», L-2681; read where they were laid, four times a second)
+  function thumbTop(l, r) {
+    let t = Infinity; if (!G.Input3D.touch) return t;
+    for (const [, q] of tbEls) { if (!q.vis || q.d.slot === 'canto') continue; if (!q.box) q.box = q.el.getBoundingClientRect(); const b = q.box; if (b.width && b.right > l - 6 && b.left < r + 6) t = Math.min(t, b.top); }
+    return t;
+  }
   // (the target held, marked where the 3D draws it — a diamond over it —, and the reticle of the aim: only the eye's, D-369)
   let lockEl = null; IU.lockAt = null;
   function lockFrame() {
@@ -175,18 +238,20 @@
 
   // ------------------------------ words of the moment ------------------------------
   IU.toast = function (txt, dur) {
-    if (!root) return; const el = document.createElement('div'); el.className = 'ih-toast'; el.textContent = txt;
-    $('.ih-toasts', hud).appendChild(el); toasts.push({ el, t: dur || 3.6 });
+    if (!root) return; { const o = toasts.find(q => q.txt === txt); if (o) { o.t = Math.max(o.t, dur || 3.6); return; } } // (said again while it is still there: its time begins again)
+    const el = document.createElement('div'); el.className = 'ih-toast'; el.textContent = txt;
+    $('.ih-toasts', hud).appendChild(el); toasts.push({ el, txt, t: dur || 3.6 });
     while (toasts.length > 4) { const o = toasts.shift(); o.el.remove(); }
   };
   // (what the world answers to something asked of it here — Possess.apply's ask —, told when it has answered: ok(res), or no(res))
   IU.when = function (ask, ok, no) { if (ask) waits.push({ ask, ok, no }); };
   // (while the banner speaks the news step back: on a narrow screen they sit right behind it)
-  IU.banner = function (txt, dur) { if (!root) return; banner.textContent = txt; banner.classList.remove('hidden'); root.classList.add('ib-on'); bannerT = dur || 2.6; };
+  // (under the name, a line of what one is and where: on a narrow screen the place takes a line of its own, and the dot between them goes)
+  IU.banner = function (txt, dur, sub, lugar) { if (!root) return; banner.textContent = txt; if (sub || lugar) { const e = document.createElement('small'); e.textContent = sub || ''; if (lugar) { const i = document.createElement('i'), s = document.createElement('span'); i.textContent = sub ? '\u00a0· ' : ''; s.textContent = lugar; e.append(i, s); } banner.appendChild(e); } banner.classList.remove('hidden'); root.classList.add('ib-on'); bannerT = dur || 2.6; };
   IU.hello = function (v) {
     if (hudOff) return; // (the screen put away: no word of who and where)
     const id = G.Possess.identity(v); const w = G.Possess.knows.where(v);
-    IU.banner(`${id.name} · ${id.age} ${id.age === 1 ? 'ano' : 'anos'} · ${id.role}${w.town || w.near ? ' · ' + (w.town || 'perto de ' + w.near) : ''}`, 3.4);
+    IU.banner(id.name, 3.4, `${id.age}\u00a0${id.age === 1 ? 'ano' : 'anos'}\u00a0· ${id.role}`, w.town || (w.near ? 'perto de ' + w.near : '')); // (the dot stays with the word before it)
   };
   // the fade (to and from black): from, to in 0..1, seconds, and what to do at the end
   IU.fade = function (a, b, d, done) { if (!root) return; fade = { a, b, d: Math.max(0.01, d), t: 0, done }; fadeEl.style.opacity = a; };
@@ -265,6 +330,7 @@
 
   // ------------------------------ the frame ------------------------------
   const hourOf = t => { const h = t >= 0.02 && t <= 0.73 ? 6 + (t - 0.02) / 0.71 * 13 : (19 + (((t - 0.73) + 1) % 1) / 0.29 * 11) % 24; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60 / 10) * 10; return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; };
+  IU.hora = hourOf; // (the hour of a moment of the day, as the screen says it: the diary's money, bolsa-ui.js)
   const DIRS = ['L', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE']; // (east first: yaw 0 looks east, +yaw turns south)
   // (the parts' own screens on the body's beat — the second wave's contract, D-462: a part's HUD lives in its own file and is
   // drawn by its hook here, the same frame, the same pause)
@@ -279,7 +345,8 @@
     if (fade) { fade.t += rdt; const k = Math.min(1, fade.t / fade.d); fadeEl.style.opacity = G.lerp(fade.a, fade.b, k); if (k >= 1) { const d = fade.done; fade = null; d && d(); } }
     if (bannerT > 0) { bannerT -= rdt; if (bannerT <= 0) { banner.classList.add('hidden'); root.classList.remove('ib-on'); } }
     hurtFrame(rdt); touchFrame(rdt); lockFrame();
-    for (let k = toasts.length - 1; k >= 0; k--) { const o = toasts[k]; o.t -= rdt; if (o.t <= 0) { o.el.remove(); toasts.splice(k, 1); } else fadeOut(o.el, o.t, 0.5); }
+    // (with fingers the words of the moment wait until the name has been said — css, .ib-on —, and their time does not run meanwhile: on a phone there is no room for both)
+    if (!(bannerT > 0 && root.classList.contains('toque'))) for (let k = toasts.length - 1; k >= 0; k--) { const o = toasts[k]; o.t -= rdt; if (o.t <= 0) { o.el.remove(); toasts.splice(k, 1); } else fadeOut(o.el, o.t, 0.5); }
     let nd = false; for (let k = news.length - 1; k >= 0; k--) { news[k].t -= rdt; if (news[k].t <= 0) { news.splice(k, 1); nd = true; } } if (nd) renderNews();
     { const els = $('.ih-news', hud).children; for (let k = 0; k < news.length && k < els.length; k++) fadeOut(els[k], news[k].t, 0.8); }
     if (hintT > 0) { hintT -= rdt; }
@@ -309,7 +376,8 @@
     // (where one is, as the person can say it: the quarter and the town by name when they know them, else what is seen there)
     const id = G.Possess.identity(v); const w = G.Possess.knows.where(v); const st = G.Avatar.state(); const caps = G.Possess.caps(v);
     $('.ih-name', hud).textContent = id.name + (id.epithet ? ', ' + id.epithet : '');
-    $('.ih-sub', hud).textContent = `${id.age} ${id.age === 1 ? 'ano' : 'anos'} · ${id.role}${id.set ? ' · ' + id.set : ''}`;
+    // (on a narrow screen, held upright, without the town: the line was cut in the middle of its name, and the clock beside says the place)
+    $('.ih-sub', hud).textContent = `${id.age} ${id.age === 1 ? 'ano' : 'anos'} · ${id.role}${id.set && innerWidth > 640 ? ' · ' + id.set : ''}`;
     const setBar = (k, val, warn) => { const e = $('.ih-bar.' + k, hud); e.querySelector('b').style.width = G.clamp(val, 0, 100) + '%'; e.classList.toggle('warn', !!warn); };
     setBar('hp', v.hp, v.hp < 30); if (hurt.ghostT <= 0) { const g2 = $('.ih-bar.hp s', hud); if (g2) g2.style.width = G.clamp(v.hp, 0, 100) + '%'; } setBar('st', st ? st.stamina / Math.max(1, caps.stamina) * 100 : 100, st && st.stamina < 15); setBar('fo', 100 - v.hunger, v.hunger > 80); setBar('en', v.energy, v.energy < 15);
     // (in the water: what the breath is doing — the first time how it works, then only when it runs low or out)
@@ -324,6 +392,7 @@
       $('.ih-carry', hud).textContent = tv && tv.hold ? `${tv.seat ? 'À mesa' : 'Nas mãos'}: ${tv.hold.nome}` : v.carry && v.carry.n > 0 ? `Carregando ${v.carry.n} de ${G.Eco ? G.Eco.name(v.carry.k) : v.carry.k}` : ''; }
     $('.ih-time', hud).textContent = `Dia ${S.day} · ${hourOf(S.time)}${S.weather && S.weather.rain > 0.2 ? ' · chuva' : ''}`;
     $('.ih-place', hud).textContent = w.txt;
+    { const k = w.txt + innerWidth; if (k !== clkK) { clkK = k; const c = $('.ih-clock', hud); if (c && c.offsetHeight) { root.style.setProperty('--ih-clock-b', c.offsetTop + c.offsetHeight + 'px'); root.style.setProperty('--ih-clock-w', c.offsetWidth + 'px'); } else clkK = ''; } } // (upright, the compass hangs under the clock, whose place takes one line or two: L-2681)
     // the compass: the strip turns with the eye
     const yaw = G.Cam3D.yaw; const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
     // (a tick every 15°, the eight winds at every 45° — the four great ones bigger, the north in gold —, 1.4 px a degree)
@@ -343,10 +412,14 @@
     // (the drink in the body, as the person feels it — G.Possess.knows.ebrio —; out of it, the world has the body, and the screen says
     // why: no key wakes it — T2, D-836, D-838)
     { const dz = !!(v.sleeping && G.Possess.desmaio && G.Possess.desmaio()); const sl = $('.ih-sleep', hud); const k = dz ? 'dz' : 'zz';
-      if (sl._k !== k) { sl._k = k; sl.innerHTML = dz ? 'Desmaiado… <small>você bebeu demais · o tempo passa até o corpo acordar</small>' : 'Dormindo… <small>o tempo passa depressa · <kbd>E</kbd> para acordar</small>'; }
+      const como = G.Input3D.device === 'touch' ? 'toque em «Usar»' : '<kbd>E</kbd>'; const kk = k + como;
+      if (sl._k !== kk) { sl._k = kk; sl.innerHTML = dz ? 'Desmaiado… <small>você bebeu demais · o tempo passa até o corpo acordar</small>' : `Dormindo… <small>o tempo passa depressa · ${como} para acordar</small>`; }
       const w = G.Possess.knows.ebrio ? G.Possess.knows.ebrio(v) : ''; const el = $('.ih-ebrio', hud); if (el._w !== w) { el._w = w; el.textContent = w ? G.cap(w) : ''; } }
     const h = $('.ih-hint', hud); h.classList.toggle('hidden', hintT <= 0);
-    if (hintT > 0) h.innerHTML = [['frente', 'trotar'], ['correr', 'disparar'], ['andar', 'andar devagar'], ['pular', 'pular'], ['esquivar', 'esquivar'], ['agachar', 'agachar'], ['interagir', 'interagir'], ['outra', 'outra ação'], ['acoes', 'todas as ações'], ['travar', 'travar a mira'], ['vista', 'vista da sala'], ['ficha', 'quem sou eu'], ['diario', 'diário'], ['tela', 'esconder a tela'], ['deus', 'Modo Deus'], ['menu', 'menu']].map(([a, t]) => `<span><kbd>${esc(a === 'frente' ? (G.Input3D.device === 'pad' ? 'Bastão' : 'WASD') : G.Input3D.label(a))}</kbd> ${t}</span>`).join('') + `<span><kbd>${G.Input3D.device === 'pad' ? 'Bastão direito' : 'Mouse'}</kbd> olhar</span>`;
+    // (with fingers there is no key to tell: the two thumbs, and the word that is touched — L-2316)
+    const dedo = G.Input3D.device === 'touch'; h.classList.toggle('dedo', dedo);
+    if (hintT > 0 && dedo) { if (h._h !== 'dedo') { h._h = 'dedo'; h.innerHTML = [['anda', 'O polegar esquerdo anda. Além do anel, corre'], ['olha', 'O direito olha em volta'], ['toca', 'Toque no que está escrito num alvo']].map(([s, t]) => `<span><svg viewBox="0 0 24 24" aria-hidden="true">${SINAL[s]}</svg>${t}</span>`).join(''); } }
+    else if (hintT > 0) { h._h = 'teclas'; h.innerHTML = [['frente', 'trotar'], ['correr', 'disparar'], ['andar', 'andar devagar'], ['pular', 'pular'], ['esquivar', 'esquivar'], ['agachar', 'agachar'], ['interagir', 'interagir'], ['outra', 'outra ação'], ['acoes', 'todas as ações'], ['travar', 'travar a mira'], ['vista', 'vista da sala'], ['ficha', 'quem sou eu'], ['diario', 'diário'], ['tela', 'esconder a tela'], ['deus', 'Modo Deus'], ['menu', 'menu']].map(([a, t]) => `<span><kbd>${esc(a === 'frente' ? (G.Input3D.device === 'pad' ? 'Bastão' : 'WASD') : G.Input3D.label(a))}</kbd> ${t}</span>`).join('') + `<span><kbd>${G.Input3D.device === 'pad' ? 'Bastão direito' : 'Mouse'}</kbd> olhar</span>`; }
   };
   // the words over the heads and the little texts of the world: what the god's view draws over it, over the body's eyes too —
   // the words said (G.Talk: a bubble over the one who speaks, typed out by the world's clock; the same bubble by the same hand,
@@ -356,6 +429,7 @@
   // (for the tests: what was drawn this frame — a bubble { id, txt, t0, n, x, y, box }: t0 when it was said, n the letters typed,
   // x y the point over the head, box [x, y, w, h] where it was painted, pixels of the screen; a text { text, x, y })
   IU.airAt = [];
+  let clkK = ''; // (the words and the width the clock's foot was read for)
   let airC = null, airInk = false; // (airInk: something is painted on the layer — wiped only then: an empty layer is left alone)
   function drawAir() {
     const cv = $('#inc-air', hud); IU.airAt = []; if (!cv) return;
@@ -477,13 +551,13 @@
     return c;
   }
   // (the prompt's words: E, F and E held, each with what it does — or why not —; how many there are to switch to)
+  const quieto = () => !!(G.Passeio && G.Passeio.quieto && G.Passeio.quieto()); // (before the first step in a place of the palaces' tour: js/passeio.js Pa.quieto, L-2485)
   function renderPrompt(c) {
     const pr = $('.ih-prompt', hud); const I = G.Interact;
-    G.People3D.highlight = best && best.id === 'pessoa' && !hudOff ? best.t.o.id : 0; // (the mark over the one faced is the screen's)
     // (the place one is at, with its bar in sight — the tavern's table, the throne a wave gives its bar —: the bar says its E and its verbs,
     // and the prompt would say them again over it; the E still does the place's E: acoes-ui.js, the wave 4 I, F14 — G.AcoesUI.daBarra)
     const tableBar = !!(best && G.AcoesUI && G.AcoesUI.daBarra && G.AcoesUI.daBarra(best));
-    if (!best || tableBar) { pr.classList.add('hidden'); aim.verbs = null; aim.hv = false; return; }
+    if (!best || tableBar || quieto()) { pr.classList.add('hidden'); aim.verbs = null; aim.hv = false; return; }
     pr.classList.remove('hidden'); pr.classList.toggle('no', !best.ok);
     pr.querySelector('kbd').textContent = G.Input3D.label('interagir'); pr.querySelector('span').textContent = best.ok ? best.label : `${best.label} — ${best.why}`;
     const o = I.offer ? I.offer(best) : null; aim.verbs = o ? o.verbs.map(x => ({ k: x.k, label: x.label, ok: x.ok, why: x.why })) : null;
@@ -510,8 +584,11 @@
       else { hold.t += rdt; if (hold.t >= IU.HOLD_T) { const h = hold; hold = null; IU.useVerb('segurar', h.b); } }
     }
     placePrompt(rdt);
-    // (the 3D mark round what is shown: firm, crossfaded by Mira3D — only seen; nothing with the screen put away)
-    if (G.Mira3D) G.Mira3D.set(best && !hudOff && !G.Modes.panel() ? { key: aim.key, id: best.id, t: best.t, ok: best.ok } : null);
+    // (the marks of what the hands would take: the gold over the one faced, and the 3D mark round what is shown — firm, crossfaded by Mira3D, only seen.
+    // Nothing with the screen put away, nor to an eye that is not the body's — the palaces' film, the first sight of a place, the map —: the film of Rome
+    // showed one of its people in gold, with an arrow over the head, L-2680)
+    const marca = !hudOff && !G.Modes.olho && !quieto(); G.People3D.highlight = marca && best && best.id === 'pessoa' ? best.t.o.id : 0;
+    if (G.Mira3D) G.Mira3D.set(best && marca && !G.Modes.panel() ? { key: aim.key, id: best.id, t: best.t, ok: best.ok } : null);
   }
   // (the prompt by the target: to its right at the height of its middle, kept on the picture, eased so it never jitters; with the
   // target off the picture or behind the eye, or with nothing in the 3D to point at, at the foot of the screen)
@@ -527,7 +604,7 @@
       // (on the side of the target away from the middle of the picture, where the body is: never over the body itself; the side
       // kept while the target stays near the middle, so the box does not jump across it)
       if (at) { const w = pr.offsetWidth || 260, h = pr.offsetHeight || 60; const c = Wd / 2; aim.side = Math.abs(x - c) < 40 && aim.side ? aim.side : x < c ? -1 : 1;
-        x = G.clamp(aim.side < 0 ? x - 34 - w : x + 34, 12, Wd - w - 12); y = G.clamp(y - h / 2, 64, Ht - h - Math.max(G.Input3D.touch ? 240 : 96, G.AcoesUI && G.AcoesUI.alto ? G.AcoesUI.alto() + 12 : 0)); } // (over the bar of the table, when it is up)
+        x = G.clamp(aim.side < 0 ? x - 34 - w : x + 34, 12, Wd - w - 12); const deitado = G.Input3D.touch && Ht < 500, cima = 64 + (deitado ? hud._topo || 0 : 0); y = G.clamp(y - h / 2, cima, Math.max(cima, Math.min(Ht - h - Math.max(deitado ? 84 : G.Input3D.touch ? 240 : 96, G.AcoesUI && G.AcoesUI.alto ? G.AcoesUI.alto() + 12 : 0), thumbTop(x, x + w) - h - 8))); } // (over the bar of the table, when it is up; and over the thumb's buttons)
     }
     if (at !== aim.at) { aim.at = at; pr.classList.toggle('at', at); if (!at) { pr.style.transform = ''; aim.sx = NaN; } }
     if (!at) return;
@@ -609,7 +686,7 @@
   G.Input3D.def('alvoAnt', 'Alvo anterior (vários ao alcance)', ['wheelup']);
   G.Input3D.on('alvoProx', () => { if (!IU.cycle(1)) G.Cam3D.zoom(100); return true; });
   G.Input3D.on('alvoAnt', () => { if (!IU.cycle(-1)) G.Cam3D.zoom(-100); return true; });
-  G.Input3D.button('interagir', { label: () => G.Input3D.keyLabel('interagir') || 'E', hold: true, order: 12 });
+  G.Input3D.button('interagir', { label: 'Usar', sinal: 'usar', hold: true, order: 12 }); // (a finger has no «E»: the hand, the same that stands in the prompt — style.css)
   // (the cross of the controller, ← and →, switches while there are several in reach and the controller is in the hands: the quick
   // things of 2 and 4 wait for them to go — modes.js asks here before the quick things hear it)
   // (the press of a controller's button reaches here before the poll says the controller is the one in the hands — its first press

@@ -521,7 +521,7 @@
   // (the list's own action — a key of its own, a button of the controller —, the bar's sixth to eighth keys; the «Ações» of the fingers)
   In.def('acoes', 'Ações: tudo o que dá para fazer agora', ['y'], ['pad16']);
   for (let i = 6; i <= UI.KEYS; i++) In.def('acao' + i, `Ação ${i} (da barra do lugar e da lista)`, [String(i)]);
-  In.button('acoes', { label: 'Ações', order: 13 });
+  In.button('acoes', { label: 'Ações', sinal: 'acoes', order: 13 });
   const barLive = () => !!(mesaOn && model && G.Modes.inc() && !G.Modes.panel());
   In.on('acoes', () => { if (!G.Modes.inc()) return false; if (open) { hide(); return true; } if (G.Modes.panel()) return false; UI.open(); return true; });
   for (let i = 6; i <= UI.KEYS; i++) In.on('acao' + i, () => { if (open) { doRow(i - 1); return true; } if (barLive()) { doSlot(i - 1); return true; } return false; });

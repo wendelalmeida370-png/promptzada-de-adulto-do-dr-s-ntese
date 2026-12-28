@@ -160,8 +160,8 @@
   In.on('guardar', () => { if (!live()) return false; const v = body(); if (!v) return true; G.Possess.apply(wv => G.Inv.toggle(wv)); return true; });
   // the fingers' buttons (D-355): the blow and the guard, held — the aim with a bow in the hand
   const bowNow = () => { const w = live() ? weapon() : null; return !!(w && w.bow); };
-  In.button('atacar', { label: () => (bowNow() ? 'Atirar' : 'Golpe'), hold: true, order: 14, when: () => live() && able() });
-  In.button('defender', { label: () => (bowNow() ? 'Mirar' : 'Defesa'), hold: true, order: 16, when: () => live() && able() });
+  In.button('atacar', { label: () => (bowNow() ? 'Atirar' : 'Golpe'), sinal: () => (bowNow() ? 'arco' : 'golpe'), hold: true, order: 14, when: () => live() && able() });
+  In.button('defender', { label: () => (bowNow() ? 'Mirar' : 'Defesa'), sinal: () => (bowNow() ? 'mira' : 'escudo'), hold: true, order: 16, when: () => live() && able() });
 
   // ------------------------------ the change of target held ------------------------------
   // (a push of the mouse or the right stick to a side while a target is held: the next one that side, among those ahead — as

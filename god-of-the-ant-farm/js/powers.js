@@ -246,7 +246,7 @@
     // people & animals
     for (const v of [...S.villagers.values()]) {
       const d = G.dist(v.x, v.y, x, y);
-      if (d < r * 0.85) { if (v.inside) G.Vg.endTask(v); G.Vg.damage(v, 500, 'meteor', true); killed++; }
+      if (d < r * 0.85) { if (v.inside) G.Vg.endTask(v, { now: 'força' }); G.Vg.damage(v, 500, 'meteor', true); killed++; }
       else if (d < r + 2.8 && !v.inside) {
         G.Vg.damage(v, 45 * (1 - (d - r * 0.85) / 3.8), 'meteor', true);
         if (S.villagers.has(v.id) && !v.held) {
@@ -329,7 +329,7 @@
     for (const v of [...S.villagers.values()]) {
       const d = G.dist(v.x, v.y, x, y); if (d > r + 2) continue;
       v.fear = Math.min(100, v.fear + 30 * (1 - d / (r + 2)) + 10);
-      if (v.inside) { const b = S.buildings.get(v.inside); if (b && G.R() < 0.5) { G.Vg.endTask(v); G.Vg.damage(v, G.rr(10, 40), 'quake', true); } }
+      if (v.inside) { const b = S.buildings.get(v.inside); if (b && G.R() < 0.5) { G.Vg.endTask(v, { run: 1 }); G.Vg.damage(v, G.rr(10, 40), 'quake', true); } }
       else if (d < r && G.R() < 0.45) { G.Vg.damage(v, G.rr(4, 22), 'quake', true); hurt++; }
       if (!S.villagers.has(v.id)) { dead++; continue; }
       if (!v.held && !v.air && G.R() < 0.6) G.Vg.fleeFrom(v, x, y, 7, 'panic');

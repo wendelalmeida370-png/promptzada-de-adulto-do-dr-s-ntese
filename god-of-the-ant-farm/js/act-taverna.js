@@ -60,7 +60,6 @@
   // wine pours ten cups, a jar of beer four); what one pays at the store for the tavern's stock, of the town's price
   T.PRICE = { food: 0.4, drink: 0.3 };
   T.DOSE = { vinho: 0.1, mel: 0.15, cerveja: 0.25, pulque: 0.25 };
-  const WHOLE = 0.6;
   T.SEATS = 8; // (the seats of a tavern whose plan does not say: two benches at each of four tables)
   const BREW = { cerveja: 1, pulque: 1 };
   const DRINKS = ['vinho', 'mel', 'cerveja', 'pulque'];
@@ -457,7 +456,7 @@
     // (the ones still at the tables at the closing drank together: a tie between each two — G.Lacos.ato, 22b D-575)
     if (G.Lacos) { const ids = Object.keys(d.mesa); for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const a = S.villagers.get(+ids[i]), c = S.villagers.get(+ids[j]); if (a && c) G.Lacos.ato(a, c, 'mesa'); } }
     // everyone out: what is still in the hands is finished in a hurry, and the last ones get up and walk out by the door (D-765)
-    for (const id of Object.keys(d.mesa)) { const v = S.villagers.get(+id); if (!v) continue; finishCup(v, op); if (v.task && v.task.type === 'tavern' && v.task.op === op.id) G.Vg.endTask(v, { walk: 1 }); }
+    for (const id of Object.keys(d.mesa)) { const v = S.villagers.get(+id); if (!v) continue; finishCup(v, op); if (v.task && v.task.type === 'tavern' && v.task.op === op.id) G.Vg.endTask(v); }
     d.mesa = {}; d.fila = []; d.mus = 0;
     // (what lies on the tables — the body's order waiting, a plate's rest —: back to the shelf, the rest to the slop; the vessels taken up;
     // and the day's book into the house's memory of its regulars, D-800, D-804)
@@ -744,7 +743,7 @@
       // L-1987; and the one past his slate's term without the coins for it does not serve himself: the house's shelf is not his, L-1989)
       if (t.wt > T.SELF && !serving(b, op) && !m.vem && !counterTaken(b) && !(coin(b) && T.caloteiro(b, v) && E.purse(v) + EPS < T.fiado(b, v).deve + T.PRICE.drink + T.FIADO_PAGA)) {
         const In = G.Interiors; const seat = In && In.placeOf ? In.placeOf(v) : null; m.use = t.use; t.use = 'comprar'; const ctr = seat ? In.placeOf(v) : null;
-        if (ctr && ctr.use === 'comprar') { const w = In.walkBetween(b, seat, ctr); t.st = 7; t.ww = r1(S.clock + (Number.isFinite(w) ? w / G.Vg.walkMS(v) : 0)); v.actT = 0; return; }
+        if (ctr && ctr.use === 'comprar') { t.st = 7; t.ww = r1(S.clock + G.Vg.within(v, b, seat, ctr)); v.actT = 0; return; }
         t.use = m.use; const r = serve(op, v, v, true); t.wt = r.ok ? 0 : t.wt; if (r.ok) return;
       }
       if (t.wt > T.WAIT && !held) { d.recusas++; say(v, 'sem_servico', {}); return leave(v, t, op, H); }
@@ -875,8 +874,7 @@
     if (t.st === 7) {
       v.act = AN.servir.act; if (v.actT < AN.servir.contact) return;
       const r = serve(op, v, v, true); const ctr = In.placeOf(v); t.use = m.use || 'sentar'; const seat = In.placeOf(v);
-      const w = ctr && seat && In.walkBetween ? In.walkBetween(b, ctr, seat) : 0;
-      t.st = 8; m.st = r.ok ? 3 : 2; t.wt = 0; t.ww = r1(S.clock + (Number.isFinite(w) ? w / G.Vg.walkMS(v) : 0)); v.actT = 0; return;
+      t.st = 8; m.st = r.ok ? 3 : 2; t.wt = 0; t.ww = r1(S.clock + G.Vg.within(v, b, ctr, seat)); v.actT = 0; return;
     }
     // (back at the seat: with the cup, the round; without, waiting again — or home, the shelf out of it)
     if (v.carry && v.carry.op === op.id) { t.st = 3; m.st = 3; m.cup = r1(S.clock); veio(m); v.actT = 0; return; }
@@ -888,10 +886,10 @@
     const seat = In && In.placeOf ? In.placeOf(v) : null; d.mesa[v.id].use = t.use;
     t.use = (In && In.table && In.table(b) && (In.table(b).byUse.get('tocar') || []).length) ? 'tocar' : 'sentar';
     const stage = t.use === 'tocar' && In.placeOf ? In.placeOf(v) : null;
-    const mt = seat && stage && stage.use === 'tocar' && In.walkBetween ? In.walkBetween(b, seat, stage) : 0;
+    const mt = seat && stage && stage.use === 'tocar' ? G.Vg.within(v, b, seat, stage) : 0;
     if (t.use === 'tocar' && !(stage && stage.use === 'tocar')) t.use = d.mesa[v.id].use || 'sentar'; // (the stage taken: at the table)
     t.st = 6; d.mesa[v.id].st = 6; d.mus = v.id; d.sets++; if (!d.musicos.includes(v.id)) d.musicos.push(v.id);
-    t.mw = r1(S.clock + (Number.isFinite(mt) ? mt / G.Vg.walkMS(v) : 0)); t.me = r1(t.mw + T.SET); v.actT = 0;
+    t.mw = r1(S.clock + mt); t.me = r1(t.mw + T.SET); v.actT = 0;
   }
   function playing(v, t, b, op, dt, H) {
     const S = S_(); const d = op.data; const m = d.mesa[v.id];
@@ -942,7 +940,7 @@
     for (const c of (G.TavernaOficios ? G.TavernaOficios.keeperBuys(b, cands) : cands)) {
       const n = Math.floor(Math.min(c.n, c.of ? OR().free('f:' + f.id, c.k, c.of) : D.free('f:' + f.id, c.k), D.room('v:' + v.id, c.k, { to: ref }), D.room(ref, c.k)) + EPS);
       if (n < 1) continue;
-      if (coin(b) && D.get(E.coinRef(v), 'moedas') + EPS < r2((E.PRICE[c.k] || 0.3) * n * WHOLE)) continue;
+      if (coin(b) && D.get(E.coinRef(v), 'moedas') + EPS < r2(G.Dinheiro.atacado(f, c.k) * n)) continue;
       return { k: c.k, n, of: c.of || null };
     }
     return null;
@@ -955,7 +953,7 @@
     if (n < 1) return { ok: false, why: D.free('f:' + f.id, k) < 1 ? 'O armazém não tem.' : 'Não cabe mais.' };
     let r, cost = 0;
     if (coin(b)) {
-      cost = r2((E.PRICE[k] || 0.3) * n * WHOLE); const from = E.coinRef(v);
+      cost = r2(G.Dinheiro.atacado(f, k) * n); const from = E.coinRef(v);
       if (D.get(from, 'moedas') + EPS < cost) return { ok: false, why: 'Falta dinheiro para comprar.' };
       r = D.swap(['f:' + f.id, 'v:' + v.id, k, n], [from, 'f:' + f.id, 'moedas', cost], { code: 'atacado', by: v.id, to: ref, of: of || undefined });
       if (r.ok) { E.ensure(f); f.eco.sales += cost; }
@@ -1053,16 +1051,14 @@
       if (!r.ok) { for (const q of L) { d.faltas++; d.mesa[q].out = 1; } if (L.length) say(v, 'acabou', { bem: t.k === 'food' ? 'a comida' : 'a bebida' }); t.st = 1; t.cust = null; return; }
       t.cust = L; for (const q of L) d.mesa[q].vem = 1; // (on its way: the guest waits for it, not for a self-service)
       const from = counterOf(b, v); t.near = L[0]; t.nearAt = nearSeat(L[0], b); const to = counterOf(b, v);
-      const m = from && to && to.near && G.Interiors.walkBetween ? G.Interiors.walkBetween(b, from, to) : 0;
-      t.st = 3; t.ww = r1(S.clock + (Number.isFinite(m) ? m / G.Vg.walkMS(v) : 0)); v.actT = 0; return;
+      t.st = 3; t.ww = r1(S.clock + (to && to.near ? G.Vg.within(v, b, from, to) : 0)); v.actT = 0; return;
     }
     if (t.st === 3) { t.st = 4; v.actT = 0; return; } // (at the table)
     if (t.st === 4) { // handing over, one by one, each paid
       v.act = AN.entregar.act; if (v.actT < AN.entregar.contact) return;
       for (const q of t.cust) { const c = S.villagers.get(q); const m = d.mesa[q]; if (m) delete m.vem; if (!c || !m || m.st !== 2 || !v.carry || v.carry.k !== t.k) continue; serve(op, v, c, false, 'v:' + v.id, t.k, null, t.dish || null, t.n1); }
       const from = counterOf(b, v); t.near = null; t.nearAt = null; t.use = 'vender'; const to = counterOf(b, v);
-      const m = from && to && G.Interiors.walkBetween ? G.Interiors.walkBetween(b, from, to) : 0;
-      t.st = 5; t.ww = r1(S.clock + (Number.isFinite(m) ? m / G.Vg.walkMS(v) : 0)); t.cust = null; v.actT = 0; return;
+      t.st = 5; t.ww = r1(S.clock + G.Vg.within(v, b, from, to)); t.cust = null; v.actT = 0; return;
     }
     if (t.st === 5) { // back at the counter: a cup nobody took, to the shelf
       if (v.carry && v.carry.op === op.id && v.carry.n > EPS) D.move('v:' + v.id, 'b:' + b.id, v.carry.k, v.carry.n, { op: op.id, code: 'taverna-volta', by: v.id, part: true });
@@ -1398,7 +1394,7 @@
   // (the next of the body's to see to, for a keeper at the counter: its call at a table, or its order nobody is fetching)
   function corpoNext(d) { for (const id of Object.keys(d.mesa)) { const m = d.mesa[id]; if (m.corpo && !m.srv && ((m.cv === 'chama' && m.seat) || (m.cv === 'pedido' && m.pedido))) return { id: +id, m }; } return null; }
   // (the keeper's walk between the counter and the body's table: In.walkBetween of the places the share-out gives him before and after)
-  function walkTo(v, t, b, near) { const S = S_(); const from = counterOf(b, v); t.near = near || null; t.nearAt = nearSeat(near, b); if (!near) t.use = 'vender'; const to = counterOf(b, v); const w = from && to && G.Interiors.walkBetween ? G.Interiors.walkBetween(b, from, to) : 0; t.ww = r1(S.clock + (Number.isFinite(w) ? w / G.Vg.walkMS(v) : 0)); v.actT = 0; }
+  function walkTo(v, t, b, near) { const S = S_(); const from = counterOf(b, v); t.near = near || null; t.nearAt = nearSeat(near, b); if (!near) t.use = 'vender'; const to = counterOf(b, v); t.ww = r1(S.clock + G.Vg.within(v, b, from, to)); v.actT = 0; }
   // (the seat of the one the keeper walks to — [the piece, its place] —: where he stands if they get up meanwhile, In.places)
   function nearSeat(near, b) { if (!near || Array.isArray(near)) return null; const op = T.dia(b); const m = op && op.data.mesa[near]; return m && m.it ? [m.it, m.q] : m && m.guarda ? [m.guarda[0], m.guarda[1]] : null; }
   // (back to the counter, done with the body or let go by it: st 5 puts what is in the hands back on the shelf)
@@ -1607,7 +1603,7 @@
     d.lavadas = (d.lavadas || 0) + n; tally(d, ch.kind === 'limpar' ? 'limpar-mesa' : 'recolher-canecas', ch.kind === 'limpar' ? 'mesa-deixada' : 'canecas-vazias');
   }
   // (one taken from the tables by another's hand: the cup finished, the entry let go, and out by the door, walking)
-  function outOf(o, op) { const d = op.data; finishCup(o, op); delete d.mesa[o.id]; d.fila = d.fila.filter(id => id !== o.id); if (d.mus === o.id) d.mus = 0; if (o.task && o.task.type === 'tavern' && o.task.op === op.id) G.Vg.endTask(o, { walk: 1 }); }
+  function outOf(o, op) { const d = op.data; finishCup(o, op); delete d.mesa[o.id]; d.fila = d.fila.filter(id => id !== o.id); if (d.mus === o.id) d.mus = 0; if (o.task && o.task.type === 'tavern' && o.task.op === op.id) G.Vg.endTask(o); }
   // (the keeper who puts a brawler out: grown, not old, with arms, not hurt, and of the índole for it — not nervous, quick to anger)
   T.BRAVO = 0.45; T.EXPULSA = 1.6;
   const brave = k => !A.isBody(k) && k.age >= 16 && k.age < 66 && D.strength(k) > 0 && (k.hp === undefined || k.hp > 40) && (1 - ax(k, 'neu')) * 0.6 + (G.Indole && G.Indole.faceta ? G.Indole.faceta(k, 'agressivo') : 0.5) * 0.4 >= T.BRAVO;
@@ -1892,7 +1888,7 @@
     const S = S_(); if (!v || !o || v === o || !A.isBody(v)) return { ok: false, why: '' }; const b = S.buildings.get(v.inside); const op = b && b.type === 'taverna' ? T.dia(b) : null;
     if (!op || o.inside !== b.id || !(op.data.mus === o.id || (op.data.musicos || []).includes(o.id))) return { ok: false, why: '' };
     if (!coin(b)) return { ok: false, why: 'O povo não usa moeda.' }; if (E.coinRef(v) === E.coinRef(o)) return { ok: false, why: 'É da sua casa.' };
-    return canPay(v, T.TIP) ? { ok: true, p: T.TIP, price: money(b, T.TIP) } : { ok: false, why: 'Você não tem uma moeda para dar.' };
+    return canPay(v, T.TIP) ? { ok: true, p: T.TIP, price: money(b, T.TIP) } : { ok: false, why: 'Você não tem com que dar gorjeta.' };
   };
   const bodyAt = (v, opId) => { if (!G.inSim || !v || !A.isBody(v)) return null; const op = A.get(opId); const b = op && live(op) ? S_().buildings.get(op.at) : null; return b && T.aberta(b) ? { op, b } : null; };
   // the round for the table (the body's hands, in the world's step): each one at its table to be served the house's drink — the keeper
@@ -1971,7 +1967,7 @@
 
   // ------------------------------ the definition, and the god's body at the tavern ------------------------------
   const where = b => G.Village.buildName(b).toLowerCase();
-  const money = (b, n) => (G.Falas ? G.Falas.price((G.Fac.get(G.Village.facOfSet(b.set)) || {}).civ || 'classico', n) : String(n));
+  const money = (b, n) => (G.Falas ? G.Falas.price(b, n) : String(n));
   A.def('taverna', {
     name: 'Taverna', conserve: false, many: false,
     purpose: 'O dia de uma taverna: abrir na hora, servir quem chega (comida e a bebida do povo), receber, comprar o que falta no armazém, fazer a cerveja na cuba, fechar.',
@@ -2322,7 +2318,7 @@
           delete m.vem; m.st = st;
           G.Vg.setTask(v, { type: 'tavern', id: op.at, op: op.id, pri: 0.5, st, wt: 0, use: m.use || 'sentar', kind: 'tavern' });
           // (a seat two held in a save — a save of before L-1980 — given to the first only: the other is seated by the share-out, T-1922)
-          if (v.task && v.task.type === 'tavern') { v.inside = op.at; const b = S.buildings.get(op.at); const sk = op.at + ':' + m.it + ':' + m.q; if (m.it && took.has(sk)) { m.it = 0; m.q = -1; } if (b && m.it && G.Interiors && G.Interiors.holdAt && !G.Interiors.holdAt(v, b, m.it, m.q, 1)) { m.it = 0; m.q = -1; } if (m.it) took.add(sk); if (st === 2 && !d.fila.includes(+id)) d.fila.push(+id); }
+          const b = S.buildings.get(op.at); if (b && v.task && v.task.type === 'tavern') { G.Vg.putIn(v, b, 'save'); const sk = op.at + ':' + m.it + ':' + m.q; if (m.it && took.has(sk)) { m.it = 0; m.q = -1; } if (b && m.it && G.Interiors && G.Interiors.holdAt && !G.Interiors.holdAt(v, b, m.it, m.q, 1)) { m.it = 0; m.q = -1; } if (m.it) took.add(sk); if (st === 2 && !d.fila.includes(+id)) d.fila.push(+id); }
           else delete d.mesa[id];
         }
         d.fila = d.fila.filter(id => d.mesa[id] && d.mesa[id].st === 2); d.mus = 0;

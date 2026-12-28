@@ -424,7 +424,7 @@
     if (s.make) {
       const n = Math.round(out); let sour = 0; for (let j = 0; j < n; j++) if (G.hash(Math.imul(op.id | 0, 7919) + (d.feito + d.azedas + j) * 31 + 17) < TO.AZEDA * (1 - (d.qual || 0))) sour++;
       const good = r2(out - sour);
-      if (good > EPS) { const r = D.make('b:' + b.id, R.k, good, { op: op.id, code: 'fornada', by: v.id, key: key + ':m' }); if (r.ok) { d.feito = r2(d.feito + r.n); if (G.Urban) G.Urban.noteB(b, 'oficio', 1); } }
+      if (good > EPS) { const r = D.make('b:' + b.id, R.k, good, { op: op.id, code: 'fornada', by: v.id, key: key + ':m' }); if (r.ok) { d.feito = r2(d.feito + r.n); const f = G.Fac.get(op.fac); if (f) E.made(f, R.k, r.n); if (G.Urban) G.Urban.noteB(b, 'oficio', 1); } } // (in the people's tally: L-2417c)
       d.azedas = r2(d.azedas + sour);
       msg = `${Math.round(good)} ${Math.round(good) === 1 ? R.one : R.name} na prateleira${sour ? `, ${sour} azedo${sour > 1 ? 's' : ''}` : ''}.`;
     } else { d[s.to] = r2((d[s.to] || 0) + out); msg = ({ molho: 'Você põe o grão de molho na cuba.', mosto: 'Você mexe o malte na água quente.', diluir: 'Você mexe o mel na água da cuba.' })[s.id] || 'Feito.'; }
@@ -572,8 +572,7 @@
   const recipeOf = f => TO.RECEITA[(f && f.civ) || 'classico'] || TO.RECEITA.classico;
   // (the coins the house can spend now: the keeper's, less the wages of the day)
   const spare = b => Math.max(0, cash(b) - TO.SOLDO * staffN(b) * 2); // (two days of the wages kept back: the house's family spends the same coins)
-  const WHOLE = 0.6; // (the wholesale price of the store, as the keeper's: act-taverna.js)
-  const priceOf = (k, n) => r2((E.PRICE[k] || 0.3) * n * WHOLE);
+  const priceOf = (f, k, n) => r2(G.Dinheiro.atacado(f, k) * n); // (the store's price, as the keeper's)
   const hungry = f => (f.stock.food || 0) < TO.FOME;
   // the next purchase of the brewer: { k, n, of, to } or null
   function brewNeed(b, f, v) {
@@ -644,13 +643,13 @@
     let n = Math.floor(Math.min(t.n, of && OR() ? OR().free(fr, k, of) : D.free(fr, k), D.room(dest, k)) + EPS);
     if (n < 1) return { ok: false, why: 'O armazém não tem, ou não cabe.' };
     const pay = coin(b) ? purseOf(b) : null; if (coin(b) && !pay) return { ok: false, why: 'A casa não tem taverneiro para pagar.' };
-    if (coin(b)) { const can = Math.floor((spare(b) + EPS) / Math.max(0.01, priceOf(k, 1))); n = Math.min(n, can); if (n < 1) return { ok: false, why: 'Falta dinheiro na casa para comprar.' }; }
+    if (coin(b)) { const can = Math.floor((spare(b) + EPS) / Math.max(0.01, priceOf(f, k, 1))); n = Math.min(n, can); if (n < 1) return { ok: false, why: 'Falta dinheiro na casa para comprar.' }; }
     let porter = TO.porter(store, b, v, k, of);
     if (porter && Math.floor(D.room('v:' + porter.id, k, { to: dest }) + EPS) < Math.min(n, 2)) porter = null;
-    if (porter && coin(b) && spare(b) + EPS < priceOf(k, n) + TO.FRETE) porter = null;
+    if (porter && coin(b) && spare(b) + EPS < priceOf(f, k, n) + TO.FRETE) porter = null;
     const hands = porter || v;
     n = Math.min(n, Math.floor(D.room('v:' + hands.id, k, { to: dest }) + EPS)); if (n < 1) return { ok: false, why: 'Não dá para carregar.' };
-    const cost = coin(b) ? priceOf(k, n) : 0;
+    const cost = coin(b) ? priceOf(f, k, n) : 0;
     const r = coin(b) ? D.swap([fr, 'v:' + hands.id, k, n], [pay, fr, 'moedas', cost], { code: 'compra-taverna', by: v.id, to: dest, of })
       : D.move(fr, 'v:' + hands.id, k, n, { code: 'taverna-povo', by: v.id, to: dest, of });
     if (!r.ok) return r;
@@ -718,12 +717,14 @@
       const r = walkB(v, t, b, dt, H, false); if (r < 0) return H.end(v); if (r > 0) { t.st = 1; v.actT = 0; G.Vg.enter(v, b, t); } return;
     }
     if (G.Vg.entering(v)) { v.act = ''; return; }
-    const s = cuba ? stB(op) : stP(op); if (!s || s.kind !== 'mao' || op.data.s !== t.s) return H.end(v);
+    // (the errand over, one stays at the vat, at the fire: the next one goes on there, or walks out — as at the workshops. Out to the street and in again at every
+    // four gestures, since the way out is walked: L-2319)
+    const s = cuba ? stB(op) : stP(op); if (!s || s.kind !== 'mao' || op.data.s !== t.s) return G.Vg.pauseIn(v);
     const g = AN[s.anim]; if (!g) return H.end(v);
     v.act = g.act; if (v.actT < g.dur) return;
-    const r = cuba ? unitB(op, v) : unitP(op, v); if (!r.ok) return H.end(v);
+    const r = cuba ? unitB(op, v) : unitP(op, v); if (!r.ok) return G.Vg.pauseIn(v);
     v.actT = 0; t.n++;
-    if (t.n >= 4 || op.data.s !== t.s || !(cuba ? canUnitB(op, v) : canUnitP(op, v)).ok) return H.end(v); // (four gestures an errand)
+    if (t.n >= 4 || op.data.s !== t.s || !(cuba ? canUnitB(op, v) : canUnitP(op, v)).ok) return G.Vg.pauseIn(v); // (four gestures an errand)
   }
   const run0 = E.run;
   E.run = function (v, t, dt, H) { if (t.type === 'tavoficio') { runTask(v, t, dt, H); return true; } return run0(v, t, dt, H); };

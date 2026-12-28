@@ -82,16 +82,18 @@
 
   // ------------------------------ taking and giving back ------------------------------
   Po.take = function (v, kind) {
-    const S = G.S; const c = Po.can(v); if (!c.ok) return c;
+    const S = G.S; const c = Po.can(v); if (!c.ok) return c; G.Vg.posto(v);
     if (S.avatar) Po.release('troca');
     // (someone indoors in a building whose plan is made is taken where they are in it — at the place the world gives them there,
     // Interiors.placeOf, read as they are before the errand ends and the will changes hands —, on their feet in the room: the
     // errand's end lets one inside out at the door first)
     const inB = v.inside > 0 ? v.inside : 0; const B0 = inB ? S.buildings.get(inB) : null;
-    const pl0 = B0 && G.Space.planNow && G.Space.planNow(B0) && G.Interiors.placeOf ? G.Interiors.placeOf(v) : null;
+    // (on a walk in there — coming in, going out —: at the point of the way they are at, and no clock of that walk left on the body: the
+    // one let go in the room was put in the street by it, L-2289)
+    const pl0 = B0 && G.Space.planNow && G.Space.planNow(B0) && G.Interiors.placeOf ? Object.assign({ it: null }, (G.Portas && G.Portas.em(v)) || G.Interiors.placeOf(v)) : null;
     // (the errand stops where it is — the load in the hands stays in them: it is the same person, and what they were doing goes
     // on with the player's hands (keepLoad: C1's endTask leaves the carry where it is); stay: the building one is in)
-    G.Vg.endTask(v, { keepLoad: true, stay: inB });
+    G.Vg.endTask(v, { keepLoad: true, stay: inB }); G.Vg.still(v);
     v.sleeping = false; v.path = null; v.act = ''; v.actT = 0; v.moving = false; v.z = 0;
     S.avatar = { id: v.id, kind: KINDS[kind] ? kind : 'humano', since: S.day, t0: S.clock, x0: +v.x.toFixed(2), y0: +v.y.toFixed(2), asks: [], deeds: {}, seen: [], met: [], lv: null, via: 0, use: null, hits: [], hitN: 0 };
     // (where it stands: the place itself, standing there; on a piece — a bed, a seat —, beside it, where one stands to get onto

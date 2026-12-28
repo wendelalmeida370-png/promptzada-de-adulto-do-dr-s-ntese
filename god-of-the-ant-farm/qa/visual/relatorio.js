@@ -7,7 +7,7 @@ const rj = f => { try { return JSON.parse(fs.readFileSync(path.join(OUT, f), 'ut
 const meta = rj('rodada.json') || {};
 const L = []; const fails = []; const look = [];
 const fail = (owner, what, why) => fails.push({ owner, what, why });
-const OWNF = { 'build3d.js': 'A2', 'props3d.js': 'A2', 'things3d.js': 'A2', 'ground3d.js': 'A3', 'grass3d.js': 'A3', 'people3d.js': 'A4', 'body3d.js': 'A4', 'bodymesh.js': 'A4', 'fx3d.js': 'A5', 'post3d.js': 'A5', 'cam3d.js': 'A5', 'incui.js': 'A1', 'mesh3d.js': 'A1', 'tex3d.js': 'A1', 'css': 'A1' };
+const OWNF = { 'build3d.js': 'A2', 'props3d.js': 'A2', 'things3d.js': 'A2', 'ground3d.js': 'A3', 'grass3d.js': 'A3', 'people3d.js': 'A4', 'feras3d.js': 'A4', 'body3d.js': 'A4', 'bodymesh.js': 'A4', 'fx3d.js': 'A5', 'post3d.js': 'A5', 'cam3d.js': 'A5', 'incui.js': 'A1', 'mesh3d.js': 'A1', 'tex3d.js': 'A1', 'css': 'A1' };
 const ownerOfText = t => { const m = String(t).match(/\b([\w-]+\.js)\b/); return m ? OWNF[m[1]] || 'líder' : '?'; };
 L.push(`RODADA VISUAL — ${meta.game || '?'} @ ${meta.commit || '?'} · ${meta.start || ''} → ${meta.end || ''}${meta.rapido ? ' · rápida' : ''}`);
 L.push('');

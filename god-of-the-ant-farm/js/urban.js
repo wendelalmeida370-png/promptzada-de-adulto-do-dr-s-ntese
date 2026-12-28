@@ -940,7 +940,7 @@
     const rows = [
       ['Gente', `${vs.length} pessoas em ${homes} casas${n('barraco') ? ` e ${n('barraco')} barracos` : ''}`],
       ['Vida', life || 'ainda sem perfil: é cedo para dizer do que o lugar vive'],
-      ['Riqueza', homes ? `${Math.round(coin / homes)} moedas por casa, em média` : '—'],
+      ['Riqueza', !homes ? '—' : f && G.Eco.coinage(f.id) ? `${G.Moeda.quanto(Math.round(coin / homes), f)} por casa, em média` : 'aqui se troca coisa por coisa, sem dinheiro'],
       ['Terra', val.length ? `vale ${Math.round(avgV)} de 100 em média (V no teclado mostra o mapa)` : '—'],
       ['Sem teto', homeless.length ? `${homeless.length}: ${Object.entries(why).map(([w, k]) => `${k} — ${w}`).join('; ')}` : 'ninguém dorme na rua'],
       ['Barracos', shack ? `${shack} pessoas moram em barracos` : 'nenhum'],
@@ -967,7 +967,7 @@
       ['Vocação', `<b style="color:${K.col}">${esc(K.name)}</b> — ${esc(K.what)}`],
       ['Vida', esc(U.profile(d) || 'ainda sem perfil: é cedo para dizer o que acontece aqui')],
       ['Gente', `${st.res || 0} moradores em ${st.homes || 0} casas${st.beds ? ` (${st.beds} camas)` : ''}${d.peak > (st.res || 0) ? ` · já foram ${d.peak}` : ''}`],
-      ['Riqueza', `${wealth}${st.homes ? ` · ${Math.round(st.coin)} moedas por casa` : ''}${st.rich ? ` · ${st.rich} casas ricas` : ''}${st.poor ? ` · ${st.poor} casas pobres` : ''}`],
+      ['Riqueza', `${wealth}${st.homes && G.Eco.coinage(set.fac) ? ` · ${esc(G.Moeda.quanto(Math.round(st.coin), G.Fac.get(set.fac)))} por casa` : ''}${st.rich ? ` · ${st.rich} casas ricas` : ''}${st.poor ? ` · ${st.poor} casas pobres` : ''}`],
       ['Terra', `vale ${Math.round(st.value || 0)} de 100`],
       ['Trabalho', st.work ? `${st.work} oficinas, lojas ou serviços` : 'quase só moradia'],
       ['Idade', `nasceu no ano ${d.born} (${age} ${age === 1 ? 'ano' : 'anos'})`],

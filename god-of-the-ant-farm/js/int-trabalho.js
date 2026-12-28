@@ -548,7 +548,8 @@
   }
   In.tavAxes = o => In.axesOf(tavAxes, o); // (for the proofs: the choices of a building or a bare record, as its plan asks them)
 
-  function tavernBuild(P) {
+  // (in steps, D-1070: a tavern's plan — its tables above all — was a frame of a quarter of a second as one came down its street)
+  function* tavernBuild(P) {
     const rec = P.rec, tr = P.tr, L = P.L; const X = P.axes(tavAxes); if (!X) { P.errs.push('a taverna só tem os degraus de 8, 12 e 16 m'); return; }
     const { n } = X; const V = P.frame(X.flip); // (the virtual frame on the plan's: the kit's mirror, u → L − u)
     const t = r2(Math.max(0.12, tr.t || 0.25)), ti = 0.15, m = MARG[n], c = t / 2;
@@ -589,7 +590,7 @@
     } else P.entrance = { door, u: V.U(X.du), v: sh[3], w: X.dw, lv: 0 };
     if (P.inside()) return;
     // ======== the inside: the rooms, the stair, the bar, the fire, the stage, the corridor, the tables ========
-    tavInside(P, X, V, I, D, hb, y1, ti, lay);
+    yield; yield* tavInside(P, X, V, I, D, hb, y1, ti, lay);
   }
   In.tavernBuild = tavernBuild;
   // the tavern's wealth of now (D-661, D-724): its keeper's — the coins of his house (G.Eco.purse) and the merchant house (its
@@ -754,7 +755,7 @@
 
   // the inside: the rooms, the stair and the rail, the fixed pieces (the bar, the fire, the stage, the barrels), the kitchen and
   // the cellar behind the hall, the corridor kept clear, the tables, the storey above
-  function tavInside(P, X, V, I, D, hb, y1, ti, lay) {
+  function* tavInside(P, X, V, I, D, hb, y1, ti, lay) {
     const n = X.n, [x0, z0, x1, z1] = I; const tr = P.tr; const lvl1 = P.lvl(1);
     // ---- the rooms of the ground: the hall (the whole of it in the 8 m); behind the hall of the 12 and the 16, the kitchen and
     // the cellar, a partition between, the kitchen open to the hall by a wide way, the cellar by a door ----
@@ -816,7 +817,7 @@
       const got = P.atAlong(p.kind, lv || 0, room0, p.r, p.fu, p.fv, { frame: V, alt: p.alt, fixed: p.fixed, extra }); if (got) { p.at = got.r; return got.it; }
       return null;
     };
-    for (const p of lay.pieces) { if (p.grp) continue; const it = p.opt ? P.opt(() => placeAt(p)) : placeAt(p); if (!it && !p.opt) { P.errs.push(`sem lugar para ${In.ITEMS[p.kind].name.toLowerCase()}`); return; } }
+    for (const p of lay.pieces) { if (p.grp) continue; const it = p.opt ? P.opt(() => placeAt(p)) : placeAt(p); if (!it && !p.opt) { P.errs.push(`sem lugar para ${In.ITEMS[p.kind].name.toLowerCase()}`); return; } yield; }
     // (the groups laid by measure — the Norse rows by the long fire —: all of a group, or none of it)
     const pre = [];
     for (const g of [...new Set(lay.pieces.filter(q => q.grp).map(q => q.grp))]) {
@@ -825,7 +826,7 @@
       const got = its.reduce((s, it) => s + P.spotsOf(it).filter(q => q.on && q.use === 'sentar').length, 0);
       if (its.length < lay.pieces.filter(q => q.grp === g).length) { P.items.length = n0; P.items.forEach((it, q) => { it.drop = drops[q]; }); P._ver = (P._ver || 0) + 1; continue; }
       const pieces = its.map(it => it.r); const bx = [Math.min(...pieces.map(q => q[0])), Math.min(...pieces.map(q => q[1])), Math.max(...pieces.map(q => q[2])), Math.max(...pieces.map(q => q[3]))];
-      pre.push({ box: bx, claim: [bx[0] - 0.45, bx[1] - 0.45, bx[2] + 0.45, bx[3] + 0.45], pieces, acc: P.accessFrom(n0), got });
+      yield; pre.push({ box: bx, claim: [bx[0] - 0.45, bx[1] - 0.45, bx[2] + 0.45, bx[3] + 0.45], pieces, acc: P.accessFrom(n0), got });
     }
     // ---- the cellar of the 8 m (D-723): under the bar, its walls in the earth; the ladder down from a trapdoor in the floor
     // above where no piece stands — the keeper's lane first —; the vat, the barrels and the amphorae ----
@@ -843,7 +844,7 @@
       P.opt(() => { P.place('barril', -1, cel); P.place('anforeira', -1, cel); P.place('barril', -1, cel); });
     }
     // ---- the kitchen and the cellar of the 12 and the 16 ----
-    if (n > 2) {
+    yield; if (n > 2) {
       const kf = { lar: 'fogao', forno: 'forno', fogao: 'fogao' }[tr.fire] || 'fogao';
       if (!(P.place(kf, 0, kitchen) || P.place('fogao', 0, kitchen) || P.place('braseiro', 0, kitchen))) { P.errs.push('sem lugar para o fogo da cozinha'); return; }
       if (!P.place('pipas', 0, cellar)) { P.errs.push('sem lugar para as pipas'); return; }
@@ -853,6 +854,7 @@
       P.opt(() => { P.place('lenha', 0, kitchen); P.place('cesto', 0, kitchen); });
     }
     // ---- the corridor: from the door to the counter, the fire, the stage and the stair, a metre and more wide, kept clear ----
+    yield;
     const K = P.clearance(0, hall, true); const R0 = P.rooms[hall].r; const e = P.entrance;
     // (where it starts: just inside the hall's door — the street's, or the yard's of the 16)
     const hd = P.doors.find(d => d.wall === P.outer.frente && P.walls[d.wall].lv === 0 && d.kind !== 'janela'); const dp = P.ptOn(hd.wall, hd.at);
@@ -876,8 +878,8 @@
     // (and the keeper's ways out from behind the counter, at its ends: no table there)
     for (const q of lay.exits || []) { const z = inHall(V.R(q.map(r2))); if (z[2] - z[0] < 0.3 || z[3] - z[1] < 0.3) continue; P.zone(0, z, { aisle: 1 }); }
     // ---- the tables: groups of a table and its seats, packed through the hall beside the corridor, each one a metre's way to ----
-    tavTables(P, X, hall, K, start, targets, pre);
-    if (P.errs.length) return;
+    yield; yield* tavTables(P, X, hall, K, start, targets, pre);
+    if (P.errs.length) return; yield;
     // ---- the storey above: a bed in each room — the keeper's the couple's —, its chest; the Norse sleeping bench ----
     let beds = 0; const bed = tr.rich && tr.rich[0] ? tr.rich[0] : 'cama';
     const lie = (kind, id) => (In.ITEMS[kind] && In.ITEMS[kind].per ? ['fundo', 'esquerda', 'direita'].some(sd => P.bench(1, id, sd, { min: 1 })) : !!P.place(kind, 1, id, { sides: ['fundo', 'esquerda', 'direita'] }));
@@ -903,7 +905,7 @@
   };
   // (the kinds of group of each wealth, the first the most of them)
   const TMIX = { 0: ['comprida', 'banquinhos', 'redonda'], 1: ['redonda', 'comprida', 'banquinhos'], 2: ['redonda', 'cadeira', 'comprida'] };
-  function tavTables(P, X, hall, K, start, fixed, pre) {
+  function* tavTables(P, X, hall, K, start, fixed, pre) {
     const n = X.n; const goal = TMIN[n].seats;
     // (the big hall's lattice on a half metre: its groups have room, and a quarter is four times the work)
     const G1 = P.groups(0, hall, { models: TPL, K, start, fixed, pre, cap: Math.round(goal * 1.6), step: n === 4 ? 0.5 : 0.25, half: AISLE / 2, thalf: TAISLE / 2 });
@@ -912,12 +914,12 @@
     // stools, which seat the most)
     // (the wealth's taste weighs a kind's place in its list — 1.6 a place: the rich one's round table before a long one of more
     // seats —; where the seats are what is short, a tenth of that)
-    G1.pack(TMIX[X.q], false, 1.6);
-    if (G1.seats < goal) G1.pack(X.q === 2 ? ['cabeceira', 'cabeceira2', 'banquinhos', 'comprida'] : ['banquinhos', 'comprida'], true, 0.16);
+    yield* G1.packG(TMIX[X.q], false, 1.6);
+    if (G1.seats < goal) yield* G1.packG(X.q === 2 ? ['cabeceira', 'cabeceira2', 'banquinhos', 'comprida'] : ['banquinhos', 'comprida'], true, 0.16);
     // (and where the greedy's first group took the middle of the floor, the round again without it — a few times, cheaper than
     // the whole plan again)
     const ban = new Set();
-    for (let r = 0; r < 4 && G1.seats < goal; r++) { if (r && G1.first) ban.add(G1.first); G1.reset(); G1.pack(X.q === 2 ? ['cabeceira', 'cabeceira2', 'banquinhos', 'comprida'] : ['banquinhos', 'comprida', 'redonda'], false, 0.16, n === 2, ban); }
+    for (let r = 0; r < 4 && G1.seats < goal; r++) { if (r && G1.first) ban.add(G1.first); G1.reset(); yield* G1.packG(X.q === 2 ? ['cabeceira', 'cabeceira2', 'banquinhos', 'comprida'] : ['banquinhos', 'comprida', 'redonda'], false, 0.16, n === 2, ban); }
     const seats = G1.seats; P.tav = { seats, groups: G1.groups.length };
     if (seats < goal) P.errs.push(`só ${seats} lugares à mesa no salão (a taverna pede ${goal})`);
   }

@@ -180,6 +180,11 @@ const aside = b => { const cx = b.x + b.w / 2, cy = b.y + b.h / 2, me = G.Posses
   for (const o of S.villagers.values()) { if (o === me || o.inside || Math.hypot(o.x - cx, o.y - cy) * TL > 9) continue; let to = null;
     for (let r = 12; r <= 20 && !to; r += 2) for (let k = 0; k < 16 && !to; k++) { const a = k / 16 * Math.PI * 2, x = cx + Math.cos(a) * r / TL, y = cy + Math.sin(a) * r / TL; if (W.walkableXY(x, y) && W.reaches(o, x, y)) to = [x, y]; }
     if (to) { G.inSim++; G.Vg.endTask(o); o.x = to[0]; o.y = to[1]; o.path = null; G.inSim--; } } };
+// (and the beasts by its door, for the walk out of it: the house's dog lay before the sill, and the body stopped at it, as it should —
+// T-2189; as the porta proof does, T-2062)
+const asideBeasts = b => { const d = In.planDoor(b); if (!d) return; for (const a of S.animals.values()) { if (Math.hypot(a.x - d[0], a.y - d[1]) * TL > 6) continue; let to = null;
+  for (let r = 10; r <= 16 && !to; r += 2) for (let k = 0; k < 16 && !to; k++) { const q = k / 16 * Math.PI * 2, x = d[0] + Math.cos(q) * r / TL, y = d[1] + Math.sin(q) * r / TL; if (W.walkableXY(x, y)) to = [x, y]; }
+  if (to) { G.inSim++; a.x = to[0]; a.y = to[1]; a.path = null; G.inSim--; } } };
 const doorPt = (b, p) => { const e = p.entrance; return [b.x * TL + e.x, b.y * TL + e.z]; };
 // (a point straight in from the entrance, k metres past its door — square to the door's wall, as one walks through a door)
 const inward = (p, k) => { const e = p.entrance; const d = p.doors[e.door]; const w = p.walls[d.wall]; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; let nx = -(w.b[1] - w.a[1]) / L, nz = (w.b[0] - w.a[0]) / L;
@@ -324,7 +329,7 @@ else {
       const went = goTo(b2, p2, p2.entryLv || 0, inward(p2, 0.7)); const why5 = went ? '' : goWhy;
       // (the door: open, or opened)
       if (In.doorState(b2, p2.entrance.door).state !== 'aberta') { G.Possess.apply(w => In.useDoor(b2, p2.entrance.door, 'abrir', w)); frame(); }
-      const o2 = inward(p2, -0.6); bad = []; walkTo(b2.x * TL + o2[0], b2.y * TL + o2[1], 300, 0.08); const out = In.planDoor(b2); const r6 = walkTo(out[0] * TL, out[1] * TL, 300); frame(); frame();
+      asideBeasts(b2); const o2 = inward(p2, -0.6); bad = []; walkTo(b2.x * TL + o2[0], b2.y * TL + o2[1], 300, 0.08); const out = In.planDoor(b2); const r6 = walkTo(out[0] * TL, out[1] * TL, 300); frame(); frame();
       ok('5. sai pela porta: o mundo o tem fora, sem piso guardado', v.inside === 0 && G.Possess.level() === undefined && r6.d < 0.4 && !bad.length, `dentro ${v.inside}; piso ${G.Possess.level()}; na rua a ${r6.d.toFixed(2)} m${why5 ? ` (${why5})` : ''}${bad.length ? '; ' + bad[0] : ''}`);
     } else ok('5. sai pela porta', false, 'a casa ou o corpo sumiram');
   }

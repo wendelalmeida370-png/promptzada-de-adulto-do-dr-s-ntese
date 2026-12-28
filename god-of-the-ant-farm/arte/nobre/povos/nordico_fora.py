@@ -12,6 +12,7 @@ import grego_fora as gf
 from grego_fora import f, mo, nd, np, skia, Folha, Pacote, ruido, lin, hexa, ver, mapas, pano_, recorte, longe, leves, tempfile
 from scipy.spatial import cKDTree
 from cores import NORDICO as C_
+import nordico_talha as nt
 
 DIR = os.path.join(os.environ.get('NOBRE_RASCUNHO') or os.path.join(tempfile.gettempdir(), 'nobre-nordico'), 'fora')
 CARV, PINHO, VERM, AMAR, PRETO, AZUL, LA, VERDE, PEDRA = (C_[k] for k in ('carvalho', 'pinho', 'vermelho', 'amarelo', 'preto', 'azul', 'la', 'verde', 'pedra'))
@@ -236,16 +237,10 @@ def escudos():
     x, y, a, b = LUG['escudos']; s = .92; F = folha(LUG, 'escudos', s * 1048 / 252, s, 41); lenho(F, '#8a5a30', 12, 'x', .3); mods = {}; c0 = [(i + .5) * F.w / 4 for i in range(4)]; R = .43
     X, Y = np.meshgrid((np.arange(F.nx) + .5) / F.px, (F.ny - np.arange(F.ny) - .5) / F.py)
     for i, cx in enumerate(c0):
-        dx, dy = X - cx, Y - s / 2; r = np.hypot(dx, dy); an = np.arctan2(dy, dx); den = (r < R + .02).astype(np.float32); cs = [(VERM, LA), (AZUL, AMAR), (LA, PRETO), (AMAR, VERM)][i]
-        if i == 0: g = np.sin(an * 2 - 0) > 0
-        elif i == 1: g = np.sin((an + (r / R) * 2.2) * 4) > 0
-        elif i == 2: g = (np.abs(dx) < .075) | (np.abs(dy) < .075)
-        else: g = np.sin((an - (r / R) * 1.5) * 3) > 0
-        F.pinta(den, cs[0], .92, .62); F.pinta(den * g, cs[1], .92, .62); F.c *= (1 + ruido(F.ny, F.nx, .03 * F.px, 60 + i, 4) * .28 * den)[..., None]
+        dx, dy = X - cx, Y - s / 2; r = np.hypot(dx, dy); an = np.arctan2(dy, dx); den = (r < R + .02).astype(np.float32); den_ = (den * .92)[..., None]; F.c = (F.c * (1 - den_) + nt.escudo(i, dx, dy, .5 / F.px, R) * den_).astype(np.float32); F.r = (F.r + (.62 - F.r) * den * .92).astype(np.float32); F.c *= (1 + ruido(F.ny, F.nx, .03 * F.px, 60 + i, 4) * .28 * den)[..., None]
         F.z = np.where(den > .5, .010 + .045 * np.clip(1 - (r / R) ** 2, 0, 1), F.z); F.z -= (np.clip(1 - np.abs(((dx + 9) % .115) - .0575) / .004, 0, 1) * .005 * (r < R * .95)).astype(np.float32); fr = np.clip(1 - np.abs(((dx + 9) % .115) - .0575) / .003, 0, 1) * (r < R * .95); F.c *= (1 - .7 * fr)[..., None]
         aro = ((r > R - .045) & (r < R + .02)).astype(np.float32); F.poe(aro, .014, 'redondo', .02, 'soma'); F.pinta(aro, '#4a3424', .95, .6); pr = F.mascara(lambda c, p: [mo.disco(c, p, cx + np.cos(q) * (R - .015), s / 2 + np.sin(q) * (R - .015), .010) for q in np.arange(20) * np.pi / 10]); F.poe(pr, .008, 'redondo', .008, 'soma'); F.pinta(pr, '#6a655f', 1, .4, 1)
         F.pinta((r < .145).astype(np.float32), FERRO, 1, .42, 1); F.z = np.where(r < .145, .058, F.z); F.z = np.where(r < .098, .058 + .075 * np.sqrt(np.clip(1 - (r / .098) ** 2, 0, 1)), F.z).astype(np.float32); pr = F.mascara(lambda c, p: [mo.disco(c, p, cx + np.cos(q) * .122, s / 2 + np.sin(q) * .122, .011) for q in np.arange(8) * np.pi / 4]); F.poe(pr, .008, 'redondo', .008, 'soma'); F.pinta(pr, '#7a746c', 1, .36, 1)
-        if i == 2: q = F.mascara(lambda c, p: [c.drawPath(fita(espir(cx + a * .22, s / 2 + b_ * .22, .085, np.arctan2(-b_, -a), 1.4), [.030, .012]), p) for a in (-1, 1) for b_ in (-1, 1)]); F.pinta(q, VERM, .92, .6)
     acaba(F, .4, .25, .010, .35); mp = mapas(F, .010); uv = uvde(LUG, 'escudos'); q = nd.gaussian_filter(F.z, .010 * F.px)
     def disco(cx, aneis, lados):  # (rings of points, the back a plain cone behind)
         V, U = [], []; 

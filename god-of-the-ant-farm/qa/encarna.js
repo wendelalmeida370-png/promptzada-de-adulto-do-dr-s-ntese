@@ -1313,7 +1313,7 @@ const OUT = process.argv[2] || path.join(require('os').tmpdir(), 'encarna'); fs.
       if (store()) { G.IncUI.use(); __E.until(() => !G.Avatar.busy(), 600); __E.f(6); }
       const mine = D.ledger().filter(e => e[0] > led0 && e[7] === X.op && e[9] === v.id);
       const dep = mine.find(e => e[8] === 'depositar'), pay = mine.find(e => e[8] === 'paga');
-      out.r = { n, carry: !!v.carry, dep: dep ? [dep[3], dep[4], dep[6]] : null, pay: pay ? [pay[4], pay[5], pay[6]] : null, due: Math.round(G.Porto.payOf(k, n) * 100) / 100, coin: G.Eco.coinage(X.fid), tally: [st0, v.st[k] || 0], stockUp: Math.round((D.get('f:' + X.fid, k) - stock0) * 100) / 100, coinUp: Math.round((D.get(payee, 'moedas') - coin0) * 100) / 100, payee };
+      out.r = { n, carry: !!v.carry, dep: dep ? [dep[3], dep[4], dep[6]] : null, pay: pay ? [pay[4], pay[5], pay[6]] : null, due: Math.round(G.Porto.payOf(k, n, X.fid) * 100) / 100, coin: G.Eco.coinage(X.fid), tally: [st0, v.st[k] || 0], stockUp: Math.round((D.get('f:' + X.fid, k) - stock0) * 100) / 100, coinUp: Math.round((D.get(payee, 'moedas') - coin0) * 100) / 100, payee };
       __E.f(10); out.lead = G.IncUI.lead() ? G.IncUI.lead().txt : null;
       out.qa = __E.qa(); out.err = JSON.stringify(G.modErr); __E.leave();
       return out;

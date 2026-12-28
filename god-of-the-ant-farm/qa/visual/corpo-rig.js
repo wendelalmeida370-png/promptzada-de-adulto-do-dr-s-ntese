@@ -20,14 +20,14 @@ G.W = G.W || {}; G.Render = { nightness: () => 0 }; G.Art = { CLOTH: {}, icon: (
 // (the trades' own colours, read from js/art.js as the game has them)
 { const m = fs.readFileSync(path.join(ROOT, 'js/art.js'), 'utf8').match(/const CLOTH = (\{[\s\S]*?\});/); if (m) G.Art.CLOTH = vm.runInThisContext('(' + m[1] + ')'); }
 try { run('js/civs.js'); } catch (e) { } // (the peoples' colours, for the clothes)
-run('js/bodymesh.js'); run('js/body3d.js'); run('js/people3d.js');
+run('js/esqueleto.js'); run('js/bodymesh.js'); run('js/body3d.js'); run('js/niveis3d.js'); run('js/people3d.js'); run('js/feras3d.js');
 // (the body's animation: the stride, the clips, the animator — 20a, the files after people3d.js in index.html)
 { const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); const a = html.indexOf('<!-- 22a: os personagens — os arquivos do 3D'), b = html.indexOf('<!-- 22c:', a); for (const m of html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)) if (/^js\/(anim-|vida|social-clips|mesa-clips|taverna-clips|taverna-noite-clips|duo-clips|grupo-clips|rosto)/.test(m[1]) || (a >= 0 && b > a && m.index > a && m.index < b)) run(m[1]); } // (the body's files in the page's order: the animation and the life that is seen, 22c; the look and the clothes, 22a)
 // (the realm the modules are given: a scene and the quality — enough to make their meshes)
 const scene = new THREE.Scene();
 const realm = { scene: () => scene, Q: () => ({ view: 420, npcs: 36, detail: 1 }) };
 G.People3D.init(THREE, realm);
-const P3 = G.People3D, B3 = G.Body3D, A = G.Anim3D;
+const P3 = G.People3D, B3 = G.Body3D, A = G.Anim3D, MD = G.Esqueleto.HOJE.MED; // (the measures: js/esqueleto.js, D-1461)
 const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | corpo-rig ${name} | ${info}`); if (!c) fails.push(name); };
 
 // ------------------------------ the skin on the CPU (the shader's b3skin) ------------------------------
@@ -38,7 +38,7 @@ function decode(m) {
   const ib = b(m.idx); const idx = m.i32 ? new Uint32Array(ib.buffer.slice(0)) : new Uint16Array(ib.buffer.slice(0));
   return { n: m.n, pos, bi: b(m.bi), bw: b(m.bw), zone: b(m.zone), idx };
 }
-const MESH = {}; for (const k in G.BODYMESH.meshes) MESH[k] = decode(G.BODYMESH.meshes[k]);
+const MESH = {}; for (const k in G.BODYMESH.meshes) { MESH[k] = decode(G.BODYMESH.meshes[k]); if (B3.pontos && B3.pontos(k)) MESH[k].pos = Float32Array.from(B3.pontos(k)); } // (the points as the game lays them: a braid is moved on to the chest, L-2820)
 function bend(mesh, row, clock) {
   const buf = B3._buf(); const TW = B3._tw(); const o = row * TW * 4; const out = new Float32Array(mesh.n * 3);
   // (the shader's cuirass: from its lower edge up the hips' and the spine's share of a point taken by the chest — texel 40.w)
@@ -75,8 +75,8 @@ function cloth(P, p, zn, buf, pb, clock, U) {
   const pel = V(22), nk = V(23), ex = V(24), ez = V(25); const L = len(sub(nk, pel)), up = sub(nk, pel).map(q => q / L);
   // (the skirt: a point blended between two panels keeps its distance from the hips' line)
   if (!cape) { const ob = pb - G.BODYMESH.bones.length * 12; const q0 = buf.slice(ob, ob + 4), q1 = buf.slice(ob + 4, ob + 8), q2 = buf.slice(ob + 8, ob + 12);
-    const hc = [q0[1] * 0.88 + q0[3], q1[1] * 0.88 + q1[3], q2[1] * 0.88 + q2[3]], hx0 = [q0[0], q1[0], q2[0]], hx = hx0.map(q => q / (len(hx0) || 1));
-    const hr = sub(P, hc), hp = dot(hr, hx), hq = add(hr, hx, -hp), hl = len(hq), hw = Math.hypot(p[1] - 0.88, p[2]) * s;
+    const hc = [q0[1] * MD.quadrilY + q0[3], q1[1] * MD.quadrilY + q1[3], q2[1] * MD.quadrilY + q2[3]], hx0 = [q0[0], q1[0], q2[0]], hx = hx0.map(q => q / (len(hx0) || 1));
+    const hr = sub(P, hc), hp = dot(hr, hx), hq = add(hr, hx, -hp), hl = len(hq), hw = Math.hypot(p[1] - MD.quadrilY, p[2]) * s;
     if (hl > 1e-4 && hl < hw) P = add(add(hc, hx, hp), hq, hw / hl); }
   let w = zn === 7 ? cl((1.40 - p[1]) / 0.85, 0, 1) : cl((0.98 - p[1]) / 0.85, 0, 1); w = w * w * (3 - 2 * w);
   const t = clock.t + m[2], sp = Math.min(m[1], 6), W = clock.wind;
@@ -95,7 +95,7 @@ function cloth(P, p, zn, buf, pb, clock, U) {
     const kk = cl((1.40 - p[1]) / 0.1, 0, 1); if (k < 1 && k > 1e-4 && zn !== 21) P = add(add(P, ex, qx * (1 / k - 1) * kk), ez, qz * (1 / k - 1) * kk);
   }
   if (cape) { const lr = (zn === 15 || zn === 21 ? 1 : ss(0.97, 0.82, p[1])) * s;
-    P = off(P, V(32), V(33), 0.092 * lr); P = out(P, V(33), V(34), 0.07 * lr, rd); P = off(P, V(35), V(36), 0.092 * lr); P = out(P, V(36), V(37), 0.07 * lr, rd); }
+    P = off(P, V(32), V(33), MD.no * lr); P = out(P, V(33), V(34), MD.dedos * lr, rd); P = off(P, V(35), V(36), MD.no * lr); P = out(P, V(36), V(37), MD.dedos * lr, rd); }
   else { const h0 = dot(sub(P, pel), up); if (p[1] > 0.45 && h0 > -0.25 * s) { const h = h0; const q = sub(sub(P, pel), up.map(v => v * cl(h, 0, L))); const qx = dot(q, ex), qz = dot(q, ez);
       const fw = V(19)[3], g = ss(0.05, 0.3, h / s); const k = Math.hypot(qx / ((0.155 + 0.017 * fw + 0.02 * g) * s), qz / ((0.112 + 0.019 * fw + 0.025 * g) * s)); if (k < 1 && k > 1e-4) P = add(add(P, ex, qx * (1 / k - 1)), ez, qz * (1 / k - 1)); }
     { const hk = Math.max(0, 0.38 - p[1]); if (hk > 0) { const ul = len(U); P = add(P, [U[0], U[1] - ul, U[2]], hk * (1 - ss(0.55, 0.85, U[1] / Math.max(ul, 1e-5))) * ss(0.45, 0.75, up[1])); } }
@@ -141,9 +141,9 @@ ok('o corpo contínuo começou', B3.ready && P3.skin(), JSON.stringify({ ready: 
 // (in the bind pose every bone's matrix is the identity: the mesh is drawn exactly as modelled)
 // (the face at rest too: with the face's channels loaded, as in the game, the calm mood's smile lifts the lower lid — T-1581)
 { const p = A.POSE0(); Object.assign(p, { elL: 0, elR: 0, knL: 0, knR: 0, shLr: G.BODYMESH.roll - 0.05, shRr: -(G.BODYMESH.roll - 0.05) }); if (G.Rosto) p.face = G.Rosto.fresh();
-  B3.begin(); P3.body(0, 0, 0, 0, Math.PI / 2, p, LOOK, null); B3.end(); const P = bend(MESH.corpoM, 0); let e = 0;
-  for (let i = 0; i < P.length; i++) e = Math.max(e, Math.abs(P[i] - MESH.corpoM.pos[i]));
-  ok('na pose de modelagem a pele é a malha', e < 1e-4, `desvio máximo ${e.toExponential(2)} m`); }
+  B3.begin(); P3.body(0, 0, 0, 0, Math.PI / 2, p, LOOK, null); B3.end(); const P = bend(MESH.corpoM, 0); let e = 0, lid = 0; // (the upper lids rest four degrees under where they were modelled, D-1437: theirs is told apart — T-2650)
+  for (let i = 0; i < P.length; i++) { const z = MESH.corpoM.zone[Math.floor(i / 3)], q = Math.abs(P[i] - MESH.corpoM.pos[i]); if (z === 22 || z === 28) lid = Math.max(lid, q); else e = Math.max(e, q); }
+  ok('na pose de modelagem a pele é a malha', e < 1e-4 && lid < 2.5e-3, `desvio máximo ${e.toExponential(2)} m · as pálpebras em repouso, ${(lid * 1000).toFixed(1)} mm abaixo de onde foram modeladas (até 2,5)`); }
 // every state, over its cycle: numbers; the lowest point of the feet at the ground for those that stand or walk; no part
 // flung away from the body (the longest edge of the bent mesh against the modelled one)
 const M0 = MESH.corpoM; let edge0 = 0; const E = [];
@@ -180,7 +180,7 @@ ok('de pé e andando, os pés no chão (nem afundados nem no ar)', !sunk.length,
       // middle) — and how far that point moved since the last frame, if it stood on the same point then; a foot rolling
       // from the heel to the ball does not slide)
       const pts = []; let on = false;
-      for (let q = 0; q < 2; q++) { const e = R[BN.indexOf(q ? 'ftR' : 'ftL')].elements; const P = [[-0.044, -0.062], [-0.044, 0.122]].map(([y0, zz]) => [e[5] * y0 + e[9] * zz + e[13], e[6] * y0 + e[10] * zz + e[14]]);
+      for (let q = 0; q < 2; q++) { const e = R[BN.indexOf(q ? 'ftR' : 'ftL')].elements; const P = [[-MD.sola, -MD.calcanhar], [-MD.sola, MD.bola]].map(([y0, zz]) => [e[5] * y0 + e[9] * zz + e[13], e[6] * y0 + e[10] * zz + e[14]]);
         const h = P[0][0] < 0.006, b = P[1][0] < 0.006; pts.push(h && b ? ['f', (P[0][1] + P[1][1]) / 2] : h ? ['h', P[0][1]] : b ? ['b', P[1][1]] : null); }
       if (prev) for (let q = 0; q < 2; q++) if (pts[q] && prev[q] && pts[q][0] === prev[q][0]) { slip += Math.abs(pts[q][1] - prev[q][1]); on = true; }
       if (on) went += sp * dt;

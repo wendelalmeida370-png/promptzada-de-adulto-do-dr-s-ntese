@@ -39,13 +39,13 @@
   const say = (v, key, ctx) => G.Falas && v && G.Falas.say(v, key, ctx);
   const facOf = b => G.Village.facOfSet(b.set);
   const coin = b => E.coinage(facOf(b));
-  const money = (b, n) => (G.Falas ? G.Falas.price((G.Fac.get(facOf(b)) || {}).civ || 'classico', n) : String(n));
+  const money = (b, n) => (G.Falas ? G.Falas.price(b, n) : String(n));
   const where = b => G.Village.buildName(b).toLowerCase();
   const de = b => 'd' + (G.gen(G.Village.buildName(b)) === 'a' ? 'a ' : 'o ') + where(b);
   const n_ = b => 'n' + (G.gen(G.Village.buildName(b)) === 'a' ? 'a ' : 'o ') + where(b);
   const near = (v, b) => v.inside === b.id || G.dist(v.x, v.y, b.x + b.w / 2, b.y + b.h / 2) < Math.max(b.w, b.h) + 2.5;
-  // (inside: the world keeps one at the door, L-217; the interiors give one a free place of the use, t.use)
-  function goIn(v, t, b, use) { const dr = G.Vg.door(b); v.x = dr[0]; v.y = dr[1]; v.inside = b.id; t.use = use; }
+  // (in by the door, and the walk to a free place of the use, t.use, held while one is at it: G.Vg.goIn, D-1040)
+  function goIn(v, t, b, use) { t.use = use; G.Vg.goIn(v, b, t, use); }
   function walkB(v, t, b, dt, H) {
     const key = 'b' + b.id;
     if (t.wk !== key) { t.wk = key; if (!G.Vg.gotoB(v, b, 0.2)) { t.wk = null; return -1; } }
@@ -363,6 +363,7 @@
       t.st = 1; v.actT = 0; return;
     }
     const m = d.plateia[v.id]; if (!m) return leave(v, op, H);
+    if (G.Vg.onWay(v)) { v.act = ''; t.st = m.st === 2 ? 2 : 1; return; } // (still on the way to the seat)
     v.act = 'sit'; t.st = m.st === 2 ? 2 : 1;
     if (d.fase === 'fim' && m.done) { G.Vg.emote(v, 'happy', 1.5); }
   }
@@ -382,6 +383,7 @@
       t.st = 1; v.actT = 0; return;
     }
     if (!d.atores[v.id]) return H.end(v);
+    if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; return; }
     // (on the stage, the doors open or the play on, the actor stays over what can wait — a meal of one not starving (1,2), the
     // bed of his hour (1,5) or of a common tiredness, the house's water and purchases —; the starving (2,5), the worn out
     // (2,5) and what weighs more go: a meal at hunger 75 took the one actor of Tenochtitlan from the stage four seconds from
@@ -564,6 +566,7 @@
     }
     const m = book(b).quem[v.id]; if (!m) return H.end(v);
     if (!libOpen(b)) return out();
+    if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; m.t = Math.round(S.clock * 10) / 10; return; } // (the scroll opens at the table)
     v.act = AN_.ler.act; if (v.actT < m.dur) return;
     learn(b, Bi.READ, 'ler');
     if (v.readDay !== S.day) { v.readDay = S.day; A.note(v, 'memory', `Li um rolo ${n_(b)}.`); }
@@ -593,6 +596,7 @@
     const S = S_(); const b = S.buildings.get(t.id);
     if (!b || !b.built || b.type !== 'biblioteca' || !libOpen(b)) return H.end(v);
     if (t.st === 0) { const r = walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r > 0) { goIn(v, t, b, 'escrever'); t.st = 1; v.actT = 0; } return; }
+    if (G.Vg.onWay(v)) { v.act = ''; v.actT = 0; return; }
     v.act = AN_.copiar.act; if (v.actT < t.dur) return;
     learn(b, Bi.COPY, 'copiar'); void S;
     return H.end(v);
@@ -984,13 +988,13 @@
           const v = S.villagers.get(+id); if (!v || m.body || v.captive || v.jail) { delete d.plateia[id]; continue; }
           if (kp && !kp.has(op.id + ':' + id)) continue;
           G.Vg.setTask(v, { type: 'teatro', id: op.at, op: op.id, pri: 0.45, st: m.st === 2 ? 2 : 1, use: b ? rowUse(v, b) : 'assistir', kind: 'leisure' });
-          if (v.task && v.task.type === 'teatro') v.inside = op.at; else delete d.plateia[id];
+          if (b && v.task && v.task.type === 'teatro') G.Vg.putIn(v, b, 'save'); else delete d.plateia[id];
         }
         for (const [id, m] of Object.entries(d.atores)) {
           const v = S.villagers.get(+id); if (!v || m.body || v.captive || v.jail) { delete d.atores[id]; continue; }
           if (ka && !ka.has(op.id + ':' + id)) continue;
           G.Vg.setTask(v, { type: 'atuar', id: op.at, op: op.id, pri: 1.05, st: 1, use: b ? stageUse(b) : 'atuar', kind: 'work' });
-          if (v.task && v.task.type === 'atuar') v.inside = op.at; else delete d.atores[id];
+          if (b && v.task && v.task.type === 'atuar') G.Vg.putIn(v, b, 'save'); else delete d.atores[id];
         }
       }
       for (const b of S.buildings.values()) {
@@ -999,7 +1003,7 @@
           const v = S.villagers.get(+id); if (!v || v.captive || v.jail) { delete b.livros.quem[id]; continue; }
           if (kl && !kl.has(b.id + ':' + id)) continue;
           G.Vg.setTask(v, { type: 'ler', id: b.id, pri: 0.35, st: 1, use: 'ler', kind: 'leisure' });
-          if (v.task && v.task.type === 'ler') { v.inside = b.id; v.actT = Math.max(0, S.clock - (m.t || S.clock)); } else delete b.livros.quem[id];
+          if (v.task && v.task.type === 'ler') { G.Vg.putIn(v, b, 'save'); v.actT = Math.max(0, S.clock - (m.t || S.clock)); } else delete b.livros.quem[id];
         }
       }
       // (the plaza's talk: back on the way to one's spot — who stood there is there in a step; a damaged list, nothing)

@@ -116,9 +116,11 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = k
   // ================================ t4: o toque ================================
   if (want('t4')) {
     const r = await E(() => {
-      const X = __X; X.reset(); X.arm([['espada.bronze', 'mao']]); const o = G.S.villagers.get(X.t1) || X.other([]); X.stand(o, 1.0, 0);
+      const X = __X; X.reset(); X.arm([['espada.bronze', 'mao']]); const o = G.S.villagers.get(X.t1) || X.other([]);
       // (a finger on the screen: the touch layer on, as the first touch of the canvas puts it — the buttons by their moment)
       G.Input3D.touch = true; G.IncUI.touchOn(); X.f(30);
+      // (the target at the blow, not before the buttons' half second: hungry, it was off to eat by then, a metre behind the body — T-2435)
+      X.stand(o, 1.0, 0);
       const shown = G.IncUI.touchButtons ? G.IncUI.touchButtons() : []; const h0 = o.hp;
       const T = (id, x, y, tg) => new Touch({ identifier: id, target: tg, clientX: x, clientY: y });
       const btn = a => document.querySelector(`#inc-hud .ih-tb button[data-k="${a}"]`);

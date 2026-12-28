@@ -118,12 +118,16 @@
   }
   In.hit = hit; // (for the proofs: an input as a device gives it)
 
+  // the hand that plays now: the fingers' screen — their buttons, the column of the left foot — is there while the last hand was a finger, goes with the first key, click or button of
+  // a controller, and comes back with the next touch. It stayed for good after one touch, and a computer whose screen feels fingers kept the phone's buttons over the game (L-2316b)
+  function mao(d) { In.device = d; In.touch = d === 'touch'; }
+  let tocou = -1e9; // (when a finger last touched or left, by the events' own clock — a slow picture between the two does not count —: the click a browser makes of a tap is not a mouse's)
   // ------------------------------ keys ------------------------------
   // (main.js hands every key here first; true = it was the body's)
   In.key = function (e, isDown) {
     const k = (e.key || '').toLowerCase();
     if (waiting && isDown) { e.preventDefault(); return take(k); }
-    In.device = 'kb';
+    mao('kb');
     // (the walk kept to on Caps Lock follows the key's own light — on a Mac its press and its release are one each, D-355)
     if (binds.andar && binds.andar.includes('capslock') && e.getModifierState) { const on = !!e.getModifierState('CapsLock'); const was = In.walk; In.walk = on;
       if (k === 'capslock') { if (on !== was && G.IncUI && G.IncUI.toast) G.IncUI.toast(on ? 'Andando devagar (Caps Lock).' : 'Trotando.', 1.4); return true; } }
@@ -185,7 +189,7 @@
       if (actionOf('pad' + i) === 'correr') { if (on) padRun = !padRun; continue; }
       hit('pad' + i, on);
     }
-    if (used) In.device = 'pad';
+    if (used) mao('pad');
   };
 
   // ------------------------------ mouse and fingers ------------------------------
@@ -197,10 +201,13 @@
   In.free = function () { if (In.locked) want = true; In.unlock(); };
   In.regain = function () { if (!want) return; want = false; if (G.Modes && G.Modes.is('INC') && !G.Modes.panel()) lockIt(); };
   In.wantsLock = () => want; // (for the proofs)
+  // (a finger anywhere — a button of the menu, «Encarnar» — says already that the game is held in the hands: until the picture itself was
+  // touched, the body's screen on the phone spoke of keys and had no buttons, L-2316)
+  if (window.addEventListener) for (const n of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(n, e => { tocou = e.timeStamp; if (n === 'touchstart') mao('touch'); }, { capture: true, passive: true });
   In.init = function (cv) {
     if (canvas) return; canvas = cv;
     cv.addEventListener('mousedown', e => {
-      if (!live()) return; G.Audio && G.Audio.init && G.Audio.init(); In.device = 'kb';
+      if (!live() || e.timeStamp - tocou < 800) return; G.Audio && G.Audio.init && G.Audio.init(); mao('kb');
       if (waiting) return; // (the window's own catch has it)
       // (the left button with the mouse free takes it: the first click is the look, not a blow)
       if (e.button === 0 && !In.locked) { lockIt(); drag = { x: e.clientX, y: e.clientY }; return; }
@@ -234,7 +241,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) In.release(); });
     // fingers: the left part is the stick, the right part turns the camera
     cv.addEventListener('touchstart', e => {
-      if (!live()) return; e.preventDefault(); In.touch = true; In.device = 'touch'; G.IncUI && G.IncUI.touchOn();
+      if (!live()) return; e.preventDefault(); mao('touch'); G.IncUI && G.IncUI.touchOn();
       for (const t of e.changedTouches) {
         if (t.clientX < window.innerWidth * 0.45 && !stick) stick = { id: t.identifier, ox: t.clientX, oy: t.clientY, x: 0, y: 0, m: 0, on: true, run: false };
         else if (!look) look = { id: t.identifier, x: t.clientX, y: t.clientY };
@@ -273,7 +280,7 @@
   In.touchRun = on => { touchRun = on === undefined ? !touchRun : !!on; return touchRun; };
   // the buttons of the screen for the fingers (D-339, D-355): each a registered action, shown when its moment is — when(), asked a
   // few times a second —, with its label (a word, or a function giving one), held (press and let go) or pressed once, or a toggle
-  // whose state on() says; slot: 'acao' (round the right thumb) or 'canto' (the corner). A module brings its own: the second wave
+  // whose state on() says; sinal: the sign drawn over the word (incui.js SINAL: a name, or a function giving one); slot: 'acao' (round the right thumb) or 'canto' (the corner). A module brings its own: the second wave
   // the blow and the guard, the bag its button (20c, in its own place on the hotbar)
   const BTN = In.BUTTONS = []; In.btnVer = 0;
   In.button = function (a, o) {
@@ -286,13 +293,13 @@
   // fight's three rest: a room is no place to sprint, and five of the eight buttons over the owner's tavern were of a fight, D-733.
   // The screen asks IncUI.calm before it shows one of these)
   In.CALM = { correr: 1, esquivar: 1, atacar: 1, defender: 1 };
-  In.button('pular', { label: 'Pular', order: 10 });
-  In.button('interagir', { label: () => In.keyLabel('interagir') || 'E', order: 12 });
-  In.button('correr', { label: 'Correr', toggle: true, on: () => touchRun, order: 20 });
-  In.button('esquivar', { label: 'Esquivar', order: 22, when: () => !!(G.Avatar.state() && G.Avatar.state().ground) });
-  In.button('agachar', { label: 'Agachar', toggle: true, on: () => !!(G.Avatar.crouched && G.Avatar.crouched()), order: 30 });
-  In.button('travar', { label: 'Travar', toggle: true, on: () => !!(G.Cam3D.locked && G.Cam3D.locked()), order: 40, when: () => !!(G.Cam3D.locked && G.Cam3D.locked()) || !!(G.Modes && G.Modes.lockCandidate && G.Modes.lockCandidate()) });
+  In.button('pular', { label: 'Pular', sinal: 'pular', order: 10 });
+  In.button('interagir', { label: 'Usar', sinal: 'usar', order: 12 }); // (the same hand stands in the prompt for the E, with fingers: style.css)
+  In.button('correr', { label: 'Correr', sinal: 'correr', toggle: true, on: () => touchRun, order: 20 });
+  In.button('esquivar', { label: 'Esquivar', sinal: 'esquivar', order: 22, when: () => !!(G.Avatar.state() && G.Avatar.state().ground) });
+  In.button('agachar', { label: 'Agachar', sinal: 'agachar', toggle: true, on: () => !!(G.Avatar.crouched && G.Avatar.crouched()), order: 30 });
+  In.button('travar', { label: 'Travar', sinal: 'travar', toggle: true, on: () => !!(G.Cam3D.locked && G.Cam3D.locked()), order: 40, when: () => !!(G.Cam3D.locked && G.Cam3D.locked()) || !!(G.Modes && G.Modes.lockCandidate && G.Modes.lockCandidate()) });
   // (the «Vista da sala»: only under a roof — lit while the eye is in the room's corner)
-  In.button('vista', { label: 'Vista', toggle: true, on: () => !!(G.Cam3D.vistaOn && G.Cam3D.vistaOn()), order: 36, when: () => !!(G.Cam3D.under && G.Cam3D.under()) });
-  In.button('menu', { label: '☰', slot: 'canto', order: 90 });
+  In.button('vista', { label: 'Vista', sinal: 'vista', toggle: true, on: () => !!(G.Cam3D.vistaOn && G.Cam3D.vistaOn()), order: 36, when: () => !!(G.Cam3D.under && G.Cam3D.under()) });
+  In.button('menu', { label: '', sinal: 'menu', slot: 'canto', order: 90 });
 })(window.G);

@@ -14,8 +14,12 @@
 //      novo devagar (sem saltos para fora); a mira travada marcada na tela
 //   t8 o corpo desenhado: o rumo e a altura do corpo que o 3D desenha (People3D.avatar) seguem o corpo sem saltos, a 144 quadros
 //   t9 sem erro de página, aviso no console nem erro de módulo
-//   t10 no celular (em pé, deitado, pequeno): os botões dos dedos acima da barra e dos cantos, longe do corpo, dentro da tela; só a
-//      notícia mais nova (L-1246)
+//   t10 no celular (em pé, deitado, pequeno) e no tablete: os botões dos dedos acima da barra e dos cantos, longe do corpo, dentro da tela; só a
+//      notícia mais nova (L-1246); cada botão com o seu sinal, e a palavra inteira dentro do círculo (D-1077, L-2315); os avisos de
+//      baixo e a dica do começo fora dos botões; com todos os botões, os verbos, a meta, um chamado e três falas ao mesmo tempo, nada fica sobre nada (L-2315)
+//   t11 o jogo sabe que é dedo desde o primeiro toque, onde quer que ele caia (L-2316): os botões já na tela quando se entra num
+//      corpo, a dica em gestos e nunca em teclas, o anel do polegar desenhado até ao primeiro empurrão; uma tecla de verdade e volta
+//      o que é do teclado
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const path = require('path'); const fs = require('fs');
 const ROOT = path.resolve(__dirname, '..');
@@ -34,7 +38,7 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = k
   await page.addScriptTag({ path: __dirname + '/qa.js' });
   await page.addScriptTag({ path: path.join(ROOT, 'worlds', 'cidade.js') });
   const fails = []; const ok = (name, cond, info) => { console.log(`${cond ? 'PASSOU' : 'FALHOU'} | movimento-tela ${name} | ${info}`); if (!cond) fails.push(name); };
-  const shot = async name => { await page.evaluate(() => { G.Realm.setQuality('media'); for (let k = 0; k < 8; k++) G.Main.frameFor(33); }); try { await page.screenshot({ path: path.join(OUT, name + '.png'), timeout: 180000 }); } catch (e) { console.log('(foto ' + name + ' não saiu)'); }
+  const shot = async (name, antes) => { await page.evaluate(() => { G.Realm.setQuality('media'); for (let k = 0; k < 8; k++) G.Main.frameFor(33); }); if (antes) await page.evaluate(antes); try { await page.screenshot({ path: path.join(OUT, name + '.png'), timeout: 180000 }); } catch (e) { console.log('(foto ' + name + ' não saiu)'); }
     // (back to the light preset, and drawn in it: the verifier reads the beasts' levels against the edges of the preset of now — a
     // picture left at the photo's would be the wrong level for it, T-1388)
     await page.evaluate(() => { G.Realm.setQuality('baixa'); for (let k = 0; k < 2; k++) G.Main.frameFor(33); }); };
@@ -139,6 +143,33 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = k
       const P = G.Avatar.paces(); return { half: +half.toFixed(2), full: +full.toFixed(2), walk: +P.walk.toFixed(2), jog: +P.jog.toFixed(2), turned: +turned.toFixed(2), jumped, dg, menu, shut, dev, label }; });
     ok('t5 o controle: a meio anda, todo trota, o bastão direito vira a câmera, A pula, B esquiva, Start abre e fecha o menu; a tela diz os botões dele', r.half < r.walk * 1.2 && r.full > r.jog * 0.85 && r.turned > 0.5 && r.jumped && r.dg && r.menu && r.shut && r.dev === 'pad' && r.label === 'X', JSON.stringify(r));
   }
+  // ================================ t11: o dedo desde o primeiro toque (L-2316) ================================
+  // (before t6, which pushes the ring: whoever has pushed it once never sees it wait again)
+  // (every proof set «touch» by its own hand, and so none saw it: until the picture itself was touched, the body's screen on a
+  // phone spoke of keys and had no buttons. Here a real finger touches the page while the god watches, and only then a body is taken)
+  if (want('t11')) {
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
+    const antes = await E(() => { __X.reset(); G.Modes.leave(); __X.until(() => G.Modes.state === 'GOD', 400); __X.f(4); G.Input3D.touch = false; G.Input3D.device = 'kb'; document.querySelector('#inc-hud .ih-touch').classList.add('hidden'); G.UI.setSpeed(0); return { st: G.Modes.state, dev: G.Input3D.device }; });
+    await page.touchscreen.tap(195, 300);
+    const r = await E(() => { const dev = G.Input3D.device; G.UI.setSpeed(1);
+      const S = G.S; let v = null; for (let t = 0; t < 4000 && !v; t++) { v = [...S.villagers.values()].find(o => o.age >= 18 && o.age < 50 && !o.inside && !o.sleeping && G.Possess.can(o).ok) || null; if (!v) G.debug.step(0.05); }
+      if (!v || !G.Modes.enter(v)) return { dev, st: 'sem corpo' }; __X.until(() => G.Modes.state === 'INC', 400); __X.f(6);
+      const q = s => document.querySelector('#inc-hud ' + s), ve = e => !!e && !e.classList.contains('hidden') && e.getBoundingClientRect().height > 0;
+      const dica = q('.ih-hint'), anel = q('.ih-stick'), raiz = document.querySelector('#inc-root');
+      const o = { dev, st: G.Modes.state, botoes: !q('.ih-touch').classList.contains('hidden') && ve(q('.ih-touch button[data-k="pular"]')) ? G.IncUI.touchButtons() : [], dica: ve(dica) ? dica.textContent : '', teclas: dica ? dica.querySelectorAll('kbd').length : -1, dedo: !!dica && dica.classList.contains('dedo'), mao: raiz.classList.contains('toque') };
+      // (the first words are read before the ring comes: no word of the moment on the screen any more, within the time of the first hint)
+      o.falas = __X.until(() => !document.querySelector('#inc-hud .ih-toasts > *'), 300); __X.f(10); o.anel = !!anel && anel.classList.contains('ghost') && ve(anel);
+      // (the first push: the ring is the thumb's from then on, and never waits drawn again)
+      const cv = G.Realm.canvas(), T = (x, y) => new Touch({ identifier: 1, target: cv, clientX: x, clientY: y }), ev = (n, x, y, up) => cv.dispatchEvent(new TouchEvent(n, { changedTouches: [T(x, y)], touches: up ? [] : [T(x, y)], cancelable: true, bubbles: true }));
+      ev('touchstart', 90, 600); ev('touchmove', 90, 560); __X.f(4); o.naMao = anel.classList.contains('on') && !anel.classList.contains('ghost'); ev('touchend', 90, 560, true); __X.f(4); o.depois = anel.classList.contains('ghost');
+      // (a real key, and the screen speaks of keys again)
+      __X.key('w', true); __X.f(3); __X.key('w', false); __X.f(3); o.tecla = { dev: G.Input3D.device, mao: raiz.classList.contains('toque'), botoes: ve(q('.ih-touch button[data-k="pular"]')) };
+      // (and the finger again: its screen back, whole; the click a browser makes of a tap is not a mouse's — L-2316b)
+      ev('touchstart', 300, 500); __X.f(3); ev('touchend', 300, 500, true); cv.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true, cancelable: true })); __X.f(3);
+      o.volta = { dev: G.Input3D.device, mao: raiz.classList.contains('toque'), botoes: ve(q('.ih-touch button[data-k="pular"]')) }; return o; });
+    await page.setViewportSize({ width: 1000, height: 640 }); await page.waitForTimeout(300); await E(() => { for (let k = 0; k < 4; k++) G.Main.frameFor(33, true); });
+    ok('t11 o jogo sabe que é dedo desde o primeiro toque: os botões já lá ao entrar no corpo, a dica em gestos, o anel do polegar à espera e nunca mais depois do primeiro empurrão; uma tecla, e volta o do teclado, sem os botões do polegar; outro toque, e eles voltam', antes.dev === 'kb' && r.dev === 'touch' && r.st === 'INC' && ['pular', 'interagir', 'correr', 'esquivar', 'agachar', 'menu'].every(a => (r.botoes || []).includes(a)) && !!r.dica && r.teclas === 0 && r.dedo && r.mao && r.anel && r.naMao && !r.depois && r.tecla.dev === 'kb' && !r.tecla.mao && !r.tecla.botoes && r.volta.dev === 'touch' && r.volta.mao && r.volta.botoes, JSON.stringify({ antes, r }));
+  }
   // ================================ t6: o toque ================================
   if (want('t6')) {
     const r = await E(() => { const st = __X.st(); __X.reset(); const cv = G.Realm.canvas();
@@ -214,13 +245,15 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = k
   // and small, the buttons stand above the foot of the screen, clear of the body's middle, inside the screen, none on another; only
   // the newest news shows)
   if (want('t10')) {
-    const out = {};
-    for (const [nm, w, h] of [['em-pe', 390, 844], ['deitado', 844, 390], ['pequeno', 360, 740]]) {
+    const out = {}; await E(() => { G.Input3D.touch = true; G.Input3D.device = 'touch'; G.IncUI.touchOn(); }); // (the part before may have ended with a key: this one is of the fingers)
+    for (const [nm, w, h] of [['em-pe', 390, 844], ['deitado', 844, 390], ['pequeno', 360, 740], ['tablete', 820, 1180]]) {
       await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(300);
       out[nm] = await E(() => {
         for (let k = 0; k < 12; k++) G.Main.frameFor(33, true);
         const R = el => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
         const hit = (a, b) => a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1;
+        // (two of the thumb's buttons are two circles: they touch when their centres are nearer than the two radii, not when the squares round them do)
+        const bola = (a, b) => Math.hypot((a[0] + a[2] - b[0] - b[2]) / 2, (a[1] + a[3] - b[1] - b[3]) / 2) < (a[2] - a[0] + b[2] - b[0]) / 2 - 1;
         const W = innerWidth, H = innerHeight;
         const btns = [...document.querySelectorAll('#inc-hud .ih-tb button')].filter(b => !b.classList.contains('hidden') && !b.classList.contains('canto') && b.offsetParent !== null).map(b => [b.dataset.k, R(b)]);
         const feet = ['.ih-hotbar', '.ih-corner'].map(s => document.querySelector('#inc-hud ' + s)).filter(e => e && e.getBoundingClientRect().height > 0).map(R);
@@ -229,18 +262,49 @@ const ONLY = (process.env.ONLY || '').split(',').filter(Boolean); const want = k
         for (const [k, r] of btns) {
           if (feet.some(f => hit(r, f))) bad.push(k + ' sobre a barra'); if (hit(r, mid)) bad.push(k + ' sobre o corpo');
           if (r[0] < 0 || r[1] < 0 || r[2] > W + 0.5 || r[3] > H + 0.5) bad.push(k + ' fora da tela');
-          for (const [k2, r2] of btns) if (k2 < k && hit(r, r2)) bad.push(k + ' sobre ' + k2);
+          for (const [k2, r2] of btns) if (k2 < k && bola(r, r2)) bad.push(k + ' sobre ' + k2);
         }
+        // (the sign on each button, and the whole word within the circle: the corners of the written line against its edge)
+        const semSinal = [], fora = [];
+        for (const b of document.querySelectorAll('#inc-hud .ih-tb button')) { if (b.classList.contains('hidden') || b.offsetParent === null) continue; const k = b.dataset.k;
+          if (!b.querySelector('svg') || !b.querySelector('svg').children.length || !b.getAttribute('aria-label')) semSinal.push(k); const sp = b.querySelector('span'); if (!sp || !sp.textContent) continue;
+          const g = document.createRange(); g.selectNodeContents(sp); const q = b.getBoundingClientRect(), cx = (q.left + q.right) / 2, cy = (q.top + q.bottom) / 2, rr = q.width / 2;
+          for (const c of g.getClientRects()) { const d = Math.max(Math.hypot(c.left - cx, c.bottom - cy - 2), Math.hypot(c.right - cx, c.bottom - cy - 2)); if (d > rr) fora.push(`${k} ${(d - rr).toFixed(1)} px`); } }
+        if (semSinal.length) bad.push('sem sinal: ' + semSinal.join(' ')); if (fora.length) bad.push('a palavra fora do círculo: ' + fora.join(' '));
+        // (the notices of below and the first hint, clear of every button: put in by the proof's hand)
+        G.IncUI.show(true); G.IncUI.toast('Você desperta no corpo de alguém desta cidade.'); G.IncUI.toast('Você leva um machado de ferro na mão.'); for (let k = 0; k < 7; k++) G.Main.frameFor(33, true);
+        for (const e of document.querySelectorAll('#inc-hud .ih-hint, #inc-hud .ih-toasts > *')) e.style.animation = 'none'; // (they come in by the screen's own clock: on a slow machine not yet seen)
+        const avisos = ['.ih-hint', '.ih-toasts > *'].flatMap(s => [...document.querySelectorAll('#inc-hud ' + s)]).filter(e => e.getBoundingClientRect().height > 0 && getComputedStyle(e).opacity > 0.05); const vistos = avisos.length;
+        for (const e of avisos) for (const [k, r] of btns) if (hit(R(e), r)) bad.push(k + ' debaixo de um aviso');
+        // (the screen as full as it can be, by the proof's hand: every button of the thumb at once, what the body faces with its three verbs at the foot, a goal followed, someone who calls,
+        // three words of the moment — and with the first hint, and without it —: nothing lies on anything, nothing out of the screen. The hint, the goal or the call may step back: never the verbs)
+        // (the three are copies put in front of the game's own, which wait hidden, made of the same pieces: a frame of the game that runs while the picture is taken writes on them as on its own)
+        const cheia = (tag, comNome) => { const hud = document.querySelector('#inc-hud'), q = s => hud.querySelector(s); const fim = [];
+          for (const [s, h] of [['.ih-prompt', '<div class="ih-main"><kbd>E</kbd><span>Abrir a porta</span></div><i class="ih-alt"><kbd>F</kbd><b>Trancar a porta</b></i><i class="ih-hold hidden"><kbd>E</kbd><u class="ih-ring"></u><em>segurar</em><b></b></i><i class="ih-cyc"><kbd>Toque</kbd><b>1 de 3 · trocar de alvo</b></i><i class="ih-more hidden"><kbd>Y</kbd><b></b></i>'],
+            ['.ih-lead', '<i></i><span>Leve a madeira à obra do templo · 48 m</span>'], ['.ih-calls', '<div class="ih-call"><b>Ptahhotep</b> chama você</div>']]) { const e = q(s), c = document.createElement('div'), d0 = e.style.display; c.className = s.slice(1); c.style.animation = 'none'; c.innerHTML = h; e.parentNode.insertBefore(c, e); e.style.display = 'none'; fim.push(() => { c.remove(); e.style.display = d0; }); }
+          for (const t of ['O sino da cidade tocou.', 'Você guardou quatro tábuas de madeira na obra do templo.', 'Ptahhotep agradece.']) G.IncUI.toast(t); hud.querySelectorAll('.ih-toasts > *').forEach(e => { e.style.animation = 'none'; e.style.opacity = ''; }); const nome = document.querySelector('#inc-banner'); if (comNome) { G.IncUI.banner('Sitamun', 60, '33\u00a0anos\u00a0· construtora', 'Cidade Velha, Mênfis'); nome.style.animation = 'none'; fim.push(() => { G.IncUI.banner('', 0.01); nome.style.animation = ''; }); } for (let k = 0; k < 4; k++) G.IncUI.touchLay();
+          const V = []; const see = (n, e) => { if (!e || e.classList.contains('hidden')) return; const c = getComputedStyle(e); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.05) return; const r = e.getBoundingClientRect(); if (r.width > 1 && r.height > 1) V.push([n, [r.left, r.top, r.right, r.bottom]]); };
+          for (const s of ['.ih-who', '.ih-clock', '.ih-compass', '.ih-news', '.ih-calls', '.ih-lead', '.ih-prompt', '.ih-hint', '.ih-corner']) see(s.slice(4), q(s)); if (!q('.ih-hotbar').classList.contains('later')) see('mochila', q('.ih-hotbar')); see('o nome', nome);
+          hud.querySelectorAll('.ih-toasts > *').forEach((e, k) => see('fala ' + k, e)); const dedos = new Set(); hud.querySelectorAll('.ih-tb button').forEach(b => { if (b.offsetParent) { dedos.add(b.dataset.k); see(b.dataset.k, b); } });
+          for (let i = 0; i < V.length; i++) { const [a, r] = V[i]; if (r[0] < -1 || r[1] < -1 || r[2] > W + 1 || r[3] > H + 1) bad.push(`${tag}: ${a} fora da tela`); for (let j = i + 1; j < V.length; j++) if ((dedos.has(a) && dedos.has(V[j][0]) ? bola : hit)(r, V[j][1])) bad.push(`${tag}: ${a} sobre ${V[j][0]}`); }
+          if (!V.some(([n]) => n === 'prompt')) bad.push(tag + ': os verbos sumiram'); if (!!comNome !== V.some(([n]) => n === 'o nome')) bad.push(tag + ': o nome ' + (comNome ? 'não se vê' : 'ficou')); if (!comNome !== V.some(([n]) => /^fala/.test(n))) bad.push(tag + ': as palavras do momento ' + (comNome ? 'por baixo do nome' : 'não se veem')); (window.__cheia = window.__cheia || []).push(...fim); return V.map(([n]) => n).join(' '); };
+        // (the name the game itself says on entering has its own time: here it goes at once; and a word just said is looked at whole, not in the instant it comes in)
+        G.IncUI.banner('', 0.01); G.Main.frameFor(33, true);
+        const f0 = G.IncUI.fightNear, w0 = G.Input3D.BUTTONS.map(d => d.when); G.IncUI.fightNear = () => true; for (const d of G.Input3D.BUTTONS) if (d.slot !== 'canto') d.when = () => true;
+        const solta = () => { for (const f of (window.__cheia || []).splice(0)) f(); G.Main.frameFor(33, true); }; const cheias = [cheia('com a dica')]; solta(); cheias.push(cheia('com a dica e o nome', 1)); solta(); document.querySelector('#inc-hud .ih-hint').classList.add('hidden'); document.querySelector('#inc-hud .ih-hotbar').classList.remove('later'); cheias.push(cheia('cheia')); solta(); cheias.push(cheia('cheia, com o nome', 1)); solta();
+        // (the name first, the words after: said together, the words' time only begins to run when the name has gone)
+        if (H < 760 && W < 400) { G.IncUI.banner('Sitamun', 0.9); G.IncUI.toast('As palavras esperam o nome.', 0.8); const e = [...document.querySelectorAll('#inc-hud .ih-toasts > *')].pop(), ve = () => e.isConnected && getComputedStyle(e).visibility !== 'hidden'; for (let k = 0; k < 24; k++) G.Main.frameFor(33, true); if (!e.isConnected || ve()) bad.push('as palavras não esperaram o nome'); for (let k = 0; k < 9; k++) G.Main.frameFor(33, true); if (!ve()) bad.push('as palavras não voltaram depois do nome'); for (let k = 0; k < 30; k++) G.Main.frameFor(33, true); if (e.isConnected) bad.push('as palavras ficaram'); }
+        window.__t10 = { f0, w0, de: comNome => { for (const f of window.__cheia.splice(0)) f(); const n = bad.length; cheia('foto', comNome); bad.length = n; } }; // (the picture is taken with the screen full — filled again after the game's own frames, which write on what they find —, and then all is put back)
         // (two news put in by the proof's hand, only the DOM: the newest shows)
         const box = document.querySelector('#inc-hud .ih-news'); const was = box.innerHTML; box.innerHTML = '<div>a primeira notícia</div><div>a segunda notícia</div>';
         const news = [...box.children].filter(d => getComputedStyle(d).display !== 'none').length; box.innerHTML = was;
-        return { n: btns.length, feet: feet.length, news, bad };
+        return { n: btns.length, feet: feet.length, news, vistos, cheias, bad };
       });
-      await shot('t10-' + nm);
+      await shot('t10-' + nm, () => window.__t10.de()); if (nm === 'deitado' || nm === 'pequeno') await shot('t10-nome-' + nm, () => window.__t10.de(1)); await E(() => { for (const f of (window.__cheia || []).splice(0)) f(); G.IncUI.fightNear = window.__t10.f0; G.Input3D.BUTTONS.forEach((d, k) => { if (d.slot !== 'canto') d.when = window.__t10.w0[k]; }); G.IncUI.touchLay(); });
     }
     await page.setViewportSize({ width: 1000, height: 640 }); await page.waitForTimeout(300); await E(() => { for (let k = 0; k < 4; k++) G.Main.frameFor(33, true); });
     const bad = Object.entries(out).flatMap(([k, r]) => r.bad.map(b => k + ': ' + b));
-    ok('t10 no celular (em pé, deitado, pequeno): os botões dos dedos acima da barra e dos cantos, longe do corpo, dentro da tela, nenhum sobre outro; só a notícia mais nova', !bad.length && Object.values(out).every(r => r.n >= 5 && r.feet >= 1 && r.news === 1), JSON.stringify(out));
+    ok('t10 no celular (em pé, deitado, pequeno) e no tablete: os botões dos dedos acima da barra e dos cantos, longe do corpo, dentro da tela, nenhum sobre outro, cada um com o seu sinal e a palavra dentro do círculo, os avisos fora deles; a tela cheia de propósito, e nada sobre nada; no telefone só a notícia mais nova, no tablete as duas', !bad.length && Object.entries(out).every(([k, r]) => r.n >= 5 && r.feet >= 1 && r.news === (k === 'tablete' ? 2 : 1) && r.vistos >= 2), JSON.stringify(out));
   }
   // ================================ t9: os erros ================================
   { const q = await E(() => ({ qa: __X.qa(), err: JSON.stringify(G.modErr) }));

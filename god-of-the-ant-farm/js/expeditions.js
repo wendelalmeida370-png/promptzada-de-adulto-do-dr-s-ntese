@@ -948,7 +948,7 @@
     if (e.obj.rumor) { const rm = K.rumorById(e.obj.rumor); if (rm) { const r = rm.key !== null ? K.reg(rm.key) : null; const saw = r && (e.visited || []).includes(r.key); if (saw) { const ok = rm.truth.ok !== false; K.settle(rm, f.id, ok, ok ? 'confirmado' : rm.truth.what === 'ferro' ? 'não era ouro: era ferro' : 'era pirita, ouro de tolo'); e.verdict = rm.truth; } } }
     e.end = S.day; e.status = 'voltou'; e.st = 'chegada';
     const found = e.disc.filter(d => d.k === 'r').map(d => d.txt);
-    const ores = out.ores.map(o => o.claim === o.ore.kind ? (o.claim === 'ouro' ? 'ouro' : 'ferro') : 'pedras que pareciam ouro (era ferro)');
+    const ores = out.ores.map(o => o.claim === o.ore.kind ? (G.Eco.ORE_NAME[o.claim] || 'ferro') : `pedras que pareciam ouro (era ${G.Eco.ORE_NAME[o.ore.kind] || 'ferro'})`);
     const bits = [];
     if (found.length) bits.push(`${found.length > 1 ? 'terras novas' : 'uma terra nova'}: ${found.map(n => K.a(n)).join(', ')}`);
     if (ores.length) bits.push(`a notícia de ${[...new Set(ores)].join(' e ')}`);
@@ -1151,6 +1151,8 @@
   const warRun = Nv.RUN.guerra || Nv.RUN0.guerra; Nv.RUN.guerra = (s, dt) => (s.exp || s.ghost ? shipRun(s, dt) : warRun(s, dt));
   // the news a whole expedition holds goes into every head (whoever comes home tells it)
   function noteAll(e, it) { for (const v of alive(e)) K.note(v, Object.assign({}, it)); }
+  // (the veins that are neither iron nor gold, told as what they are: copper, tin and silver were all told as gold — L-2410)
+  const VEIO = { cobre: 'raspou uma pedra manchada de verde, e por baixo ela era vermelha como brasa. Cobre.', estanho: 'achou no cascalho umas pedras negras, pequenas e pesadas demais para o tamanho. Estanho.', prata: 'partiu uma pedra cinzenta e um fio branco brilhou lá dentro, como raiz de geada. Prata.' };
   // an explorer stumbles on a vein (called by G.Know)
   X.found = function (e, v, ore) {
     if ((e.ores || []).includes(ore.id)) return; (e.ores = e.ores || []).push(ore.id);
@@ -1159,7 +1161,7 @@
     noteAll(e, { k: 'o', id: ore.id, claim, via: 'expedição' });
     e.disc.push({ k: 'o', id: ore.id, d: G.S.day, txt: claim });
     const more = (e.ores || []).length > 1;
-    const txt = more ? `${v.name} achou mais ${claim === 'ouro' ? 'pedras brilhantes' : 'pedra de ferro'} ${pick(['na encosta', 'perto do riacho', 'numa ravina', 'debaixo das raízes de uma árvore caída'])}.` : ore.kind === 'ferro' ? (claim === 'ferro' ? `${v.name} quebrou uma pedra escura com o machado: por dentro, vermelha de ferrugem. Ferro — muito ferro.` : `${v.name} achou pedras que brilham ao sol. Todos gritaram “ouro!”`) : `${v.name} levantou da água do riacho uma pedrinha amarela que não enferruja. Ouro.`;
+    const txt = more ? `${v.name} achou mais ${claim === 'ouro' ? 'pedras brilhantes' : 'pedra de ' + (G.Eco.ORE_NAME[claim] || 'ferro')} ${pick(['na encosta', 'perto do riacho', 'numa ravina', 'debaixo das raízes de uma árvore caída'])}.` : ore.kind === 'ferro' ? (claim === 'ferro' ? `${v.name} quebrou uma pedra escura com o machado: por dentro, vermelha de ferrugem. Ferro — muito ferro.` : `${v.name} achou pedras que brilham ao sol. Todos gritaram “ouro!”`) : VEIO[ore.kind] ? (claim === 'ouro' ? `${v.name} achou pedras que brilham ao sol. Todos gritaram “ouro!”` : `${v.name} ${VEIO[ore.kind]}`) : `${v.name} levantou da água do riacho uma pedrinha amarela que não enferruja. Ouro.`;
     chapter(e, ore.kind === 'ouro' ? 'Ouro' : 'A pedra escura', txt, 'star', e.scale !== 'so' && !more, { x: ore.x, y: ore.y });
     G.Stories && G.Stories.signal('newResource', { exp: e.id, fac: e.fac, ore: ore.id, kind: ore.kind, claim, who: v.id, x: ore.x, y: ore.y });
   };

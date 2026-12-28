@@ -247,7 +247,10 @@
 
   // ------------------------------ saving ------------------------------
   (G.saveHooks = G.saveHooks || []).push({
-    save(out) { const l = []; for (const a of G.S.animals.values()) { const sp = G.Animals.DEF[a.kind]; if (sp && sp.town && (!a.dead || a.set)) l.push([a.id, a.dom, a.set, a.home, a.owner || 0, a.coat || 0, a.rooster ? 1 : 0]); } out.pets = l; }, // (the body too: the load took a dead cat for a stray and removed it, L-699)
-    load(o) { for (const [id, dom, set, home, owner, coat, rooster] of o.pets || []) { const a = G.S.animals.get(id); if (!a) continue; Object.assign(a, { dom, set, home, owner, coat, rooster: !!rooster }); } for (const a of G.S.animals.values()) { const sp = G.Animals.DEF[a.kind]; if (sp && sp.town && !a.set) G.Animals.remove(a); } },
+    save(out) { const l = []; for (const a of G.S.animals.values()) { const sp = G.Animals.DEF[a.kind]; if (sp && sp.town && (!a.dead || a.set)) { const q = [a.id, a.dom, a.set, a.home, a.owner || 0, a.coat || 0, a.rooster ? 1 : 0]; if (a.fly) q.push([+a.tx.toFixed(2), +a.ty.toFixed(2)]); l.push(q); } } out.pets = l; }, // (the body too: the load took a dead cat for a stray and removed it, L-699)
+    load(o) { for (const [id, dom, set, home, owner, coat, rooster, voo] of o.pets || []) { const a = G.S.animals.get(id); if (!a) continue; Object.assign(a, { dom, set, home, owner, coat, rooster: !!rooster });
+      // (a pigeon saved in the air is in the air, on its way to where it was going — it stood in the river it was crossing, and never left it, L-2481;
+      // a save of before says no way: it was going to its square)
+      if (a.kind === 'pombo' && !a.dead && (voo || a.z > 0)) { const b = G.S.buildings.get(home), c = voo || (b ? G.Village.center(b) : [a.hx, a.hy]); a.fly = true; a.tx = c[0]; a.ty = c[1]; } } for (const a of G.S.animals.values()) { const sp = G.Animals.DEF[a.kind]; if (sp && sp.town && !a.set) G.Animals.remove(a); } },
   });
 })(window.G);

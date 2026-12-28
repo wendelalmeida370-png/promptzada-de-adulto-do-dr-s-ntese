@@ -23,7 +23,7 @@ G.Vg.H = H;
 // (Vg.give, as the world's own: the task, through setTask)
 G.Vg.give = (v, t) => { if (v.task && (v.task.pri || 0) >= 2) return false; H.setTask(v, t); return true; };
 function world(civ, coinOn, writing) {
-  const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 200, wood: 30, moedas: 40 }, tech: { known: Object.assign(coinOn ? { moeda: 1 } : {}, writing ? { escrita: 1 } : {}), cur: 'filosofia', pts: 0 }, rel: {}, eco: null };
+  const f = { id: 1, name: 'Povo de teste', alive: true, civ, stock: { food: 200, wood: 30, moedas: 40 }, din: coinOn ? { d: 0, de: 'prova', n: {} } : undefined, tech: { known: Object.assign(coinOn ? { moeda: 1 } : {}, writing ? { escrita: 1 } : {}), cur: 'filosofia', pts: 0 }, rel: {}, eco: null };
   const set = { id: 2, name: 'Vila', fac: 1, cx: 10, cy: 10, tier: 3, loyalty: 60 };
   const B = (id, type, x, y) => ({ id, type, x, y, w: 2, h: 2, built: true, progress: 1, set: 2, inv: {}, need: { wood: 0, stone: 0 }, incoming: {}, hp: 240, maxHp: 240, ip: null, style: civ });
   const S = G.S = { day: 3, clock: 600, time: 0.4, nextId: 100, rng: 4242, buildings: new Map([[3, B(3, 'teatro', 8, 8)], [4, B(4, 'biblioteca', 12, 8)], [5, B(5, 'praca', 4, 8)], [6, B(6, 'storehouse', 4, 4)]]), villagers: new Map(), factions: new Map([[1, f]]), settlements: new Map([[2, set]]), ships: [], acts: [], ledger: [], ledgerN: 0, loose: [], weather: { rain: 0, storm: 0, drought: 0 }, stats: { foodProduced: 0, woodProduced: 0, stoneProduced: 0 }, history: [], dead: new Map(), milestones: {} };

@@ -21,15 +21,21 @@
   const log = (t, ic, x, y) => G.Village.log(t, ic, x, y);
 
   // what can be sold abroad: the riches, the crafts, and the ores of the bronze — the tin above all, rare, bought from afar (20h)
-  const TRADE = R.KEYS.concat(['joias', 'tecido', 'ceramica', 'cobre', 'estanho']);
-  const ROUTE_NAME = { marfim: 'Rota do Marfim', seda: 'Rota da Seda', especiarias: 'Rota das Especiarias', incenso: 'Rota do Incenso', cafe: 'Rota do Café', cacau: 'Rota do Cacau', sal: 'Rota do Sal', perolas: 'Rota das Pérolas', peles: 'Rota das Peles', pele_rara: 'Rota das Peles', vinho: 'Rota do Vinho', azeite: 'Rota do Azeite', bacalhau: 'Rota do Bacalhau', mel: 'Rota do Mel', joias: 'Rota do Ouro', tecido: 'Rota dos Tecidos', coral: 'Rota do Coral', plumas: 'Rota das Plumas', tamaras: 'Rota das Tâmaras', ceramica: 'Rota das Ânforas', couro_exotico: 'Rota dos Couros', chifre: 'Rota do Chifre' };
+  // — and the gold and the silver (I-2 W): the silver a people without a vein of it needs for its money comes by the road, or by the sea
+  const TRADE = R.KEYS.concat(['joias', 'tecido', 'ceramica', 'cobre', 'estanho', 'prata', 'ouro']);
+  const ROUTE_NAME = { marfim: 'Rota do Marfim', seda: 'Rota da Seda', especiarias: 'Rota das Especiarias', incenso: 'Rota do Incenso', cafe: 'Rota do Café', cacau: 'Rota do Cacau', sal: 'Rota do Sal', perolas: 'Rota das Pérolas', peles: 'Rota das Peles', pele_rara: 'Rota das Peles', vinho: 'Rota do Vinho', azeite: 'Rota do Azeite', bacalhau: 'Rota do Bacalhau', mel: 'Rota do Mel', joias: 'Rota das Joias', ouro: 'Rota do Ouro', prata: 'Rota da Prata', tecido: 'Rota dos Tecidos', coral: 'Rota do Coral', plumas: 'Rota das Plumas', tamaras: 'Rota das Tâmaras', ceramica: 'Rota das Ânforas', couro_exotico: 'Rota dos Couros', chifre: 'Rota do Chifre' };
   const routeName = k => ROUTE_NAME[k] || ('Rota ' + (R.GOODS[k] && R.GOODS[k].g === 'f' ? 'da' : 'do') + (R.GOODS[k] && R.GOODS[k].pl ? 's' : '') + ' ' + G.cap(E.name(k)));
   const rkey = (a, b, k) => a + '>' + b + ':' + k;
   const routes = () => G.S.luxRoutes || (G.S.luxRoutes = {});
   Tr.routes = routes;
 
   // ------------------------------ choosing a caravan ------------------------------
-  const surplus = (f, k) => Math.floor((f.stock[k] || 0) - (R.GOODS[k] && R.GOODS[k].tier === 'raro' ? 0 : 2));
+  // (what a people keeps back: a little of each good; of the stuff of its money, some batches of it — G.Dinheiro.reserva —; of the gold,
+  // the goldsmith's and the treasury's)
+  const surplus = (f, k) => Math.floor((f.stock[k] || 0) - Math.max(R.GOODS[k] && R.GOODS[k].tier === 'raro' ? 0 : 2, k === 'ouro' ? 6 : 0, G.Dinheiro.reserva(f, k)));
+  // (the worth of a unit to a people: by what it prizes — G.Dinheiro.preco, D-1174 —, and half as much again for the stuff of its own
+  // money when it has none)
+  const worth = (f, k) => G.Dinheiro.preco(f, k) * (G.Dinheiro.quer(f.id, k) && (f.stock[k] || 0) < 4 ? 1.5 : 1);
   function partnerOK(a, b) {
     const r = G.Fac.rel(a.id, b.id); if (!r || !r.met || !b.alive) return null;
     if (!(r.st === 'paz' || r.st === 'alianca' || r.st === 'vassalo' || r.st === 'tregua') || r.op < -15) return null;
@@ -46,7 +52,7 @@
         const n = surplus(a, k); if (n < 2) continue;
         if ((b.stock[k] || 0) >= 4) continue; // they have their own
         const made = b.eco && b.eco.last && b.eco.last.made && b.eco.last.made[k] || 0; if (made > 2) continue;
-        const v = (E.PRICE[k] || 1) * Math.min(n, 8) * (1 + (r.trade || 0) * 0.02) * (R.LUX.includes(k) ? 1.3 : 1) - G.dist(ca.cx, ca.cy, cb.cx, cb.cy) * 0.05;
+        const v = worth(b, k) * Math.min(n, 8) * (1 + (r.trade || 0) * 0.02) * (R.LUX.includes(k) ? 1.3 : 1) - G.dist(ca.cx, ca.cy, cb.cx, cb.cy) * 0.05;
         if (!best || v > best.v) best = { b, k, n: Math.min(n, 8), v, r };
       }
     }
@@ -105,28 +111,29 @@
     else if (v.carry) G.Vg.toStore(v, b.id, 'caravana');
     // the price: dearer for a monopoly, better for a people of traders
     const mono = Tr.monopolyOf(k) === a.id ? 1.5 : 1;
-    const value = (E.PRICE[k] || 1) * n * 1.15 * G.Civ.t(a.id, 'trade') * mono;
+    const value = worth(b, k) * n * 1.15 * G.Civ.t(a.id, 'trade') * mono;
     // what they pay: coin, or something of theirs worth as much — out of their store into the merchant's pack, in the ledger
     // (coin only where both peoples know it: the merchant of a people without coin is paid in kind — L-305)
     let back = null; const pay = (q, m) => { if (m > 0 && D.move('f:' + b.id, dst, q, m, { code: 'caravana-paga', by: v.id || 0, pack: true }).ok) back = { k: q, n: m }; };
     if (E.coinage(b.id) && E.coinage(a.id) && b.stock.moedas >= value * 0.6) pay('moedas', Math.round(Math.min(value, b.stock.moedas * 0.5)));
     else {
       // barter: something of theirs worth as much (their own fine things first)
-      const opts = TRADE.filter(q => q !== k && surplus(b, q) >= 1 && (a.stock[q] || 0) < 4).sort((x, y) => (E.PRICE[y] || 0) - (E.PRICE[x] || 0));
+      const opts = TRADE.filter(q => q !== k && surplus(b, q) >= 1 && (a.stock[q] || 0) < 4).sort((x, y) => worth(a, y) - worth(a, x));
       const q = opts[0];
-      if (q) pay(q, Math.max(1, Math.min(surplus(b, q), Math.round(value / (E.PRICE[q] || 1)))));
-      else { const g = ['food', 'wood', 'stone'].sort((x, y) => b.stock[y] - b.stock[x])[0]; pay(g, Math.min(Math.floor(b.stock[g] * 0.3), Math.round(value / (E.PRICE[g] || 0.3)))); }
+      if (q) pay(q, Math.max(1, Math.min(surplus(b, q), Math.round(value / worth(a, q)))));
+      else { const g = ['food', 'wood', 'stone'].sort((x, y) => b.stock[y] - b.stock[x])[0]; pay(g, Math.min(Math.floor(b.stock[g] * 0.3), Math.round(value / G.Dinheiro.preco(b, g)))); }
     }
     r.op = Math.min(100, r.op + 4); r.friend = Math.min(100, (r.friend || 0) + 3); r.trade = (r.trade || 0) + 1;
     a.exports = (a.exports || 0) + value; b.imports = (b.imports || 0) + value;
     const im = b.dep || (b.dep = {}); im[k] = { from: a.id, n: ((im[k] && im[k].from === a.id ? im[k].n : 0) + n), day: S.day };
-    // the merchant's house takes its share (the trade's own gain: born of the deal, with its cause in the ledger) — in coin,
+    // the merchant's house takes its share — in coin out of the treasury whose goods he sold, what there is of it (it was born of the
+    // deal, out of nothing: D-1173; where the state trades for itself, the treasury has it all already) —,
     // where the merchant's people has coin: a people that does not know it gets no coins born of the deal, the house keeps
     // the renown of the road (L-305)
     const h = v.ship ? null : E.homeOf(v); const cut = Math.round(value * 0.18 * 10) / 10;
     const seized = G.Polity && (G.Polity.econOf(a) === 'estatal' || G.Polity.econOf(a) === 'comunal');
-    const gain = ref => (E.coinage(a.id) ? D.make(ref, 'moedas', cut, { code: 'comissao', by: v.id || 0 }) : null);
-    if (seized) { gain('f:' + a.id); if (h) h.trade = (h.trade || 0) + value * 0.3; }
+    const gain = ref => (E.coinage(a.id) ? D.move('f:' + a.id, ref, 'moedas', cut, { code: 'comissao', by: v.id || 0, part: true }) : null);
+    if (seized) { if (h) h.trade = (h.trade || 0) + value * 0.3; }
     else if (h) { gain('h:' + h.id); h.trade = (h.trade || 0) + value; h.tradeGood = k; checkElite(h, v, a, k); } else if (!v.ship) gain('p:' + v.id);
     // the road gets a name when it is walked again and again
     const rt = routes(); const key = rkey(a.id, b.id, k); const ro = rt[key] || (rt[key] = { a: a.id, b: b.id, k, n: 0, since: S.day, val: 0 });
@@ -259,18 +266,22 @@
 
   // ------------------------------ coveting the source ------------------------------
   // what a people that buys something and cannot make it thinks of the people that sells it
-  const PLACE = { cafe: 'os cafezais', cacau: 'os cacauais', especiarias: 'os pimentais', vinho: 'os vinhedos', azeite: 'os olivais', incenso: 'os bosques de olíbano', tamaras: 'os palmeirais', seda: 'a seda', marfim: 'o marfim', perolas: 'os recifes de pérolas', sal: 'as salinas', bacalhau: 'os pesqueiros', mel: 'os apiários', peles: 'as peles', coral: 'os recifes de coral' };
+  const PLACE = { cafe: 'os cafezais', cacau: 'os cacauais', especiarias: 'os pimentais', vinho: 'os vinhedos', azeite: 'os olivais', incenso: 'os bosques de olíbano', tamaras: 'os palmeirais', seda: 'a seda', marfim: 'o marfim', perolas: 'os recifes de pérolas', sal: 'as salinas', bacalhau: 'os pesqueiros', mel: 'os apiários', peles: 'as peles', coral: 'os recifes de coral', prata: 'as minas de prata', ouro: 'as minas de ouro', cobre: 'as minas de cobre', estanho: 'as minas de estanho' };
+  // (a thing is coveted where it comes from, not where it is sold: a metal at a mine that still gives; any other, of a people that has made it
+  // in these years — f.eco.fez, economy.js. A Rome that did not even know the coin went to war for the few pieces of silver a people without a
+  // mine had found, and for «the pepper groves» of a city that had none, and had bought its spices from Rome itself — L-2417b)
+  const sourceOf = (f, k) => (E.ORE_GOOD[k] === k ? G.Fac.settlementsOf(f.id).some(s => E.hasMine(s.id, k)) : G.S.day - (((f.eco || {}).fez || {})[k] || -99) <= 6);
   Tr.covet = function (a, b) {
     const dep = a.dep || {}; let best = null;
     const pa = P.leaderPe(a); const vain = G.Court ? G.Court.vanity(P.ruler(a)) : 0.4;
     for (const k in dep) {
       const d = dep[k]; if (d.from !== b.id || G.S.day - d.day > 6) continue;
-      const made = a.eco && a.eco.last && a.eco.last.made && a.eco.last.made[k] || 0; if (made > 1) continue;
-      const w = Math.min(0.35, (E.PRICE[k] || 1) * d.n / 120) * (0.4 + pa.amb * 0.6 + vain * 0.4) * (Tr.monopolyOf(k) === b.id ? 1.6 : 1);
+      const made = a.eco && a.eco.last && a.eco.last.made && a.eco.last.made[k] || 0; if (made > 1 || !sourceOf(b, k)) continue;
+      const w = Math.min(0.35, G.Dinheiro.preco(a, k) * d.n / 120) * (0.4 + pa.amb * 0.6 + vain * 0.4) * (Tr.monopolyOf(k) === b.id ? 1.6 : 1);
       if (!best || w > best.w) best = { w, k };
     }
     if (!best) return null;
-    best.why = `para tomar ${PLACE[best.k] || E.name(best.k)} de ${b.name}`; Tr._whyK = best.k;
+    best.why = `para tomar ${PLACE[best.k] || R.the(best.k)} de ${b.name}`; Tr._whyK = best.k;
     return best;
   };
 
@@ -278,7 +289,7 @@
   function roadTick() {
     const S = G.S;
     for (const v of S.villagers.values()) {
-      const t = v.task; if (!t || t.type !== 'trade' || !t.lux || t.st !== 0 || !v.carry || !R.is(v.carry.k) && v.carry.k !== 'joias') continue;
+      const t = v.task; if (!t || t.type !== 'trade' || !t.lux || t.st !== 0 || !v.carry || !TRADE.includes(v.carry.k)) continue; // (any load of the road, by the list it is loaded from: the silver and the gold always passed, L-2547)
       const own = G.Fac.ownerAt(v.x | 0, v.y | 0); if (!own || own === t.from || own === t.to) continue;
       const o = G.Fac.get(own); const r = G.Fac.rel(own, t.from); if (!o || !r) continue;
       const pe = P.leaderPe(o); const hostile = r.st === 'guerra' || (r.op < -10 && pe.agg > 0.5) || (pe.cru > 0.7 && pe.agg > 0.6);
@@ -299,7 +310,7 @@
   Tr.loadShip = function (f, s, route) {
     const S = G.S; const ob = S.buildings.get(route.a === s.dock ? route.b : route.a); if (!ob) return;
     const fb = G.Fac.get(G.Village.facOfSet(ob.set)); if (!fb || fb.id === f.id || !partnerOK(f, fb)) return;
-    const k = TRADE.filter(q => surplus(f, q) >= 2 && (fb.stock[q] || 0) < 4).sort((x, y) => (E.PRICE[y] || 0) - (E.PRICE[x] || 0))[0]; if (!k) return;
+    const k = TRADE.filter(q => surplus(f, q) >= 2 && (fb.stock[q] || 0) < 4).sort((x, y) => worth(fb, y) - worth(fb, x))[0]; if (!k) return;
     // (the fine things out of the store into the ship's hold of them, in the ledger)
     const n = Math.min(surplus(f, k), 10); const r = G.Depot.move('f:' + f.id, 'l:' + s.id, k, n, { code: 'navio-luxo' });
     if (r.ok && G.Urban) G.Urban.noteB(S.buildings.get(s.dock), 'cais', r.n);

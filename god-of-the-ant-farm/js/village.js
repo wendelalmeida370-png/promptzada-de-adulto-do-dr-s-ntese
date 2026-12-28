@@ -448,7 +448,7 @@
     // return delivered materials partially? no: destroyed
     for (const v of S.villagers.values()) {
       if (v.home === b.id) v.home = 0;
-      if (v.inside === b.id) { v.inside = 0; v.sleeping = false; G.Vg.endTask(v); }
+      if (v.inside === b.id) { G.Vg.putOut(v, 'força'); v.sleeping = false; G.Vg.endTask(v); }
     }
     G.Court && G.Court.audGone && G.Court.audGone(b); // (the audience in a palace that falls ends with it, on the way in too: D-124)
     // (the coins kept in a house that falls are lost with it — in the ledger: the ruin is no house to hold them)
@@ -765,6 +765,7 @@
       // town reaches —; asked of the best so far only, after the draw, so that the world's draws stay as they were. The best site
       // of a house of Mênfis, in the metrópole of the generation 11, was a tile of beach between its wall and the sea, a pocket of
       // one tile: its work given up after its tries, L-349, and the same site asked again — L-465)
+      if (def.w >= 4 && sc > bestSc) sc -= V.WALLED * G.Siege.walledSides(x, y, def.w); // (a great building has a square before its door: a lot with a wall by it, only for want of another — L-2484)
       if (sc > bestSc && !siteReached(set, x, y, def)) continue;
       if (sc > bestSc) { bestSc = sc; best = gone ? Object.assign([x, y], { demolish: gone }) : [x, y]; }
     }
@@ -882,6 +883,7 @@
   }
   V.relinks = relinks; // (for the proofs: qa/escala.js)
   const OPEN = V.OPEN = { farm: 1, horta: 1, pomar: 1, plantacao: 1, vinhedo: 1, apiario: 1, hut: 2, house: 3, sobrado: 4 }; // (what may come down, and how much it hurts to)
+  V.WALLED = 2.5; // (what a wall in the square before one side of a great building's lot costs it, in the score of the searches: L-2484)
   V.openLimit = n => ({ bld: Math.max(2, n - 2), beds: 3 * n }); // (what one step may pull down: buildings, beds)
   const publicWork = type => !!G.BDEF[type] && (!!G.BDEF[type].civic || type === 'temple' || type === 'monument');
   V.opens = (type, step) => !!step && step.n !== G.Escala.n0(type) && !step.familia && publicWork(type);
@@ -994,7 +996,7 @@
       const fx = x + n / 2, fy = y + n / 2; const d = G.dist(fx, fy, set.cx, set.cy); if (d > R) continue;
       const L = lotFor(set, def, x, y, null, counts, lim); if (!L || !L.gone.length) continue; // (a free lot is the plain search's)
       const place = G.Urban && (set.tier || 0) >= 2 ? G.Urban.siteScore(set, type, def, x, y, fx, fy, d, ideal) : -Math.abs(d - ideal) * 1.2;
-      cands.push([place - L.trees * 0.7 - L.sl * 1.5 - L.cost * 2 - L.beds * 0.3 - (L.sl > V.PODIUM ? V.LEVEL_LAST : 0), x, y, L]);
+      cands.push([place - L.trees * 0.7 - L.sl * 1.5 - L.cost * 2 - L.beds * 0.3 - (L.sl > V.PODIUM ? V.LEVEL_LAST : 0) - V.WALLED * G.Siege.walledSides(x, y, n), x, y, L]);
     }
     cands.sort((a, b) => b[0] - a[0] || a[2] - b[2] || a[1] - b[1]);
     for (const [, x, y, L] of cands.slice(0, 6)) { const moves = relocation(set, x, y, n, L.gone); if (moves) return Object.assign([x, y], { demolish: L.gone, moves, beds: L.beds }); }
@@ -1326,7 +1328,7 @@
     const t0 = V.totalCost(B0), t1 = V.totalCost(B1);
     b.progress = Math.min(t1 ? t0 / t1 : 0, B1.work ? B0.work / B1.work : 0);
     // (whoever was inside goes out, and what was being done there ends by its own rule: it is a work now — its plan grows with it)
-    for (const v of S.villagers.values()) if (v.inside === b.id) { v.inside = 0; v.sleeping = false; G.Vg.endTask(v); }
+    for (const v of S.villagers.values()) if (v.inside === b.id) { G.Vg.putOut(v, 'força'); v.sleeping = false; G.Vg.endTask(v); }
     G.Act && G.Act.atGone(b);
     G.Siege && G.Siege.placed(b);
     unburyBeasts(b, grown); // (the beasts on its new part: L-629)
@@ -1566,7 +1568,7 @@
       let head = null;
       for (const v of S.villagers.values()) {
         if (v.home === o.id) { v.home = 0; if (!head || v.age > head.age) head = v; }
-        if (v.inside === o.id) { v.inside = 0; v.sleeping = false; G.Vg.endTask(v); }
+        if (v.inside === o.id) { G.Vg.putOut(v, 'força'); v.sleeping = false; G.Vg.endTask(v); }
       }
       // (the family's savings do not come down with the house: the eldest carries them in his purse — with nobody, the
       // people's treasury keeps them —, in the ledger)
@@ -2194,7 +2196,7 @@
       const ns = V.addSettlement(name, best[0], best[1], set.fac);
       const chosen = V.pickFounders(set, pop);
       if (chosen.size < 4) { S.settlements.delete(ns.id); continue; }
-      for (const v of chosen) { G.Vg.endTask(v); v.set = ns.id; v.home = 0; v.sleeping = false; v.inside = 0; v.task = { type: 'migrate', pri: 1.5 }; }
+      for (const v of chosen) { G.Vg.endTask(v); v.set = ns.id; v.home = 0; v.sleeping = false; v.task = { type: 'migrate', pri: 1.5 }; }
       set.fails = 0;
       V.log(`${chosen.size} pessoas partiram de ${set.name} para fundar ${name}.`, 'settle', best[0], best[1]);
       V.milestone('settle2', 'Novo assentamento', `${name} foi fundado.`, 'settle');
@@ -2270,7 +2272,7 @@
     // a violent death leaves a body on the ground, to be carried away later (or not)
     const body = !!(G.Carnage && G.Carnage.onKill(v, cause));
     if (G.Urban && G.Urban.mourn) G.Urban.mourn(v, cause); // (the quarter of the dead remembers what took them)
-    G.Vg.endTask(v);
+    G.Vg.endTask(v, { now: 'morte' });
     S.villagers.delete(v.id);
     S.stats.deaths++;
     if (byGod) S.stats.godKills++;

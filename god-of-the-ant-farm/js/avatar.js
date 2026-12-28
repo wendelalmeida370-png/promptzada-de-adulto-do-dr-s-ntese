@@ -112,7 +112,7 @@
   Av.downs = function () { if (!b || !b.inP || !b.inB || b.loco !== 'ground') return []; const L = TL(); const x = b.X - b.inB.x * L, z = b.Z - b.inB.y * L; return b.inP.stairs.filter(q => q.kind !== 'degraus' && q.lv1 === b.lv && past(q, x, z, 1.4)); };
   // (a point past a flight's top end — beyond its far edge along the climb, across its width — within d of it)
   function past(s, x, z, d) {
-    const r = s.r, dx = s.dir[0], dz = s.dir[1];
+    const q = G.Interiors.topoDe(s), r = q.r, dx = q.dir[0], dz = q.dir[1]; // (a turning stair: by the lane it comes out of)
     if (dx) { const e = dx > 0 ? x - r[2] : r[0] - x; return e >= -0.02 && e < d && z > r[1] - 0.12 && z < r[3] + 0.12; }
     const e = dz > 0 ? z - r[3] : r[1] - z; return e >= -0.02 && e < d && x > r[0] - 0.12 && x < r[2] + 0.12;
   }
@@ -132,8 +132,9 @@
       const foot = at(0), top = at(len), land = [s.b[0], s.b[1]]; const W3 = (q, y) => [B.x * L + q[0], B.y * L + q[1], y];
       let P = null, lv = s.lv0;
       if (b.lv === s.lv0 && atFoot(s) && along > 0.4) { P = [[b.X, b.Z, b.Y], W3(foot, y0), W3(top, y1), W3(land, y1)]; lv = s.lv1; }
-      else if (b.lv === s.lv1 && ((wx === 0 && wz === 0) || (along < -0.4 && G.Interiors && G.Interiors.grandWell && G.Interiors.grandWell(s))) && past(s, x, z, 1.4)) { P = [[b.X, b.Z, b.Y], W3(land, y1), W3(top, y1), W3(foot, y0), W3(s.a, y0)]; lv = s.lv0; }
+      else if (b.lv === s.lv1 && ((wx === 0 && wz === 0) || ((s.volta ? wx * s.volta.dt[0] + wz * s.volta.dt[1] : along) < -0.4 && G.Interiors && G.Interiors.grandWell && G.Interiors.grandWell(s))) && past(s, x, z, 1.4)) { P = [[b.X, b.Z, b.Y], W3(land, y1), W3(top, y1), W3(foot, y0), W3(s.a, y0)]; lv = s.lv0; }
       if (!P) continue;
+      if (s.volta) { volteia(s, P, lv, p, e, W3); return true; }
       // (the times along it: steps on the level at a walk, the flight in its own time)
       const wk = Math.max(0.5, b.caps.walk * 0.6); P[0][3] = 0;
       for (let k = 1; k < P.length; k++) { const flat = Math.abs(P[k][2] - P[k - 1][2]) < 0.05; P[k][3] = P[k - 1][3] + (flat ? Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]) / wk : T); }
@@ -142,14 +143,22 @@
     }
     return false;
   }
+  // (up or down a turning stair, D-1494: on the feet, never hand over hand — by its first lane, its landing, its second —, the face to the way
+  // one goes at each leg; the storey changing at the top, as on any flight)
+  function volteia(s, P, lv, p, e, W3) {
+    const up = lv === s.lv1, y = q => e.y0 + q[2] + G.Space.FLOOR_UP; const V = G.Interiors.viaOf(p, s, up ? s.lv0 : s.lv1).map(q => W3(q, y(q)));
+    const Q = [P[0]].concat(up ? [] : [P[1]], V, [P[P.length - 1]]); const wk = Math.max(0.5, b.caps.walk * 0.6), sobe = Math.max(0.42, b.caps.walk * 0.45);
+    Q[0][3] = 0; for (let k = 1; k < Q.length; k++) { const A = Q[k - 1], B = Q[k]; const d = Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]); B[3] = A[3] + d / (Math.abs(B[2] - A[2]) < 0.05 ? wk : sobe); }
+    b.flight = { P: Q, T: Q[Q.length - 1][3], t: 0, lv, s: s.id, lad: false, up, volta: 1, k1: up ? Q.length - 2 : 2 }; b.loco = 'stair'; Av.lastFlight = b.flight; b.vx = b.vz = 0;
+  }
   // (the body at the foot of a flight, before its first step, across its width)
   function atFoot(s) {
-    const B = b.inB; if (!B || s.kind === 'degraus') return false; const L = TL(); const x = b.X - B.x * L, z = b.Z - B.y * L; const r = s.r, dx = s.dir[0], dz = s.dir[1];
+    const B = b.inB; if (!B || s.kind === 'degraus') return false; const L = TL(); const x = b.X - B.x * L, z = b.Z - B.y * L; const r = G.Interiors.peDe(s).r, dx = s.dir[0], dz = s.dir[1];
     if (dx) { const e = dx > 0 ? r[0] - x : x - r[2]; return e >= -0.05 && e < 0.7 && z > r[1] - 0.05 && z < r[3] + 0.05; }
     const e = dz > 0 ? r[1] - z : z - r[3]; return e >= -0.05 && e < 0.7 && x > r[0] - 0.05 && x < r[2] + 0.05;
   }
   // (how far up its flight a point is: 0 at its foot, 1 at its top)
-  function stairF(s, x, z) { const r = s.r; const len = s.dir[0] ? r[2] - r[0] : r[3] - r[1]; const t = s.dir[0] ? (s.dir[0] > 0 ? x - r[0] : r[2] - x) : (s.dir[1] > 0 ? z - r[1] : r[3] - z); return G.clamp(t / (len || 1), 0, 1); }
+  function stairF(s, x, z) { if (s.volta) return b && b.flight && b.flight.T > 0 ? (b.flight.up ? b.flight.t / b.flight.T : 1 - b.flight.t / b.flight.T) : 0; const r = s.r; const len = s.dir[0] ? r[2] - r[0] : r[3] - r[1]; const t = s.dir[0] ? (s.dir[0] > 0 ? x - r[0] : r[2] - x) : (s.dir[1] > 0 ? z - r[1] : r[3] - z); return G.clamp(t / (len || 1), 0, 1); }
   // after each step: the building the body is in (or on the doorstep of), its storey, the flight under it; the world's record
   // of it — v.inside while within its walls, asked of the world in its step; the storey, with the body's record (Possess.level)
   function indoorAfter(v) {
@@ -280,6 +289,8 @@
   Av.detach = function () { b = null; Av.on = false; if (G.People3D) G.People3D.avatar = null; };
 
   // ------------------------------ collisions ------------------------------
+  // (in the well of a stacked house, two turning stairs one over the other: into the second lane one goes down the lower one — D-1494)
+  const p1Volta = (q, x, z) => b.inP.stairs.find(s => s.volta && s.lv1 === b.lv && s !== q && inBox(flightCells(s.volta.l2), x, z));
   // (a point is solid for the body if the world says nobody stands there, or if the ground there rises above a step)
   function solidAt(X, Z, feet) {
     // (indoors the plan says: its walls, its furniture, a door the world has shut, the edge of a loft; along the flight the
@@ -287,11 +298,12 @@
     // (a flight's footprint on the storey it goes up from is taken whole, from its foot: takeFlight; on the storey it comes up
     // to, its hatch shut is floor — one goes down it by hand: Avatar.down)
     if (b && b.inB && b.inP) { const L = TL(); const x = X - b.inB.x * L, z = Z - b.inB.y * L;
-      for (const q of b.inP.stairs) { if (q.kind === 'degraus' || q.lv0 !== b.lv) continue; if (inBox(flightCells(q.r), x, z)) { b.stairHit = q; return 'stair'; } }
+      for (const q of b.inP.stairs) { if (q.kind === 'degraus' || q.lv0 !== b.lv) continue; if (inBox(flightCells(q.r), x, z)) { b.stairHit = q.volta && !inBox(flightCells(q.volta.l1), x, z) ? p1Volta(q, x, z) || q : q; return 'stair'; } }
       // (a grand stair's well, open — no lid over it, its rail round it, void in the plan's grid: Interiors.grandWell, L-562 —:
-      // never walked over; from its landing, down the flight as one walks — takeFlight)
+      // never walked over; from its landing, down the flight as one walks — takeFlight. A turning stair's by the cells the plan voids: on
+      // the top storey, with no flight above it, the rim met the void's cell before the well's edge, and it was a wall — D-1494)
       const gw = G.Interiors && G.Interiors.grandWell;
-      if (gw) for (const q of b.inP.stairs) { if (q.lv1 !== b.lv || !gw(q)) continue; const r = q.hole; if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) { b.stairHit = q; return 'stair'; } } }
+      if (gw) for (const q of b.inP.stairs) { if (q.lv1 !== b.lv || !gw(q)) continue; const r = q.volta ? flightCells(q.hole) : q.hole; if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) { b.stairHit = q; return 'stair'; } } }
     const ins = indoorAt(X, Z);
     // (and a flight of another building, at the point — an open ground's, with no wall round it: the rostra of a square —, as
     // solid: taken only from within its building, at its foot; never where the feet land climbing up to it — L-411)
@@ -337,7 +349,7 @@
   function pieceDepth(X, Z, raw) {
     const B = b.inB, p = b.inP, L = TL(), r = TUNE.radius; const x = X - B.x * L, z = Z - B.y * L; let worst = 0;
     for (const it of p.items) {
-      if (it.lv !== b.lv || it.niche || it.piso) continue; const slack = raw ? 0 : it.h < TUNE.pieceLowH ? TUNE.pieceLow : TUNE.pieceSlack;
+      if (it.lv !== b.lv || it.niche || it.piso || it.noite || it.mole) continue; const slack = raw ? 0 : it.h < TUNE.pieceLowH ? TUNE.pieceLow : TUNE.pieceSlack;
       // (a piece in parts — the masonry counter in an L, D-721 — is its arms: the keeper stands inside the L, the body too)
       for (const R of (it.parts && it.parts.length ? it.parts : [it.r])) {
         if (x < R[0] - r || x > R[2] + r || z < R[1] - r || z > R[3] + r) continue;
@@ -501,7 +513,8 @@
         b.X = G.lerp(A[0], B[0], u); b.Z = G.lerp(A[1], B[1], u); b.Y = G.lerp(A[2], B[2], u); b.vx = b.vz = b.vy = 0; b.ground = true;
         // (past the flight's top — up: on to its landing; down: on to its steps — the body is on the storey it goes to: on the way
         // from the top of the subsolo's flight to its landing over the arena, the world asked the storey below, stone, L-550)
-        if (k >= 2) b.lv = c.lv;
+        if (k >= (c.k1 || 2)) b.lv = c.lv;
+        if (c.volta && Math.hypot(B[0] - A[0], B[1] - A[1]) > 0.02) turnTo(Math.atan2(B[1] - A[1], B[0] - A[0]), 7); // (round the landing, to the way it goes: a turn, never a snap)
         if (c.t >= c.T) { b.lv = c.lv; b.loco = 'ground'; b.flight = null; b.fallFrom = b.Y; }
       },
     },
@@ -1128,6 +1141,7 @@
       // (the hands: an act's own reach for a point of the world; a load waiting on the ground while the hands work at something)
       const a = b.act; L.reach = a && a.reach ? a.reach(a) : null;
       if (L.held && a && HANDS_AT.has(a.anim)) L.held = P3.setDown(L.held);
+      if (P3.abreCostas) P3.abreCostas(b, L, rdt);
       b.L = L;
       // (and what the body's animator reads: this frame's motion — the pose is made in the frame drawn, from it: 20a)
       const D = G.Anim3D && G.Anim3D.drive ? frameDrive(v, L, rdt, f) : null;

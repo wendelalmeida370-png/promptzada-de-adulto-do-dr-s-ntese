@@ -83,7 +83,7 @@
   });
   const moeda = b => !!b && E.coinage(G.Village.facOfSet(b.set));
   const tem = (v, n) => !!v && D.get(E.coinRef(v), 'moedas') + EPS >= n;
-  const dinheiro = (b, n) => (G.Falas ? G.Falas.price((G.Fac.get(G.Village.facOfSet(b.set)) || {}).civ || 'classico', n) : String(n));
+  const dinheiro = (b, n) => (G.Falas ? G.Falas.price(b, n) : String(n));
   C.preco = (b, n) => dinheiro(b, n);
   // (a aposta de um lado entra no pote, pelo livro)
   function poe(j, i, n) { if (!(n > EPS)) return true; const v = S_().villagers.get(j.quem[i]); if (!v || !tem(v, n)) return false; const r = D.move(E.coinRef(v), 'u:' + j.id, 'moedas', n, { code: 'aposta', by: v.id }); if (!r.ok) return false; j.pago[i] = r4(j.pago[i] + r.n); conta('apostado', r.n); return true; }

@@ -614,6 +614,20 @@ provas e os números, a linha «Na Média», o que não deu, o que precisa de ou
 de céu ou árvores baixadas; esticar a altura só no desenho; onda grande no porto; feixes permanentes; gota na tela; a vela, o toldo ou o
 cabelo com vento próprio; um raio a mais pela beleza.
 
+### 13b. O que foi aparecendo depois do contrato (23/12/2026)
+
+- **A lua cheia vista por uma janela, de noite, estoura** numa mancha branca de borda dura (o filme dos palácios, o salão nórdico às 21h30): o halo e o
+  brilho dela não passam pela abertura do olho como os do sol. É da frente do céu (F2).
+- **A luz de fora tem pouco contraste:** nas fotos das fachadas, a sombra e o sol quase se igualam ao meio-dia. É da mesma frente, com a curva de tom.
+- **O linho e o algodão** (`js/fibra3d.js`, D-979) nasceram no estilo de hoje, de poucas faces; entram com o trigo e o capim na frente das plantas.
+- **O vento das nuvens pula logo depois de abrir um jogo** (tarefa aberta: S4): some com o relógio único do vento.
+- **A ladeira calçada (28/12/2026, a rua dos astecas da vitrine às 10 h; é da terra, F5).** Duas coisas num lugar só. (1) *A malha de pontinhos:* o relevo do
+  chão sai da derivada da tela da altura (`dFdx(gHgt)`, `js/ground3d.js`), e a altura vem de imagens de oito bits: de perto, um ponto da imagem cobre vários da
+  tela, a derivada anda aos saltos e a pedra ganha uma trama fina e bordas em ziguezague. A cura é ler a inclinação na própria imagem (a diferença entre dois
+  pontos dela, com um passo nunca menor do que um ponto da imagem), ou guardá-la já pronta nos dois canais livres, e não na tela. (2) *A pedra esticada:* o calçamento
+  é posto de cima, e num barranco de quarenta graus a laje estica até ao dobro. Numa rua de verdade o barranco calçado é escada, rampa de lajes atravessadas ou
+  muro de arrimo com um patamar: a forma vem do chão, e a laje segue-a. As duas já eram assim na versão 31.
+
 ## 14. As referências (as que os estudos usaram)
 
 - O céu: Hillaire 2020 (https://diglib.eg.org/handle/10.1111/cgf14050); as nuvens: https://www.npmjs.com/package/@takram/three-clouds (a

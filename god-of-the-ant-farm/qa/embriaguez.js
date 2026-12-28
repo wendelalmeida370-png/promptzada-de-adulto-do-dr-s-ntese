@@ -113,7 +113,7 @@ if (on('e3')) {
   M.abrir(JSON.parse(SNAP)); calm();
   const L0 = []; D.onMove.push(e => { if (e[8] === 'jogou') L0.push(e); });
   // (two at the same table, one with a cup of drink in the hand)
-  let pair = null; for (let k = 0; k < 60 && !pair; k++) { const at = atTables(); for (const [v, m, op] of at) { const c = v.carry; if (!c || c.op !== op.id || c.k === 'food' || !(c.n > 0) || m.eb || m.ebR || m.zz) continue; const quem = q => q[2] === op && q[0] !== v && !q[1].eb && !q[1].ebR && !q[1].zz && !(q[0].ebrioD > 0); const o = at.find(q => quem(q) && q[1].g === m.g) || at.find(quem); /* (both free of another's act, and awake: T-2408) */ if (o) { pair = [v, o[0], op, c.k, c.n]; break; } } if (!pair) M.viver(0.5); }
+  let pair = null; for (let k = 0; k < 60 && !pair; k++) { const at = atTables(); for (const [v, m, op] of at) { const c = v.carry; if (!c || c.op !== op.id || c.k === 'food' || !(c.n > 0) || m.eb || m.ebR || m.zz) continue; const quem = q => q[2] === op && q[0] !== v && !q[1].eb && !q[1].ebR && !q[1].zz && !(q[0].ebrioD > 0) && E.de(q[0]) < E.limiar(q[0], 'bebado'); const o = at.find(q => quem(q) && q[1].g === m.g) || at.find(quem); /* (both free of another's act, and awake: T-2408; and the other sober enough to stay so: one fainted in the very step the drink left the cup, T-2188) */ if (o) { pair = [v, o[0], op, c.k, c.n]; break; } } if (!pair) M.viver(0.5); }
   if (!pair) ok('e3 jogar a bebida', false, 'ninguém com a caneca e outro à mesa');
   else {
     const [a, b, op] = pair; const chao0 = (op.data.chao || []).length;

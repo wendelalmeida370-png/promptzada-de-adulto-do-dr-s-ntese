@@ -2,8 +2,8 @@
 # LIKENESS (what is of the family and of the one) and the YEARS, each a function of its own that only moves numbers — two people are the
 # same sculpture with other numbers. Everything here in millimetres, the origin between the eyes; the model goes out in the game's frame
 # (metres, the eyes at y = 1.700).
-#   python arte/gente/cabeca.py PASTA [um|dois] [fina=1] [cabelo=0]      writes PASTA/um.npz, PASTA/dois.npz
-import ctypes, hashlib, math, os, re, subprocess, sys, tempfile, time
+#   python arte/gente/cabeca.py PASTA [um|dois] [passo=.62] [teto=390000] [cabelo=0]      writes PASTA/um.npz, PASTA/dois.npz (the delivery: passo=.66)
+import ctypes, hashlib, itertools, math, os, re, subprocess, sys, tempfile, time
 import numpy as np
 from scipy.interpolate import CubicSpline, PchipInterpolator, Akima1DInterpolator
 AQUI = os.path.dirname(os.path.abspath(__file__)); F32 = np.float32
@@ -114,7 +114,7 @@ def soma(H, **k):
 
 # ------------------------------------------------------------------ building ------------------------------------------------------------------
 class Cabeca:
-    """A head ready to be asked: campo(points), assenta(points), malha(step)."""
+    """A head ready to be asked, in mm of the master: campo(points), pousa(points), malha(step). One at a time: the library keeps the numbers of the last one made, and an older one would answer with them."""
     def __init__(s, H):
         L = lib(); s.H = H; P = np.array([H['P'].get(n, 0) for n in NOMES], F32); L.poe_par(_p(P), _l(len(P))); s.e = H['P']['escala']
         for i, n in enumerate(TABS):
@@ -143,9 +143,14 @@ class Cabeca:
             s.falta = float(np.sqrt((W[ok] * falta ** 2).sum() / W[ok].sum()))
         q = np.ascontiguousarray(R, F32); lib().poe_relevo(_p(q), _f(gx[0]), _f(gy[0]), _f(passo), _l(len(gx)), _l(len(gy)))
 
-    def pousa(s, p, voltas=6):
+    def pousa(s, p, voltas=6, regua=.8):
         """Points (mm of the master) onto the skin along the way they are nearest; with the way out."""
-        q = np.ascontiguousarray(np.asarray(p, float) * s.e, F32); n = np.zeros_like(q); lib().assenta(_p(q), _l(len(q)), _p(n), _l(voltas), _f(.8)); return q.astype(float) / s.e, n.astype(float)
+        q = np.ascontiguousarray(np.asarray(p, float) * s.e, F32); n = np.zeros_like(q); lib().assenta(_p(q), _l(len(q)), _p(n), _l(voltas), _f(regua)); return q.astype(float) / s.e, n.astype(float)
+
+    def deita(s, p, voltas=1):
+        """The same for the points of the net. Between the lips, and between two locks, the walls stand nearer than the ruler is wide: it reads both at once and throws the point about (the line of the
+        mouth was all teeth). What does not settle is laid again with a ruler of a quarter."""
+        q, n = s.pousa(p, voltas); d = np.abs(s.campo(q)[0]); k = np.flatnonzero(d > .02); r, m = s.pousa(p[k], 3, .2); b = (np.abs(s.campo(r)[0]) < d[k]) & (np.linalg.norm(r - p[k], axis=1) < 1.2); q[k[b]], n[k[b]] = r[b], m[b]; return q, n
 
     def frente(s, xy, z0=130., z1=20.):
         """The first skin met coming from the front at (x, y)."""
@@ -181,7 +186,7 @@ class Cabeca:
             r = [trechos[0][0]]
             for a, b, h in trechos: k = max(1, int(round((b - a) / h))); r += list(np.linspace(a, b, k + 1)[1:])
             return np.ascontiguousarray(r, F32)
-        g = passo; X = eixo([(-largo, -96, 3.2 * g), (-96, -54, g), (-54, -39, fino * g), (-39, -25, olho * g), (-25, -9, fino * g), (-9, 9, .8 * g), (9, 25, fino * g), (25, 39, olho * g), (39, 54, fino * g), (54, 96, g), (96, largo, 3.2 * g)]); Y = eixo([(baixo, -215, 2 * g), (-215, -122, 1.5 * g), (-122, -88, g), (-88, -76, .75 * g), (-76, -61, .45 * g), (-61, -46, .7 * g), (-46, -28, .6 * g), (-28, -15, .9 * g), (-15, -8, fino * g), (-8, 9, olho * g), (9, 30, fino * g), (30, 62, g), (62, 135, tras * g)]); Z = eixo([(-150, 20, tras * g), (20, 45, 1.2 * g), (45, 57, g), (57, 90, .75 * g), (90, 128, g)])
+        g = passo; X = eixo([(-largo, -96, 3.2 * g), (-96, -54, g), (-54, -39, fino * g), (-39, -25, olho * g), (-25, -9, .5 * g), (-9, 9, .5 * g), (9, 25, .5 * g), (25, 39, olho * g), (39, 54, fino * g), (54, 96, g), (96, largo, 3.2 * g)]); Y = eixo([(baixo, -215, 2 * g), (-215, -122, 1.5 * g), (-122, -88, g), (-88, -78, .75 * g), (-78, -76, .45 * g), (-76, -62, .28 * g), (-62, -61, .45 * g), (-61, -46, .7 * g), (-46, -28, .6 * g), (-28, -15, .9 * g), (-15, -8, fino * g), (-8, 9, olho * g), (9, 30, fino * g), (30, 62, g), (62, 135, tras * g)]); Z = eixo([(-150, 20, tras * g), (20, 45, 1.2 * g), (45, 57, g), (57, 90, .75 * g), (90, 128, g)])
         if caixa: X, Y, Z = [np.ascontiguousarray(A[(A >= a) & (A <= b)]) for A, (a, b) in zip((X, Y, Z), caixa)]  # (only a piece, to look at it close)
         nf = _l(0); nv = lib().malha(_p(X), _l(len(X)), _p(Y), _l(len(Y)), _p(Z), _l(len(Z)), ctypes.byref(nf)); v = np.zeros((nv, 3), F32); n = np.zeros((nv, 3), F32); m = np.zeros(nv, np.int32); f = np.zeros((nf.value, 4), np.int32); lib().toma(_p(v), _p(n), _p(m), _p(f), _f(1.2 * g), _l(voltas))
         return dict(v=v / 1000. + np.array([0, OLHOS_Y, 0]), f=f, n=n, m=m)
@@ -473,6 +478,27 @@ def inteiras(v, f, m, ao_menos=400):
     a = f.ravel(); b = np.roll(f, -1, 1).ravel(); k, l = connected_components(coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(len(v), len(v))), directed=False); fica = np.bincount(l)[l] >= ao_menos; novo = np.cumsum(fica) - 1; return v[fica], novo[f[fica[f[:, 0]]]], m[fica]
 
 
+def descola(v, T, m):
+    """Two walls that still share a thread (four triangles on it: they could never be drawn apart) get a point each in the middle of it, and one each at its ends when nothing else holds them together."""
+    a, b = T.ravel().astype(np.int64), T[:, [1, 2, 0]].ravel().astype(np.int64); N = len(v); u, k = np.unique(np.minimum(a, b) * N + np.maximum(a, b), return_counts=True); u = u[k > 2]
+    if not len(u): return v, T, m
+    pontas = np.unique(np.r_[u // N, u % N]); perto = np.isin(T, pontas).any(1); L = T[perto].tolist(); P, Q = [], []; onde = lambda i: v[i] if i < N else P[i - N]; de = lambda t, i: t[t.index(i):] + t[:t.index(i)]
+    def novo(p, i): P.append(p); Q.append(m[i]); return N + len(P) - 1
+    def fora(t): x, y, z = map(onde, t); return nrm(np.cross(y - x, z - x))
+    for a, b in zip((u // N).tolist(), (u % N).tolist()):
+        ida = [t for t in L if a in t and de(t, a)[1] == b]; volta = [t for t in L if a in t and de(t, a)[2] == b]; volta = max(itertools.permutations(volta), key=lambda r: sum(fora(s) @ fora(t) for s, t in zip(ida, r)))
+        for s, t in zip(ida, volta):
+            c = novo((onde(a) + onde(b)) / 2, a)
+            for w, x, y in ((s, a, b), (t, b, a)): z = de(w, x)[2]; w[:] = [x, c, z]; L.append([c, y, z])
+    for a in pontas.tolist():
+        roda = {de(t, a)[1]: t for t in L if a in t}; i = a
+        while roda:
+            x = next(iter(set(roda) - {de(t, a)[2] for t in roda.values()} or roda))
+            while x in roda: t = roda.pop(x); x = de(t, a)[2]; t[t.index(a)] = i
+            i = novo(onde(a), a) if roda else a
+    return np.concatenate([v, P]), np.concatenate([T[~perto], np.array(L, T.dtype)]), np.concatenate([m, Q])
+
+
 def trama():
     """The weaver of the net (trama.c), compiled once."""
     global _TRAMA
@@ -489,22 +515,92 @@ _TRAMA = None
 def fio(p, m, P):
     """How long a thread of the net may be at each place (mm, before they are all scaled to the count): short where the form is small, long where it is quiet."""
     X, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; L = np.where(z > 20, 1.05, 1.5); L = np.where(y < -122, 1.7, L); perto = lambda c, r, menor: np.minimum(L, menor + (3 - menor) * np.clip(np.sqrt((((np.stack([X, y, z], 1) - c) / r) ** 2).sum(1)) - 1, 0, 1))
-    L = perto((32, 1, 76), (22, 13, 22), .39); L = perto((32, 17, 78), (24, 10, 20), .62); L = perto((32, 1, 82), (8, 7, 12), .27); L = perto((0, -34, 100), (20, 26, 30), .72); L = perto((0, -46, 100), (17, 6, 18), .52); L = perto((0, -68, 95), (31, 15, 26), .62); L = perto((0, -68.5, 95), (29, 3, 26), .28); L = perto((74, -14, -10), (18, 38, 30), .82)
+    L = perto((32, 1, 76), (22, 13, 22), .39); L = perto((32, 17, 78), (24, 10, 20), .62); L = perto((32, 1, 82), (8, 7, 12), .27); L = perto((0, -34, 100), (20, 26, 30), .72); L = perto((0, -46, 100), (17, 6, 18), .52); L = perto((0, -68, 95), (31, 15, 26), .62); linha = P['boca_y'] + .4 + np.sign(p[:, 0]) * P['boca_sobe'] * X / P['boca_l']; L = perto(np.stack([X * 0, linha, X * 0 + 95], 1), (36, 4.2, 40), .19);  # (each one's own line: his hangs lower than hers; and the corners lie deeper than the middle)
+    L = perto((74, -14, -10), (18, 38, 30), .82)
     L = np.where(m == CABELO, np.where(y < 27, np.where(z > 62, .55, .80), .80), L); L = np.where((m == CABELO) & (P.get('cabelo_preso', 0) > 0) & (z < -25) & (y < 52), .62, L); L = np.where((m == CABELO) & (P.get('cabelo_preso', 0) > 0) & (z > 0) & (y < 14), .5, L)  # (hers: the strands draw together toward the knot; the lock on the temple)
     L = np.where(m == PANO, np.where((z > -45) & (y > -275) & (X < 150), 1.2, 2.5), L); L = np.where((m != CABELO) & (y < -142) & (y > -182) & (X < 95), 1.2, L); corte = P['busto_y'] + P['ombros_sobem'] + P['busto_sobe'] * (X / 200) ** 2 + .10 * np.maximum(-z - 20, 0); L = np.where((y < -200) & (np.abs(y - corte) < 7), 1.3, L); return L
 
 
 def tece(C, v, f, m, teto, nome, voltas=9):
     """The net woven again: even threads, as many as the ceiling allows, and every point laid back on the true skin."""
-    T = np.ascontiguousarray(np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]), np.int32); p = (v - [0, OLHOS_Y, 0]) * 1000 / C.e; L = fio(p, m, C.H['P']); W = trama()
+    p, T, m = descola((v - [0, OLHOS_Y, 0]) * 1000 / C.e, np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]), m); T = np.ascontiguousarray(T, np.int32); L = fio(p, m, C.H['P']); W = trama()
     ar = .5 * np.linalg.norm(np.cross(p[T[:, 1]] - p[T[:, 0]], p[T[:, 2]] - p[T[:, 0]]), axis=1); quantos = (ar / (.433 * L[T].mean(1) ** 2)).sum(); L = L * math.sqrt(quantos / teto) * .97; q = np.ascontiguousarray(p, F32); L = np.ascontiguousarray(L, F32); W.trama_poe(_p(q), _p(L), _l(len(q)), _p(T), _l(len(T)))
     for i in range(voltas):
         for _ in range(3 if i < 3 else 1): W.trama_junta(_f((.6, .74)[i] if i < 2 else .8))
-        W.trama_vira(); W.trama_troca(_p(q), _l(0)); vivos = np.unique(tri(W, T)); r, n = C.pousa(q[vivos], 1); nn = np.zeros_like(q); nn[vivos] = n; q[vivos] = r; W.trama_troca(_p(q), _l(1)); W.trama_alisa(_p(nn), _f(.55 if i < voltas - 1 else .3))
-    W.trama_troca(_p(q), _l(0)); W.trama_da(_p(T)); T = T[T[:, 0] >= 0]; u, inv = np.unique(T, return_inverse=True); r, _ = C.pousa(q[u], 2); longe = np.linalg.norm(r - q[u], axis=1) > .5; r[longe] = q[u][longe]; return r, inv.reshape(-1, 3).astype(np.int32)
+        W.trama_vira(); W.trama_troca(_p(q), _l(0)); vivos = np.unique(tri(W, T)); r, n = C.deita(q[vivos]); nn = np.zeros_like(q); nn[vivos] = n; q[vivos] = r; W.trama_troca(_p(q), _l(1)); W.trama_alisa(_p(nn), _f(.55 if i < voltas - 1 else .3))
+    W.trama_troca(_p(q), _l(0)); W.trama_da(_p(T)); T = T[T[:, 0] >= 0]; u, inv = np.unique(T, return_inverse=True); r, _ = C.deita(q[u], 2); longe = np.linalg.norm(r - q[u], axis=1) > .5; r[longe] = q[u][longe]; return desdobra(C, r, inv.reshape(-1, 3).astype(np.int32))
 
 
 def tri(W, T): t = np.zeros_like(T); W.trama_ve(_p(t)); return t[t[:, 0] >= 0]
+
+
+def avessos(q, f, n):
+    """The triangles that lie on their face, over a neighbour: their own way out against the skin's."""
+    return (np.cross(q[f[:, 1]] - q[f[:, 0]], q[f[:, 2]] - q[f[:, 0]]) * n[f].sum(1)).sum(1) <= 0
+
+
+def casca(q, r, vizinhos):
+    """The least skin over a loop r of points, with points of its own where it is wide: the new points, and the triangles told the same way round as the loop."""
+    n = len(r); p = q[r]; W = np.zeros((n, n)); K = np.zeros((n, n), int); longo = 1.4 * np.linalg.norm(p - np.roll(p, 1, 0), axis=1).mean()
+    for d in range(2, n):
+        for i in range(n - d): j = i + d; k = np.arange(i + 1, j); w = W[i, k] + W[k, j] + np.linalg.norm(np.cross(p[k] - p[i], p[j] - p[i]), axis=1); W[i, j] = w.min() + 1e6 * (d < n - 1 and (r[i], r[j]) in vizinhos); K[i, j] = k[w.argmin()]
+    t, fila = [], [(0, n - 1)]
+    while fila:
+        i, j = fila.pop()
+        if j - i > 1: k = int(K[i, j]); t.append([i, k, j]); fila += [(i, k), (k, j)]
+    t = np.array(t, int).reshape(-1, 3); lados = lambda t: t[:, [[0, 1], [1, 2], [2, 0]]].reshape(-1, 2)
+    for _ in range(9):  # (its threads inside are halved until none is long)
+        u, i, k = np.unique(np.sort(lados(t), 1), axis=0, return_inverse=True, return_counts=True); l = (k == 2) & (np.linalg.norm(p[u[:, 0]] - p[u[:, 1]], axis=1) > longo); N = len(p); T = []
+        if not l.any(): break
+        for (a, b, c), (x, y, z) in zip(t.tolist(), np.where(l, N + np.cumsum(l) - 1, -1)[i.reshape(-1)].reshape(-1, 3).tolist()):
+            P = [w for w in (a, x, b, y, c, z) if w >= 0]
+            for v in (a, b, c):
+                j = P.index(v)
+                if P[j - 1] >= N and P[(j + 1) % len(P)] >= N: T.append([P[j - 1], v, P[(j + 1) % len(P)]]); P.remove(v)
+            j = P.index(max(P)); P = P[j:] + P[:j]; T += [[P[0], P[j], P[j + 1]] for j in range(1, len(P) - 1)]
+        t = np.array(T); p = np.concatenate([p, p[u[l]].mean(1)])
+    e = lados(t); e = np.concatenate([e, e[:, ::-1]]); g = np.bincount(e[:, 0], minlength=len(p))
+    for _ in range(40): p[n:] = np.stack([np.bincount(e[:, 0], p[e[:, 1], u], len(p)) for u in range(3)], 1)[n:] / g[n:, None]
+    return p[n:], np.r_[r, len(q) + np.arange(len(p) - n)][t]
+
+
+def corta(q, f, s):
+    """What no drawing apart can open — a tunnel narrower than a thread, a bubble — is cut out (all that touches the points s) and the holes closed."""
+    s = s.copy(); N = len(q)
+    while True:
+        k = s[f].any(1); b = f[k]; e = np.concatenate([b[:, [0, 1]], b[:, [1, 2]], b[:, [2, 0]]]).astype(np.int64); e = e[~np.isin(e[:, 0] * N + e[:, 1], e[:, 1] * N + e[:, 0])]; u, c = np.unique(e[:, 0], return_counts=True)
+        if (c == 1).all(): break
+        s[u[c > 1]] = True
+    fica = f[~k]; prox = dict(e.tolist()); perto = fica[np.isin(fica, u).any(1)]; vizinhos = {(int(t[i]), int(t[j])) for t in perto for i in range(3) for j in range(3) if i != j}; P, T = [q], [fica]
+    while prox:
+        a, b = prox.popitem(); r = [a]
+        while b != a: r.append(b); b = prox.pop(b)
+        p, t = casca(np.concatenate(P), r, vizinhos); P.append(p); T.append(t.astype(f.dtype))
+    return np.concatenate(P), np.concatenate(T)
+
+
+def desdobra(C, q, f, voltas=24):
+    """No triangle over its neighbour: the points of a fold go to the middle of their neighbours until it opens (where it never would, the net is cut and closed again), and from there back toward
+    the skin as far as nothing folds again."""
+    q = np.array(q, float); n = C.pousa(q, 0)[1]; mexeu = np.zeros(len(q), bool)
+    def pontos(q, n): s = np.zeros(len(q), bool); s[f[avessos(q, f, n)]] = True; return s
+    for vez in range(5):
+        e = np.unique(np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1), axis=0); e = np.concatenate([e, e[:, ::-1]]); grau = np.bincount(e[:, 0], minlength=len(q))
+        for i in range(voltas):
+            s = pontos(q, n)
+            if not s.any(): break
+            if i % 5 == 4: s[f[s[f].any(1)]] = True  # (one ring more, for room)
+            k = s[e[:, 0]]; q[s] += .7 * (np.stack([np.bincount(e[k, 0], q[e[k, 1], u], len(q))[s] for u in range(3)], 1) / grau[s, None] - q[s]); n[s] = C.pousa(q[s], 0)[1]; mexeu |= s
+        s = pontos(q, n)
+        if not s.any(): break
+        for _ in range(vez): s[f[s[f].any(1)]] = True
+        N = len(q); q, f = corta(q, f, s); mexeu = np.r_[mexeu, np.ones(len(q) - N, bool)]; n = np.concatenate([n, C.pousa(q[N:], 0)[1]])
+    u, i = np.unique(f, return_inverse=True); q, n, mexeu, f = q[u], n[u], mexeu[u], i.reshape(-1, 3).astype(np.int32); vai = C.deita(q[mexeu], 2)[0] - q[mexeu]; vai[np.linalg.norm(vai, axis=1) > .9] = 0; passo = np.ones(len(vai))
+    for _ in range(12):
+        r, m = q.copy(), n.copy(); r[mexeu] += passo[:, None] * vai; m[mexeu] = C.pousa(r[mexeu], 0)[1]; s = pontos(r, m)[mexeu]
+        if not (passo[s] > 0).any(): break
+        passo[s] = np.where(passo[s] > .2, passo[s] / 2, 0)
+    return r, f
 
 
 def faz(nome, passo=.62, teto=390000, cabelo=True):
@@ -516,4 +612,4 @@ def faz(nome, passo=.62, teto=390000, cabelo=True):
 
 if __name__ == '__main__':
     pasta = sys.argv[1] if len(sys.argv) > 1 else '.'; quem = [a for a in sys.argv[2:] if a in ('um', 'dois')] or ['um', 'dois']; k = dict(a.split('=') for a in sys.argv[2:] if '=' in a)
-    for q in quem: t = time.time(); M = faz(q, float(k.get('passo', .62)), int(k.get('teto', 390000)), int(k.get('cabelo', 1))); np.savez_compressed(os.path.join(pasta, q + '.npz'), **M); print(q, len(M['v']), 'points', len(M['f']), 'triangles', round(time.time() - t, 1), 's', flush=True)
+    for q in quem: t = time.time(); M = faz(q, float(k.get('passo', .62)), int(k.get('teto', 390000)), int(k.get('cabelo', 1))); np.savez_compressed(os.path.join(pasta, q + '.npz'), **M); print(q, len(M['v']), 'points', len(M['f']), 'triangles,', int(avessos(M['v'].astype(float), M['f'], M['n']).sum()), 'folded', round(time.time() - t, 1), 's', flush=True)

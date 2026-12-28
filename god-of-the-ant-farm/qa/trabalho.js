@@ -272,6 +272,32 @@ if (on('t6')) {
     clearHands(v);
   } }
 
+// ------------------------------ t7f: the fibre of the field ------------------------------
+if (on('t7', 't7f')) {
+  // (the test's hand: an estate of the city — or, with none, one on the ground of a farm of it — made a field of flax, its plants ripe, and its own pickers sent to watch for the case)
+  const fld = [...S.buildings.values()].filter(b => b.type === 'plantacao' && b.built && b.pl).sort((a, b) => a.id - b.id)[0] || (() => { const o = [...S.buildings.values()].filter(b => b.type === 'farm' && b.built && G.Fac.ofSet(b.set)).sort((a, b) => a.id - b.id).pop(); return o && god(() => { G.Village.removeBuilding(o); return G.Village.addBuilding('plantacao', o.x, o.y, o.set, true); }); })();
+  if (fld && !fld.pl) fld.pl = Array.from({ length: 9 }, () => ({ g: 1, f: 0 })); // (planted by the test's hand: the world plants it at its first look)
+  if (!fld || !fld.pl) ok('t7f a fibra', false, 'nenhuma plantação, nem lugar para uma');
+  else {
+    const say = [], bad = []; const fid = G.Village.facOfSet(fld.set);
+    for (const [crop, k] of [['flax', 'linho'], ['cotton', 'algodao']]) {
+      fld.crop = crop; for (const p of fld.pl) { p.g = 1; p.f = 2; } fld.claim = {};
+      const [px, py] = G.Estates.plantPos(fld, 4); const v = bodyAt(px, py, 0.4, o => G.Fac.idOfV(o) === fid); if (!v) { bad.push('ninguém para viver'); break; }
+      for (const o of S.villagers.values()) if (o !== v && o.task && o.task.type === 'estate' && o.task.id === fld.id) god(() => G.Vg.endTask(o));
+      face(v, px, py); frames(2); const at = () => target('fibra', q => q.b === fld && q.k === 4); let t = at(); const wm = G.Vg.workMul(v), n0 = ledN();
+      const { r, a, ts } = t ? act1('fibra', t) : { r: null, a: null, ts: S.clock }; const dw = S.clock - ts, got = v.carry && v.carry.k === k ? v.carry.n : 0;
+      const led = ledSince(n0).filter(e => e[4] === 'v:' + v.id && e[5] === k && e[8] === 'colheita'); say.push(`${k}: ${got} em ${dw.toFixed(2)} s (quem colhe: ${(3.4 / wm).toFixed(2)}), a planta ${fld.pl[4].f}, o livro ${led.length}`);
+      if (!r || !r.ok || !(got > 0) || led.length !== 1 || fld.pl[4].f > 0.1 || dw < 3.4 / wm * 0.9 || dw > 3.4 / wm * 1.4) bad.push(`${k}: ${r ? r.msg || (a && a.res && a.res.why) || 'não colheu' : 'sem a planta diante do corpo'}`);
+      if (at()) bad.push(`${k}: a planta colhida ainda se oferece`);
+      // (the arms full, the ripe field: refused, said why, and the plant keeps its fruit)
+      fld.pl[4].f = 2; t = at(); god(() => D.make('v:' + v.id, k, D.room('v:' + v.id, k), { code: 'teste' })); const q = t && canOf('fibra', t); if (!t || q.ok || !/braços|mãos/.test(q.why)) bad.push(`${k}: com os braços cheios (${v.carry && v.carry.n}) ainda se colhe: ${q ? q.ok + ' ' + q.why : 'sem a planta'}`);
+      // (the god takes the field in the middle of the stroke: nothing in the hands, and the reason)
+      if (crop === 'cotton') { clearHands(v); t = at(); const e = t && E('fibra', t); frames(6); const act = G.Avatar.actNow(); god(() => G.Village.removeBuilding(fld)); until(() => !G.Avatar.busy(), 4000); if (!e || !e.ok || (v.carry && v.carry.n > 0) || (act && act.res && act.res.ok)) bad.push('o campo levado no meio do golpe ainda deu fibra'); }
+      clearHands(v);
+    }
+    ok('t7f a fibra pelas mãos do corpo: no tempo de quem colhe, pelo livro, da planta; os braços cheios e o campo que some não dão nada', !bad.length, `${say.join('; ')}${bad.length ? ' — FALHOU: ' + bad.join('; ') : ''}`);
+  } }
+
 // ------------------------------ t7: the field ------------------------------
 if (on('t7')) {
   const farm = [...S.buildings.values()].filter(b => b.type === 'farm' && b.built && b.crops).sort((a, b) => a.id - b.id)[0];

@@ -248,18 +248,18 @@
     return best;
   }
   function landTick(f, newDay) {
-    const S = G.S; const econ = Po.econOf(f); const coin = E.coinage(f.id);
-    let rent = 0; const pool = [];
+    const S = G.S; const econ = Po.econOf(f); const coin = E.coinage(f.id); const safe = newDay && coin ? G.Fac.pop(f.id) * 0.5 : 0;
+    const pool = [];
     for (const b of S.buildings.values()) {
       if (!b.built || !LAND[b.type] || G.Village.facOfSet(b.set) !== f.id) continue;
-      if (econ === 'estatal' || econ === 'comunal') { b.owner = 0; if (newDay && coin && econ === 'estatal') rent += 1.2; continue; }
-      if (econ === 'templo') { b.owner = -1; if (newDay && coin) rent += 0.6; continue; }
+      if (econ === 'estatal' || econ === 'comunal') { b.owner = 0; continue; } // (the state's own land pays nobody a rent: it stays in the treasury)
+      if (econ === 'templo') { b.owner = -1; continue; }
       const h = b.owner > 0 && S.buildings.get(b.owner);
       if (!h || !h.built || h.set !== b.set) b.owner = pickOwner(b, f);
-      // (the land's rent, born of the land, into the owner's house — in the ledger)
-      if (newDay && b.owner > 0 && coin) { const o = S.buildings.get(b.owner); if (o) G.Depot.make('h:' + o.id, 'moedas', econ === 'feudal' ? 1.6 : 1.1, { code: 'renda-da-terra' }); }
+      // (the land's rent: what it gives goes to the people's store, and the treasury pays its owner for it — what is left once the wages
+      // are safe. It was coins born of nothing, day after day, a people's silver or none: D-1173)
+      if (newDay && b.owner > 0 && coin) { const o = S.buildings.get(b.owner); const n = Math.min(econ === 'feudal' ? 1.6 : 1.1, (f.stock.moedas || 0) - safe); if (o && n > 0.05) G.Depot.move('f:' + f.id, 'h:' + o.id, 'moedas', n, { code: 'renda-da-terra', part: true }); }
     }
-    if (newDay && rent) G.Depot.make('f:' + f.id, 'moedas', rent, { code: 'renda-da-terra' });
     // all is shared: what the houses saved goes back to a common purse, and out again, the same for each — through the
     // treasury, in the ledger ('comum'): the houses above the share pay in, the ones below are paid out
     if (newDay && econ === 'comunal' && coin) {
@@ -396,7 +396,7 @@
         f.econ = 'estatal';
         for (const b of S.buildings.values()) if (LAND[b.type] && G.Village.facOfSet(b.set) === f.id) b.owner = 0;
         memo(f, 'estatizou', { mercadores: -32, nobreza: -26, povo: 6, militares: 4 });
-        log(`${who} declarou que as terras, as minas e o comércio de ${f.name} agora são ${r && r.g === 'f' ? 'dela' : 'dele'}. Os guardas entraram nas casas ricas${took ? ' e levaram ' + took + ' moedas' : ''}; as bandeiras dos mercadores foram arrancadas das portas.`, 'tyrant', x, y);
+        log(`${who} declarou que as terras, as minas e o comércio de ${f.name} agora são ${r && r.g === 'f' ? 'dela' : 'dele'}. Os guardas entraram nas casas ricas${took ? ' e levaram ' + G.Moeda.quanto(Math.round(took), f) : ''}; as bandeiras dos mercadores foram arrancadas das portas.`, 'tyrant', x, y);
         G.UI && G.UI.toast('Estatização', `${f.name}: tudo agora é do governante.`, 'tyrant');
         G.Stories && G.Stories.signal('nationalize', { fac: f.id, who: r ? r.id : 0, took, houses });
         break;
@@ -407,7 +407,12 @@
       case 'pao': { const n = Math.round(Math.min(f.stock.food * 0.25, pop * 2)); f.stock.food -= n; memo(f, 'pao', { povo: 16, artesaos: 10 }); log(`${who} mandou abrir os celeiros de ${f.name}: ${n} sacos de comida repartidos na praça.`, 'food', x, y); if (c) Po.crowd(c, 'pao'); break; }
       case 'dizimo': f.taxMod = Math.min(0.15, (f.taxMod || 0) + 0.02); memo(f, 'dizimo', { sacerdotes: 20, povo: -3 }); log(`${who} instituiu o dízimo: uma parte de tudo o que se colhe em ${f.name} vai para o templo.`, 'faith', x, y); break;
       case 'paz': { const en = G.Fac.enemiesOf(f.id)[0]; if (en) { const o = typeof en === 'object' ? en : G.Fac.get(en); if (o) P.sendEnvoy(f, o, 'paz'); } memo(f, 'paz', { povo: 10, mercadores: 10 }); log(`${who} prometeu buscar a paz.`, 'peace', x, y); break; }
-      case 'soldo': { const n = Math.min(Math.floor(f.stock.moedas || 0), 30); f.stock.moedas -= n; memo(f, 'soldo', { militares: 22 }); log(`${who} pagou o soldo atrasado dos soldados${n ? ' (' + n + ' moedas)' : ''}.`, 'sword', x, y); break; }
+      // (the back pay, soldier by soldier, from the treasury to each one's house or purse — it left the treasury and reached nobody: T-063)
+      case 'soldo': {
+        const tr = [...S.villagers.values()].filter(v => v.role === 'guerreiro' && !v.captive && G.Fac.idOfV(v) === f.id); const each = tr.length && E.coinage(f.id) ? Math.floor(Math.min(Math.floor(f.stock.moedas || 0), 30) / tr.length * 100) / 100 : 0; let n = 0;
+        if (each > 0) for (const v of tr) { const r = G.Depot.move('f:' + f.id, E.coinRef(v), 'moedas', each, { code: 'soldo-atrasado', by: v.id }); if (r.ok) { n += r.n; v.unpaid = 0; f.eco.wages += r.n; } }
+        n = Math.round(n); memo(f, 'soldo', { militares: 22 }); log(`${who} pagou o soldo atrasado dos soldados${n ? ' (' + G.Moeda.quanto(n, f) + ')' : ''}.`, 'sword', x, y); break;
+      }
       case 'templo': memo(f, 'templo', { sacerdotes: 18 }); log(`${who} prometeu ofertas ao templo.`, 'faith', x, y); break;
       default: {
         const [a, b] = k.split(':');

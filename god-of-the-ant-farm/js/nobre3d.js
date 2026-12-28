@@ -47,47 +47,54 @@
 
   // ------------------------------ the packs ------------------------------
   // (povo → { v, tex, modelos, trims, tiles, murais, mais: [more files of it] }; its files by a script tag, one at a time, as the Movel3D's —
-  // the game opens from the disk: never a fetch)
-  const packs = new Map(), files = new Map(), queue = []; let GEN = 0, busy = null; const gens = new Map();
+  // the game opens from the disk: never a fetch.
+  // A people's things come in groups (D-1206): the first, with no name — the halls, the fronts, the temples —, that every dressed building asks for,
+  // and others that only some rooms draw — 'corte', the lived palace's: the banquet, the treasury, the study —, in the files js/nobre-<povo>-<g>.js,
+  // each saying its g: asked for while one of those rooms is open, N.want(povo, g), and given back apart. By their names they are one people's all
+  // the same: a recipe finds a group's shape as any other)
+  const packs = new Map(), files = new Map(), queue = []; let GEN = 0, busy = null; const gens = new Map(); const tag = (povo, g) => (g ? povo + '/' + g : povo);
   // (what a drawing made of the noble things depends on: with no people, a number that changes when any people's pack becomes ready, is
-  // read again or the quality changes; with one, that people's own)
-  N.gen = povo => (povo ? (gens.get(povo) || 0) + QGEN * 1000 : GEN);
-  let QGEN = 0; const bump = povo => { GEN++; if (povo) gens.set(povo, (gens.get(povo) || 0) + 1); };
+  // read again or the quality changes; with one, that people's own — with a group, that group's, and the first group's is not moved by it)
+  N.gen = (povo, g) => (povo ? (gens.get(tag(povo, g)) || 0) + QGEN * 1000 : GEN);
+  let QGEN = 0; const bump = c => { GEN++; if (c) gens.set(c, (gens.get(c) || 0) + 1); };
   const KEYS = ['tex', 'modelos', 'trims', 'tiles', 'murais'];
   N.receive = function (povo, d) {
-    let P = packs.get(povo); if (!P) packs.set(povo, P = { v: d.v, tex: {}, modelos: {}, trims: {}, tiles: {}, murais: {}, mais: [] });
+    const g = d.g || ''; let P = packs.get(povo); if (!P) packs.set(povo, P = { v: d.v, tex: {}, modelos: {}, trims: {}, tiles: {}, murais: {}, mais: [], grupos: {}, de: {}, dm: {} }); // (grupos: each group's more files; de, dm: the group of a set, of a shape, that is not the first's)
+    if (g) { P.grupos[g] = P.grupos[g] || []; for (const s in d.tex || {}) P.de[s] = g; for (const m in d.modelos || {}) P.dm[m] = g; } const mais = g ? P.grupos[g] : P.mais;
     // (a set or a shape that comes again — the studio reads a pack made anew — takes the old one's place, on the card too)
     let again = false; for (const s in d.tex || {}) if (P.tex[s]) { again = true; larga(povo, s); } for (const m in d.modelos || {}) if (P.modelos[m]) { again = true; largaGeo(povo, m); }
     for (const k of KEYS) if (d[k]) Object.assign(P[k], d[k]);
-    for (const f of d.mais || []) if (!P.mais.includes(f)) { P.mais.push(f); ask(povo, f); }
-    PRONTO.delete(povo); if (again) bump(povo);
+    for (const f of d.mais || []) if (!mais.includes(f)) { mais.push(f); ask(povo, f, g); }
+    PRONTO.delete(tag(povo, g)); if (again) bump(tag(povo, g));
   };
   N.RETRY = 30000;
-  function ask(povo, f) { const t = files.get(f); if (t !== undefined && (t.ok || t.busy || now() - t.t < N.RETRY)) return; files.set(f, { povo, busy: 1, ok: 0, t: now(), dito: t && t.dito }); queue.push(f); pump(); }
+  function ask(povo, f, g) { const t = files.get(f); if (t !== undefined && (t.ok || t.busy || now() - t.t < N.RETRY)) return; files.set(f, { povo, g: g || '', busy: 1, ok: 0, t: now(), dito: t && t.dito }); queue.push(f); pump(); }
   function pump() {
     while (!busy && queue.length) { const f = queue.shift(); busy = f;
       const script = (G.Movel3D && G.Movel3D.script) || ((x, done) => done(false));
       script('js/' + f, ran => { busy = null; const q = files.get(f); q.busy = 0; q.ok = ran && packs.has(q.povo) ? 1 : 0; q.t = now(); if (!q.ok && !q.dito) { q.dito = 1; falha(f, ran ? 'não trouxe o pacote' : 'não abriu', '— o salão fica como antes'); } pump(); }); }
   }
   // (is there a pack made for this people? the list says which — a people without one is drawn as before, nothing asked for)
-  N.FEITOS = []; // (each people whose pack exists: the recipe's own file adds it — G.Nobre3D.FEITOS.push('grego'))
-  N.want = function (povo) { if (!N.FEITOS.includes(povo)) return false; N.uso(povo); ask(povo, 'nobre-' + povo + '.js'); const P = packs.get(povo); if (P) for (const f of P.mais) ask(povo, f); return N.ready(povo); }; // (each of its files that did not come is asked for again: L-2503)
+  N.FEITOS = []; // (each people whose pack exists, and each group of one — 'grego', 'grego/corte' —: the recipe's own file adds them, Sa.estilo)
+  N.want = function (povo, g) { // (each of its files that did not come is asked for again: L-2503. A group is drawn with the first one's things too, which come before it)
+    const c = tag(povo, g); if (!N.FEITOS.includes(c)) return false; const base = !g || N.want(povo); uso.set(c, VIDA); ask(povo, 'nobre-' + povo + (g ? '-' + g : '') + '.js', g);
+    const P = packs.get(povo); for (const f of (P && (g ? P.grupos[g] : P.mais)) || []) ask(povo, f, g); return N.ready(povo, g) && base; };
   // (how a people's art stands, for who waits for it behind a title: 'sem' — none made, or none drawn at this quality: nothing to wait for —,
-  // 'pronta', 'vindo' — on its way —, 'falhou' — a file of it did not come. Asking asks for it, as N.want)
-  N.estado = function (povo) { if (!N.on() || !N.FEITOS.includes(povo)) return 'sem'; if (N.want(povo)) return 'pronta'; for (const [, q] of files) if (q.povo === povo && !q.ok && q.dito) return 'falhou'; return 'vindo'; };
+  // 'pronta', 'vindo' — on its way —, 'falhou' — a file of it did not come. Asking asks for it, as N.want. With g, a group's)
+  N.estado = function (povo, g) { if (!N.on() || !N.FEITOS.includes(tag(povo, g))) return 'sem'; if (N.want(povo, g)) return 'pronta'; for (const [, q] of files) if (q.povo === povo && q.g === (g || '') && !q.ok && q.dito) return 'falhou'; return 'vindo'; };
   // (every file of the people in, its pictures on the card at the size of the quality, the material's shader made: nothing left that would
   // stop a frame. Until then the inside is drawn as before)
-  const PRONTO = new Map(); // (povo → the quality it is ready at)
-  N.ready = function (povo) {
-    const P = packs.get(povo); if (!P || !N.on()) return false; if (PRONTO.get(povo) === N.nivel()) return true;
-    for (const [, q] of files) if (q.povo === povo && !q.ok) return false;
-    let all = true, one = null; for (const s in P.tex) { if (!texOf(povo, s)) all = false; else one = s; }
+  const PRONTO = new Map(); // (povo, or povo/group → the quality it is ready at)
+  N.ready = function (povo, g) {
+    g = g || ''; const c = tag(povo, g), P = packs.get(povo); if (!P || !N.on() || (g && !P.grupos[g])) return false; if (PRONTO.get(c) === N.nivel()) return true;
+    for (const [, q] of files) if (q.povo === povo && q.g === g && !q.ok) return false;
+    let all = true, one = null; for (const s in P.tex) { if ((P.de[s] || '') !== g) continue; if (!texOf(povo, s)) all = false; else one = s; }
     if (!all || (one && !aquece(povo, one))) return false;
-    PRONTO.set(povo, N.nivel()); bump(povo); return true;
+    PRONTO.set(c, N.nivel()); bump(c); return true;
   };
   N.pack = povo => packs.get(povo) || null;
   // (who draws with a people's things says it is using them: given back when no one has for a minute — N.SOLTA)
-  const uso = new Map(); N.SOLTA = 60000; N.uso = povo => { uso.set(povo, VIDA); };
+  const uso = new Map(); N.SOLTA = 60000; N.uso = (povo, g) => { uso.set(tag(povo, g), VIDA); };
 
   // ------------------------------ the pictures ------------------------------
   // (a set: a — its colour, sRGB —, n — its relief, OpenGL's way —, o — AO, roughness, metal in R, G, B, the metal 0 or 255 — or the
@@ -195,8 +202,11 @@
   function largaT(key, t) { if (t.st === 'abre' || t.st === 'confere') t.st = 'fora'; for (const k in t.src || {}) if (t.st !== 'fora') solta(t.src[k]); if (t.tx) for (const k in t.tx) t.tx[k].dispose(); if (t.ra) t.ra.dispose(); if (t.rn) t.rn.dispose(); TEX.delete(key); }
   function larga(povo, set) { for (const [k, t] of [...TEX]) if (t.povo === povo && (!set || t.set === set)) largaT(k, t); for (const [k, m] of [...MATS]) if (m.userData.povo === povo && (!set || m.userData.set === set)) { m.dispose(); MATS.delete(k); } }
   function largaGeo(povo, nome) { for (const [k, g] of [...GEOS]) if (k.startsWith(povo + '/' + (nome ? nome + '@' : ''))) { g.dispose(); GEOS.delete(k); } }
-  // (a people nobody draws any more: its pictures, its materials and its shapes given back; the pack itself stays, to be opened again)
-  N.devolve = function (povo) { larga(povo); largaGeo(povo); PRONTO.delete(povo); uso.delete(povo); };
+  // (a people nobody draws any more: its pictures, its materials and its shapes given back; the pack itself stays, to be opened again. With g, only a group's)
+  N.devolve = function (povo, g) {
+    if (!g) { larga(povo); largaGeo(povo); for (const M of [PRONTO, uso]) for (const c of [...M.keys()]) if (c === povo || c.startsWith(povo + '/')) M.delete(c); return; }
+    const P = packs.get(povo); if (P) { for (const s in P.de) if (P.de[s] === g) larga(povo, s); for (const m in P.dm) if (P.dm[m] === g) largaGeo(povo, m); } PRONTO.delete(tag(povo, g)); uso.delete(tag(povo, g));
+  };
   const at = (povo, kind, nome) => { const P = packs.get(povo); const d = P && P[kind][nome]; return d || null; };
   N.trim = (povo, nome) => at(povo, 'trims', nome); // { set, v: [v0, v1], h: metres, len: metres of a repeat }
   N.tile = (povo, nome) => at(povo, 'tiles', nome); // { set, m: [w, h] metres of a repeat }
@@ -223,8 +233,8 @@
   // bronze: what is painted as bronze is gilded (D-1194) —; 'bronze'; 'tinta', ochre paint. sig: all of it, for who holds a room made of it)
   N.materia = function (b) {
     const f = b && b.set ? G.Fac && G.Fac.ofSet && G.Fac.ofSet(b.set) : null; const fid = f ? f.id : null; const O = G.Origem, sim = !!O && fid !== null; const has = m => sim && !!O.matOK(fid, m), arte = m => sim && !!O.forged(fid, m);
-    const ouro = has('ouro'), bronze = arte('bronze'), ferro = arte('ferro'), la = has('la'), couro = has('couro');
-    return { ouro, bronze, ferro, la, couro, precioso: ouro ? (bronze ? 'ouro' : 'dourado') : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) + (ferro ? 4 : 0) + (la ? 8 : 0) + (couro ? 16 : 0) };
+    const ouro = has('ouro'), bronze = arte('bronze'), ferro = arte('ferro'), la = has('la'), couro = has('couro'), pano = sim && !!(O.pano && O.pano(fid)); // (pano: some cloth, of whatever fibre its looms weave)
+    return { ouro, bronze, ferro, la, couro, pano, precioso: ouro ? (bronze ? 'ouro' : 'dourado') : bronze ? 'bronze' : 'tinta', sig: (ouro ? 1 : 0) + (bronze ? 2 : 0) + (ferro ? 4 : 0) + (la ? 8 : 0) + (couro ? 16 : 0) + (pano ? 32 : 0) };
   };
 
   // ------------------------------ the still reflection ------------------------------
@@ -252,11 +262,12 @@
   N.LADO_SONDA = [0, 128, 128, 256]; // (the side of a face of the reflection by the quality: the still one is made as large, one reading for both)
   const ladoS = () => N.LADO_SONDA[N.nivel()] || 128;
   let STILL = null, PG = null, stillN = 0; const cuboRT = n => new THREE.WebGLCubeRenderTarget(n, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+  // (a cube copied face by face, each point the one it looks at; what is no number — L-2483 — reflects nothing)
+  const copia = (tx, n) => passe('uniform samplerCube t; uniform float uN; uniform int uF;\nvoid main() { vec2 q = gl_FragCoord.xy / uN * 2.0 - 1.0; vec3 d = uF == 0 ? vec3(1.0, -q.y, -q.x) : uF == 1 ? vec3(-1.0, -q.y, q.x) : uF == 2 ? vec3(q.x, 1.0, q.y) : uF == 3 ? vec3(q.x, -1.0, -q.y) : uF == 4 ? vec3(q.x, -q.y, 1.0) : vec3(-q.x, -q.y, -1.0); vec3 c = texture(t, d).rgb; cor = vec4(any(isnan(c)) || any(isinf(c)) ? vec3(0.0) : c, 1.0); }', { t: { value: tx }, uN: { value: n }, uF: { value: 0 } });
   function parado() {
     const ren = R3.renderer(), n = ladoS(); if (STILL && stillN === n) return STILL; if (STILL) STILL.dispose(); stillN = n;
     const tx = new THREE.CubeTexture(N.parado(64).map(a => { const t = new THREE.DataTexture(a, 64, 64, THREE.RGBAFormat, THREE.FloatType); return t; })); tx.format = THREE.RGBAFormat; tx.type = THREE.FloatType; tx.minFilter = tx.magFilter = THREE.NearestFilter; tx.generateMipmaps = false; tx.flipY = false; tx.needsUpdate = true;
-    const rt = cuboRT(n); const m = passe('uniform samplerCube t; uniform float uN; uniform int uF;\nvoid main() { vec2 q = gl_FragCoord.xy / uN * 2.0 - 1.0; vec3 d = uF == 0 ? vec3(1.0, -q.y, -q.x) : uF == 1 ? vec3(-1.0, -q.y, q.x) : uF == 2 ? vec3(q.x, 1.0, q.y) : uF == 3 ? vec3(q.x, -1.0, -q.y) : uF == 4 ? vec3(q.x, -q.y, 1.0) : vec3(-q.x, -q.y, -1.0); cor = vec4(texture(t, d).rgb, 1.0); }', { t: { value: tx }, uN: { value: n }, uF: { value: 0 } });
-    for (let k = 0; k < 6; k++) { m.uniforms.uF.value = k; pinta(ren, m, rt, k); }
+    const rt = cuboRT(n), m = copia(tx, n); for (let k = 0; k < 6; k++) { m.uniforms.uF.value = k; pinta(ren, m, rt, k); }
     PG = PG || new THREE.PMREMGenerator(ren); STILL = quieto(ren, () => PG.fromCubemap(rt.texture)); rt.dispose(); tx.dispose(); m.dispose(); return STILL;
   }
   // (the renderer's own state round a work of ours: the pictures of the shadows left alone)
@@ -460,7 +471,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   }
   // (is the photograph of a hall in and of its light now — for the photos and the proofs)
   N.sondaPronta = id => !!(SD.novo && SD.ped.get(id) && SD.novo.k === SD.ped.get(id).k && SD.k >= 1 && !SD.job && SD.novo.sig === assina(SD.ped.get(id)));
-  function largaSonda() { for (const r of SD.alvo) if (r) r.dispose(); if (SD.cubo) SD.cubo.dispose(); SD.alvo = [null, null]; SD.cubo = SD.cam = SD.velho = SD.novo = SD.job = null; SD.k = 1; uniformes(); }
+  function largaSonda() { for (const r of SD.alvo) if (r) r.dispose(); if (SD.cubo) SD.cubo.dispose(); if (LIMPO) { LIMPO.rt.dispose(); LIMPO.m.dispose(); LIMPO = null; } SD.alvo = [null, null]; SD.cubo = SD.cam = SD.velho = SD.novo = SD.job = null; SD.k = 1; uniformes(); }
   // (the sky as the room knows it: the light its windows let in, the Luz3D's own strength of it, G.Luz3D.SKY_GAIN — the sky painted for the eye
   // is as bright as its own walls, and gold without a window brighter than the wall is yellow plaster —; the ground below, dimmer)
   let CEU = null; const LCEU = 31;
@@ -478,6 +489,11 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     const ceu = ceuDaSala(j.q.c.p); sc.add(ceu); ceu.updateMatrixWorld(true);
     try { quieto(ren, () => { ren.setRenderTarget(SD.cubo, j.face); ren.clear(); ren.render(sc, cam); SD.calls = ren.info.render.calls; }); } finally { sc.remove(ceu); ren.setRenderTarget(rt); sc.matrixWorldAutoUpdate = mw; if (eye) eye.value = n0; }
   }
+  // (the photograph cleaned before it is spread: a point of the hall with no number — a surface folded on itself, that looks nowhere — is one black
+  // point in the picture, but spread for the rough things it put the whole hall out, every wall and every piece: the study of the Aztec palace by
+  // day, L-2483. The bad point is still to be found and mended — qa/visual/pontas.js, sala.js —; the hall no longer goes dark with it)
+  let LIMPO = null;
+  function limpa(ren) { const n = SD.cubo.width; if (LIMPO && LIMPO.n !== n) { LIMPO.rt.dispose(); LIMPO.m.dispose(); LIMPO = null; } LIMPO = LIMPO || { n, rt: cuboRT(n), m: copia(SD.cubo.texture, n) }; LIMPO.m.uniforms.t.value = SD.cubo.texture; for (let k = 0; k < 6; k++) { LIMPO.m.uniforms.uF.value = k; pinta(ren, LIMPO.m, LIMPO.rt, k); } return LIMPO.rt.texture; }
   function passoSonda(t) {
     const dt = Math.min(0.25, (t - SD.t) / 1000); SD.t = t; for (const [id, q] of [...SD.ped]) if (VIDA - q.t > 1500) SD.ped.delete(id);
     if (SD.k < 1) { SD.k = Math.min(1, SD.k + dt / SD.FADE); uniformes(); }
@@ -486,7 +502,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     if (!SD.job) { if (SD.k < 1) return; let q = null, d0 = 1e9; for (const p of SD.ped.values()) { const d = dist(p.c, E) - (SD.novo && SD.novo.k === p.k ? 0.4 : 0); if (d < d0) { d0 = d; q = p; } }
       const sig = assina(q); if (SD.novo && SD.novo.k === q.k && SD.novo.sig === sig) return; SD.job = { q, sig, face: 0 }; }
     const j = SD.job, t0 = now(); const agora = SD.ped.get(j.q.o.b.id); if (!agora || agora.k !== j.q.k) { SD.job = null; return; } // (the eye went on to another hall: begun again there)
-    if (j.face < 6) { face(ren, j); j.face++; } else { const i = SD.novo ? 1 - SD.novo.i : 0; PG = PG || new THREE.PMREMGenerator(ren); SD.alvo[i] = quieto(ren, () => PG.fromCubemap(SD.cubo.texture, SD.alvo[i])); SD.velho = SD.novo; SD.novo = { id: j.q.o.b.id, k: j.q.k, sig: j.sig, c: j.q.c, i }; SD.k = 0; SD.job = null; SD.feitas++; uniformes(); }
+    if (j.face < 6) { face(ren, j); j.face++; } else { const i = SD.novo ? 1 - SD.novo.i : 0; PG = PG || new THREE.PMREMGenerator(ren); const foto = limpa(ren); SD.alvo[i] = quieto(ren, () => PG.fromCubemap(foto, SD.alvo[i])); SD.velho = SD.novo; SD.novo = { id: j.q.o.b.id, k: j.q.k, sig: j.sig, c: j.q.c, i }; SD.k = 0; SD.job = null; SD.feitas++; uniformes(); }
     SD.ms = now() - t0;
   }
   // (for the measures)
@@ -497,7 +513,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     if (!THREE) return; vigia(); const t = now(); andou(t); if (adeus) { clearTimeout(adeus); adeus = 0; } passoTex(); passoSonda(t);
     // (nobody has drawn with a people's things for a minute: given back. And what is left of another quality, once this one's are ready and
     // the rooms made anew with them)
-    for (const [p, at0] of [...uso]) if (VIDA - at0 > N.SOLTA) N.devolve(p);
+    for (const [c, at0] of [...uso]) if (VIDA - at0 > N.SOLTA) N.devolve(...c.split('/'));
     if (velhoT && t > velhoT && [...uso.keys()].every(p => !N.on() || PRONTO.get(p) === N.nivel())) { velhoT = 0; const nv = N.nivel(); for (const [k, q] of [...TEX]) if (q.nivel !== nv) largaT(k, q); for (const [k, m] of [...MATS]) if (m.userData.nivel !== nv) { m.dispose(); MATS.delete(k); } }
   };
   // (the card can be taken from the page and given back — memory short, the computer waking from sleep: three.js sends its own pictures again,

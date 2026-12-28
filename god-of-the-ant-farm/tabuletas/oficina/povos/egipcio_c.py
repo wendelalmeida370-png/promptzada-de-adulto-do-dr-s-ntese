@@ -1,0 +1,575 @@
+# egipcio_c: six tablets of the Two Lands — Maat, Hathor, Bes, Taweret, the guardian of the tomb and the relic, the Eye of Horus (Ptah, Imhotep and
+# the boat of the night are in egipcio_d).      bash py.sh oficina/povos/egipcio_c.py maat olho … [--meio | --folha]      → arte/cartas/egipcio/
+# Measures: metres of the sheet, y up; the people in squares of the canon (18 to the hairline), with the hand of egipcio_a; O = the sheet itself as a place.
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from carta import *
+from egipcio_fim import acaba, MARCAS                                        # (the finish of the whole people)
+import egipcio_a as _a; _a.mix = lambda a, b, k: mix(FOLHA_OURO if a == 'ouro' else a, FOLHA_OURO if b == 'ouro' else b, k)          # (so a face may be of gold leaf too)
+from egipcio_a import f, ou, l, ct, ao_longo, pregas, braco, mao, perna, pe, linho, colar, faixa, tronco, cabeca, manga, folha_nova, ankh, estrelas, LN, LF, LA, PREGA, HOMEM, MULHER, NEGRO, VELHO
+from egipcio_plano import AZUL, GESSO, VERM, OURO, TURQ, OCRE, VERDE, TINTA, SANG, VERDE2, AZUL2, OCRE2, VERM2, lotus, botao, umbela, papiro, ziguezague, vaso, borboleta
+NOITE = '#0f1a3c'
+
+
+# ------------------------------ the hand they share ------------------------------
+def sopro(T, cor, x, y, r, alfa=.5, ry=None, g=0., meio=0., dentro=None):
+    """A breath of colour that fades away from (x, y): light on a flank, the glow of a lamp. meio: how far in it stays whole."""
+    a = lambda k: skia.ColorSetA(_cor(cor), int(255 * k)); c = T.cs[0]; ry = ry or r; c.save()
+    if dentro is not None: c.clipPath(T._p(dentro), skia.ClipOp.kIntersect, True)
+    c.translate(x, y); c.rotate(g * 180 / pi); c.scale(1, ry / r)
+    sh = skia.GradientShader.MakeRadial(skia.Point(0, 0), float(r), [a(alfa), a(alfa * .98), a(alfa * .45), a(0)], [0, meio, (1 + meio) / 2, 1])
+    c.drawCircle(0, 0, float(r), skia.Paint(AntiAlias=True, Shader=sh)); c.restore()
+
+
+def _cor(h): return skia.Color(*(int(round(float(v) * 255)) for v in hexa(h)))
+
+
+def faixa_cor(T, cores, x0, y0, x1, y1, dentro=None, alfa=1.):
+    """A run of many colours along a line, over the whole sheet or within a shape. cores: [(where 0…1, colour, alpha), …]"""
+    c = T.cs[0]; c.save()
+    if dentro is not None: c.clipPath(T._p(dentro), skia.ClipOp.kIntersect, True)
+    q = [skia.ColorSetA(_cor(k[1]), int(255 * alfa * (k[2] if len(k) > 2 else 1))) for k in cores]
+    sh = skia.GradientShader.MakeLinear([skia.Point(x0, y0), skia.Point(x1, y1)], q, [k[0] for k in cores])
+    c.drawRect(skia.Rect.MakeLTRB(-1, -1, 2, 2), skia.Paint(AntiAlias=True, Shader=sh)); c.restore()
+
+
+def membro(P, n=6):
+    """A limb from its steps (x, y, how wide to the left of the way, to the right): one clean outline, even where it bends hard."""
+    for k in range(n, n + 6):
+        q = mo.curva(np.asarray(P, float), k); t = np.gradient(q[:, :2], axis=0); t /= np.maximum(np.hypot(*t.T)[:, None], 1e-9); m = np.stack([-t[:, 1], t[:, 0]], 1); c = q[:, :2] + m * (q[:, 2:3] - q[:, 3:4]) / 2; h = (q[:, 2] + q[:, 3]) / 2
+        pecas = []
+        for i in range(len(c)):
+            i in (0, len(c) - 1) or pecas.append(bola(*c[i], h[i], n=40))
+            if i: pecas.append([c[i - 1] + m[i - 1] * h[i - 1], c[i] + m[i] * h[i], c[i] - m[i] * h[i], c[i - 1] - m[i - 1] * h[i - 1]])
+        try: return une(*pecas)
+        except RuntimeError: pass                                              # (the union of paths gives up now and then: other steps, and it goes)
+    return mo.fita(c, 2 * h)
+
+
+def nuca(L, H, x, y, m, pele, z):
+    """The neck of a shaven head H, from inside the skull down to (x, y) of L, m to each side."""
+    a, b = H.p([(-.29, .47), (.24, .06)]); c, d = np.asarray(L.p([(x - m, y), (x + m, y)])); T = L.T
+    T.forma(ct([(*a, 1), tuple(a * .5 + c * .5 + (b - a) * [.13, 0]), (*c, 1), (*d, 1), tuple(b * .5 + d * .5 - (b - a) * [.05, 0]), (*b, 1)], 6), pele, z, .006, .02, linha=(LN, TINTA))
+
+
+def fogo(L, x, y, h, w=.5, seed=1, z=.01, g=0., fio='#7a2412'):
+    """A flame h high from its root: three tongues one in the other, each with its own bend."""
+    r = np.random.default_rng(seed)
+    for k, c, e in ((1., ('#d8452a', '#8f2418', (0, .2), (0, 1)), .0), (.72, ('#f3922e', '#d4481f', (0, .1), (0, .8)), .001), (.42, ('#fff0b0', '#f7bc45', (0, .1), (0, .5)), .002)):
+        q = L.em(x, y, h, g); a, b = r.normal(0, .10), r.normal(0, .06); s = 1 if seed % 2 else -1
+        f(q, ct([(0, -.03), (w * .42 * k, .10 * k), (w * .50 * k, .34 * k), (w * .22 * k + a, .62 * k), (s * .10 + a + b, 1.0 * k, 1), (-w * .10 * k + a, .66 * k), (-w * .44 * k, .40 * k), (-w * .46 * k, .12 * k)], 7), c, z + e, .004, .02,
+            LF * .8 if k == 1 else None, fio, asp=.5)
+
+
+def joia(O, P, W, cor, z=.012, borda=.0065, celas=0, fio='#3a2408'):
+    """A ribbon of goldsmith's work along a line: a raised rim of gold, and in it the stone, cut in cells."""
+    W = np.asarray(W, float); q = mo.fita(P, W, (0, 0)); O.ouro(q, z, .005, .010, linha=(LN, TINTA)); g = np.maximum(W - 2 * borda, .001); d = mo.fita(P[2:-2] if len(P) > 12 else P, g[2:-2] if len(P) > 12 else g, (0, 0))
+    O.forma(d, cor, z + .001, .003, .008, linha=(LF * .7, fio), asp=.36)
+    if celas:
+        C = ao_longo(P, celas); D = np.gradient(C, axis=0); D /= np.hypot(*D.T)[:, None]; w = np.interp(np.linspace(0, 1, celas), np.linspace(0, 1, len(W)), W)
+        for c, t, e in list(zip(C, D, w))[1:-1]:
+            if e > borda * 3: n = np.array([-t[1], t[0]]); O.ouro(mo.fita([c - n * e * .46, c + n * e * .46], .0034, (0, 0)), z + .0045, .002, .003, linha=None)
+
+
+# ------------------------------ the relic: the Eye ------------------------------
+def olho():
+    """Alone over the river of night, made of gold and lapis; the full moon stands in its pupil, and one drop of gold has just touched the water."""
+    T = folha_nova('#0b1436', 41); O = T.em(0, 0); g = np.random.default_rng(2)
+    faixa_cor(T, [(0, '#07103c'), (.24, '#143099'), (.55, '#1a49c4'), (1, '#081048')], 0, 0, 0, .9); cx, cy = .405, .555
+    sopro(T, '#2f86ff', cx, cy, .56, .62); sopro(T, '#4fb4ff', cx, cy, .46, .62, .36); sopro(T, '#c4eaff', cx, cy, .35, .70, .27)
+    for i in range(72):                                               # (its light: rays as fine as hairs, every third of leaf)
+        a = 2 * pi * (i + .5) / 72; r0, r1 = .30 + .03 * (i % 2), .60 + .10 * sin(i * 2.1); p = lambda r: (cx + r * cos(a) * 1.10, cy + r * sin(a) * .92)
+        T.linha([p(r0), p((r0 + r1) / 2), p(r1)], [.0004, .0024 if i % 3 else .0042, .0004], '#8fc4ff' if i % 3 else '#ffdf9a', .0, alfa=.40 if i % 3 else .80)
+    E = []
+    while len(E) < 46:
+        x, y = g.uniform(.03, .77), g.uniform(.28, .86); d = (((x - cx) / .37) ** 2 + ((y - cy) / .25) ** 2) ** .5
+        if d > 1.08 and all(hypot(x - e[0], y - e[1]) > .040 for e in E): E.append((x, y, .0045 + .0065 * g.random() ** 2, g.uniform(-.3, .3)))
+    estrelas(T, E)
+    # the far bank and the river
+    T.mancha(ct([(-.1, .235), (.05, .262), (.16, .248), (.30, .240), (.52, .238), (.66, .252), (.78, .266), (.9, .24), (.9, .15), (-.1, .15)], 7), '#0b1535')
+    for x, h in ((.055, .085), (.105, .060), (.705, .070), (.752, .095)):
+        T.linha(ab([(x, .24), (x + .006, .24 + h * .6), (x + .002, .24 + h)]), .0045, '#0b1535')
+        [T.linha(ab([(x + .002, .24 + h), (x + .024 * cos(a), .243 + h + .020 * sin(a)), (x + .040 * cos(a), .234 + h + .010 * sin(a))]), [.004, .003, .001], '#0b1535') for a in np.linspace(-.3, pi + .3, 8)]
+    T.forma(caixa(-.1, -.1, .9, .235), ('#1747ad', '#060d3a', (0, .23), (0, .02)), .001, .0006, .003, tom=0)
+    ziguezague(T, -.05, .85, .006, .228, .0172, .046, .0052, .0024, '#5fa0f0', 5, .75)
+    gx = .352
+    for j in range(13):                                               # (the moon's road on the water)
+        y = .216 - j * .0165; w = .030 + .0105 * j
+        T.linha(ab([(cx - w + .006 * sin(j * 2.), y), (cx - w * .3, y + .004), (cx + w * .3, y - .003), (cx + w + .006 * cos(j * 1.7), y + .001)]), [.0008, .0062, .0062, .0008], '#e9f2ff', .2, alfa=.72 - .035 * j)
+    for r in (.030, .062, .100): T.linha([(gx + r * cos(a), .105 + r * .30 * sin(a)) for a in np.linspace(0, 2 * pi, 60)], .0034 - r * .012, FOLHA_OURO, .3, alfa=.95 - r * 3.5)
+    # the brow
+    P = ab([(.058, .640), (.120, .728), (.235, .790), (.380, .800), (.530, .768), (.655, .704), (.752, .628)], 10)
+    joia(O, P, np.interp(np.linspace(0, 1, len(P)), [0, .12, .5, .85, 1], [.040, .056, .062, .044, .012]), ('#2f56b0', '#1a2f78', (.4, .8), (.1, .64)), .014, .0078, 26)
+    # the cheek of the falcon: the tear, and the curl that ends in itself
+    Q = ab([(.318, .470), (.330, .395), (.346, .300), (.352, .232)], 10); W = np.interp(np.linspace(0, 1, len(Q)), [0, .45, .9, 1], [.100, .070, .024, .006]); joia(O, Q, W, ('#2e8fa0', '#1b4f78', (.3, .47), (.35, .25)), .012, .0075, 12)
+    th = np.linspace(0, 1, 60); esp = [(.452 + .0, .482), (.500, .428), (.562, .376), (.632, .340)]; c0 = np.array([.655, .386]); a0 = -2.02
+    volta = [tuple(c0 + (.0505 * (1 - .74 * t)) * np.array([cos(a0 + t * 2 * pi * 1.42), sin(a0 + t * 2 * pi * 1.42)])) for t in np.linspace(0, 1, 34)]; S = np.concatenate([ab(esp, 10)[:-1], volta])
+    joia(O, S, np.interp(np.linspace(0, 1, len(S)), [0, .25, .5, 1], [.056, .040, .032, .020]), ('#2f56b0', '#1a2f78', (.45, .48), (.66, .35)), .012, .0062, 24)
+    # the lids: a band of lapis in gold, drawn out to the ear
+    cima = [(.050, .528), (.115, .600), (.220, .668), (.365, .700), (.505, .678), (.610, .618), (.690, .574), (.775, .562)]; baixo = [(.775, .528), (.690, .528), (.590, .520), (.480, .478), (.350, .455), (.220, .468), (.120, .498)]
+    fora = ct([(*cima[0], 1), *cima[1:-1], (*cima[-1], 1), (*baixo[0], 1), *baixo[1:]], 9); O.ouro(fora, .018, .006, .012, linha=(LN * 1.2, TINTA))
+    m1 = ct([(.076, .532, 1), (.130, .592), (.228, .655), (.365, .686), (.498, .664), (.602, .604), (.690, .562), (.764, .552, 1), (.764, .539, 1), (.690, .539), (.590, .534), (.478, .492), (.350, .469), (.222, .482), (.128, .508)], 9)
+    O.forma(m1, ('#3560bd', '#182a6c', (.36, .68), (.36, .46)), .020, .003, .008, linha=(LF * .8, '#3a2408'), asp=.34)
+    # the white: shell, with a breath of rose at its two ends
+    al = ct([(.128, .538, 1), (.220, .612), (.360, .648), (.490, .622), (.592, .556, 1), (.480, .518), (.350, .500), (.225, .510)], 10)
+    O.ouro(ct([(.108, .537, 1), (.212, .624), (.360, .663), (.500, .636), (.622, .553, 1), (.484, .505), (.350, .486), (.218, .496)], 10), .024, .003, .006, linha=(LF, TINTA))
+    O.forma(al, ('#fdfbf4', '#d3d6dc', (.36, .60), .24), .027, .006, .030, linha=(LF, TINTA), asp=.28)
+    ic = (.362, .572); R = .0755
+    with T.dentro(al):
+        for x in (.128, .592): sopro(T, '#c9694f', x, .545, .06, .55)
+        sopro(T, '#2b3a66', ic[0], ic[1] - .004, .125, .45); T.ouro(bola(*ic, R + .007, n=72), .029, .003, .005, linha=(LF, TINTA)); T.forma(bola(*ic, R, n=72), ('#3fb0b4', '#12467c', ic, R), .030, .006, .03, asp=.25, tom=0)
+        for i in range(60): a = 2 * pi * i / 60; T.linha([(ic[0] + r * cos(a + d), ic[1] + r * sin(a + d)) for r, d in ((.050, 0), (.062, .02), (R * .96, .0))], [.0005, .0020, .0006], ('#f3d58a', '#9fe0dc', '#0f2f5c')[i % 3], .2, alfa=.85)
+        T.forma(bola(*ic, .0580, n=64), ('#13204c', '#050814', ic, .058), .033, -.002, .006, linha=(LF, TINTA), asp=.3, tom=0)
+        sopro(T, '#cfe4ff', ic[0], ic[1], .060, .75, meio=.45)
+    T.forma(bola(*ic, .0500, n=64), '#dfe7ee', .035, .004, .008, linha=(.0012, '#39435c'), asp=.3, tom=0); lua = bola(*ic, .0445, n=64)
+    T.forma(lua, ('#ffffff', '#cfe2ff', (ic[0] - .008, ic[1] + .010), .05), .037, .008, .036, linha=(.0010, '#8f97a8'), asp=.35, tom=0)
+    with T.dentro(lua): [T.mancha(bola(ic[0] + x * 1.18, ic[1] + y * 1.18, r * 1.18, r * .94, .5), '#a9b1bf', .55) for x, y, r in ((-.010, .012, .0095), (.010, .006, .0075), (-.002, -.012, .0090), (.016, -.012, .0050), (-.020, -.004, .0045))]
+    T.mancha(bola(ic[0] - .040, ic[1] + .046, .0085, .006, .6), '#ffffff', .95)
+    # studs of gold on the lid, the drop, the splash it makes
+    for q, n in (([(.128, .570), (.222, .6395), (.362, .6745), (.500, .650), (.612, .581), (.690, .5505), (.752, .5455)], 27), ([(.128, .5225), (.221, .489), (.350, .4775), (.452, .4895)], 16)):
+        for i, p in enumerate(ao_longo(q, n)): O.ouro(bola(*p, .0058 if i % 3 == 0 else .0032), .024, .004, .005, linha=(.0012, '#1a1330'))
+    # the moon's breath over the iris, and the wake of gold where its light falls on the metal
+    sopro(T, '#dff0ff', *ic, .110, .42, meio=.30); [T.linha([(ic[0] + r * cos(a), ic[1] + r * sin(a)) for r in (.052, .062, .074)], [.0006, .0030, .0004], '#ffffff', alfa=.75) for a in np.arange(pi / 8, 6.28, pi / 4)]
+    d = ct([(gx, .226, 1), (gx - .013, .188), (gx - .010, .170), (gx, .164), (gx + .010, .170), (gx + .013, .188)], 6); sopro(T, '#ffdf90', gx, .185, .055, .7); T.ouro(d, .016, .007, .014, linha=(LF, TINTA))
+    T.mancha(bola(gx - .004, .184, .0028, .006), '#fff8dc')
+    for s in (-1, 1): T.linha(ab([(gx + s * .012, .108), (gx + s * .020, .128), (gx + s * .030, .132)]), [.0035, .0025, .001], FOLHA_OURO, .3)
+    return acaba(T, 0)
+
+
+# ------------------------------ the guardian of the tomb ------------------------------
+def tiras(O, forma, corpo, z, cor=('#efe2c0', '#cdb88a'), seed=1, w=.022, sombra_='#6d5a38'):
+    """Bandages wound over a limb: strips laid across its way, one over the other, now one slant, now the other. corpo: a line (x, y, half width)."""
+    r = np.random.default_rng(seed); C = mo.curva(np.asarray(corpo, float), 14); s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(C[:, :2], axis=0).T))]); n = max(3, int(s[-1] / (w * .72)))
+    T = O.T; T.forma(forma, cor[1], z, .008, .030, linha=(LN, TINTA))
+    with T.dentro(forma):
+        for i in list(range(0, n, 2)) + list(range(1, n, 2)):
+            u = (i + .5) / n * s[-1]; c = np.array([np.interp(u, s, C[:, k]) for k in (0, 1, 2)]); k = min(len(C) - 2, max(1, int(np.searchsorted(s, u)))); t = C[k + 1, :2] - C[k - 1, :2]; t /= np.hypot(*t); m = np.array([-t[1], t[0]])
+            h = c[2] * 1.5
+            e = (.30 + .16 * r.random()) * (1 if i % 2 else -1) * h; a, b = c[:2] - m * h - t * e * .5, c[:2] + m * h + t * e * .5; q = mo.fita(ab([a, c[:2] - t * w * .35, b]), w * (.90 + .3 * r.random()), (0, 0))
+            k_ = mix(cor[0], cor[1], r.random() * .7)
+            T.linha(ab([a - t * w * .55, c[:2] - t * w * .92, b - t * w * .55]), .005, sombra_, .5, alfa=.55); T.forma(q, k_, z + .0006 * (1 + i % 2), .0035, .012, linha=(.0014, sombra_))
+            T.linha(ab([a, c[:2] - t * w * .25, b]), .0009, sombra_, .2, alfa=.35)
+    T.risco(forma, LN, TINTA)
+
+
+def mumia():
+    """The lid is off. He sits up in his painted coffin, wound in linen, two coals for eyes; on the floor the intruder's lamp still burns."""
+    T = folha_nova('#12302b', 42); O = T.em(0, 0); g = np.random.default_rng(6)
+    faixa_cor(T, [(0, '#0a1a1a'), (.35, '#1d4a40'), (.7, '#2a6152'), (1, '#0c211f')], 0, 0, 0, .9); sopro(T, '#c98a3a', .60, .16, .55, .55); sopro(T, '#8fc79a', .43, .66, .34, .42)
+    # the wall: a frieze of doors that lead nowhere, hardly to be seen
+    for x in (.02, .60, .735):
+        for k, c in ((.052, '#17403a'), (.036, '#24564a'), (.018, '#102e2b')): T.forma(caixa(x - k, .30, x + k, .66 + k * .8), c, .001, .0015, .004, linha=(.0016, '#0a1f1d'))
+    T.linha([(-.1, .755), (.9, .755)], .004, '#0a1f1d')
+    [T.forma(ct([(x - .011, .762, 1), (x - .006, .80), (x - .012, .83), (x, .85), (x + .012, .83), (x + .006, .80), (x + .011, .762, 1)], 4), '#2f6a54', .001, .002, .004, linha=(.0014, '#0a1f1d')) for x in np.arange(-.01, .85, .031)]
+    # the lid, pushed off and leaning on the wall: a calm gilt face that never saw this
+    L = T.em(.128, .150, 1., .13); c = ct([(-.115, .0, 1), (-.125, .22), (-.118, .36), (-.092, .43), (-.075, .52), (-.045, .575), (0, .592), (.045, .575), (.075, .52), (.092, .43), (.118, .36), (.125, .22), (.115, .0, 1)], 8)
+    L.forma(c, ('#8a5a2e', '#4a2c1a', (0, .5), (0, .0)), .004, .010, .05, linha=(LN, TINTA))
+    n = ct([(-.090, .37, 1), (-.088, .47), (-.055, .562), (0, .580), (.055, .562), (.088, .47), (.090, .37, 1), (.046, .36, 1), (.044, .45), (-.044, .45), (-.046, .36, 1)], 7); L.forma(n, '#27457f', .008, .005, .02, linha=(LF, TINTA))
+    with L.dentro(n): [L.linha([(-.1, .375 + i * .022), (.1, .375 + i * .022)], .0050, OCRE, .3) for i in range(10)]
+    r_ = ct([(-.045, .515), (-.047, .462), (-.026, .418), (0, .407), (.026, .418), (.047, .462), (.045, .515), (0, .535)], 7); L.ouro(r_, .012, .006, .03, linha=(LF, TINTA))
+    for s in (-1, 1): L.forma(ct([(s * .009, .478, 1), (s * .022, .488), (s * .036, .478, 1), (s * .022, .470)], 5), GESSO, .017, .001, .003, linha=(.0016, TINTA)); L.mancha(bola(s * .022, .479, .0062),
+        TINTA); L.linha(ab([(s * .007, .494), (s * .022, .502), (s * .040, .491)]), .0030, TINTA)
+    L.linha(ab([(.002, .482), (.007, .458), (-.003, .455)]), .0018, '#6a3c14'); L.linha(ab([(-.013, .436), (0, .433), (.013, .436)]), .0026, '#6a3c14')
+    for j, k in enumerate((TURQ, VERM, AZUL, OCRE, TURQ)): L.forma(mo.fita(ab([(-.105 + j * .003, .362 - j * .016), (0, .322 - j * .022), (.105 - j * .003, .362 - j * .016)]), .0135), k, .008 + j * .0002, .003, .006, linha=(.0014, TINTA))
+    T.mancha(L.p(c), '#0c211f', .38)
+    # he: the trunk, then the head
+    G = lambda P: mo.poe(np.asarray(P, float)[:, :2] - [.43, .30], .43, .30, -.17); GC = lambda P: [(*a, q[2]) for a, q in zip(G(P), P)]
+    GF = lambda f_: mo.via([tuple(a) for a in G([(q.x(), q.y()) for q in f_.getPoints(f_.countPoints())])], True) if isinstance(f_, skia.Path) else G(f_)
+    peito = ct([(.300, .30, 1), (.288, .40), (.238, .478), (.232, .535), (.300, .572), (.385, .592, 1), (.475, .592, 1), (.560, .574), (.628, .540), (.622, .480), (.572, .40), (.562, .30, 1)], 8)
+    tiras(O, G(peito), GC([(.430, .27, .17), (.430, .40, .17), (.430, .50, .20), (.430, .60, .18)]), .012, seed=3, w=.034)
+    # the arm that takes hold of the coffin's edge
+    bra = membro([(.312, .560, .046, .046), (.232, .500, .042, .038), (.176, .405, .034, .034), (.186, .340, .030, .030), (.215, .292, .026, .028)])
+    tiras(O, bra, [(.330, .565, .050), (.232, .500, .046), (.176, .405, .040), (.186, .340, .036), (.22, .28, .034)], .018, seed=5, w=.022)
+    v = lambda P: mo.poe(np.asarray(P, float) - [.43, .60], .474, .593, -.30)
+    cab = v(ct([(.352, .640), (.346, .700), (.362, .762), (.398, .797), (.440, .802), (.484, .790), (.514, .752), (.522, .695), (.510, .640), (.482, .596), (.440, .580), (.392, .594)], 8))
+    pes = ct([(.380, .565, 1), (.376, .625), (.490, .625), (.486, .565, 1)], 5); tiras(O, G(pes), GC([(.43, .55, .06), (.43, .60, .06), (.43, .64, .06)]), .014, seed=8, w=.020)
+    tiras(O, cab, [(*v([a])[0], b) for a, b in (((.43, .56), .10), ((.43, .66), .10), ((.435, .74), .10), ((.44, .82), .09))], .020, seed=12, w=.028)
+    # the gap between two strips, and what looks out of it
+    fenda = v(ct([(.350, .702), (.395, .716), (.436, .704), (.480, .717), (.520, .708), (.517, .684), (.476, .678), (.440, .686), (.392, .675), (.353, .682)], 7)); T.forma(fenda, '#0a0a0c', .026, -.004, .008, linha=(LN * .8, TINTA), asp=.9)
+    with T.dentro(fenda): T.mancha(caixa(.3, .6, .6, .8), ('#5a1c08', '#0a0608', tuple(v([(.435, .695)])[0]), .10))
+    for x, q in ((.393, 1), (.476, -1)):
+        cx, cy = v([(x, .695)])[0]; sopro(T, '#ff9a1e', cx, cy, .085, .80, meio=.05)
+        T.forma(v(ct([(x - q * .023, .7055, 1), (x, .703), (x + q * .022, .689, 1), (x, .682), (x - q * .017, .686)], 6)), ('#fff6b8', '#ff7a12', (cx, cy), .021), .028, .003, .008, asp=.3, tom=0); sopro(T, '#fffbe0', cx, cy, .013, .95)
+    f(O, mo.fita(v(ab([(.338, .733), (.392, .738), (.450, .716), (.505, .722), (.530, .716)], 8)), .017, (0, 0)), '#f3e7c8', .031, .003, .008, LF * .8, '#6d5a38')
+    f(O, mo.fita(v(ab([(.340, .672), (.400, .660), (.455, .672), (.522, .664)], 8)), .018, (0, 0)), '#e6d6ae', .031, .003, .008, LF * .8, '#6d5a38')
+    T.linha(v(ab([(.396, .628), (.430, .634), (.478, .624)])), [.001, .0065, .001], '#3a2a18', .8)                 # (where a mouth was)
+    # loose ends, hanging and flying
+    for P, w in (([tuple(v([(.372, .755)])[0]), (.360, .782), (.315, .752), (.270, .775), (.225, .752)], .018), ([(.415, .665), (.380, .648), (.384, .615), (.352, .600)], .016)): p = ab(P,
+        10); T.forma(mo.fita(p, np.linspace(w, w * .7, len(p)), (0, 0)), ('#efe2c0', '#bfa878', tuple(p[0]), tuple(p[-1])), .024, .003, .008, linha=(LF, TINTA)); T.linha(p, .0009, '#6d5a38', .2, alfa=.6)
+    # the coffin: its rim, its side with bands and eyes and invented marks
+    T.forma(caixa(-.1, .062, .9, .300), ('#c98a3c', '#6f3f1c', (.62, .10), .62), .030, .004, .010, linha=(LN, TINTA)); T.ouro(caixa(-.1, .286, .9, .318), .036, .007, .010, linha=(LN, TINTA))
+    [T.forma(bola(x, .302, .0072), (VERM, TURQ)[i % 2], .043, .003, .004, linha=(.0014, TINTA)) for i, x in enumerate(np.arange(.02, .82, .036))]
+    for y0, y1, n_ in ((.262, .280, 26), (.070, .088, 26)): T.forma(caixa(-.1, y0, .9, y1), TINTA, .031, 0,
+        .002); [T.forma(caixa(i * .031 + .002, y0 + .003, i * .031 + .029, y1 - .003), (AZUL, GESSO, VERM, GESSO, TURQ, GESSO)[i % 6], .032, .002, .004) for i in range(n_)]
+    for x in (.020, .250, .480, .710):
+        T.forma(caixa(x, .094, x + .050, .256), '#e6d6ab', .032, .002, .005, linha=(LF, TINTA)); marcas(T, x + .025, .240, 6, .025, int(x * 100))
+    for x in (.160, .390, .620):
+        T.forma(caixa(x - .078, .100, x + .078, .250), ('#1f5a58', '#123a40', (x, .24), (x, .1)), .032, -.001, .004, linha=(LF, TINTA)); figura_da_arca(T, x, int(x * 100))
+    faixa_cor(T, [(0, '#0a1a1a', .75), (.45, '#0a1a1a', .15), (.75, '#0a1a1a', 0), (1, '#0a1a1a', .25)], 0, 0, .8, 0, caixa(-.1, .062, .9, .32)); sopro(T, '#ffb64a', .60, .10, .26, .45, .16)
+    M = ct([(.196, .322), (.214, .334), (.246, .330), (.262, .316), (.262, .296), (.24, .29), (.20, .296)], 6); f(O, M, '#dccb9f', .043, .004, .010)
+    [f(O, mo.fita(ab([(.206 + i * .0155, .322), (.207 + i * .0160, .298), (.209 + i * .0155, .268 + .004 * abs(i - 1))], 6), [.0160, .0155, .0110]), '#e8dab4', .044 + i * .0002, .004, .007) for i in range(4)]
+    # the arm that goes down over the edge, to the lamp: the light climbs it
+    bra = membro([(.618, .520, .042, .040), (.690, .440, .038, .037), (.712, .372, .034, .034), (.690, .300, .031, .031), (.660, .235, .026, .027)])
+    tiras(O, bra, [(.605, .54, .046), (.690, .440, .043), (.712, .372, .040), (.690, .300, .037), (.655, .225, .034)], .046, seed=9, w=.021); H = T.em(.660, .238, .112, -pi / 2 - .22)
+    q_ = [((.30, .17), (.52, .30), (.74, .33), (.92, .24)), ((.38, .08), (.66, .13), (.92, .12), (1.12, .0)), ((.40, -.03), (.68, -.04), (.95, -.08), (1.12, -.18)), ((.36, -.13), (.62, -.20), (.84, -.27), (.98, -.38)),
+        ((.10, .18), (.24, .40), (.44, .54), (.62, .50))]
+    f(H, ct([(-.05, .15), (.20, .20), (.46, .19), (.52, .0), (.44, -.18), (.20, -.20), (-.05, -.15)], 6), '#dccb9f', .049, .004, .012)
+    for i, P in enumerate(q_): p = ab(P, 7); f(H, mo.fita(p, np.linspace(.185, .115, len(p))), '#e8dab4', .050 + i * .0003, .004, .008); [l(H, [p[k] + [.0, .06], p[k] + [.03, -.06]], .0012, '#6d5a38', .4) for k in range(4, len(p) - 2, 4)]
+    for x, y, rr, a in ((.650, .185, .075, .60), (.690, .300, .050, .40), (.560, .400, .13, .30), (.590, .600, .055, .45)): sopro(T, '#ff9a3a', x, y, rr, a)
+    # the floor, the lamp on its side, its oil alight
+    T.forma(caixa(-.1, -.1, .9, .062), ('#7a5630', '#1c2620', (.62, .05), .45), .010, .002, .006, linha=(LN, TINTA)); sopro(T, '#ffcf6a', .615, .055, .20, .7, .07)
+    T.forma(ct([(.44, .040), (.52, .052), (.62, .050), (.69, .042), (.72, .030), (.62, .020), (.50, .022)], 7), ('#ffcf5a', '#c25a18', (.58, .04), .14), .012, .002, .006, linha=(LF, '#5a2408'))
+    J = T.em(.690, .046, .150, .30); f(J, ct([(-.42, .12, 1), (-.20, .20), (.14, .22), (.34, .10), (.36, -.06), (.20, -.20), (-.10, -.20), (-.42, -.02, 1)], 7), ('#b9683a', '#6a3018', (0, .1), .4), .018, .012, .030)
+    f(J, bola(.02, .16, .13, .035, -.05), '#3a1a10', .028, -.002, .004, LF); l(J, ab([(-.36, .04), (-.05, -.06), (.30, -.04)], 6), .0022, OCRE2, .4)
+    for x, h, s in ((.500, .070, 3), (.545, .115, 4), (.596, .085, 7), (.460, .042, 5), (.632, .050, 8)): sopro(T, '#ffb040', x, .045 + h * .4, h * 1.1, .30); fogo(T, x, .036, h, .52, s, .020)
+    return acaba(T, .7, sujo=.06)
+
+
+def marcas(T, x, y, n, passo, seed=1, cor=TINTA, k=.026, alfa=.9):
+    """A column of invented marks: no writing of anybody."""
+    r = np.random.default_rng(seed)
+    for i in range(n): M = T.em(x, y - i * passo, k); [M.linha(np.array(q, float), .085, cor, .3, alfa=alfa) for q in MARCAS[int(r.integers(0, 8))]]
+
+
+def figura_da_arca(T, x, seed):
+    """On the coffin's side: a winged disc over an open eye."""
+    T.ouro(bola(x, .222, .0130), .034, .003, .006, linha=(LF, TINTA)); [T.linha(ab([(x + s * .016, .224), (x + s * .040, .230), (x + s * .066, .220)]), [.008, .006, .002], OCRE2, .3) for s in (-1, 1)]
+    E = T.em(x - .004, .160, .092); f(E, ct([(-.46, .0, 1), (-.20, .20), (.10, .22), (.42, -.02, 1), (.10, -.15), (-.2, -.13)], 6), GESSO, .034, .002, .004, LF); E.mancha(bola(.0, .03, .165), TINTA); E.mancha(bola(.05, .08, .04), GESSO)
+    l(E, ab([(-.58, .02), (-.22, .27), (.12, .29), (.44, .06), (.74, .02)], 6), .0040, OCRE2, .3); l(E, ab([(-.56, .20), (-.2, .44), (.14, .46), (.56, .26)], 6), .0036, OCRE2, .3); l(E, [(-.02, -.18), (-.05, -.52)], .0045, OCRE2, .3)
+    l(E, ab([(.12, -.18), (.32, -.42), (.52, -.44), (.54, -.28), (.42, -.28)], 6), .0032, OCRE2, .3)
+
+
+# ------------------------------ Bes ------------------------------
+def espirito(T, x, y, k, vira):
+    """A bad spirit in flight: a shadow all ears and elbows that runs one way and looks back the other."""
+    S = T.em(x, y, k, .12, vira); c = ('#9a6cb0', '#3e2a5c', (.0, 1.0), (.0, .1)); z = .004
+    f(S, mo.fita(ab([(-.10, .36), (-.30, .44), (-.42, .60), (-.56, .58), (-.60, .70)], 8), [.07, .06, .05, .04, .008]), c, z, .004, .012, LF, '#0c0716')
+    for P in ([(.10, .60, .045, .045), (.30, .50, .035, .035), (.50, .62, .022, .022)], [(-.04, .36, .065, .065), (-.26, .28, .045, .045), (-.40, .06, .030, .030)], [(-.02, .36, .070, .070), (.24, .30, .050, .050), (.20, .03, .030, .030)],
+        [(-.06, .30, .060, .060), (.02, .46, .085, .085), (.10, .64, .080, .080), (.12, .74, .045, .045)], [(.12, .62, .045, .045), (-.06, .54, .035, .035), (-.20, .68, .022, .022)]):
+        f(S, membro(P), c, z + .001, .006, .016, LF, '#0c0716')
+    for px, py, d in ((.20, .02, 1), (-.41, .05, .2)): f(S, ct([(px - .04, py + .04), (px + .10 * d + .06, py + .01), (px + .17 * d + .04, py - .05, 1), (px + .02, py - .045), (px - .05, py - .03)], 5), c, z + .001, .004, .010, LF, '#0c0716')
+    for px, py in ((.50, .62), (-.20, .68)): [l(S, [(px, py), (px + .09 * cos(a), py + .09 * sin(a))], [.0050, .0012], '#22172c') for a in (.2, .9, 1.7, 2.5)]
+    f(S, ct([(.22, .74), (.24, .88), (.44, 1.16, 1), (.16, .98), (.20, 1.24, 1), (.05, .97), (-.14, .90), (-.28, .82), (-.27, .78), (-.12, .775), (-.22, .72), (-.18, .69), (.0, .70), (.12, .68)], 7), c, z + .003, .006, .016, LF, '#0c0716')
+    f(S, ct([(-.055, .875, 1), (.02, .925), (.085, .875, 1), (.02, .845)], 5), '#ffd94e', z + .008, .002, .004, None); S.mancha(bola(.035, .885, .024), '#7a1408'); [S.linha([(p, .782), (p - .008, .755)], .012, '#f3e6c8') for p in (-.22, -.17, -.12)]
+
+
+def bes():
+    """He dances: squat, bow-legged, his tongue out, drum in one hand and knives in the other, and whatever was hiding in the corners runs."""
+    T = folha_nova('#16275f', 43); O = T.em(0, 0); T.mancha(caixa(-1, -1, 2, 2), ('#2f4f9c', '#0d1740', (.40, .48), .62)); sopro(T, '#ffb04a', .40, .47, .40, .85); sopro(T, '#ffe08a', .40, .50, .27, .8)
+    P, P2 = '#8f4526', '#6f3019'; g = np.random.default_rng(3)
+    for i in range(28):                                               # (the noise he makes, round him)
+        a = 2 * pi * (i + .5) / 28; T.linha([(.40 + r * cos(a), .46 + r * sin(a) * 1.05) for r in (.33 + .02 * (i % 2), .36, .46 + .05 * (i % 3))], [.001, .0065, .002], '#ffe08a', .3, alfa=.75)
+    # what runs away: shadows with round eyes, half out of the picture
+    for x, y, k, v in ((.080, .150, .235, True), (.720, .150, .235, False), (.050, .345, .170, True), (.752, .335, .170, False)): espirito(T, x, y, k, v)
+    # the floor he stamps
+    T.forma(caixa(-.1, -.1, .9, .070), '#9c3f22', .002, .002, .01, linha=(LN, TINTA)); [T.linha([(x, .066), (x - .012, .0)], .0022, '#6a2612', .4) for x in np.arange(-.02, .84, .019)]; T.linha([(-.1, .0705), (.9, .0705)], .0055, OCRE2, .3)
+    sopro(T, '#5a1c08', .36, .072, .22, .55, .022)
+    for x, s in ((.215, -1), (.29, -.6), (.475, 1), (.40, .5)): T.linha(ab([(x, .080), (x + s * .030, .098), (x + s * .052, .092)]), [.004, .003, .001], '#fff0c0', .2)
+    # the lion's tail and skin behind him
+    T.forma(mo.fita(ab([(.41, .26), (.455, .20), (.50, .155), (.545, .175), (.565, .225), (.60, .235)], 9), [.034, .028, .022, .018, .016, .014]), '#d9983a', .004, .006, .012, linha=(LN, TINTA))
+    f(T.em(.605, .238, .05, .1), ct([(-.2, -.25), (.35, -.35), (.95, .05, 1), (.4, .38), (-.2, .28)], 6), '#5a2c18', .006, .004, .01)
+    # legs: one stamps, one flies up
+    coxa = membro([(.360, .262, .055, .060), (.262, .235, .058, .056), (.225, .180, .046, .050), (.268, .130, .036, .040), (.286, .102, .030, .032)]); f(O, coxa, P, .010, .012, .035)
+    f(O, ct([(.262, .118), (.250, .092), (.200, .080), (.168, .078), (.166, .070, 1), (.320, .070, 1), (.322, .095), (.310, .118)], 7), P, .011, .008, .018)
+    [l(O, [(.178 + i * .013, .084 + i * .002), (.176 + i * .013, .073)], .0016, P2, .5) for i in range(4)]
+    coxa = membro([(.440, .262, .060, .055), (.545, .262, .052, .058), (.606, .222, .044, .048), (.578, .168, .034, .036), (.560, .140, .028, .030)]); f(O, coxa, P, .010, .012, .035); Q = T.em(.560, .138, 1., -.42)
+    f(Q, ct([(-.022, .012), (-.034, -.014), (.0, -.036), (.060, -.042), (.112, -.046, 1), (.116, -.030), (.075, -.014), (.028, .010)], 7), P, .011, .008, .018)
+    [l(Q, [(.106 - i * .012, -.030 + i * .002), (.107 - i * .012, -.043)], .0016, P2, .5) for i in range(4)]
+    for x, y, a in ((.279, .116, 0.), (.565, .152, .32)): ou(O, mo.fita([(x - .036 * cos(a), y - .036 * sin(a)), (x + .036 * cos(a), y + .036 * sin(a))], .018, (0, 0)), .024, .004, .008)
+    # the raised arms
+    braL = membro([(.300, .425, .046, .048), (.205, .400, .044, .046), (.140, .405, .038, .042), (.138, .470, .030, .034), (.150, .520, .024, .026)])
+    braR = membro([(.500, .425, .048, .046), (.600, .400, .046, .044), (.665, .408, .042, .038), (.664, .475, .034, .030), (.650, .530, .026, .024)]); [f(O, b, P, .012, .011, .032) for b in (braL, braR)]
+    # the shirt of leopard skin, closed at the neck, with its short sleeves
+    corpo = ct([(.285, .455), (.268, .400), (.262, .330), (.285, .265), (.340, .225), (.400, .215), (.460, .225), (.515, .265), (.538, .330), (.532, .400), (.515, .455), (.40, .475)], 9)
+    mg = [ct([(.300, .462, 1), (.232, .438), (.206, .432, 1), (.196, .368, 1), (.240, .368), (.290, .385, 1)], 6), ct([(.500, .462, 1), (.568, .438), (.594, .432, 1), (.606, .368, 1), (.560, .368), (.510, .385, 1)], 6)]
+    for P_, z in ((mg[0], .0145), (mg[1], .0145), (corpo, .016)):
+        f(O, P_, ('#f0b95a', '#c98330', (.40, .40), .20), z, .018 if P_ is corpo else .009, .075 if P_ is corpo else .03)
+        with T.dentro(P_):
+            for i in range(150): x, y = .19 + .42 * ((i * .7549) % 1), .21 + .265 * ((i * .5698) % 1); [T.mancha(bola(x + .0082 * cos(a), y + .0082 * sin(a), .0042), '#4a2412') for a in np.arange(0, 6, 1.55) + i]; T.mancha(bola(x, y, .0036), '#a8601e')
+        T.risco(P_, LN, TINTA)
+    [T.linha(ab(q), .010, VERM, .3) for q in ([(.207, .430), (.200, .400), (.197, .370)], [(.593, .430), (.601, .400), (.605, .370)])]; T.linha(ab([(.335, .300), (.400, .276), (.465, .300)]), [.001, .003, .001], '#6b3a14', .5)
+    saia = ct([(.268, .278, 1), (.250, .205), (.232, .170, 1), (.32, .150), (.40, .142), (.48, .150), (.565, .170, 1), (.550, .205), (.532, .278, 1), (.46, .238), (.40, .228), (.34, .238)], 7)
+    linho(O, saia, [(.275, .270), (.245, .175)], [(.527, .270), (.558, .175)], 20, z=.028, w=.0020, barra=([(.23, .176), (.40, .148), (.57, .176)], AZUL))
+    ou(O, mo.fita(ab([(.262, .286), (.33, .246), (.40, .234), (.47, .246), (.538, .286)], 7), .026, (0, 0)), .034, .005, .010)
+    [f(O, bola(x, y, .0068), (VERM, TURQ)[i % 2], .040, .003, .004, .0013) for i, (x, y) in enumerate(ao_longo([(.275, .276), (.33, .246), (.40, .234), (.47, .246), (.525, .276)], 12))]
+    # the drum, the knives
+    D = T.em(.138, .600, .105, .12); f(D, bola(0, 0, .98, n=48), '#8a2f1c', .020, .008, .012); f(D, bola(0, 0, .84, n=48), ('#fbf0d4', '#dcc089', (-.2, .3), 1.1), .024, .003, .02, LF); D.linha(bola(0, 0, .62, n=48), .035, VERM, .3)
+    f(D, bola(0, 0, .22), TURQ, .026, .001, .004, LF); [ou(D, bola(.91 * cos(a), .91 * sin(a), .055), .029, .003, .005, .0012) for a in np.arange(0, 6.2, .52)]
+    for a, z in ((-.08, .021),):
+        K = T.em(.655, .545, .195, a); lam = ct([(-.10, .18, 1), (-.16, .55), (-.10, .95), (.12, 1.28, 1), (.16, .85), (.10, .18, 1)], 7); f(K, lam, ('#eef0ea', '#9aa7ac', (-.1, .8), (.15, .5)), z, .005, .012, asp=.25)
+        l(K, ab([(.04, .22), (.07, .8), (.10, 1.18)], 6), .0018, '#6a7a80', .5); f(K, mo.fita([(0, -.30), (0, .18)], .13), '#5a2c18', z + .001, .005, .010, LF); ou(K, mo.fita([(-.12, .18), (.12, .18)], .07, (0, 0)), z + .003, .003, .006)
+    def punho(x, y, a, v):
+        M = T.em(x, y, .054, a, v); f(M, ct([(-.45, -.45), (-.50, .35), (-.1, .60), (.45, .50), (.60, .0), (.42, -.50), (0, -.62)], 7), P, .030, .010, .020)
+        [f(M, mo.fita(ab([(-.40, .36 - i * .27), (.05, .42 - i * .27), (.52, .34 - i * .26)], 5), [.26, .28, .22]), P, .033 + i * .0002, .006, .010, LF) for i in range(4)]
+    punho(.152, .535, .1, True); punho(.652, .545, -.1, False)
+    for x, y, a in ((.147, .488, .12), (.658, .492, -.12)): ou(O, mo.fita([(x - .031 * cos(a), y - .031 * sin(a)), (x + .031 * cos(a), y + .031 * sin(a))], .020, (0, 0)), .030, .004, .008); f(O,
+        mo.fita([(x - .030 * cos(a), y - .021 - .031 * sin(a)), (x + .030 * cos(a), y - .021 + .031 * sin(a))], .010, (0, 0)), TURQ, .029, .003, .005, LF)
+    # the crown of plumes
+    for i, a in ((0, .62), (4, -.62), (1, .32), (3, -.32), (2, 0)):
+        q = T.em(.400 - a * .115, .628, .205 - .020 * abs(a), a); c = ct([(-.05, .0, 1), (-.17, .30), (-.18, .72), (-.10, .95), (.02, 1.0), (.17, .90), (.20, .70), (.16, .30), (.05, .0, 1)], 7); k = (AZUL, TURQ, GESSO, TURQ, AZUL)[i]
+        f(q, c, (mix(k, '#ffffff', .25), k, (0, .9), (0, .1)), .012 + .001 * (2 - abs(i - 2)), .006, .015); l(q, ab([(0, .0), (-.01, .5), (.03, .92)], 6), [.0040, .0030, .0010], OCRE2 if i != 2 else VERM, .4)
+        with q.dentro(c): [l(q, ab([(0, y), (s * .10, y + .05), (s * .20, y + .04)], 5), .0010, mix(k, TINTA, .45), .4, alfa=.7) for y in np.arange(.12, .95, .075) for s in (-1, 1)]
+    f(O, ct([(.318, .640, 1), (.40, .622), (.482, .640, 1), (.486, .664, 1), (.40, .648), (.314, .664, 1)], 7), OCRE, .020, .004, .008)
+    [f(O, caixa(.324 + i * .0195, .637 - .010 * sin((i + .5) / 8 * pi), .338 + i * .0195, .653 - .010 * sin((i + .5) / 8 * pi)), (VERM, AZUL)[i % 2], .023, .002, .004, .0012) for i in range(8)]
+    # the mane: locks curled at the end, two rounds
+    cc = (.40, .535)
+    for R, n, w, cor, z in ((.172, 22, .046, '#7a3a18', .022), (.142, 18, .046, '#a85a22', .026)):
+        for i in range(n):
+            a = -pi / 2 + 2 * pi * (i + .5) / n; s = 1 if cos(a) > 0 else -1; q = T.em(cc[0], cc[1], 1., a); r0 = .07
+            f(q, mo.fita(ab([(r0, 0), (R * .62, s * .010), (R * .90, -s * .002), (R * 1.0, -s * .020)], 7), [w * .9, w, w * .72, w * .16], (0, 0)), (mix(cor, '#f0b050', .28), cor, (R, 0), (r0, 0)), z + .0002 * (i % 2), .006, .014, LF)
+            l(q, ab([(r0 + .03, s * .006), (R * .75, s * .010), (R * .92, -s * .004)], 6), .0013, '#3a1a0c', .5)
+    # the lion's round ears, the face
+    for s in (-1, 1): f(O, bola(cc[0] + s * .108, cc[1] + .072, .036, .040, -s * .5), P, .031, .009, .016); f(O, bola(cc[0] + s * .110, cc[1] + .072, .020, .024, -s * .5), '#c9805a', .036, -.003, .008, None)
+    q = T.em(cc[0], cc[1]); e = lambda pts: [(-x, *r) for x, *r in pts]
+    rosto = ct([(-.098, .040), (-.084, .078), (-.045, .094), (0, .088), (.045, .094), (.084, .078), (.098, .040), (.104, -.010), (.092, -.058), (.055, -.094), (0, -.104), (-.055, -.094), (-.092, -.058), (-.104, -.010)], 8)
+    f(q, rosto, ('#a5552f', P, (0, .02), .11), .034, .016, .05)
+    # the beard in curls, below the mouth
+    for i, (x, y) in enumerate(((-.080, -.052), (-.062, -.078), (-.038, -.098), (-.013, -.110), (.013, -.110), (.038, -.098), (.062, -.078), (.080, -.052))): B = q.em(x, y, .034, -x * 9); f(B,
+        ct([(-.42, .45), (-.42, -.15), (-.15, -.75), (.25, -.72), (.35, -.40), (.12, -.38), (.40, .10), (.42, .45)], 6), '#7a3a18', .038, .006, .010, LF)
+    for s in (-1, 1):
+        w = lambda P: [(s * p[0], *p[1:]) for p in P]
+        f(q, ct(w([(.012, .008), (.036, -.006), (.074, -.012), (.082, -.030), (.052, -.046), (.018, -.036)]), 7), ('#b56238', P, (s * .045, -.015), .05), .042, .010, .025, LF)          # (the cheeks he puffs)
+        f(q, ct(w([(.014, .030, 1), (.030, .050), (.056, .052), (.078, .034, 1), (.058, .020), (.032, .018)]), 6), '#fbf2dc', .044, .004, .010, LN); q.mancha(bola(s * .045, .034, .0135), '#2a5a3a')
+        q.mancha(bola(s * .045, .034, .0078), '#0e0908'); q.mancha(bola(s * .045 - .004, .0395, .0032), '#fffdf0')
+        l(q, ab(w([(.010, .032), (.030, .054), (.056, .056), (.086, .034)]), 6), [.002, .0050, .0055, .002], TINTA, .4)
+        f(q, ct(w([(.008, .058), (.026, .074), (.060, .082), (.088, .062), (.074, .064), (.046, .062), (.020, .050)]), 6), '#3a1a0c', .046, .006, .010, LF)                              # (the brows)
+    f(q, ct([(-.014, .042), (-.012, .014), (-.034, -.002), (-.036, -.020), (-.016, -.026), (0, -.022), (.016, -.026), (.036, -.020), (.034, -.002), (.012, .014), (.014, .042)], 7), '#b0603a', .050, .012, .018, LF)
+    [q.mancha(bola(s * .018, -.018, .0075, .0050), '#3a140a') for s in (-1, 1)]
+    boca = ct([(-.060, -.040, 1), (-.030, -.034), (0, -.040), (.030, -.034), (.060, -.040, 1), (.042, -.066), (0, -.080), (-.042, -.066)], 7); f(q, boca, '#4a1210', .050, -.004, .008)
+    with q.dentro(boca): q.mancha(caixa(-.07, -.050, .07, -.03), '#f8efd8'); [q.linha([(x, -.03), (x, -.051)], .0013, '#a89878') for x in np.arange(-.05, .055, .0125)]
+    f(q, ct([(-.024, -.050), (0, -.046), (.024, -.050), (.026, -.090), (.012, -.112), (-.012, -.112), (-.026, -.090)], 7), ('#e0705a', '#b83a30', (0, -.06), (0, -.11)), .054, .008, .015, LF)
+    l(q, ab([(0, -.056), (.001, -.08), (0, -.098)], 5), .0016, '#8a2420', .4); [l(q, ab([(s * .046, -.030), (s * .064, -.024), (s * .092, -.030)], 5), [.002, .004, .001], '#3a1a0c', .5) for s in (-1, 1)]
+    ou(O, mo.fita(ab([(.325, .432), (.360, .408), (.40, .400), (.44, .408), (.475, .432)], 7), .020, (0, 0)), .040, .004, .008)
+    [f(O, bola(x, y, .010, .013), k, .040, .005, .008, LF) for (x, y), k in zip(ao_longo([(.338, .404), (.40, .378), (.462, .404)], 7), (TURQ, VERM, AZUL, OCRE, AZUL, VERM, TURQ))]
+    return acaba(T, .7, sujo=.05)
+
+
+# ------------------------------ Taweret ------------------------------
+def taweret():
+    """Blue as glazed clay, belly and all, she fills the doorway of the lit room and leans on the sign of shelter; nothing gets by."""
+    T = folha_nova('#b05a38', 45); O = T.em(0, 0); A1, A2 = '#3fa3a0', '#1f6a78'; T.mancha(caixa(-1, -1, 2, 2), ('#c76a42', '#8a3c26', (.4, .5), .6))
+    # the room behind her: warm, a bed made up, the lamp on its stand
+    T.forma(caixa(.110, .062, .690, .770), ('#f0b04e', '#6a2f16', (.215, .545), .46), .001, -.002, .02, linha=(LN, TINTA)); sopro(T, '#ffe9a0', .205, .560, .22, .85)
+    with T.dentro(caixa(.110, .062, .690, .770)):
+        T.forma(caixa(0, 0, .8, .125), ('#8a4a24', '#5a2a14', (.2, .12), .4), .002, .001, .004, linha=(LF, '#4a2010')); [T.linha([(.10 + i * .06, .125), (.06 + i * .066, .06)], .0016, '#4a2010', .4, alfa=.7) for i in range(11)]
+        for x in np.arange(.13, .70, .036): T.forma(ct([(x - .012, .715, 1), (x - .006, .740), (x - .012, .757), (x, .768), (x + .012, .757), (x + .006, .740), (x + .012, .715, 1)], 4), '#b5622c', .002, .002, .004, linha=(.0014, '#5a2a14'))
+        T.linha([(0, .708), (.8, .708)], .004, '#5a2a14')
+        for y, c in ((.205, '#e9dcc0'), (.186, VERM2)): T.forma(ct([(.520, y - .016, 1), (.520, y + .010), (.60, y + .014), (.72, y + .012), (.72, y - .016, 1)], 5), c, .003, .005, .010, linha=(LF, '#5a2a14'))
+        T.forma(caixa(.505, .158, .72, .172), '#7a4020', .004, .003, .006, linha=(LF, '#4a2010'))
+        [T.forma(mo.fita(ab([(x, .160), (x + .006, .13), (x, .10)], 5), [.022, .015, .020]), '#7a4020', .003, .003, .006, linha=(LF, '#4a2010')) for x in (.530, .67)]
+        T.forma(mo.fita(ab([(.545, .222), (.575, .236), (.605, .222)], 5), .012, (0, 0)), '#7a4020', .006, .003, .005, linha=(LF, '#4a2010'))
+    T.forma(caixa(.198, .130, .212, .520), '#7a4020', .004, .004, .006, linha=(LF, '#4a2010')); T.forma(ct([(.165, .128, 1), (.198, .150), (.212, .150), (.245, .128, 1)], 5), '#7a4020', .004, .004, .008, linha=(LF, '#4a2010'))
+    T.ouro(ct([(.150, .542, 1), (.170, .520), (.205, .512), (.240, .520), (.262, .545, 1), (.205, .536)], 6), .006, .006, .012, linha=(LF, TINTA)); fogo(T, .185, .538, .135, .50, 4, .010)
+    # the door's frame: white posts, blocks of colour, the hollow cornice over it
+    for x0 in (.044, .690):
+        T.forma(caixa(x0, .040, x0 + .066, .775), ('#efe2c4', '#cdb688', (x0, .5), (x0 + .066, .3)), .008, .005, .010, linha=(LN, TINTA))
+        for i, y in enumerate(np.arange(.062, .75, .0365)): T.forma(caixa(x0 + .013, y, x0 + .053, y + .027), (AZUL, VERM, TURQ, OCRE)[i % 4], .012, .003, .006, linha=(LF * .8, TINTA))
+    T.forma(ct([(.028, .775, 1), (.034, .800), (.010, .845, 1), (.790, .845, 1), (.766, .800), (.772, .775, 1)], 5), '#efe2c4', .012, .006, .012, linha=(LN, TINTA))
+    [T.forma(ct([(.030 + i * .0375 + .004, .782, 1), (.030 + i * .0375 + .002, .84, 1), (.030 + i * .0375 + .033, .84, 1), (.030 + i * .0375 + .031, .782, 1)], 3), (AZUL, VERM, VERDE)[i % 3], .015, .004, .006,
+        linha=(LF * .7, TINTA)) for i in range(20)]
+    T.forma(caixa(-.1, -.1, .9, .062), '#7a3420', .010, .003, .008, linha=(LN, TINTA)); [T.linha([(x, .058), (x - .01, 0)], .002, '#4a1c10', .4) for x in np.arange(.02, .82, .04)]; sopro(T, '#3a120a', .40, .062, .28, .65, .024)
+    # the crocodile's back that hangs down hers
+    p = ab([(.300, .640), (.238, .540), (.205, .420), (.200, .300), (.196, .190), (.165, .105), (.105, .078)], 9); w = np.interp(np.linspace(0, 1, len(p)), [0, .2, .6, .85, 1], [.05, .085, .080, .050, .012])
+    D = np.gradient(p, axis=0); D /= np.hypot(*D.T)[:, None]; N = np.stack([D[:, 1], -D[:, 0]], 1)
+    for i in range(4, len(p) - 3, 3): b = p[i] + N[i] * w[i] * .42; T.forma([b - D[i] * .017, b + N[i] * .030 + D[i] * .008, b + D[i] * .020], '#3f7d4e', .013, .004, .008, linha=(LF, TINTA))
+    q = mo.fita(p, w, (0, 0)); T.forma(q, ('#6fa35c', '#2f6440', (.25, .5), (.17, .2)), .014, .010, .035, linha=(LN, TINTA))
+    with T.dentro(q):
+        for i in range(2, len(p) - 1, 2): T.linha([p[i] - N[i] * w[i] * .6, p[i] + D[i] * .006, p[i] + N[i] * w[i] * .6], .0020, '#1f4a30', .6)
+        for k in (-.22, .08, .32): T.linha(p + N * (w * k)[:, None], .0018, '#1f4a30', .5)
+    # legs: thick as posts, a lion's toes
+    def pata(x, y, z, c):
+        P = ct([(x - .058, y + .12), (x - .060, y + .03), (x - .064, y, 1), (x + .096, y, 1), (x + .106, y + .022), (x + .080, y + .044), (x + .056, y + .060), (x + .056, y + .12)], 7)
+        f(O, P, (c, mix(c, TINTA, .28), (x - .02, y + .08), .12), z, .012, .030)
+        [l(O, ab([(x + .040 + i * .021, y + .040 - i * .004), (x + .050 + i * .021, y + .020), (x + .046 + i * .021, y + .003)], 5), [.0008, .0026, .001], TINTA, .6) for i in range(3)]
+        [f(O, ct([(x + .056 + i * .020, y + .010, 1), (x + .070 + i * .020, y + .008), (x + .066 + i * .020, y - .003, 1)], 4), GESSO, z + .008, .002, .004, .0012) for i in range(3)]
+        ou(O, mo.fita(ab([(x - .064, y + .074), (x, y + .066), (x + .062, y + .078)], 5), .020, (0, 0)), z + .010, .004, .008)
+    pata(.465, .062, .014, mix(A1, A2, .55)); pata(.335, .062, .018, A1)
+    # the body in its linen: a belly like a full jar
+    v = ct([(.300, .500), (.262, .430), (.246, .330), (.252, .220), (.262, .135, 1), (.38, .118), (.545, .138, 1), (.598, .205), (.622, .290), (.602, .375), (.545, .440), (.470, .500)], 9)
+    linho(O, v, None, None, 0, z=.022, red=.018, omb=.085, cor=('#f8efd9', '#cdb485', (.45, .35), .26))
+    with T.dentro(v):
+        pregas(O, [(.30, .47), (.36, .30), (.33, .12)], [(.52, .46), (.64, .30), (.56, .13)], 13, .0019); pregas(O, [(.25, .40), (.24, .28), (.27, .13)], [(.30, .47), (.355, .30), (.325, .12)], 5, .0017)
+        T.linha(ab([(.25, .152), (.38, .134), (.56, .154)]), .014, AZUL, .4); T.linha(ab([(.25, .166), (.38, .148), (.565, .168)]), .0035, OCRE)
+        sopro(T, '#8a6a3a', .30, .22, .10, .28, .20)
+    T.risco(v, LN, TINTA); faixa(O, [(.262, .415), (.36, .392), (.47, .405), (.566, .428)], .036, VERM, .034, OCRE2)
+    [f(O, ct([(x, .400, 1), (x + .036, .392, 1), (x + .036 + d, y, 1), (x - .004 + d, y + .006, 1)], 4), VERM, z, .004, .008) for x, d, y, z in ((.425, .030, .205, .0325), (.440, -.012, .235, .034))]
+    [T.linha([(x + d - .003, y + .012 + k), (x + .034 + d, y + .008 + k)], .0026, OCRE2, .3) for x, d, y in ((.425, .030, .205), (.440, -.012, .235)) for k in (0, .009, .018)]
+    # the sign of shelter: a mat of reeds rolled and bound, in lapis and gold
+    a = np.linspace(-pi / 2 + .34, 3 * pi / 2 - .34, 40); la = np.stack([.640 + .052 * np.cos(a), .322 + .072 * np.sin(a)], 1)
+    esq, dir_ = ab([(.590, .066), (.606, .150), (.650, .235), tuple(la[0])], 8), ab([(.692, .066), (.676, .150), (.630, .235), tuple(la[-1])], 8)
+    q = np.concatenate([dir_[:-1], la[::-1], esq[::-1][1:]])
+    joia(O, q, np.full(len(q), .036), ('#2f56b0', '#1a2f78', (.62, .38), (.65, .08)), .036, .0055, 40)
+    ou(O, mo.fita([(.606, .222), (.674, .222)], .032, (0, 0)), .044, .006, .010); [f(O, bola(.616 + i * .012, .222, .0050), (VERM, TURQ)[i % 2], .050, .003, .004, .0012) for i in range(5)]
+    # her arms, a paw on it
+    b = membro([(.500, .455, .034, .036), (.560, .405, .032, .036), (.612, .405, .028, .028), (.640, .420, .024, .022)]); f(O, b, mix(A1, A2, .55), .033, .008, .022)
+    b = membro([(.352, .470, .046, .050), (.388, .380, .044, .046), (.440, .335, .040, .042), (.530, .362, .032, .034), (.590, .392, .027, .028)]); f(O, b, (A1, A2, (.40, .42), .20), .046, .012, .034)
+    M = ct([(.572, .418), (.606, .432), (.650, .424), (.672, .400), (.664, .376), (.630, .366), (.584, .364)], 7); f(O, M, A1, .048, .010, .020)
+    for i in range(3): l(O, ab([(.640 + i * .001, .412 - i * .014), (.660, .408 - i * .014), (.672, .402 - i * .013)], 4), [.0008, .0024, .0008], TINTA, .6)
+    ou(O, mo.fita(ab([(.562, .412), (.574, .384), (.578, .352)], 5), .022, (0, 0)), .056, .004, .008); lotus_linha(O, .335, .150, .040, .1, '#123c58')
+    # the collar, the wig, the head
+    colar(T.em(.405, .548, .052), 0, 0, [(1.20, [VERM]), (1.62, [TURQ, AZUL]), (2.04, ['ouro', VERM]), (2.46, [AZUL, TURQ, GESSO])], z=.040, conta=.0085, fy=.98)
+    c = ct([(.330, .690), (.370, .694), (.420, .680), (.462, .676), (.492, .652), (.520, .640), (.560, .648), (.594, .652), (.628, .640), (.652, .604), (.650, .566), (.622, .538), (.570, .522), (.500, .512), (.430, .505), (.350, .52), (.31, .60)],
+        9); f(O, c, ('#56b5ae', A2, (.50, .62), .20), .050, .016, .050)
+    T.linha(ab([(.648, .578), (.610, .566), (.560, .562), (.505, .570), (.478, .590)]), [.002, .0045, .0045, .003, .001], TINTA, .7)
+    for x, y, h in ((.612, .565, .024), (.560, .562, .018)): f(O, ct([(x - .009, y, 1), (x - .006, y + h * .7), (x, y + h, 1), (x + .008, y + h * .6), (x + .009, y, 1)], 5), GESSO, .066, .004, .006, LF)
+    f(O, ct([(.592, .650), (.606, .668), (.628, .664), (.636, .644), (.614, .636)], 6), '#56b5ae', .064, .007, .012, LF); T.mancha(bola(.616, .652, .0095, .0055, -.3), '#0c2a34')
+    for x, y in ((.560, .618), (.582, .606), (.604, .616), (.572, .592), (.598, .594), (.622, .602)): T.mancha(bola(x, y, .0028), '#123c58')
+    e = ct([(.420, .634, 1), (.438, .650), (.462, .650), (.484, .632, 1), (.460, .622), (.438, .624)], 7); f(O, ct([(.408, .634), (.432, .664), (.470, .664), (.496, .632), (.466, .610), (.430, .612)], 7), '#56b5ae', .062, .008, .014, LF)
+    f(O, e, '#fbf2dc', .070, .003, .006, LF); T.mancha(bola(.456, .636, .0135), '#a8641e'); T.mancha(bola(.457, .636, .0082), '#0e0908'); T.mancha(bola(.4525, .6405, .0030), '#fffdf0')
+    T.linha(ab([(.372, .632), (.402, .634), (.424, .640), (.442, .654), (.464, .654), (.490, .630)]), [.003, .0055, .0050, .0050, .0050, .002], TINTA, .4)
+    T.linha(ab([(.408, .682), (.440, .694), (.476, .684), (.502, .662)]), [.002, .006, .006, .002], '#12303a', .4)
+    W = '#1f2f5e'; pe_ = ct([(.415, .700, 1), (.352, .712), (.292, .690), (.258, .630), (.244, .540), (.236, .440), (.240, .372, 1), (.345, .372, 1), (.352, .450), (.372, .520), (.386, .580), (.392, .640)], 9); f(O, pe_, W, .058, .012, .040)
+    with T.dentro(pe_):
+        for i in range(13): u_ = i / 12; T.linha(ab([(.415 - .10 * u_, .705 - .01 * u_), (.385 - .110 * u_, .60), (.365 - .118 * u_, .48), (.345 - .108 * u_, .37)]), .0030, OCRE2 if i % 3 == 1 else '#4d6aa8', .5)
+        for y in (.380, .398): T.linha([(.2, y), (.4, y)], .0075, OCRE, .4)
+    T.risco(pe_, LN, TINTA); f(O, ct([(.342, .672), (.330, .706), (.348, .728), (.374, .722), (.380, .690), (.366, .668)], 7), '#56b5ae', .068, .007, .012)
+    f(O, ct([(.350, .680), (.344, .704), (.356, .714), (.368, .706), (.368, .684)], 6), '#b5674a', .072, -.002, .004, None)
+    # her crown: a ring of cobras, a disc between two plumes
+    for s in (-1, 1): q = T.em(.395 + s * .020, .722, .125, -s * .16 - .10); c = ct([(-.12, 0, 1), (-.20, .5), (-.12, .95), (.04, 1.02), (.18, .85), (.20, .45), (.12, 0, 1)], 6); f(q, c, (TURQ, AZUL, (0, 1), (0, 0)), .062, .005, .012); l(q,
+        [(0, 0), (0, .95)], .0024, OCRE2, .4); [l(q, [(0, y), (k * .2, y + .08)], .0010, '#12303a', .4) for y in np.arange(.1, .9, .11) for k in (-1, 1)]
+    ou(O, bola(.398, .770, .030), .068, .006, .014); f(O, bola(.398, .770, .0225), ('#ec8234', '#a92f1c', (.395, .775), .025), .072, .005, .012, LF)
+    T.ouro(ct([(.345, .700, 1), (.340, .734, 1), (.450, .728, 1), (.444, .692, 1), (.395, .704)], 5), .070, .006, .010, linha=(LN, TINTA))
+    [f(O, bola(.352 + i * .0150, .7165 - .0006 * i, .0050), (VERM, TURQ)[i % 2], .076, .003, .004, .0012) for i in range(7)]
+    return acaba(T, .7, sujo=.05)
+
+
+def lotus_linha(L, x, y, k, g, cor):
+    """An open lotus in brush line alone, as they painted it on the glaze."""
+    q = L.em(x, y, k, g); [l(q, ab([(0, 0), (a * .55 - .10, .5), (a * .95, 1. - abs(a) * .3), (a * .55 + .12, .45), (0, 0)], 6), .0019, cor, .4) for a in (-.9, -.45, 0, .45, .9)]; l(q, ab([(0, 0), (.06, -.5), (-.05, -1.0)], 5), .0020, cor, .4)
+
+
+# ------------------------------ Maat ------------------------------
+def pluma(L, z, c0='#fffaf0', c1='#cfe0e2', fio='#9a7a3a', barba='#7fa9b4'):
+    """The ostrich feather, a unit high, its tip bent over: the barbs one by one."""
+    e = ab([(0, 0), (-.02, .35), (.0, .68), (.08, .90), (.20, .97)], 9)
+    c = ct([(-.03, .02, 1), (-.13, .20), (-.17, .48), (-.15, .76), (-.04, .97), (.14, 1.05), (.27, .98), (.27, .86), (.19, .80), (.20, .60), (.17, .34), (.10, .14), (.03, .02, 1)], 8); f(L, c, (c0, c1, (0, .9), (0, .1)), z, .006, .014)
+    with L.dentro(c):
+        for i in range(3, len(e) - 2):
+            for s in (-1, 1): p = e[i]; l(L, ab([p, p + [s * .09, .045], p + [s * .20, .03]], 4), .0011, barba, .4, alfa=.8)
+    l(L, e, np.linspace(.0052, .0014, len(e)), fio, .3)
+
+
+def prato(T, x, y, r, y1, dx=0.):
+    """One pan of the scale on its three cords from (x, y1)."""
+    for d in (-1, 0, 1): T.linha([(x, y1), (x + d * r * .92, y + .004)], .0030, '#6b3c16', .4)
+    O = T.em(0, 0); ou(O, ct([(x - r, y + .008, 1), (x, y + .003), (x + r, y + .008, 1), (x + r * .74, y - .020), (x, y - .034), (x - r * .74, y - .020)], 7), .010, .009, .020, LN)
+    T.linha(ab([(x - r * .8, y - .010), (x, y - .018), (x + r * .8, y - .010)]), .0024, '#7a4a12', .5); ou(O, bola(x, y1, .0085), .012, .004, .006)
+
+
+def maat():
+    """She kneels on her own measure and opens her wings before the great scale: in one pan the sun, in the other the moon, and the beam does not stir."""
+    T = folha_nova('#eadfc3', 46); O = T.em(0, 0); C = (.40, .555)
+    T.mancha(caixa(-1, -1, 2, 2), ('#fbf4e0', '#cdb98d', (.40, .56), .62)); T.forma(bola(*C, .262, n=90), ('#f3cf82', '#e2b25a', C, .26), .001, .0015, .006, linha=(.0030, '#a8782e'), tom=0)
+    [T.linha([(C[0] + .243 * cos(a + d), C[1] + .243 * sin(a + d)) for d in np.linspace(0, .085, 5)], .0040, '#a4452c', .3) for a in np.arange(0, 6.28, 2 * pi / 40)]
+    for i, x in enumerate((.050, .135, .665, .750)): marcas(T, x, .84, 26, .031, 30 + i, ('#b98f55', '#b5653e')[i % 2], .024, .5); T.linha([(x + (.042 if i % 2 == 0 else -.040), .02), (x + (.042 if i % 2 == 0 else -.040), .88)], .0018, '#b98f55',
+        .3, alfa=.6)
+    # the ground, and the wedge that is her sign: she is set upon the straight and level
+    T.forma(caixa(-.1, -.1, .9, .046), '#27457f', .002, .002, .008, linha=(LN, TINTA)); [T.forma(caixa(-.02 + i * .036, .010, .010 + i * .036, .034), (GESSO, VERM, GESSO, TURQ)[i % 4], .005, .003, .005, linha=(LF * .8, TINTA)) for i in range(24)]
+    ou(O, ct([(.168, .046, 1), (.640, .046, 1), (.640, .098, 1), (.205, .098, 1)], 3), .008, .006, .012, LN); [f(O, caixa(.222 + i * .0345, .058, .246 + i * .0345, .086), (AZUL, TURQ, VERM)[i % 3], .014, .003, .005, LF) for i in range(12)]
+    # the beam behind her, the pans
+    yb = .318; ou(O, mo.fita(ab([(.040, yb + .016), (.10, yb + .006), (.40, yb), (.70, yb + .006), (.760, yb + .016)], 8), [.010, .020, .026, .020, .010]), .007, .006, .010, LN)
+    [ou(O, bola(x, yb + .017, .012), .009, .005, .008) for x in (.040, .760)]
+    prato(T, .102, .168, .072, yb); prato(T, .698, .168, .072, yb)
+    T.ouro(bola(.102, .214, .043, n=48), .014, .007, .014, linha=(LF, TINTA)); T.forma(bola(.102, .214, .0345, n=48), ('#f0642c', '#a52c1c', (.098, .222), .036), .018, .009, .030, linha=(.0014, TINTA), asp=.4)
+    T.forma(bola(.698, .214, .043, n=48), ('#ffffff', '#aebccb', (.690, .224), .05), .014, .010, .036, linha=(LF, TINTA), asp=.35)
+    [T.mancha(bola(.698 + a, .214 + b, r, r * .8), '#98a8ba', .5) for a, b, r in ((-.014, .012, .010), (.012, .002, .012), (-.006, -.018, .009), (.020, .020, .005))]
+    # the wings
+    cw = dict(rem=[TURQ, '#27508f'], ponta='#152250', ponta1=OCRE, ponta1_de=.80, cob=[VERM], cob2=[OCRE2, TURQ], braco='#24497f', fio='#e6c27a', raque='#f3dca0')
+    for s in (-1, 1): L = T.em(.40, .455, 1., 0, s < 0); L.z0 = .008; asa(L, (.100, .012), (.205, .105), (.228, .330), (-1.18, .95), (.205, .185, .165), (10, 13), cw, .010, .95, (.0030, TINTA), True, (.08, .20))
+    u = .047; L = T.em(.40, .098, u); pele = 'ouro'
+    # kneeling: one foot under her, one knee before her, the red net of beads over both
+    f(L, ct([(-3.15, .28), (-2.9, .75), (-2.2, .9), (-1.7, .5), (-1.9, .02, 1), (-3.0, .02, 1)], 7), pele, .024, .006, .02); [l(L, [(-2.95 + i * .2, .32), (-3.0 + i * .2, .06)], .0016, '#8a5a1c', .5) for i in range(3)]
+    pe(L, 2.55, .72, 0, pele, .024, .86, None)
+    v = ct([(-1.28, 4.6, 1), (-1.75, 3.7), (-2.45, 2.5), (-2.70, 1.35), (-2.30, .42), (-1.6, .0, 1), (1.55, .0, 1), (1.95, .62), (2.02, 1.05, 1), (3.18, 1.02, 1), (3.35, 2.3), (3.45, 3.35), (3.05, 4.05), (2.2, 4.25), (1.28, 4.6, 1)], 8)
+    f(L, v, ('#c9452e', '#8a2418', (.6, 3.4), (-1.0, .2)), .028, .010, .045)
+    with L.dentro(v):
+        for j in range(18):
+            for i in range(-8, 10): X, Y = (i + .5 * (j % 2)) * .62, -.2 + j * .30; [l(L, [(X, Y), (X + s * .31, Y + .30)], .0030, (TURQ, '#27457f')[(i + (s > 0)) % 2], .4) for s in (-1, 1)]; L.mancha(bola(X, Y, .085), FOLHA_OURO)
+        l(L, ab([(3.1, 2.9), (2.0, 2.75), (.6, 2.35), (-.4, 1.5), (-.9, .9)], 7), [.0004, .0020, .0020, .0004], '#8a2418', .5); l(L, [(-2.6, .22), (1.9, .22)], .0085, OCRE2, .4); l(L, [(1.95, 1.28), (3.3, 1.25)], .0085, OCRE2, .4)
+    L.risco(v, LN / u, TINTA)
+    B = tronco(L, 0, 4.6, 0, 'rede', cor='#c2402b', larg=.90, cint=1.22, cinta=OURO, z=.032, cores=(TURQ, '#27457f')); f(L, ct([(-.62, 8.8, 1), (-.52, 10.0), (.56, 10.0), (.62, 8.8, 1)], 5), pele, .040, .006, .02)
+    colar(L, 0, 9.05, [(1.12, [VERM]), (1.52, [TURQ, AZUL]), (1.92, ['ouro', VERM]), (2.32, [AZUL, TURQ, GESSO])], z=.041)
+    # the sash, its two ends falling
+    for x, y1, c in ((.95, .9, '#27457f'), (.45, 1.5, TURQ)): faixa(L, [(.25, 4.35), (x * .8, 3.2), (x, y1)], [.45, .52, .62], c, .040, OCRE2)
+    # the arms along the wings, open to both sides
+    for s in (-1, 1): M = T.em(.40, .098, u, 0, s < 0); braco(M, (2.18, 8.02), (4.05, 8.55), (5.25, 10.75), pele, 'aberta', .046, -1, g=-.10, pulso=OURO, alto=AZUL, esc=.86)
+    H = cabeca(L, .05, 9.55, 3.55, pele, 'longa', z=.050, fita_=VERM, cor_cab='#1f2f5e', labio='#a83a24', iris='#3a2217')
+    q = H.p([(-.22, .90)])[0]; F = T.em(float(q[0]), float(q[1]), .140, -.06); pluma(F, .066)
+    return acaba(T, .5, sujo=.04)
+
+
+# ------------------------------ Hathor ------------------------------
+def sistro(S, z):
+    """The rattle, a unit high from its grip: the handle, the hoop of gold, the rods with their little discs."""
+    f(S, mo.fita([(0, -.34), (0, .22)], .085), '#27457f', z, .006, .010); [ou(S, mo.fita([(-.05, y), (.05, y)], .035, (0, 0)), z + .004, .003, .006) for y in (-.32, .02, .19)]
+    a = ct([(-.15, .24), (0, .20), (.15, .24), (.12, .32), (-.12, .32)], 6); ou(S, a, z + .003, .006, .012); h = ab([(-.115, .28), (-.175, .50), (-.165, .78), (0, .95), (.165, .78), (.175, .50), (.115, .28)], 9)
+    ou(S, mo.fita(h, .050, (0, 0)), z + .002, .006, .009, LN * .9)
+    for y, g in ((.44, .07), (.59, -.06), (.74, .05)):
+        ou(S, mo.fita([(-.27, y - g * .27 / .3), (.27, y + g * .27 / .3)], .022, (0, 0)), z + .001, .003, .005); [ou(S, bola(s * .275, y + s * g * .9, .026), z + .003, .003, .005) for s in (-1, 1)]
+        [f(S, bola(x, y + x * g * 3.2 - .008, .040, .052), VERM2 if i % 2 else OCRE, z + .004, .004, .006, LF) for i, x in enumerate((-.085, .0, .085))]
+
+
+def musica_(T, x, y, u, toca, cor, vira=False, seed=1):
+    """One of her players, small beside her: a harp on the shoulder, or the round drum."""
+    L = T.em(x, y, u, 0, vira); P = MULHER; pe(L, .3, .55, 0, P, .040, .8, None); pe(L, -.6, .55, 0, P, .040, .8, None)
+    v = ct([(-1.35, 9.7, 1), (-1.5, 6.5), (-1.55, 3.0), (-1.75, 1.0, 1), (1.75, .9, 1), (1.45, 3.4), (1.55, 6.6), (1.30, 9.7, 1)], 6)
+    linho(L, v, [(-1.0, 9.6), (-1.5, 1)], [(1.0, 9.6), (1.5, 1)], 8, z=.043, cor=cor, prega=mix(cor, TINTA, .4), w=.0012, red=.008); B = tronco(L, 0, 9.6, 0, 'tunica', cor=cor, larg=.84, cint=1.25, z=.044, cinta=VERM, prega=mix(cor, TINTA, .4))
+    colar(L, 0, 14.0, [(1.3, [TURQ]), (1.8, [OCRE, VERM]), (2.2, [AZUL])], z=.047, gotas=None, fio=OCRE, conta=.0055)
+    if toca == 'harpa':
+        c = ab([(5.6, 1.2), (6.1, 5.0), (5.3, 10.5), (2.6, 15.6)], 9); caixa_ = ct([(4.3, .3, 1), (6.6, .4, 1), (6.9, 2.6), (6.2, 5.2), (5.1, 5.0), (4.4, 2.5)], 6)
+        [T.linha(L.p([c[int(27 * t)], (5.0 - .1 * i, 1.0 + i * .55)]), .0014, '#fff2c8', .2) for i, t in enumerate(np.linspace(.98, .35, 8))]; f(L, mo.fita(c, np.linspace(.85, .5, len(c))), '#8a4a2a', .049, .005, .010, LF)
+        f(L, caixa_, ('#c9853e', '#8a4a2a', (5, 3), 3), .050, .008, .020, LF); ou(L, bola(2.55, 15.7, .42), .052, .004, .006)
+        braco(L, (2.0, 13.1), (3.4, 10.9), (5.0, 8.2), P, 'aberta', .053, 1, pulso=OURO, esc=.85); braco(L, (-2.0, 13.1), (.0, 10.4), (4.2, 10.0), P, 'aberta', .054, 1, pulso=OURO, esc=.85)
+    else:
+        braco(L, (2.0, 13.1), (4.2, 12.0), (5.2, 13.6), P, 'aberta', .048, -1, pulso=OURO, esc=.85); f(L, bola(5.5, 14.6, 1.95, 2.0, n=40), '#8a3a22', .050, .006, .010)
+        f(L, bola(5.5, 14.6, 1.6, 1.65, n=40), ('#fff4da', '#e0c48c', (5.1, 15.2), 2.), .053, .003, .02, LF); ou(L, bola(5.5, 14.6, .42), .055, .002, .004); braco(L, (-2.0, 13.1), (.2, 11.5), (3.6, 13.6), P, 'aberta', .057, 1, pulso=OURO, esc=.85)
+    H = cabeca(L, .05, 14.5, 3.7, P, 'longa' if seed % 2 else 'curta', z=.056, fita_=VERM if seed % 2 else OCRE, pescoco=(0, 13.8, .62), cor_cab='#231c1c', labio='#a8402c'); q = H.p([(.10, 1.02)])[0]
+    F = T.em(float(q[0]), float(q[1]), .028, -.5 if not vira else .5); F.z0 = .070; botao(F, 'rosa')
+
+
+def trancas(H, z, cor='#1d2a55'):
+    """Over the long wig: its locks plaited, gold rings at three heights that catch the light, and a fillet of open flowers."""
+    for (a, b, c), n, w in ((((-.40, .84), (-.44, .20), (-.41, -.80)), 5, .068), (((.02, .60), (.03, -.10), (.05, -.80)), 4, .066)):
+        for i in range(n):
+            d = (i - (n - 1) / 2) * (w * 1.12); P = ao_longo([(a[0] + d * .75, a[1] - abs(d) * .3), (b[0] + d * .95, b[1]), (c[0] + d * 1.06, c[1])], 26)
+            f(H, mo.fita(P, w * .92, (0, 0)), (mix(cor, '#6f86c8', .30), cor, P[2], P[18]), z + .0003 * (i % 2), .004, .010, .0013, '#0c1024')
+            for k in range(1, 25): p = P[k]; l(H, [(p[0] - w * .40, p[1] + .014), (p[0], p[1] - .010), (p[0] + w * .40, p[1] + .014)], .0013, '#8094cf', .6, alfa=.75)
+            for k in ((4, 12, 20) if i % 2 else (8, 16, 23)): p = P[k]; ou(H, mo.fita([(p[0] - w * .50, p[1]), (p[0] + w * .50, p[1])], .050, (0, 0)), z + .004, .003, .005, .0013)
+    for i, (x, y) in enumerate(ao_longo([(.26, .875), (.05, .905), (-.24, .85), (-.46, .705)], 7)): q = H.em(x, y, .115, .5 - i * .28); q.z0 = z + .010; lotus(q, 'rosa' if i % 2 else 'azul', 5, .95, False)
+
+
+def hathor():
+    """The golden one among the papyrus: the sun between her horns, the rattle shaken high; the harp and the drum answer, and the marsh keeps time."""
+    T = folha_nova('#7f9f58', 47); O = T.em(0, 0); g = np.random.default_rng(12); faixa_cor(T, [(0, '#3f6a42'), (.45, '#8fb067'), (.8, '#d5d999'), (1, '#b9cc86')], 0, 0, 0, .9); sopro(T, '#fff6c8', .36, .66, .36, .85)
+    for x, y1, r, t, p in ((.055, .66, .115, -.02, .35), (.205, .80, .110, .01, .25), (.560, .76, .110, .02, .25), (.725, .60, .120, .03, .40), (.335, .84, .09, 0, .15), (.10, .82, .09, -.01, .2), (.735, .80, .095, .02, .2)): papiro(T, x, .0,
+        y1 - r * .4, r, t, p, .95, int(x * 1000), .002)
+    for x, y1, r, t in ((.030, .50, .125, -.03), (.765, .42, .115, .03)): papiro(T, x, .0, y1, r, t, 1., 1., int(x * 1000), .005)
+    q = T.em(.155, .615, .085, .3); q.z0 = .008; borboleta(q, '#c9583a', '#f0c674')
+    u = .0635; L = T.em(.365, .030, u); P = 'ouro'; SOM = '#d08a1e'
+    # her dress, coral, and the trunk
+    v = ct([(-1.30, .3, 1), (-1.7, -1.5, 1), (1.7, -1.5, 1), (1.30, .3, 1)], 4); f(L, v, '#c9583a', .014, .008, .03); B = tronco(L, 0, 0, 0, 'rede', cor='#cf5f3e', larg=.92, cint=1.28, z=.016, cores=(TURQ, OCRE2), cinta=OURO)
+    # the arm that holds the stalk of papyrus across her breast
+    papiro_ = ab([(-.2, .2), (-1.0, 2.6), (-2.5, 6.2), (-3.5, 9.2)], 9); T.linha(L.p(papiro_), .0125, '#1f4a30', .2); T.linha(L.p(papiro_), .0085, '#6f9a4a', .3); qx = L.p([(-3.5, 9.2)])[0]
+    umbela(T, float(qx[0]), float(qx[1]), .092, .30, 1., .95, .020)
+    f(L, ct([(-.60, 4.0, 1), (-.50, 5.6), (.52, 5.6), (.60, 4.0, 1)], 5), P, .030, .006, .02); colar(L, 0, 4.42, [(1.10, [VERM]), (1.44, [TURQ, AZUL]), (1.78, ['ouro', VERM]), (2.12, [AZUL, TURQ, GESSO]), (2.44, ['ouro'])], z=.031, conta=.0085)
+    # the raised arm and the rattle
+    S = T.em(.668, .420, .285, -.13); sistro(S, .036); braco(L, (2.20, 3.35), (4.20, 2.75), (4.62, 5.45), P, 'punho', .034, -1, g=-.06, pulso=OURO, alto=AZUL, esc=.90)
+    for i in range(4):
+        for s in (-1, 1): r = .108 + i * .021; T.linha([(.640 + r * cos(a), .610 + r * 1.05 * sin(a)) for a in (np.linspace(-.42, .42, 9) if s > 0 else np.linspace(pi - .42, pi + .42, 9))], [.0010, .0060, .0010], SOM, .3, alfa=.95 - i * .12)
+    braco(L, (-2.20, 3.35), (-3.05, .9), (-1.35, 2.55), P, 'punho', .038, 1, g=.30, pulso=OURO, alto=AZUL, esc=.90)
+    # the head, the horns, the disc
+    H = cabeca(L, .05, 4.95, 3.75, P, 'longa', z=.040, fita_=OURO, cor_cab='#1d2a55', labio='#b03a24', iris='#5a3018', sorri=1.5); trancas(H, .046); hx, hy = [float(k) for k in H.p([(-.10, 1.04)])[0]]
+    f(T.em(hx, hy, .06), ct([(-.62, -.10, 1), (.62, -.02, 1), (.52, .30, 1), (-.52, .26, 1)], 4), OCRE, .058, .005, .010)
+    [f(O, bola(hx - .026 + i * .0105, hy + .0045 + i * .0004, .0040), (VERM, TURQ)[i % 2], .063, .002, .003, .0012) for i in range(6)]
+    dy = hy + .108; sopro(T, '#ffb347', hx, dy, .16, .5); T.ouro(bola(hx, dy, .077, n=64), .050, .007, .016, linha=(LN, TINTA))
+    T.forma(bola(hx, dy, .066, n=64), ('#f0642c', '#a52c1c', (hx - .01, dy + .015), .07), .056, .012, .055, linha=(LF, TINTA), asp=.38, tom=0)
+    for s in (-1, 1): c = ab([(hx + s * .016, hy + .018), (hx + s * .070, hy + .040), (hx + s * .108, hy + .100), (hx + s * .104, hy + .165), (hx + s * .076, hy + .212)], 10); T.forma(mo.fita(c, np.linspace(.030, .005, len(c))),
+        ('#fff6e2', '#4a3a34', (hx + s * .1, hy + .08), (hx + s * .078, hy + .215)), .062, .008, .014, linha=(LN, TINTA)); T.linha(c + [s * -.004, .003], np.linspace(.004, .001, len(c)), '#ffffff', alfa=.6)
+    # the two who play, before her in the reeds
+    musica_(T, .118, -.040, .0162, 'harpa', '#f4ead2', False, 1); musica_(T, .722, -.075, .0162, 'tambor', '#e9c66e', True, 2)
+    for x, h, k in ((.290, .065, 'rosa'), (.505, .085, 'rosa'), (.435, .050, 'azul'), (.360, .080, 'azul')):
+        T.linha(ab([(x + .01, -.02), (x - .004, h * .5), (x, h)]), .0062, '#24563a', .3); q = T.em(x, h, .068, (x - .4) * -.7); q.z0 = .060; lotus(q, k, 9, .95)
+    return acaba(T, .5, sujo=.04)
+
+
+FAZ = dict(maat=maat, hathor=hathor, bes=bes, taweret=taweret, mumia=mumia, olho=olho)
+if __name__ == '__main__': banca('egipcio', FAZ)

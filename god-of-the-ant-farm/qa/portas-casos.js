@@ -53,10 +53,14 @@ const doorsAll = () => { let n = 0, plan = 0, bad = 0, reg = 0; const ex = []; c
 { const r = doorsAll(); ok('a porta é a da planta', r.plan > 0 && !r.bad && !r.reg, `${r.n} prédios, ${r.plan} com a porta da planta no chão aberto: ${r.bad} diferentes, ${r.reg} num chão menor que o do canto de antes${r.ex.length ? ' — ' + r.ex.join(' · ') : ''}`); }
 // ---- who comes out of a house comes out at its door ----
 {
-  const b = homes().find(h => In.planDoor(h) && dwellers(h).length); const v = dwellers(b)[0];
-  // (inside the house with an errand of nothing, the errand ends: out at the door — endTask with no errand does nothing)
-  sim(() => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'idle', wait: 5, pri: 0.3 }); v.inside = b.id; G.Vg.endTask(v); });
-  ok('quem sai sai pela porta', near([v.x, v.y], In.planDoor(b)) && !v.inside, `${v.name} saiu da casa #${b.id} em ${f2([v.x, v.y])}; a porta da planta ${f2(In.planDoor(b))}`);
+  const apto = v => v.age >= 16 && !v.aboard && !v.captive && !v.jail && !v.held && !v.ug;
+  const b = homes().find(h => In.planDoor(h) && dwellers(h).some(apto)); const v = dwellers(b).find(apto);
+  // (inside the house, at a place of it, with an errand of nothing, the errand ends: on foot to the door, and out there — nobody is in the
+  // street in the step an errand ends, D-1040; T-2186)
+  let w = null; sim(() => { G.Vg.endTask(v); if (v.inside) G.Vg.putOut(v, 'deus'); const t = G.Vg.setTask(v, { type: 'idle', wait: 5, pri: 0.3 }); G.Vg.putIn(v, b, 'força'); t.stay = b.id; G.Vg.endTask(v); w = G.Vg.wayIn(v); });
+  const dentro = v.inside === b.id && G.Vg.leaving(v); const s = w ? w.s : 0, t0 = G.S.clock; let n = 0; while (v.inside === b.id && n++ < (G.Vg.WALK_MAX + 1) * 10) M.viver(0.1);
+  const d = In.planDoor(b), longe = G.dist(v.x, v.y, d[0], d[1]);
+  ok('quem sai sai pela porta', dentro && s > 0 && !v.inside && Math.abs(G.S.clock - t0 - s) < 0.25 && longe < 0.6, `${v.name}, da casa #${b.id}: ${dentro ? `ainda dentro, a pé até a porta por ${s.toFixed(1)} s` : 'NÃO SAIU A PÉ'}; na rua aos ${(G.S.clock - t0).toFixed(1)} s, em ${f2([v.x, v.y])}, a ${longe.toFixed(2)} casa da porta da planta ${f2(d)}`);
 }
 // ---- the door shut by a wall: the first open corner meanwhile; the turn of the day moves it to a side still open ----
 let shut = null;
