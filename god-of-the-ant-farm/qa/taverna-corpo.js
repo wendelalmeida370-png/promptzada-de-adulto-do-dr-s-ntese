@@ -50,10 +50,11 @@ while (S().time < 0.6) { calm(); M.viver(1); }
 const taverns = () => [...S().buildings.values()].filter(b => b.type === 'taverna' && b.built && In.has(b) && T.dia(b) && T.aberta(b));
 const SNAP = G.Save.serialize();
 const fresh = () => { seen.length = 0; if (Po.body()) Po.release('deus'); G.Avatar.detach(); M.reseed(4242); G.Save.apply(JSON.parse(SNAP)); G.Main.mode = 'game'; if (G.UI && G.UI.setSpeed) G.UI.setSpeed(0); calm(); };
-// (the body: a grown one of the tavern's people, awake and free, with coin for a few rounds — the keeper never)
+// (the body: a grown one of the tavern's people, awake and free, with coin for a few rounds and nothing in the hands — a hunter with a fur is told
+// «suas mãos estão ocupadas», T-2188 —; the keeper never)
 function bodyFor(b) {
   const fid = G.Village.facOfSet(b.set); const kp = T.keeperOf(b);
-  const L = [...S().villagers.values()].filter(o => o !== kp && o.age >= 18 && o.age < 55 && !o.sleeping && !o.inside && G.Fac.idOfV(o) === fid && Po.can(o).ok && D.get(G.Eco.coinRef(o), 'moedas') >= 2 && D.strength(o) > 0)
+  const L = [...S().villagers.values()].filter(o => o !== kp && o.age >= 18 && o.age < 55 && !o.sleeping && !o.inside && !(o.carry && o.carry.n > 0) && G.Fac.idOfV(o) === fid && Po.can(o).ok && D.get(G.Eco.coinRef(o), 'moedas') >= 2 && D.strength(o) > 0)
     .sort((a, c) => G.dist(a.x, a.y, b.x, b.y) - G.dist(c.x, c.y, b.x, b.y) || a.id - c.id);
   return L[0] || null;
 }
@@ -76,9 +77,11 @@ function seatIn(b, v, pick) {
 // (up from the seat — the player walks —, and out of the house: the god's hand puts the body at the door's point outside)
 function standUp() { G.Avatar.input.mz = 1; frame(); G.Avatar.input.mz = 0; for (let k = 0; k < 20; k++) frame(); }
 function outOfHouse(b, v) { standUp(); G.Avatar.detach(); god(() => { const dr = G.Vg.door(b); v.inside = 0; v.x = dr[0]; v.y = dr[1]; }); G.Avatar.attach(v, 0); for (let k = 0; k < 6; k++) frame(); }
-// (a tavern of the snapshot where all of it can happen: a plan with seats and a counter, a keeper at the counter, a body)
+// (a tavern of the snapshot where all of it can happen: a plan with seats and a counter, a keeper at the counter, a body; one with a dish on its shelf before
+// one with none that evening: the c2 orders a plate, T-2188)
 let PICK = null;
-for (const b of taverns()) { const kp = T.keeperOf(b); if (!kp || !T.atHand(b)) continue; const v = bodyFor(b); if (!v) continue; const sl = In.slots(b, 'comprar'); if (!sl.length) continue; PICK = { b: b.id, v: v.id }; break; }
+const prato = b => (T.cartaOf(b).some(x => x.sort === 'comer' && x.ok) ? 0 : 1);
+for (const b of taverns().sort((a, c) => prato(a) - prato(c))) { const kp = T.keeperOf(b); if (!kp || !T.atHand(b)) continue; const v = bodyFor(b); if (!v) continue; const sl = In.slots(b, 'comprar'); if (!sl.length) continue; PICK = { b: b.id, v: v.id }; break; }
 if (!PICK) { ok('o retrato', false, 'nenhuma taverna aberta com taverneiro, balcão e um corpo com moedas'); process.exit(1); }
 const B = () => S().buildings.get(PICK.b); const OP = () => T.dia(B());
 const mine = () => { const v = Po.body(); const op = OP(); return v && op ? op.data.mesa[v.id] : null; };
@@ -115,7 +118,7 @@ if (on('c1') || on('c2')) {
   // ---------------- c2 a plate, from the order to the last mouthful ----------------
   if (!r.fail && on('c2')) {
     const op = OP().id; const t1 = S().clock; const h0 = v.hunger = 70; const coin0 = D.get(G.Eco.coinRef(v), 'moedas');
-    const { it, r: res } = order(x => x.sort === 'comer');
+    const { it, r: res } = order(x => x.sort === 'comer'); if (!it) { ok('c2 o pedido', false, 'nenhuma taverna com um prato na prateleira esta noite'); process.exit(1); }
     const m = mine(); let plateInHand = '', crate = false;
     // (the keeper back to the counter, the plate filled from the shelf into his hands — of the part asked —, brought in his hand)
     until(() => { const t = kp.task; if (t && t.type === 'atender' && t.st === 13 && kp.carry) { plateInHand = G.Inv.held(kp).mao || ''; crate = !(G.Inv.roundOf(kp) > 0); } return mine() && mine().cv === 'servido'; }, 120);

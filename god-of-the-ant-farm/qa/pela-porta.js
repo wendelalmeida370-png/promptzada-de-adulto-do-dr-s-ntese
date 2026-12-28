@@ -112,19 +112,17 @@ if (on('q3')) {
         const solto = !v.jail && (Vg.leaving(v) || !v.inside); bom = bom && falta > 0.1 && solto && pulo < 1; info += `; a pena que acaba a caminho da palha, a ${falta.toFixed(1)} s dela: ${solto ? `solto ali${c ? `, a ${pulo.toFixed(2)} m de onde ia` : ''}` : `${v.name} NÃO foi solto (ainda a caminho da cela)`}`;
       }
       // (and one led on the rope whose sentence ends on the road: let go there, and the one who led goes back to their day — L-2286. The world may take
-      // the first one off the rope before that — a beast by the last houses, a bolt of the storm the ready metropole opens in —: then another is led)
-      { const L = [...G.S.villagers.values()].filter(o => o !== v && o.set === set.id && livre(o)).sort((a, b) => G.dist2(b.x, b.y, dx, dy) - G.dist2(a.x, a.y, dx, dy) || a.id - b.id); let w = null, g = null, foi = '';
-        for (const o of L.slice(0, 8)) {
-          const c = livre(o) && L.filter(q => q !== o && livre(q) && G.W.canWalk(q.x, q.y, dx, dy)).sort((a, b) => G.dist2(a.x, a.y, o.x, o.y) - G.dist2(b.x, b.y, o.x, o.y) || a.id - b.id)[0]; if (!c) continue;
-          god(() => { G.S.weather.rain = 0; if (G.S.weather.storm) G.S.weather.storm = 0; o.jail = jail.id; o.jailUntil = G.S.day + 2; Vg.setTask(o, { type: 'levado', by: c.id, pri: 5.4, kind: 'levado', anda: 1 }); Vg.setTask(c, { type: 'levar', id: o.id, jail: jail.id, pri: 3.2, kind: 'levar', st: 0 }); }); paz(); M.viver(1);
-          if (o.task && o.task.type === 'levado' && !o.inside && c.task && c.task.type === 'levar') { w = o; g = c; break; }
-          foi += `; ${o.name} saiu da corda (${o.task ? o.task.type : 'sem afazer'})`; god(() => { o.jail = 0; o.jailUntil = 0; Vg.endTask(o); if (c.task && c.task.type === 'levar') Vg.endTask(c); });
-        }
-        bom = bom && !!w; info += foi;
-        if (w && g) {
+      // the first one off the rope before that — a beast by the last houses, a bolt of the storm the ready metropole opens in: then another is led)
+      { const L = [...G.S.villagers.values()].filter(o => o !== v && o.set === set.id && livre(o)).sort((a, b) => G.dist2(b.x, b.y, dx, dy) - G.dist2(a.x, a.y, dx, dy) || a.id - b.id); let ia = false, dito = '; sem dois livres para a corda';
+        for (const w of L.slice(0, 8)) {
+          const g = livre(w) && L.filter(o => o !== w && livre(o) && G.W.canWalk(o.x, o.y, dx, dy)).sort((a, b) => G.dist2(a.x, a.y, w.x, w.y) - G.dist2(b.x, b.y, w.x, w.y) || a.id - b.id)[0]; if (!g) continue;
+          god(() => { G.S.weather.rain = 0; if (G.S.weather.storm) G.S.weather.storm = 0; w.jail = jail.id; w.jailUntil = G.S.day + 2; Vg.setTask(w, { type: 'levado', by: g.id, pri: 5.4, kind: 'levado', anda: 1 }); Vg.setTask(g, { type: 'levar', id: w.id, jail: jail.id, pri: 3.2, kind: 'levar', st: 0 }); }); paz(); M.viver(1);
+          ia = !!w.task && w.task.type === 'levado' && !w.inside && !!g.task && g.task.type === 'levar';
+          if (!ia) { dito = `; a que acaba na corda: ${w.name} NÃO ia levado (${w.task ? w.task.type : 'sem afazer'})`; god(() => { w.jail = 0; w.jailUntil = 0; Vg.endTask(w); if (g.task && g.task.type === 'levar') Vg.endTask(g); }); continue; }
           const wx = w.x, wy = w.y; god(() => { w.jailUntil = G.S.day; }); M.viver(0.2); const ali = G.dist(w.x, w.y, wx, wy) < 1;
-          const solto = !w.jail && !(w.task && w.task.type === 'levado') && !(g.task && g.task.type === 'levar'); bom = bom && solto && ali; info += `; a que acaba na corda: ${solto ? `${w.name} solto na rua${ali ? '' : ', LONGE dali'}, ${g.name} largou a corda` : `${w.name} NÃO foi solto`}`;
-        } else info += '; sem dois livres para a corda'; }
+          const solto = !w.jail && !(w.task && w.task.type === 'levado') && !(g.task && g.task.type === 'levar'); bom = bom && solto && ali; dito = `; a que acaba na corda: ${solto ? `${w.name} solto na rua${ali ? '' : ', LONGE dali'}, ${g.name} largou a corda` : `${w.name} NÃO foi solto`}`; break;
+        }
+        bom = bom && ia; info += dito; }
     } else info = 'ninguém livre com caminho até a cadeia';
   }
   ok('q3 o preso entra pela porta da cadeia e pela grade da cela, e sai por elas', bom, info);
