@@ -975,10 +975,10 @@
       const z = q.z + OMB.back; if (z > OMB.headZ[0] && z < OMB.headZ[1]) { const j = Math.floor((q.y - o.low) / OMB.dy); if (j < OMB.n) o.side[j] = Math.max(o.side[j], q.x); }
       if (Math.abs(z) < 0.04) { const j = Math.round(q.x / OMB.dy) + OMB.n / 2; if (j >= 0 && j < OMB.n) o.foot[j] = Math.min(o.foot[j], q.y - o.low); } } }
     // (the hand: on the skin of the thing, out from its middle line toward below and outside, a hand short of its front end and no
-    // farther than an arm goes; a ray through its triangles)
+    // farther than an arm goes; a ray through its triangles; the fingers close round a shaft, the palm lies flat under a bale)
     const A = new V((box[0] + box[1]) / 2, (box[2] + box[3]) / 2, az), D = new V(-0.7, -0.714, 0), ray = new THREE.Ray(A, D), hit = new V(); let far = 0;
     for (let i = 0; i < T.length; i += 3) if (ray.intersectTriangle(T[i], T[i + 1], T[i + 2], false, hit)) far = Math.max(far, hit.distanceTo(A));
-    q.copy(A).addScaledVector(D, far + OMB.hand).applyMatrix4(turn.clone().transpose()); o.palm = [q.x, q.y, q.z];
+    q.copy(A).addScaledVector(D, far + OMB.hand * G.clamp(far / 0.08, 0.3, 1)).applyMatrix4(turn.clone().transpose()); o.palm = [q.x, q.y, q.z];
     if (T.length) OMBF.set(form, o); return o;
   }
   P3.ombroForm = ombroForm; // (for the tests)
