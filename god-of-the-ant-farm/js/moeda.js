@@ -125,15 +125,35 @@
     return M;
   };
 
+  // a mantle of cotton folded in five, seen from the corner: its woven border comes back in every fold, and the cord of maguey fibre presses
+  // it soft where it goes over (it was four flat boards with a gift's ribbon, their right edge burnt black by the relief: L-2416c)
+  function manta([luz, pano, meia, som, fundo]) {
+    const R = '#a5331f', V = '#23776b', H = 5.3, d1 = x => +x.toFixed(1), p = (x, y) => d1(x) + ' ' + d1(y); // (the red of the cochineal, the blue-green of their dyers; how thick a fold is)
+    // (one fold, from the lit face round the near corner to the shaded one; used five times)
+    const vai = (y, a, b) => `M${p(a, 40 + y)}Q16.5 ${d1(43.5 + y)} 26 ${d1(50.5 + y)}Q33 ${d1(52.6 + y)} 40 ${d1(57.4 + y)}Q45 ${d1(61.2 + y)} 50.5 ${d1(57 + y)}Q60 ${d1(50.4 + y)} 69.6 ${d1(47.4 + y)}Q82 ${d1(38.4 + y)} ${p(b, 33 + y)}`;
+    const faixa = (a, b, cor) => [t => [7 + 38 * t, 39.7 + 20 * t], t => [94 - 49 * t, 32.5 + 27 * t]].map(F => { const [x, y] = F(a), [z, w] = F(b); return `<path d="M${p(x, y)}L${p(z, w)}v${H - 0.2}L${p(x, y + H - 0.2)}Z" fill="${cor}"/>`; }).join('');
+    const dobra = `<g id="d"><path d="${vai(0, 7, 94)}C97.4 34 97.4 37.6 94 38.3Q82 43.7 69.6 52.7Q60 55.7 50.5 62.3Q45 66.5 40 62.7Q33 57.9 26 55.8Q16.5 48.8 7 45.3C3.4 44.6 3.4 41 7 40Z" fill="url(#q)"/>${faixa(0.1, 0.2, R)}${faixa(0.24, 0.28, V)}<g fill="none"><path d="${vai(H - 0.7, 6, 95)}" stroke="${fundo}" stroke-width="1.5" opacity=".42"/><path d="${vai(1, 6.4, 95)}" stroke="#fff" stroke-width=".9" opacity=".55"/></g></g>`;
+    // (its upper face, drawn flat, a hundred by a hundred, and laid on the four corners: the two borders with their stepped frets, the weave)
+    const topo = 'M10 38.4Q21 31.6 32 28.2Q43 21 53 17.2Q56 15.6 59.5 17.2Q67 19.8 74.6 24.8Q84 27.2 93 32.2Q96.5 34 93 35.4Q82 39.4 69.6 48.4Q60 51.4 50 58.4Q45 61.4 40.5 58.6Q33 53.6 26 51.5Q16.5 44.5 9 42Q5 40 10 38.4Z';
+    let gregas = '', trama = '', pilha = ''; for (let i = 0; i < 9; i++) gregas += `M${3 + i * 11} 7.5v-7h3v-4h3v-4h3v11h-3v4Z`; for (let i = 0; i < 24; i++) trama += `M0 ${30 + i * 1.75}H100`; for (let i = 4; i >= 0; i--) pilha += `<use href="#d" y="${d1(i * H)}"/>`;
+    // (the cord, twisted; its two ends, a little frayed)
+    const corda = pts => { const d = 'M' + pts.map(q => p(q[0], q[1])).join('L'); let t = ''; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), c = (b[0] - a[0]) / L, e = (b[1] - a[1]) / L, u = 1.8 * c - 3 * e, w = 1.8 * e + 3 * c; for (let k = 1.4; k < L; k += 2.6) t += `M${p(a[0] + c * k - u / 2, a[1] + e * k - w / 2)}l${p(u, w)}`; } return `<path d="${d}" stroke="#5d421c" stroke-width="5"/><path d="${d}" stroke="#d9b777" stroke-width="3.5"/><path d="${t}" stroke="#8a6530" stroke-width=".9"/>`; };
+    const ponta = (d, f) => `<path d="${d}" stroke="#5d421c" stroke-width="3.9"/><path d="${d}" stroke="#d9b777" stroke-width="2.5"/><path d="${f}" stroke="#d9b777" stroke-width=".7"/>`, pe = 5 * H - 1;
+    return `<defs>${chao}<linearGradient id="q" gradientUnits="userSpaceOnUse" x1="5" y1="0" x2="96" y2="0"><stop offset="0" stop-color="${luz}"/><stop offset=".38" stop-color="${pano}"/><stop offset=".48" stop-color="${meia}"/><stop offset="1" stop-color="#b19b74"/></linearGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#fffef9"/><stop offset="1" stop-color="#eadcc1"/></linearGradient><clipPath id="tp"><path d="${topo}"/></clipPath>${dobra}<g id="ba"><path d="M-4 -12H104V12H-4Z" fill="${R}"/><path d="M-4 -17H104v3H-4ZM-4 14H104v3H-4Z" fill="${V}"/><path d="${gregas}" fill="${luz}"/></g></defs>`
+      + `<path d="M6 62L45 86L95 60L97 64C84 80 60 92 45 92C32 92 10 78 4 68Z" fill="#000" opacity=".45" filter="url(#ch)"/>${pilha}<path d="${topo}" fill="url(#k)"/>`
+      + `<g clip-path="url(#tp)"><g transform="matrix(.49 -.24 .38 .2 7 40)"><use href="#ba" transform="translate(0 82) scale(1 .72)"/><use href="#ba" transform="translate(0 16) scale(1 .72)"/><path d="${trama}" stroke="${som}" stroke-width=".7" opacity=".22"/></g><path d="M26 51L74 26.5M32 29L69 47" opacity=".3" stroke="${fundo}" stroke-width="8" fill="none" filter="url(#ch)"/></g><path d="${topo}" fill="none" stroke="#fff" stroke-width=".8" opacity=".7"/>`
+      + `<g fill="none" stroke-linejoin="round">${corda([[74.3, 25.2], [26, 50], [26, 50 + pe]])}${corda([[32.6, 28.4], [69.6, 46.4], [69.6, 46.4 + pe]])}<g stroke-linecap="round">${ponta('M50 38C47 33.5 44 32 40.5 32.6', 'M39.5 32L36.9 32.3M39.5 33L37 33.9M39.8 33.7L37.8 35.2')}${ponta('M51 38C54 41.3 57 41.8 60.5 40.4', 'M61.4 39.2L63.6 37.9M61.7 40.1L64.1 39.5M61.5 41L63.5 41.1')}</g></g>`
+      + '<path d="M45.6 38.2C46.2 34.6 51.5 33.4 54.6 35.6C57 37.6 55.4 41.4 51.6 42C48 42.5 45.2 41 45.6 38.2Z" fill="#d9b777" stroke="#5d421c" stroke-width="1.2"/><path d="M47.3 39.8C49 36.8 51.6 35.6 54.2 36.3M49.6 41C51 38.9 53 38 55 38.4" fill="none" stroke="#8a6530" stroke-width=".9"/>';
+  }
+
   // the money of the great value of a people that has struck it (the Roman's gold, the Aztec's mantles: G.Dinheiro) → { nome, plural, vale:
   // how many of the common coin a piece is — a batch of it in the table of the money: a second number here would make coins of nothing —, desenha } — or null
   const GRANDE = {
     // (the áureo: the same die, in gold)
     romano: { cores: ['#fff6cf', '#f4d06a', '#c08a24', '#855610', '#4d2f06'], desenha: (M, m) => { const v = m.rei && G.S.villagers.get(m.rei), t = v && G.Cunho.traco(v); return t ? G.Cunho.moeda(t, G.Cunho.COM_ROSTO.romano, M.cores, v.id) : T.romano.desenha(Object.assign({}, T.romano, M)); },
       miudo: (M, m) => { const v = m.rei && G.S.villagers.get(m.rei), t = v && G.Cunho.traco(v); return t ? G.Cunho.miudo(t, G.Cunho.COM_ROSTO.romano, M.cores) : ''; } },
-    // (the quachtli: the mantle folded, its painted border, tied)
-    asteca: { cores: ['#fffaf0', '#efe3cd', '#cdb996', '#94805e', '#4d3f2a'], desenha: M => { const c = M.cores; let s = ''; for (let i = 0; i < 4; i++) { const y = 66 - i * 13; s += `<path d="M10 ${y + 6}C10 ${y - 3} 16 ${y - 6} 24 ${y - 6}H86C91 ${y - 6} 92 ${y + 6} 86 ${y + 7}H18C12 ${y + 7} 10 ${y + 9} 10 ${y + 6}Z" fill="${c[i % 2 ? 1 : 0]}" stroke="${c[3]}" stroke-width="1"/><path d="M24 ${y - 6}H86L86.500 ${y - 1.500}H20C21 ${y - 4} 22 ${y - 6} 24 ${y - 6}Z" fill="${i % 2 ? '#a8341f' : '#1f7a6c'}" opacity=".9"/>`; }
-      return `<defs>${chao}${rel('r', 1.2, 4, 0.2)}</defs><path d="M10 74H90V80C70 88 24 88 10 80Z" fill="#000" opacity=".4" filter="url(#ch)"/><g filter="url(#r)">${s}</g><path d="M48 19H56V74H48Z" fill="#7a2a17"/><path d="M52 24C44 12 34 14 37 21C39 26 47 26 52 24C60 12 70 14 67 21C65 26 57 26 52 24Z" fill="#a8341f" stroke="#5a1a0c" stroke-width="1.200"/>`; } },
+    // (the quachtli: the mantle of cotton, folded and tied)
+    asteca: { cores: ['#fffaf0', '#efe3cd', '#cdb996', '#94805e', '#4d3f2a'], desenha: M => manta(M.cores) },
   };
   Mo.grande = function (x) {
     const f = facOf(x), D = G.Dinheiro; const q = f && D && D.do(f).grande, g = f && GRANDE[f.civ]; if (!q || !g || !f.din || !f.din.n[q.k]) return null; const m = Mo.de(f);
