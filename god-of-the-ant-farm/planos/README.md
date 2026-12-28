@@ -12,7 +12,8 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | Patch | O quê |
 |---|---|
 | **antes de tudo** | **Os interiores 2.0** — o piloto da taverna, depois as outras ondas (aprovado, 23/11/2026) |
-| logo depois dos palácios | **N — A natureza sublime** (o céu, a tempestade, o vento, o mar, a praia, os rios, a mata, a terra, as cavernas, o fogo — lindos e lógicos; o pedido de 23/12/2026) |
+| logo depois dos palácios | **G — A gente e os bichos sublimes** (o rework completo das pessoas e dos animais: a escultura, a pele, o cabelo, a roupa, o andar, os gestos; o pedido de 23/12/2026) |
+| depois do G | **N — A natureza sublime** (o céu, a tempestade, o vento, o mar, a praia, os rios, a mata, a terra, as cavernas, o fogo — lindos e lógicos; o pedido de 23/12/2026) |
 | antes do 23 | **O calendário** — o ano de quatro estações e a natureza viva (aprovado; três ondas) |
 | 23 | As Vidas (a memória, os laços, a aba de Relacionamentos, a voz, as animações, as missões; a memória do mundo e o livro das vidas) |
 | 24 | Os grupos e o conflito (os companheiros, as equipes, as tripulações, as tropas; o inimigo que age) |
@@ -25,6 +26,23 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | 37 a 40 | O comércio, a fé, o saber e o passado, a arte, o poder |
 | 41 e 42 | **O mundo grande** (quando o PC novo chegar) e **a montanha** de dias |
 
+## Onde estamos (23/12/2026, a versão 29 no ar)
+
+- **Pronto e no jogo:** a taverna (o piloto); seis fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
+  lugar, **a bolsa** — o dinheiro do corpo à vista — e **o linho do Egito e o algodão dos astecas**); os seis palácios e os templos vestidos (a
+  vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; os interiores que se armam aos pedaços, sem soluço; o mapa de verdade; o
+  andar das pessoas e as patas dos bichos consertados; o amor só de gente crescida.
+- **Nas mãos agora:** as fundações que faltam (os postos de ofício, a moeda de cada povo e as fontes, a porta e o assento); **a onda do palácio
+  vivido** — a planta nova com o banquete, o gabinete, o tesouro, a família e a ala dos criados, e a arte dela, povo a povo, a começar pelo grego —;
+  o desenho das casas do povo (a onda B); e, ao lado, o patch G: os consertos da gente de hoje (a onda 0) e os protótipos (o pai e a filha, os
+  cinco que andam, o cavalo), que esperam o «sim» do dono para as ondas de verdade.
+- **Depois:** G → N → o calendário → o 23.
+
+**A direção de arte está decidida** (o dono, 23/12/2026, vendo o filme dos seis palácios: «Essa é a direção de arte que eu quero. Essa é a
+direção do projeto»): a arte dos palácios é a medida de tudo o que vem — `../arte/BIBLIA.md` §1, o ponto 8; D-1217.
+**E tudo condiz com o lugar** (o dono, no mesmo dia): a qualidade é a mesma em todo prédio, o luxo não — o casebre é de casebre, o porto pobre é
+de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores-3.md`](interiores-3.md) §4.4; D-1226.
+
 ## Os arquivos
 
 - [`roteiro.md`](roteiro.md) — o roteiro: a linha do brainstorm e a ordem de fazer.
@@ -36,6 +54,20 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 - [`mapa.md`](mapa.md) — o mapa de verdade: o pedido do dono de 23/12/2026 (o mapa do conselho mostra a cidade como ela é, casa por casa, e
   se olha em qualquer partida), o que cada ofício vai fazer com ele depois — a guerra, as rotas, a emboscada, o cartógrafo — e a
   arquitetura que já fica pronta para isso.
+- [`interiores-3-onda-b.md`](interiores-3-onda-b.md) — a onda B dos interiores: as casas do povo («uma olhada da porta, e você sabe quem mora
+  ali»: o fundo diz o povo, o alto diz o ofício, o chão diz a hora, a família assina a casa), com os desenhos em `onda-b/`, as oito
+  frentes e os números delas. Abre depois de a planta dos palácios (a onda A) entrar; o livro para o dono, com as quatro escolhas que ele
+  pode vetar (D-1227), é o [`pdf/interiores-3-onda-b.pdf`](pdf/interiores-3-onda-b.pdf).
+- [`interiores-3-onda-c.md`](interiores-3-onda-c.md) — a onda C dos interiores: a lei (a cadeia, o quartel, a torre de vigia, o cercado dos cativos e a
+  palavra na praça: «a lei é uma espera, e a espera se vê»), com os desenhos em `onda-c/`, as nove frentes (a C0a, os nomes e as leituras, antes de
+  todas), as plantas em metros dos seis povos, a mancha de sol calculada pelo sol do jogo, e as cinco perguntas ao dono (§10).
+- [`interiores-3-onda-d.md`](interiores-3-onda-d.md) — a onda D dos interiores: o porto («o cais é a memória do mar»: cada coisa nele é um navio que
+  chegou, que vai ou que falta), com os desenhos em `onda-d/`, as oito frentes (a D0, o chão sobre o mar, sozinha e primeiro), as medidas dos
+  portos que existem e as quatro perguntas ao dono com a recomendação. O livro para o dono, com as quatro escolhas que ele pode vetar (entregue
+  em 24/12/2026), é o [`pdf/interiores-3-onda-d.pdf`](pdf/interiores-3-onda-d.pdf).
+- [`../tabuletas/CONTRATO.md`](../tabuletas/CONTRATO.md) — as Tabuletas como um jogo à parte (pedido do dono de 23/12/2026, para ele se
+  divertir enquanto o jogo é feito): as cartas novas, a chama, os milagres, os destinos do mito; as ideias que derem certo voltam para o
+  [`tabuletas.md`](tabuletas.md).
 - [`npcs-brainstorm.md`](npcs-brainstorm.md) — o brainstorm dos NPCs: a matriz de impacto e dificuldade, as falas
   contextuais, as animações e o teto delas, as missões geradas e os truques para chegarem perto das melhores.
 - [`patch23-as-vidas.md`](patch23-as-vidas.md) — o plano do Patch 23, com as ondas, as frentes, os números e as provas.

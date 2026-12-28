@@ -1,0 +1,97 @@
+# O palco do protótipo «O pai e a filha» (portões 2 e 3)
+
+Duas pessoas **dentro do motor do jogo**: o sol, o céu, o volume de luz de dentro, as chamas, o ar e a curva de tom são os do jogo. O que
+se vê aqui é o que se verá lá; nada precisa ser traduzido depois.
+
+```
+node qa/visual/estudio.js abre ESTUDIO --mundo PALCO.json --q alta        (um estúdio aberto serve a todas as mãos)
+python arte/gente/prova/empacota.py PAC.js pai=UM.npz filha=DOIS.npz      (a escultura em barro, para ver a forma na luz do jogo)
+node arte/gente/prova/foto.js ESTUDIO SAIDA "fundo=cinza hora=3 cams=pai@30,0.95;filha@-30,0.95;par@0,2.4 tag=a1" [ARQUIVO.js …]
+```
+
+O cabeçalho do `foto.js` diz tudo o que se pede. No fundo cinza a foto custa 2 a 8 segundos; na rua e no salão, a primeira custa meio
+minuto (o palácio se veste) e as outras 5 a 10. **O estúdio é um só para muitas mãos**: peça poucas câmeras por vez, pequenas (560 × 720)
+enquanto procura, grandes (`w=1000 h=1280 ss=2`) só para julgar.
+
+| Fundo | O que se julga nele |
+|---|---|
+| `cinza`, `hora=3` ou `9.5` ou `15.5` | a matéria, sozinha: a pele, o olho, o fio, o pano, com o sol de lado, alto, dourado |
+| `rua`, `hora=14` | o meio da tarde ao ar livre, com o palácio atrás |
+| `rua`, `hora=1.2` | a manhã rosa, sol rasante |
+| `salao`, `hora=21.5` | a noite ao fogo: a luz que decide (o braseiro de um lado, o azul da noite do outro) |
+| `salao`, `hora=7` | o dia dentro de casa |
+
+## Quem faz o quê
+
+| Mão | Arquivos | O que entrega |
+|---|---|---|
+| **A malha** | `arte/gente/malha.py` (+ `.c`), `prova/pele-malha.js` | a mesma malha para os dois, assentada no campo de cada um; o uv; o relevo, a cavidade, a curvatura e a espessura assados; os níveis; o piscar, o sorriso, o olhar para baixo |
+| **A pele e o olho** | `arte/gente/pele.py`, `prova/pele.js`, `arte/gente/olho.py`, `prova/olho.js` | o material da pele; as figuras do sangue, do óleo, do poro, das manchas; o globo, a córnea, a íris, o canto rosado, a fita molhada |
+| **Os fios** | `arte/gente/fios.py`, `prova/fios.js` | o cabelo dela (longo, repartido, preso), o dele (curto, ralo, grisalho), a barba de três dias, as sobrancelhas, os cílios |
+| **O pano** | `arte/gente/pano.py`, `prova/pano.js` | a túnica de lã de cada um: as dobras, a gola, a costura, a trama, a penugem contra a luz |
+| **Quem junta** | `prova/vida.js`, `prova/prova.json` | as quatro partes num corpo só; a vida mínima: respirar, piscar, olhar um para o outro, o quase sorriso |
+
+Os pacotes (as malhas e as imagens) são feitos por comando e **não vão para o git**: cada mão os escreve em `prova/pac/` da sua árvore.
+
+## O quadro e os nomes
+
+Metros; +y para cima; o rosto para +z; o meio dos olhos em (0; 1,700; z do campo). O campo é o do `cabeca.py` (milímetros, a origem entre
+os olhos: x/1000, y/1000 + 1,700, z/1000). As pessoas chamam-se `pai` e `filha`. Uma peça de pacote é `<parte>:<pessoa>` (`pele:pai`,
+`fios:filha`, `pano:pai`, `olho:filha`).
+
+```js
+GP.pacote('pele:pai', { … })                  // no arquivo do pacote
+GP.parte('pele', { ordem: 10, faz(c) { … return [malhas] }, cada(c) { … } })
+```
+
+Ordem: pele 10, olho 20, pano 30, fios 40, vida 90 (a vida só escreve `c.vida`; quem desenha lê no seu `cada`).
+
+**`c.vida`** — escrito pela `vida.js`; sem ela, tudo em repouso: `{ pisca: 0..1, olhar: [graus para a esquerda dela, graus para cima],
+sorriso: 0..1, respira: -1..1 }`.
+
+## O pacote da pele (a malha → a pele, o olho, os fios, o pano)
+
+`malha.py` escreve dois arquivos por pessoa:
+
+- **`pac/pele-<pessoa>.js`** — `GP.pacote('pele:<pessoa>', { nv, caixa: [x0, y0, z0, x1, y1, z1], v: u16×3, uv: u16×2, n: i16×3 (÷ 32767), t: i16×4,
+  zona: u8, niveis: [{ i: u32 }, …], formas: { pisca: […], olha_baixo: …, sorriso: …, respira: … } })`, tudo em base64 (`GP.abre`); uma forma é
+  `{ k: u32 (os pontos), d: i16×3, e: escala em metros }`, e a do piscar são três no caminho, em arco sobre o globo.
+- **`pac/assado-<pessoa>.npz`** (para as outras mãos, em Python) — no uv, 1024 × 1024: `lugar` (x, y, z do campo), `normal` (do campo),
+  `relevo` (a normal na tangente da malha), `ceu` (quanto do céu cada ponto vê), `cavo` (a cavidade fina), `curva` (a curvatura média, em
+  1/mm), `esp` (a espessura da carne para dentro, em mm), `zona` (0 pele, 1 lábio, 2 borda da pálpebra, 3 canto rosado, 4 narina, 5 couro
+  cabeludo, 6 orelha, 7 pescoço), e `v`, `n`, `f`, `uv` da malha de perto.
+- **`pac/linhas-<pessoa>.json`** — as linhas que os outros seguem, em metros, cada ponto com a sua normal: `cilio_cima_e/_d`,
+  `cilio_baixo_e/_d` (a borda de fora de cada pálpebra), `sobrancelha_e/_d` (o eixo e a largura), `cabelo` (a linha onde o cabelo nasce,
+  fechada), `barba` (a região), `labio`, `gola`; e `olho_e/_d: { c: [x, y, z], r, eixo, iris_r, cornea_r }`.
+
+Enquanto a malha não chega, cada mão trabalha com o campo do `cabeca.py` direto (o `lugar` e a `normal` saem dele) e troca depois: por
+isso as linhas e as zonas têm nome desde já.
+
+## A luz
+
+O material é sempre um `THREE.MeshStandardMaterial` (ou `MeshPhysicalMaterial`) **remendado** por `onBeforeCompile` — a luz do jogo já
+entra nos pedaços do three.js (o `js/ceu3d.js`): quem escreve um sombreador do zero fica sem ela. O molde é o `prova/barro.js`:
+
+```js
+m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, os_meus); GP.remenda(sh, [
+  ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra],
+  ...GP.recebe,                                  // a segunda sombra, na luz que manda
+  ['p', '…', '…'],                               // a minha resposta à luz, no RE_Direct_Physical (js/nobre3d.js, N.remendos, é o exemplo)
+]); }; m.customProgramCacheKey = () => 'gp:pele'; // um nome por programa: sem ele, dois materiais dividem o mesmo
+```
+
+Dentro do laço das luzes: `gxWP`, `gxNW` (o ponto e a normal, no mundo), `directLight.direction` (na vista), `gxIn` (0 fora, 1 dentro de
+casa). `gpSombra(ponto, normal)` e `gpEspessura(ponto, normal)` são da **segunda sombra**: uma figura só dos dois, vista da luz que manda —
+é ela que faz a sombra do nariz, da pálpebra e do cabelo, e que diz quanta carne a luz atravessou (a orelha contra o sol). Uma peça que faz
+sombra com recorte diz com que material: `malha.userData.sombra`; a que não faz: `malha.userData.semSombra = true`.
+
+**No máximo 14 imagens num material** (o jogo já gasta oito a dez): as nossas vão empilhadas ou em canais. O laço das luzes do three.js é
+desenrolado por texto: um remendo dentro dele é repetido por luz.
+
+## As leis
+
+- Tudo por código nosso: nenhuma malha, foto, cor ou movimento baixado (D-549).
+- **Só três matérias**: pele, pano, fio (o olho é da pele).
+- Nada de laranja: a pele certa é a do sangue sob a melanina; ao fogo quem doura é o fogo.
+- Os adultos vestidos, sempre.
+- O que é bom de perto e custa pouco vence o que é perfeito e caro: o teto do degrau «perto» é 50 mil triângulos e 1,5 ms na Alta.

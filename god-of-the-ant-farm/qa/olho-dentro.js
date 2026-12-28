@@ -206,19 +206,25 @@ if (want('o2')) {
 
 // ================================ o3: a quarta parede ================================
 if (want('o3')) {
-  const rows = []; let bad = 0, tot = 0; const first = [];
+  // (the types: the five of always; TIPOS=cadeia,palacio opens the list to any, POR=1 how many buildings of each; SAIDA=file, one mark
+  // a type — ok and its numbers — for the standard proof, qa/padrao.js. Where placeIn leaves the body by the door — a palace, T-2504 —, it
+  // is set down by the tour's hand. A mark asks half the floor of the PC and a third of the upright phone: the half of the phone is the
+  // five types' mean, the small rooms' with the halls'; the tavern's hall alone gives a third there — T-2141)
+  const LT = process.env.TIPOS ? process.env.TIPOS.split(',') : ['taverna', 'house', 'insula', 'sobrado', 'paco'], POR = Math.max(1, +(process.env.POR || 2)), VOLTAS = +(process.env.VOLTAS || 8);
+  const rows = []; let bad = 0, tot = 0; const first = [], porTipo = {}, semOlho = {};
   for (const asp of [PC, PHONE]) {
     CAM.aspect = asp;
-    for (const t of ['taverna', 'house', 'insula', 'sobrado', 'paco']) for (const b of built(t).slice(0, 2)) {
-      const p = Sp.planNow(b); if (!p || !p.ok) continue; const mr = mainRoom(b, p); if (!mr) continue; if (!placeIn(b, mr.pts[0])) continue;
+    for (const t of LT) for (const b of built(t).slice(0, POR)) {
+      const p = Sp.planNow(b); if (!p || !p.ok) continue; const mr = mainRoom(b, p); if (!mr) { semOlho[t] = 'nenhum cômodo coberto em que o corpo caiba'; continue; } const nele = () => { const q = Av.pos(); return !process.env.TIPOS || (q && Math.hypot(q.X - b.x * TL - mr.pts[0][0], q.Z - b.y * TL - mr.pts[0][1]) < 0.6); };
+      if (!(placeIn(b, mr.pts[0]) && nele()) && !(process.env.TIPOS && pousaEm(b, mr.pts[0], mr.lv) && nele())) { semOlho[t] = `o corpo posto no cômodo ${mr.m.fn} não fica nele`; continue; }
       // (put in the room after the body of the room before: the eye in this room from the first frames — it glided in from the other
       // building's eye, metres away, for a minute: L-1869)
       const out0 = (() => { const l = C3.last, rb = C3.roomBox(); return rb ? rb.out(l.pos[0], l.pos[2]) : 99; })();
       watch(); const vis = [];
-      for (let k = 0; k < 8; k++) { C3.yaw = k * Math.PI / 4; frames(50, 'gira'); vis.push(seen(b, p, mr.m, mr.lv, asp)); }
+      for (let k = 0; k < VOLTAS; k++) { C3.yaw = k * Math.PI * 2 / VOLTAS; frames(50, 'gira'); vis.push(seen(b, p, mr.m, mr.lv, asp)); }
       for (const q of [mr.pts[Math.floor(mr.pts.length * 0.9)], mr.pts[Math.floor(mr.pts.length * 0.5)], mr.pts[0]]) { walkTo(b.x * TL + q[0], b.y * TL + q[1], 'anda'); vis.push(seen(b, p, mr.m, mr.lv, asp)); }
       const R = unwatch(); bad += R.bad; tot += R.n; if (R.first) first.push(`${t}#${b.id}: ${R.first}`);
-      const sc = R.cur.slice().sort((a, c) => a - c); rows.push({ asp, out0, b: `${t}#${b.id}`, med: sc[Math.floor(sc.length / 2)], lt1: R.cur.filter(c => c < 1).length / R.cur.length, vis: vis.reduce((a, c) => a + c, 0) / vis.length, fov: C3.last.fov });
+      const sc = R.cur.slice().sort((a, c) => a - c); rows.push({ t, bad: R.bad, n: R.n, first: R.first, asp, out0, b: `${t}#${b.id}`, med: sc[Math.floor(sc.length / 2)], lt1: R.cur.filter(c => c < 1).length / R.cur.length, vis: vis.reduce((a, c) => a + c, 0) / vis.length, fov: C3.last.fov });
     }
   }
   CAM.aspect = PC;
@@ -228,7 +234,12 @@ if (want('o3')) {
   // shoulder in a good share of the frames, the body in its weave under 0,8 m (C3.bodyFade): the share is told, not judged. Judged:
   // the median never under a metre — the head half the picture by habit, the agent D's measure —, the eye in the room from its first
   // frames, the room's floor in sight)
-  const fine = rows.length >= 10 && rows.every(r => r.med >= 1.0 && r.out0 <= C3.BEYOND + 0.05) && avg(PC, 'vis') >= 0.5 && avg(PHONE, 'vis') >= 0.5 && bad === 0;
+  const fine = rows.length >= (process.env.TIPOS ? 2 : 10) && rows.every(r => r.med >= 1.0 && r.out0 <= C3.BEYOND + 0.05) && avg(PC, 'vis') >= 0.5 && avg(PHONE, 'vis') >= 0.5 && bad === 0;
+  if (process.env.SAIDA) {
+    for (const t of LT) { const rs = rows.filter(r => r.t === t); if (!rs.length) { if (semOlho[t]) porTipo[t] = { ok: null, t: semOlho[t] }; continue; } const m = Math.min(...rs.map(r => r.med)), o0 = Math.max(...rs.map(r => r.out0)), b0 = rs.reduce((a, r) => a + r.bad, 0), n0 = rs.reduce((a, r) => a + r.n, 0), vq = asp => { const q = rs.filter(r => r.asp === asp); return q.length ? q.reduce((a, r) => a + r.vis, 0) / q.length : 0; }, f0 = rs.find(r => r.first);
+      porTipo[t] = { ok: m >= 1 && o0 <= C3.BEYOND + 0.05 && vq(PC) >= 0.5 && vq(PHONE) >= 1 / 3 && !b0, t: `a mediana a ${r2(m)} m do ombro, o chão visto ${Math.round(100 * vq(PC))}% no PC e ${Math.round(100 * vq(PHONE))}% no celular, o verificador ${b0}/${n0}${f0 ? ' — ' + f0.first : ''}${o0 > C3.BEYOND + 0.05 ? `; o olho a ${r2(o0)} m da sala ao chegar` : ''}` }; }
+    require('fs').writeFileSync(process.env.SAIDA, JSON.stringify(porTipo));
+  }
   ok('o3 a quarta parede: o olho na sala desde o primeiro quadro, a mediana nunca a menos de 1 m do ombro, e a sala à vista no PC e no celular em pé', fine,
     `${rows.length / 2} cômodos · o chão visto ${Math.round(100 * avg(PC, 'vis'))}% no PC e ${Math.round(100 * avg(PHONE, 'vis'))}% no celular (antes: 39% e 17%) · olho a menos de 1 m em ${Math.round(100 * avg(PC, 'lt1'))}% (antes: 46%) · ${rows.filter(r => r.asp === PC).map(r => `${r.b} ${r2(r.med)} m (${Math.round(100 * r.lt1)}% < 1 m) ${Math.round(100 * r.vis)}%`).join(', ')} · verificador ${bad}/${tot}${first.length ? ' — ' + first[0] : ''}${rows.some(r => r.med < 1.0 || r.out0 > C3.BEYOND + 0.05) ? ' · fora da regra: ' + rows.filter(r => r.med < 1.0 || r.out0 > C3.BEYOND + 0.05).map(r => `${r.b} ${r.asp === PC ? 'PC' : 'celular'} ${r2(r.med)} m, ${Math.round(100 * r.lt1)}% a menos de 1 m, o olho a ${r2(r.out0)} m da sala ao chegar`).join(', ') : ''}`);
 }
@@ -512,7 +523,7 @@ if (want('o15')) {
 
 // ================================ o16: a sala nobre — nada da parede cortada fica no ar ================================
 if (want('o16')) {
-  M.pronto('vitrine'); const Sa0 = G.Sala3D; const mede = nobre => { G.Sala3D = { vestida: () => nobre }; let olhares = 0, dentro = 0, pts = 0, falta = 0, folhas = 0, solta = 0, vizinha = 0, vz = 0, alta = 0, trama = 0; let ex = '', ev = ''; const por = [];
+  M.pronto('vitrine'); const Sa0 = G.Sala3D; const mede = nobre => { G.Sala3D = { vestida: () => nobre }; let olhares = 0, dentro = 0, pts = 0, falta = 0, folhas = 0, solta = 0, vizinha = 0, vz = 0, alta = 0, trama = 0, toco = 0, piso = 0, pes = 0; let ex = '', ev = ''; const por = [];
     for (const b of [...S().buildings.values()].filter(q => /palacio$/.test(q.type) && q.built).sort((a, c) => a.id - c.id)) {
       const p = Sp.planNow(b), it = p && p.ok && p.items.find(q => q.kind === 'mesa-conselho'); if (!it) continue; const m = p.rooms.find(q => q.id === it.room), l = p.levels.find(q => q.lv === m.lv), r = m.r, X0 = b.x * TL, Z0 = b.y * TL, y0 = Sp.plinth(b).y0 + l.y, g = C3.CUT_NOBRE; let n0 = 0;
       let H = l.h; for (const q of p.levels) if (q.y > l.y + 0.5 && q.area) for (const a of q.areas || [q.area]) if (a[0] < r[0] + 0.15 && a[1] < r[1] + 0.15 && a[2] > r[2] - 0.15 && a[3] > r[3] - 0.15) H = Math.min(H, q.y - (q.slab || 0) - l.y); // (the hall's own height)
@@ -528,17 +539,19 @@ if (want('o16')) {
             // (the reveals of its openings, at mid-wall, to their heads; its mouldings, a hand out of it, on both its faces)
             for (const h of p.holes) { const w = W.find(q2 => p.walls[h.wall] === q2); if (!w) continue; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; for (const d of [-1, 1]) { const a = O[j] + w.a[j] + (w.b[j] - w.a[j]) * (h.at + d * h.w / 2) / L; if (a < u0 + g + 0.03 || a > u1 - g - 0.03) continue; for (const y of [0.3, 0.6, 0.95]) { const Y = y0 + (h.sill || 0) + h.h * y; if (Y > teto) continue; const c = P(-t / 2, Y, a); pts++; if (!inn(...c)) { falta++; if (!ex) ex = `${b.type}#${b.id}: o batente a ${r2(Y - y0)} m, a ${r2(Math.abs(a - u))} m do olho`; } } } }
             for (let a = u0 + g + 0.05; a < u1 - g; a += 0.5) for (const y of [0.1, 0.95, 2.4, teto - y0]) for (const n of [0.11, -t - 0.11]) { const c = P(n, y0 + y, a); pts++; if (!inn(...c)) { falta++; if (!ex) ex = `${b.type}#${b.id}: a moldura a ${r2(y)} m, a ${r2(Math.abs(a - u))} m do olho`; } }
+            // (its foot: the stubs of the plinths and of the frames, the door's sill — 21.5 mm —, gone with it; the pavement that runs on under it, at 17 mm, whole: L-2676)
+            const casca = C.filter(c => c.casca); for (let a = u0 + g + 0.05; a < u1 - g; a += 0.5) for (const n of [0.04, -t / 2, -t - 0.04]) { pes++; if (!inn(...P(n, y0 + 0.0212, a))) toco++; if (inn(...P(n, y0 + 0.0172, a))) piso++; }
             // (the walls beside it, their own mouldings and the painted face, up to the corner: whole — but where the line from the eye to the body passes)
-            const casca = C.filter(c => c.casca); for (const [a, dn, li] of [[u0, 1, e ? 0 : 2], [u1, -1, e ? 1 : 3]]) { if (past[li]) continue; for (const q of [0.01, 0.06, 0.12]) for (const n of [0.02, 0.15, -t - 0.02]) { const c = P(n, y0 + 1.2, a + dn * q); vz++; if (casca.some(z => nela(z, ...c))) { vizinha++; if (!ev) ev = `${b.type}#${b.id} a ${q} m do canto`; } } }
+             for (const [a, dn, li] of [[u0, 1, e ? 0 : 2], [u1, -1, e ? 1 : 3]]) { if (past[li]) continue; for (const q of [0.01, 0.06, 0.12]) for (const n of [0.02, 0.15, -t - 0.02]) { const c = P(n, y0 + 1.2, a + dn * q); vz++; if (casca.some(z => nela(z, ...c))) { vizinha++; if (!ev) ev = `${b.type}#${b.id} a ${q} m do canto`; } } }
             // (never into the ceiling over the hall; the weave of the furniture only by the boxes before these)
             for (const c of casca) if (c[4] > y0 + H) alta++; if (C.findIndex(c => c.casca) >= 0 && C.slice(C.findIndex(c => c.casca)).some(c => !c.casca)) trama++;
             // (an open leaf goes with its jamb)
             for (const d of p.doors) { const w = p.walls[d.wall]; if (!W.includes(w)) continue; folhas++; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, a = O[j] + w.a[j] + (w.b[j] - w.a[j]) * (d.at - d.w / 2) / L; if (a > u0 + g && a < u1 - g && !inn(...P(-t / 2, y0 + 1, a))) solta++; } }); } }
       por.push(`${b.type}/${b.style || 'classico'}#${b.id} ${n0}`); }
-    release(); return { olhares, dentro, pts, falta, vizinha, vz, ex, ev, por, folhas, solta, alta, trama }; };
+    release(); return { olhares, dentro, pts, falta, vizinha, vz, ex, ev, por, folhas, solta, alta, trama, toco, piso, pes }; };
   const antes = mede(false), agora = mede(true); G.Sala3D = Sa0; if (!Sa0) delete G.Sala3D;
-  ok('o16 a sala nobre: a parede que o olho passou sai inteira, com o que há nela — nada fica no ar —, e a parede ao lado fica inteira', agora.dentro >= 60 && !agora.falta && !agora.vizinha && !agora.solta && !agora.alta && !agora.trama && antes.falta > 0,
-    `${agora.olhares} olhares, ${agora.dentro} paredes passadas (${agora.por.join(', ')}) · fora do corte ${agora.falta} de ${agora.pts} pontos dos batentes e das molduras${agora.ex ? ' — ' + agora.ex : ''} (sem a regra, ${antes.falta} de ${antes.pts}: ${antes.ex || '-'}) · a parede ao lado cortada em ${agora.vizinha} de ${agora.vz}${agora.ev ? ' — ' + agora.ev : ''} · folhas soltas ${agora.solta} de ${agora.folhas}, acima do teto ${agora.alta}, fora de ordem ${agora.trama}`);
+  ok('o16 a sala nobre: a parede que o olho passou sai inteira, com o que há nela — nada fica no ar —, e a parede ao lado fica inteira', agora.dentro >= 60 && !agora.falta && !agora.vizinha && !agora.solta && !agora.alta && !agora.trama && antes.falta > 0 && !agora.toco && !agora.piso && antes.toco > 0,
+    `${agora.olhares} olhares, ${agora.dentro} paredes passadas (${agora.por.join(', ')}) · fora do corte ${agora.falta} de ${agora.pts} pontos dos batentes e das molduras${agora.ex ? ' — ' + agora.ex : ''} (sem a regra, ${antes.falta} de ${antes.pts}: ${antes.ex || '-'}) · a parede ao lado cortada em ${agora.vizinha} de ${agora.vz}${agora.ev ? ' — ' + agora.ev : ''} · folhas soltas ${agora.solta} de ${agora.folhas}, acima do teto ${agora.alta}, fora de ordem ${agora.trama} · ao pé da parede, ${agora.toco} tocos e soleiras sobrando e ${agora.piso} furos no piso, de ${agora.pes} (com o corte das outras paredes, ${antes.toco} tocos)`);
 }
 
 const mod = Object.keys(G.modErr || {}); const er = M.erros(); ok('sem erro de módulo nem aviso no console', !mod.length && !er.console.length, mod.length ? mod.join(', ') : er.console.length ? er.console.slice(0, 2).join(' | ') : 'limpo');

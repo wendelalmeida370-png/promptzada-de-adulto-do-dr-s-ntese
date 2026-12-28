@@ -121,10 +121,11 @@
     const partes = [S(P.premio, 'o pote'), S(-P.aposta, 'a sua aposta'), S(P.volta, 'a aposta, de volta'), S(-P.aluguel, 'o aluguel do jogo')].filter(Boolean);
     return `<div class="bo-fim ${cor(P.n)}"><span class="bo-de">${Mo().fig(v, 30)}</span><span class="bo-res">${P.n ? esc(Mo().sinal(P.n, v)) : 'elas por elas'}</span><span class="bo-ag">agora <b class="bo-conta">${esc(pote ? BU.fmt(q.n)(n0) : Mo().num(q.n))}</b>${q.casa ? ' na casa' : ''}</span></div>${partes.length > 1 ? `<p class="bo-partes">${partes.join('')}</p>` : ''}`;
   };
-  // (before the stake is laid: a small stake with the rent of the house's set gives nothing even to who wins, and that is said here)
+  // (before the stake is laid: a small stake with the rent of the house's set gives nothing even to who wins, and that is said here, with the way
+  // out of it — the house lends its sets to who drinks or eats of it: JC.aluguel, D-934)
   BU.vale = function (v, aposta, aluguel, n) {
     if (!(aposta > 0) || !Bo().de(v)) return ''; const g = r2(aposta * ((n || 2) - 1) - (aluguel || 0)), p = r2(aposta + (aluguel || 0));
-    return `<p class="bo-vale">Vencendo, <b class="${cor(g)}">${g ? esc(Mo().sinal(g)) : 'nada'}</b>; perdendo, <b class="down">${esc(Mo().sinal(-p))}</b>${aluguel > 0 ? ' (com o aluguel do jogo)' : ''}.${g <= 0 ? ' Com esta aposta, nem quem vence paga o aluguel.' : ''}</p>`;
+    return `<p class="bo-vale">Vencendo, <b class="${cor(g)}">${g ? esc(Mo().sinal(g)) : 'nada'}</b>; perdendo, <b class="down">${esc(Mo().sinal(-p))}</b>${aluguel > 0 ? ' (com o aluguel do jogo)' : ''}.${g <= 0 ? ' Com esta aposta, nem quem vence paga o aluguel.' : ''}${aluguel > 0 ? ' Quem pede uma bebida ou um prato à casa joga sem aluguel.' : ''}</p>`;
   };
 
   // ============================== the diary: «O dinheiro» ==============================

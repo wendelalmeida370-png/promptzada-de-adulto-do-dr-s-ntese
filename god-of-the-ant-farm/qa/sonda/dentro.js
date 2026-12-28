@@ -1,5 +1,5 @@
 // dentro: quem o mundo põe dentro de cada tipo de prédio num dia inteiro (a tarefa, o lugar da planta, dormindo ou não, a hora)
-// node dentro.js [mundo] [dias] > dentro.json   (só lê: o mundo pronto vive na memória do Node)
+//   node qa/sonda/dentro.js [mundo] [dias] > dentro.json   (só lê: o mundo pronto vive na memória do Node; um dia da metrópole, uns 5 min de CPU)
 const M = require('../nodemundo.js');
 const G = M.load({ qa: true }); const In = G.Interiors;
 const w = process.argv[2] || 'metropole', dias = +(process.argv[3] || 1);

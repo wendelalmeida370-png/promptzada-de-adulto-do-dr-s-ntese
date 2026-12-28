@@ -424,7 +424,9 @@
       const m = [S.villagers.get(v.mother), S.villagers.get(v.carrier), S.villagers.get(v.father)].find(o => o && here.has(o.id) && o.age >= 14);
       if (m) withM.set(v.id, m.id);
     }
-    return { order, pair, with: withM, crib, floor };
+    // (in a seat of power the first to choose is who governs: the bed of state is theirs — L-2326)
+    const r = G.Casa && G.Casa.lordOf ? G.Casa.lordOf(b) : null, lord = r && here.has(r.id) && order.includes(r.id) ? r.id : 0; if (lord) { order.splice(order.indexOf(lord), 1); order.unshift(lord); }
+    return { order, pair, with: withM, crib, floor, lord };
   };
   // (the great doors of a temple stand open by day while its town has a priest at home to keep it: the god looks out to the altar in the court and
   // the daylight comes in to the image — D-1251; by night, and with none, the common rule of the hour)

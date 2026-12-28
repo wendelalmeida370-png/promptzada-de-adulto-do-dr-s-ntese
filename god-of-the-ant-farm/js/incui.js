@@ -153,13 +153,20 @@
       if (vis !== q.vis) { q.vis = vis; q.el.classList.toggle('hidden', !vis); }
       if (!vis) continue;
       const lab = typeof d.label === 'function' ? d.label() : d.label; if (lab !== q.lab) { q.lab = lab; q.el.textContent = lab; }
-      const on = d.toggle && d.on ? !!d.on() : false; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); }
+      const on = d.toggle && d.on ? !!d.on() : false; if (on !== q.on) { q.on = on; q.el.classList.toggle('on', on); } q.box = null;
       if (d.slot !== 'canto') {
         let r, b; if (tight) { const cols = innerWidth < 600 ? 2 : 4; r = 8 + (k % cols) * 52; b = foot + 8 + Math.floor(k / cols) * 52; } else { const p = ARC[Math.min(k, ARC.length - 1)]; r = p[0]; b = foot + 8 + p[1] - 22; }
         k++; const st = `${r}px|${b}px`; if (q.el._at !== st) { q.el._at = st; q.el.style.right = `calc(${r}px + env(safe-area-inset-right, 0px))`; q.el.style.bottom = b + 'px'; } }
     }
   }
   IU.touchButtons = () => [...tbEls.values()].filter(q => q.vis).map(q => q.d.a); // (for the proofs: the buttons shown now)
+  // (the top of the thumb's buttons between two heights of the picture's width, or none: what is written beside a target stays over
+  // them — on the phone the words lay behind «Travar», L-2681; read where they were laid, four times a second)
+  function thumbTop(l, r) {
+    let t = Infinity; if (!G.Input3D.touch) return t;
+    for (const [, q] of tbEls) { if (!q.vis || q.d.slot === 'canto') continue; if (!q.box) q.box = q.el.getBoundingClientRect(); const b = q.box; if (b.width && b.right > l - 6 && b.left < r + 6) t = Math.min(t, b.top); }
+    return t;
+  }
   // (the target held, marked where the 3D draws it — a diamond over it —, and the reticle of the aim: only the eye's, D-369)
   let lockEl = null; IU.lockAt = null;
   function lockFrame() {
@@ -325,6 +332,7 @@
       $('.ih-carry', hud).textContent = tv && tv.hold ? `${tv.seat ? 'À mesa' : 'Nas mãos'}: ${tv.hold.nome}` : v.carry && v.carry.n > 0 ? `Carregando ${v.carry.n} de ${G.Eco ? G.Eco.name(v.carry.k) : v.carry.k}` : ''; }
     $('.ih-time', hud).textContent = `Dia ${S.day} · ${hourOf(S.time)}${S.weather && S.weather.rain > 0.2 ? ' · chuva' : ''}`;
     $('.ih-place', hud).textContent = w.txt;
+    { const k = w.txt + innerWidth; if (k !== clkK) { clkK = k; const c = $('.ih-clock', hud); if (c && c.offsetHeight) root.style.setProperty('--ih-clock-b', c.offsetTop + c.offsetHeight + 'px'); else clkK = ''; } } // (upright, the compass hangs under the clock, whose place takes one line or two: L-2681)
     // the compass: the strip turns with the eye
     const yaw = G.Cam3D.yaw; const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
     // (a tick every 15°, the eight winds at every 45° — the four great ones bigger, the north in gold —, 1.4 px a degree)
@@ -357,6 +365,7 @@
   // (for the tests: what was drawn this frame — a bubble { id, txt, t0, n, x, y, box }: t0 when it was said, n the letters typed,
   // x y the point over the head, box [x, y, w, h] where it was painted, pixels of the screen; a text { text, x, y })
   IU.airAt = [];
+  let clkK = ''; // (the words and the width the clock's foot was read for)
   let airC = null, airInk = false; // (airInk: something is painted on the layer — wiped only then: an empty layer is left alone)
   function drawAir() {
     const cv = $('#inc-air', hud); IU.airAt = []; if (!cv) return;
@@ -478,13 +487,13 @@
     return c;
   }
   // (the prompt's words: E, F and E held, each with what it does — or why not —; how many there are to switch to)
+  const quieto = () => !!(G.Passeio && G.Passeio.quieto && G.Passeio.quieto()); // (before the first step in a place of the palaces' tour: js/passeio.js Pa.quieto, L-2485)
   function renderPrompt(c) {
     const pr = $('.ih-prompt', hud); const I = G.Interact;
-    G.People3D.highlight = best && best.id === 'pessoa' && !hudOff ? best.t.o.id : 0; // (the mark over the one faced is the screen's)
     // (the place one is at, with its bar in sight — the tavern's table, the throne a wave gives its bar —: the bar says its E and its verbs,
     // and the prompt would say them again over it; the E still does the place's E: acoes-ui.js, the wave 4 I, F14 — G.AcoesUI.daBarra)
     const tableBar = !!(best && G.AcoesUI && G.AcoesUI.daBarra && G.AcoesUI.daBarra(best));
-    if (!best || tableBar) { pr.classList.add('hidden'); aim.verbs = null; aim.hv = false; return; }
+    if (!best || tableBar || quieto()) { pr.classList.add('hidden'); aim.verbs = null; aim.hv = false; return; }
     pr.classList.remove('hidden'); pr.classList.toggle('no', !best.ok);
     pr.querySelector('kbd').textContent = G.Input3D.label('interagir'); pr.querySelector('span').textContent = best.ok ? best.label : `${best.label} — ${best.why}`;
     const o = I.offer ? I.offer(best) : null; aim.verbs = o ? o.verbs.map(x => ({ k: x.k, label: x.label, ok: x.ok, why: x.why })) : null;
@@ -511,8 +520,11 @@
       else { hold.t += rdt; if (hold.t >= IU.HOLD_T) { const h = hold; hold = null; IU.useVerb('segurar', h.b); } }
     }
     placePrompt(rdt);
-    // (the 3D mark round what is shown: firm, crossfaded by Mira3D — only seen; nothing with the screen put away)
-    if (G.Mira3D) G.Mira3D.set(best && !hudOff && !G.Modes.panel() ? { key: aim.key, id: best.id, t: best.t, ok: best.ok } : null);
+    // (the marks of what the hands would take: the gold over the one faced, and the 3D mark round what is shown — firm, crossfaded by Mira3D, only seen.
+    // Nothing with the screen put away, nor to an eye that is not the body's — the palaces' film, the first sight of a place, the map —: the film of Rome
+    // showed one of its people in gold, with an arrow over the head, L-2680)
+    const marca = !hudOff && !G.Modes.olho && !quieto(); G.People3D.highlight = marca && best && best.id === 'pessoa' ? best.t.o.id : 0;
+    if (G.Mira3D) G.Mira3D.set(best && marca && !G.Modes.panel() ? { key: aim.key, id: best.id, t: best.t, ok: best.ok } : null);
   }
   // (the prompt by the target: to its right at the height of its middle, kept on the picture, eased so it never jitters; with the
   // target off the picture or behind the eye, or with nothing in the 3D to point at, at the foot of the screen)
@@ -528,7 +540,7 @@
       // (on the side of the target away from the middle of the picture, where the body is: never over the body itself; the side
       // kept while the target stays near the middle, so the box does not jump across it)
       if (at) { const w = pr.offsetWidth || 260, h = pr.offsetHeight || 60; const c = Wd / 2; aim.side = Math.abs(x - c) < 40 && aim.side ? aim.side : x < c ? -1 : 1;
-        x = G.clamp(aim.side < 0 ? x - 34 - w : x + 34, 12, Wd - w - 12); y = G.clamp(y - h / 2, 64, Ht - h - Math.max(G.Input3D.touch ? 240 : 96, G.AcoesUI && G.AcoesUI.alto ? G.AcoesUI.alto() + 12 : 0)); } // (over the bar of the table, when it is up)
+        x = G.clamp(aim.side < 0 ? x - 34 - w : x + 34, 12, Wd - w - 12); y = G.clamp(y - h / 2, 64, Math.max(64, Math.min(Ht - h - Math.max(G.Input3D.touch ? 240 : 96, G.AcoesUI && G.AcoesUI.alto ? G.AcoesUI.alto() + 12 : 0), thumbTop(x, x + w) - h - 8))); } // (over the bar of the table, when it is up; and over the thumb's buttons)
     }
     if (at !== aim.at) { aim.at = at; pr.classList.toggle('at', at); if (!at) { pr.style.transform = ''; aim.sx = NaN; } }
     if (!at) return;

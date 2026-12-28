@@ -614,6 +614,14 @@ provas e os números, a linha «Na Média», o que não deu, o que precisa de ou
 de céu ou árvores baixadas; esticar a altura só no desenho; onda grande no porto; feixes permanentes; gota na tela; a vela, o toldo ou o
 cabelo com vento próprio; um raio a mais pela beleza.
 
+### 13b. O que foi aparecendo depois do contrato (23/12/2026)
+
+- **A lua cheia vista por uma janela, de noite, estoura** numa mancha branca de borda dura (o filme dos palácios, o salão nórdico às 21h30): o halo e o
+  brilho dela não passam pela abertura do olho como os do sol. É da frente do céu (F2).
+- **A luz de fora tem pouco contraste:** nas fotos das fachadas, a sombra e o sol quase se igualam ao meio-dia. É da mesma frente, com a curva de tom.
+- **O linho e o algodão** (`js/fibra3d.js`, D-979) nasceram no estilo de hoje, de poucas faces; entram com o trigo e o capim na frente das plantas.
+- **O vento das nuvens pula logo depois de abrir um jogo** (tarefa aberta: S4): some com o relógio único do vento.
+
 ## 14. As referências (as que os estudos usaram)
 
 - O céu: Hillaire 2020 (https://diglib.eg.org/handle/10.1111/cgf14050); as nuvens: https://www.npmjs.com/package/@takram/three-clouds (a

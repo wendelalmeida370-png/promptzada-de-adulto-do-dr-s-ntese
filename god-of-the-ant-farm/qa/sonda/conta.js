@@ -1,5 +1,5 @@
 // conta: os prédios por tipo nos mundos prontos (cidade, metrópole, megalópole), por povo e por degrau, e por cidade
-// node conta.js [mundo,…] > conta.json   (só lê; os mundos são abertos pelo menu do jogo em Node)
+//   node qa/sonda/conta.js [mundo,…] > conta.json   (só lê; os mundos são abertos pelo menu do jogo em Node)
 const M = require('../nodemundo.js');
 const G = M.load({ qa: true }); const In = G.Interiors;
 const worlds = (process.argv[2] || 'cidade,metropole,mega').split(',');

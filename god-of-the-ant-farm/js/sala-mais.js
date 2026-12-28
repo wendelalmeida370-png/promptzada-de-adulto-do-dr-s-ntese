@@ -12,6 +12,7 @@
 //   · K.abobada({ r, y, flecha, tile, fundo, oito, ... }): over the nave;
 //   · K.arco(side, { u, y, raio, trim, ... }): an archivolt;
 //   · K.trave(a, b, [w, h], { trim | tile }): a beam at any slant;
+//   · K.grade(side, window, { cor, passo, faixa }): bars across a window;
 //   · S.telhado (null under a ceiling) and K.aguas({ tile, ... }),
 //     K.caibros({ passo, sec, ... }): the hall open to its rafters;
 //   · S.lanternas: the openings to the sky over the hearth (none: []),
@@ -65,7 +66,10 @@
         const comp = g => { const L = [0]; for (let i = 1; i <= 24; i++) L.push(L[i - 1] + Math.hypot(...sub(g(i / 24), g((i - 1) / 24)))); return L; }; const lu = comp(t => F(t, 0.5)), lv = comp(t => F(0.5, t)); const le = (L, t) => { const x = lim(t, 0, 1) * 24, i = Math.min(23, Math.floor(x)); return mix(L[i], L[i + 1], x - i); };
         const m = metros(T, lu[24], lv[24]); const conta = (L, p) => { const n = Math.max(1, Math.round(L / p)); return q.inteiro || Math.abs(L / n / p - 1) < 0.1 ? L / n : p; }; const mu = conta(lu[24], m[0]), mv = conta(lv[24], m[1]);
         const uv = q.uv || (T.trim ? (u, v) => [(le(lu, u) - lu[24] / 2) / (T.trim.len * lv[24] / T.trim.h), mix(T.trim.v[0], T.trim.v[1], lim(v, 0.004, 0.996))] : T.mural ? (u, v) => [mix(T.mural.uv[0], T.mural.uv[2], u), mix(T.mural.uv[1], T.mural.uv[3], v)] : (u, v) => [(le(lu, u) - lu[24] / 2) / mu, le(lv, v) / mv]);
-        M.grade(nu + 1, nv + 1, (i, j) => { const u = i / nu, v = j / nv, p = F(u, v); const du = sub(F(Math.min(1, u + e), v), F(Math.max(0, u - e), v)), dv = sub(F(u, Math.min(1, v + e)), F(u, Math.max(0, v - e))); let n = cruz(du, dv); if (Math.hypot(...n) < 1e-12) { const u2 = lim(u, 0.02, 0.98), v2 = lim(v, 0.02, 0.98); n = cruz(sub(F(u2 + e, v2), F(u2 - e, v2)), sub(F(u2, v2 + e), F(u2, v2 - e))); }
+        M.grade(nu + 1, nv + 1, (i, j) => { const u = i / nu, v = j / nv, p = F(u, v); const du = sub(F(Math.min(1, u + e), v), F(Math.max(0, u - e), v)), dv = sub(F(u, Math.min(1, v + e)), F(u, Math.max(0, v - e))); let n = cruz(du, dv);
+          // (where the surface closes on itself — a leaf's tip, a cone's — the direction is that of the nearest place inside where it has one: at one step of 2 % only,
+          // the tips of the leaves of the Egyptian arbour stayed without any, and a normal of zero is «not a number» on the card: L-2489)
+          for (let d = 0.02; Math.hypot(...n) < 1e-12 && d < 0.5; d *= 1.6) { const u2 = lim(u, d, 1 - d), v2 = lim(v, d, 1 - d); n = cruz(sub(F(u2 + e, v2), F(u2 - e, v2)), sub(F(u2, v2 + e), F(u2, v2 - e))); }
           n = un(n).map(c => c * sg); const t = uv(u, v); return [p, n, t[0], t[1], q.sh ? q.sh(u, v, p) : 1]; }, q.tem, cor); }); };
 
     // ---- the vault: a barrel over the rectangle r, its springing at y, its rise flecha (half its span: a half circle), its axis along z (or
@@ -77,8 +81,8 @@
       const P = (t, s, h) => { const c = c0 + (R + h) * Math.sin(t), o = yc + (R + h) * Math.cos(t); return z ? [c, o, l0 + s] : [l0 + s, o, c]; }, N = t => (z ? [-Math.sin(t), -Math.cos(t), 0] : [0, -Math.cos(t), -Math.sin(t)]), Tg = t => (z ? [Math.cos(t), -Math.sin(t), 0] : [0, -Math.sin(t), Math.cos(t)]), E = z ? [0, 0, 1] : [1, 0, 0];
       ob.abobada = { y, yc, R, flecha: fl, cume: y + fl, r };
       const m = T.tile ? T.tile.m : T.mural.m; const beira = t => 1 - 0.34 * Math.exp(-(tm - Math.abs(t)) * R / 0.3);
-      if (!fu) return faz(() => { const M = malha(T.set, corte); const nt = Math.max(12, Math.ceil(arc / 0.3)), ts = Array.from({ length: nt + 1 }, (_, i) => -tm + 2 * tm * i / nt), ss = cortes(0, L, 1.0); const mu = T.tile ? arc / Math.max(1, Math.round(arc / m[0])) : arc, mv = T.tile ? L / Math.max(1, Math.round(L / m[1])) : L; const U = T.mural ? T.mural.uv : [0, 0, 1, 1];
-        M.grade(ts.length, ss.length, (i, j) => { const u = (ts[i] + tm) * R / mu, v = 1 - ss[j] / mv; return [P(ts[i], ss[j], 0), N(ts[i]), T.mural ? mix(U[0], U[2], u) : u, T.mural ? mix(U[1], U[3], v) : v, beira(ts[i])]; }, null, cor); });
+      if (!fu) return faz(() => { const M = malha(T.set, corte); const nt = Math.max(12, Math.ceil(arc / 0.3)), ts = Array.from({ length: nt + 1 }, (_, i) => -tm + 2 * tm * i / nt), ss = cortes(0, L, 1.0); const conta = (l, p) => { const n = Math.max(1, Math.round(l / p)); return Math.abs(l / n / p - 1) < 0.1 ? l / n : p; }; /* (whole repeats only where they keep the figure's measure: a small vault pulled its stars half as long again, L-2334) */ const mu = T.tile ? conta(arc, m[0]) : arc, mv = T.tile ? conta(L, m[1]) : L, du = T.tile ? (Math.round(arc / mu) - arc / mu) / 2 : 0; const U = T.mural ? T.mural.uv : [0, 0, 1, 1];
+        M.grade(ts.length, ss.length, (i, j) => { const u = (ts[i] + tm) * R / mu + du, v = 1 - ss[j] / mv; return [P(ts[i], ss[j], 0), N(ts[i]), T.mural ? mix(U[0], U[2], u) : u, T.mural ? mix(U[1], U[3], v) : v, beira(ts[i])]; }, null, cor); });
       let nu = q.nu || Math.max(1, Math.round(arc / m[0])); if (!q.nu && nu % 2 === 0) nu += arc / m[0] > nu ? 1 : -1; const nv = q.nv || Math.max(1, Math.round(L / (arc / nu))); const cw = 2 * tm / nu, cd = L / nv; // (an odd number across: a coffer at the crown)
       // (octagons: oito = { octo: [[apothem, depth], ...], losango: the same for the coffer that four corners make, by its distance from the corner },
       // from the rib inward — from there in, the ground lies that deep —, in parts of the tile and of fundo; every corner is a point of the
@@ -98,10 +102,10 @@
         return true; }
       const bq = q.quadro === undefined ? 0.13 : q.quadro, dg = q.degrau === undefined ? 0.05 : q.degrau; const TR = q.trim ? pinta({ trim: q.trim }) : null; const D0 = 0, D1 = fu * 0.5, D2 = fu;
       for (let j = 0; j < nv; j++) faz(() => { const M = malha(T.set, corte), MR = TR ? malha(TR.set, corte) : M;
-        for (let i = 0; i < nu; i++) { const t0 = -tm + i * cw, s0 = j * cd; const at = (x, w, h) => P(t0 + x * cw, s0 + w * cd, h); const luz = x => beira(t0 + x * cw);
-          const chapa = (x0, x1, w0, w1, h, c) => { const n = Math.max(1, Math.ceil((x1 - x0) * cw * R / 0.24)); M.grade(n + 1, 2, (u, v) => { const x = mix(x0, x1, u / n), w = v ? w1 : w0; return [at(x, w, h), N(t0 + x * cw), x, 1 - w, c * luz(x)]; }, null, cor); };
+        for (let i = 0; i < nu; i++) { const t0 = -tm + i * cw, s0 = j * cd; const at = (x, w, h) => P(t0 + x * cw, s0 + w * cd, h), uv = q.metro ? (x, w) => [(i + x) * cw * R / m[0], -(j + w) * cd / m[1]] : (x, w) => [x, 1 - w]; /* (metro: plain stone in its own metres, L-2337) */ const luz = x => beira(t0 + x * cw);
+          const chapa = (x0, x1, w0, w1, h, c) => { const n = Math.max(1, Math.ceil((x1 - x0) * cw * R / 0.24)); M.grade(n + 1, 2, (u, v) => { const x = mix(x0, x1, u / n), w = v ? w1 : w0, t = uv(x, w); return [at(x, w, h), N(t0 + x * cw), t[0], t[1], c * luz(x)]; }, null, cor); };
           const anel = (p, s, h, c) => { chapa(p, 1 - p, p, s, h, c); chapa(p, 1 - p, 1 - s, 1 - p, h, c); chapa(p, s, s, 1 - s, h, c); chapa(1 - s, 1 - p, s, 1 - s, h, c); }; anel(0, bq, D0, 1); anel(bq, bq + dg, D1, 0.76);
-          { const p = bq + dg, n = 5; M.grade(n, n, (u, v) => { const x = mix(p, 1 - p, u / (n - 1)), w = mix(p, 1 - p, v / (n - 1)), e = Math.min(u, n - 1 - u, v, n - 1 - v); return [at(x, w, D2), N(t0 + x * cw), x, 1 - w, [0.54, 0.82, 0.94][e] * luz(x)]; }, null, cor); }
+          { const p = bq + dg, n = 5; M.grade(n, n, (u, v) => { const x = mix(p, 1 - p, u / (n - 1)), w = mix(p, 1 - p, v / (n - 1)), e = Math.min(u, n - 1 - u, v, n - 1 - v); const t = uv(x, w); return [at(x, w, D2), N(t0 + x * cw), t[0], t[1], [0.54, 0.82, 0.94][e] * luz(x)]; }, null, cor); }
           // (the steps' sides, facing the coffer's middle)
           const degrau = (p, h0, h1, c0v, c1v) => { for (const k of [0, 1]) { const x = k ? 1 - p : p, tg = Tg(t0 + x * cw), nn = tg.map(c => (k ? -c : c)), l = (1 - 2 * p) * cd;
               MR.grade(2, 2, (u, v) => { const w = u ? 1 - p : p; const t = TR ? [(u ? 0.5 : -0.5) * l / (TR.trim.len * (h1 - h0) / TR.trim.h), mix(TR.trim.v[0], TR.trim.v[1], v ? 0.99 : 0.01)] : [x + (k ? -1 : 1) * (v ? 0.035 : 0), 1 - w]; return [at(x, w, v ? h1 : h0), nn, t[0], t[1], v ? c1v : c0v]; }, null, cor);
@@ -128,6 +132,15 @@
         for (const [n, dn, v, dv] of C) { const H = dv * 2; const uv = T.trim ? (s, k) => [(s - L / 2) / (T.trim.len * H / T.trim.h), mix(T.trim.v[0], T.trim.v[1], k ? 0.996 : 0.004)] : T.mural ? (s, k) => [mix(T.mural.uv[0], T.mural.uv[2], s / L), mix(T.mural.uv[1], T.mural.uv[3], k)] : (s, k) => [s / T.tile.m[0], (k * H + dn) / T.tile.m[1]];
           M.grade(ts.length, 2, (i, j) => { const s = ts[i], k = j ? dv : -dv, e = uv(s, j); return [[0, 1, 2].map(c => a[c] + t[c] * s + n[c] * dn + v[c] * k), n, e[0], e[1], n[1] < -0.5 ? 0.82 : 1]; }, null, cor); }
         if (q.pontas) for (const [o, s] of [[a, -1], [b, 1]]) M.grade(2, 2, (i, j) => { const e = [0, 1, 2].map(c => o[c] + r[c] * (i ? w : -w) + u[c] * (j ? h : -h)); const k = T.trim ? [i * 0.05, mix(T.trim.v[0], T.trim.v[1], j ? 0.7 : 0.3)] : T.mural ? [i, j] : [i * sec[0] / T.tile.m[0], j * sec[1] / T.tile.m[1]]; return [e, t.map(c => c * s), k[0], k[1], 0.9]; }, null, cor); }); };
+
+    // ---- bars across a window (never a door), in the thickness of its wall, where no arm goes by: upright every passo, a flat band every faixa of
+    // height; the metal is the recipe's cor (iron only where its people has iron)
+    K.grade = function (lf, v, q) {
+      const F = lado(lf); q = q || {}; if (!F || !v || v.tipo !== 'janela' || !pinta({ tile: q.tile || 'liso' })) return false; const e = (q.sec || 0.026) / 2, f = q.fundo || 0.09, L = v.u1 - v.u0, H = v.y1 - v.y0, n = Math.max(2, Math.round(L / (q.passo || 0.2))), m = Math.max(2, Math.round(H / (q.faixa || 0.6)));
+      const bar = (u0, u1, y0, y1, r, faces) => { const a = pt(F, u0, y0, -f - r), b = pt(F, u1, y1, -f + r), x = Math.abs(F.n[0]) > 0.5; K.bloco([Math.min(a[0], b[0]), y0, Math.min(a[2], b[2]), Math.max(a[0], b[0]), y1, Math.max(a[2], b[2])], { tile: q.tile || 'liso', cor: q.cor, corte: 'olho', faces: faces === 'alto' ? 'xXzZ' : x ? 'xXyY' : 'zZyY' }); };
+      for (let i = 1; i < n; i++) { const u = v.u0 + L * i / n; bar(u - e, u + e, v.y0, v.y1, e, 'alto'); } for (let j = 1; j < m; j++) { const y = v.y0 + H * j / m; bar(v.u0, v.u1, y - e * 1.5, y + e * 1.5, e * 0.6); }
+      (ob.grades = ob.grades || []).push({ lado: lf, vao: v, fundo: f, sec: e * 3 }); return true;
+    };
 
     // ---- the hall open to its rafters: the two slopes from the walls to the ridge, the walls' faces taken up to them over the eaves
     if (S.telhado === undefined) S.telhado = S.p && S.m ? Sa.telhado(S.p, S.m, S) : null; const Te = S.telhado; const Pt = (u, y, v) => (Te.ao === 'x' ? [u, y, v] : [v, y, u]), hT = v => (Te.ao === 'x' ? Te.y(0, v) : Te.y(v, 0));

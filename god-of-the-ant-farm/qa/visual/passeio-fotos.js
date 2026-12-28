@@ -61,7 +61,9 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
   for (let k = 0; k < Math.min(N, total); k++) {
     for (const lugar of (process.env.LUGARES || 'trono').split(',')) {
       await page.evaluate(l => { const e = document.querySelector(`.ps-chips button[data-l="${l}"]`); if (e) e.click(); }, lugar);
-      await anda('false', 4); if (k === 0) await foto('passeio-titulo'); await vista(`passeio-${k}-${lugar}`, k > 0); r = await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`${lugar}-${k}`); await foto(`passeio-${k}-${lugar}`);
+      await anda('false', 4); if (k === 0) await foto('passeio-titulo');
+      // (the front was seen on the way in: a first view comes once a place, and never again — T-2530)
+      if (lugar === 'fora') { r = await anda('G.Passeio.filmando()', 90); if (r.ok) bad.push(`passeio-${k}-fora: a primeira vista veio outra vez`); } else await vista(`passeio-${k}-${lugar}`, k > 0); r = await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`${lugar}-${k}`); await foto(`passeio-${k}-${lugar}`);
       // (the realm's map, D-1308: asked for in the bar, close over the sheet, then the whole of it; a key and the eye is back)
       if (lugar === 'conselho') { const tem = await page.evaluate(() => { const e = document.querySelector('.ps-chips [data-p="mapa"]'); if (!e) return false; e.click(); return true; }); if (!tem) { bad.push(`${lugar}-${k}: sem o «Ver o mapa»`); continue; }
         r = await anda('G.Passeio.filmando() && G.Passeio.filmando().t > G.Passeio.filmando().planos[0].s * 0.66', 500); if (!r.ok) bad.push(`${lugar}-${k}: o olho não chegou ao mapa`); await foto(`passeio-${k}-mapa-de-perto`);

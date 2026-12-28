@@ -77,8 +77,14 @@ G.Nobre3D.receive('grego', {
 - **`trims`** — faixas horizontais de uma figura que se repete ao longo de u: `v` de baixo a cima, `h` a altura em metros, `len` os
   metros de uma repetição. **v = 0 é o pé da figura** (o `flipY` do three).
 - **`tiles`** — a figura inteira se repete a cada `m` metros. **`murais`** — um retângulo da figura, com o seu tamanho em metros.
-- **O orçamento de um povo:** 14 MB de arquivo ao todo (salão, conselho, fachada, templo; D-1288). Trono ≤ 20 mil triângulos; coluna inteira ≤ 9
-  mil; estátua ≤ 12 mil; os outros ≤ 6 mil. A sala inteira ≤ 350 mil triângulos e ≤ 45 chamadas de desenho.
+- **Os grupos (D-1206).** O pacote de um povo tem um primeiro grupo, sem nome — os salões, as fachadas, os templos —, que toda casa vestida pede, e outros
+  que só algumas salas desenham: hoje um, **`corte`**, o do palácio vivido (o banquete, o tesouro, o gabinete, o arquivo), em `js/nobre-<povo>-corte.js`
+  (`-corte-p2.js`…), cada arquivo com o seu `g: 'corte'`. A oficina escreve nele com `Pacote('grego', 'corte')` ou `Atelie('grego', grupo='corte', …)`. Quem o
+  pede é a sala: a receita diz `banquete.grupo = 'corte'`, e o motor o traz quando uma dessas salas abre; os salões vestem-se antes, sem esperar, e a sala
+  entra quando ele chega. Uma peça do grupo pode vestir as figuras do primeiro (um leito com o bronze dos salões); nunca o contrário.
+- **O orçamento de um povo:** 14 MB de arquivo no primeiro grupo (salão, conselho, fachada, templo; D-1288) e 6 MB no `corte`. Trono ≤ 20 mil triângulos; coluna inteira ≤ 9
+  mil; estátua ≤ 12 mil; o que pode ser o herói de uma sala do palácio vivido (a cratera, a harpa, o biombo, a parede das taças, o aparador, a arca, o cofre, a estante, o leito, a cama) ≤ 9 mil; os outros ≤ 6 mil. A sala inteira ≤ 350 mil triângulos e ≤ 45 chamadas de desenho; só vão à placa as salas
+  que o olho alcança (D-1207).
 
 ## 4. O material nobre — `G.Nobre3D` (V1)
 

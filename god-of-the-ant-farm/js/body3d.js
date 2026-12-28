@@ -136,8 +136,8 @@ vec3 b3cloth(vec3 P, vec3 p) {
   // (a skirt's panels turn about the line of the hips: a point blended between two of them keeps its distance from that
   // line — two frames far apart, blended, drew it in toward the hips: sitting, the cloth sank into the lap and the seat)
   if (!cape) { int row = int(aRow + 0.5); vec4 q0 = texelFetch(uBody, ivec2(0, row), 0), q1 = texelFetch(uBody, ivec2(1, row), 0), q2 = texelFetch(uBody, ivec2(2, row), 0);
-    vec3 hc = vec3(q0.y, q1.y, q2.y) * 0.88 + vec3(q0.w, q1.w, q2.w), hx = normalize(vec3(q0.x, q1.x, q2.x)), hr = P - hc; float hp = dot(hr, hx); vec3 hq = hr - hx * hp;
-    float hl = length(hq), hw = length(vec2(p.y - 0.88, p.z)) * s; if (hl > 1e-4 && hl < hw) P = hc + hx * hp + hq * (hw / hl); }
+    vec3 hc = vec3(q0.y, q1.y, q2.y) * B3_HIPY + vec3(q0.w, q1.w, q2.w), hx = normalize(vec3(q0.x, q1.x, q2.x)), hr = P - hc; float hp = dot(hr, hx); vec3 hq = hr - hx * hp;
+    float hl = length(hq), hw = length(vec2(p.y - B3_HIPY, p.z)) * s; if (hl > 1e-4 && hl < hw) P = hc + hx * hp + hq * (hw / hl); }
   // (how free the point is: 0 where it is held — the yoke, the waist —, 1 at the hem)
   float w = z == 7 ? clamp((1.40 - p.y) / 0.85, 0.0, 1.0) : clamp((0.98 - p.y) / 0.85, 0.0, 1.0); w = w * w * (3.0 - 2.0 * w);
   float t = uTime + m.z, sp = min(m.y, 6.0);
@@ -449,11 +449,11 @@ vec3 b3paint() {
   float neckY = 1.486 - (0.03 + A.y) * smoothstep(0.0, 0.07, p.z); float rn = length(vec2(p.x, p.z + 0.008));
   if (p.y > 1.565 || (p.y > neckY && rn < 0.07 + A.y * 0.9)) { b3sk = 1.0; return b3face(p, skin); }
   // the arms, as modelled (open from the body by the bind's roll): how far down the arm, how far from its axis
-  vec3 S = vec3(sd * 0.235, 1.44, 0.0); vec3 Dd = vec3(sd * B3_SR, -B3_CR, 0.0);
+  vec3 S = vec3(sd * B3_SHX, B3_SHY, 0.0); vec3 Dd = vec3(sd * B3_SR, -B3_CR, 0.0);
   vec3 ap = p - S; float t = dot(ap, Dd); float rad = length(ap - Dd * t);
   bool bare = St.x > 0.5;
   if (t > 0.03 && rad < 0.11) {
-    if (t > 0.585 || t > A.x) { b3sk = 1.0; return skin; }
+    if (t > B3_ARM || t > A.x) { b3sk = 1.0; return skin; }
     if (bare) { b3sk = 1.0; return skin; }
     vec3 c = cloth; float tb = (A.x - t) / 0.022; b3fk = 1.0;
     if (tb < 1.0 && A.x < 0.58) c = b3band(trim, atan(ap.z, dot(ap, vec3(sd * B3_CR, B3_SR, 0.0))) * 1.9, tb, St.y);
@@ -494,7 +494,7 @@ vec3 b3paint() {
   // feet: shoes, sandals or bare
   if (St.w > 0.5 && p.y > (St.w > 1.5 ? B3_HEML : B3_HEMC) + 0.03) { b3fk = 1.0; return b3skirtc(p); }
   vec3 c = A.w > 0.5 ? b3cl(b3T(7).rgb, 1.0, p) : skin; b3fk = A.w > 0.5 ? 1.0 : 0.0;
-  if (A.w > 1.5 && p.y < 0.43 && p.y > A.z) { float lx = p.x - sd * 0.095; float ang = atan(p.z, lx); float w = fract(p.y * 34.0 + ang * 0.42); c = mix(trim * 0.85, trim * 1.1, step(0.5, w)) * (0.86 + 0.14 * smoothstep(0.0, 0.18, abs(w - 0.5))); }
+  if (A.w > 1.5 && p.y < 0.43 && p.y > A.z) { float lx = p.x - sd * B3_HIPX; float ang = atan(p.z, lx); float w = fract(p.y * 34.0 + ang * 0.42); c = mix(trim * 0.85, trim * 1.1, step(0.5, w)) * (0.86 + 0.14 * smoothstep(0.0, 0.18, abs(w - 0.5))); }
   if (p.y < A.z) {
     vec3 bt = b3cl(b3T(8).rgb, 3.0, p); c = bt; b3fk = 1.0;
     if (A.z > 0.12 && A.z - p.y < 0.018) c = bt * 1.18; // (the boot's cuff)
@@ -513,7 +513,8 @@ vec3 b3paint() {
     const fd = D.face || { lid: [0.6109, 0.6632, 1.117], eyes: [[0.037, 1.7036, 0.089]] };
     const Fe = G.Feicao, NTs = Fe && Fe.NT ? Fe.NT : 0, KB = Fe && Fe.KIND ? Fe.KIND.corpo : [0, 0];
     const RX = G.Rosto ? G.Rosto.IDX : { cry: 16, pale: 19 }; const chi = k => '#define B3_CH_' + k.toUpperCase() + '_T ' + (44 + (RX[k] >> 2)) + '\n#define B3_CH_' + k.toUpperCase() + '_C ' + (RX[k] & 3) + '\n';
-    const pb = chi('cry') + chi('pale') + chi('sweat') + '#define PB ' + PB + '\n#define B3_WT ' + WT + '\n#define B3_MW ' + MW + '\n#define B3_NT ' + NTs + '\n#define B3_K0 ' + KB[0] + '\n#define B3_K1 ' + KB[1] + '\n#define B3_LIDU ' + fd.lid[0].toFixed(5) + '\n#define B3_EYEY ' + fd.eyes[0][1].toFixed(5) + '\n#define B3_CHEST ' + B3.CHEST + '\n#define B3_THL ' + D.bones.indexOf('thL') + '\n#define B3_THR ' + D.bones.indexOf('thR') + '\n#define B3_HPL ' + D.bones.indexOf('hpHL') + '\n#define B3_HPR ' + D.bones.indexOf('hpHR') + '\n#define B3_SR ' + Math.sin(D.roll).toFixed(6) + '\n#define B3_CR ' + Math.cos(D.roll).toFixed(6) + '\n#define B3_HEMC ' + hem.saiaC.toFixed(4) + '\n#define B3_HEML ' + hem.saiaL.toFixed(4) + '\n#define B3_HEMK ' + hem.cape.toFixed(4) + '\n';
+    const MD = G.Esqueleto.HOJE.MED, f5 = (n, x) => '#define ' + n + ' ' + x.toFixed(5) + '\n'; // (the places of the joints as modelled: D-1461)
+    const pb = f5('B3_SHX', MD.ombroX) + f5('B3_SHY', MD.ombroY) + f5('B3_HIPX', MD.quadrilX) + f5('B3_HIPY', MD.quadrilY) + f5('B3_ARM', MD.bracoTodo - 0.005) + chi('cry') + chi('pale') + chi('sweat') + '#define PB ' + PB + '\n#define B3_WT ' + WT + '\n#define B3_MW ' + MW + '\n#define B3_NT ' + NTs + '\n#define B3_K0 ' + KB[0] + '\n#define B3_K1 ' + KB[1] + '\n#define B3_LIDU ' + fd.lid[0].toFixed(5) + '\n#define B3_EYEY ' + fd.eyes[0][1].toFixed(5) + '\n#define B3_CHEST ' + B3.CHEST + '\n#define B3_THL ' + D.bones.indexOf('thL') + '\n#define B3_THR ' + D.bones.indexOf('thR') + '\n#define B3_HPL ' + D.bones.indexOf('hpHL') + '\n#define B3_HPR ' + D.bones.indexOf('hpHR') + '\n#define B3_SR ' + Math.sin(MD.roll).toFixed(6) + '\n#define B3_CR ' + Math.cos(MD.roll).toFixed(6) + '\n#define B3_HEMC ' + hem.saiaC.toFixed(4) + '\n#define B3_HEML ' + hem.saiaL.toFixed(4) + '\n#define B3_HEMK ' + hem.cape.toFixed(4) + '\n';
     const TEX = !!(G.Ground3D && G.Ground3D.texGLSL && G.Ground3D.U3 && G.TEX3D && G.TEX3D.wool && G.TEX3D.linen && G.TEX3D.leather); // (the materials' stack, where the 3D has it)
     mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     mat.onBeforeCompile = sh => {
@@ -580,7 +581,7 @@ vec3 b3paint() {
   };
   // the bind: the rig in the pose the meshes were modelled in; its frames inverted turn a modelled point into one of the bone
   function bind() {
-    const P3 = G.People3D; const pose = Object.assign(G.Anim3D.POSE0(), { elL: 0, elR: 0, knL: 0, knR: 0, shLr: D.roll - 0.05, shRr: -(D.roll - 0.05) });
+    const P3 = G.People3D, MD = G.Esqueleto.HOJE.MED; const pose = Object.assign(G.Anim3D.POSE0(), { elL: 0, elR: 0, knL: 0, knR: 0, shLr: MD.roll - 0.05, shRr: -(MD.roll - 0.05) });
     let R = P3.rig(0, 0, 0, Math.PI / 2, pose, { s: 1, bind: true });
     // (the face's bones in the bind: the head's frame moved to each one's hinge — the jaw's, each eye's centre)
     if (FB) { const h = new THREE.Vector3().setFromMatrixPosition(R[B3.HEAD]); FOFF = FACE_BONES.map(n => { const q = n === 'jaw' ? D.face.jaw : D.face.eyes[n.endsWith('L') ? 0 : 1]; return new THREE.Matrix4().makeTranslation(q[0] - h.x, q[1] - h.y, q[2] - h.z); });
