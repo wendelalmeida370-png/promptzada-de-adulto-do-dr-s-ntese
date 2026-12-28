@@ -146,9 +146,10 @@
   // one with a bow — the same numbers for the pose and for the path of the thing held)
   function reachDepth(H, L, hy, w) { const q = G.clamp((1.05 - hy) / 0.85, 0, 1) * G.smooth(0, 1, w); const hv = H ? G.clamp(H.kg / (28 * (L.str || 1)), 0, 1) : 0; return { q, sq: q * (0.75 + 0.25 * hv), bw: q * (1 - 0.35 * hv) }; }
   Anim.reachDepth = reachDepth;
-  // (how far the head leans from a load on the shoulder: none from what is narrow, ten degrees from a bale — by the width it
-  // has across once its long side lies along the body: L-2854)
-  Anim.foraDaCarga = H => { const z = H.size, a = Math.max(z[0], z[1], z[2]), w = a === z[2] || a !== z[0] ? z[0] : z[2]; return G.clamp((w - 0.15) * 0.65, 0, 0.18); };
+  // (how far the head leans from a load on the shoulder: none from what is narrow, ten degrees from a net — by the width it has across
+  // once its long side lies along the body —, and as much more, up to twenty, as keeps the thing on the shoulder: P3.ombroLado, L-2854)
+  Anim.foraDaCarga = (H, L) => { const P3 = G.People3D; return L && P3 && P3.ombroLado ? P3.ombroLado(L, H) : G.clamp((largo(H.size) - 0.15) * 0.65, 0, 0.18); };
+  const largo = Anim.largo = z => { const a = Math.max(z[0], z[1], z[2]); return a === z[2] || a !== z[0] ? z[0] : z[2]; }; // (the width across the body of a thing laid along it)
   Anim.hold = function (want, L, st, t, sp) {
     const walk = st === 'walk' || st === 'carryWalk' || st === 'run' || st === 'sneak' || st === 'wade';
     // (a crate between two, at the hips: both hands of each on their end of it — the rig's — and the step a little heavier)
@@ -162,7 +163,7 @@
       if (g === 'peito' || g === 'abraco' || g === 'bracos') { add('lean', -0.06 - 0.11 * k); add('knL', 0.07 * k); add('knR', 0.07 * k); add('neck', -0.05); add('crouch', 0.015 * k); }
       else if (g === 'baixo') { add('lean', -0.1 - 0.14 * k); add('knL', 0.14 * k); add('knR', 0.14 * k); add('crouch', 0.04 * k); }
       else if (g === 'costas') { add('lean', 0.16 + 0.2 * k); add('neck', -0.12); add('knL', 0.1 * k); add('knR', 0.1 * k); }
-      else if (g === 'ombro') { const q = 1 - (r ? G.smooth(0, 1, r.w) : 0); add('headR', -Anim.foraDaCarga(H) * q); add('tilt', -0.05 * k * q); add('sway', -0.05 * k); add('lean', 0.02 + 0.03 * k); add('knL', 0.04 * k); add('knR', 0.04 * k); }
+      else if (g === 'ombro') { const q = 1 - (r ? G.smooth(0, 1, r.w) : 0); add('headR', -Anim.foraDaCarga(H, L) * q); add('tilt', -0.05 * k * q); add('sway', -0.05 * k); add('lean', 0.02 + 0.03 * k); add('knL', 0.04 * k); add('knR', 0.04 * k); }
       else if (g === 'cabeca') { want.lean = (want.lean || 0) * 0.3; want.neck = 0; want.twist = (want.twist || 0) * 0.4; want.lookY = 0; }
       else if (g === 'lado') { want.shRp = 0.04 + (walk ? Math.sin((t || 0)) * 0.03 : 0); want.shRr = -0.2 - 0.07 * k; want.elR = 0.1; add('sway', -0.1 * k); }
       if (walk) want.bob = (want.bob || 0) * (1 - 0.32 * Math.min(1, k));

@@ -1141,6 +1141,7 @@
       // (the hands: an act's own reach for a point of the world; a load waiting on the ground while the hands work at something)
       const a = b.act; L.reach = a && a.reach ? a.reach(a) : null;
       if (L.held && a && HANDS_AT.has(a.anim)) L.held = P3.setDown(L.held);
+      if (P3.abreCostas) P3.abreCostas(b, L, rdt);
       b.L = L;
       // (and what the body's animator reads: this frame's motion — the pose is made in the frame drawn, from it: 20a)
       const D = G.Anim3D && G.Anim3D.drive ? frameDrive(v, L, rdt, f) : null;
