@@ -199,6 +199,7 @@
     if (b.kills) bits.push(`${b.kills} ${b.kills > 1 ? 'inimigos mortos' : 'inimigo morto'}`);
     if (b.captives) bits.push(`${b.captives} ${b.captives > 1 ? 'cativos' : 'cativo'}`);
     if (loot) bits.push(`${loot} em saque`);
+    for (const k in b.loot) if (!MAT[k] && b.loot[k] >= 1) bits.push(`${Math.round(b.loot[k])} de ${mat(k)}`); // (the silver, the drink of a tavern's shelf)
     if (b.lost) bits.push(`${b.lost} ${b.lost > 1 ? 'guerreiros perdidos' : 'guerreiro perdido'}`);
     log(`${b.retreat ? 'Derrotado, o' : 'O'} ataque de ${f.name}${set ? ' a ' + set.name : en ? ' contra ' + en.name : ''} terminou${bits.length ? ': ' + bits.join(', ') : ''}.`, 'war', set ? set.cx : undefined, set ? set.cy : undefined);
   };
@@ -823,6 +824,9 @@
       }
     }
   }
+  // what a band carries off before the food: the stuff of its own people's money, if the enemy's store keeps any — the silver «of the sack»
+  // of the peoples that pay in it (planos/moeda.md, ORIGEM.md 3b) —, one raider's load to a band. Who knows no coin passes it by. Pure
+  function prize(b, en) { const Di = G.Dinheiro, k = Di ? Di.do(b.fac).k : null; return k && Di.quer(b.fac, k) && !(b.loot[k] > 0) && G.Depot.free('f:' + en.id, k) >= 1 ? k : null; }
   function attackActions(v, t, b, set, dt, H) {
     const S = G.S; const en = G.Fac.get(b.enemy);
     // walls first: batter the gate until it gives
@@ -873,10 +877,12 @@
     // (a barred shelter with people in it: the raider who loots or hunts may force its door — D-814)
     for (const sh of Wr.shelters) if (sh.force && sh.force(v, t, b, set, dt, H)) return;
     // loot the stores
-    if ((b.goal === 'saque' || b.goal === 'captura' || b.goal === 'massacre') && !v.carry && en && en.stock.food + en.stock.wood + en.stock.stone >= 1) {
+    if ((b.goal === 'saque' || b.goal === 'captura' || b.goal === 'massacre') && !v.carry && en && (en.stock.food + en.stock.wood + en.stock.stone >= 1 || prize(b, en))) {
       const drop = G.Village.nearestDropoff(set.cx, set.cy, set.id);
       if (drop && drop.set === set.id) {
         if (goFront(v, t, drop, dt, H)) {
+          const q = prize(b, en), D = G.Depot; const pn = q ? Math.floor(Math.min(6, D.free('f:' + en.id, q), D.strength(v) / D.weight(q, 1)) + 1e-6) : 0;
+          if (pn >= 1 && D.move('f:' + en.id, 'v:' + v.id, q, pn, { code: 'saque', by: v.id }).ok) { b.loot[q] = (b.loot[q] || 0) + pn; G.Vg.emote(v, 'happy', 1.5); t.dest = null; return; }
           const k = en.stock.food >= 3 ? 'food' : en.stock.stone >= 3 ? 'stone' : 'wood';
           const n = Math.min(Math.floor(en.stock[k]), 6);
           if (n > 0) { en.stock[k] -= n; v.carry = { k, n }; if (G.Origem) G.Origem.carried('f:' + en.id, 'v:' + v.id, k, n); b.loot[k] += n; G.Vg.emote(v, 'happy', 1.5); } // (the loot keeps where it came from: 20h)

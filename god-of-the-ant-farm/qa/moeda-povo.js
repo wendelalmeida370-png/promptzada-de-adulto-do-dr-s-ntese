@@ -17,6 +17,8 @@
 //  d13 a primeira vez: quem já tem um tesouro de moedas de outros faz ainda assim o seu primeiro lote; e quem é chamado quando o cobrador não pode
 //  d14 um preço só: em todo povo e todo bem, a banca, o atacado, o piso, o empréstimo e o que se dá em troca pelo mesmo G.Dinheiro.preco
 //  d15 o que se conta é o que se pagou: o tributo da paz com o armazém cheio, a fala do suborno sem moeda
+//  d16 a prata do saque: de um bando que saqueia, o primeiro a chegar ao armazém leva a prata que o inimigo tem — só de um povo que paga em
+//      prata e sabe a moeda —, os outros a comida; pelo livro até o armazém de casa, e a crônica o diz
 //  d10 nada do nada: num mundo de dez anos, toda moeda que nasceu nasceu do material, e a soma das moedas do mundo fecha com o livro
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/feicao.js'] });
 const D = G.Depot, E = G.Eco, V = G.Village, Di = G.Dinheiro;
@@ -160,6 +162,21 @@ parte('d15', () => {
   };
   const s = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'story-secrets.js'), 'utf8'), sp = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'story-politics.js'), 'utf8'); const rico = suborno(true), seco = suborno(false); const fala = /sem \? 'tt-visita' : 'tt-comprad'/.test(s) && /sem \? 'tt-recado' : 'tt-moedas'/.test(s) && /w\.pago === 0 \? 'tt-visita' : 'tt-comprad'/.test(sp) && /K\('tt-visita'/.test(sp);
   ok('d15 o suborno', rico.pago === 1 && rico.casa === 12 && seco.pago === 0 && seco.casa === 0 && seco.feito === 1 && fala, `irmandade com dinheiro: ${JSON.stringify(rico)}; sem: ${JSON.stringify(seco)}; a história sem moeda conta a visita: ${fala}`);
+});
+
+parte('d16', () => {
+  const saque = sabe => {
+    M.novo({ seed: 7, type: 'continente', size: 64, tribes: 2, civs: ['nordico', 'romano'] }); M.viver(2); const S = G.S; paz(S); const [N, R] = ['nordico', 'romano'].map(c => [...S.factions.values()].find(q => q.civ === c)); const alvo = G.Fac.capitalOf(R.id), casa = G.Fac.capitalOf(N.id); if (sabe) G.Civ.learn(N, 'moeda', 'prova'); N.stock.prata = 0; R.stock.prata = 5; R.stock.food = 80; N.stock.food = 40;
+    const r = G.Fac.rel(N.id, R.id); r.met = true; r.st = 'guerra'; const homens = [...S.villagers.values()].filter(v => v.set === casa.id && v.age >= 18 && v.age < 50 && D.strength(v) > 5).slice(0, 3); const b = G.War.makeBand(N, R, alvo, homens, 'saque', { from: casa.id }); b.st = 'ataque'; b.reached = true;
+    // (the raiders at the door of the store, their arms empty; the town's own people a long walk away: the case is the load, not the fight)
+    const leva = p => { for (const v of S.villagers.values()) if (v.set === alvo.id) { G.Vg.endTask(v); v.x = p.cx + 0.5; v.y = p.cy + 0.5; v.path = null; } }; leva(casa); const loja = V.nearestDropoff(alvo.cx, alvo.cy, alvo.id), [fx, fy] = V.frontTile(loja);
+    homens.forEach((v, i) => { if (v.carry) D.use('v:' + v.id, v.carry.k, v.carry.n, { code: 'prova', mine: true, part: true }); v.x = fx + 0.3 + i * 0.2; v.y = fy + 0.5; v.path = null; }); linhas.length = 0; for (let i = 0; i < 40 && !homens.every(v => v.carry); i++) M.viver(0.5);
+    const maos = homens.map(v => (v.carry ? `${v.carry.n} de ${v.carry.k}` : 'nada')), prata = homens.filter(v => v.carry && v.carry.k === 'prata'), tomou = linhas.filter(e => e[8] === 'saque' && e[5] === 'prata' && e[3] === 'f:' + R.id).map(e => e[6]), diz = prata.length ? G.War.taskText(prata[0], prata[0].task) : '';
+    leva(alvo); b.st = 'retorno'; b.t = 0; for (const v of homens) { v.x = casa.cx + 0.5; v.y = casa.cy + 0.5; v.path = null; v.task.dest = null; } for (let i = 0; i < 60 && homens.some(v => v.task && v.task.type === 'band'); i++) M.viver(0.5); if (G.War.bands.has(b.id)) G.War.disband(b); const cr = S.history.slice(-6).map(h => h.txt).find(t => /terminou/.test(t)) || '';
+    const chegou = linhas.filter(e => e[8] === 'saque' && e[5] === 'prata' && e[4] === 'f:' + N.id).reduce((s, e) => s + e[6], 0); return { maos, prata: prata.length, tomou, resta: R.stock.prata, casa: N.stock.prata, chegou, diz, cr, q: bad() };
+  };
+  const a = saque(true), z = saque(false);
+  ok('d16 a prata do saque', a.prata === 1 && a.maos.filter(x => /food/.test(x)).length === 2 && a.tomou.length === 1 && a.tomou[0] >= 1 && a.resta === 5 - a.tomou[0] && a.casa === a.tomou[0] && a.chegou === a.tomou[0] && /Saqueando prata/.test(a.diz) && a.cr.includes(`${a.tomou[0]} de prata`) && z.prata === 0 && !z.tomou.length && z.resta === 5 && !a.q.length && !z.q.length && M.limpo(), `quem paga em prata: ${a.maos.join(', ')} — «${a.diz}» —, e ${a.chegou} de prata no armazém de casa; «${a.cr}»; quem não sabe a moeda: ${z.maos.join(', ')}${a.q.concat(z.q).slice(0, 2).map(x => ' — ' + x.msg).join('')}`);
 });
 
 parte('d6', () => {

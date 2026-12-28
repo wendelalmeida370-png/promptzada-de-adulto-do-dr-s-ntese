@@ -149,6 +149,8 @@ dinheiro: troca coisa por coisa** (`E.coinage` = a arte **e** o material tido, `
 - **Nenhuma moeda nasce do nada** (regra 661): a renda da terra, a comissão da casa mercante, o suborno, as moedas das histórias e o
   soldo atrasado saem de um tesouro ou de uma casa (antes nasciam: L-2411). O que nasce: o dinheiro feito do material, e a mão do deus
   (a chuva de moedas; o ouro dela achado sob uma obra).
+- **O saque** (`js/war.js` `prize`, T-2313): de um bando que saqueia, o primeiro a chegar ao armazém do inimigo leva o material do dinheiro
+  do povo dele, se o inimigo tem — uma carga por bando, pelo livro (`saque`), às mãos dele e daí ao armazém de casa (`G.Vg.spoils`).
 - **O tesouro só mexe pelo livro** (T-063 fechado, regra 660): `tributo-cerco`, `tributo-paz`, `soldo-atrasado`, `ouro-achado`, `bandidos`,
   `resgate`, `achado`, `tumulo`, `dragao`.
 - **O que cada povo preza** (`G.Dinheiro.APRECO`, puro): o ouro e a prata primeiro; o asteca põe as penas (e o jade, quando houver) acima
