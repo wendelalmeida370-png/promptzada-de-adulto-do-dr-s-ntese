@@ -89,8 +89,19 @@
     dada = false; // (said once)
   }
   R3.Q = () => qc || (qc = Object.assign({}, QUAL[R3.q] || QUAL.media, over));
-  R3.setQuality = function (k) { if (!QUAL[k]) return; dada = false; R3.q = k; over = {}; qc = null; try { localStorage.setItem('gotaf-3dq', k); localStorage.removeItem('gotaf-3dover'); } catch (e) { } if (renderer) applyQuality(); };
-  R3.setOver = function (k, v) { if (!(k in QUAL.media) || !Number.isFinite(v)) return; dada = false; over[k] = v; qc = null; try { localStorage.setItem('gotaf-3dover', JSON.stringify(over)); } catch (e) { } if (renderer) applyQuality(); };
+  R3.setQuality = function (k) { if (!QUAL[k]) return; dada = false; antes = null; R3.q = k; over = {}; qc = null; try { localStorage.setItem('gotaf-3dq', k); localStorage.removeItem('gotaf-3dover'); } catch (e) { } if (renderer) applyQuality(); };
+  R3.setOver = function (k, v) { if (!(k in QUAL.media) || !Number.isFinite(v)) return; dada = false; antes = null; over[k] = v; qc = null; try { localStorage.setItem('gotaf-3dover', JSON.stringify(over)); } catch (e) { } if (renderer) applyQuality(); };
+  // (a quality for a while — the measure's of the machine, js/medida.js, and nobody else's: rule 567 —: what the player chose stays written as it was and
+  // comes back whole with null, the hand-made changes with it, and the picture nobody chose still nobody's; a choice made meanwhile is the one that counts)
+  let antes = null;
+  R3.porAgora = function (k) {
+    if (k ? !QUAL[k] : !antes) return; const de = JSON.stringify([R3.q, over]);
+    if (k) { if (!antes) antes = { q: R3.q, over, dada }; R3.q = k; over = {}; dada = false; } else { R3.q = antes.q; over = antes.over; dada = antes.dada; antes = null; } qc = null;
+    if (renderer && JSON.stringify([R3.q, over]) !== de) applyQuality();
+  };
+
+  // (all of a frame made and nothing painted: the picture stays as it was. The measure's too, for less than a second — the screen's own pace, which a picture that takes too long hides)
+  let calada = false; R3.cala = on => { calada = !!on; };
 
   let THREE = null, renderer = null, scene = null, camera = null, canvas = null;
   let skyU = null; // (the sky's uniforms — G.Ceu3D's —: what reflects the sky reads them)
@@ -720,6 +731,7 @@
   }
   R3.spillOf = () => spillOf(); // (for the proofs)
   // streaming: the near pictures within reach of the focus, nearest first, a few milliseconds a frame
+  let emFalta = false; R3.emFalta = () => emFalta; // (did the last frame leave ground near the body still to make: who measures waits for it — js/medida.js)
   function stream(fx, fz, budget) {
     const q = R3.Q(); const TL = G.Space.TILE; const R = q.near;
     const ccx = Math.floor(fx / TL / C), ccy = Math.floor(fz / TL / C);
@@ -741,13 +753,13 @@
     const keep = new Set(); const RK = (R + 1.5) * (R + 1.5);
     for (let dy = -R - 2; dy <= R + 2; dy++) for (let dx = -R - 2; dx <= R + 2; dx++) if (dx * dx + dy * dy <= RK) keep.add(ckey(ccx + dx, ccy + dy));
     if (sp.size) for (const k of [...keep]) { const o = sp.get(k); if (o) for (const ok of o) keep.add(ok); }
-    const t0 = performance.now(); let n = 0;
+    const t0 = performance.now(); let n = 0; emFalta = false;
     for (const [d2, cx, cy] of want) {
       const ch = chunks.get(ckey(cx, cy)); if (!ch) continue;
       if (!ch.near) { buildNear(ch); n++; }
       // (the ground round the body is looked at more often: a stone fallen beside it is under its feet at once — G.Space.stoneTop)
       else if (G.S.clock - ch.sigT > (d2 <= 2 ? 0.25 : 1.5)) { ch.sigT = G.S.clock; const s = sigOf(cx, cy); if (!sameSig(s, ch.sig)) { buildNear(ch, s); n++; } }
-      if (performance.now() - t0 > budget && n) break;
+      if (performance.now() - t0 > budget && n) { emFalta = true; break; }
     }
     // (and the near pictures kept beyond reach follow the world too, as slowly as the farther ones within it: kept as they were, a
     // house founded in one stood unbuilt in its picture, and a bank's water over its lot, while the body stayed away — the
@@ -845,7 +857,7 @@
     shadeInsides();
     // (with the eye in a room, the town only where it is seen through the room's openings: the rest is not drawn this frame — D-708)
     const hid = portalCull(); escondidos = hid; quadroN++; if (ordem !== sala) { ordem = sala; renderer.setOpaqueSort(sala ? dentroPrimeiro : null); }
-    if (!(G.Post3D && G.Post3D.render(scene, camera))) renderer.render(scene, camera); // (the post-processing, where the quality has it)
+    if (!calada && !(G.Post3D && G.Post3D.render(scene, camera))) renderer.render(scene, camera); // (the post-processing, where the quality has it)
     escondidos = null; if (hid) for (const g of hid) g.visible = true;
     G.Medidor.termina(); R3.info = renderer.info;
     if (rdt > 0) R3.fps = R3.fps ? R3.fps * 0.95 + (1 / rdt) * 0.05 : 1 / rdt;
