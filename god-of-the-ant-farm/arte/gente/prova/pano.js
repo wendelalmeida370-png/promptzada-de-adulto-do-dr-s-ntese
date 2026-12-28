@@ -44,8 +44,9 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 		float larg = pnC.x > 0.0 && dg < 0.02 ? 0.0055 : 0.0125, st = d - larg, passo = s / 0.0066 + st * 95.0, vz = smoothstep( 0.9, 2.6, 0.0016 / max( length( fwidth( cm ) ), 1e-6 ) );
 		if ( d < 0.03 && pnRol < 0.5 ) { float sulco = exp( - st * st / 1.4e-6 ); float pt = ( 1.0 - smoothstep( 0.0014, 0.0024, abs( st ) ) ) * ( 1.0 - smoothstep( 0.2, 0.34, abs( fract( passo ) - 0.5 ) ) ); pnAO *= 1.0 - 0.30 * sulco; pt *= mix( 0.35, 1.0, vz ); c = mix( c, pnLin * 1.12, pt * 0.8 ); f2 = mix( f2, 1.0, pt * 0.7 ); }
 		// (the edge that hands and years have rubbed: paler, its nap gone, here and there almost through)
-		float gg = pnC.z * ( 1.0 - smoothstep( 0.0, 0.011, d + pnRol * 0.0 ) ) * ( 0.35 + 0.9 * pnR( s * 60.0 ) ); if ( pnRol > 0.5 ) gg = pnC.z * ( 0.5 + 0.5 * pnR( s * 60.0 ) ); c = mix( c, pnPal * 1.18, clamp( gg, 0.0, 0.85 ) );
+		float gg = pnC.z * ( 1.0 - smoothstep( 0.0, 0.011, d + pnRol * 0.0 ) ) * ( 0.28 + 0.6 * pnR( s * 60.0 ) ); if ( pnRol > 0.5 ) gg = pnC.z * ( 0.28 + 0.34 * pnR( s * 60.0 ) ); c = mix( c, pnPal * 1.12, clamp( gg, 0.0, 0.62 ) );
 		if ( pnRol > 0.5 && ! gl_FrontFacing ) pnAO *= 0.6;
+		if ( pnRol > 0.5 ) { f2 = mix( 1.0, f2, 0.22 ); inc *= 0.3; }   // (round the edge the cloth is one place of the picture drawn out: each thread was a white tooth there)
 		pnTon = c * f2; pnInc = inc;
 	}
 	diffuseColor.rgb = pnTon;
