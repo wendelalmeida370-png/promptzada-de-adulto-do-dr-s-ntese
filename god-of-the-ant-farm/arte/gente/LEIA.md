@@ -22,7 +22,9 @@ esculpe aqui as cabeças, os corpos e os bichos novos. Três regras de sempre: t
   inteiras na pele (`mechas_na_borda`); as pregas do pano são uma a uma (`H['pregas']`:
   onde, largura, fundura, de onde a onde, a queda, a forquilha); o cabelo dela é penteado num plano (da risca ao nó, da
   testa à nuca), como uma folha pintada, e assentado na cabeça (`penteado`, `poe_manto`). A malha sai fina do campo e é tecida de novo
-  em triângulos iguais (`trama.c`, `tece`): miúda no olho, na boca e nas mechas, larga na pele lisa e no pano.
-  `python arte/gente/cabeca.py PASTA [um|dois] [passo=.62] [teto=390000]` faz os dois bustos (vinte minutos cada com a máquina muito
-  ocupada, muito menos com ela livre; os modelos ficam fora do repositório). **`medidas.py`** mede os dois contra as medidas pedidas.
+  em triângulos iguais (`trama.c`, `tece`): miúda no olho, na linha da boca e nas mechas, larga na pele lisa e no pano. Nenhum triângulo
+  fica dobrado por cima do vizinho (`descola`, `desdobra`; o programa diz quantos): onde duas paredes quase se tocam, cada uma tem os seus
+  pontos. Quem precisa da forma lê o campo (`campo`, `pousa`), nunca esta malha.
+  `python arte/gente/cabeca.py PASTA [um|dois] [passo=.62] [teto=390000]` faz os dois bustos (a entrega é a de `passo=.66`; vinte
+  minutos cada com a máquina muito ocupada, muito menos com ela livre; os modelos ficam fora do repositório). **`medidas.py`** mede os dois contra as medidas pedidas.
 - **`criticas/`** — o parecer de quem não fez, volta por volta.
