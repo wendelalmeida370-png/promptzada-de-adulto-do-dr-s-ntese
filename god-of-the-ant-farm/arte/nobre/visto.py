@@ -69,17 +69,19 @@ def _diante(P, F, perto=.01):
     return np.concatenate(V), np.concatenate(G), np.concatenate(dono)
 
 
-def _olhos(lo, hi, roda, longe=False):
-    """Where the eyes stand round a box, what they look at and how wide: from all round, near and far, and with the nose on it (longe: from afar alone)."""
+def _olhos(lo, hi, roda, longe=False, anel=False):
+    """Where the eyes stand round a box, what they look at, how wide, and how many points make a hole to them: from all round, near and far, and with the
+    nose on it (longe: from afar alone). anel: and in three rings, the lowest a hair over the ground: under a hem one looks from the front, or not at all."""
     c = (lo + hi) / 2; R = np.linalg.norm(hi - lo) / 2
-    k = np.arange(roda) + .5; y = 1 - 2 * k / roda; a = k * 2.399963; D = np.stack([np.sqrt(1 - y * y) * np.sin(a), y, np.sqrt(1 - y * y) * np.cos(a)], 1); olhos = [(c + d * R * z, c, 2.3 / z) for z in ((3.2,) if longe else (1.25, 3.2)) for d in D]
+    k = np.arange(roda) + .5; y = 1 - 2 * k / roda; a = k * 2.399963; D = np.stack([np.sqrt(1 - y * y) * np.sin(a), y, np.sqrt(1 - y * y) * np.cos(a)], 1); olhos = [(c + d * R * z, c, 2.3 / z, 2 if longe else 8) for z in ((3.2,) if longe else (1.25, 3.2)) for d in D]
+    if anel: olhos += [(c + z * R * np.array([math.sin(g) * math.cos(h), math.sin(h), math.cos(g) * math.cos(h)]), c, 2.3 / z, 2) for z in ((8.,) if longe else (3.2, 8.)) for h in np.radians((4, 20, 45)) for g in np.arange(12) * math.pi / 6]
     for d in () if longe else D:  # (the nose on it: a hand from the box, looking in, and across; never less than three fingers off a sheet's own plane)
-        q = np.maximum(np.abs(d), 1e-6); t = (hi - lo) / 2 / q; m = np.argmin(t); t = t[m]; e = c + d * (t + max(.10, .05 / q[m])); olhos += [(e, c, 2.2), (e, c + np.array([-d[2], 0, d[0]]) * t * .7 - d * t * .3, 2.2)]
-    for e, alvo, campo in olhos:
+        q = np.maximum(np.abs(d), 1e-6); t = (hi - lo) / 2 / q; m = np.argmin(t); t = t[m]; e = c + d * (t + max(.10, .05 / q[m])); olhos += [(e, c, 2.2, 8), (e, c + np.array([-d[2], 0, d[0]]) * t * .7 - d * t * .3, 2.2, 8)]
+    for e, alvo, campo, k in olhos:
         if e[1] < CHAO:  # (there is no eye under the floor; and one that comes up inside the piece is none either)
             e = np.array([e[0], CHAO, e[2]])
             if (np.abs(e - c)[[0, 2]] < (hi - lo)[[0, 2]] / 2 + .06).all(): continue
-        z = w.nrm(e - alvo); x = np.cross([0, 1, 0], z); x = w.nrm(x) if np.linalg.norm(x) > 1e-6 else np.array([1., 0, 0]); yield e, np.stack([x, np.cross(z, x), -z], 1), min(campo, 2.2)
+        z = w.nrm(e - alvo); x = np.cross([0, 1, 0], z); x = w.nrm(x) if np.linalg.norm(x) > 1e-6 else np.array([1., 0, 0]); yield e, np.stack([x, np.cross(z, x), -z], 1), min(campo, 2.2), k
 
 
 def _foto(V, F, e, B, campo, lado):
@@ -91,35 +93,36 @@ def _foto(V, F, e, B, campo, lado):
 
 def olhadas(V, F, outro=None, roda=64, lado=512, avesso=False, longe=False):
     """The faces some eye meets first, as the card draws them (a face from behind is not there). avesso: those the game's own eye meets from behind before
-    any right one, by more than a speck — there it shows a hole; longe: only as it is seen from across the square, a hundred points tall."""
-    n0 = len(F); V, F = _junta([(V, F)] + ([outro] if outro else [])); T = V[F]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); q = V[F[:n0]].reshape(-1, 3); viu = np.zeros(len(F), bool)
-    if longe: lado = 128
-    for e, B, campo in _olhos(q.min(0), q.max(0), roda, longe):
+    any right one, by more than a speck — there it shows a hole —, each with the points of the largest; longe: only as it is seen from across the square."""
+    n0 = len(F); V, F = _junta([(V, F)] + ([outro] if outro else [])); T = V[F]; n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); q = V[F[:n0]].reshape(-1, 3); viu = np.zeros(len(F), np.int64 if avesso else bool)
+    for e, B, campo, fura in _olhos(q.min(0), q.max(0), roda, longe, avesso):
         if avesso and e[1] < min(ALTO, q[:, 1].max()): continue
         f = ((e - T[:, 0]) * n).sum(1) > 0; frente, tras = np.nonzero(f)[0], np.nonzero(~f)[0]; a, d = _foto(V, F[frente], e, B, campo, lado)
         if not avesso: viu[frente[np.unique(a[a >= 0])]] = True; continue
         b, h = _foto(V, F[tras], e, B, campo, lado); m = nd.binary_opening(((b >= 0) & (h < d - .002)).reshape(lado, lado), np.ones((2, 2))).ravel()  # (a hair's line is no hole)
-        if m.any(): u, k = np.unique(b[m], return_counts=True); viu[tras[u[k > (2 if longe else 8)]]] = True
+        if m.any(): u, k = np.unique(b[m], return_counts=True); u = tras[u]; viu[u] = np.maximum(viu[u], k * (k > fura))
     return viu[:n0]
 
 
-def forra(lod, outro=None, longe=False):
+def forra(lod, outro=None, longe=False, teto=1 << 30):
     """An open sheet gets its back where an eye finds it from behind — a coverlet's hem beside the bed's post, a mattress curled off its bench: the
-    same faces turned, in the same place, with the same picture (a woven thing is alike on both sides)."""
-    V, N, U, F = [np.asarray(x) for x in lod]; F = F.reshape(-1, 3); k = olhadas(np.asarray(V, float), F.astype(np.int64), outro, avesso=True, longe=longe)
-    if not k.any(): return (V, N, U, F), 0
-    u, i = np.unique(F[k], return_inverse=True); return (np.concatenate([V, V[u]]), np.concatenate([N, -N[u]]), np.concatenate([U, U[u]]), np.concatenate([F, i.reshape(-1, 3)[:, ::-1] + len(V)])), int(k.sum())
+    same faces turned, in the same place, with the same picture (a woven thing is alike on both sides); up to teto faces in all, the largest slits first."""
+    V, N, U, F = [np.asarray(x) for x in lod]; F = F.reshape(-1, 3); k = olhadas(np.asarray(V, float), F.astype(np.int64), outro, avesso=True, longe=longe); q = np.argsort(-k, kind='stable')[:max(0, teto - len(F))]; q = np.sort(q[k[q] > 0])
+    if not len(q): return (V, N, U, F), 0
+    u, i = np.unique(F[q], return_inverse=True); return (np.concatenate([V, V[u]]), np.concatenate([N, -N[u]]), np.concatenate([U, U[u]]), np.concatenate([F, i.reshape(-1, 3)[:, ::-1] + len(V)])), len(q)
 
 
 def rentes(V, F, perto=4e-4):
-    """What lies on a face, turned the same way: the faces another one covers whole, less than half a millimetre before them (tapada), and those that
-    fight with it for the very same place — the card draws now the one, now the other (luta; two waves of a crest may: they wear the same picture)."""
-    T = V[F].astype(float); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); A = np.linalg.norm(n, axis=1); n /= np.maximum(A, 1e-12)[:, None]; lo, hi = T.min(1) - perto, T.max(1) + perto; tapada, luta = np.zeros((2, len(F)), bool); B = _amostras()
+    """What lies on a face, turned the same way: the faces that others cover whole, less than half a millimetre before them or, the first come staying, in
+    the very same place (tapada); and those that still fight with one for theirs — the card draws now the one, now the other (luta; two waves of a crest
+    may: they wear the same picture)."""
+    T = V[F].astype(float); n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); A = np.linalg.norm(n, axis=1); n /= np.maximum(A, 1e-12)[:, None]; lo, hi = T.min(1) - perto, T.max(1) + perto; tapada, luta = np.zeros((2, len(F)), bool); B = _amostras(); pares = {}
     for i in np.flatnonzero(A > 2e-6):
         q = np.flatnonzero((A > 2e-6) & (n @ n[i] > .9995) & (lo <= hi[i]).all(1) & (hi >= lo[i]).all(1)); q = q[q != i]
         if not len(q): continue
-        D = T[q][None] - (B @ T[i])[:, None, None]; h = np.einsum('sqd,qd->sq', D[:, :, 0], n[q]); w = np.min([np.einsum('sqd,qd->sq', np.cross(D[:, :, k], D[:, :, (k + 1) % 3]), n[q]) for k in range(3)], 0) > 1e-9
-        tapada[i] = (w & (h > 5e-5) & (h < perto)).any(1).all(); luta[i] = (w & (np.abs(h) <= 5e-5)).any(1).mean() > .5
+        D = T[q][None] - (B @ T[i])[:, None, None]; h = np.einsum('sqd,qd->sq', D[:, :, 0], n[q]); w = np.min([np.einsum('sqd,qd->sq', np.cross(D[:, :, k], D[:, :, (k + 1) % 3]), n[q]) for k in range(3)], 0) > -1e-9  # (a sample on the other's own diagonal is under it too)
+        m = w & (np.abs(h) <= 5e-5); tapada[i] = (w & (h > 5e-5) & (h < perto) | m & (q < i)).any(1).all(); pares[i] = q, m
+    for i, (q, m) in pares.items(): luta[i] = not tapada[i] and m[:, ~tapada[q]].any(1).mean() > .5
     return tapada, luta
 
 
@@ -144,7 +147,8 @@ def quieta(I, ok):
 
 
 def enxuga(d, sobre=None, margem=6, diz=print):
-    """A set as it goes to the pack: the faces nobody can see out of every level, the pictures quiet where none is left."""
+    """A set as it goes to the pack: the faces nobody can see out of every level, the open sheets lined (a far level no further than pacote.confere lets
+    it grow), the pictures quiet where no face is left."""
     sobre = sobre or {}; novo = {}; tris = []; t0 = v0 = t1 = v1 = 0
     for m, x in d['modelos'].items():
         x = x if isinstance(x, dict) else dict(lods=x); L = []
@@ -152,7 +156,7 @@ def enxuga(d, sobre=None, margem=6, diz=print):
             n0 = len(np.asarray(l[3]).reshape(-1, 3)); o = sobre.get(m); de = (0, 0, 0)
             if isinstance(o, tuple) and isinstance(o[0], str): o, de = o
             if isinstance(o, str): q = d['modelos'][o]; q = q['lods'] if isinstance(q, dict) else q; q = q[min(k, len(q) - 1)]; o = (np.asarray(q[0], float) + de, np.asarray(q[3]).reshape(-1, 3))
-            l, mais = forra(l, o, k > 0); V, F = np.asarray(l[0], float), np.asarray(l[3], np.int64).reshape(-1, 3); e = fechadas(V, F, o); veto = 0; tapa, luta = rentes(V, F)
+            l, mais = forra(l, o, k > 0, int(.3 * len(L[0][3]) + 60) if k else 1 << 30); V, F = np.asarray(l[0], float), np.asarray(l[3], np.int64).reshape(-1, 3); e = fechadas(V, F, o); veto = 0; tapa, luta = rentes(V, F)
             if e.any(): viu = olhadas(V, F, o); veto = int((e & viu).sum()); e &= ~viu
             n = tira(l, e | tapa); L.append(n); luta = int((luta & ~e & ~tapa).sum()); t0 += n0; v0 += len(V); t1 += len(n[3]); v1 += len(n[0])
             if len(n[3]) != n0 or veto or mais or luta: diz('  %-22s %d  %5d -> %5d tri%s%s%s' % (m, k, n0, len(n[3]), '  (%d ficam: um olho achou-as)' % veto if veto else '', '  (%d forradas: um olho via-lhes o avesso)' % mais if mais else '', '  (%d lutam pelo mesmo lugar)' % luta if luta else ''))
@@ -179,10 +183,12 @@ def prova():
     V, F = _junta([so(cx((-.5, 0, -.3), (.5, .6, .3))), so(cx((-.2, .1, -.1), (.2, .4, .1))), so(cx((-.1, .6, -.1), (.1, .8, .1)))]); i = np.arange(36); quer = (i >= 12) & (i < 24) | (de(V, F)[:, 1] < 0); fora, viu = fechadas(V, F), olhadas(V, F)  # (one on the floor, one inside it, one on its lid)
     ok('fecha-se o que está dentro, o fundo no chão e o fundo pousado (%d de %d), e só isso' % (fora.sum(), quer.sum()), (fora == quer).all()); ok('nenhum olho achou uma delas, e acharam-se todas as outras (%d)' % viu.sum(), not (fora & viu).any() and viu[~quer].all())
     pano = (np.array([[-1, .9, -1], [1, .9, -1], [1, .9, 1], [-1, .9, 1]], float), np.array([[0, 2, 1], [0, 3, 2]])); ok('debaixo de um pano a um palmo nada mais se fecha', fechadas(*_junta([so(cx((-.5, 0, -.3), (.5, .6, .3))), pano])).sum() == 2)
-    meia = cx((-.3, .2, -.2), (.3, .5, .2), {(1, 1)}); furo = lambda m: int(olhadas(*so(m), avesso=True).sum()); q = fecha(SimpleNamespace(leve=meia)).leve; ok('a caixa sem tampa mostra o avesso (%d faces), e com a tampa que se lhe dobra não (%d)' % (furo(meia), furo(q)), furo(meia) > 0 and furo(q) == 0 and len(q.F) == 6 and np.ptp(q.V, 0).max() < .6001 and .5 - q.V[-4:, 1].max() < .0002)
-    tabua = lambda y: _junta([so(q), so(cx((-.4, y, -.3), (.4, y + .02, .3)))]); a, b = ([x[[5, 11]] for x in rentes(*tabua(y))] for y in (.48, .51)); ok('onde já há uma tábua rente, a tampa dobrada fica por baixo e sai; onde não, fica', a[0].all() and not a[1].any() and not b[0].any() and rentes(*_junta([so(meia), so(meia)]))[1].all())
+    meia = cx((-.3, .2, -.2), (.3, .5, .2), {(1, 1)}); furo = lambda m: int((olhadas(*so(m), avesso=True) > 0).sum()); q = fecha(SimpleNamespace(leve=meia)).leve; ok('a caixa sem tampa mostra o avesso (%d faces), e com a tampa que se lhe dobra não (%d)' % (furo(meia), furo(q)), furo(meia) > 0 and furo(q) == 0 and len(q.F) == 6 and np.ptp(q.V, 0).max() < .6001 and .5 - q.V[-4:, 1].max() < .0002)
+    tabua = lambda y, m=.1: _junta([so(q), so(cx((-.3 - m, y, -.2 - m), (.3 + m, y + .02, .2 + m)))]); a, b, c = ([x[[5, 11]] for x in rentes(*tabua(*y))] for y in ((.48,), (.51,), (.48, 0))); t, l = rentes(*_junta([so(meia), so(meia)])); ok('onde já há uma tábua rente, maior ou igual, a tampa dobrada fica por baixo e sai; onde não, fica; de duas iguais fica a primeira', a[0].all() and c[0].all() and not a[1].any() and not c[1].any() and not b[0].any() and t[10:].all() and not t[:10].any() and not l.any())
+    x = lambda dx: so(cx((dx, 0, 0), (.4 + dx, .3, .1), {(0, 0), (0, 1), (1, 0), (1, 1), (2, 0)})); ok('duas folhas meio uma sobre a outra lutam, e conta-se', not rentes(*_junta([x(0), x(.1)]))[0].any() and rentes(*_junta([x(0), x(.1)]))[1].any())
     ok('a tampa traz a beira da vizinha', q.uv[-4:].min() >= 0 and any(np.ptp(np.r_[q.uv[4 * k:4 * k + 4], q.uv[-4:]], 0).max() < .07 for k in range(5))); ok('uma folha só não se fecha', len(fecha(SimpleNamespace(leve=cx((0, 0, 0), (1, 1, 0), {(0, 0), (0, 1), (1, 0), (1, 1), (2, 0)}))).leve.F) == 1)
-    folha = (np.array([[-.4, .3, 0], [.4, .3, 0], [.4, .9, 0], [-.4, .9, 0]], float), np.tile([0, 0, 1.], (4, 1)), np.zeros((4, 2)), np.array([[0, 1, 2], [0, 2, 3]])); l, n = forra(folha); ok('a folha solta ganha o avesso (%d), a que tem parede atrás não' % n, n == 2 and (de(l[0], l[3])[2:, 2] < 0).all() and (l[1][4:, 2] == -1).all() and forra(folha, so(cx((-.6, 0, -.1), (.6, 1.2, -.002))))[1] == 0)
+    folha = (np.array([[-.4, .3, 0], [.4, .3, 0], [.4, .9, 0], [-.4, .9, 0]], float), np.tile([0, 0, 1.], (4, 1)), np.zeros((4, 2)), np.array([[0, 1, 2], [0, 2, 3]])); l, n = forra(folha); par = _junta([(folha[0], folha[3]), (folha[0] * .5 + [2, 0, 0], folha[3])]); par = (par[0], np.tile([0, 0, 1.], (8, 1)), np.zeros((8, 2)), par[1]); g = forra(par, teto=6); ok('com lugar para duas faces só, forra-se a folha maior', g[1] == 2 and (g[0][0][g[0][3][4:]][..., 0] < 1).all() and forra(par)[1] == 4)
+    ok('a folha solta ganha o avesso (%d), a que tem parede atrás não' % n, n == 2 and (de(l[0], l[3])[2:, 2] < 0).all() and (l[1][4:, 2] == -1).all() and forra(folha, so(cx((-.6, 0, -.1), (.6, 1.2, -.002))))[1] == 0)
     t = np.zeros((64, 64), bool); t[10:20, 10:20] = True; I = np.zeros((64, 64, 3), np.uint8); I[t] = (200, 100, 50); J = quieta(I, t); ok('a figura quieta: dentro igual, fora a média', (J[t] == I[t]).all() and abs(J[50, 50].astype(int) - [200, 100, 50]).max() <= 2)
     print('PASSOU' if not ruim else 'FALHOU: ' + '; '.join(ruim)); return ruim
 

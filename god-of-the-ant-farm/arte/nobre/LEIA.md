@@ -94,8 +94,9 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   nenhum a encontrou). `SOBRE` diz em que é que uma peça se deita. No cofre das primeiras cidades foi um terço dos triângulos; na estante, um quinto; à vista não muda nada.
 - **Uma caixa sem um dos lados, um pano sem avesso:** o jogo só desenha a face que está virada para o olho, e a `ver.folha` desenha as duas — o buraco só se vê no jogo (as travessas do pé da arca, o lado
   da cama ao pé do junco, a fresta da porta do armário). `visto.fecha(q)`, antes de fazer os níveis, devolve à tábua leve o lado que lhe tiraram, dobrado da vizinha e com a beira dela, sem assar outra vez; e o
-  `enxuga` forra do avesso as poucas faces de um pano que o olho do jogo encontra por trás. Onde já há outra tábua nesse mesmo lugar a nova sai: duas no mesmo plano lutam, e a placa mostra ora uma, ora
-  outra (`visto.rentes`; o `enxuga` conta as que ficam a lutar). O que se deita numa coisa mede-se com ela por baixo (`SOBRE`).
+  `enxuga` forra do avesso as poucas faces de um pano que o olho do jogo encontra por trás — de toda a volta e em três rodas, a mais baixa rente ao chão, que debaixo de uma bainha só se olha de frente. O nível
+  de longe leva primeiro os buracos maiores, até ao que o `pacote.confere` lhe consente. Onde já há outra tábua nesse mesmo lugar a nova sai: duas no mesmo plano lutam, e a placa mostra ora uma, ora outra
+  (`visto.rentes`; o `enxuga` conta as que ficam a lutar). O que se deita numa coisa mede-se com ela por baixo (`SOBRE`).
 - **A faixa da parede atravessa a estante:** o que se encosta fica a meio centímetro da parede, e as lajes e as faixas de um salão saem dela até seis. O fundo de uma peça aberta (uma estante, um
   oratório) fica a 7 cm das costas da peça, e a parede passa por trás. No rascunho não se vê: foi o estúdio, com a sala de verdade, que mostrou a espiral no meio do jardim do oratório.
 - **O ouro sai metade tinta:** o metal é 0 ou 1; uma figura de metal com metade do lado mistura os dois na borda (D-1214). O `atelie.py` guarda-o inteiro, no alfa da `o`; só a
