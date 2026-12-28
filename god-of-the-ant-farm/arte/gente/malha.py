@@ -590,6 +590,24 @@ def macia(G, N, L):
     return nrm(N * (1 - m[:, None]) + Y * m[:, None])
 
 
+SULCO = dict(pai=((21, -120, 46), (20, -160, 38)))  # beside his larynx the clay falls eleven millimetres in eight (from, to; in the head's own numbers, with its scale)
+
+
+def alisa(X, N, T, q, e=1., s=6.):
+    """That wall was an edge: by the fire it parted the neck with a black hook, hard on both its sides, and a shade may be hard toward the light, never on both. There the skin takes the mean height of what lies round it and the wall becomes a slope.
+    X, N, T: points, their ways out, triangles; q: who. Gives the points, and how much each was eased."""
+    if q not in SULCO: return X, np.zeros(len(X))
+    from scipy.spatial import cKDTree
+    a, b = np.array(SULCO[q], float) / e; u = np.clip((X - a) @ (b - a) / ((b - a) ** 2).sum(), 0, 1); w = sst(25, 11, np.linalg.norm(X - a - u[:, None] * (b - a), axis=1)) * sst(-.75, -.55, N[:, 1]); ar = np.zeros(len(X)); f = np.linalg.norm(np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]), axis=1)
+    for k in range(3): np.add.at(ar, T[:, k], f)
+    Y = X.copy(); perto = [(i, np.array(v)) for i, v in zip(np.where(w > .01)[0], cKDTree(X).query_ball_point(X[w > .01], 3 * s))]; perto = [(i, v[(N[v] @ N[i] > .1) & (N[v, 1] > -.78)]) for i, v in perto]
+    for _ in range(2):
+        Z = Y.copy()
+        for i, v in perto: g = ar[v] * np.exp(-.5 * ((X[v] - X[i]) ** 2).sum(1) / s ** 2); n = nrm(g @ N[v]); Z[i] = Y[i] + n * (((g @ Y[v]) / g.sum() - Y[i]) @ n) * w[i]
+        Y = Z
+    return Y, w
+
+
 def morre(X, N, cantos):
     """Past each corner of the mouth its crease ran on for four or five millimetres, a cut with a pale rim, as a scar: there a point takes the mean way out of the skin within three millimetres of it, and the line dies in its dimple."""
     from scipy.spatial import cKDTree
@@ -674,7 +692,7 @@ def olhos(C, L):
     return o
 
 
-def assa(G, C, X, N, tan, Fw, T, dono, U, zonaq, cabelo_, r=1024, conta=print):
+def assa(G, C, X, N, tan, Fw, T, dono, U, zonaq, cabelo_, r=1024, conta=print, manso=None):
     """The bakes of a person, straight from the field."""
     k, tr, w = tinta(U, T, r); f = T[tr]; p = (X[dono[f]] * w[..., None]).sum(1); n = (N[dono[f]] * w[..., None]).sum(1); nn = nrm(n); esc = escondidos(G); fundo = esc[dono[f]].any(1); C.globo(False); q, g, ok = prumo(C, p, nn, .7); m = ~ok & ~fundo
     # (under the jaw and behind the ear the flat triangles bridge a deep crease: there the way out may be long, for the light to fall as it does in the crease)
@@ -695,6 +713,7 @@ def assa(G, C, X, N, tan, Fw, T, dono, U, zonaq, cabelo_, r=1024, conta=print):
     for sg in (1, -1): L_.olho(sg); A = G.aneis['olho', sg]; qi[A[7:][:, np.minimum(L_.t, 1 - L_.t) < .10].ravel()] = True
     for sg in (1, -1): qi[G.aneis['narina', sg][1:].ravel()] = True
     t_ = np.abs(L_.boca()[0]); A = G.aneis['boca', 1]; qi[A[5:][:, t_ > .93].ravel()] = True; qi[G.aneis['linha', 1][[0, 1, -2, -1]]] = True
+    if manso is not None: rel = nrm(rel * np.stack([1 - .7 * (manso[dono[f]] * w).sum(1)] * 2 + [np.ones(len(rel))], 1))   # (what was eased in the mesh is not to come back in the relief)
     R_ = poe(rel.astype(F32)); W_ = np.clip(1.7 * gau(poe(((frouxo & ~fundo) | qi[dono[f]].all(1)).astype(F32)), 2.2), 0, 1); R_ = R_ * (1 - W_[..., None]) + np.array([0, 0, 1], F32) * W_[..., None]
     pr = np.zeros(G.n, bool)
     for sg in (1, -1): L_.olho(sg); A = G.aneis['olho', sg]; pr[A[3:7][:, ~L_.baixo].ravel()] = True
@@ -825,7 +844,7 @@ def faz(pasta, quem=('pai', 'filha'), px=1024, conta=print):
         XS = [g['X0']] + [Xs[q][1] for q in QUEM]; T = triangula(g['Fw'], g['dono'], XS); g['niv0'], g['niv1'], g['niv2'] = niveis(G, T, g['dono'], g['U'], XS); np.savez_compressed(arq[:-4] + '.tmp.npz', **g); os.replace(arq[:-4] + '.tmp.npz', arq); relogio('os níveis: ' + ', '.join(str(len(g['niv%d' % i])) for i in range(3)))
     dono, U, T, Fw = g['dono'], g['U'], g['niv0'], g['Fw']; niv = [g['niv%d' % i] for i in range(3)]; X0 = g['X0']
     for q in quem:
-        C, X = Xs[q]; C.poe(); X = vincos(G, C, X, T, dono, conta=conta); X = encosta(G, C, X, T, dono, conta=conta); L_ = Linhas(C); N = macia(G, normais(X, T, dono), L_); b_ = X[G.aneis['linha', 1]]; N = morre(X, N, [b_[np.argmax(b_[:, 0])], b_[np.argmin(b_[:, 0])]]); tan = tangentes(X, N, T, dono, U); cab = raiz_do_cabelo(QUEM[q]); imgs = assa(G, C, X, N, tan, Fw, T, dono, U, G.Z, cab, px, conta); relogio(q + ': os assados')
+        C, X = Xs[q]; C.poe(); X = vincos(G, C, X, T, dono, conta=conta); X = encosta(G, C, X, T, dono, conta=conta); X, manso = alisa(X, normais(X, T, dono), dono[T], q, C.e); L_ = Linhas(C); N = macia(G, normais(X, T, dono), L_); b_ = X[G.aneis['linha', 1]]; N = morre(X, N, [b_[np.argmax(b_[:, 0])], b_[np.argmin(b_[:, 0])]]); tan = tangentes(X, N, T, dono, U); cab = raiz_do_cabelo(QUEM[q]); imgs = assa(G, C, X, N, tan, Fw, T, dono, U, G.Z, cab, px, conta, manso); relogio(q + ': os assados')
         # the globe never through a lid, at any level
         ol = olhos(C, Linhas(C)); confere_globo(G, C, X, dono, niv, ol, conta)
         formas = dict(pisca=[palpebra(G, C, X, f) for f in (1 / 3, 2 / 3, 1.)], olha_baixo=palpebra(G, C, X, .52, .45), respira=respira(X, C.e)); H2 = cb.pessoa(QUEM[q]); cb.sorriso(H2, 2.4); C2 = Campo(H2); Y = leva(G, X, C, C2, conta); C.poe(); D = Y - X; D -= D * sst(-105, -135, X[:, 1])[:, None]; D *= sst(6, 20, X[:, 2])[:, None]; D[np.linalg.norm(D, axis=1) < .03] = 0; formas['sorriso'] = X + D; relogio(q + ': as formas')
