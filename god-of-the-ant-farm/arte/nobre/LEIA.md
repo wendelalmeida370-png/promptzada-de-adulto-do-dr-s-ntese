@@ -107,10 +107,27 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 | `edicula` | a frente de templo atrás do trono, com o campo da pintura (`anc.campo`) e o sol de dezesseis raios | ≤ 6 mil |
 | `braseiro` `lampadario` | a trípode dos grifos; o candelabro da hera, com três bicos | ≤ 6 mil |
 | `mesa-conselho` `cadeira-alta` `banco-corte` `escabelo` | a mesa dos seis leões e os assentos da corte | 2 a 5,5 mil |
+| `cratera-suporte` | o herói do banquete (grupo `corte`, `povos/grego_festa.py`): o vaso de bronze dos cavaleiros, as leoas nas alças, as três patas | 9 mil |
+| `leito-banquete` `mesinha-banquete` `aparador-tacas` `estrado-musico` | a sala da festa: o leito listrado (a cabeceira em +X), a mesinha que entra debaixo dele, o aparador vazio, o estrado com o banco (grupo `corte`) | 1,8 a 6 mil |
+| `taca` `jarra` `prato` `grinalda` | a louça preta e vermelha e a coroa de hera (grupo `corte`) | ≤ 900 |
 
 ## O egípcio — «a noite de estrelas sobre o papiro»
 
 `povos/egipcio.py` (a coluna, o trono, o escabelo, o dossel, o estrado) e `povos/egipcio_canon.py`, a mão que risca: `E = Estela(largura, altura, pontos por metro)`, `E.forma(contorno, cor, alto, …)`, `E.risca(linha, …)`, `Gente(E, x, y, altura, veste=, cabeca=, bracos=, maos=)`, `asa`, `cobra`, `papiro`, `lotus`, `sinal`… e `E.campos()` devolve a altura, a cor, a aspereza, o metal e a máscara do que foi riscado. Uma folha riscada vai a um volume pelo `le(campos, x, y, w, h)` dentro do relevo de um `torno`, de uma `caixa_alta` ou de uma `placa`; num contorno recortado, pelo `vazado`. Uma peça de barro cortada aberta não vai ao `leve_de`: simplifique-a inteira e corte depois (L-2558).
+
+A festa (`povos/egipcio_festa.py`, o grupo «corte»), peças vazias, com as âncoras do que se põe nelas:
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `harpa` | um falcão pousado: a cabeça dourada, o colar de seis fiadas, o olho no flanco, onze cordas nas suas cravelhas | 7,8 mil |
+| `cadeira-leao` `mesinha-banquete` | o assento do convidado sobre quatro patas de leão; a mesinha de cana atada | 5,7 e 3,1 mil |
+| `jarros-pe` `aparador-tacas` | os três jarros pintados de azul com a sua grinalda; o aparador da parreira, com duas prateleiras | 5,8 e 4,2 mil |
+| `taca` `jarra` `prato` `grinalda` | a taça que é um lótus aberto, a jarra de bico, o prato, o colar de pétalas | ≤ 900 |
+
+A âncora de um lugar diz sempre o CHÃO dele: `apoio` [x, y do tampo, z, largura, fundo], `nicho` [x, y do chão do vão, z, largura, altura, fundo] — o que se
+põe num ou noutro pousa em y (L-2335). O acabamento (`povos/egipcio_vivido.py`): a parreira em volume (`ramo`, `ramo-2`, `cacho`, `cacho-2`, no atlas
+`videira`), os murais `pomar`, `jogo` e `chacais`, o junco e a lã; o `longe(m)` dele refaz o segundo nível de um móvel por tábuas inteiras, e o
+`--acerta` leva isso, os nichos e o relevo recomprimido aos arquivos do grupo — rode-o depois de assar de novo as peças do `egipcio_estado.py`.
 
 ## O romano — «a púrpura e o acanto» (os heróis: `povos/romano.py`)
 
@@ -122,6 +139,20 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 | `abside` | o arco sobre duas colunas de mármore amarelo, a concha de vinte gomos, as Vitórias nos cantos; aberta por baixo (`anc.campo`) | ≤ 6 mil |
 
 A folha de acanto é uma só: `acanto(largura, altura, lobos=)` desenha, `folha_solta(…, linha)` corta-a e curva-a pela linha `[(raio, altura)]`.
+
+### A festa do romano — o triclínio de verão (`povos/romano_festa.py` → `js/nobre-romano-corte.js`)
+
+Mede-se em metros, a frente em +Z, a origem no chão, no meio da base. Todo móvel sai vazio: o que está sobre ele é de outro.
+
+| modelo | o que é | caixa |
+|---|---|---|
+| `leito-banquete` | as pernas de sinos e discos torneados, a madeira escura com estrelas e losangos de osso, a cabeceira das duas mulas coroadas de hera com o jovem na medalha, o colchão listrado com os lugares de três, as duas almofadas de púrpura | 2,2 × 0,9 × 0,65; a cabeceira em +x |
+| `mesa-banquete` | o mármore de veio roxo aberto como um livro, sobre três panteras de bronze que saem do acanto | 1,0 × 0,7 × 0,5; vê-se toda em volta |
+| `aparador-tacas` (o herói) | dois grifos de costas um para o outro carregam o mármore; dois degraus de pórfiro, a videira dourada, a concha no alto | 1,4 × 0,45 × 1,1; as costas na parede |
+| `estrado-musico` | o degrau de mármore com rodas de pórfiro e de serpentina, o banco de dobrar de bronze | 1,6 × 1,2 × 0,25, e o banco por cima |
+| `taca` `prato` `jarra` `grinalda` | o barro vermelho lustroso com a hera em relevo, o bronze de bico, o louro com rosas | ≤ 900 triângulos |
+
+Desta mão, para as outras: `laje` (um quarto de qualquer placa de cantos redondos, de um tampo a um colchão, a borda com o seu perfil e o seu relevo; três espelhos a fecham), `meia` (o leve de uma escultura igual dos dois lados, cortado no plano do meio: a figura rende o dobro), `coxim` (a almofada que repuxa dos cantos, o cordel à parte), `pantera`, `mula`, `patada` (os bichos pelo crânio e pelos dedos). A cor de um `varre` de seção 1 pede a `uv` vezes o raio: sem isso uma vareta toma a folha inteira.
 
 ## As primeiras cidades — «o salão do grifo» (os heróis: `povos/classico.py`)
 

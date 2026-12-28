@@ -20,7 +20,7 @@ G.worldHooks = G.worldHooks || []; G.mapHooks = G.mapHooks || [];
 let night = 0;
 G.W = G.W || {}; G.Render = { nightness: () => night }; G.Art = { CLOTH: {}, icon: () => null }; G.Fac = { ofV: v => (v._fac ? { civ: v._fac, id: 1, leader: 0 } : null), idOfV: v => (v._fac ? 1 : null), get: () => null, hex: () => '#884422' }; // (idOfV: the kit asks for the people of each one — 20h)
 try { run('js/civs.js'); } catch (e) { } // (the peoples' colours, for the clothes)
-run('js/bodymesh.js'); run('js/body3d.js'); run('js/people3d.js');
+run('js/esqueleto.js'); run('js/bodymesh.js'); run('js/body3d.js'); run('js/people3d.js'); run('js/feras3d.js');
 // (20a: what the hands hold is the inventory's — G.Inv.held, D-336 —, and the body's animation is in the anim-*.js after people3d.js)
 run('js/itens.js');
 // (20c: the inventory is a module of the world — as it loads it hangs on the Depot's doors and the acts' hooks; here, with no world,
@@ -31,7 +31,7 @@ run('js/inventario.js'); { const html = fs.readFileSync(path.join(ROOT, 'index.h
 const scene = new THREE.Scene();
 const realm = { scene: () => scene, Q: () => ({ view: 420, npcs: 36, detail: 1 }) };
 G.People3D.init(THREE, realm);
-const P3 = G.People3D, A = G.Anim3D, B = P3.B;
+const P3 = G.People3D, A = G.Anim3D, B = P3.B, MD = G.Esqueleto.HOJE.MED; // (the measures: D-1461)
 const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | maos ${name} | ${info}`); if (!c) fails.push(name); };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 let pid = 100;
@@ -123,7 +123,7 @@ function measure(H, R) {
 { const bad = [], info = [];
   const one = (c, civ, gear) => P3.held(person(gear ? { gear } : { carry: c }), civ || 'nordico');
   { const H = one({ k: 'sal', n: 3 }); const { R } = stand(H); const pr = P3.palms(R)[1]; const C = R[B.carry]; const loc = pr.clone().applyMatrix4(C.clone().invert());
-    const on = Math.abs(loc.x) < H.size[0] / 2 + 0.05 && Math.abs(loc.y) < H.size[1] / 2 + 0.05 && Math.abs(loc.z) < H.size[2] / 2 + 0.05; const sh = V(-0.235, 0.46, 0).applyMatrix4(R[B.chest]);
+    const on = Math.abs(loc.x) < H.size[0] / 2 + 0.05 && Math.abs(loc.y) < H.size[1] / 2 + 0.05 && Math.abs(loc.z) < H.size[2] / 2 + 0.05; const sh = V(-MD.ombroX, MD.ombroDY, 0).applyMatrix4(R[B.chest]);
     if (!on) bad.push(`saco no ombro: a mão direita fora dele (${loc.x.toFixed(2)}, ${loc.y.toFixed(2)}, ${loc.z.toFixed(2)})`);
     if (C.elements[13] < sh.y) bad.push('saco no ombro: abaixo do ombro'); info.push('ombro'); }
   { const H = one({ k: 'water', n: 1, jar: 1 }); const { R } = stand(H); const head = V().setFromMatrixPosition(R[B.head]); const C = R[B.carry]; const pl = P3.palms(R)[0]; const loc = pl.clone().applyMatrix4(C.clone().invert());
@@ -224,7 +224,7 @@ if (!G.ItemArt) { run('js/itemforma.js'); run('js/itemarte.js'); }
     drive(st, { sp, over, T: 2, inv: { mao: key } }, (R, pose, L, t) => { if (t < 0.6) return; n++;
       // (the right ring in the right fist's frame, the left in the left's — as the drawing puts them: G.People3D's RX.alg)
       const rR = at(R[B.tool], C.WR), wR = V().setFromMatrixPosition(R[B.hdR]); wr = Math.max(wr, rR.distanceTo(wR));
-      const FL = new THREE.Matrix4().copy(R[B.hdL]).multiply(new THREE.Matrix4().makeTranslation(-0.027, -0.076, 0)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 + (pose.tool ? pose.wristL || 0 : 0))).multiply(new THREE.Matrix4().makeTranslation(-0.051, 0, 0));
+      const FL = new THREE.Matrix4().copy(R[B.hdL]).multiply(new THREE.Matrix4().makeTranslation(-MD.palmaX, -MD.palmaY, 0)).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2 + (pose.tool ? pose.wristL || 0 : 0))).multiply(new THREE.Matrix4().makeTranslation(-0.051, 0, 0));
       const rL = at(FL, C.WL), wL = V().setFromMatrixPosition(R[B.hdL]); wl = Math.max(wl, rL.distanceTo(wL)); lp = Math.max(lp, at(R[B.tool], off).distanceTo(P3.palms(R)[0])); });
     if (!n || wr > 0.03 || wl > 0.03 || lp > 0.015) bad.push(`${key} ${over || st}: a argola direita a ${(wr * 100).toFixed(1)} cm do pulso, a esquerda a ${(wl * 100).toFixed(1)}, a outra palma a ${(lp * 100).toFixed(1)} cm do lugar dela`);
     else info.push(`${key.split('.')[1]} ${over || st}: argolas a ${(Math.max(wr, wl) * 100).toFixed(1)} cm dos pulsos`); }

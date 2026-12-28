@@ -16,7 +16,7 @@ const P = k => Object.assign(Object.fromEntries(A.PORTE.map(q => [q, 0])), k);
 // (a child's proportions as G.Feicao gives them by the age, D-639 — the numbers of feicao.js's prop, as the gestos-vida draws them —
 // and the size of the age (People3D's lookFill); a rig of before D-614 reads only the head of them)
 const SM = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const PROP = age => { const ch = 1 - SM(0, 15, age), hk = 1 - SM(0, 13, age); const cab = 1 + 0.3 * hk, per = 1 - 0.22 * ch, bra = 1 - 0.12 * ch; return { headK: cab, legK: per, armK: bra, trunkK: (1.75 - 0.92 * per - 0.21 * cab) / 0.62 }; };
+const PROP = age => { const p = G.Esqueleto.HOJE.proporcao(age); return { headK: p.cabeca, legK: p.perna, armK: p.braco, trunkK: p.tronco }; }; // (D-1461)
 const KID = (L, age, s) => Object.assign({}, L, { s }, PROP(age));
 // ------------------------------ many bodies a cell: the pairs and the scenes (22c onda 2) ------------------------------
 // each cell: bodies [mesh, look, X, Z, yaw, state, time 0..1, the other's index for the hands (or -1), the part of two] posed by the

@@ -272,6 +272,7 @@
 
   // ------------------------------ the frame ------------------------------
   const hourOf = t => { const h = t >= 0.02 && t <= 0.73 ? 6 + (t - 0.02) / 0.71 * 13 : (19 + (((t - 0.73) + 1) % 1) / 0.29 * 11) % 24; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60 / 10) * 10; return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; };
+  IU.hora = hourOf; // (the hour of a moment of the day, as the screen says it: the diary's money, bolsa-ui.js)
   const DIRS = ['L', 'SE', 'S', 'SO', 'O', 'NO', 'N', 'NE']; // (east first: yaw 0 looks east, +yaw turns south)
   // (the parts' own screens on the body's beat — the second wave's contract, D-462: a part's HUD lives in its own file and is
   // drawn by its hook here, the same frame, the same pause)
@@ -486,12 +487,13 @@
     return c;
   }
   // (the prompt's words: E, F and E held, each with what it does — or why not —; how many there are to switch to)
+  const quieto = () => !!(G.Passeio && G.Passeio.quieto && G.Passeio.quieto()); // (before the first step in a place of the palaces' tour: js/passeio.js Pa.quieto, L-2485)
   function renderPrompt(c) {
     const pr = $('.ih-prompt', hud); const I = G.Interact;
     // (the place one is at, with its bar in sight — the tavern's table, the throne a wave gives its bar —: the bar says its E and its verbs,
     // and the prompt would say them again over it; the E still does the place's E: acoes-ui.js, the wave 4 I, F14 — G.AcoesUI.daBarra)
     const tableBar = !!(best && G.AcoesUI && G.AcoesUI.daBarra && G.AcoesUI.daBarra(best));
-    if (!best || tableBar) { pr.classList.add('hidden'); aim.verbs = null; aim.hv = false; return; }
+    if (!best || tableBar || quieto()) { pr.classList.add('hidden'); aim.verbs = null; aim.hv = false; return; }
     pr.classList.remove('hidden'); pr.classList.toggle('no', !best.ok);
     pr.querySelector('kbd').textContent = G.Input3D.label('interagir'); pr.querySelector('span').textContent = best.ok ? best.label : `${best.label} — ${best.why}`;
     const o = I.offer ? I.offer(best) : null; aim.verbs = o ? o.verbs.map(x => ({ k: x.k, label: x.label, ok: x.ok, why: x.why })) : null;
@@ -521,7 +523,7 @@
     // (the marks of what the hands would take: the gold over the one faced, and the 3D mark round what is shown — firm, crossfaded by Mira3D, only seen.
     // Nothing with the screen put away, nor to an eye that is not the body's — the palaces' film, the first sight of a place, the map —: the film of Rome
     // showed one of its people in gold, with an arrow over the head, L-2680)
-    const marca = !hudOff && !G.Modes.olho; G.People3D.highlight = marca && best && best.id === 'pessoa' ? best.t.o.id : 0;
+    const marca = !hudOff && !G.Modes.olho && !quieto(); G.People3D.highlight = marca && best && best.id === 'pessoa' ? best.t.o.id : 0;
     if (G.Mira3D) G.Mira3D.set(best && marca && !G.Modes.panel() ? { key: aim.key, id: best.id, t: best.t, ok: best.ok } : null);
   }
   // (the prompt by the target: to its right at the height of its middle, kept on the picture, eased so it never jitters; with the

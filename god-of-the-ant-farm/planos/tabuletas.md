@@ -332,3 +332,26 @@ Uma **especialidade do pintor** (Patch 39). Ele faz tudo com o que o povo tem:
 9. **As variações:** a longa, a curta, a melhor de três, em dupla, a honra e a regra da casa de cada povo.
 10. **Os torneios** do bairro ao mundo, com a escada feita das partidas de verdade.
 11. **No roteiro:** o patch «As Tabuletas» depois do 39; a longa e a aposta de tabuleta podem vir antes.
+
+## 15. O jogo solto (24/12/2026): o laboratório das ideias
+
+O dono pediu, em 23/12, um jogo **só das Tabuletas**, para se divertir enquanto o jogo grande é feito: «com ideias que eventualmente no
+futuro podem até ir para o jogo principal … ou não, né, se forem ideias ruins». Ele mora em [`../tabuletas/`](../tabuletas/CONTRATO.md),
+numa página própria, e não divide código com o jogo. Aqui fica o que ele experimenta e **como cada coisa entraria no jogo grande** — nada
+entra sozinho: só depois de o dono jogar e dizer que gostou.
+
+| O que o jogo solto experimenta | Como entraria no jogo grande (nada vem do nada) |
+|---|---|
+| **A oferenda no meio da mesa** (18 tipos, cada um com o seu jeito; vale de 1 a 4) em vez de a rodada valer o próprio número | A oferenda é uma coisa de verdade: o pão, a taça, o espelho que a taverna ou os jogadores puseram ali, pelo livro |
+| **A chama**: acende-se uma tabuleta para o segundo poder dela | O pavio e o azeite são da mesa (a lamparina que já existe na taverna) |
+| **O milagre de cada povo**, um por partida | É regra da mesa daquele povo, como já é a regra da casa |
+| **O dobro** pedido na mesa, que o outro aceita ou larga | Já existe na aposta de hoje; o jogo solto o deixa mais claro |
+| **Os destinos** (Perseu diante da Medusa) e **os conjuntos** de três | Só regra e figura: pode vir cedo |
+| **Nunca há empate**: a «tabuleta do destino», a de cima de cada monte | Só regra: responde à pergunta do dono «pq 10 x 8 é empate?» — pode vir cedo |
+| **As 59 tabuletas novas** (oito por povo, as relíquias, as cinco das formigas) | São a expansão do §3.3; as relíquias são as do §5.3; as das formigas, um segredo que só o deus conhece |
+| **A dourada, a única, a suprema**, o álbum | O §3.4 e o §3.5; a dourada só onde houve ouro |
+| **As arcas** que se abrem | **Não entram**: no jogo grande ninguém ganha tabuleta de uma arca que nasce do nada — ganha-se na mesa, compra-se do pintor, acha-se num túmulo |
+| **Os vinte e quatro rivais** das tavernas, com cara, jeito e manha | Os tabulistas do mundo (§8.5) já são gente de verdade: herdam o jeito de jogar, não o nome |
+| **A mesa de cada povo** diante do seu salão, a luz, os sons, os efeitos de cada poder | A mesa da taverna de cada povo, quando o patch 39b chegar |
+
+Depois que o dono jogar, a coluna do meio ganha a palavra dele: fica, muda ou sai.

@@ -666,7 +666,8 @@ js/space.js       Modo Encarnado: a conversão única entre as casas do mundo e 
 js/ground3d.js    o chão do 3D pintado com as cores do Modo Deus: uma figura do mapa (cor e tipo de cada casa) e o grão de cada chão
 js/realm3d.js     o mundo em 3D: chunks perto e longe, terreno, água, árvores, capim, céu, luz da hora, qualidade
 js/build3d.js     os prédios reais em 3D (~50 tipos, por civilização), muralhas, portões, aquedutos, plantações, lápides
-js/people3d.js    as pessoas reais em 3D (bonecos articulados + figuras simples de longe) e a máquina de estados de animação; bichos
+js/people3d.js    as pessoas reais em 3D (bonecos articulados + figuras simples de longe) e a máquina de estados de animação
+js/feras3d.js     os bichos em volta do corpo em 3D: quem é desenhado, a memória do desenho, os gestos e as garras, a pele (fauna3d.js) ou as peças
 js/fx3d.js        fogo, chuva e neve do clima do mundo, os navios reais
 js/possess.js     a posse: quem é o corpo (S.avatar), a autoridade sobre a IA, chamados e forças do mundo, devolver, a morte, o contexto de aventura
 js/interact.js    as interações (conversar, portas, armazém, templo, árvores, frutas, pedra, obras, bichos) — sempre mudando o mundo de verdade

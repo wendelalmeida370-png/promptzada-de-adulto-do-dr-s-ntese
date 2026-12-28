@@ -24,7 +24,7 @@ const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 
 const GRAZES = (() => { const src = fs.readFileSync(path.join(ROOT, 'js/animals.js'), 'utf8'); const out = {};
   for (const m of src.matchAll(/^\s{4}(\w+): \{ name: [^\n]*/gm)) { const l = m[0]; const d = (l.match(/diet: '(\w+)'/) || [])[1]; out[m[1]] = d === 'herb' || d === 'browse' || (d === 'insect' && /\b(town|dom): (true|1|'[^']*')/.test(l)); }
   return out; })();
-const SITTERS = (() => { const s = fs.readFileSync(path.join(ROOT, 'js/people3d.js'), 'utf8').match(/const SITTERS = (\{[^}]*\})/); return s ? vm.runInThisContext('(' + s[1] + ')') : {}; })();
+const SITTERS = (() => { const s = fs.readFileSync(path.join(ROOT, 'js/feras3d.js'), 'utf8').match(/const SITTERS = (\{[^}]*\})/); return s ? vm.runInThisContext('(' + s[1] + ')') : {}; })();
 
 function decode(m) { const u = G.Fauna3D.unpack(m); return { n: u.n, pos: u.pos, bi: u.bi, bw: u.bw, zone: u.zone, idx: u.idx }; } // (the game's own unpacker)
 // (the skin, as the shader bends it: each point by its bones' frames, moved back from the bind joints)

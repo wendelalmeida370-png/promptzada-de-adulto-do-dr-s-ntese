@@ -2,8 +2,8 @@
 // ============================================================
 //  Estates: the land worked for more than bread. Orchards of
 //  apple, olive, date, banana, açaí and mulberry; plantations
-//  of cacao, coffee, pepper and frankincense; vineyards with a
-//  treading vat; apiaries; the silk house fed with mulberry
+//  of cacao, coffee, pepper, frankincense, flax and cotton;
+//  vineyards with a treading vat; apiaries; the silk house fed with mulberry
 //  leaves; salt pans by the sea and the salting yard. Each is
 //  planted only where it grows and by a people who knows it —
 //  from the wild trees nearby, from its own customs, or from
@@ -32,7 +32,7 @@
   });
   Object.assign(G.BDESC, {
     pomar: 'Árvores frutíferas plantadas em fileiras. Levam dias para crescer e depois dão fruta todo ano: comida, azeite, tâmaras.',
-    plantacao: 'Cacau, café, pimenta ou incenso, plantados onde crescem. Rende pouco para comer e muito para vender.',
+    plantacao: 'Cacau, café, pimenta ou incenso, plantados onde crescem — ou a fibra do tear: o linho na beira do rio, o algodão no chão quente. Rende pouco para comer e muito para vender e para vestir.',
     vinhedo: 'Parreiras em fileiras. As uvas são pisadas na tina e viram vinho.',
     apiario: 'Colmeias de palha perto das flores. Mel e cera sem precisar subir em árvore.',
     salina: 'Tanques rasos à beira-mar. O sol seca a água e deixa o sal, que é raspado e ensacado.',
@@ -64,6 +64,11 @@
     coffee: { field: 'plantacao', tree: 'coffee', out: 'cafe', n: 0.6, name: 'Cafezal', fruit: 'café', grow: 0.6, rate: 1.1, col: '#c8202a' },
     pepper: { field: 'plantacao', tree: 'pepper', out: 'especiarias', n: 0.5, name: 'Pimental', fruit: 'pimenta', grow: 0.55, rate: 0.9, col: '#c83a2a', know: ['asteca'] },
     incense: { field: 'plantacao', tree: 'incense', out: 'incenso', n: 0.5, name: 'Bosque de Olíbano', fruit: 'resina', grow: 0.35, rate: 0.7, col: '#f2e2a8', know: ['egipcio'] },
+    // (the fibres of the loom — D-1060 —: a herb sown thick, no tree. fibra: the loom's good; which people sows it is its custom's —
+    // its institution's —, never a person's look: the flax of the Nile, the cotton of the Aztecs; another people comes to it as to any
+    // crop, with the fibre in its store — a field it took and harvested)
+    flax: { field: 'plantacao', tree: null, fibra: 1, out: 'linho', n: 0.8, name: 'Linhal', fruit: 'linho', grow: 0.6, rate: 0.9, col: '#cdbb84', know: ['egipcio'] },
+    cotton: { field: 'plantacao', tree: null, fibra: 1, out: 'algodao', n: 0.8, name: 'Algodoal', fruit: 'algodão', grow: 0.55, rate: 0.9, col: '#f6f2e8', know: ['asteca'] },
     grape: { field: 'vinhedo', tree: null, out: 'vinho', n: 0.5, press: 1, name: 'Vinhedo', fruit: 'uvas', grow: 0.5, rate: 1, col: '#5a2a5a', know: ['grego', 'romano', 'classico', 'egipcio'] },
   };
   const CR = Es.CROPS;
@@ -72,6 +77,7 @@
   G.Village.nameOf = function (type, b) { if (b && b.crop && CR[b.crop] && FIELDS[type]) return CR[b.crop].name; return oldNameOf(type, b); };
   // sampling the land round a town: does this kind grow here?
   function grows(k, set) {
+    if (CR[k].fibra) return !!Es.fibraSite(set, k, true); // (a lot that takes it, not ground of its kind about: a town with no bank or no hot lot free sows what it always sowed — L-2307)
     const S = G.S; const c = CR[k]; let ok = 0, n = 0;
     for (let a = 0; a < 24; a++) {
       const ang = a * 2.39996, r = 3 + (a % 6) * 2.2; const x = Math.floor(set.cx + Math.cos(ang) * r), y = Math.floor(set.cy + Math.sin(ang) * r);
@@ -82,6 +88,12 @@
     }
     return n > 0 && ok / n >= 0.3;
   }
+  // (the cotton's ground: the rainforest's and the savanna's; the desert's only where water feeds it)
+  const hot = i => { const S = G.S; const bio = S.biome ? S.biome[i] : 0; return bio === 4 || bio === 5 || (bio === 6 && !!S.moist && S.moist[i] > 90); };
+  // (does this lot take this crop? The flax by the water, the cotton on hot ground; the others grow about the whole town: grows)
+  const byRiver = (x, y, r) => { const S = G.S; for (let ty = y - r; ty < y + 3 + r; ty++) for (let tx = x - r; tx < x + 3 + r; tx++) if (W.inb(tx, ty) && S.type[ty * N + tx] === T.RIVER) return true; return false; };
+  Es.fits = (k, x, y) => (k === 'flax' ? byRiver(x, y, Es.BEIRA) : k === 'cotton' ? hot(W.idx(x + 1, y + 1)) : true);
+  Es.BEIRA = 2; // (how near the fresh water a field of flax lies: tiles past its edge)
   // and do they know it? (wild trees they have seen, their own customs, what their caravans brought)
   function known(k, set, f) {
     const c = CR[k]; if (c.know && f && c.know.includes(f.civ)) return true;
@@ -90,14 +102,16 @@
     return !!(G.Animals.treeNear && G.Animals.treeNear(set.cx, set.cy, 28, t => t.kind === c.tree));
   }
   // each people favours what it loves (and a town does not plant the same thing everywhere)
-  const LOVE = { grego: { olive: 3, grape: 3 }, romano: { grape: 3, olive: 2 }, classico: { olive: 2, grape: 2 }, egipcio: { date: 3, incense: 2, grape: 1 }, asteca: { cacao: 4, pepper: 2 }, nordico: { apple: 2 } };
-  function pickCrop(set, field) {
+  const LOVE = { grego: { olive: 3, grape: 3 }, romano: { grape: 3, olive: 2 }, classico: { olive: 2, grape: 2 }, egipcio: { date: 3, flax: 3, incense: 2, grape: 1 }, asteca: { cacao: 4, cotton: 3, pepper: 2 }, nordico: { apple: 2 } };
+  function pickCrop(set, field, lot) {
     const S = G.S; const f = G.Fac.get(set.fac); if (!f) return null;
     const have = {}; for (const b of S.buildings.values()) if (b.set === set.id && b.type === field && b.crop) have[b.crop] = (have[b.crop] || 0) + 1;
     let best = null, bs = -1e9;
     for (const k in CR) {
-      if (CR[k].field !== field || !grows(k, set) || !known(k, set, f)) continue;
-      const sc = ((LOVE[f.civ] || {})[k] || 0) + (CR[k].out !== 'food' ? 1 : 0) - (have[k] || 0) * 2.5 + G.hash(set.id * 7 + k.length) * 0.5;
+      // (the fibres asked the other way round: the custom first, the ground after — looking for a bank costs a walk about the town)
+      if (CR[k].field !== field || (CR[k].fibra && !known(k, set, f)) || !grows(k, set) || !known(k, set, f)) continue;
+      if (lot && !Es.fits(k, lot.x, lot.y)) continue;
+      const sc = ((LOVE[f.civ] || {})[k] || 0) + (CR[k].out !== 'food' ? 1 : 0) + (CR[k].fibra && !have[k] ? 3 : 0) - (have[k] || 0) * 2.5 + G.hash(set.id * 7 + k.length) * 0.5;
       if (sc > bs) { bs = sc; best = k; }
     }
     return best;
@@ -106,6 +120,42 @@
     const S = G.S; const m = set._crop || (set._crop = {}); const c = m[field];
     if (c && c.d === S.day) return c.k;
     const k = pickCrop(set, field); m[field] = { d: S.day, k }; return k;
+  };
+
+  // the fibre this town could sow and has no field of yet: it is the first plantation it gets (pickCrop), and one beside what the town
+  // sows to sell — the cacao, the incense do not leave their ground to it (D-1060; null for a people with no such custom nor such fibre: nothing changes)
+  Es.fibreWanted = function (set) {
+    const S = G.S; const c = set._fibra; if (c && c.d === S.day) return c.k;
+    const f = G.Fac.get(set.fac); let r = null;
+    if (f) for (const k in CR) { if (!CR[k].fibra || !known(k, set, f) || Es.fibreField(set.id, k) || !grows(k, set)) continue; r = k; break; }
+    set._fibra = { d: S.day, k: r }; return r;
+  };
+  // (has the town a field of fibre — of this one, or of any?)
+  Es.fibreField = function (setId, k) { for (const b of E.byType(setId, 'plantacao')) { const c = CR[b.crop]; if (c && c.fibra && (!k || b.crop === k)) return true; } return false; };
+  // where a field of a fibre goes: flat free ground that takes it — the flax's, the bank of a river or a lake; the cotton's, hot ground —,
+  // the nearest to the town (test: is there one? asked once a day a fibre)
+  Es.fibraSite = function (set, k, test) {
+    const S = G.S; const m = set._lin && set._lin.d === S.day ? set._lin : null; if (test && m && m[k] !== undefined) return m[k];
+    let best = null, bs = -1e9; const R = Math.min(20, Math.round((set.radius || 8) + 7)); const cx = Math.floor(set.cx), cy = Math.floor(set.cy);
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const x = cx + dx, y = cy + dy; if (x < 3 || y < 3 || x + 4 > N - 3 || y + 4 > N - 3 || !Es.fits(k, x, y)) continue;
+      if (G.Village.resOver && G.Village.resOver(set, 'plantacao', x, y, 3, 3, false)) continue; // (a lot kept for a great work: D-121)
+      const d = G.dist(x + 1.5, y + 1.5, set.cx, set.cy); if (d < 4) continue;
+      let ok = true, trees = 0;
+      for (let ty = y; ty < y + 3 && ok; ty++) for (let tx = x; tx < x + 3; tx++) {
+        const i = ty * N + tx; const tt = S.type[i];
+        if (tt < T.SAND || tt === T.RIVER || tt === T.ROCKY || (S.biome && S.biome[i] === 1) || S.occ[i] || S.objAt[i] || S.wall[i] || S.road[i] || S.fire[i] > 0 || S.scar[i] > DAY() * 2 || (G.City && G.City.onStreet && G.City.onStreet(set, i))) { ok = false; break; }
+        if (S.treeAt[i]) trees++;
+      }
+      if (!ok) continue;
+      for (let ty = y - 1; ty <= y + 3 && ok; ty++) for (let tx = x - 1; tx <= x + 3; tx++) { const o = S.occ[ty * N + tx] && S.buildings.get(S.occ[ty * N + tx]); if (o && o.blocks) { ok = false; break; } } // (it does not shut the ring of a house)
+      if (!ok) continue;
+      const sl = W.slope(x, y, 3, 3); if (sl > 1.15) continue;
+      const sc = -d - trees * 0.4 - sl * 2; if (sc <= bs || !G.Village.siteReached(set, x, y, { w: 3, h: 3 })) continue;
+      bs = sc; best = [x, y];
+    }
+    if (test) (m || (set._lin = { d: S.day }))[k] = best;
+    return best;
   };
 
   // ------------------------------ the grain of each land ------------------------------
@@ -162,14 +212,20 @@
   function saltCoast(set) { const S = G.S; const i = W.idx(set.cx, set.cy); const bio = S.biome ? S.biome[i] : 0; return bio === 0 || bio === 5 || bio === 6 || bio === 3; }
   const oldPlan = E.plan;
   E.plan = function (set, fac, c, want, pop) {
-    oldPlan(set, fac, c, want, pop);
+    const n0 = want.length; oldPlan(set, fac, c, want, pop);
     const S = G.S; const t = set.tier || 0; const st = fac.stock;
+    // (what one wears before what one sells: the field of the people's fibre, and then the loom that has one of it to weave, right after the
+    // pen — a village of little timber raised its kiln, its mines and its butcher's first, and wore hides twenty years beside a free bank: L-2309)
+    const cedo = k => { const i = want.indexOf(k); if (i >= 0) want.splice(i, 1); want.splice(n0 + (want[n0] === 'curral' ? 1 : 0), 0, k); };
     const n = k => (c[k] || 0); const site = k => !!c.siteTypes[k];
     const fed = st.food >= pop * 2;
+    // (the first field of the people's own fibre comes as early as another people's sheep, and a town saving for its climb is not without
+    // it, as it is not without its pen: what one wears before what one sells — D-1060)
+    const fibre = t >= 1 && pop >= 12 && fed && !site('plantacao') && Es.fibreWanted(set); if (want.includes('tecelagem') && Es.fibreField(set.id)) cedo('tecelagem'); if (fibre) cedo('plantacao');
     // (a town still climbing to city plants only from spare wood, and builds no stone estates)
     const climb = G.City && G.City.saving(set, fac); if (climb && t >= 2 && st.wood < 60) return;
     if (t >= 2 && pop >= 18 && fed && n('pomar') < 1 + Math.floor(pop / 75) && !site('pomar') && Es.cropFor(set, 'pomar')) want.push('pomar');
-    if (t >= 2 && pop >= 22 && n('plantacao') < 1 + Math.floor(pop / 55) && !site('plantacao') && Es.cropFor(set, 'plantacao')) want.push('plantacao');
+    if (t >= 2 && pop >= 22 && n('plantacao') < 1 + Math.floor(pop / 55) + (Es.fibreWanted(set) || Es.fibreField(set.id) ? 1 : 0) && !fibre && !site('plantacao') && Es.cropFor(set, 'plantacao')) want.push('plantacao');
     if (t >= 2 && pop >= 22 && fed && n('vinhedo') < 1 + Math.floor(pop / 100) && !site('vinhedo') && Es.cropFor(set, 'vinhedo')) want.push('vinhedo');
     if (t >= 1 && pop >= 14 && !n('apiario') && !site('apiario') && ((st.mel || 0) >= 1 || (S.hives || []).some(h => G.dist(h.x, h.y, set.cx, set.cy) < 24))) want.push('apiario');
     if (t >= 1 && pop >= 14 && !climb && !n('salina') && !site('salina') && saltCoast(set) && Es.salinaSite(set, true)) want.push('salina');
@@ -196,11 +252,15 @@
     return best;
   };
   const oldSite = E.findSite;
-  E.findSite = function (set, type) { if (type === 'salina') return Es.salinaSite(set, false); return oldSite(set, type); };
+  E.findSite = function (set, type) {
+    if (type === 'salina') return Es.salinaSite(set, false);
+    if (type === 'plantacao') { const k = Es.cropFor(set, type); if (k && CR[k].fibra) return Es.fibraSite(set, k, false); }
+    return oldSite(set, type);
+  };
   const oldPlaced = E.onPlaced;
   E.onPlaced = function (b) {
     oldPlaced(b);
-    if (FIELDS[b.type]) { const set = G.S.settlements.get(b.set); b.crop = set ? Es.cropFor(set, b.type) : null; if (!b.crop) b.crop = b.type === 'vinhedo' ? 'grape' : b.type === 'pomar' ? 'apple' : 'coffee'; if (set) set._crop = null; }
+    if (FIELDS[b.type]) { const set = G.S.settlements.get(b.set); b.crop = set ? Es.cropFor(set, b.type) : null; if (b.crop && !Es.fits(b.crop, b.x, b.y)) b.crop = pickCrop(set, b.type, b); if (!b.crop) b.crop = b.type === 'vinhedo' ? 'grape' : b.type === 'pomar' ? 'apple' : 'coffee'; if (set) set._crop = null; }
   };
   // planted when finished: saplings that take days to bear
   function initEstate(b) {
@@ -262,8 +322,42 @@
     let budget = Math.max(hungry ? 0 : 1, Math.floor(A * (hungry ? 0.08 : climb ? 0.12 : 0.2)));
     const give = {};
     for (let round = 0; budget > 0 && round < 4; round++) for (const r in mine) { if (budget <= 0) break; if ((give[r] || 0) < mine[r]) { give[r] = (give[r] || 0) + 1; budget--; } }
+    if (mine.lavrador && !give.lavrador && fibreHand(set, fac)) give.lavrador = 1; // (the ripe fibre's hand, before the orchard's took the one the town spares)
     for (const r in give) out[r] = (out[r] || 0) + give[r];
     void tot; return out;
+  };
+
+  // (the fibre's hand is kept as the shepherd's is — D-1068, L-2303 —: with the people's food safe, one hand past the ceiling of the
+  // trades while a field of fibre stands ripe and the store has less than four batches of it, and one at the loom while the people has that
+  // fibre and less than a dozen of cloth. A town of forty at its
+  // ceiling asked for the farmer, never got him, and its cotton stood ripe for years. No field of fibre: nothing changes)
+  const ripeOf = b => { let n = 0; for (const p of b.pl || []) if (p.g >= 0 && p.f >= 1) n++; return n; };
+  const fibreOf = b => { const c = CR[b.crop]; return c && c.fibra ? c.out : null; };
+  function fibreHand(set, fac) { return E.byType(set.id, 'plantacao').some(b => { const g = fibreOf(b); return !!g && ripeOf(b) >= 3 && !((fac.stock[g] || 0) >= 48); }) && !!(G.Village.foodSafe && G.Village.foodSafe(fac.id)); }
+  const oldKept = E.kept;
+  if (oldKept) E.kept = function (set, fac, ask) {
+    let k = oldKept.apply(this, arguments);
+    if (!ask || !(ask.lavrador > 0 || ask.tecelao > 0)) return k;
+    const has = E.byType(set.id, 'plantacao').some(b => { const g = fibreOf(b); return !!g && (fac.stock[g] || 0) >= 2; }), ripe = fibreHand(set, fac);
+    if (!(ripe || has) || !(G.Village.foodSafe && G.Village.foodSafe(fac.id))) return k;
+    const one = r => { if (ask[r] > 0) (k || (k = {}))[r] = Math.max(k[r] || 0, 1); };
+    if (ripe) one('lavrador'); if (has && !((fac.stock.tecido || 0) >= 12)) one('tecelao');
+    return k;
+  };
+  // (and the one farmer of a town of more than one plantation goes where the picking waits: from a field picked bare to the one with no hand;
+  // and from what is sown to sell, ripe or not — one hand never picks a field of nine bare —, to the ripe fibre while the people has less of it
+  // than a batch of the loom)
+  const oldPlace = E.place;
+  E.place = function (set) {
+    oldPlace(set);
+    const F = E.byType(set.id, 'plantacao'); if (F.length < 2 || !F.some(fibreOf)) return;
+    const at = new Map(); for (const v of G.S.villagers.values()) if (v.set === set.id && v.role === 'lavrador' && v.job) { const o = at.get(v.job); if (o) o.push(v); else at.set(v.job, [v]); }
+    for (const b of F) {
+      if (at.has(b.id) || ripeOf(b) < 3) continue;
+      const g = fibreOf(b), few = g && ((G.Fac.get(set.fac) || {}).stock || {})[g] < 12;
+      const from = F.find(q => q !== b && at.has(q.id) && (at.get(q.id).length > 1 || ripeOf(q) < 3 || (few && !fibreOf(q)))); if (!from) continue;
+      const v = at.get(from.id).pop(); if (!at.get(from.id).length) at.delete(from.id); v.job = b.id; at.set(b.id, [v]);
+    }
   };
 
   // ------------------------------ the day's work ------------------------------
@@ -344,7 +438,7 @@
   E.run = function (v, t, dt, H) { if (t.type === 'estate') return runEstate(v, t, dt, H), true; return oldRun(v, t, dt, H); };
   function runEstate(v, t, dt, H) {
     const S = G.S; const b = S.buildings.get(t.id);
-    if (!b || !b.built) return H.end(v);
+    if (!b || !b.built || b.type === 'ruin') return H.end(v); // (rubble keeps its crop's name: whoever was on the way gathered from a field that had fallen — L-2300)
     const f = G.Fac.ofV(v); if (!f) return done(v, b, t, H);
     const I = b.inv || (b.inv = {});
     switch (t.do) {
@@ -368,7 +462,13 @@
           // the tall trees are climbed, the low ones picked standing, the vines cut with a knife
           v.act = (c.tree === 'date' || c.tree === 'acai') ? 'climb' : c.tree === 'coffee' || c.tree === 'pepper' || !c.tree ? 'harvest' : 'pick';
           if (v.actT < 3.4 / mul(v)) return;
-          const take = Math.min(p.f, 2); p.f -= take;
+          const take = Math.min(p.f, 2);
+          // (the fibre: born of the field into the arms, in the ledger; with the hands full the plant keeps it for the next time — D-1060)
+          if (c.fibra) {
+            if (!Es.cutFibre(v, b, t.k)) return done(v, b, t, H);
+            G.Vg.emote(v, 'happy', 1); unclaim(b, t.k); H.end(v); G.Vg.setTask(v, { type: 'deliver', pri: 1, kind: 'work' }); return;
+          }
+          p.f -= take;
           if (c.press) { v.carry = { k: 'food', n: 0, basket: c.col, must: take }; t.st = 2; unclaim(b, t.k); t.k = 'vat'; const q = Es.plantPos(b, vatOf(b)); t.x = q[0] - 0.05; t.y = q[1] - 0.05; t.go = 0; return; }
           const n = c.out === 'food' ? Math.max(1, Math.round(take * c.n)) : Math.max(1, Math.round(take * c.n * 1.6));
           v.carry = c.out === 'food' ? { k: 'food', n, basket: c.col } : { k: c.out, n };
@@ -451,11 +551,21 @@
     }
     H.end(v);
   }
+  // the cut of a ripe plant of flax or cotton (the field's hand, and the body's own: js/trabalho.js), in the world's step: born of the field
+  // into the arms by the ledger, as many as the plant gives — or nothing, and the plant keeps it: arms too full, nothing ripe. → how much
+  Es.cutFibre = function (v, b, k) {
+    const c = CR[b.crop], p = c && c.fibra && b.type !== 'ruin' && b.pl && b.pl[k]; if (!p || p.g < 0 || !(p.f >= 1)) return 0;
+    const D = G.Depot, f = G.Fac.ofSet(b.set), take = Math.min(p.f, 2), n = Math.max(1, Math.round(take * c.n * 1.6)); if (!f || D.room('v:' + v.id, c.out) + 1e-6 < n) return 0;
+    const r = D.make('v:' + v.id, c.out, n, { code: 'colheita', by: v.id }); if (!r.ok) return 0;
+    p.f -= take; E.made(f, c.out, r.n); E.pay(v, c.out, r.n); first(f, b, c); if (G.Urban) G.Urban.noteB(b, 'campo', 1); return r.n;
+  };
   // the first harvest of an estate is news
   function first(f, b, c) {
     const fs = f.estFirst || (f.estFirst = {}); const k = c.out + (b.crop || ''); if (fs[k]) return; fs[k] = G.S.day;
     const set = G.S.settlements.get(b.set); const nm = G.Village.buildName(b); const [x, y] = G.Village.center(b);
     const TXT = {
+      linho: `Cortaram o primeiro linho ${G.gen(nm) === 'a' ? 'da' : 'do'} ${nm} de ${set ? set.name : f.name}, na beira da água: ${f.name} tem fio para tecer sem depender de ovelha.`,
+      algodao: `Abriram os primeiros capulhos ${G.gen(nm) === 'a' ? 'da' : 'do'} ${nm} de ${set ? set.name : f.name}: ${f.name} tem algodão para os teares.`,
       azeite: `A primeira prensa ${G.gen(nm) === 'a' ? 'da' : 'do'} ${nm} de ${set ? set.name : f.name} encheu as ânforas de azeite verde.`,
       vinho: `Pisaram as primeiras uvas na tina ${G.gen(nm) === 'a' ? 'da' : 'do'} ${nm} de ${set ? set.name : f.name}: ${f.name} tem vinho.`,
       mel: `As colmeias de palha de ${set ? set.name : f.name} deram o primeiro mel sem ninguém precisar subir em árvore.`,
@@ -584,6 +694,7 @@
     const Art = G.Art;
     if (p.g < 0) return drawVat(c, b, sx, sy, t);
     if (b.type === 'vinhedo') return drawVine(c, b, p, sx, sy, t);
+    if (cr.fibra) return drawFibre(c, b, e.k, p, sx, sy, t);
     if (p.g < 0.25) { Art.draw(c, Art.sapling(), sx, sy, 0.5 + p.g * 1.5); return; }
     let o = pseudo.get(p); if (!o) pseudo.set(p, o = { kind: cr.tree, v: (b.id + e.k) % 3, id: b.id * 9 + e.k, size: 1, fruit: 0 });
     o.kind = cr.tree; o.fruit = p.f;
@@ -592,6 +703,28 @@
     if (cr.tree === 'date' || cr.tree === 'acai' || cr.tree === 'banana') { Art.draw(c, Art.canopy(cr.tree, o.v), sx + sway, sy, s); }
     else { Art.draw(c, Art.trunk(cr.tree, o.v), sx, sy, s); Art.draw(c, Art.canopy(cr.tree, o.v), sx + sway, sy, s); }
     if (p.f > 0.2) Art.fruit(c, o, sx + sway, sy, s);
+  }
+  // a plot of fibre, one herb thick over its tile, for both views (js/fibra3d.js asks it too): how tall it stands (h, 0 to 1 — it is
+  // pulled or picked down to a half, and comes again), whether it is in flower, and how ripe (0 to 1): the flax blue in its flower and
+  // gold when it is pulled, the cotton green and then white with its open bolls
+  Es.fibrePlot = p => { const g = G.clamp(p.g, 0, 1), f = Math.min(1, p.f || 0); return { h: g < 1 ? 0.1 + 0.45 * g : 0.55 + 0.45 * f, flor: g >= 1 && f > 0.35 && f < 0.9, maduro: g < 1 ? 0 : G.clamp((f - 0.7) / 0.3, 0, 1) }; };
+  Es.FIBRE_COL = { flax: { verde: [112, 158, 84], maduro: [212, 184, 104], flor: [104, 142, 214] }, cotton: { verde: [84, 130, 62], maduro: [122, 128, 70], flor: [240, 226, 150], capulho: [250, 248, 240] } };
+  function drawFibre(c, b, k, p, sx, sy, t) {
+    const q = Es.fibrePlot(p), C = Es.FIBRE_COL[b.crop]; if (!C) return; const flax = b.crop === 'flax'; const col = G.lerpColor(C.verde, C.maduro, q.maduro);
+    const rgb = a => `rgb(${a[0] | 0},${a[1] | 0},${a[2] | 0})`; const n = flax ? 26 : 9; const H = (flax ? 6 : 4.6) * q.h; const sw = Math.sin(t * 1.4 + k * 1.7) * 0.4 * q.h; const P = [];
+    for (let j = 0; j < n; j++) { const a = G.hash(b.id * 31 + k * 7 + j * 3) - 0.5, d = G.hash(b.id * 17 + k * 11 + j * 5) - 0.5; const u = flax ? a * 0.9 : ((j % 3) - 1) * 0.3 + a * 0.06, w = flax ? d * 0.9 : (Math.floor(j / 3) - 1) * 0.3 + d * 0.06; P.push([sx + (u - w) * 16, sy + (u + w) * 8, a]); }
+    P.sort((m, o) => m[1] - o[1]);
+    if (flax) {
+      c.strokeStyle = rgb(col); c.lineWidth = 0.55; c.beginPath(); for (const [x, y, a] of P) { c.moveTo(x, y); c.lineTo(x + a + sw, y - H * (0.85 + a * 0.3)); } c.stroke();
+      if (q.flor || q.maduro > 0) { c.fillStyle = rgb(q.flor && !q.maduro ? C.flor : G.lerpColor(C.maduro, [150, 110, 50], 0.4)); for (const [x, y, a] of P) c.fillRect(x + a + sw - 0.45, y - H * (0.85 + a * 0.3) - 0.5, 0.9, 0.9); }
+      return;
+    }
+    for (const [x, y, a] of P) {
+      const r = 0.9 + 1.5 * q.h; c.fillStyle = 'rgba(0,0,0,0.12)'; c.beginPath(); c.ellipse(x, y, r, r * 0.45, 0, 0, TAU); c.fill();
+      c.fillStyle = rgb(col); c.beginPath(); c.ellipse(x + sw * 0.4, y - H * 0.55, r, H * 0.5, a, 0, TAU); c.fill();
+      if (q.maduro > 0.2) { c.fillStyle = rgb(C.capulho); for (let z = 0; z < 4; z++) { const h = G.hash(b.id + k * 5 + z * 13 + a * 97); c.beginPath(); c.arc(x + sw * 0.4 + (h - 0.5) * r * 1.6, y - H * (0.35 + 0.16 * z), 0.6 * q.maduro, 0, TAU); c.fill(); } }
+      else if (q.flor) { c.fillStyle = rgb(C.flor); c.fillRect(x + a, y - H * 0.95, 0.8, 0.8); }
+    }
   }
   function drawVine(c, b, p, sx, sy, t) {
     const g = Math.min(1, p.g);

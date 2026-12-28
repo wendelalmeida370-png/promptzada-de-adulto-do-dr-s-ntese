@@ -18,10 +18,10 @@ import forma as f
 
 
 class Atelie:
-    def __init__(self, povo, herois=(), Q=None, Q0=None, relevo=None, rasc=None, sufixo=''):
+    def __init__(self, povo, herois=(), Q=None, Q0=None, relevo=None, rasc=None, sufixo='', grupo=''):
         """herois: the sets of the first rank (one step finer on the card). Q: a set's qualities (a the colour, n the relief, o AO and polish), Q0
-        the others'. sufixo: '-4' for a bench that writes one of the people's other files. relevo: how much of the relief's grain, under a point's size, is smoothed away (never seen, and half of the file)."""
-        self.sufixo = sufixo; self.povo, self.herois, self.Q, self.Q0 = povo, set(herois), Q or {}, Q0 or dict(a=50, n=54, o=72); self.relevo = relevo or {}
+        the others'. sufixo: '-4' for a bench that writes one of the people's other files. grupo: 'corte' for one whose pieces go into that group of the pack (pacote.GRUPOS). relevo: how much of the relief's grain, under a point's size, is smoothed away (never seen, and half of the file)."""
+        self.sufixo, self.grupo = sufixo, grupo; self.povo, self.herois, self.Q, self.Q0 = povo, set(herois), Q or {}, Q0 or dict(a=50, n=54, o=72); self.relevo = relevo or {}
         self.rasc = rasc or os.environ.get('NOBRE_RASCUNHO', '/tmp/nobre-' + povo); os.makedirs(self.rasc, exist_ok=True); self.FEITO = {}; self.so_tinta = 'tinta' in sys.argv; faulthandler.register(10)
 
     def feito(self, fn): self.FEITO[fn.__name__] = fn; return fn
@@ -55,16 +55,18 @@ class Atelie:
         k = self.relevo.get(nome, .45 if nome in self.herois else .3); n = self._liso(vetores(n), k) if k else n; o = np.asarray(o, np.float32).copy(); h, w = o.shape[:2]
         o[..., :2] = np.clip(nd.zoom(o[..., :2].reshape(h // 2, 2, w // 2, 2, 2).mean((1, 3)), (2, 2, 1), order=1, grid_mode=True, mode='nearest'), 0, 1); return a, n, o
 
-    def irmaos(self, js): return sorted(k for k in os.listdir(js) if re.match(r'nobre-%s-\d+\.js$' % self.povo, k))  # (the flat art, the front: from their own workshops)
+    def irmaos(self, js):  # (the flat art, the front: from their own workshops)
+        from pacote import _outros
+        return _outros(self.povo, js, self.grupo) if self.grupo else sorted(k for k in os.listdir(js) if re.match(r'nobre-%s-\d+\.js$' % self.povo, k))
 
     def mais(self):
         """The list of the people's other files written again in the one that is there (a new one came: nothing is packed anew)."""
-        from pacote import JS
-        f_ = os.path.join(JS, 'nobre-%s.js' % self.povo); s = open(f_, encoding='utf-8').read(); novo = '"mais":' + json.dumps(self.irmaos(JS), separators=(',', ':')); s, n = re.subn(r'"mais":\[[^\]]*\]', lambda _: novo, s); assert n == 1, 'nobre-%s.js sem a lista' % self.povo; open(f_, 'w', encoding='utf-8').write(s); print(novo)
+        from pacote import JS, _base
+        f_ = os.path.join(JS, _base(self.povo, self.grupo) + '.js'); s = open(f_, encoding='utf-8').read(); novo = '"mais":' + json.dumps(self.irmaos(JS), separators=(',', ':')); s, n = re.subn(r'"mais":\[[^\]]*\]', lambda _: novo, s); assert n == 1, 'nobre-%s.js sem a lista' % self.povo; open(f_, 'w', encoding='utf-8').write(s); print(novo)
 
     def pacote(self, pasta=None):
         from pacote import Pacote, JS
-        P = Pacote(self.povo); P.mais = [] if self.sufixo else self.irmaos(JS)  # (only the first file asks for the others)
+        P = Pacote(self.povo, self.grupo); P.mais = [] if self.sufixo else self.irmaos(JS)  # (only the first file asks for the others)
         for s in self.FEITO:
             if not os.path.exists(self.em(s + '.pkl')): print('sem', s); continue
             d = self.abre(s)

@@ -589,7 +589,7 @@
   };
   function frase(k, v, d, b, n, c) {
     const L = WORDS[k]; if (!L || !v) return ''; const t = L[Math.floor(R.h(d.seed || 1, d.r || 0, v.id, k.length * 31 + (n || 0)) * L.length) % L.length];
-    const ex = n ? JD.extenso(n) : ''; const a = b && d.aposta ? (G.Falas ? G.Falas.price((G.Fac.get(G.Village.facOfSet(b.set)) || {}).civ || 'classico', d.aposta) : String(d.aposta)) : 'nada';
+    const ex = n ? JD.extenso(n) : ''; const a = b && d.aposta ? (G.Falas ? G.Falas.price(b, d.aposta) : String(d.aposta)) : 'nada';
     return t.replace('{N}', G.cap(ex)).replace('{n}', ex).replace('{a}', a).replace('{c}', c ? c.name : '');
   }
   JD.frase = frase;
@@ -687,7 +687,7 @@
   // the ware, else turned wood — G.Origem, only read)
   const cupOf = b => { const O = G.Origem; const fid = G.Village.facOfSet(b.set); return O && O.matOK(fid, 'couro') ? 'couro' : O && O.matOK(fid, 'barro') ? 'barro' : 'madeira'; };
   JD.copoDe = b => (b ? cupOf(b) : 'madeira');
-  const money = (b, n) => (G.Falas ? G.Falas.price((G.Fac.get(G.Village.facOfSet(b.set)) || {}).civ || 'classico', n) : String(n));
+  const money = (b, n) => (G.Falas ? G.Falas.price(b, n) : String(n));
   JD.money = (b, n) => money(b, n);
 
   // ------------------------------ what the body's screen reads (only read; what the body may know) ------------------------------

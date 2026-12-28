@@ -765,6 +765,7 @@
       // town reaches —; asked of the best so far only, after the draw, so that the world's draws stay as they were. The best site
       // of a house of Mênfis, in the metrópole of the generation 11, was a tile of beach between its wall and the sea, a pocket of
       // one tile: its work given up after its tries, L-349, and the same site asked again — L-465)
+      if (def.w >= 4 && sc > bestSc) sc -= V.WALLED * G.Siege.walledSides(x, y, def.w); // (a great building has a square before its door: a lot with a wall by it, only for want of another — L-2484)
       if (sc > bestSc && !siteReached(set, x, y, def)) continue;
       if (sc > bestSc) { bestSc = sc; best = gone ? Object.assign([x, y], { demolish: gone }) : [x, y]; }
     }
@@ -882,6 +883,7 @@
   }
   V.relinks = relinks; // (for the proofs: qa/escala.js)
   const OPEN = V.OPEN = { farm: 1, horta: 1, pomar: 1, plantacao: 1, vinhedo: 1, apiario: 1, hut: 2, house: 3, sobrado: 4 }; // (what may come down, and how much it hurts to)
+  V.WALLED = 2.5; // (what a wall in the square before one side of a great building's lot costs it, in the score of the searches: L-2484)
   V.openLimit = n => ({ bld: Math.max(2, n - 2), beds: 3 * n }); // (what one step may pull down: buildings, beds)
   const publicWork = type => !!G.BDEF[type] && (!!G.BDEF[type].civic || type === 'temple' || type === 'monument');
   V.opens = (type, step) => !!step && step.n !== G.Escala.n0(type) && !step.familia && publicWork(type);
@@ -994,7 +996,7 @@
       const fx = x + n / 2, fy = y + n / 2; const d = G.dist(fx, fy, set.cx, set.cy); if (d > R) continue;
       const L = lotFor(set, def, x, y, null, counts, lim); if (!L || !L.gone.length) continue; // (a free lot is the plain search's)
       const place = G.Urban && (set.tier || 0) >= 2 ? G.Urban.siteScore(set, type, def, x, y, fx, fy, d, ideal) : -Math.abs(d - ideal) * 1.2;
-      cands.push([place - L.trees * 0.7 - L.sl * 1.5 - L.cost * 2 - L.beds * 0.3 - (L.sl > V.PODIUM ? V.LEVEL_LAST : 0), x, y, L]);
+      cands.push([place - L.trees * 0.7 - L.sl * 1.5 - L.cost * 2 - L.beds * 0.3 - (L.sl > V.PODIUM ? V.LEVEL_LAST : 0) - V.WALLED * G.Siege.walledSides(x, y, n), x, y, L]);
     }
     cands.sort((a, b) => b[0] - a[0] || a[2] - b[2] || a[1] - b[1]);
     for (const [, x, y, L] of cands.slice(0, 6)) { const moves = relocation(set, x, y, n, L.gone); if (moves) return Object.assign([x, y], { demolish: L.gone, moves, beds: L.beds }); }

@@ -111,7 +111,9 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 | `stone` (pedra) | a pedreira, as rochas, o fragmento do meteoro | o mineiro da pedreira | as obras, as coisas de pedra |
 | `water` | o poço, o rio | — (não se guarda) | beber, cozinhar, os banhos |
 | `la` (lã) | a ovelha do curral | a tosquia (`tosquia`) | a tecelagem |
-| `tecido` | — | a **tecelagem**: 2 de lã → 1 | as casas, o mercado, a feira, o comércio, a roupa (`G.Atmos.dress`) |
+| `linho` (V, D-1060) | o **linhal**: uma cultura da plantação na beira de um rio ou de um lago (até 2 casas da água doce) | o agricultor do campo, com as mãos (`colheita`, 0,8 por pé maduro); semeado por costume do egípcio, e por quem já tem o linho | a tecelagem |
+| `algodao` (V, D-1060) | o **algodoal**: uma cultura da plantação no chão quente (a selva, a savana, o deserto só onde a água chega) | o agricultor do campo, com as mãos (`colheita`, 0,8 por pé maduro); semeado por costume do asteca, e por quem já tem o algodão | a tecelagem |
+| `tecido` — guardado pelas partes (`lã`, `linho`, `algodão`: `O.FIBRA`, D-1062) | — | a **tecelagem**: 12 de uma fibra → 6 peças daquela fibra (`fornada`), a que o povo tem mais (a lã no empate: D-1061); a do último pano dos teares de cada povo fica dita (`S.orig.tear`, L-2304) | as casas, o mercado, a feira, o comércio; a roupa (`G.Atmos.dress`), a vela dos navios (`G.Origem.vela`), a coberta e o tapete de dentro das casas (`G.Movel3D.fio`, D-1069), as coisas de pano (`of:` a fibra) |
 | `couro` | o abate (`abate`, no gancho do açougue) e a caça (o couro do bicho: `caca`) | — | as casas, o mercado, a feira; **o elmo e a couraça de couro** |
 | `peles`, `pele_rara`, `couro_exotico`, `marfim`, `chifre`, `plumas`, `oleo` | a caça (o que o bicho dá: `animals.js` `goods`), a baleia | `caca` | o comércio de luxo, as casas ricas |
 | `argila` | a beira do rio (o barreiro) | a olaria cava (`barreiro`) | a olaria |
@@ -143,7 +145,7 @@ O que cada coisa gasta para ser feita, e o que ela devolve ao armazém, é **o m
 | **barro** (22c, D-612) | a **cerâmica** do armazém (a caneca de barro: ¼; o prato de barro: 0,3; o baralho de barro, as pínakes da olaria: 0,2 — T5, D-868) | **só quem teve a cerâmica** da olaria (`O.MAT_OF.ceramica`: entrou no povo — feita, comprada, saqueada; e a que está no armazém, a cada olhada do passo) |
 | ouro | (a porta pronta: o ouro do armazém; o catálogo ainda não tem coisa de ouro) | quem teve ouro |
 | **osso** (P7, D-805) | nada do armazém: os **ossinhos** da taverna são os ossos do tornozelo da carcaça (`G.Itens.feitoDe` → nada; o armazém não os dá); os **dados de osso** do jogo de copo também (T4, D-852) | **só quem teve osso**: a carne feita de um abate, de uma caça ou de um sacrifício marca o osso (`D.make` da comida com a parte `carne`); e quem teve couro, que veio de uma carcaça |
-| **lã** (P7, D-805) | o **tecido** do armazém (o pano de limpar a mesa: 0,05) | **só quem teve pano tecido** (`O.MAT_OF.tecido`: o tear o fez, ou entrou no povo) |
+| **lã** (P7, D-805) | o **tecido de lã** do armazém (o pano de limpar a mesa: 0,05, `of: 'la'`) | **só quem teve pano de lã** (a parte `la` do tecido: o tear o fez da lã, ou entrou no povo; o pano de linho ou de algodão não a faz — D-1062) |
 | **palha** (P7, D-805) | nada do armazém: o feixe de palha é dos talos secos que todo povo corta para os telhados e as camas | sempre (`O.PLAIN`) |
 | **cera** (T5, D-868) | a **cera** do armazém — a das colmeias (o apiário: o mel e a cera) — e a madeira (o **baralho** de cera: 0,1 de cera e 0,1 de madeira — as tábuas cobertas de cera e pintadas a quente) | **só quem teve a cera** (`O.MAT_OF.cera`: entrou no povo — tirada do favo, comprada, saqueada) |
 | **amate** (T5, D-868) | a madeira: o amate é a casca de dentro da figueira, batida até virar folha (o **baralho** de amate: 0,2) | sempre (`O.PLAIN`: a fibra da madeira, como o vime e a corda) |
@@ -255,6 +257,7 @@ ao ofício (D-427). Tudo entra nas mãos **pelo livro** (`G.Depot.make` em `v:`)
 | Minerar | o veio da mina do povo (`S.ores`: `o.amt`), o turno do mineiro (`economy.js` `runMine`), a cidade conta (`G.Eco.mined`) | **a picareta** (sem ela, não) | `mina` (o bem do veio: `G.Eco.oreGood`) |
 | Cavar argila | a margem de um rio (o chão seco ao lado da água que corre, sem casa nem árvore: o barreiro do oleiro, `economy.js` `clayPit`) | a pá; a enxada, mais devagar; as mãos, três vezes mais | `barreiro` |
 | Colher frutas | as frutas do arbusto (`b.berries`) | as mãos | `fruta` (parte `fruta`) |
+| Colher a fibra (V, D-1060) | o pé maduro de um linhal ou de um algodoal do povo (`b.pl[k].f`), pela mesma porta de quem colhe (`G.Estates.cutFibre`) | as mãos | `colheita` (o linho, o algodão) |
 | Colher o campo | o canteiro maduro de uma fazenda do povo (`b.crops[k].s === 3`), a conta e o sorteio do lavrador (`villagers.js` `farm`) | a foice; as mãos, o dobro | `colheita` (a parte: o grão daquele campo, `Estates.grainOf`) |
 | Pescar | o peixe contado daquela água (`G.Pesca.cast`: o pesqueiro, o acaso do mundo) | a coisa na mão diz o jeito: **a rede**, **a vara** (a linha), **a lança** (o arpão), ou as mãos (só com os pés na água) | `pesca` (parte `peixe`) |
 | Esfolar | o bicho morto (`a.dead`, `a.meat`), as contas do caçador (`riches.js` `carcass`: até 8 de carne pela mão do povo na caça; o couro, as presas, as plumas do bicho) | **a faca** (sem ela, não) | `caca` (parte `carne`); o couro vai junto na carga e entra no armazém como o do caçador (`Riches.unload`, `caca` — o buraco M, igual) |
@@ -301,6 +304,9 @@ parte (o desgaste do mundo continua o dos ofícios, `economy.js`).
 | J | **A expedição** do povo do bronze ainda procura ferro (`expeditions.js` 144) | procurar o cobre e o estanho que faltam |
 | K | **A refeição em casa** (`act-lar.js`) não diz o prato | o prato pela parte da despensa, como a taverna |
 | L | **O save de antes**: a divisão nasce de um palpite (o que o povo trouxe de casa nos últimos dias, `f.foodSrc`; o metal pela arte, como o mundo de antes forjava) | fica: um save de antes não sabe mais do que isso (D-447) |
+| N | **A corda e a rede de linho, o pano de limpar de linho e de algodão** (V): as coisas de pano do catálogo são só de lã | os materiais `linho` e `algodao` no `It.MATS`, com a forma e a figura (`itemforma.js`: a regra 137), e o `feitoDe` com `of:` a fibra |
+| O | **A fibra não é comerciada**: o linho e o algodão crus só saem do povo com um campo ou um armazém tomado; o pano feito deles, sim, com a sua parte | o preço e o interesse dos povos do tear no `trade.js` |
+| P | **As tendas** não são desenhadas em lugar nenhum | quando forem: de que são, pelo `G.Origem.pano(fid)` ou, sem pano, pelo `G.Origem.vela(fid)` (o couro, a esteira) |
 | M | **O couro da caça** e o resto dos despojos vão ao armazém sem passar pelas mãos (`Riches.unload`) | a carga do caçador com o couro, como a carne |
 
 ### Onde entraria o aço
@@ -309,6 +315,18 @@ O **aço** é o ferro com o carbono do carvão: entraria como um material novo d
 no `itemforma.js` — a regra 137 cobra), uma arte depois do ferro (`aco` no `G.TECH`, depois de `ferro` nas ordens de cada povo), uma
 parte nova das ferramentas e das armas (`O.METAL.aco`), e uma receita da forja: o minério de ferro com **mais lenha** (o carvão) e uma
 etapa de têmpera — `forged(k, 'aco', …)`, escolhida pelo `E.forgeMetal` antes do ferro. Nada disso foi construído (o pedido).
+
+## 6b. O pano (a frente V, D-1060 a D-1064)
+
+O caminho inteiro: **o campo** (ou a ovelha) → **a fibra** nas mãos de quem colhe → o armazém → **o tear**, que a gasta → **o pano**
+com a sua parte → **a roupa, a vela, a casa** de quem tem aquele pano. O manual para os ofícios está no alto do `js/origem.js` («the
+cloth — how a trade plugs in»): o lavrador, a tecelã, o tintureiro, o alfaiate, o veleiro.
+
+- **Quem semeia é o costume do povo** (`Es.CROPS.flax.know`, `.cotton.know`), nunca a cara de alguém; um povo sem o costume chega à
+  fibra como a qualquer cultura: com ela no armazém, ou com o campo de outro, tomado.
+- **O tear come a fibra que há**: a de maior monte; o planejador ergue a tecelagem onde há lã, linho ou algodão (ou o campo deles).
+- **O pano perguntado por quem desenha é o do registro do dia** (`f.eco.last.veste.fibra`): igual antes e depois de um load.
+- **O pano dos saves de antes é todo de lã** (o tear de então só tinha a lã: D-1064).
 
 ## 7. Para quem faz um sistema novo
 

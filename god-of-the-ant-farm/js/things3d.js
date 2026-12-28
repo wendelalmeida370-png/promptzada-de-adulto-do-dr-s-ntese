@@ -154,7 +154,7 @@
   const TL = () => G.Space.TILE;
 
   // ---- the beasts of the sea: where the world has them, at the water's face or just under it — each as one skin (Fauna3D,
-  // posed by FaunaAnim.swim and .turtle: D-267) in the rows People3D leaves this frame, the nearest first; as the pieces of old
+  // posed by FaunaAnim.swim and .turtle: D-267) in the rows Feras3D leaves this frame, the nearest first; as the pieces of old
   // where it cannot (Fauna3D not started or refused, no mesh for the kind, no row left)
   const SEA = { dolphin: { L: 2.4, col: '#7a8a9a', bel: '#dfe4e8', leap: 1 }, orca: { L: 6.5, col: '#18181c', bel: '#f0f0f0', leap: 0.6 }, whale: { L: 14, col: '#4a5866', bel: '#9aa4ac', blow: 1 }, shark: { L: 3.8, col: '#6a7480', bel: '#d8dce0', fin: 1 }, turtle: { L: 1.1, col: '#5a6a3a', bel: '#c8b88a', shell: 1 } };
   function seaBeasts(S, f, dt, t, R) {

@@ -151,21 +151,23 @@
   // the people of a speaker (and so its pack, its money, its greeting)
   const civOf = v => (v && G.Fac.ofV(v) && G.Fac.ofV(v).civ) || (v && v.civ) || 'classico';
   F.hasCoin = function (fid) { const f = G.Fac.get(fid); return !!(f && E.coinage(f.id)); };
-  F.money = function (civ, n) { const m = F.MONEY[civ] || F.MONEY.classico; return Math.abs(n - 1) < 0.005 ? m[0] : m[1]; };
-  // a price as a people says it: "3 dracmas", "1,5 denário"
-  F.price = function (civ, n) { const x = Math.round(n * 10) / 10; return `${String(x).replace('.', ',')} ${F.money(civ, x)}`; };
+  // (the name of a money and a sum in words are G.Moeda's — js/moeda.js, which reads the names above: x is a building, a person, a people or a
+  // civilization; where the realm strikes its own coin, only the first three know it. Guard 655)
+  F.money = (x, n) => G.Moeda.nome(n, x);
+  // a price as a people says it: "3 dracmas", "1,35 denários" — to the cent, as it is paid
+  F.price = (x, n) => G.Moeda.quanto(n, x);
   // a list of goods as a sentence: "12 de comida, 4 de madeira e 2 de sal"
   F.goodsText = function (list) { const L = (list || []).map(o => `${Math.round(o.n)} de ${E.name(o.k)}`); return L.length > 1 ? L.slice(0, -1).join(', ') + ' e ' + L[L.length - 1] : L[0] || 'nada'; };
   // one line: the people's own pack first, the common one after; the variant chosen by the moment (same moment, same line)
   F.line = function (key, ctx) {
-    ctx = ctx || {}; const civ = ctx.civ || civOf(ctx.v);
+    ctx = ctx || {}; const civ = ctx.civ || civOf(ctx.v); const quem = !ctx.civ && ctx.v ? ctx.v : civ; // (whose money the prices are said in)
     const own = F.PACK[civ] && F.PACK[civ][key]; const L = own || F.PACK.comum[key]; if (!L || !L.length) return null;
     const seed = (ctx.v ? ctx.v.id * 7 : 0) + (ctx.op ? (ctx.op.id || ctx.op) * 13 : 0) + key.length * 31 + Math.floor((G.S ? G.S.day : 0) * 3) + (ctx.n || 0);
     let t = L[Math.floor(G.hash(seed) * L.length) % L.length];
     const fill = { bem: ctx.k ? E.name(ctx.k) : (ctx.bem || 'isto'), got: F.goodsText(ctx.got), lost: F.goodsText(ctx.lost), nome: ctx.nome || '', outro: ctx.outro || 'outra coisa', povo: ctx.povo || '',
-      preco: ctx.preco !== undefined ? (typeof ctx.preco === 'number' ? F.price(civ, ctx.preco) : ctx.preco) : '',
-      oferta: ctx.oferta !== undefined ? (typeof ctx.oferta === 'number' ? F.price(civ, ctx.oferta) : ctx.oferta) : '',
-      contra: ctx.contra !== undefined ? (typeof ctx.contra === 'number' ? F.price(civ, ctx.contra) : ctx.contra) : '' };
+      preco: ctx.preco !== undefined ? (typeof ctx.preco === 'number' ? F.price(quem, ctx.preco) : ctx.preco) : '',
+      oferta: ctx.oferta !== undefined ? (typeof ctx.oferta === 'number' ? F.price(quem, ctx.oferta) : ctx.oferta) : '',
+      contra: ctx.contra !== undefined ? (typeof ctx.contra === 'number' ? F.price(quem, ctx.contra) : ctx.contra) : '' };
     t = t.replace(/\{(\w+)\}/g, (m, k) => (fill[k] !== undefined ? fill[k] : m));
     return t.charAt(0).toUpperCase() + t.slice(1);
   };

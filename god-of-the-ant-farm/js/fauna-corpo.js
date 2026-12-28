@@ -64,7 +64,7 @@
   const STAND = 0.55, BIRD_H = 2, SPRAWL_L = 1.5, CARCASS = 0.72;
   const TILE = Co.TILE = 4; const tile = () => TILE; // (metres a tile: the world's own, the one the 3D draws it by — G.Space.TILE; the proof checks they are one)
   let GR = null; const groups = () => GR || (GR = { snake: new Set(G.Gestos.GROUPS.snake), bird: new Set(G.Gestos.GROUPS.bird), sprawl: new Set(G.Gestos.GROUPS.sprawl), cat: new Set(G.Gestos.GROUPS.cat), bear: new Set(G.Gestos.GROUPS.bear), horned: new Set(G.Gestos.GROUPS.horned), kicker: new Set(G.Gestos.GROUPS.kicker), canid: new Set(G.Gestos.GROUPS.canid) });
-  // the scale of a beast as the 3D draws it (People3D's fsc: the young smaller, a legend bigger)
+  // the scale of a beast as the 3D draws it (Feras3D's fsc: the young smaller, a legend bigger)
   const scaleOf = a => (a.big || 1) * (a.age !== undefined && a.age < 1 ? 0.55 + 0.45 * Math.max(0, a.age) : 1);
   Co.scaleOf = scaleOf;
 

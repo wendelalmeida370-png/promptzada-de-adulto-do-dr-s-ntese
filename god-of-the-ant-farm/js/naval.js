@@ -1051,7 +1051,7 @@
   };
   Nv.HULL = HULL;
   Nv.drawShip = function (ctx, s, sx, sy, t, nightF, light, emisTorch) {
-    const st = HULL[s.civ] || HULL.classico;
+    const st = HULL[s.civ] || HULL.classico; const vela = c => (G.Origem && G.Origem.velaCor ? G.Origem.velaCor(s.fac, c) : c); // (the sail is of the cloth its people has — V, D-1063)
     const cls = s.kind === 'pesca' ? s.cls || 'barco' : null;
     const raft = s.kind === 'jangada';
     const canoe = cls === 'canoa' || s.kind === 'canoa';
@@ -1076,7 +1076,7 @@
       // logs lashed together, a shirt for a sail
       for (let k = 0; k < 5; k++) { ctx.fillStyle = k % 2 ? '#7a5a34' : '#8a6a3c'; ctx.fillRect(-L, -1.6 + k * 0.7, L * 2, 0.75); }
       ctx.strokeStyle = '#5a3a20'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(0, -1.6); ctx.lineTo(0, -10); ctx.stroke();
-      ctx.fillStyle = '#d8ccb0'; ctx.beginPath(); ctx.moveTo(0, -9.6); ctx.lineTo(4.4, -8.6); ctx.lineTo(3.6, -4); ctx.lineTo(0, -4.2); ctx.fill();
+      ctx.fillStyle = vela('#d8ccb0'); ctx.beginPath(); ctx.moveTo(0, -9.6); ctx.lineTo(4.4, -8.6); ctx.lineTo(3.6, -4); ctx.lineTo(0, -4.2); ctx.fill();
     } else {
       // oars (they move with the stroke: the crew rows)
       const rowing = s.moving && (st.oars || canoe || !st.sail || s.mast === 0);
@@ -1152,13 +1152,13 @@
         const sw2 = st.tall ? 8 : 6.5; const sf = build < 1 ? 0 : G.clamp(s._sf, 0.12, 1);
         const top = -Hh - mh + 1, bot = top + (mh - 4.5) * sf;
         if (sf > 0.14) {
-          ctx.fillStyle = st.sail[0];
+          ctx.fillStyle = vela(st.sail[0]);
           ctx.beginPath(); ctx.moveTo(-sw2, top); ctx.lineTo(sw2, top); ctx.quadraticCurveTo(sw2 + billow, (top + bot) / 2, sw2 - 0.5, bot); ctx.lineTo(-sw2 + 0.5, bot); ctx.quadraticCurveTo(-sw2 + billow, (top + bot) / 2, -sw2, top); ctx.fill();
-          if (st.stripes) { ctx.fillStyle = st.sail[1]; for (let k = 0; k < 3; k++) { const x0 = -sw2 + 1.2 + k * (sw2 * 2 / 3); ctx.fillRect(x0, top + 0.2, sw2 * 0.34, Math.max(0, bot - top - 0.4)); } }
+          if (st.stripes) { ctx.fillStyle = vela(st.sail[1]); for (let k = 0; k < 3; k++) { const x0 = -sw2 + 1.2 + k * (sw2 * 2 / 3); ctx.fillRect(x0, top + 0.2, sw2 * 0.34, Math.max(0, bot - top - 0.4)); } }
           else if (!small) { ctx.fillStyle = fc; ctx.beginPath(); ctx.arc(0.3, (top + bot) / 2, 1.8 * sf, 0, TAU); ctx.fill(); }
           // torn: holes, a ragged hem
           if ((s.sail === undefined ? 100 : s.sail) < 70) { ctx.fillStyle = 'rgba(30,24,20,0.75)'; const nh = s.sail < 30 ? 4 : s.sail < 50 ? 3 : 2; for (let k = 0; k < nh; k++) { ctx.beginPath(); ctx.ellipse(-sw2 * 0.6 + k * sw2 * 0.45, top + (bot - top) * (0.3 + (k % 2) * 0.35), 1.1, 0.8, 0.4, 0, TAU); ctx.fill(); } }
-        } else { ctx.fillStyle = st.sail[0]; ctx.fillRect(-sw2, top - 0.3, sw2 * 2, 1.3); }
+        } else { ctx.fillStyle = vela(st.sail[0]); ctx.fillRect(-sw2, top - 0.3, sw2 * 2, 1.3); }
         ctx.strokeStyle = 'rgba(40,30,20,0.5)'; ctx.lineWidth = 0.35; ctx.beginPath(); ctx.moveTo(-sw2, top); ctx.lineTo(sw2, top); ctx.moveTo(0, -Hh - mh); ctx.lineTo(L - 1, -Hh); ctx.moveTo(0, -Hh - mh); ctx.lineTo(-L + 1, -Hh); ctx.stroke();
         ctx.fillStyle = fc; ctx.beginPath(); ctx.moveTo(0, -Hh - mh); ctx.lineTo(3 + Math.sin(t * 4 + s.id) * 0.5, -Hh - mh + 0.8); ctx.lineTo(0, -Hh - mh + 1.6); ctx.fill();
       }

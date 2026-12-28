@@ -105,6 +105,9 @@
   UI.close = () => { if (open) hide(); };
 
   // ------------------------------ o convite: com quem e por quanto ------------------------------
+  // (todas as apostas da mesa: a que não cabe na bolsa fica apagada, com o porquê — o C.podeCorpo só devolve as que cabem)
+  const TODAS = () => [0, C.APOSTA, C.APOSTA * 2, C.APOSTA * 4].map(n => Math.round(n * 100) / 100);
+  const falta = (v, n) => !!(G.Bolsa && G.Bolsa.cabe(v, n));
   UI.convite = function (oId) {
     const v = P().body(); const c = C.podeCorpo(v, oId); if (!c.ok) { deny(c); return false; } if (c.jogo) return UI.abrir(c.jogo);
     if (!show(true)) return false; gid = 0; view = null; render0(); const S = G.S; const b = S.buildings.get(c.b);
@@ -112,12 +115,12 @@
     const draw = () => {
       const o = S.villagers.get(who);
       // (os baralhos da partida com quem foi escolhido — o seu ou um da casa, e o dele —, e o aluguel dos da casa, que é de quem chama: D-933)
-      const cc = C.podeCorpo(v, who); const aps = cc.ok && cc.apostas ? cc.apostas : c.apostas; if (!aps.some(n => Math.abs(n - ap) < 1e-6)) ap = aps[Math.min(1, aps.length - 1)];
+      const cc = C.podeCorpo(v, who); const da = cc.ok && cc.apostas ? cc : c, aps = da.apostas; if (!aps.some(n => Math.abs(n - ap) < 1e-6)) ap = aps[Math.min(1, aps.length - 1)];
       const bars = cc.ok && cc.de ? `<p class="tb-com">Os baralhos: ${esc(cc.de)}${cc.aluguel ? ` — o aluguel dos da casa, ${esc(C.preco(b, cc.aluguel))}, ao taverneiro` : ''}.</p>` : cc.why ? `<p class="tb-com">${esc(cc.why)}</p>` : '';
       panel.querySelector('.tb-over').innerHTML = `<div class="tb-sheet"><h3>${esc(C.NOME)}</h3><p class="tb-sub">O jogo das tábuas pintadas: os deuses e as criaturas de cada povo, em sete rodadas.</p>
         ${ppl.length > 1 ? `<div class="tb-sec">Com quem</div><div class="tb-ppl">${ppl.map(p => `<button class="tb-p${p.id === who ? ' sel' : ''}" data-o="${p.id}"><b>${esc(cap(P().knows.call(v, p)))}</b><small>${esc((G.CIVS[G.Fac.civOfV(p)] || {}).name || '')}</small></button>`).join('')}</div>` : `<p class="tb-com">Com <b>${esc(P().knows.call(v, o))}</b>${G.CIVS[G.Fac.civOfV(o)] ? `, que joga as tabuletas ${esc(G.CIVS[G.Fac.civOfV(o)].adj)}s` : ''}.</p>`}
         ${bars}
-        ${c.moeda ? `<div class="tb-sec">A aposta de cada um</div><div class="tb-aps">${aps.map(n => `<button class="tb-ap${Math.abs(n - ap) < 1e-6 ? ' sel' : ''}" data-ap="${n}">${n > 0 ? esc(C.preco(b, n)) : 'A seco'}</button>`).join('')}</div>` : '<p class="tb-com">O povo não usa moeda: joga-se pela glória.</p>'}
+        ${c.moeda ? `<div class="tb-sec">A aposta de cada um</div><div class="tb-aps">${TODAS().map(n => { const cabe = aps.some(a => Math.abs(a - n) < 1e-6); return `<button class="tb-ap${cabe && Math.abs(n - ap) < 1e-6 ? ' sel' : ''}${cabe ? '' : ' nao'}"${cabe ? ` data-ap="${n}"` : ' aria-disabled="true"'}>${n > 0 ? esc(C.preco(b, n)) : 'A seco'}${cabe ? '' : `<small>${da.aluguel > 0 && !falta(v, n) ? 'não chega, com o aluguel' : 'você não tem'}</small>`}</button>`; }).join('')}</div>${G.BolsaUI ? G.BolsaUI.vale(v, ap, da.aluguel) + G.BolsaUI.tem(v, b) : ''}` : '<p class="tb-com">O povo não usa moeda: joga-se pela glória.</p>'}
         <div class="tb-sbtns"><button class="tb-b tb-no" data-a="fecha">Agora não</button><button class="tb-b tb-go" data-a="desafia">Desafiar</button></div>
         <details class="tb-reg"><summary>As regras</summary>${regras()}</details></div>`;
       panel.querySelector('.tb-over').classList.remove('hidden');
@@ -187,7 +190,7 @@
   // (a tabuleta na mesa: o verso e a face, para virar)
   // (a pequena, como na mão: só o que cabe inteiro — a grande é a que se segura: D-941)
   const flip = (id, povo, aberta, f) => `<div class="tb-flip${aberta ? ' open' : ''}" data-id="${esc(id)}"><div class="tb-fr">${Ar.html(id, Number.isFinite(f) ? { f, mini: true } : { mini: true })}</div><div class="tb-bk">${Ar.htmlVerso(povo)}</div></div>`;
-  function moedas(k) { const n = Math.max(1, Math.min(8, Math.round(k * 2))); let s = ''; for (let i = 0; i < n; i++) s += `<i style="--k:${i}"></i>`; return `<span class="tb-coins">${s}</span>`; }
+  function moedas(k) { const n = Math.max(1, Math.min(8, Math.round(k * 2))); let s = ''; for (let i = 0; i < n; i++) s += `<i style="--k:${i}"></i>`; return `<span class="tb-coins">${s}</span>`; /* (a figura da moeda do povo vem da porta, pelo CSS: G.BolsaUI.veste) */ }
   // (o rosto: o retrato do 3D onde se pode, senão o desenho do deus — G.Retrato3D, D-645)
   function face(canvas, o) {
     const x = canvas.getContext('2d'); if (!x) return; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 64);
@@ -250,11 +253,8 @@
     return { tipo, tit, sub };
   }
   UI.fimDe = fimDe; // (as provas: o título de cada fim)
-  // (as moedas que o corpo tem, como o corpo as sabe — a bolsa, ou a da casa pelo knows.house —; null onde não sabe)
-  function bolsaDe(me) {
-    if (!me || !G.Eco || !G.Eco.coinRef || !G.Depot) return null; const ref = G.Eco.coinRef(me); const home = ref && ref[0] === 'h' ? G.S.buildings.get(+ref.slice(2)) : null;
-    if (home && !P().knows.house(me, home)) return null; return { n: G.Depot.get(ref, 'moedas'), casa: !!home };
-  }
+  // (as moedas que o corpo tem, como o corpo as sabe: pelo G.Bolsa; null onde não sabe)
+  const bolsaDe = me => (me && G.Bolsa ? G.Bolsa.de(me) : null);
   // (quem está na sala para aplaudir: os acordados lá dentro — a leitura pura do G.Atmos.awake —, menos os dois da mesa; D-954)
   function plateia(me, o) {
     const b = me && me.inside ? G.S.buildings.get(me.inside) : null; if (!b || !G.Atmos || !G.Atmos.awake) return 0;
@@ -264,7 +264,8 @@
     const v = view; fimVisto = v.jogo; const me = P().body(); const o = quem(v); const e = o ? cap(me ? P().knows.call(me, o) : o.name) : 'O outro';
     const F = fimDe(v.fim, e, v.gl); const [t1, t2] = F.tit.split(' — '); const aposta = !!(v.moeda && v.aposta > 0);
     const pote = v.pote > 0 ? v.pote : aposta ? 2 * v.aposta * (v.x || 1) : 0; // (o pote é as duas apostas e os dobros: 2 × a aposta × o dobro)
-    const bolsa = F.tipo === 'win' && pote > 0 ? bolsaDe(me) : null; const fx = JFX(); const festa = F.tipo === 'win';
+    const bolsa = F.tipo === 'win' && pote > 0 ? bolsaDe(me) : null, conta = me && G.BolsaUI && bolsaDe(me) && v.moeda ? G.BolsaUI.fim(me, { jogo: v.jogo, pote: bolsa ? pote : 0, aposta: aposta && F.tipo !== 'tie' && F.tipo !== 'int' ? pote / 2 : 0 }) : ''; // (o que a partida deixou, de tudo o que levou e deu: o pote, a aposta, o aluguel dos baralhos — D-1169)
+    const fx = JFX(); const festa = F.tipo === 'win';
     const nota = !aposta ? '' : F.tipo === 'win' ? '' : F.tipo === 'lose' ? `O pote de ${esc(v.preco(pote))} vai para ${esc(e)}.` : '';
     const btn = F.tipo === 'lose' ? `<button class="tb-b tb-go jfx-brilha" data-a="denovo">Revanche!</button><button class="tb-b tb-no" data-a="fecha">Sair da mesa</button>`
       : `<button class="tb-b tb-no" data-a="fecha">Sair da mesa</button><button class="tb-b tb-go jfx-brilha" data-a="denovo">Jogar de novo</button>`;
@@ -272,7 +273,7 @@
     ov.innerHTML = `<div class="tb-sol" aria-hidden="true"></div><div class="tb-sheet tb-end ${F.tipo}"><h3 class="tb-tit"><span class="tb-t1">${esc(t1)}</span>${t2 ? `<span class="tb-t2"><span class="jfx-leitor"> — </span>${esc(t2)}</span>` : ''}</h3>
       ${F.sub ? `<p class="tb-com tb-por">${esc(F.sub)}</p>` : ''}
       <p class="tb-score">${F.tipo === 'int' ? '<small>quando parou</small> ' : ''}<b class="tb-sc-m">${festa && !fx.menos() ? 0 : v.gl[0]}</b> × <b>${v.gl[1]}</b></p>
-      ${bolsa ? `<div class="tb-bolsa"><span class="tb-pote-i" title="O pote">${moedas(2)}<em>${esc(v.preco(pote))}</em></span><span class="tb-seta">→</span><span class="tb-bolsa-v">${bolsa.casa ? 'Na bolsa da casa' : 'Na bolsa'}: <b>${esc(v.preco(Math.max(0, bolsa.n - pote)))}</b></span></div>` : festa && pote > 0 ? `<p class="tb-com">O pote é seu: <b>${esc(v.preco(pote))}</b>.</p>` : ''}
+      ${conta ? conta : festa && pote > 0 ? `<p class="tb-com">O pote é seu: <b>${esc(v.preco(pote))}</b>.</p>` : ''}
       ${nota ? `<p class="tb-com">${nota}</p>` : ''}<p class="tb-aplausos" aria-live="polite"></p>
       <div class="tb-sbtns">${btn}</div></div>`;
     ov.classList.remove('hidden');
@@ -290,8 +291,8 @@
     await wait(420); if (t !== tok) return;
     const sc = ov.querySelector('.tb-sc-m'); if (sc) await fx.conta(sc, 0, v.gl[0], Math.min(1100, 280 + v.gl[0] * 60), null, { passo: n => som('gloria-tique', { i: n }) });
     if (t !== tok) return;
-    if (bolsa) { const de = ov.querySelector('.tb-pote-i'), para = ov.querySelector('.tb-bolsa-v b'); const n = Math.max(3, Math.min(12, Math.round(pote / Math.max(0.05, v.aposta) * 2)));
-      fx.conta(para, Math.max(0, bolsa.n - pote), bolsa.n, n * 90 + 620, x => v.preco(Math.round(x * 10) / 10));
+    if (bolsa) { const de = ov.querySelector('.bo-de'), para = ov.querySelector('.bo-conta'); const n = Math.max(3, Math.min(12, Math.round(pote / Math.max(0.05, v.aposta) * 2)));
+      const n0 = G.BolsaUI.antes(me, pote); fx.conta(para, n0, bolsa.n, n * 90 + 620, G.BolsaUI.fmt(bolsa.n));
       await fx.moedas(de, para, n, { passo: 90, cada: i => som('moeda-bolsa', { i, ultima: i === n - 1 }) }); if (t !== tok) return; }
     const pl = plateia(me, o); if (pl > 0) { som('aplauso', { n: pl, povo: v.civ[0] }); const a = ov.querySelector('.tb-aplausos'); if (a) { a.textContent = pl > 1 ? 'A taverna aplaude!' : 'Alguém na sala aplaude!'; a.classList.add('on'); } }
   }

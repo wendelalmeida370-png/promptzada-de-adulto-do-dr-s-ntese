@@ -25,6 +25,7 @@
 //       linhas da crônica, o verificador e os tetos da fauna;
 //   m15 a mesma semente, o mesmo mundo: duas vezes o mesmo salto, as mesmas contas e os mesmos bichos;
 //   m17 o pombo voando baixo sobre o rio não está parado na água funda (T-1625)
+//   m18 o pombo que o save apanhou no ar sobre o rio continua a voar, e o que perdeu o chão levanta voo (L-2481)
 //   m16 a cidade que o mato evita (D-305): um ano de um mundo de savana e de floresta com cidades, vivido duas vezes do mesmo
 //       save — com a cidade afastando os bichos e sem (G.Meio.off.town) —, e as feras e os gigantes dentro das cidades de dia,
 //       e os outros bichos ariscos da manhã ao meio da tarde, contados a cada segundo: com a cidade, quase nenhum; as horas de
@@ -420,6 +421,25 @@ if (on('m17')) {
     p.fly = false; p.z = 0; const standing = deepQ().length;
     G.Animals.remove(p);
     ok('m17 o pombo voando sobre o rio', !flying && standing === 1, `voando baixo sobre a água funda: ${flying ? 'ACUSADO' : 'não acusado'}; pousado nela: ${standing ? 'acusado' : 'NÃO acusado'}`);
+  }
+}
+
+// ---------------------------------------------------------------- m18 the pigeon over the river when the world is saved, and when its ground is gone
+// (saved in mid-air over a deep river, it stood in the water when the save was opened, and never left it: each step to land is refused from there — L-2481.
+// A save of now and one of before — with no word of the flight —: in the air as it opens, in its square within ten seconds of the world. And the ground gone
+// under one that stands: out of the water, by the world's own rule for a beast of the land)
+if (on('m18')) {
+  M.pronto('cidade'); let S2 = S(); const fundo = i => S2.type[i] === G.T.RIVER && S2.deep[i] && !S2.road[i] && !(S2.ice && S2.ice[i]); const p0 = [...S2.animals.values()].filter(a => a.kind === 'pombo' && !a.dead && S2.buildings.has(a.home)).sort((a, b) => a.id - b.id)[0];
+  let rv = -1, d0 = 1e9; if (p0) { const c = G.Village.center(S2.buildings.get(p0.home)); for (let i = 0; i < S2.type.length; i++) if (fundo(i)) { const d = G.dist((i % S2.N) + 0.5, Math.floor(i / S2.N) + 0.5, c[0], c[1]); if (d < d0) { d0 = d; rv = i; } } }
+  if (rv < 0) ok('m18 o pombo sobre o rio ao gravar', false, 'nenhum pombo de praça ou nenhum rio fundo na cidade pronta');
+  else {
+    const id = p0.id, x = (rv % S2.N) + 0.5, y = Math.floor(rv / S2.N) + 0.5; const said = []; let bem = true;
+    const deepQ = () => QA.check().filter(q => q.sys === 'meio' && /água funda/.test(q.msg) && q.msg.includes('#' + id)).length;
+    const caso = (nome, antes, longe) => { let p = S().animals.get(id); const c = G.Village.center(S().buildings.get(p.home)); Object.assign(p, { x, y, tx: c[0], ty: c[1], fly: true, z: 1.4, moving: false }); antes(p); S2 = S(); p = S().animals.get(id); const ja = deepQ(); const t = Math.max(3, d0 / 3.2 + 3); M.viver(t); p = S().animals.get(id); const i = Math.floor(p.y) * S2.N + Math.floor(p.x); const seco = p.fly || !fundo(i), perto = G.dist(p.x, p.y, c[0], c[1]); if (ja || deepQ() || !seco || perto > (longe || 6)) bem = false; said.push(`${nome}: ${ja ? 'NA ÁGUA' : 'fora da água'}, ${t.toFixed(0)} s depois ${seco ? '' : 'NA ÁGUA '}a ${perto.toFixed(1)} casas da praça`); };
+    caso('gravado agora', () => { const o = JSON.parse(G.Save.serialize()); if (!(o.pets || []).some(q => q[0] === id && q[7])) bem = false; M.abrir(o); });
+    caso('gravado antes', () => { const o = JSON.parse(G.Save.serialize()); for (const q of o.pets) q.length = 7; M.abrir(o); });
+    caso('sem chão debaixo', p => { p.fly = false; p.z = 0; p.t = 0; p.scan = 0; M.viver(0.5); }, 99);
+    ok('m18 o pombo sobre o rio ao gravar', bem, `o rio a ${d0.toFixed(1)} casas da praça; ${said.join('; ')}`);
   }
 }
 

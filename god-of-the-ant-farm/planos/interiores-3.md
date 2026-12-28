@@ -205,6 +205,51 @@ jeito do povo** (o trono no fundo, sobre o estrado); **tudo modelado**, com a pe
 com fonte**, e o escuro onde não chega nenhuma; **a vida** (todos pela porta, ninguém no ar, ninguém atravessando móvel); **a câmera** com
 a sala à vista; **três arranjos ou mais** por povo e degrau, nenhum par igual; **o desempenho** do PC.
 
+### 4.4 A régua do lugar: a mesma mão, outra bolsa (a regra do dono, D-1226)
+
+> «Só cuidado para não transferir o luxo que tem num palácio lindo para um bairro pobre, para um casebre … Tem que ser tudo condizente …
+> com o local. É um porto de uma cidade rica … vai ser um pouquinho mais luxuosa … É um porto pobre … mais pobrinho então … É um bairro
+> rico, as casas tendem a ser mais bonitas. É um bairro pobre, as casas tendem a ser menos luxuosas … E nunca esquecendo daquela regra,
+> nada vem do nada: a cidade já tem tijolo … então já dá para botar tijolo na construção. A cidade faz tecido, dá para botar o tecido
+> ali.» (o dono, 23/12/2026, depois de aprovar a direção de arte dos palácios)
+
+**A qualidade do trabalho é a mesma em todo prédio; o luxo, não.** Vale para as ondas B a I, para a rua, para o porto, para a roupa (o
+patch G) e para tudo o que se constrói depois. Antes de pôr uma peça, um material ou um enfeite, quatro perguntas, e quem responde é o mundo:
+
+1. **A cidade tem?** O material feito ali, comprado ou trazido (`G.Origem.matOK`, `O.had`, o livro). Há olaria: a obra leva tijolo, e o
+   tijolo **se vê** na parede. Há tear: há cortina, manta, toldo tingido. Não há: a peça é do material de que o povo dispõe, ou não está.
+2. **De quem é, e quanto pode?** A bolsa da família, do artesão, da casa mercante, o tesouro do povo (`In.wealthRule`, o degrau de agora).
+3. **Em que rua?** O bairro como ele é (`G.Urban.is(q, …)`: rico, pobre, em decadência, vazio, porto movimentado, de oficinas…): a parede
+   caiada todo ano ou escorada, a soleira varrida ou o mato na soleira.
+4. **Em que cidade?** O degrau e a fortuna dela, nas coisas de todos: a rua calçada ou de lama com tábuas, o cais de pedra ou de estacas.
+
+| | barraco, casebre | casa pobre | casa remediada | casa rica | palácio, templo |
+|---|---|---|---|---|---|
+| **a parede** | barro, palha, tábua achada; remendo de outra cor; fuligem | cal com terra, falhada; a barra do povo feita à mão | cal inteira, a barra nova, uma figura pintada pelo dono | uma parede de pintor, moldura simples | a arte da oficina do povo: relevo, afresco, ouro |
+| **o chão** | terra batida | terra varrida, uma esteira | tijolo ou laje junto do fogo, esteiras | laje, um mosaico pequeno | pedra polida, mosaico |
+| **o pano** | remendo sobre remendo | uma manta lavada, da cor da lã | tecido tingido, uma almofada | cortina, tapete | o pano de Estado |
+| **o metal** | uma faca | a ferramenta do ofício | a panela de cobre ou de bronze | bronze, uma peça de prata | o ouro que o povo tem |
+| **a luz** | o fogo | o fogo e uma lamparina | duas ou três | o lampadário | o braseiro de Estado |
+| **o que comove** | a única coisa que trouxeram | uma coisa consertada com cuidado | o que o ofício deu | o que se mostra à visita | o que o povo é |
+
+| | pobre | rico |
+|---|---|---|
+| **a rua** | terra e tábuas sobre a poça, telhado com pedras em cima, porta de tábuas desiguais, varal de roupa remendada | calçada, fachada caiada, porta pintada com ferragem, vaso à janela, luz à noite |
+| **o porto** | estacas tortas, tábuas que faltam, rede remendada, casco raspado, o fogo de lenha de refugo | cais de pedra com argolas, corda nova, armazém de tijolo com a marca pintada, guindaste, lanternas |
+| **a oficina** | a bancada gasta de um homem só, ferramenta de cabo trocado | três bancadas, a prateleira cheia, a tabuleta pintada |
+
+**Pobre não é feio, nem sujo de propósito, nem vazio.** É pouco, usado e quase sempre cuidado; o descuido tem causa (a doença, o luto, a
+bebida, o bairro que esvazia). A beleza do casebre vem da luz, da ordem e do uso — nunca de um enfeite que não é dele. **E o contraste conta
+história:** uma coisa rica num lugar pobre só está ali se o livro diz como chegou (herdada, ganha, roubada).
+
+**A prova das duas cidades.** Cada onda entrega, de cada tipo de prédio, a foto do mesmo lugar na rua mais rica e na mais pobre da mesma
+cidade, e numa cidade que tem o material e noutra que não tem. Quem nunca viu diz qual é qual sem ajuda; nenhum material da foto falta no
+livro daquela cidade; e a do lugar pobre é tão bonita de se olhar quanto a outra.
+
+**O que falta hoje para isso, já visto:** a obra que levou tijolo guarda quanto levou (`b.brick`, D-075), mas a parede desenhada não o mostra
+(nenhum desenho lê `b.brick`) — é da onda B, nas casas, e das outras nos seus prédios. A cara de fora de um prédio lê o povo, os anos e o
+cuidado da rua (`G.Atmos.wear`), nunca a fortuna da cidade: o cais é da onda D, a rua é da onda B e do bairro.
+
 ## 5. A regra nova: a casa pronta para o ofício (D-971)
 
 **Todo interior registra os seus lugares de ofício**: cada cômodo, peça e lugar com um nome, um papel e uma atividade.
@@ -794,13 +839,15 @@ a lamparina da mesa; a contagem em voz alta. **Em aberto:** quem guarda o armaz�
 #### A alfândega (tipo novo)
 
 **Hoje.** Não existe. **Como era** (D): os cobradores romanos abriam os fardos e cobravam um quadragésimo; os gregos, 2% de tudo o que
-entrava e saía; o decreto de Nectanebo mandava ao templo um décimo do que vinha do «mar dos gregos». **O asteca não tinha alfândega**:
-havia o tributo e a casa dos juízes do mercado, junto do desembarque; o clássico pagava na casa dos mercadores do cais.
+entrava e saía; o decreto de Nectanebo mandava ao templo um décimo do que vinha do «mar dos gregos». **O asteca também
+tinha a sua** (corrigido em 24/12/2026, pela leitura da onda D): Cortés conta das choças à entrada da cidade, onde descarregam as canoas,
+com guardas que tomavam uma parte de cada coisa, em espécie, sem balança; o clássico pagava na casa dos mercadores do cais.
 
 **O novo interior** (proposta). A casa no cais com **o balcão do manifesto**, **a balança**, a vara de sondar o porão e a lamparina; **o
 depósito da apreensão**, trancado (um lugar do livro); **a fila dos capitães**. E **a capitania**: **a tábua dos navios** (a peça pintada
 que muda com o mundo — que navio sai, para onde, quanto custa a passagem, que navio chegou), o balcão das passagens, a sala de espera, o
-lugar do piloto do porto. O asteca ganha a casa dos juízes, onde se conta e não se pesa.
+lugar do piloto do porto. O asteca ganha **a casa da parte**, onde se conta e não se pesa. *(O desenho que vale é o da onda D:
+[`interiores-3-onda-d.md`](interiores-3-onda-d.md).)*
 
 **A casa pronta para o ofício.** O fiscal da alfândega (34, 35): o manifesto, a linha d'água, o porão, a ronda da praia, a apreensão; o
 capitão na fila; o passageiro e o clandestino (35); o pirata e o funcionário comprado (36).
@@ -1287,6 +1334,7 @@ patch do ofício.
   frentes acharam defeitos umas das outras (C).
 
 **O que o dono recebe em cada onda.**
+- **A prova das duas cidades** (§4.4): o mesmo prédio na rua rica e na pobre, na cidade que tem o material e na que não tem.
 - **As fotos de antes e depois** de cada prédio, de cada povo, de dia e de noite, de perto e na «Vista da sala», e uma sequência da porta.
 - **Uma versão para jogar**, publicada no artefato.
 - **O teste do dono**, com as quatro perguntas do roteiro: soube o que fazer? quis continuar? entendeu por que deu certo ou errado? o que
@@ -1337,7 +1385,8 @@ roubá-lo e as chaves não abrem nada; como muda a economia, a prova dela vem ju
 quê:* o dono quer a mesa gigante, e hoje o palácio de 24 m não tem sala de banquete. *Proposta deste plano:* no nórdico, o salão do jarl
 é o próprio salão da festa, como era.
 
-**D-977 — Os tipos novos.** *Recomendação:* a alfândega e o estaleiro na onda D (o farol, se couber); a escola de gladiadores na onda H.
+**D-977 — Os tipos novos.** *Recomendação:* a alfândega e o estaleiro na onda D (o farol, se couber; o estaleiro tem 8 m em terra e 8 m
+de rampa sobre a água: medido, o de 12 m em terra só cabe em 8 de 38 portos); a escola de gladiadores na onda H.
 *Por quê:* o roteiro os pede (os patches 33 e 35); a carreira do estaleiro já mora na doca; o farol depende de um saber que o mundo não
 tem.
 

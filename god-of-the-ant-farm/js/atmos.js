@@ -240,23 +240,29 @@
   // or silk in its stores, as the economy found them when the day turned (G.Eco.veste, kept in f.eco.last.veste: the clothes are
   // the day's, and the same before a save and after the load — the memory of the first look of the day was not, L-1714); a people
   // with no record yet (its first instant, a save of before) as its towns are now. And the bronze and the iron it has learnt and
-  // had, as the kit has them (G.Origem.had, 20h: never the art alone, and once had, kept)
-  const arts = new Map(), now = new Map(); let nowS = null, nowT = NaN; const ARTS0 = Object.freeze({ weave: true, silk: false, metal: 1 }), NOVESTE = Object.freeze({ tear: 0, bicho: 0, pano: 0, seda: 0 });
+  // had, as the kit has them (G.Origem.had, 20h: never the art alone, and once had, kept). The fibre its cloth is of (fibra: la, linho,
+  // algodao — V, D-1063; a record of before the fibres says none: every loom then wove wool), and whether it has a fleece to wear (velo)
+  const arts = new Map(), now = new Map(); let nowS = null, nowT = NaN; const ARTS0 = Object.freeze({ weave: true, silk: false, metal: 1, fibra: 'la', velo: true }), NOVESTE = Object.freeze({ tear: 0, bicho: 0, pano: 0, seda: 0 });
+  const FIBRAS = ['la', 'linho', 'algodao'];
   function artsOf(f) {
     const S = G.S; const L = f.eco && f.eco.last; let w = L && L.veste;
     if (!w || typeof w !== 'object') { if (nowS !== S || nowT !== S.clock) { nowS = S; nowT = S.clock; now.clear(); } w = now.get(f.id); if (!w) now.set(f.id, w = G.Eco && G.Eco.veste ? G.Eco.veste(f) : NOVESTE); }
     const K = (f.tech && f.tech.known) || NOINV; const had = m => !!(G.Origem && G.Origem.had(f.id, m));
-    const weave = w.tear > 0 || w.pano >= 1, silk = w.bicho > 0 || w.seda >= 1, metal = K.ferro !== undefined && had('ferro') ? 2 : K.bronze !== undefined && had('bronze') ? 1 : 0;
-    let a = arts.get(f.id); if (!a || a.weave !== weave || a.silk !== silk || a.metal !== metal) arts.set(f.id, a = { weave, silk, metal });
+    // (a loom with no fibre in the whole land weaves nothing: its people wear hides, not a wool they have not)
+    const fibra = w.fibra === undefined ? 'la' : w.fibra, velo = w.velo === undefined || w.velo > 0;
+    const weave = (w.tear > 0 || w.pano >= 1) && !!fibra, silk = w.bicho > 0 || w.seda >= 1, metal = K.ferro !== undefined && had('ferro') ? 2 : K.bronze !== undefined && had('bronze') ? 1 : 0;
+    let a = arts.get(f.id); if (!a || a.weave !== weave || a.silk !== silk || a.metal !== metal || a.fibra !== fibra || a.velo !== velo) arts.set(f.id, a = { weave, silk, metal, fibra, velo });
     return a;
   }
   // the standing of a person among their people (polity.js: v.grp), as the clothes tell it
   const GRP = At.GRP = ['', 'povo', 'artesaos', 'mercadores', 'militares', 'sacerdotes', 'nobreza'];
   const DRESS = [];
   const unpack = c => Object.freeze({ code: c, grp: GRP[c & 7], weave: !!(c & 8), silk: !!(c & 16), fur: !!(c & 32), jewel: !!(c & 64), metal: (c >> 7) & 3, cold: (c >> 9) & 3,
-    inside: !!(c & 2048), bed: !!(c & 4096), duty: !!(c & 8192), rich: (c >> 14) & 3 });
+    inside: !!(c & 2048), bed: !!(c & 4096), duty: !!(c & 8192), rich: (c >> 14) & 3,
+    fibra: c & 8 ? FIBRAS[(c >> 16) & 3] || 'la' : null, velo: !(c & (1 << 18)) }); // (the wool's code is 0: the clothes of a people of sheep keep the code they had)
   // (who has no world round them — a portrait, a proof's bare person — dresses as before: woven, dyed, bronze)
-  const NEUTRAL = At.NEUTRAL = unpack(1 + 8 + (1 << 7));
+  // (no people to ask: fibra null, the stuff of old of each people — look3d.js)
+  const NEUTRAL = At.NEUTRAL = Object.freeze(Object.assign({}, unpack(1 + 8 + (1 << 7)), { fibra: null }));
   // what the clothes of a person read of the world besides their trade, their age and their house's coin: their standing,
   // what their people weave and forge, what their house has to wear (silk, furs, jewels), the cold out of doors; and (P6, D-754,
   // D-755) under a roof or in bed — the hat and the helmet come off there, but the helmet of one at their post —, and how well off
@@ -270,7 +276,7 @@
     const f = v.set && G.Fac && G.Fac.ofV ? G.Fac.ofV(v) : null; const a = f ? artsOf(f) : ARTS0;
     const h = v.home ? S.buildings.get(v.home) : null; const I = (h && h.inv) || NOINV;
     let c = v.captive || v.age < 16 ? 0 : Math.max(1, GRP.indexOf(v.grp || 'povo'));
-    if (a.weave) c |= 8; // (a house's own cloth is worn out within the year: the people's loom and store say what all wear)
+    if (a.weave) c |= 8 | Math.max(0, FIBRAS.indexOf(a.fibra)) << 16; else if (!a.velo) c |= 1 << 18; // (a house's own cloth is worn out within the year: the people's loom and store say what all wear)
     const rich = !!h && (!!h.elite || (h.coin || 0) > 40) || (!!f && f.leader === v.id);
     if (I.seda >= 1 || (a.silk && rich)) c |= 16;
     if (I.peles >= 1 || I.pele_rara >= 1) c |= 32;
