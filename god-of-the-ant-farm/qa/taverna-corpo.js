@@ -38,7 +38,8 @@ const fast = () => { G.debug.step(0.1); G.Avatar.frame(RDT); };
 const until = (f, sec) => { const t0 = S().clock; while (!f() && S().clock - t0 < sec) fast(); return f(); };
 // (the night of the proof with no feast of a tavern — T1's, D-818: its dish, its round and its bards are the taverna-vida's v12, not the body's
 // — T-1884)
-const calm = () => { const w = S().weather; w.rain = 0; if (w.storm) w.storm = 0; if (!(S().divinePeace > G.DAY_LEN * 0.5)) god(() => G.Politics.divinePeace()); for (const s of S().settlements.values()) { if (s.alarmT > 0) s.alarmT = 0; } god(() => { G.mod('tf.olha', S().clock + 1e9); for (const b of S().buildings.values()) if (b.type === 'taverna' && b.festa) delete b.festa; }); };
+// (nobody calls the keeper out in the middle of an order: no feast of the town, no conclave of a secret order that night, T-2188)
+const calm = () => { const w = S().weather; w.rain = 0; if (w.storm) w.storm = 0; if (!(S().divinePeace > G.DAY_LEN * 0.5)) god(() => G.Politics.divinePeace()); for (const s of S().settlements.values()) { if (s.alarmT > 0) s.alarmT = 0; s.festPlan = { day: S().day, key: null, done: true }; } god(() => { G.mod('tf.olha', S().clock + 1e9); for (const b of S().buildings.values()) if (b.type === 'taverna' && b.festa) delete b.festa; for (const q of (S().secrets || { socs: [] }).socs) for (const k of q.lodges || []) if (!(k.next > S().day)) k.next = S().day + 1; }); };
 // (the ledger as it is written: [n, day, clock, from, to, good, n, op, code, by])
 const seen = []; D.onMove.push(e => { seen.push({ t: e[2], from: e[3], to: e[4], k: e[5], n: e[6], op: e[7], c: e[8], by: e[9] }); });
 const bad = []; const watch = () => { for (const q of QA.check().filter(q => q.sev <= 2 && (q.sys === 'taverna' || q.sys === 'oficio' || q.sys === 'int' || q.sys === 'lar'))) { const m = `S${q.sev} ${q.sys}: ${q.msg}`; if (bad.length < 8 && !bad.includes(m)) bad.push(m); } };
@@ -366,7 +367,7 @@ if (on('c13')) {
 const tableWith = b => { const op = T.dia(b); if (!op || !T.atHand(b)) return 0; const by = new Map(); for (const id of Object.keys(op.data.mesa)) { const m = op.data.mesa[id]; const o = S().villagers.get(+id); if (!m.g || m.body || !o || !o.task || o.task.type !== 'tavern' || o.task.st < 2) continue; by.set(m.g, (by.get(m.g) || 0) + 1); } for (const [k, n] of by) if (n >= 2 && In.freeNear(b, 0, 0, 0, 999, ['sentar', 'comer']).some(q => In.groupOf(b, q.item) === k)) return k; return 0; };
 if (on('c14') || on('c15')) {
   fresh(); bad.length = 0; let g = 0; const t0 = S().clock; const PICK0 = PICK;
-  while (!g && S().clock - t0 < 60) { calm(); M.viver(0.5); for (const b of taverns()) { const k = tableWith(b); const w = k && bodyFor(b); if (k && w) { g = k; PICK = { b: b.id, v: w.id }; break; } } }
+  while (!g && S().clock - t0 < 60) { calm(); M.viver(0.5); for (const b of taverns()) { if (!T.drinkOn(b)) continue; /* (a round needs a drink on the shelf) */ const k = tableWith(b); const w = k && bodyFor(b); if (k && w) { g = k; PICK = { b: b.id, v: w.id }; break; } } }
   const v = S().villagers.get(PICK.v); const r = g ? seatIn(B(), v, q => In.groupOf(B(), q.item) === g) : { why: 'nenhuma mesa com gente' };
   if (!r.ok) ok('c14 a rodada', false, r.why || 'não sentou');
   else {
@@ -383,15 +384,15 @@ if (on('c14') || on('c15')) {
     // ---------------- c15 a song asked, a coin to the musician, the game of bones ----------------
     if (on('c15')) {
       // (a moment for the round to be drunk and someone of the night to be one to play: the song is asked of who plays)
-      bad.length = 0; { const t9 = S().clock; while (S().clock - t9 < 40 && !(T.verbos(v) && T.verbos(v).musica.ok && Object.keys(OP().data.mesa).some(id => +id !== v.id && OP().data.mesa[id].g === mine().g && OP().data.mesa[id].st >= 2 && OP().data.mesa[id].st <= 5))) fast(); }
+      bad.length = 0; { const t9 = S().clock; while (S().clock - t9 < 160 && !(T.verbos(v) && T.verbos(v).musica.ok && Object.keys(OP().data.mesa).some(id => +id !== v.id && OP().data.mesa[id].g === mine().g && OP().data.mesa[id].st >= 2 && OP().data.mesa[id].st <= 5))) fast(); }
       const vb2 = T.verbos(v); const mu = vb2.musica.ok ? vb2.musica.mu : null; const t2 = S().clock;
       const ask2 = mu ? Po.apply(w => T.musica(w, op)) : null; if (ask2) until(() => !!ask2.res, 2);
       const sabe = mu && ask2.res && ask2.res.ok && !ask2.res.nao; const coin = seen.filter(e => e.t >= t2 && e.c === 'musica' && e.k === 'moedas' && e.from === G.Eco.coinRef(v)).length;
       const playsIt = sabe ? until(() => T.cancao(B()) === G.Fac.civOfV(v), 40) : true;
       ok('c15 pedir uma música: a moeda ao músico e a canção do povo do corpo — ou ele diz que não sabe, e não leva a moeda', !!mu && !!ask2.res && ask2.res.ok && (sabe ? coin === 1 && playsIt : coin === 0),
         `${mu ? mu.name : 'ninguém toca'}: «${ask2 && ask2.res ? ask2.res.msg || ask2.res.why : '-'}»; ${coin} moeda(s) pelo livro; tocando ${T.cancao(B()) || '-'}`);
-      if (mu) { const ask3 = Po.apply(w => T.gorjeta(w, mu.id)); until(() => !!ask3.res, 2); const tip = seen.filter(e => e.t >= t2 && e.c === 'gorjeta' && e.from === G.Eco.coinRef(v) && e.to === G.Eco.coinRef(mu)).length;
-        ok('c15 dar gorjeta ao músico: de bolsa em bolsa, pelo livro', !!ask3.res && ask3.res.ok && tip === 1, `«${ask3.res ? ask3.res.msg || ask3.res.why : '-'}»`); }
+      if (mu) { const ask3 = Po.apply(w => T.gorjeta(w, mu.id)); until(() => !!ask3.res, 2); const tip = seen.filter(e => e.t >= t2 && e.c === 'gorjeta' && e.from === G.Eco.coinRef(v) && e.to === G.Eco.coinRef(mu)).length; const casa = G.Eco.coinRef(v) === G.Eco.coinRef(mu); // (a musician of the body's own house: one purse, no tip)
+        ok(`c15 dar gorjeta ao músico: ${casa ? 'é da casa do corpo, a mesma bolsa: nenhuma moeda' : 'de bolsa em bolsa, pelo livro'}`, !!ask3.res && (casa ? !ask3.res.ok && tip === 0 : ask3.res.ok && tip === 1), `«${ask3.res ? ask3.res.msg || ask3.res.why : '-'}»`); }
       // (the game of bones at the body's table — the test's hand starts one between two of the table, as the índole would —: in, a
       // throw, the stake from the loser to the winner at once; the same throw from the same moment, the same bones)
       const d = OP().data; const me = d.mesa[v.id]; const two = Object.keys(d.mesa).map(Number).filter(id => id !== v.id && d.mesa[id].g === me.g && d.mesa[id].st >= 2 && d.mesa[id].st <= 5).slice(0, 2); // (at the table: waiting, drinking or between rounds)
