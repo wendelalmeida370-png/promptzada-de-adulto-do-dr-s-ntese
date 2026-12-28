@@ -21,7 +21,9 @@ from tela import bola, mix, caixa
 from asteca_estado import assa, niveis, Des, M, vira, quatro, R_, T_, C_, E_, TAM, PPM, PI, q90
 from cores import CLASSICO as K
 mo = tl.mo; VERM, CREME, AZUL, OCRE, PRETO, GESSO, ROSA, VERDE, CINZA = (K[k] for k in ('vermelho', 'creme', 'azul', 'ocre', 'preto', 'gesso', 'rosa', 'verde', 'cinza')); AZUL2, MARE, BRANCO, RISCO = '#1f4b66', '#7fb0c4', '#f4ecd9', '#2a211c'
-A = Atelie('classico', herois=('est_arquivo',), grupo='corte', sufixo='-3', Q=dict(est_arquivo=dict(a=46, n=40, o=42)), Q0=dict(a=22, n=15, o=20)); feito, assado, guarda = A.feito, A.assado, A.guarda
+# (the relief goes in WebP: at the weight of a JPEG of 15 it errs a quarter less and has no blocks — on the octopus's gold every block was a facet; the wool bears a harder press than the metal)
+q_ = lambda a, n, o: dict(a=a, n=('webp', n), o=o)
+A = Atelie('classico', herois=('est_arquivo',), grupo='corte', sufixo='-3', Q=dict(est_arquivo=q_(52, 64, 34), est_cofre=q_(40, 74, 30), est_porta=q_(42, 72, 30), est_camara=q_(36, 40, 20), est_cama=q_(34, 38, 20)), Q0=q_(38, 54, 24)); feito, assado, guarda = A.feito, A.assado, A.guarda
 
 
 def entrega(set_, r, T): tex = T.fim(ao=.92); guarda(set_, {set_: dict(t=tex)}, {k: dict(lods=niveis(v), anc={a: [round(float(x), 4) for x in c] for a, c in (r[3][k] or {}).items()} or None) for k, v in r[0].items()})
@@ -85,7 +87,7 @@ class Mao:
         if a < 1: s.L.mancha(p, cor, a)
         else: s.L.forma(p, cor, s.z, s.red, .006, linha=(larg or s.larg, s.linha if linha is True else linha) if linha else None, cava=.35, tom=0)
         return p
-    def l(s, pts, w, cor=None, a=1.): s.L.linha(pts, w, cor or s.linha, pontas=(0, 0) if np.ndim(w) else (1, 1), alfa=a); return s
+    def l(s, pts, w, cor=None, a=1.): s.L.linha(pts, w, s.troca.get(cor, cor) or s.linha, pontas=(0, 0) if np.ndim(w) else (1, 1), alfa=a); return s
     def lava(s, p, cor, a=.5, r=.03): s.L.mancha(s.via(p), cor, a * .6); return s
     def d(s, x, y, r, cor, linha=None, larg=None): return s.f(bola(x, y, r, n=20), cor, linha, larg)
     def delfim(s, *a): s.troca = {AZUL: '#173f58'}; cp.golfinho(s, *a); s.troca = {}  # (on the blue of the sea, not on the wall's cream: its back is the deep one, or it is lost)
@@ -841,10 +843,15 @@ def d_folha(w, h):
     return Des(w, h, fn, VERM, 97, corte=.0016, ppm=min(PPM, 620))
 
 
+def gravado(T):
+    """The bird cut in the seal's stone, of the stone's own colour: the cut is sunk, pale and dull, the rest dark and polished."""
+    P = Mao(T, -.0009, .0004); P.linha = '#4f1c12'; tom = lambda k: mix('#8a3a2c', '#ecc4b0', k); P.troca = {AZUL2: tom(.34), MARE: tom(.62), VERM: tom(.30), OCRE: tom(.75), VERDE: tom(.5), '#6a4a2c': tom(.45), '#8a4a2a': tom(.5), '#c98a3c': tom(.75), BRANCO: tom(.95), PRETO: '#4f1c12'}; ave(P, .023, .021, .0165, False, tom(.5), tom(.8))
+
+
 def miudos(b):
     """An ingot of copper cast like a hide; a sealstone on its cord, a bird cut in it."""
     hide = lambda c, p: c.drawPath(mo.via(mo.curva([(.030, .012), (.075, .036), (.215, .046), (.355, .036), (.400, .012), (.424, .036), (.396, .080), (.388, .140), (.396, .200), (.424, .244), (.400, .268), (.355, .244), (.215, .234), (.075, .244), (.030, .268), (.006, .244), (.034, .200), (.042, .140), (.034, .080), (.006, .036)], 7, True), True), p); b.corte('l-pele', .43, .28, hide, .036, 44, 7, 800, .004, peso=1.1); b.monta('lingote', ('l-pele', M(0, .022, .14, 0, -q90)))
-    D = Des(.044, .044, lambda T: ave(Mao(T, .0), .022, .020, .0165, False, '#8a3a2c', '#8a3a2c'), '#8a3a2c', 98, corte=.0010, ppm=5000); b.Ds = D; rel = lambda U, V, an, y: 0 * U; b.torno('l-selo', ('p', .001, 0), ('r', .021, .0075, .5, 3), ('p', .021, .0085), ('d', .0165, 4), lados=22, h=.0005, peso=8)
+    b.torno('l-selo', ('p', .001, 0), ('r', .021, .0075, .5, 3), ('p', .021, .0085), ('d', .0165, 4), lados=22, h=.0005, peso=8)
     a = np.linspace(.06, TAU - .06, 160); cordao(b, 'l-cordao', np.stack([.016 + .046 * (1 - np.cos(a)) * .9 + .004 * np.sin(a * 3), .0040 + .0040 * np.exp(-(np.minimum(a, TAU - a) / .5) ** 2) + 0 * a, .036 * np.sin(a) * (1 + .2 * np.sin(a * 2))], 1), .0026, 1.0); b.torno('l-conta', ('p', .001, 0), ('r', .0062, .005, .5, 2), ('d', .010, 2), lados=8, peso=1.4)
     b.monta('sinete', ('l-selo', M(0, .0068)), ('l-cordao', M()), ('l-conta', M(.094, .0005, .016), M(.100, .0005, -.006)))
 
@@ -855,7 +862,7 @@ def est_porta(tam=TAM):
     T.pau(('p-tabuas', 'p-mont'), (0, 1, 0)); T.pau('p-trav', (1, 0, 0)); T.face('p-tabuas', d_folha(.90, 2.60), '+Z'); T.face('p-trav', faixa(.74, .110, 'corre', 6), '+Z'); m = T.i('p-mont') * (N[..., 2] > .5); T.tin(m * (np.abs(np.abs(X) - .030) < .004), OCRE, .46, .08)
     T.so(T.i('p-cinta', 'p-cravo', 'p-rosa'), BZ); m = T.i('p-cinta') * (N[..., 2] > .5); fio = lambda d, e, z: z * np.clip(1 - (d / e) ** 2, 0, 1); T.alt = T.alt + m * (fio(np.abs(Y) - .040, .0060, .0020) + fio((Y - .012 * np.sin(X * 70)) / np.hypot(1, .84 * np.cos(X * 70)), .0056, .0020)); T.tin(T.i('p-botao'), PRETO, .32, .04, OCRE); T.corda('p-corda', '#cfa964'); m = T.i('p-selo'); T.tin(m, '#a5633f', .7, .05); R = np.hypot(X, Z); a = np.arctan2(X, Z); T.poe((t.lin('#8a4e31')[None, None], .75, 0., -.0014), m * (N[..., 1] > .6) * (R < .023) * ((np.abs(np.sin(a * 4)) * .017 + .004 > R) | (np.abs(R - .0205) < .0012)))
     # the small things
-    T.so(T.i('l-pele'), lambda V: t.bronze(V, (.72, .36, .18), .42, quanto=.35)); T.tin(T.i('l-selo'), '#8a3a2c', .22, 0); D = Des(.044, .044, lambda q: ave(Mao(q, .0), .023, .021, .0165, False, '#a5503c', '#d08a6a'), '#8a3a2c', 98, corte=.0010, ppm=3200); T.face('l-selo', D, '+Y', 0, 0, .75); T.rug = np.where(T.i('l-selo') > .5, .24, T.rug); T.corda('l-cordao', VERM); T.tin(T.i('l-conta'), AZUL, .3, 0)
+    T.so(T.i('l-pele'), lambda V: t.bronze(V, (.72, .36, .18), .42, quanto=.35)); T.tin(T.i('l-selo'), '#8a3a2c', .22, 0); T.face('l-selo', Des(.044, .044, gravado, '#8a3a2c', 98, corte=.0008, ppm=3200), '+Y'); T.rug = np.where(T.i('l-selo') > .5, .22 + .34 * passo(.10, .16, T.cor @ np.float32([.2126, .7152, .0722])), T.rug); T.corda('l-cordao', VERM); T.tin(T.i('l-conta'), AZUL, .3, 0)
     T.fecha(.55); entrega('est_porta', r, T)
 
 

@@ -159,17 +159,19 @@ afinam para o pé, com o mar e o jardim dos afrescos do salão nas faces. Tudo v
 
 | modelo | o que é | triângulos |
 |---|---|---|
-| `estante-arquivo` `tabletes-prateleira` `tabletes` | o herói do gabinete: entre quatro colunas, nove vãos inclinados para as tabuinhas, os três cestos de junco com o seu selo de barro, a crista de ondas; as tabuinhas de um vão; as que estão numa mesa, na sua bandeja | 4,1 · 0,9 · 0,7 mil |
-| `cofre` `estante-tesouro` `folha-tesouro` `pithos` `lingote` `sinete` | o tesouro: o polvo que dorme sobre a tampa selada; os nove nichos pintados; a porta forte, com a roseta de bronze e o laço selado; o jarro grande; a pele de cobre; o selo na sua corda | 4,6 · 0,1 · 2,6 · 2,8 · 0,3 · 0,9 mil |
-| `mesa-gabinete` `mesa-mapa` `mesa-escriba` | as três mesas de quem governa | 2,7 · 0,6 · 1,4 mil |
+| `estante-arquivo` `tabletes-prateleira` `tabletes` | o herói do gabinete: entre quatro colunas, nove vãos inclinados para as tabuinhas, os três cestos de junco com o seu selo de barro, a crista de ondas; as tabuinhas de um vão; as que estão numa mesa, na sua bandeja | 4,0 · 0,9 · 0,7 mil |
+| `cofre` `estante-tesouro` `folha-tesouro` `pithos` `lingote` `sinete` | o tesouro: o polvo que dorme sobre a tampa selada; os nove nichos pintados; a porta forte, com a roseta de bronze e o laço selado; o jarro grande; a pele de cobre; o selo na sua corda | 6,2 · 0,1 · 2,7 · 2,7 · 0,3 · 0,8 mil |
+| `mesa-gabinete` `mesa-mapa` `mesa-escriba` | as três mesas de quem governa: a do gabinete com os pés em voluta, a do mapa com o mar em volta, a de quem escreve com a sua tigela de água | 4,5 · 0,6 · 1,0 mil |
 | `cama-casal` `cama` `berco` `banco-cama` e as suas `-roupa` | as camas, e à parte a roupa delas: o colchão, a coberta que cai pelo seu peso, as almofadas | ≤ 2,6 mil |
-| `oratorio` `armario` `arca` `mesa-casa` | o altar dos chifres com a senhora de mãos erguidas; o resto da casa | 3,2 · 1,7 · 0,5 · 1,5 mil |
+| `oratorio` `armario` `arca` `mesa-casa` | o altar dos chifres com a senhora de mãos erguidas; o resto da casa | 3,9 · 1,7 · 0,5 · 0,9 mil |
 
 **A roupa de uma cama** é de todos os povos (`arte/nobre/roupas.py`): `cobre(…)` faz a coberta cair sobre a meia cama, fio a fio e sem esticar — a barra é cortada mais larga, por isso tem dobras —, com a
 cabeça virada (`Pano.vira`) e os cantos do pé cortados para os postes (`corta=`); `almofada(…)` é um saco cheio, franzido na costura, com a cova da cabeça. A alta e a leve vêm do mesmo pano.
+
+**O desenho e o grão da figura**: um risco traçado a 900 pontos por metro e lido por uma figura de 430 sai em dentes; o `grao_de(D, r)` do `classico_estado.py` leva o desenho ao grão de quem o recebe antes de o deitar (a `Tinta.papel` dele já o faz, e abranda a beira das máscaras). Um cordão tem três fios torcidos no assado (`cordao`) e o escuro entre eles na tinta (`Tinta.corda`).
 
 A espiral corrida deste povo é uma só, `espirais()` (a altura, o olho e a folha dos cantos), e o lírio também, `lirio(X, Y, ox, oy, tamanho, H, M)`: desenham-se num campo de alturas e passam a um `torno`, a uma `caixa_alta` ou a um `recorte` com as suas máscaras.
 
 ## O peso do pacote
 
-O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.
+O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. O relevo em WebP (`n=('webp', 50)`) pesa o mesmo que um JPEG de qualidade 15, erra menos (3,9 graus contra 5,3, medidos no cofre das primeiras cidades) e não tem blocos: no ouro liso e no bronze cada bloco do JPEG vira uma faceta. Olhe-se sempre a peça lida **do pacote escrito**, e não a do rascunho: é a que o jogo recebe. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.

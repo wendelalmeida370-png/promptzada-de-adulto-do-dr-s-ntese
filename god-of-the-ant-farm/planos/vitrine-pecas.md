@@ -187,6 +187,26 @@ segunda faixa, com cabeças de touro e escudos de oito, 5,9–7,2; os discos de 
 veios e luz por dentro), `ondas-fresco`, `quadros` (o chão: dezesseis padrões), `teto-espiral`. **Murais:** `lirios` (7,0 × 3,8), `procissao` (7,0 × 3,8),
 `polvo` (1,8 × 1,8), `golfinhos` (3,6 × 1,8), `palmeira` (3,0 × 3,6).
 
+**O palácio vivido, o Estado e o aposento** (`arte/nobre/povos/classico_estado.py` → `js/nobre-classico-corte-3.js`, o grupo «corte»; largura × fundo × altura; a origem no chão, no meio, a frente
+para +z). Toda peça vai **vazia**: o que há nela é do mundo, pelas âncoras. O que se deita numa cama é um modelo à parte (`-roupa`), na mesma origem, e só com `S.tem('la')`; sem ela, a cama
+mostra o seu lastro de junco trançado. Nada se estica, a não ser onde diz «cortada».
+
+| peça | medida | âncoras | onde |
+|---|---|---|---|
+| ● `estante-arquivo` + `tabletes-prateleira` | 1,60 × 0,47 × 2,10 | `nicho1` a `nicho9` (três fileiras de três, de baixo para cima, da esquerda para a direita; y é o lábio da tábua inclinada), `apoio1`, `apoio2` (o alto) | o herói do gabinete; as tabuinhas põem-se em (x do nicho, y do nicho + 0,005, 0): a inclinação já é delas |
+| ● `cofre` | 0,70 × 0,64 × 0,68 | — | o herói do tesouro: o polvo que dorme na tampa selada; nada se põe em cima dele |
+| `estante-tesouro` | 1,60 × 0,50 × 1,90 | `nicho1` a `nicho9` (0,40 × 0,38 a 0,44 × 0,38) | o tesouro |
+| `folha-tesouro` | 0,90 × 0,08 × 2,60, uma face só, a dobradiça em x = 0 | `argola` | a porta forte, pelo `K.porta(vão, 'folha-tesouro')` |
+| `pithos` | 0,54 × 0,54 × 1,61 | — | em nenhuma planta de hoje: o canto do tesouro ou o da cozinha |
+| `mesa-gabinete`, `mesa-mapa`, `mesa-escriba` | 1,60 × 0,80 × 0,76 · 1,80 × 1,20 × 0,85 · 1,00 × 0,60 × 0,75 (a tigela de água sobe a 0,80) | `apoio1` a `apoio3` · `apoio1` (1,70 × 1,10, liso: a folha do mapa) · `apoio1`, `apoio2` (a tábua de baixo) | o gabinete, o conselho |
+| ● `cama-casal` + `cama-casal-roupa` | 1,40 × 1,95 × 0,55 (os postes; 0,58 nas almofadas) | `apoio1` | a cabeceira para −z; o aposento, os hóspedes |
+| `cama` + `cama-roupa` ou `cama-roupa-2` | 0,90 × 1,95 × 0,50 (0,56 nas almofadas) | `apoio1` | as duas cobertas à vez, pelo id do lugar |
+| `berco` + `berco-roupa` | 0,53 × 0,87 × 0,48 | — | a proa para +z |
+| `banco-cama` + `banco-cama-roupa` ou `-roupa-2` | 0,70 × 0,85 × 0,42 (um lugar; 0,82 na almofada do encosto) | `apoio1` | **repetido** de 0,70 em 0,70, encostado à parede de −z; a almofada azul e a ocre à vez |
+| `oratorio` | 0,90 × 0,45 × 1,49 | `apoio1` (a laje diante do degrau), `apoio2`, `apoio3` (os lados) | o aposento |
+| `armario`, `arca`, `mesa-casa` | 1,11 × 0,51 × 1,77 · 0,90 × 0,53 × 0,55 · 1,25 × 1,00 × 0,75 | `apoio1` | os quartos; a mesa tem o metro de fundo da planta (o catálogo diz 1,10) e os seus dois bancos |
+| `tabletes`, `lingote`, `sinete` | 0,39 × 0,17 · 0,42 × 0,26 · 0,13 × 0,08 | — | para a decoração com causa: as tabuinhas na sua bandeja, a pele de cobre (deitada), o selo na sua corda |
+
 ## 6. As outras salas (depois do salão, com as mesmas peças)
 
 - **O conselho:** a mesa gigante é a heroína: o tampo com desenho, os pés esculpidos; as cadeiras altas; na ponta, atrás do governante, o painel
