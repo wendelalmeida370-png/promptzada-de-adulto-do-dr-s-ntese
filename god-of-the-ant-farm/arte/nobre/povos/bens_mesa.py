@@ -56,7 +56,7 @@ def frutas(b):
     def folha_(n, det): L, w = .078, .040; m = f.folha(L, w, lambda q: (q * .97, .22 * q * q), n=n, fundo=.30, nervura=.08 if det else 0, ponta=1.2, base=.16); m = f.limpa(m); v_ = m.copia(); v_.V = v_.V - m.normais() * .0008; v_.F = v_.F[:, ::-1]; v_.uv = v_.uv + [.05, 0]; v_.A['verso'] = np.ones(len(v_.V), F32); m.A['verso'] = np.zeros(len(m.V), F32); return m, v_
     def nervo(m): u, v = m.uv[:, 0] % .05, m.uv[:, 1]; u = np.where(u > .025, u - .05, u); m.A['nervo'] = np.maximum(passo(.0011, .0005, np.abs(u)), .6 * passo(.22, .05, np.abs(((v - np.abs(u) * 1.0) / .0085) % 1 - .5) * 2)).astype(F32); return m
     b.poe('folha-fruta', junta(*[nervo(m) for m in folha_((n_(110, 22), n_(60, 13)), True)]), junta(*[f.fecha_normais(m, 180) for m in folha_((4, 3), False)]), id=93, gaiola=.0060, peso=1.1)
-    b.monta('cesto-folhas', ('folha-fruta', *[T(math.sin(a) * r, y, math.cos(a) * r, a) @ T(0, 0, 0, 0, math.pi / 2 - e) for a, r, y, e in ((.55, .076, .184, .30), (2.75, .070, .192, .12), (4.55, .078, .188, .40))]), lod=6)
+    b.monta('cesto-folhas', ('folha-fruta', *[T(math.sin(a) * r, y, math.cos(a) * r, a) @ T(0, 0, 0, 0, math.pi / 2 - e) for a, r, y, e in ((.55, .076, .184, .30), (2.75, .070, .192, .12), (4.55, .078, .188, .40))]), lod=6, duplo=True)
 def ovos(b):
     """Eggs in their straw."""
     R = .0232; r_ = RNG(8); eg = lambda nu, nv, det: bola(nu, nv, lambda u, v: np.stack([R * np.sin(v) * (1 - .10 * np.cos(v)) * np.sin(u), R * 1.30 * np.cos(v), R * np.sin(v) * (1 - .10 * np.cos(v)) * np.cos(u)], -1), **(dict(tom=lambda u, v: np.clip(.5 + rd(np.sin(u) * R, np.cos(v) * R, np.cos(u) * R, .012, 3), 0, 1), ponta=lambda u, v: passo(.70, .80, rd(np.sin(u) * R, np.cos(v) * R, np.cos(u) * R, .0022, 5, 1) + .5) * .5) if det else {}))
@@ -72,7 +72,7 @@ def conchas(b):
         v = m.copia(); v.V = v.V - [0, 0, .0012]; v.F = v.F[:, ::-1]; v.uv = v.uv + [.10, 0]; return m, v
     b.poe('concha', junta(*leque(n_(100, 18), n_(300, 44), True)), junta(*[f.fecha_normais(m, 180) for m in leque(4, 10, False)]), id=95, gaiola=.0065, peso=1.1); po = []
     for i, (q, M) in enumerate(lugares(r_, .02, camas=((.096, .170, 8, .1), (.046, .186, 5, .4), (.030, .206, 3, 1.), (.0, .222, 1, .0)))): a = r_.uniform(0, TAU); po.append(T(*M[:3, 3], a, -math.pi / 2 + r_.uniform(-.15, .75)) @ T(0, -.018, 0))
-    b.monta('cesto-conchas', ('concha', *po), lod=150); b.perto['cesto-conchas'] = [((0, .19, 0), .26, 24, 30)]
+    b.monta('cesto-conchas', ('concha', *po), lod=150, duplo=True); b.perto['cesto-conchas'] = [((0, .19, 0), .26, 24, 30)]
 
 
 # ------------------------------ the sack ------------------------------
@@ -133,7 +133,7 @@ def vaso(b):
     fo = {0: [], 1: []}
     for s, (L, w, ar) in enumerate(((.185, .021, .40), (.150, .017, .62))): b.poe('vaso-folha-%d' % s, junta(*lam(L, w, ar, (n_(40, 9), n_(170, 26)), True)), junta(*[f.fecha_normais(m, 180) for m in lam(L, w, ar, (3, 4), False)]), id=103, gaiola=.0070, peso=1.0)
     for i in range(7): g = i * GA * 1.7 + .4; fo[i % 2].append(T(math.sin(g) * .016, .128, math.cos(g) * .016, g, r_.uniform(-.22, .10)) @ np.diag([*[r_.uniform(.88, 1.08)] * 3, 1]))
-    b.monta('flores', *[('flor-' + k, *v) for k, v in por.items()], ('vaso-hastes', I), *[('vaso-folha-%d' % k, *v) for k, v in fo.items()], lod=120); b.perto['flores'] = [((0, .27, 0), .30, 20, 24), ((0, .30, .03), .16, 24, 40)]
+    b.monta('flores', *[('flor-' + k, *v) for k, v in por.items()], ('vaso-hastes', I), *[('vaso-folha-%d' % k, *v) for k, v in fo.items()], lod=120, duplo=True); b.perto['flores'] = [((0, .27, 0), .30, 20, 24), ((0, .30, .03), .16, 24, 40)]
 
 
 # ------------------------------ the toy ------------------------------

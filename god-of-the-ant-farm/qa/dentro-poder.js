@@ -24,6 +24,8 @@
 //      sobre outro assenta nele
 //  a16 o mundo parado (a pausa): o que se desenha continua a pedir os seus pacotes — nada fica preto ao fim de um minuto — e o que chegou
 //      entretanto entra (T-2244)
+//  a17 os avessos: por onde se olhe, nenhum bem mostra as costas de uma face que o jogo não desenha — um pano, uma folha, uma concha de uma face
+//      só somem-se vistos de trás (T-2245)
 //   node qa/dentro-poder.js            ONLY=a1,a2 …
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -206,6 +208,28 @@ if (want('a15')) {
   // (and what is laid on another rests on it: the noble one's own top, not the workshop's)
   for (const b of pals()) { const f = fac(b), era = poe(f, Object.assign({ food: 400 }, CHEIO)), L = coisas(b); poe(f, era); const por = new Map(L.map(t => [t.key, t])); for (const t of L) { if (t.on !== 'pilha') continue; const q = por.get(t.sobre); if (!q || alto[q.k] === undefined) continue; pilhas++; const g = t.y - q.y - alto[q.k] * q.s[1]; vao = Math.max(vao, g); if (g > 0.012) bad.push(`${povo(b)}: ${t.k} no ar, ${(g * 1000).toFixed(0)} mm acima de ${q.k}`); } }
   ok('a15 os gêmeos nobres no lugar das coisas da oficina: dentro da caixa, do mesmo tamanho, no mesmo pé ou na mesma cavilha; o que está sobre outro, assente nele', !bad.length, `${n} gêmeos; o que mais passa da caixa, ${quem}, ${(pior * 100).toFixed(1)} cm; ${pilhas} coisas sobre outras, o maior vão ${(vao * 1000).toFixed(0)} mm${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
+}
+
+if (want('a17')) {
+  // (the noble packs' own triangles, whole things put together as they are shown, looked at from where an eye may stand — in front of what is on a wall, from below too what hangs, from
+  // all around what stands —: where the nearest face is one seen from behind, and its model is not said to be of two faces, the game draws nothing, and one sees through the thing: T-2245)
+  const bad = [], mod = {}, dir = path.join(__dirname, '..', 'js'); for (const a of fs.readdirSync(dir).filter(n => /^nobre-bens[\w-]*\.js$/.test(n))) new Function('G', fs.readFileSync(path.join(dir, a), 'utf8'))({ Nobre3D: { receive: (q, d) => Object.assign(mod, d.modelos) } });
+  const arr = (t, T) => { const b = Buffer.from(t, 'base64'); return new T(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, R = Math.PI / 180, L = 128;
+  const VIDRO = { cesto: [{}, { que: 'ovos' }, { que: 'marisco' }], vela: [0, 1, 2, 3].map(vs => ({ vs, lmat: ['bronze', 'madeira', 'barro', 'ferro'][vs] })), lamparina: [{}, { lmat: 'bronze' }], mastro: [{}, { de: 'luto' }] }; for (const k of ['lamparina-pires', 'lamparina-pedra', 'lamparina-pe']) VIDRO[k] = [{ oil: 1 }, { oil: 0 }]; for (const k of ['taca', 'copo', 'caneca']) VIDRO[k] = [{}, { c: { liquido: [120, 30, 42] } }];
+  const avesso = (partes, el, az) => { const T = []; let lo = [9, 9, 9], hi = [-9, -9, -9];
+    for (const [M, em, li] of partes) { const d = M.lod[Math.min(li, M.lod.length - 1)], b = d.box || M.box, q = arr(d.p, Uint16Array), P = new Float64Array(q.length); for (let i = 0; i < q.length; i++) { const a = i % 3; P[i] = (b[a] + q[i] * (b[a + 3] - b[a]) / 65535) * (em ? em[3] : 1) + (em ? em[a] : 0); lo[a] = Math.min(lo[a], P[i]); hi[a] = Math.max(hi[a], P[i]); } T.push([P, arr(d.i, d.i32 ? Uint32Array : Uint16Array), !!M.duplo]); }
+    const C = lo.map((v, i) => (v + hi[i]) / 2), diag = Math.hypot(...lo.map((v, i) => hi[i] - v)), eps = diag * 0.0015 + 0.0004; let t = 0, m = 0;
+    for (const e0 of el) for (const a0 of az) { const e = e0 * R, z = a0 * R, f = [Math.cos(e) * Math.sin(z), Math.sin(e), Math.cos(e) * Math.cos(z)], r = [Math.cos(z), 0, -Math.sin(z)], u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]], zf = new Float64Array(L * L).fill(-99), zb = new Float64Array(L * L).fill(-99);
+      for (const [P, I, duas] of T) { const n = P.length / 3, X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n); for (let i = 0; i < n; i++) { const v = [P[i * 3] - C[0], P[i * 3 + 1] - C[1], P[i * 3 + 2] - C[2]]; X[i] = (v[0] * r[0] + v[2] * r[2]) / diag * L * 0.98 + L / 2; Y[i] = (v[0] * u[0] + v[1] * u[1] + v[2] * u[2]) / diag * L * 0.98 + L / 2; Z[i] = v[0] * f[0] + v[1] * f[1] + v[2] * f[2]; }
+        for (let i = 0; i < I.length; i += 3) { const [a, c, g] = [I[i], I[i + 1], I[i + 2]], A = (X[c] - X[a]) * (Y[g] - Y[a]) - (X[g] - X[a]) * (Y[c] - Y[a]); if (Math.abs(A) < 1e-9) continue; const zz = A > 0 || duas ? zf : zb;
+          const x0 = Math.max(0, Math.ceil(Math.min(X[a], X[c], X[g]) - 0.5)), x1 = Math.min(L - 1, Math.floor(Math.max(X[a], X[c], X[g]) - 0.5)), y0 = Math.max(0, Math.ceil(Math.min(Y[a], Y[c], Y[g]) - 0.5)), y1 = Math.min(L - 1, Math.floor(Math.max(Y[a], Y[c], Y[g]) - 0.5));
+          for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const px = x + 0.5, py = y + 0.5, w0 = ((X[c] - px) * (Y[g] - py) - (X[g] - px) * (Y[c] - py)) / A, w1 = ((X[g] - px) * (Y[a] - py) - (X[a] - px) * (Y[g] - py)) / A, w2 = 1 - w0 - w1; if (w0 < 0 || w1 < 0 || w2 < 0) continue; const h = w0 * Z[a] + w1 * Z[c] + w2 * Z[g]; if (h > zz[y * L + x]) zz[y * L + x] = h; } } }
+      for (let i = 0; i < L * L; i++) if (zf[i] > -98 || zb[i] > -98) { t++; if (zb[i] > zf[i] + eps) m++; } }
+    return t ? m / t : 0; };
+  const roda = (n, d) => Array.from({ length: n }, (_, i) => i * 360 / n + d), res = [], Wp = W(pals()[0]); for (const [k, q] of D.gemeos) for (const [iv, am] of (VIDRO[k] || [{}]).entries()) { const parede = /^(manto|guirlanda-|cavilha|suporte)/.test(k), pende = /^(presunto|peixe-seco|cebolas|alho|ervas|milho|pimentas|carne-tiras)$/.test(k), t = Object.assign({ k, c: {} }, am);
+    for (const li of [0, 1]) { const partes = q.L.filter(x => typeof x[1] !== 'function' || x[1](t, Wp, null) !== false).map(x => [mod[x[0]], x[2], li]); if (partes.some(x => !x[0]) || (li && partes.every(x => x[0].lod.length < 2))) continue; const v = avesso(partes, parede ? [-35, 0, 25] : pende ? [-45, -15, 12] : [10, 35, 65], parede ? [-65, -30, 0, 30, 65] : roda(li ? 4 : 6, 17)); res.push([v, k + (iv ? '/' + iv : '') + (li ? ' (longe)' : '')]); if (v > (li ? 0.06 : 0.025)) bad.push(`${k}${iv ? '/' + iv : ''}${li ? ' de longe' : ''}: ${(v * 100).toFixed(1)} %`); } }
+  res.sort((a, c) => c[0] - a[0]); if (process.env.TUDO) for (const [v, k] of res) console.log(`   ${(v * 100).toFixed(1)} % ${k}`);
+  ok('a17 os avessos: por onde se olhe, nenhum bem mostra as costas de uma face que o jogo não desenha', res.length > 80 && !bad.length, `${res.length} formas; as piores ${res.slice(0, 4).map(([v, k]) => `${k} ${(v * 100).toFixed(1)} %`).join(', ')}${bad.length ? ' — ' + bad.slice(0, 14).join('; ') : ''}`);
 }
 
 const e = M.erros(); if (!M.limpo()) console.log('  erros:', JSON.stringify(e.mod), e.console.slice(0, 5).join(' | '));

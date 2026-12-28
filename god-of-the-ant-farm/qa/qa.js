@@ -4138,6 +4138,7 @@
         // in the lot
         const pad = t.on === 'fora' ? 0.1 : 0; if (!(t.x > -pad && t.x < L + pad && t.z > -pad && t.z < L + pad)) out.push([2, `${what} fora do lote (${t.x}, ${t.z})`, b.id]);
         const l = p.levels.find(q => q.lv === t.lv); if (!l) { out.push([3, `${what} num andar que a planta não tem`, b.id]); continue; }
+        if (/^(tapete|tapecaria)$/.test(t.k) && W.poder && G.Sala3D && G.Sala3D.rooms && G.Sala3D.rooms(b, p).some(r => (r.lv || 0) === t.lv && t.x > r.r[0] && t.x < r.r[2] && t.z > r.r[1] && t.z < r.r[3])) out.push([3, `${what}: um pano da oficina numa sala que a arte nobre veste (ela tem os seus)`, b.id]); // (D-1104)
         const sx = t.s[0], sz = t.s[2], c0 = Math.abs(Math.cos(t.ry)), s0 = Math.abs(Math.sin(t.ry));
         const hw = (m.w / 2 * sx) * c0 + (m.d / 2 * sz) * s0, hd = (m.w / 2 * sx) * s0 + (m.d / 2 * sz) * c0; const R = [t.x - hw, t.z - hd, t.x + hw, t.z + hd];
         // nothing floating, nothing in the way, nothing in a piece

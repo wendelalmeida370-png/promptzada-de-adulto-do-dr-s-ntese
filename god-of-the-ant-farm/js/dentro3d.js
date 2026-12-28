@@ -876,8 +876,9 @@
   function cloth(ctx) {
     const { b, p, W, S } = ctx; const C = W.pano; if (!C) return;
     // (a seat of power's cloth is where its people live — the family's room, the bedroom, the hall of audience —, never over the dressed walls of
-    // the throne's hall nor on a kitchen's floor: D-1104)
-    const sala = W.poder ? ['familia', 'aposento', 'audiencia'].map(fn => p.rooms.find(m => m.fn === fn)).find(m => m) : null; if (W.poder && !sala) return;
+    // the throne's hall nor on a kitchen's floor: D-1104. A room the noble art dresses has its own cloths: a workshop's hanging went through the painted mat
+    // of the Nile's family)
+    const veste = G.Sala3D && G.Sala3D.rooms ? G.Sala3D.rooms(b, p) : NONE_, sala = W.poder ? ['familia', 'aposento', 'audiencia'].map(fn => p.rooms.find(m => m.fn === fn)).find(m => m && !veste.includes(m)) : null; if (W.poder && !sala) return;
     const lv = sala ? sala.lv : p.entryLv || 0; const l = lvOf(p, lv); if (!l) return;
     const stage = p.items.find(it => it.kind === 'estrado-musico');
     if (C.tapecaria && COISA('tapecaria')) {
@@ -1170,7 +1171,8 @@
   D.gemeo = (k, L, g, sede) => { GEMEO.set(k, { L, g: g || '', sede: !!sede }); }; D.gemeos = GEMEO; const gemeoDe = (o, k) => { const q = GEMEO.get(k); return q && (!q.sede || umaPorSala(o)) ? q : null; };
   const estaoGemeos = gs => { const N = G.Nobre3D; return N && N.bens && N.on() && gs.length ? N.nivel() + ':' + gs.map(g => ((g[0] === '=' ? N.ready(g.slice(1), 'corte') : N.bens(g)) ? '1' : '0')).join('') : ''; }; // (which of the pack's groups can be drawn now: asked for, and said to be in use)
   const comodoDe = (p, t) => p.rooms.findIndex(m => (m.lv || 0) === (t.lv || 0) && t.x >= m.r[0] - 0.01 && t.x <= m.r[2] + 0.01 && t.z >= m.r[1] - 0.01 && t.z <= m.r[3] + 0.01);
-  // (and with them the small things of a people's own noble pack, 'nb:' — they are of the same stuff)
+  // (and with them the small things of a people's own noble pack, 'nb:' — they are of the same stuff; one mesh a room and a set of pictures: with a sheet in it — a banner, a leaf —
+  // the whole mesh is drawn on both faces, one call and not two, T-2245)
   function gemeosDe(THREE, o, list, at, lod, velhas) { // (velhas: the meshes there were, by their room's mark: the same is kept)
     const N = G.Nobre3D, gs = new Set(); for (const t of list) { const q = gemeoDe(o, t.k); if (q) gs.add(q.g); else if (t.k.startsWith('nb:')) gs.add('=' + t.k.slice(3, t.k.indexOf('/'))); } // (=povo: the people's own pack, that its dressed rooms ask for)
     const L0 = [...gs].sort(), sig = estaoGemeos(L0), tem = new Set(sig ? L0.filter(g => g[0] !== '=' && N.bens(g)) : []);
@@ -1180,7 +1182,7 @@
       else if (t.k.startsWith('nb:') && N) { const F = COISA(t.k); if (!F) continue; const [povo, nome] = F.nobre; off = F.o; L = [{ povo, M: N.modelo(povo, nome), geo: N.geo(povo, nome, lod), c: null }]; if (!prec) prec = N.materia(o.b).precioso; }
       if (!L || !L.every(x => x.M && x.geo && N.tex(x.povo, x.M.set))) { if (!off) resto.push(t); continue; }
       const m = R3.mat(at[0] + t.x, at[1] + t.y, at[2] + t.z, t.ry, t.s[0], t.s[1], t.s[2]); let e = Array.from(m.elements); if (t.pre) e = mul4(e, t.pre); if (off) e = mul4(e, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, off[0], off[1], off[2], 1]); const room = comodoDe(o.p, t);
-      for (const x of L) { let c = null; if (typeof x.c === 'function') { c = x.c(t, W, look); if (c === false) continue; } else if (x.c) { const pp = paintOf(x.c, t, W, look); c = pp ? R3.lin(pp[0]).map(v => v / NEUTRO) : null; } const id = room + '|' + x.povo + '|' + x.M.set + (x.M.duplo ? '|2' : ''); let g = por.get(id); if (!g) por.set(id, g = { room, povo: x.povo, set: x.M.set, dupla: !!x.M.duplo, L: [] }); g.L.push({ geo: x.geo, e: x.em ? mul4(e, [x.em[3], 0, 0, 0, 0, x.em[3], 0, 0, 0, 0, x.em[3], 0, x.em[0], x.em[1], x.em[2], 1]) : e, c: c || [1, 1, 1] }); } }
+      for (const x of L) { let c = null; if (typeof x.c === 'function') { c = x.c(t, W, look); if (c === false) continue; } else if (x.c) { const pp = paintOf(x.c, t, W, look); c = pp ? R3.lin(pp[0]).map(v => v / NEUTRO) : null; } const id = room + '|' + x.povo + '|' + x.M.set; let g = por.get(id); if (!g) por.set(id, g = { room, povo: x.povo, set: x.M.set, dupla: false, L: [] }); if (x.M.duplo) g.dupla = true; g.L.push({ geo: x.geo, e: x.em ? mul4(e, [x.em[3], 0, 0, 0, 0, x.em[3], 0, 0, 0, 0, x.em[3], 0, x.em[0], x.em[1], x.em[2], 1]) : e, c: c || [1, 1, 1] }); } }
     const malhas = []; for (const g of por.values()) { const mat = N.mat(g.povo, g.set, { corte: 'trama', precioso: g.povo === 'bens' ? 'ouro' : prec, dupla: g.dupla, vcor: true }); if (!mat) continue; const mk = `n${g.room}|${g.povo}|${g.set}|${lod}|${marcaDe(g.L)}`, v = velhas && velhas.get(mk); if (v && v.material === mat) { malhas.push(v); continue; } const O = g.L[0].e.slice(12, 15).map(v => Math.round(v)), geo = funde(THREE, g.L, O); const m = new THREE.Mesh(geo, mat); NOVAS++; m.userData.marca = mk;
       m.name = 'dentro:nobre/' + g.povo + '/' + g.set + '/' + g.room; m.matrixAutoUpdate = false; m.matrix.makeTranslation(O[0], O[1], O[2]); m.receiveShadow = true; m.castShadow = true; m.dispose = () => geo.dispose(); m.userData.room = g.room; if (o.shade) o.shade(m); malhas.push(m); }
     return { list: resto, malhas, gs: L0, sig };

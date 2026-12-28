@@ -315,7 +315,7 @@ def guarda_(set_, r, tex, A=A):
             if p.longe is None: m = p.leve; p.longe = m if p not in rica or q >= .98 else f.fecha_normais(f.decima(Malha(m.V, m.tri(), uv=m.uv), max(8, int(n(m) * q)), uv='mantem'), 100)
         L = f.lods(ps, 1)
         if so_: far = [copy.copy(p) for p in ps]; [setattr(q, 'vezes', so_.get(q.nome, q.vezes)) for q in far]; L = [L[0], f.lods(far, 1)[1]]
-        L = L[:1] if anc[k][1] == 0 or len(L[0][3]) <= 120 or (len(L[0][3]) <= 400 and len(L[1][3]) > teto) else L; out[k] = dict(lods=L, anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None)
+        L = L[:1] if anc[k][1] == 0 or len(L[0][3]) <= 120 or (len(L[0][3]) <= 400 and len(L[1][3]) > teto) else L; out[k] = dict(lods=L, anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None, **(dict(duplo=1) if len(anc[k]) > 2 else {}))   # (duplo: b.monta's — a sheet alone, seen from both sides; lost here once, and a banner was not there for whoever passed behind it: T-2245)
         for p in ps: p.longe = feito_.get(p.nome)
     A.guarda(set_, {set_: dict(t=tex)}, out); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
 
