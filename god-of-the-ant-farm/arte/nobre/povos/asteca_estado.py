@@ -46,8 +46,9 @@ class Banca:
     def torno(self, n, *pf, lados=16, h=.0014, relevo=None, voltas=0, quina=48, **k): P, C = f.perfil(*pf, h=h); self.add(n, f.torno(P, voltas or 180, relevo), f.torno_leve(C, lados, quina=quina), **k)
     def barro(self, n, prims, h, tri, vox=.0036, ang=62, **k): a = f.barro(prims, h, it=2); self.add(n, a, f.leve_de(a, tri, vox, angulo=ang), **k)
     def corte(self, n, w, h, forma, esp=.02, quinas=80, miolo=8, ppm=900, alto=.005, verso=True, **k):
-        """A board sawn along an outline (forma(c, p), metres), its edge eased."""
-        m = rv.Folha(w, h, ppm, 1, em_x=False).mascara(forma) > .5; D = (nd.distance_transform_edt(m) - nd.distance_transform_edt(~m)) / ppm; H = f.domo(np.maximum(nd.gaussian_filter(D, 1), 0), .008) * alto; a, l = f.recorte(H.astype(np.float32), D.astype(np.float32), w, h, esp, quinas=quinas, miolo=miolo, verso=verso); self.add(n, a, l, **k)
+        """A board sawn along an outline (forma(c, p), metres), its edge eased. The sheet has a margin: where the outline touched the sheet's own edge the
+        board had no rim, and the light one's looked inwards. The cage reaches the round of a thick board (T-2534)."""
+        m = np.pad(rv.Folha(w, h, ppm, 1, em_x=False).mascara(forma) > .5, 2); D = ((nd.distance_transform_edt(m) - nd.distance_transform_edt(~m)) / ppm)[2:-2, 2:-2]; k.setdefault('g', max(.008, esp * .22 + alto + .003)); H = f.domo(np.maximum(nd.gaussian_filter(D, 1), 0), .008) * alto; a, l = f.recorte(H.astype(np.float32), D.astype(np.float32), w, h, esp, quinas=quinas, miolo=miolo, verso=verso); self.add(n, a, l, **k)
     def pele(self, n, P, nu, nv, fu, fv, ref=(0, -5, 0), dentro=False, ang=70, us=None, vs=None, **k):
         """A skin P(u, v) → (points, its own metres), u and v from 0 to 1: a cloth, a basket's wall; it faces away from ref (or to it, dentro). us, vs: where the light one is cut."""
         out = []
@@ -84,12 +85,12 @@ def poda(V, N, UV, F, max_):
     F = F[fica]; u, inv = np.unique(F, return_inverse=True); return V[u], N[u], UV[u], inv.reshape(F.shape)
 
 
-def niveis(v):
+def niveis(v, frac=.22):
     """A model's levels: from afar its boards stay the whole boxes they are (a decimation takes them apart and loses a shelf's sides); only what is
-    round or sawn is made of fewer faces. What is few faces already has one level alone."""
+    round or sawn is made of fewer faces (frac: how many of them). What is few faces already has one level alone."""
     for q in v:
         if len(q.leve.tri()) <= 12: q.longe = q.leve
-    L = f.lods(v)[:1] if sum(len(q.leve.tri()) * len(q.vezes) for q in v) <= 400 and all(q.longe is not None for q in v) else f.lods(v)
+    L = f.lods(v, frac=frac)[:1] if sum(len(q.leve.tri()) * len(q.vezes) for q in v) <= 400 and all(q.longe is not None for q in v) else f.lods(v, frac=frac)
     if len(L) > 1: L[1] = poda(*L[1], int(.3 * len(L[0][3]) + 60))
     return L
 
