@@ -137,7 +137,7 @@ MOVEL = {
     'mesa-parede': 'casa', 'mesa-parede-e': 'casa', 'banco-fundo': 'casa', 'banco-comer': 'casa', 'esteira-comer': 'casa', 'mo-banco': 'casa', 'metate': 'casa', 'tear': 'casa', 'tear-pano': 'casa', 'fogo-comprido': 'casa',
     'banco-cama': 'casa', 'berco': 'casa', 'tabua-trouxa': 'casa', 'cesto': 'casa', 'cesto-pendurado': 'casa', 'nicho': 'casa', 'prateleira-parede': 'casa',
     'cama-altar': 'casa', 'altar-miniaturas': 'casa', 'plataforma': 'casa', 'poste-entalhado': 'casa', 'tronco': 'casa',
-    'parede-oficio': 'casa', 'quadro-larario': 'casa', 'edicula': 'casa', 'regua-tacas': 'casa', 'nicho-bustos': 'casa', 'parede-maos': 'casa', 'varal': 'casa',
+    'parede-oficio': 'casa', 'mesa-casa': 'casa', 'quadro-larario': 'casa', 'edicula': 'casa', 'regua-tacas': 'casa', 'nicho-bustos': 'casa', 'parede-maos': 'casa', 'varal': 'casa',
     'escada-mao': 'casa', 'parapeito': 'casa', 'poco': 'casa',
     # (the tavern's own)
     'mesa-redonda': 'taverna', 'mesa-taverna': 'taverna', 'balcao-alvenaria': 'taverna', 'prateleira-bar': 'taverna', 'anforeira': 'taverna', 'anfora': 'taverna',

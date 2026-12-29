@@ -73,7 +73,8 @@ def regua_tacas(style, fino=0):
         if fino: tabua(M, 'madeira', (-w / 2 + 0.006, y - 0.035, zb + 0.002), (w / 2 - 0.006, y + 0.035, zb + 0.022), ch=0.006, grain='x', seed=520); caixa(M, 'pintura', (-w / 2 + 0.03, y + 0.018, zb + 0.02), (w / 2 - 0.03, y + 0.025, zb + 0.0245), ch=0.0)
         else: M.at(0, y, zb + 0.004, rx=math.pi / 2); prancha(M, 'madeira', (-w / 2 + 0.008, 0.020, 0.0), (w / 2 - 0.008, 0.018, 0.004), 0.075, 0.020, seed=521, viva=0.012, n=9); M.pop()
         for s in (-1, 1): tabua(M, 'madeira2', (s * (w / 2 - 0.10) - 0.018, y - 0.06, zb), (s * (w / 2 - 0.10) + 0.018, y + 0.06, zb + 0.014), ch=0.004, grain='y', seed=523 + s)
-        for k in range(8): x = -w / 2 + 0.105 + (w - 0.21) * k / 7; tubo(M, 'madeira2', [(x, y - 0.004, zb + 0.018), (x + 0.002, y + 0.006, zb + 0.05), (x + 0.002, y + 0.018, zb + 0.060)], 0.0075, seg=6, rs=[0.0085, 0.0075, 0.009], chao=None); M.anchor('gancho', x, y + 0.004, zb + 0.048, 0.15, 0.05)
+        np_ = 8 if w > 1.2 else 6   # (a narrow wall, six of them)
+        for k in range(np_): x = -w / 2 + 0.105 + (w - 0.21) * k / (np_ - 1); tubo(M, 'madeira2', [(x, y - 0.004, zb + 0.018), (x + 0.002, y + 0.006, zb + 0.05), (x + 0.002, y + 0.018, zb + 0.060)], 0.0075, seg=6, rs=[0.0085, 0.0075, 0.009], chao=None); M.anchor('gancho', x, y + 0.004, zb + 0.048, 0.15, 0.05)
     return {'oito': de_oito}[style]
 
 # ------------------------------ the bed-altar and the niche of those who were ------------------------------
@@ -138,10 +139,10 @@ def poste_entalhado(style):
     def de_corda(M, w, d, h):
         # (squared by the axe, its edges off; two cords plaited cut into its front from the knee to the eyes, the marks of the children's heights beside them or the pegs; its foot on a stone)
         r = w / 2 - 0.004; seixo(M, 'pedra', (0, 0.012, 0), (r, 0.028, r), seed=560, seg=8, nv=3, bruto=0.06); k = 4; e = r * 0.90
-        tabua(M, 'madeira', (-e, 0.018, -e), (e, h, e), ch=0.022, grain='y', seed=561, jit=0.004); n = 23 if M.lod == 0 else 0
+        tabua(M, 'madeira', (-e, 0.018, -e), (e, h, e), ch=0.022, grain='y', seed=561, jit=0.004); t1 = 1.42 if h < 2.2 else h - 0.72; n = int(round((t1 - 0.42) * 22)) + 1 if M.lod == 0 else 0   # (a tall room's post: the cords go on up)
         for f in (0, 1):
-            if n: tubo(M, 'pintura' if f else 'madeira2', [(0.030 * math.sin(i * math.pi / 2.75 + f * math.pi), 0.42 + 1.0 * i / (n - 1), e + 0.0005 + 0.003 * math.cos(i * math.pi / 2.75 + f * math.pi)) for i in range(n)], 0.0078, seg=4, chao=None, caps=False)
-        for y in (0.36, 1.48): caixa(M, 'madeira2', (-e - 0.003, y, -e - 0.003), (e + 0.003, y + 0.028, e + 0.003), ch=0.006)
+            if n: tubo(M, 'pintura' if f else 'madeira2', [(0.030 * math.sin(i * math.pi / 2.75 + f * math.pi), 0.42 + (t1 - 0.42) * i / (n - 1), e + 0.0005 + 0.003 * math.cos(i * math.pi / 2.75 + f * math.pi)) for i in range(n)], 0.0078, seg=4, chao=None, caps=False)
+        for y in (0.36, t1 + 0.06): caixa(M, 'madeira2', (-e - 0.003, y, -e - 0.003), (e + 0.003, y + 0.028, e + 0.003), ch=0.006)
         for i in range(6): a = (i % 2) * math.pi; y = 1.56 + 0.05 * (i // 2) if h > 1.8 else h - 0.24 + 0.05 * (i // 2); M.anchor('gancho', math.cos(a) * (e + 0.01), min(y, h - 0.03), 0.0, 0.1, 0.1)
         M.anchor('riscos', 0, 0.3, -e, 2 * e, 0.02)
     return {'corda': de_corda}[style]
@@ -189,9 +190,9 @@ def parede_oficio(style):
     def de_paus(M, w, d, h):
         # (two rails on the wall, one high, one at the hip, of split wood, with their pegs: the tools and the sign hang from them. Nothing on it is the piece's)
         zb = -d / 2 + 0.004
-        for k, y in enumerate((h - 0.075, 0.20)):
+        for k, y in enumerate((h - 0.075, 0.20) if h > 0.7 else (h - 0.075,)):   # (under the north's low loft, the high one alone)
             M.at(0, y, zb + 0.002, rx=math.pi / 2); prancha(M, 'madeira', (-w / 2 + 0.008, 0.024, 0.0), (w / 2 - 0.010, 0.022, 0.004), 0.065 - 0.012 * k, 0.022, seed=590 + k, viva=0.012, n=8); M.pop(); m = 5 if k == 0 else 4
-            for i in range(m): x = -w / 2 + 0.11 + (w - 0.22) * i / (m - 1); tubo(M, 'madeira2', [(x, y - 0.003, zb + 0.02), (x, y + 0.014, zb + 0.066)], 0.010, seg=6, rs=[0.0085, 0.0105], chao=None); M.anchor('gancho', x, y + 0.006, zb + 0.054, 0.18, 0.05)
+            for i in range(m): x = w * (-0.4 + 0.8 * i / (m - 1)); tubo(M, 'madeira2', [(x, y - 0.003, zb + 0.02), (x, y + 0.014, zb + 0.066)], 0.010, seg=6, rs=[0.0085, 0.0105], chao=None); M.anchor('gancho', x, y + 0.006, zb + 0.054, 0.18, 0.05)
         for s in (-1, 1): tabua(M, 'madeira2', (s * (w / 2 - 0.07) - 0.016, h - 0.15, zb), (s * (w / 2 - 0.07) + 0.016, h - 0.004, zb + 0.012), ch=0.004, grain='y', seed=593 + s)
         M.anchor('sinal', 0, h / 2, zb + 0.02, w - 0.06, h - 0.1)
     return {'paus': de_paus}[style]

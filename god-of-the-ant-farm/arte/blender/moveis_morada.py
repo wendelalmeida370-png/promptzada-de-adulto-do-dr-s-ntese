@@ -52,6 +52,29 @@ def mesa_parede(style, mao=1, fino=0):
         for a, z in ((-0.32, z0 + 0.36), (0.09, z0 + 0.36), (xe - 0.10, z0 + 0.17), (-0.34, z0 + 0.13)): M.anchor('lugar', X(a), h, z, 0.24, 0.18)
     return {'romana': romana}[style]
 
+# ------------------------------ a mesa da casa between its two benches ------------------------------
+def mesa_casa(style):
+    def de_pranchas(M, w, d, h):
+        # (the board of a house that eats sitting: three planks of one trunk on two pairs of splayed legs, a rail between them where the feet go; a bench on
+        # each long side — on one alone where the piece is narrow, the board then to the wall — low, on split stumps. The plan seats who eats at w/2 − 0,16)
+        dois = w >= 1.05; tw = w - 0.72 if dois else w - 0.40; ta = 0.0 if dois else -0.20; seat = 0.45; L = d - 0.05; n = 3 if tw > 0.5 else 2
+        M.at(ta, 0, 0, ry=math.pi / 2)
+        for k in range(n): b = tw / n; z = -tw / 2 + b * (k + 0.5); prancha(M, 'madeira', (-L / 2 + 0.010 * (k % 2), h - 0.002 * (k == 1), z), (L / 2 - 0.012 * ((k + 1) % 2), h - 0.003 * (k == 0), z + 0.002), b - 0.004, 0.036, seed=330 + k, viva=0.012, n=7, lados=(1 if k == 0 else 0, 1 if k == n - 1 else 0))
+        for e in (-1, 1):
+            x = e * (L / 2 - 0.17); M.at(x, h - 0.037, 0); tabua(M, 'madeira2', (-0.035, -0.045, -tw / 2 + 0.05), (0.035, 0.0, tw / 2 - 0.05), ch=0.006, grain='z', seed=334 + e, jit=0.003); M.pop()
+            for q in (-1, 1): galho(M, 'madeira2', (x + e * 0.05, 0.0, q * (tw / 2 - 0.035)), (x, h - 0.075, q * (tw / 2 - 0.115)), 0.030, seed=336 + e + 3 * q, n=5, torto=0.014, seg=7, ponta=0.88)
+        galho(M, 'madeira2', (-L / 2 + 0.20, 0.175, 0.012), (L / 2 - 0.20, 0.182, -0.010), 0.022, seed=342, n=6, torto=0.014, seg=6, ponta=0.92)
+        for e in (-1, 1): x = e * (L / 2 - 0.145); M.at(x, 0.18, 0); tabua(M, 'madeira2', (-0.018, -0.022, -tw / 2 + 0.045), (0.018, 0.022, tw / 2 - 0.045), ch=0.005, grain='z', seed=344 + e, jit=0.002); M.pop()
+        M.pop()
+        for j, s in enumerate((-1, 1) if dois else (1,)):
+            M.at(s * (w / 2 - 0.16), 0, 0, ry=math.pi / 2); prancha(M, 'madeira', (-L / 2 + 0.012, seat, 0), (L / 2 - 0.006, seat - 0.004, 0.003), 0.285, 0.042, seed=346 + j, viva=0.018, n=7)
+            for k, e in enumerate((-1, 1)): cilindro(M, 'madeira2', e * (L / 2 - 0.19), 0.0, 0.004 * e, 0.098 + 0.007 * ((k + j) % 2), seat - 0.042, seg=9, ch=0.012, oval=1.12)
+            M.pop()
+        M.anchor('tampo', ta, h, 0, tw - 0.06, L - 0.10); X = (tw / 2 - 0.125)
+        for s in ((-1, 1) if dois else (1,)):
+            for z in (-1, 1): M.anchor('lugar', ta + s * X, h, z * (L / 4 - 0.01), 0.20, 0.26)
+    return {'pranchas': de_pranchas}[style]
+
 # ------------------------------ o banco de comer, and its board ------------------------------
 def banco_comer(style, fino=0):
     def tabuinha(M, w, h, d):
