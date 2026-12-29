@@ -354,6 +354,20 @@ class Sapato(Bota):
 CONTAS = dict(volta=392., raio=(2.35, 3.25))     # her beads: how long the string is (mm of the world), how thick they are
 
 
+def pousa_fio(C, volta, rb, n=120, N=300, atrito=.30):
+    """A thread of a true length let down round the neck until it rests (all in the clay's millimetres): each point sinks a little less each time and slides only where the slope is steeper than its friction; one tension runs through the whole thread (it is found by what the
+    thread has stretched, and shared by solving the ring at once: pulled point by point, the thread grew by a sixth and hung a finger too low); then the skin pushes it out. → its points, the skin's way out at each, which of them touch, how much it still moves."""
+    t = np.arange(n) / n * TAU; r = volta / TAU; P = np.stack([np.sin(t) * r, -116 - 14 * np.cos(t), np.cos(t) * r - 15], 1); lam = 2 - 2 * np.cos(TAU * np.arange(n // 2 + 1) / n); h = .6; E = np.eye(3) * h; G = np.zeros_like(P); toca = np.zeros(n, bool); I = mexe = 0.; elos = lambda P: np.linalg.norm(np.roll(P, -1, 0) - P, axis=1)
+    for k in range(N):
+        s = .9 * (1 - k / N) ** 2 + .012; d = np.zeros_like(P); d[:, 1] = -s; g = np.where(toca, np.minimum((d * G).sum(1), 0), 0)[:, None]; dt = d - G * g; dt = dt * np.maximum(1 + atrito * g / np.maximum(np.linalg.norm(dt, axis=1, keepdims=True), 1e-9), 0); Q = P + np.where(toca[:, None], dt, d)
+        for _ in range(3):
+            er = elos(Q).sum() - volta; I = max(I + .012 * er, 0); T = max(I + .40 * er, 0); Q = np.fft.irfft(np.fft.rfft(Q, axis=0) / (1 + T / (volta / n) * lam)[:, None], n, axis=0)
+            f = C.campo(np.concatenate([Q, *(Q + v for v in E)]))[0].reshape(4, n); G = nrm(((f[1:] - f[0]) / h).T); Q = Q + G * np.maximum(rb - f[0], 0)[:, None]; toca = f[0] < rb + .10
+        if k % 4 == 0 and k < N - 40: a = np.r_[0, np.cumsum(elos(Q))]; q = np.concatenate([Q, Q[:1]]); u = np.arange(n) / n * a[-1]; Q = np.stack([np.interp(u, a, q[:, i]) for i in range(3)], 1)      # (the points stay evenly apart)
+        mexe = np.abs(Q - P).max(); P = Q
+    return P, G, toca, mexe
+
+
 def lugares(pasta=None):
     """The ring's way round his finger, the holes of her lobes, the knot and the pin through it, her string of beads lying on her neck: metres, each person's own frame. Kept in PASTA/lugares.json."""
     arq = os.path.join(pasta, 'lugares.json') if pasta else None
@@ -371,16 +385,9 @@ def lugares(pasta=None):
     with cb.SemOrelha(C): q, n = C.pousa(np.array([[1.5, -33., -125.]]), 9)
     ez = nrm(np.array([.04, -.34, -1.])); ex = nrm(np.cross([0, 1., 0], ez)); ey = np.cross(ez, ex); c = q[0] + ez * 6; an = math.radians(27.); ax = nrm(ex * math.cos(an) - ey * math.sin(an)); ax = ax if ax[1] < 0 else -ax; ax = ax if ax[0] < 0 else ax * [-1, 1, 1]; m = c + ez * 2.5
     J['coque'] = dict(centro=mundo(c).tolist(), para_fora=ez.tolist(), raio=32 * e / 1000, meia_altura=11 * e / 1000); J['alfinete'] = dict(meio=mundo(m).tolist(), eixo=ax.tolist())      # (its head up and to her left, its point down and to her right)
-    # the beads: a string let fall on the neck, that lies where it comes to rest
-    n = 120; t = np.arange(n) / n * TAU; P = np.stack([np.sin(t) * 88, -112 - 30 * np.cos(t), np.cos(t) * 80 - 22], 1); lado = CONTAS['volta'] / e / n; rb = 2.7 / e; V = np.zeros_like(P); h = .6; E = np.eye(3) * h
-    for k in range(330):
-        V = V * .90 + np.array([0, -.11, 0]); Q = P + V
-        for _ in range(5):
-            D = np.roll(Q, -1, 0) - Q; l = np.linalg.norm(D, axis=1, keepdims=True); g = D * (.5 * (l - lado) / np.maximum(l, 1e-6)); Q = Q + g - np.roll(g, 1, 0)
-            if _ % 2 == 0:
-                f = C.campo(np.concatenate([Q, *(Q + v for v in E)]))[0].reshape(4, n); G = nrm(((f[1:] - f[0]) / h).T); fundo = np.maximum(rb - f[0], 0); Q = Q + G * fundo[:, None]; toca = fundo > 0
-        V = (Q - P); vt = V - G * (V * G).sum(1, keepdims=True); V = np.where(toca[:, None], V - .30 * vt, V); P = Q
-    J['contas'] = dict(volta=mundo(P).tolist(), normal=G.tolist()); print('contas: frente %.3f, costas %.3f, volta %.0f mm, mexe %.3f' % (mundo(P[np.argmax(P[:, 2])])[1], mundo(P[np.argmin(P[:, 2])])[1], np.linalg.norm(np.diff(np.concatenate([P, P[:1]]), axis=0), axis=1).sum() * e, np.abs(V).max()))
+    # the beads: a string let down on the neck, that lies where it comes to rest
+    P, G, toca, mexe = pousa_fio(C, CONTAS['volta'] / e, 2.7 / e); P = mundo(P)
+    J['contas'] = dict(volta=P.tolist(), normal=G.tolist()); print('contas: frente %.3f, costas %.3f, fio %.1f mm, toca em %d de %d pontos, mexe %.3f mm' % (P[np.argmax(P[:, 2])][1], P[np.argmin(P[:, 2])][1], 1000 * np.linalg.norm(np.roll(P, -1, 0) - P, axis=1).sum(), toca.sum(), len(P), mexe * e))
     if arq: json.dump(J, open(arq + '.t', 'w')); os.replace(arq + '.t', arq)
     return J
 
