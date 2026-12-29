@@ -61,9 +61,9 @@
   // (and by night its flames the same way: a candle lights the wall it stands by, and that wall the room. FOGO_SALA: the most of it, in the fire's
   // measure. Without it the face of a doorway turned from every flame was a black hole, and a bedchamber black two paces from its candle: L-2539)
   L.FOGO_SALA = 0.06;
-  // (and twice that where the walls are near: the one room of a common house gives back two to four times the measure of a bedchamber of a palace, and held to the hall's own ceiling its ladder and its benches
+  // (and up to four times that where the walls are near — all that they do give back, L-2699i —: the one room of a common house gives back two to four times the measure of a bedchamber of a palace, and held to the hall's own ceiling its ladder and its benches
   // were as black as ink beside a fire, their dark wood turned from it: L-2946c. A: the faces of the room, in square metres — a house's room has fifty, the smallest of a palace over eighty)
-  L.fogoTeto = A => L.FOGO_SALA * (1 + G.clamp((75 - A) / 20, 0, 1));
+  L.fogoTeto = A => L.FOGO_SALA * (1 + 3 * G.clamp((75 - A) / 20, 0, 1));
   // ------------------------------ the sources, with their causes ------------------------------
   // (the colour of each light: the hearth's embers and flame, the oil lamp's, a candle's)
   const HEARTH = [1, 0.6, 0.3], LAMP = [1, 0.74, 0.44], CANDLE = [1, 0.8, 0.52];

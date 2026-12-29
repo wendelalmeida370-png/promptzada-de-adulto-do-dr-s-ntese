@@ -290,10 +290,11 @@ vec3 gxGrade( vec3 c ) {
 		}
 	}
 	// (the fire of the room a point is in, baked with the walls between — G.Luz3D: warmer on the faces turned to it)
+	// (in a common house what its walls give back is whole: the real light that takes over the flame's own share throws none back — L-2699i)
 	if ( gxIn > 0.004 ) {
 		vec4 gxF = gxVS < 0.5 ? gxVolF[ 0 ] : gxVS < 1.5 ? gxVolF[ 1 ] : gxVolF[ 2 ];
 		vec3 gxFd = gxVD.xyz * 2.0 - 1.0; float gxFl = length( gxFd ); float gxFw = gxFl > 0.05 ? dot( gxNW, gxFd / gxFl ) : 0.0;
-		irradiance += gxF.rgb * gxF.w * gxV.g * gxV.g * mix( 1.0, saturate( gxFw * 0.75 + 0.45 ), gxVD.a ) * gxIn;
+		irradiance += gxF.rgb * gxV.g * gxV.g * mix( gxTetoK > 0.001 && gxTetoK < 0.5 ? 1.0 : gxF.w, gxF.w * saturate( gxFw * 0.75 + 0.45 ), gxVD.a ) * gxIn;
 	}
 #endif`;
     // (a flame is a body, not a point: a wall two palms from a lamp was lit eleven times as much as one a metre away, and burnt white. Lit as
