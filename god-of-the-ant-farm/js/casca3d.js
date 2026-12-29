@@ -146,7 +146,7 @@ vec2 cVeio(float u, float v, float id) { float n = cN(vec2(u * 9.0 + id * 3.7, v
   return vec2(0.84 + 0.13 * r + 0.18 * (fi - 0.5) + 0.1 * (cN(vec2(u * 5.0, v * 1.3 + id * 9.0)) - 0.5), no); }
 // the soot of the fires under this roof, at a point of a wall that looks at one, or of what lies over it: in tongues that climb
 float cFuligem(vec3 wp, vec3 pn, vec2 p) { float k = 0.0; for (int i = 0; i < ${LUMES}; i++) { if (i >= uLuN) break; vec4 a = uLuA[i], b = uLuB[i]; vec3 v = wp - a.xyz; vec4 c = uLuC[i]; if (wp.y > a.w || v.y < -0.12 || dot(v, pn) > 0.0 || wp.x < c.x || wp.z < c.y || wp.x > c.z || wp.z > c.w) continue;
-    vec2 h = v.xz - pn.xz * dot(v.xz, pn.xz) * 0.6; float w = b.y + 0.29 * max(0.0, v.y), d = dot(h, h) / (w * w); if (d < 9.0) k = max(k, b.x * exp(-d * 0.72) * smoothstep(-0.12, 0.26, v.y)); } // (h: the smoke leans on the wall it meets — how far the fire stands off it counts for less than half)
+    float fora = abs(dot(v.xz, pn.xz)); vec2 h = v.xz - pn.xz * dot(v.xz, pn.xz) * 0.6 * (1.0 - smoothstep(0.45, 1.0, fora)); float w = b.y + 0.29 * max(0.0, v.y), d = dot(h, h) / (w * w); if (d < 9.0) k = max(k, b.x * exp(-d * 0.72) * smoothstep(-0.12, 0.26, v.y)); } // (h: the smoke of a fire by a wall leans on it — how far it stands off counts for less than half —; a hearth in the middle of its floor sends its own to the roof: leaning too, it blackened a round house all round)
   return k > 0.0 ? min(0.93, k * (0.55 + 0.75 * cN(vec2(p.x * 4.3, p.y * 1.1 + 77.0)) + 0.4 * cN(p * vec2(13.0, 3.1) + 5.0))) : 0.0; }
 const vec3 CA_FULIGEM = vec3(0.1, 0.082, 0.072);
 // the walls of who has nothing: their light and hue over the colour of their stuff (alb), their relief — canes, reeds, wattle, field stones, logs

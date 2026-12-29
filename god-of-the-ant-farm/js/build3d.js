@@ -3688,8 +3688,9 @@ float m3scale(float p) {
     const m = pts[pts.length >> 1], P = []; for (let j = 0; j <= 1; j++) for (const p of pts) P.push([p[0], l.y + j * H, p[1]]);
     K.as(redondo(pat), () => K.sheet(P, pts.length - 1, 1, col, [sh.cx - m[0], 0, sh.cz - m[1]]));
     // (and in its masonry, seen by nobody, the face for the sun's picture of the shadows that a straight wall has — L-2909 —, up to the straw's underside: the sun came through the ring and under its eaves, L-2946k)
-    const rise = (sh.roof && sh.roof.h) || 2.4, H2 = l.y + H + rise * (1 - (ri + sh.t * 0.7) / sh.r), Q = []; for (let j = 0; j <= 1; j++) for (const p of pts) { const dx = p[0] - sh.cx, dz = p[1] - sh.cz, d = Math.hypot(dx, dz) || 1, k = (d + sh.t * 0.7) / d; Q.push([sh.cx + dx * k, j ? H2 : l.y, sh.cz + dz * k]); }
-    K.as(0, () => K.sheet(Q, pts.length - 1, 1, col, [sh.cx - m[0], 0, sh.cz - m[1]]));
+    const rise = (sh.roof && sh.roof.h) || 2.4, sob = r => l.y + H + rise * (1 - r / sh.r) + 0.15, Q = [], alem = (p, q) => { const d = 0.08 / (Math.hypot(p[0] - q[0], p[1] - q[1]) || 1); return [p[0] + (p[0] - q[0]) * d, p[1] + (p[1] - q[1]) * d]; }, V = seg ? [alem(pts[0], pts[1]), ...pts, alem(pts[pts.length - 1], pts[pts.length - 2])] : pts; // (and from the wall's head a lid of it inside the straw, over the room's edge: who stands by the wall looks to the sun just over it)
+    for (const [dr, alto] of [[sh.t * 0.7, 0], [sh.t * 0.7, 1], [-0.35, 1]]) for (const p of V) { const dx = p[0] - sh.cx, dz = p[1] - sh.cz, d = Math.hypot(dx, dz) || 1, k = (d + dr) / d; Q.push([sh.cx + dx * k, alto ? sob(ri + dr) : l.y, sh.cz + dz * k]); }
+    K.as(0, () => K.sheet(Q, V.length - 1, 2, col, [sh.cx - m[0], -0.2, sh.cz - m[1]]));
   }
   // (a round as rows of the plan's cells: in each row, the cells whose middle is in it — one rectangle a row)
   function discRows(cx, cz, r) {
@@ -6018,7 +6019,7 @@ float m3scale(float p) {
   // walls and roofs should have)
   B3.patsOf = function (b) {
     const g = R3.Geo(), gw = R3.Geo(); const K = kit(g, b); draw(g, gw, K, false);
-    const out = {}; for (const q of g.q || []) out[q] = (out[q] || 0) + 1; const st = stuff(b); const P = palOf(b);
+    const out = {}; for (const c of g.q || []) { const q = B3.patOf(c); out[q] = (out[q] || 0) + 1; } const st = stuff(b); /* (the pattern itself: a slope of straw or turf carries its lie in the code, and its people's roof was not found in it) */ const P = palOf(b);
     // (a building drawn from its shell has the walls and the roof its shell says — the stuff its people build that type of,
     // the kind of roof they give it: the hut of the south of wattle and daub under straw, as the drawing has it — T-151)
     const sh = (B3.shellOf(b) || {}).shell; const kind = sh ? ROOFK[sh.roof && sh.roof.kind] || P.kind : P.kind;
