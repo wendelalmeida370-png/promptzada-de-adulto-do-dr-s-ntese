@@ -44,8 +44,8 @@ void mzBase( vec3 d, vec3 a, float r, float h, out vec3 e, out vec3 f1, out vec3
 		#else
 		if ( mzQ < 13.5 ) {
 		#endif
-			vec3 e, f1, f2; mzBase( d, a, mzR.x, mzR.y, e, f1, f2 ); vec3 o = f1 * mzR.z + f2 * mzR.w; o = o * mzR.x + a * dot( a, o ) * ( mzR.y - mzR.x ); transformed += ( ( o + d * mzR.x * 0.45 ) * mv ) / s;   // (a little before its middle: the skin it rests on would cut it)
-		 vMe = vec4( a, mzE.w ); vMd = d; }
+			vec3 e, f1, f2; mzBase( d, a, mzR.x, mzR.y, e, f1, f2 ); vec3 o = f1 * mzR.z + f2 * mzR.w; o = o * mzR.x + a * dot( a, o ) * ( mzR.y - mzR.x ); vMe = vec4( a, mzE.w ); vMd = d; transformed += ( ( o + d * mzR.x * 0.45 ) * mv ) / s;   // (a little before its middle: the skin it rests on would cut it)
+		}
 		else if ( mzQ < 14.5 ) { vec3 f1 = normalize( cross( abs( d.y ) < 0.9 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 ), d ) ), o = ( f1 * mzR.z + cross( d, f1 ) * mzR.w ) * mzR.y * 1.02; transformed += ( ( o + d * mzR.x * 0.45 ) * mv ) / s; vMe = vec4( a, mzE.w ); vMd = o; }
 		else if ( mzQ > 14.5 ) { vec3 l = normalize( cross( a, d ) ); transformed += ( l * mzR.x * mzR.z * mv ) / s; vMe = vec4( l, mzE.w ); vMd = d; }
 		vMr = mzR;
@@ -109,9 +109,9 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 		mzS = refract( t, - sa, 1.515 ); if ( dot( mzS, mzS ) < 0.5 ) mzS = reflect( t, sa );
 	} else if ( vMq > 3.5 && vMq < 4.5 || vMq > 11.5 ) {
 		// (the band: a plain web of thick yarn, each thread its own shade of sheep; the sock is of a finer one)
-		vec2 pas = vMq > 11.5 ? vec2( 0.85 ) : vec2( 1.35, 1.05 ), g = vMf / pas + 0.55 * vec2( mzR3( vec3( vMf.x * 0.16, vMf.y * 0.9, 3.0 ) ), mzR3( vec3( vMf.x * 0.9, vMf.y * 0.16, 9.0 ) ) ), gi = floor( g ), e = fract( g ) - 0.5; float px = 1.0 / max( length( fwidth( g ) ), 1e-4 ), vz = smoothstep( 1.3, 3.2, px ), k = step( 0.5, fract( ( gi.x + gi.y ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, to = mzH2( k > 0.5 ? vec2( gi.x, 1.7 ) : vec2( gi.y, 6.1 ) );
-		mzInc = ( k > 0.5 ? vec2( a * 1.35, b * 0.75 ) : vec2( b * 0.75, a * 1.35 ) ) * 0.95 * vz; mzC *= mix( 1.0, ( 1.12 - 1.05 * a * a - 0.55 * b * b ) * ( 0.84 + 0.32 * to ), vz ); mzAO *= mix( 1.0, 1.0 - 1.1 * a * a - 0.5 * b * b, vz * 0.6 );
-	} else if ( vMq > 4.5 && vMq < 5.5 ) { mzPed = mzPel; mzPel = 0.0;   // (iron; and the stone in it, that is not wool: its number is how much light goes in)
+		vec2 pas = vMq > 11.5 ? vec2( 0.85 ) : vec2( 2.15, 1.70 ), g = vMf / pas + 0.55 * vec2( mzR3( vec3( vMf.x * 0.16, vMf.y * 0.9, 3.0 ) ), mzR3( vec3( vMf.x * 0.9, vMf.y * 0.16, 9.0 ) ) ), gi = floor( g ), e = fract( g ) - 0.5; float px = 1.0 / max( length( fwidth( g ) ), 1e-4 ), vz = smoothstep( 1.3, 3.2, px ), k = step( 0.5, fract( ( gi.x + gi.y ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, to = mzH2( k > 0.5 ? vec2( gi.x, 1.7 ) : vec2( gi.y, 6.1 ) );
+		mzInc = ( k > 0.5 ? vec2( a * 1.35, b * 0.75 ) : vec2( b * 0.75, a * 1.35 ) ) * 0.95 * vz; mzC *= mix( 1.0, ( 1.18 - 1.75 * a * a - 0.75 * b * b ) * ( 0.76 + 0.48 * to ), vz ); mzAO *= mix( 1.0, 1.0 - 1.5 * a * a - 0.6 * b * b, vz * 0.7 );
+	} else if ( vMq > 4.5 && vMq < 5.5 ) { mzPed = smoothstep( 0.55, 0.85, mzPel ); mzPel = 0.0;   // (iron; and the stone in it, that is not wool: its number is how much light goes in)
 	} else if ( vMq < 3.5 || vMq > 8.5 ) {
 		// (the grain of the hide: small cushions with a crease between them, that open where it was bent; it is there from an arm's length in)
 		float vz = smoothstep( 1.1, 2.6, 0.00085 / max( mzPx, 1e-6 ) ); if ( vz > 0.0 ) { vec3 p = vMp * 1150.0; float d = 0.35, n0 = mzR3( p ) + 0.45 * mzR3( p * 2.3 + 7.0 ); vec3 g = vec3( mzR3( p + vec3( d, 0, 0 ) ), mzR3( p + vec3( 0, d, 0 ) ), mzR3( p + vec3( 0, 0, d ) ) ) - mzR3( p ); mzNo = g / d * 0.30 * vz * ( 1.0 - 0.65 * mzPel ); float cr = smoothstep( 0.62, 0.38, n0 / 1.45 ); mzC *= 1.0 - 0.20 * cr * vz; mzRug = clamp( mzRug + ( cr - 0.4 ) * 0.10 * vz, 0.1, 1.0 ); }
@@ -121,7 +121,7 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
   const RELEVO = `
 	if ( vMq > 12.5 ) normal = mzNo;
 	else {
-		vec3 m = vec3( mzN3.xy * 2.0 - 1.0, 0.0 ); m.z = sqrt( max( 1.0 - dot( m.xy, m.xy ), 0.02 ) ); normal = normalize( tbn * normalize( vec3( m.xy + mzInc * m.z, m.z ) ) );
+		vec3 m = vec3( mzN3.xy * 2.0 - 1.0, 0.0 ); if ( mzPed > 0.02 ) m.xy *= 1.0 + 0.7 * mzPed; m.z = sqrt( max( 1.0 - dot( m.xy, m.xy ), 0.02 ) ); normal = normalize( tbn * normalize( vec3( m.xy + mzInc * m.z, m.z ) ) );
 		if ( vMq < 3.5 || vMq > 8.5 ) { vec3 g = normalize( normal ), k = ( viewMatrix * vec4( mzNo * mzMundo3, 0.0 ) ).xyz; normal = normalize( g - ( k - g * dot( g, k ) ) ); }
 	}
 `;
@@ -171,6 +171,7 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 			reflectedLight.indirectDiffuse = mix( at, irr * mzLeite * 0.95, mzLit ) * mix( 1.0, 0.72, smoothstep( 0.6, - 0.8, ( vec4( mzNo, 0.0 ) * viewMatrix ).y ) ); reflectedLight.indirectSpecular = mu * fr;
 		} else {
 			vec3 al = min( material.diffuseColor, vec3( 0.9 ) ), mb = max( vec3( 0.06 + 0.94 * mzAO ), ( ( mzAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * mzAO + ( 2.7552 * al + 0.6903 ) ) * mzAO ); reflectedLight.indirectDiffuse = irr * material.diffuseColor * mb;
+			if ( mzPed > 0.02 ) reflectedLight.indirectDiffuse = mzPed * irr * mzAO * mix( vec3( 0.062, 0.0075, 0.0045 ), vec3( 0.34, 0.040, 0.010 ), smoothstep( -0.22, 0.34, dot( geometryNormal - normalize( vNormal ), ( viewMatrix * vec4( 0.0, -1.0, 0.0, 0.0 ) ).xyz ) ) );   // (the stone: dark where the sky goes in, and lit from within on the side below)
 			float so = saturate( pow( nv + mzAO, 1.0 + 2.0 * ( 1.0 - mzRug ) ) - 1.0 + mzAO ); vec3 f0 = mix( vec3( 0.04 ), material.specularColor, mzMet ); reflectedLight.indirectSpecular = mu * so * ( f0 + ( max( vec3( 1.0 - mzRug ), f0 ) - f0 ) * pow( 1.0 - nv, 5.0 ) ) * ( 1.0 - 0.8 * mzPel ) * mix( 0.75, 1.0, mzMet ) + irr * vec3( 0.42, 0.36, 0.28 ) * mzPel * pow( 1.0 - nv, 3.0 ) * 0.22 * mzAO;
 		}
 	}

@@ -195,7 +195,7 @@ class Bota:
         # the stitches of the welt pull it down; the slack of years
         k = (s * w / 6.4 + .3 * b.preg(s)) % 1 - .5; a = np.clip(1 - v / 6.5, 0, 1) * (.6 + .5 * b.pregas_a(s)); d += a * (-.7 * sino(k, .17) + .1); gr = gr + .95 * b.mole(s, t); d += .95 * b.mole(s, t) + .42 * b.mole2(s, t); return (gr + fino * (d - gr)) * (.1 + .9 * sst(9.5, 14, np.abs(dt))), dict(dobra=np.clip(dobra, 0, 1), corte=np.clip(corte + sst(.988, .998, t), 0, 1), fio=fio)
 
-    def colunas(b, n, cortes=None): return colunas(b.pe, n, cortes)
+    def colunas(b, n, cortes=None, de=None): return colunas(b.pe, n, cortes, de)
     def cabedal(b, ns=1000, nt=380, leve=None, fino=1.):
         """The upper: the carver's (leve None) or a light one of these columns and rows (the last ones over the rim and in). The lining goes down with the leather: hung straight, it came out through the hollow of the thong."""
         p = b.pe
@@ -208,10 +208,10 @@ class Bota:
     def planta(b, s, fora=0.):
         """The sole's outline (mm), fora outside the foot of the upper."""
         p = b.pe; P = p.em(s, 0 * np.asarray(s)); q = p.em(np.asarray(s) + .004, 0 * np.asarray(s)) - p.em(np.asarray(s) - .004, 0 * np.asarray(s)); n = nrm(np.stack([-q[..., 2], 0 * q[..., 0], q[..., 0]], -1)); return P + n * np.asarray(fora, float)[..., None] * (1 if ((P - P.mean(0)) * n).sum() > 0 else -1)
-    def sola(b, ns=1300, leve=None):
+    def sola(b, ns=1300, leve=None, dentro=-3.6):
         p = b.pe; o = b.o; H = p.sola + .4; f4 = 4.4
         if leve is not None:
-            S = leve; Q = [b.planta(S, np.full(len(S), f)) for f in (f4 + .25, f4 + .1, -3.6)]; Y = (0., H, H - .1); P = np.stack([q * [1, 0, 1] + np.array([0, 1., 0]) * (y + p.salto(q[:, 2:3])) for q, y in zip(Q, Y)], 1); a = arco(Q[0]); v = np.array([0, H, H + 8.]); return grade(P, vira=True, uv=np.stack(np.broadcast_arrays(a[:, None], v[None]), -1) * .001)
+            S = leve; Q = [b.planta(S, np.full(len(S), f)) for f in (f4 + .25, f4 + .1, dentro)]; Y = (0., H, H - .1); P = np.stack([q * [1, 0, 1] + np.array([0, 1., 0]) * (y + p.salto(q[:, 2:3])) for q, y in zip(Q, Y)], 1); a = arco(Q[0]); v = np.array([0, H, H + 8.]); return grade(P, vira=True, uv=np.stack(np.broadcast_arrays(a[:, None], v[None]), -1) * .001)
         s = np.arange(ns + 1) / ns; ond = [(o.linha(.03, 1.), o.linha(.011, 1.), o.linha(.09, 1.)) for _ in range(3)]; per = []; A = []; y0 = 2.5
         per += [(-6.5, H * .5, 0, 0), (-6.5, 3.0, 0, 0), (-1.5, 2.6, 0, 0)]
         for k, (a, c) in enumerate(((2.5, 5.7), (5.9, 9.0), (9.2, H))):
@@ -234,8 +234,8 @@ class Bota:
     def tiras(b, S, n=760):
         """The thong's turns, its knot, its two ends, and — if it broke once — the knot that mends it: [(name, the high, the light)]. S: the columns of the light leather, that are the thong's too (between two of them both are straight: neither comes out through the other)."""
         out = []; C, N, L = b.correia(n); w = 4.0 * (1 + .10 * b.larga(L)); q = np.linspace(-1, 1, 25); arco_ = 2.75 * (1 - np.abs(q) ** 5) ** .6; o = b.o; sec = np.stack([w[:, None] * (q * (1 + .04 * np.cos(q * 3)))[None], arco_[None] * np.ones((n, 1)) - .5 + .15 * o.folha(11., 1.6)(L[:, None], q[None] * 3) + .06 * o.folha(3., .8)(L[:, None], q[None] * 3)], -1); corte = np.broadcast_to(sst(.80, .95, np.abs(q)), (n, 25)); alta = tira(C, N, sec, A=dict(corte=corte.ravel()))
-        k = passos(.452, 2., S, n); sl = np.array([(-4.25, -.35), (-2.7, 2.3), (2.7, 2.3), (4.25, -.35)]); out.append(('correia', alta, tira(C[k], N[k], sl)))
-        K, Nk = b.sup(np.array([.452]), b.pe.t_da_altura(np.array([.452]), b.yc(np.array([.452])))); K, Nk = K[0], Nk[0]; up = nrm(np.array([0, 1., 0]) - Nk * Nk[1]); la = np.cross(up, Nk); E = np.stack([la, up, Nk]); c = K + Nk * 3.6; out.append(('no', no_cego(c, E, 7.6, 2.3).marca(corte=.15), bola(c, E, np.array([9.3, 8.3, 5.7]), 9, 4)))
+        k = passos(.452, 2., S, n); sl = np.array([(-4.25, -.35), (-2.7, 2.3), (2.7, 2.3), (4.25, -.35)]); lv = tira(C[k], N[k], sl); lv.s, lv.nor = (.452 - 2. * k / (n - 1)) % 1, N[k]; out.append(('correia', alta, lv))
+        K, Nk = b.sup(np.array([.452]), b.pe.t_da_altura(np.array([.452]), b.yc(np.array([.452])))); K, Nk = K[0], Nk[0]; up = nrm(np.array([0, 1., 0]) - Nk * Nk[1]); la = np.cross(up, Nk); E = np.stack([la, up, Nk]); c = K + Nk * 3.6; lv = bola(c, E, np.array([9.3, 8.3, 5.7]), 9, 4); lv.longe = bola(c, E, np.array([9.8, 8.8, 6.]), 5, 2); out.append(('no', no_cego(c, E, 7.6, 2.3).marca(corte=.15), lv))
         for i, (ds, comp, cai, vira) in enumerate(((-.050, 60., 1., .95), (.034, 43., .85, -1.0))):      # (the two ends hang from it over the instep, each its own way)
             u = np.linspace(0, 1, 60); s = .452 + ds * (.25 + 1.0 * u ** .8) + .008 * np.sin(u * 5 + i); T0 = float(b.pe.t_da_altura(np.array([.452]), b.yc(np.array([.452])) - 4)[0]); dT = comp / b.pe.v[-1] * cai; P, Nn = b.sup(s, T0 - dT * u); D = np.max([b.couro(s + v, T0 - dT * u, *b.sup(s + v, T0 - dT * u))[0] for v in (-.012, -.005, .005, .012)], 0); D = nd.gaussian_filter1d(nd.maximum_filter1d(np.maximum(D, 0), 7), 3.5); P = P + Nn * (D + 2.6 + 3.2 * np.sin(np.pi * u) * (1 - .4 * u) + 2.2 * u ** 3)[:, None]; g = arco(P); m_ = 1 - sst(.93, 1.0, u) * .55; la_ = 3.15 * m_ * (1 + .12 * o.linha(14.)(g)); Tn = nrm(np.gradient(P, axis=0)); Bn = np.cross(Tn, Nn); an = vira * np.sin(u * 2.6); Ng = Nn * np.cos(an)[:, None] + Bn * np.sin(an)[:, None]
             q = np.concatenate([np.linspace(-1, 1, 13), np.linspace(1, -1, 13)]); h = np.concatenate([.95 * (1 - np.abs(q[:13]) ** 6) ** .5, -.95 * (1 - np.abs(q[13:]) ** 6) ** .5]); se = np.stack([la_[:, None] * q[None], h[None] * np.ones((60, 1)) + .15 * o.folha(7., 1.2)(g[:, None], q[None] * 2)], -1); al = tira(P, Ng, se, A=dict(corte=np.broadcast_to(np.maximum(sst(.8, .95, np.abs(q))[None], sst(.985, 1, u)[:, None]), (60, 26)).ravel()), ponta=True); al.uv = None
@@ -253,12 +253,12 @@ def passos(s0, voltas, S, n):
     s = s0 - voltas * np.linspace(0, 1, n); q = np.round((s0 - (np.asarray(S)[1:, None] - np.arange(4.))) / voltas * (n - 1)).ravel(); q = np.unique(np.concatenate([[0, n - 1], q[(q > 0) & (q < n - 1)]])).astype(int); L = s[q[:-1]] - s[q[1:]] > .012; L[-1] = True; return np.concatenate([[0], q[1:][L]])
 
 
-def colunas(p, n, cortes=None):
+def colunas(p, n, cortes=None, de=None):
     """n columns round the foot, the first and the last the same, set where the eye would miss them: the n chords that stand the least away from the welt, the instep and the collar (each goes as far as an error lets it; the error is halved until they are n).
-    cortes: the places where the strip is cut in islands: as many columns in each — a coarser level cut elsewhere would read its neighbour's picture."""
+    cortes: the places where the strip is cut in islands: as many columns in each — a coarser level cut elsewhere would read its neighbour's picture. de: the only places they may be chosen from (the columns of the finer level: what is laid on one lies on the other)."""
     if cortes is not None: L = [colunas(p, n // (len(cortes) - 1), c) for c in zip(cortes[:-1], cortes[1:])] if np.ndim(cortes) == 1 and len(cortes) > 2 else None
     if cortes is not None and L: return np.concatenate([L[0]] + [q[1:] for q in L[1:]])
-    k = 480 if cortes is None else 160; s = np.linspace(*(cortes or (0, 1)), k + 1); R = [p.em(s, 0 * s + t) * g for t, g in ((.02, 1.), (.12, 1.), (.45, 1.1), (.985, 1.6))]; lo, hi, c = 0., 40., [0, k]
+    k = 480 if cortes is None else 160; s = np.linspace(*(cortes or (0, 1)), k + 1) if de is None else np.asarray(de, float); k = len(s) - 1; R = [p.em(s, 0 * s + t) * g for t, g in ((.02, 1.), (.12, 1.), (.45, 1.1), (.985, 1.6))]; lo, hi, c = 0., 40., [0, k]
     def erra(i, j): return max(np.linalg.norm(q - np.clip(q @ d / max(d @ d, 1e-9), 0, 1)[:, None] * d, axis=1).max() for q, d in ((X[i:j + 1] - X[i], X[j] - X[i]) for X in R))
     for _ in range(13):
         m, v = (lo + hi) / 2, [0]
@@ -309,6 +309,9 @@ class Faixa:
                 P = f.em(T, Q, d); m = grade(P, A=dict(vinco=np.clip(vin, 0, 1).ravel(), ourela=np.exp(-np.maximum(w, 0) / 2.2).ravel(), s=(T / TAU).ravel(), t=np.clip(Q, 0, 1).ravel()))
             out.append(m)
         return out
+    def cano(f, i, ate, n=8):
+        """The shin from afar: one plain tube from the boot to under the hem, in the picture of the turn i (without it the boots stood by themselves)."""
+        th = np.linspace(i - .58, i + .42, n + 1) * TAU; y = np.broadcast_to([[f.gola - 16., ate]], (n + 1, 2)); r = f.perna(th[:, None], y) + [-5., 5.]; e = f.sobe * (y - 74.)[..., None]; v = np.broadcast_to([[4.8 + .1 * f.PASSO, 4.8 + .95 * f.PASSO]], y.shape); return grade(np.stack([np.sin(th)[:, None] * r + e[..., 0], y, np.cos(th)[:, None] * r + e[..., 2]], -1) + f.meio * [1, 0, 1], uv=np.stack([np.broadcast_to((th * f.R)[:, None], y.shape), v], -1) * .001)
 
 
 # ------------------------------------------------------------------ her shoe ------------------------------------------------------------------
@@ -326,15 +329,15 @@ class Sapato(Bota):
         dt = y - b.yc(s); g = sst(3, 6, np.abs(dt)) * (1 - sst(9, 20, np.abs(dt))); f = s * 30 + .34 * b.preg(s); d += g * (.62 + .3 * b.pregas_a(s)) * (np.sin(np.pi * f) ** 2 - .5) * 1.1
         q = de(.5) * w + .8 * b.lap(t); a = sst(.05, .12, t) * (1 - sst(.93, .97, t)); d += a * (-.75 * sino(q, .55) + .55 * sino(np.abs(q) - 1.35, 1.0)); k = (v / 3.1) % 1 - .5; fio = a * sino(np.abs(q) - 1.9, .42) * (1 - sst(.24, .34, np.abs(k))); d += .42 * fio - .5 * a * sino(np.abs(q) - 1.9, .5) * sst(.34, .44, np.abs(k)); h = a * np.exp(-np.abs(q) / 9.) * (1 - sst(.55, .75, t)); d += .55 * h * (np.abs(np.sin(np.pi * v / 6.1 + b.preg(t))) ** .7 - .6)      # (the one seam, two rows of small stitches, the skin gathered a little on each side)
         k = (s * w / 4.6) % 1 - .5; a = np.clip(1 - v / 4.5, 0, 1); d += a * (-.6 * sino(k, .17) + .1); gr = .62 * b.mole(s, t); d += gr + .30 * b.mole2(s, t); return (gr + fino * (d - gr)) * (.1 + .9 * sst(2.4, 5, np.abs(dt))), dict(dobra=np.clip(dobra, 0, 1), corte=np.clip(sst(.988, .998, t), 0, 1), fio=fio)
-    def sola(b, ns=1100, leve=None):
+    def sola(b, ns=1100, leve=None, dentro=-3.6):
         p = b.pe; o = b.o; H = p.sola + .3; f4 = 2.4
-        if leve is not None: S = leve; Q = [b.planta(S, np.full(len(S), f)) for f in (f4 - .4, f4, -2.8)]; P = np.stack([q * [1, 0, 1] + np.array([0, 1., 0]) * (y + p.salto(q[:, 2:3])) for q, y in zip(Q, (0., H, H - .1))], 1); return grade(P, vira=True, uv=np.stack(np.broadcast_arrays(arco(Q[0])[:, None], np.array([0, H, H + 5.2])[None]), -1) * .001)
+        if leve is not None: S = leve; Q = [b.planta(S, np.full(len(S), f)) for f in (f4 - .4, f4, dentro + .8)]; P = np.stack([q * [1, 0, 1] + np.array([0, 1., 0]) * (y + p.salto(q[:, 2:3])) for q, y in zip(Q, (0., H, H - .1))], 1); return grade(P, vira=True, uv=np.stack(np.broadcast_arrays(arco(Q[0])[:, None], np.array([0, H, H + 5.2])[None]), -1) * .001)
         s = np.arange(ns + 1) / ns; a, c, e = o.linha(.03, 1.), o.linha(.011, 1.), o.linha(.09, 1.); P = []; A = []
         for f, y, k in [(-5, H * .5, 0), (-3.5, .8, 0), (f4 - 1.3, .15, 1)] + [(f4 - .8 * abs(2 * u - 1) ** 4, .3 + (H - .5) * u, 1) for u in np.linspace(0, 1, 10)] + [(f4 - 1.2, H + .1, 1), (.6, H, 1), (-.4, H - .3, 0), (-2., H - .4, 0)]: q = b.planta(s, f + k * (.35 * a(s) + .15 * c(s) + .25 * e(s))); q[:, 1] = y + p.salto(q[:, 2]); P.append(q); A.append(np.full(ns + 1, float(k)))
         return grade(np.stack(P, 1), vira=True, A=dict(corte=np.stack(A, 1).ravel()))
     def tiras(b, S, n=700):
         """The lace: once round, tied in front in a small bow, two loops and two ends; all of it round cord."""
-        out = []; t = np.linspace(0, 1, n); s = .487 - .974 * t; y = b.yc(s) + .5 * b.torce(t * 260); P, N = b.sup(s, b.pe.t_da_altura(s, y)); q = np.linspace(-.25, 1.25, 15) * np.pi; r = 1.45; L = arco(P); tor = .16 * np.cos((q[None] * 2 - L[:, None] * 2.4)); sec = np.stack([np.cos(np.pi - q)[None] * (r + tor), np.sin(q)[None] * (r + tor) + .5], -1); alta = tira(P, N, sec); k = passos(.487, .974, S, n); out.append(('cordao', alta, tira(P[k], N[k], np.array([(-1.75, -.4), (0, 2.1), (1.75, -.4)]))))
+        out = []; t = np.linspace(0, 1, n); s = .487 - .974 * t; y = b.yc(s) + .5 * b.torce(t * 260); P, N = b.sup(s, b.pe.t_da_altura(s, y)); q = np.linspace(-.25, 1.25, 15) * np.pi; r = 1.45; L = arco(P); tor = .16 * np.cos((q[None] * 2 - L[:, None] * 2.4)); sec = np.stack([np.cos(np.pi - q)[None] * (r + tor), np.sin(q)[None] * (r + tor) + .5], -1); alta = tira(P, N, sec); k = passos(.487, .974, S, n); lv = tira(P[k], N[k], np.array([(-1.75, -.4), (0, 2.1), (1.75, -.4)])); lv.s, lv.nor = (.487 - .974 * k / (n - 1)) % 1, N[k]; out.append(('cordao', alta, lv))
         s0 = np.array([.5]); K, Nk = b.sup(s0, b.pe.t_da_altura(s0, b.yc(s0))); K, Nk = K[0], Nk[0]; up = nrm(np.array([0, 1., 0]) - Nk * Nk[1]); la = np.cross(up, Nk); E = np.stack([la, up, Nk]); c = K + Nk * 2.3; out.append(('no', no_cego(c, E, 3.6, 1.5), bola(c, E, np.array([4.6, 4.0, 3.2]), 6, 3)))
         for i, g in enumerate((1, -1)):
             u = np.linspace(0, 1, 60)[:, None]; w = 2 * np.pi * u; laco = c + la * g * (13.5 * np.sin(w / 2) ** 1.0 * (1 + .06 * i)) + up * (-7.5 * np.sin(w / 2) ** 2 + 4.0 * np.sin(w)) + Nk * (.4 + 3.0 * np.sin(w / 2)); out.append(('laco%d' % i, fo.varre(fo.redonda(9, 1.35), laco), em_metros(fo.varre(fo.redonda(3, 1.7), laco[::7][:9], tampas=False))))
@@ -343,7 +346,7 @@ class Sapato(Bota):
         return out
     def meia(b, leve=None, ate=235.):
         """The sock: knitted on one needle, from inside the shoe up into the dark."""
-        n, m = (14, 3) if leve else (300, 90); a = np.linspace(0, TAU, n + 1); y = np.linspace(82, ate, m + 1); A, Y = np.meshgrid(a, y, indexing='ij'); k = (80, 100, 140, 180, 240); la = np.interp(Y, k, (28, 28.5, 31, 36, 44)); fr = np.interp(Y, k, (31, 31.5, 33, 36, 42)); tr = np.interp(Y, k, (34, 35, 40, 49, 60)); r = 1 / np.sqrt((np.sin(A) / la) ** 2 + (np.cos(A) / np.where(np.cos(A) > 0, fr, tr)) ** 2); rel = 0 if leve else .45 * np.abs(np.sin(A * 38)) ** .7 + .9 * np.sin(Y / 7 + 1.5 * np.sin(A * 2)) * sst(125, 90, Y); r = r + rel; e = b.pe.sobe * (Y - 74 * .94)[..., None]
+        n, m = (14, 3) if leve else (300, 90); a = np.linspace(0, TAU, n + 1); y = np.linspace(82, ate, m + 1); A, Y = np.meshgrid(a, y, indexing='ij'); k = (80, 100, 140, 180, 240); la = np.interp(Y, k, (28, 28.5, 31, 36, 44)); fr = np.interp(Y, k, (31, 31.5, 33, 36, 42)); tr = np.interp(Y, k, (34, 35, 40, 49, 60)); r = 1 / np.sqrt((np.sin(A) / la) ** 2 + (np.cos(A) / np.where(np.cos(A) > 0, fr, tr)) ** 2); rel = 0 if leve else .45 * np.abs(np.sin(A * 38)) ** .7 + .9 * np.sin(Y / 7 + 1.5 * np.sin(A * 2)) * sst(125, 90, Y); r = r + rel - 5. * (1 - sst(98, 122, Y)); e = b.pe.sobe * (Y - 74 * .94)[..., None]
         return grade(np.stack([np.sin(A) * r + e[..., 0], Y, np.cos(A) * r + e[..., 2] - 4], -1), uv=np.stack([A * 33, Y], -1) * .001)
 
 
@@ -446,8 +449,8 @@ def contas(J, semente=4):
 
 
 def rala(m, nu, us, vs):
-    """A strip with only some of its columns and rows (the level from afar: the same places of the same picture)."""
-    V, U = m.V.reshape(nu, -1, 3)[us][:, vs], m.uv.reshape(nu, -1, 2)[us][:, vs]; return grade(V, vira=m.F[0, 0] != 0, uv=U)
+    """A strip with only some of its columns and rows (the level from afar: the same places of the same picture; (a, b): the row between those two)."""
+    pega = lambda a: a[:, vs] if not isinstance(vs, list) else np.stack([a[:, v].mean(1) if isinstance(v, tuple) else a[:, v] for v in vs], 1); return grade(pega(m.V.reshape(nu, -1, 3)[us]), vira=m.F[0, 0] != 0, uv=pega(m.uv.reshape(nu, -1, 2)[us]))
 
 
 def fatias(m, nu, k):
@@ -472,11 +475,33 @@ def pes(quem, pasta=None):
     return o, P
 
 
+def alto_do_peito(b, poe):
+    """How far behind its point, and how high there, the shoe stands: [metres behind, the place]. A hem that hangs before it shows of the shoe what is lower than the line from the eye to the hem."""
+    s, t = np.meshgrid(np.arange(80) / 80, np.linspace(0, .985, 60), indexing='ij'); p = b.sup(s, t)[0].reshape(-1, 3); z = p[:, 2].max(); out = []
+    for d in (8., 20., 35., 50., 65., 80., 100.): q = p[np.abs(p[:, 2] - (z - d)) < 4]; q = q[q[:, 1].argmax()]; out.append([d / 1000, poe(q)])
+    return out
+
+
+def bainha(quem, J, pasta):
+    """Against the true tunic, when the clothes' hand has laid its clay on the table: how high its hem hangs, and how much of each shoe is seen under it by one who stands before them (3.4 m, eyes at 1.70)."""
+    a = os.path.join(pasta, '..', 'roupa', 'barro', 'medidas-%s.json' % quem)
+    if not os.path.exists(a): return None
+    m = json.load(open(a)); h = np.concatenate([np.array(m['barra_frente']), np.array(m['barra_costas'])]); f = np.array(m['barra_frente']); r = dict(alto=[round(float(h[:, 1].min()), 3), round(float(h[:, 1].max()), 3)])
+    for k in 'de':
+        v = 0.; sobe = 0.
+        for d, p in J[k]['peito']:
+            c = f[np.abs(f[:, 0] - p[0]) < .045]; q = c[c[:, 2].argmax()] if len(c) else f[f[:, 2].argmax()]; linha = q[1] - (1.70 - q[1]) / 3.4 * (q[2] - p[2])      # (where the look that grazes the hem passes over that place)
+            if p[1] <= linha: v = d
+            if d <= .065: sobe = max(sobe, p[1] - linha)
+        r[k] = dict(ve_se=round(v, 3), falta_subir=round(float(sobe), 3))      # (metres of the shoe seen from its point; how much the hem would have to rise before it to show six centimetres)
+    return r
+
+
 def medidas(quem, O, P):
     """What the hand of the clothes and that of the light may want to know: where the soles touch, how high the leather comes, how thick the bound shin is at each height."""
     J = dict(chao=P['chao'])
     for k, (b, f, M) in O.items():
-        poe = lambda q: (np.asarray(q, float) @ M[:3, :3].T + M[:3, 3]).round(4).tolist(); s = np.arange(40) / 40; sola = b.planta(s, np.full(40, 4.4 if f else 2.4)); sola[:, 1] = 0; gola = b.sup(s, np.ones(40))[0]; J[k] = dict(tornozelo=P[k]['tornozelo'], rumo=P[k]['rumo'], sola=poe(sola), gola=poe(gola)); y = np.arange(120, 440, 20.) if f else np.arange(100, 240, 20.); an = np.arange(24) / 24 * TAU; J[k]['perna'] = []
+        poe = lambda q: (np.asarray(q, float) @ M[:3, :3].T + M[:3, 3]).round(4).tolist(); s = np.arange(40) / 40; sola = b.planta(s, np.full(40, 4.4 if f else 2.4)); sola[:, 1] = 0; gola = b.sup(s, np.ones(40))[0]; J[k] = dict(tornozelo=P[k]['tornozelo'], rumo=P[k]['rumo'], sola=poe(sola), gola=poe(gola), peito=alto_do_peito(b, poe)); y = np.arange(120, 440, 20.) if f else np.arange(100, 240, 20.); an = np.arange(24) / 24 * TAU; J[k]['perna'] = []
         for h in y:
             if f: th = an + TAU * np.floor((h - f.de) / f.PASSO); q = np.clip((h - f.aresta(th)) / f.PASSO, 0, 1); c = f.em(th, q)
             else: r = np.interp(h, (80, 100, 140, 180, 240), (31, 32, 35, 40, 49)); c = np.stack([np.sin(an) * r, 0 * an + h, np.cos(an) * r], 1) + b.pe.sobe * [1, 0, 1] * (h - 70)
@@ -548,24 +573,25 @@ def coisas(quem, pasta, J, ns=1.):
     O, P = pes(quem, pasta); C = []; dele = quem == 'pai'; n = lambda v: max(24, int(v * ns))
     for k, (b, f, M) in O.items():
         mv = lambda m: m.move(M); tr = lambda m: Malha(m.V, m.tri(), uv=m.uv, N=m.N); id = COURO if dele else CABRA; nc = 30 if dele else 40
-        L0 = LINHAS if dele else [0, .06, .16, .28, .42, .55, .66, (-9.,), (-3.2,), (3.2,), .985]; L1 = [0, .13, .34, .58, (-11.,), (11.,), .985] if dele else [0, .16, .42, .66, (0.,), .985]
-        S0, S1, S2 = b.colunas(nc), b.colunas(14 if dele else 12), b.colunas(8); cab = b.cabedal(n(1000), n(380)) ; C.append(Coisa('cabedal-' + k, id, mv(cab), [mv(b.cabedal(leve=(S0, L0))), mv(b.cabedal(leve=(S1, L1))), mv(b.cabedal(leve=(S2, [0, .18, .60, .985])))], gaiola=.008, justa=mv(b.cabedal(n(560), n(250), fino=.22))))
-        S0 = b.colunas(36); S1, S2 = (b.colunas(q, S0[::9]) for q in (16, 8)); so = mv(b.sola(n(1300))); l0, l1, l2 = (fatias(b.sola(leve=q), len(q), 4) for q in (S0, S1, S2)); l2 = [Malha(m.V, m.F.reshape(-1, 2, 4)[:, 0], uv=m.uv) for m in l2]
+        L0 = LINHAS if dele else [0, .06, .16, .28, .42, .55, .66, (-9.,), (-3.2,), (3.2,), .985]; L1 = [0, .13, .34, .58, (-8.9,), (8.9,), .985] if dele else [0, .16, .42, .66, (0.,), .985]
+        S0 = SC = b.colunas(nc); Ss = b.colunas(36); S1, S2 = b.colunas(12, de=S0), b.colunas(8, Ss[::9]); Sr = S1; cab = b.cabedal(n(1000), n(380)) ; C.append(Coisa('cabedal-' + k, id, mv(cab), [mv(b.cabedal(leve=(S0, L0))), mv(b.cabedal(leve=(S1, L1))), mv(b.cabedal(leve=(S2, [0, .18, .60, .985])))], gaiola=.008, justa=mv(b.cabedal(n(560), n(250), fino=.22))))
+        S1 = b.colunas(16, Ss[::9]); so = mv(b.sola(n(1300))); l0, l1, l2 = (fatias(b.sola(leve=q, dentro=d), len(q), 4) for q, d in ((Ss, -3.6), (S1, -8.), (S2, -4.6))); l2 = [rala(m, len(m.V) // 3, slice(None), [0, 2]) for m in l2]      # (from afar the sole reaches further under the upper: between two chords no crack is seen; at the square its edge and its top are one slope)
         for i in range(4): C.append(Coisa('sola-%s%d' % (k, i), SOLA if dele else SOLINHA, perto(so, mv(l0[i])), [mv(q[i]) for q in (l0, l1, l2)], peso=.85 if dele else .7, gaiola=.0042, angulo=40))
-        for nome, al, lv in b.tiras(b.colunas(nc)):
+        for nome, al, lv in b.tiras(SC):
             al = mv(al)
             if nome in ('correia', 'cordao'):
-                nl, nv, q, por = (len(lv.V) // 4, 4, 4, 3) if dele else (len(lv.V) // 3, 3, 2, 7); m0 = fatias(lv, nl, q); c = np.round(np.linspace(0, nl - 1, q + 1)); us = np.unique(np.concatenate([np.round(np.linspace(a, b_, por + 1)) for a, b_ in zip(c[:-1], c[1:])])).astype(int); m1 = fatias(rala(lv, nl, us, np.arange(nv)), len(us), q)
+                nl, q = len(lv.s), 4 if dele else 2; m0 = fatias(lv, nl, q); c = np.round(np.linspace(0, nl - 1, q + 1)).astype(int); us = np.unique(np.concatenate([c, np.nonzero(np.abs((lv.s[:, None] - Sr + .5) % 1 - .5).min(1) < .003)[0]])); m1 = []
+                for m, a, b_ in zip(m0, c[:-1], c[1:]): u = us[(us >= a) & (us <= b_)]; m = rala(m, len(m.V) // (4 if dele else 3), u - a, [0, (1, 2), 3] if dele else [0, 1, 2]); m.V = m.V + np.repeat(lv.nor[u], 3, 0) * 1.4; m1.append(m)      # (from afar too the thong bends where the leather bends, and stands a little prouder: the leather's few rows pass over its hollow)
                 for i in range(q): C.append(Coisa('%s-%s%d' % (nome, k, i), CORREIA if dele else CORDAO, perto(al, mv(m0[i])), [mv(m0[i]), mv(m1[i])], peso=1.1, gaiola=.0028, angulo=70))
             elif isinstance(lv, list):
                 for i, l in enumerate(lv): C.append(Coisa('%s-%s%d' % (nome, k, i), CORREIA, al.copia(), [mv(l)], peso=1.1, gaiola=.0035, angulo=75))
             else:
-                C.append(Coisa('%s-%s' % (nome, k), CORREIA if dele else CORDAO, al, [mv(lv)] + ([mv(rala(lv, len(lv.V) // 5, slice(None, None, 2), [0, 1, 2, 4]))] if dele and nome != 'no' else []), peso=1.1, gaiola=.0030, angulo=80))
+                C.append(Coisa('%s-%s' % (nome, k), CORREIA if dele else CORDAO, al, [mv(lv)] + ([mv(lv.longe if nome == 'no' else rala(lv, len(lv.V) // 5, slice(None, None, 2), [0, 1, 2, 4]))] if dele else []), peso=1.1, gaiola=.0030, angulo=80))
         if f:
             vis = (BAINHA[quem] * 1000 + 30 - f.de) / f.PASSO; al = [mv(m) for m in f.malha(nt=n(520), nq=n(34))]; l0 = f.malha(leve=17, vis=vis); l1 = f.malha(leve=8)
             for i, (a, x, y) in enumerate(zip(al, l0, l1)):
                 if x is None: continue
-                x, y = mv(x), mv(rala(y, len(y.V) // y.filas, slice(None), range(1, y.filas))); C.append(Coisa('faixa-%s%d' % (k, i), LA, a, [x] + ([y] if i < vis + 1 else []), peso=.62 if i < vis + .6 else .22, gaiola=.0045, angulo=50, fio=True))
+                x, y = mv(x), mv(rala(y, len(y.V) // y.filas, slice(None), range(1, y.filas))); C.append(Coisa('faixa-%s%d' % (k, i), LA, a, [x] + ([y] if 0 < i < vis + (0 if i != 3 else 1) else []) + ([mv(f.cano(i, BAINHA[quem] * 1000 + 45.))] if i == 3 else []), peso=.62 if i < vis + .6 else .22, gaiola=.0045, angulo=50, fio=True))
         else: C.append(Coisa('meia-' + k, MEIA, mv(b.meia()), [mv(b.meia(leve=True))], peso=.35, gaiola=.004, fio=True))
     if dele: a, l, l1 = anel(J['anel']); C.append(Coisa('anel', FERRO, a, [l, l1], malha='anel', peso=3.2, gaiola=.0012, angulo=50, sombra=False))
     else:
@@ -754,6 +780,6 @@ if __name__ == '__main__':
             m = junta(L); np.savez_compressed(os.path.join(a[1], 'barro-%s.npz' % q), v=m.V.astype(F32), f=m.tri().astype(np.int32), n=m.normais().astype(F32)); print(q, len(m.tri()), 'faces', '%.0f s' % (time.time() - t0), flush=True)
     if a[0] == 'medidas':
         J = dict(unidade='metros, no quadro de cada pessoa (+x a esquerda dela, +y para cima, o rosto para +z, os olhos em y 1.700)', lugares=lugares(a[1]))
-        for q in ('pai', 'filha'): O, P = pes(q, a[1]); J[q] = medidas(q, O, P)
+        for q in ('pai', 'filha'): O, P = pes(q, a[1]); J[q] = medidas(q, O, P); J[q]['bainha'] = bainha(q, J[q], a[1]); print(q, 'a bainha:', J[q]['bainha'])
         json.dump(J, open(os.path.join(a[1], 'medidas.json'), 'w')); print({q: {k: J[q][k]['perna'][5] for k in 'de'} for q in ('pai', 'filha')}, '%.0f s' % (time.time() - t0))
     if a[0] == 'lugares': J = lugares(a[1]); print(json.dumps({k: J[k] for k in ('brinco', 'coque', 'alfinete')}, indent=0)); print('%.0f s' % (time.time() - t0))
