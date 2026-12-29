@@ -1726,6 +1726,13 @@
     if (quem.length < 2 || G.hash(Math.imul(op.id | 0, 31) + Math.imul(gk(g), 7) + Math.imul(k, 977) + 5) >= T.JOGO_P) return;
     (d.jogo || (d.jogo = {}))[g] = { t0: r1(S.clock), ate: r1(S.clock + T.JOGO), quem, n: 0 }; tally(d, 'jogo-ossos', 'indole');
   }
+  // (what is said at a table is heard from where each one is — the seat, not the door's point the world keeps in v.x, v.y for who is
+  // inside —: on the same storey, with no wall between, T.OUVE tiles off at the most. Measured from the door, who sat across the room
+  // from it heard no table, and who stood by it heard them all: L-3552)
+  T.escuta = function (me, v) {
+    const In = G.Interiors, p = In.posOf(me), q = In.posOf(v);
+    return G.dist(p[0], p[1], q[0], q[1]) <= T.OUVE && G.SocVerbos.veem(me, v);
+  };
   // the talk of a table (D-810): one of it speaks now and then — the turn by the ids and the clock —, of what one knows of the world:
   // a rumour one knows (G.Boatos: by name, or by the talk of one's town), the town's feast today, the people's war, the store running
   // low, the jokes of who drank; never a word with no cause. The body near the table hears it: the rumour is its own now, by name — the
@@ -1740,7 +1747,7 @@
     const w = wordOf(v, set, f, n, b); if (!w) return;
     d.falaN = n + 1; const fa = d.falas || (d.falas = {}); fa[w.why] = (fa[w.why] || 0) + 1;
     if (!(G.Skip && G.Skip.on) && G.Talk) G.Talk.say(v, w.txt, { dur: Math.min(6, 1.8 + w.txt.length / 14), style: lu ? 'whisper' : undefined });
-    const me = bodyOf(); if (w.r && me && me.inside === b.id && G.dist(me.x, me.y, v.x, v.y) <= T.OUVE && G.Boatos && G.Boatos.ensina && G.Boatos.ensina(me, w.r, 'ouviu', G.Boatos.deQuem(v, w.r))) d.ouviu = (d.ouviu || 0) + 1;
+    const me = bodyOf(); if (w.r && me && me.inside === b.id && T.escuta(me, v) && G.Boatos && G.Boatos.ensina && G.Boatos.ensina(me, w.r, 'ouviu', G.Boatos.deQuem(v, w.r))) d.ouviu = (d.ouviu || 0) + 1;
   }
   T.WHY_FALA = Object.freeze(['boato', 'festa', 'guerra', 'colheita', 'bebida', 'luto']);
   function wordOf(v, set, f, n, b) {
