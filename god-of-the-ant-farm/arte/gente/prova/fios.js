@@ -8,19 +8,31 @@
 //   a sombra      a segunda sombra lida como espessura: a luz morre aos poucos dentro do cabelo, primeiro o azul e por último o vermelho
 (function () {
   const GP = window.__GP, cor = a => ({ value: { x: a[0], y: a[1], z: a[2] } });
-  // (the album: its smaller versions come made — what the card would make thins the strands)
-  function album(c) {
-    const X = c.THREE, d = c.pac('fios:album'), t = new X.DataTexture(null, d.largo, d.alto, X.RGBAFormat, X.UnsignedByteType); t.generateMipmaps = false; t.minFilter = X.LinearMipmapLinearFilter; t.magFilter = X.LinearFilter; t.wrapS = t.wrapT = X.ClampToEdgeWrapping; t.anisotropy = 8; t.colorSpace = X.NoColorSpace; t.flipY = false;
-    const abre = async s => new Uint8Array(await new Response(new Blob([GP.abre(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
-    GP.usa.push(t); GP.espera.push(Promise.all(d.niveis.map(async n => ({ data: await abre(n.z), width: n.w, height: n.h }))).then(M => { t.mipmaps = M; t.image = { data: M[0].data, width: d.largo, height: d.alto }; t.needsUpdate = true; })); return t;
+  // (a picture of strands: its smaller versions come made — what the card would make thins the strands —, each row as what it differs from the one above)
+  const abre = async (s, w, h) => { const a = new Uint8Array(await new Response(new Blob([GP.abre(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), l = w * 4; for (let i = l; i < l * h; i++) a[i] += a[i - l]; return a; };
+  function quadro(c, d) {
+    const X = c.THREE, t = new X.DataTexture(null, d.largo, d.alto, X.RGBAFormat, X.UnsignedByteType), um = d.niveis.length < 2; t.generateMipmaps = um; t.minFilter = X.LinearMipmapLinearFilter; t.magFilter = X.LinearFilter; t.wrapS = t.wrapT = X.ClampToEdgeWrapping; t.anisotropy = 8; t.colorSpace = X.NoColorSpace; t.flipY = false; GP.usa.push(t);
+    GP.espera.push(Promise.all(d.niveis.map(async n => ({ data: await abre(n.z, n.w, n.h), width: n.w, height: n.h }))).then(M => { if (!um) t.mipmaps = M; t.image = { data: M[0].data, width: d.largo, height: d.alto }; t.needsUpdate = true; })); return t;
   }
-  let guarda = null; const doAlbum = c => { if (!guarda || guarda.p !== GP.pedido) guarda = { p: GP.pedido, t: album(c) }; return guarda.t; };
+  const liso = c => { const X = c.THREE, t = new X.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, X.RGBAFormat, X.UnsignedByteType); t.needsUpdate = true; GP.usa.push(t); return t; }; // (who has no relief of his own)
+  let guarda = null; const doAlbum = c => { if (!guarda || guarda.p !== GP.pedido) guarda = { p: GP.pedido, t: quadro(c, c.pac('fios:album')) }; return guarda.t; };
 
   function geometria(c, d) {
     const X = c.THREE, n = d.nv, g = new X.BufferGeometry(), q = GP.abre(d.v, Uint16Array), p = new Float32Array(n * 3); for (let k = 0; k < 3; k++) { const a = d.caixa[k], s = (d.caixa[k + 3] - a) / 65535; for (let i = 0; i < n; i++) p[i * 3 + k] = a + q[i * 3 + k] * s; }
     const at = (nome, b, k) => g.setAttribute(nome, new X.BufferAttribute(b, k, true)); g.setAttribute('position', new X.BufferAttribute(p, 3)); at('normal', GP.abre(d.n, Int8Array), 3); at('gpT', GP.abre(d.t, Int8Array), 3); at('uv', GP.abre(d.uv, Uint16Array), 2); at('gpF', GP.abre(d.f, Uint8Array), 4); at('gpG', GP.abre(d.g, Uint8Array), 4); g.setIndex(new X.BufferAttribute(GP.abre(d.i, Uint32Array), 1));
-    if (d.formas) { g.morphAttributes.position = Object.keys(d.formas).map(k => { const f = d.formas[k], w = GP.abre(f.d, Int16Array), a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) a[i] = w[i] * f.e; const b = new X.BufferAttribute(a, 3); b.name = k; return b; }); g.morphTargetsRelative = true; }
     return g;
+  }
+  // WHAT GROWS ON THE SKIN GOES WITH IT, in every form the skin has, by the same name: nothing of it is written in the pack, so that whoever makes the face move in another way need not make the hair again. S: the geometry of that skin; each point goes
+  // as the four points of the skin beside it (d.segue.k, w; from d.segue.de on). A lash is stiff: it goes with its root and turns with its lid, round the globe (olhos: their middles) — more than the lid's edge walks, for the edge itself rolls under
+  function segue(c, g, d, S, olhos) {
+    const q = d.segue, M = S && S.morphAttributes.position; if (!q || !M) return g; const X = c.THREE, p = g.attributes.position.array, p0 = S.attributes.position.array, K = GP.abre(q.k, Uint16Array), W = GP.abre(q.w, Uint8Array), m = K.length / 4, L = q.cilios || [], onde = i => { let x = 0, y = 0, z = 0, t = 0; for (let j = i * 4; j < i * 4 + 4; j++) { const k = K[j] * 3, w = W[j]; x += p0[k] * w; y += p0[k + 1] * w; z += p0[k + 2] * w; t += w; } return [x / t, y / t, z / t]; };
+    g.morphAttributes.position = M.map(A => {
+      const D = A.array, P = new Float32Array(p.length); for (let i = 0; i < m; i++) { let x = 0, y = 0, z = 0, t = 0; for (let j = i * 4; j < i * 4 + 4; j++) { const k = K[j] * 3, w = W[j]; x += D[k] * w; y += D[k + 1] * w; z += D[k + 2] * w; t += w; } const o = (i + q.de) * 3; P[o] = x / t; P[o + 1] = y / t; P[o + 2] = z / t; }
+      if (olhos && /^(pisca|olha_cima|aberta)/.test(A.name)) {
+        const G = [], maior = {}; for (let i = 0; i < L.length; i += 3) { const v = L[i], o = (v + q.de) * 3, a = onde(v), C = olhos[L[i + 2]], u = a.map((x, k) => x - C[k]), w = u.map((x, k) => x + P[o + k]), lu = Math.hypot(...u), lw = Math.hypot(...w), e = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], s = Math.hypot(...e), f = Math.atan2(s, u[0] * w[0] + u[1] * w[1] + u[2] * w[2]), lado = L[i + 2] + (a[1] < C[1] ? 'b' : 'a'); sinal = Math.sign(e[0]) || 1; G.push({ o, n: L[i + 1], a, f: f * sinal, lado }); if (!maior[lado] || f > Math.abs(maior[lado])) maior[lado] = f * sinal; }
+        for (const { o, n, a, f, lado } of G) { const r = 1.5 * (0.45 * f + 0.55 * maior[lado]), co = Math.cos(r), se = Math.sin(r); for (let j = o; j < o + n * 3; j += 3) { const y = p[j + 1] - a[1], z = p[j + 2] - a[2]; P[j + 1] += y * co - z * se - y; P[j + 2] += y * se + z * co - z; } } }
+      const b = new X.BufferAttribute(P, 3); b.name = A.name; return b; });
+    g.morphTargetsRelative = true; return g;
   }
 
   const VERT_P = `
@@ -29,13 +41,13 @@ varying vec3 vFT; varying vec2 vFU; varying vec4 vFF; varying vec4 vFG;
 `, VERT = `
 vFU = uv; vFF = gpF; vFG = gpG;
 `, FURO = `
-uniform sampler2D fiAlbum; varying vec2 vFU; varying vec4 vFF; varying vec4 vFG;
+uniform sampler2D fiAlbum; uniform sampler2D fiManto; varying vec2 vFU; varying vec4 vFF; varying vec4 vFG;
 float fiHash( float a, float b ) { return fract( sin( a * 127.1 + b * 311.7 ) * 43758.5453 ); }
 `;
   const FRAG_P = FURO + `
 varying vec3 vFT;
-uniform vec3 fiRaiz; uniform vec3 fiPonta; uniform vec3 fiAlvo; uniform float fiFino;
-vec3 fiTg; vec4 fiA; float fiN; float fiLuz; float fiPara; vec3 fiCor; float fiAlvura; float fiBrilho; float fiRente;
+uniform vec3 fiRaiz; uniform vec3 fiPonta; uniform vec3 fiAlvo; uniform float fiFino; uniform sampler2D fiRelevo;
+vec3 fiTg; vec4 fiA; vec4 fiR; bool fiDele; float fiN; float fiLuz; float fiPara; vec3 fiCor; float fiAlvura; float fiBrilho; float fiRente;
 // (light in the hair: what stands before the point, as a thickness — it dies little by little, the blue first)
 vec3 fiPassa( vec3 p, vec3 n ) {
 	gpPassa = mix( 0.0030, 0.0078, fiAlvura ); gpMole = 1.0; float s = gpSombra( p, n ); gpPassa = 0.0; return pow( vec3( max( s, 1e-4 ) ), mix( vec3( 0.70, 1.0, 1.30 ), vec3( 0.94, 1.0, 1.09 ), fiAlvura ) );
@@ -46,13 +58,13 @@ float fiG( float b, float x ) { return exp( - 0.5 * x * x / ( b * b ) ) / ( 2.50
 void fiLuzes( vec3 l, vec3 v, vec3 n, vec3 col, inout vec3 dif, inout vec3 esp ) {
 	float sl = clamp( dot( fiTg, l ), - 1.0, 1.0 ), sv = clamp( dot( fiTg, v ), - 1.0, 1.0 ), cd = cos( 0.5 * abs( asin( sv ) - asin( sl ) ) );
 	vec3 lp = l - fiTg * sl, vp = v - fiTg * sv; float cf = dot( lp, vp ) * inversesqrt( dot( lp, lp ) * dot( vp, vp ) + 1e-4 ), ch = sqrt( saturate( 0.5 + 0.5 * cf ) );
-	float j = ( fiN - 0.5 ) * 0.10, nl = dot( n, l ); col *= mix( 1.0, smoothstep( - 0.10, 0.34, nl ), fiRente ); // (a shaven hair stands a millimetre out of the cheek: where the cheek has turned from the light, so has it)
+	float j = ( fiN - 0.5 ) * 0.15, nl = dot( n, l ), qb = 1.0 - abs( 2.0 * fiN - 1.0 ); col *= mix( 1.0, smoothstep( - 0.10, 0.34, nl ), fiRente ); // (a shaven hair stands a millimetre out of the cheek: where the cheek has turned from the light, so has it)
 	// the first: white, narrow, toward the root
 	float f1 = 0.046 + 0.954 * pow( 1.0 - sqrt( saturate( 0.5 + 0.5 * dot( v, l ) ) ), 5.0 );
-	float R = fiG( 0.115, sl + sv + 0.085 + j ) * 0.25 * ch * f1 * ( 1.9 - 0.9 * fiAlvura );
+	float R = fiG( 0.125, sl + sv + 0.085 + j ) * 0.25 * ch * f1 * mix( 1.25, 1.0, fiAlvura ) * ( 0.45 + 1.1 * qb );
 	// the second: the colour of the strand, wider, toward the tip, broken strand by strand
 	vec3 c2 = pow( fiCor, vec3( 0.8 / max( cd, 0.3 ) ) ); c2 *= 1.0 / ( 1.0 + 2.5 * dot( c2, vec3( 0.333 ) ) ) * ( 1.0 - 0.35 * fiAlvura );
-	float TRT = 0.7 * fiG( 0.21, sl + sv - 0.13 + j * 2.2 ) * exp( 17.0 * cf - 16.78 ) * ( 0.35 + 1.3 * fiHash( floor( fiN * 23.0 ), 3.0 ) ) + fiG( 0.24, sl + sv - 0.12 + j * 2.0 ) * 0.055 * ch;
+	float TRT = 0.7 * fiG( 0.21, sl + sv - 0.13 + j * 2.2 ) * exp( 17.0 * cf - 16.78 ) * ( 0.35 + 1.3 * qb ) + fiG( 0.24, sl + sv - 0.12 + j * 2.0 ) * 0.055 * ch;
 	// through the lock, against the light
 	float TT = fiG( 0.17, sl + sv - 0.04 + j ) * exp( - 3.65 * cf - 3.98 ) * 1.6;
 	vec3 ct = pow( fiCor, vec3( 0.55 ) );
@@ -64,25 +76,30 @@ void fiLuzes( vec3 l, vec3 v, vec3 n, vec3 col, inout vec3 dif, inout vec3 esp )
 }
 `;
   const MAPA = `
-fiA = texture2D( fiAlbum, vFU ); float fiTipo = vFG.x * 3.0; bool fiCasco = fiTipo > 0.5 && fiTipo < 1.5;
+fiA = texture2D( fiAlbum, vFU ); fiR = texture2D( fiManto, vFU ); fiDele = vFG.w > 0.5; if ( fiDele ) fiA = fiR; // (the ribbons read the album; the mass and the brow, the picture that is the person's own)
+float fiTipo = vFG.x * 3.0; bool fiCasco = fiTipo > 0.5 && fiTipo < 1.5; fiR = texture2D( fiRelevo, vFU ); if ( ! fiCasco ) fiR = vec4( 0.5, 0.5, 0.5, 1.0 );
 vec2 fiPx = fwidth( vFU ) * vec2( 2048.0, 1024.0 ); float fiLod = max( 0.0, log2( max( max( fiPx.x, fiPx.y ), 1e-4 ) ) );
 fiN = fiA.g; fiPara = vFF.w;
-float fiCobre = fiCasco ? 1.0 : saturate( fiA.a * ( 1.0 + 0.10 * min( fiLod, 4.0 ) ) );
+float fiCobre = saturate( fiA.a * ( 1.0 + 0.10 * min( fiLod, 4.0 ) ) );
 if ( fiFino < 0.5 ) { float g = fiHash( floor( vFF.y * 255.0 ), 5.0 ) - 0.5; fiCobre = saturate( fiCobre + g * 0.2 * smoothstep( 0.0, 0.12, fiCobre ) * ( 1.0 - smoothstep( 0.88, 1.0, fiCobre ) ) ); }
 if ( fiTipo > 1.5 && fiTipo < 2.5 ) fiCobre = 1.0 - pow( 1.0 - fiCobre, mix( mix( 3.2, 0.9, saturate( fiPara * 3.3 ) ), 1.3, smoothstep( 0.0, 0.5, vFF.z ) ) ); // (a tuft of lashes is a thing, not a veil: the skin does not show through its root, and its tip ends in nothing — but an old man's, thin and grey, are half lost)
 if ( fiCobre < 0.02 ) discard;
 // the colour of this strand: from the root to the tip, no two alike; and the white ones among the dark
 float fiS = fiHash( floor( vFF.y * 255.0 ), 9.0 ); vec3 fiEsc = mix( fiRaiz, fiPonta, smoothstep( 0.05, 1.0, fiPara ) ) * ( 0.72 + 0.56 * mix( fiN, 0.5, saturate( fiLod * 0.25 ) ) ) * ( 0.90 + 0.20 * fiS );
-float fiQ = 0.10 + 0.13 * min( fiLod, 4.0 ); fiAlvura = 1.0 - smoothstep( vFF.z - fiQ, vFF.z + fiQ, fract( fiN * 7.0 + vFF.y ) * 0.999 ); fiAlvura = mix( fiAlvura, vFF.z, saturate( fiLod * 0.3 - 0.3 ) ); fiAlvura *= step( 0.004, vFF.z );
+float fiQ = 0.10 + 0.13 * min( fiLod, 4.0 ); fiAlvura = 1.0 - smoothstep( vFF.z - fiQ, vFF.z + fiQ, fract( fiN + vFF.y * 7.0 ) * 0.999 ); fiAlvura = mix( fiAlvura, vFF.z, saturate( fiLod * 0.3 - 0.3 ) ); fiAlvura *= step( 0.004, vFF.z );
+if ( fiDele && vFF.z > 0.0 ) fiAlvura = saturate( ( fiN - 0.10 ) / 0.82 ); // (in the picture of one who has white hair the number says how white: between two strands it is a grey, not a third number)
 fiCor = mix( fiEsc, fiAlvo * ( 0.85 + 0.25 * fiN ), fiAlvura );
+if ( fiDele ) { float so = 1.0 - smoothstep( 0.12, 0.80, texture2D( fiManto, vFU, 4.0 ).a ); fiCor = mix( fiCor, pow( fiCor, vec3( 0.74, 0.76, 0.80 ) ), so ); } // (a hair alone lets the light through: where they are few they are lighter than in the mass)
 fiRente = fiTipo > 2.5 ? 1.0 : 0.0; fiBrilho = 1.0; if ( fiTipo > 1.5 && fiTipo < 2.5 ) { fiCor *= mix( 0.22, 0.6, vFF.z ); fiBrilho = 0.02; } // (a lash is darker than the hair of the head)
 // how much light comes to it: its place in the hair, and its place in its lock
-fiLuz = ( fiTipo > 2.5 ? 0.8 : fiTipo > 1.5 ? 0.45 : 1.0 ) * vFF.x * mix( 0.34, 1.0, smoothstep( 0.05, 0.85, fiCasco ? fiA.r * 0.6 : fiA.r ) );
+fiLuz = ( fiTipo > 2.5 ? 0.8 : fiTipo > 1.5 ? 0.45 : 1.0 ) * vFF.x * fiR.a * mix( 0.34, 1.0, smoothstep( 0.05, 0.85, fiA.r ) );
 diffuseColor = vec4( fiCor, fiCobre );
 `;
   const NORMAL = `
 normal = normalize( vNormal ); vec3 nonPerturbedNormal2 = normal; fiTg = normalize( vFT );
-{ vec3 b = normalize( cross( normal, fiTg ) ); fiTg = normalize( fiTg + b * ( fiA.b - 0.5 ) * 2.4 * ( vFG.y - 0.5 ) * 4.0 ); }
+{ vec3 b = normalize( cross( normal, fiTg ) ); vec3 i = ( fiR.xyz - 0.5 ) * 2.4; float k = ( fiA.b - 0.5 ) * 2.4;
+if ( fiDele ) { k += i.z; vec3 t = fiTg, n = normal; fiTg = normalize( t + b * k - n * ( i.x * k + i.y ) ); normal = normalize( n + b * i.x + t * i.y ); } // (the clay's own slopes: across, along, and the way its waves send the strands)
+else fiTg = normalize( fiTg + b * k * ( vFG.y - 0.5 ) * 4.0 ); }
 `;
   function remendos() {
     return [
@@ -96,7 +113,7 @@ normal = normalize( vNormal ); vec3 nonPerturbedNormal2 = normal; fiTg = normali
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'fiLuzes( directLight.direction, geometryViewDir, geometryNormal, directLight.color, reflectedLight.directDiffuse, reflectedLight.directSpecular );'],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', ''],
       // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands)
-      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 0.8, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( 0.020 * fiG( 0.30, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.7 ) ) * 0.10 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
+      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.0, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( 0.015 * fiG( 0.30, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.7 ) ) * 0.085 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
     ];
   }
   function material(c, U, fino) {
@@ -105,12 +122,12 @@ normal = normalize( vNormal ); vec3 nonPerturbedNormal2 = normal; fiTg = normali
   }
   // (its shadow: the strands, not the ribbon — a cut that half a cover passes)
   function sombra(c, U) {
-    const X = c.THREE, m = new X.MeshDepthMaterial({ depthPacking: X.RGBADepthPacking, side: X.DoubleSide }); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); GP.remenda(sh, [['v', '#include <common>', '#include <common>' + VERT_P], ['v', '#include <begin_vertex>', '#include <begin_vertex>' + VERT], ['f', '#include <common>', '#include <common>' + FURO], ['f', '#include <map_fragment>', 'if ( abs( vFG.x * 3.0 - 1.0 ) > 0.5 && texture2D( fiAlbum, vFU, 1.0 ).a < 0.42 ) discard;\n']]); }; m.customProgramCacheKey = () => 'gp:fios-sombra'; return m;
+    const X = c.THREE, m = new X.MeshDepthMaterial({ depthPacking: X.RGBADepthPacking, side: X.DoubleSide }); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); GP.remenda(sh, [['v', '#include <common>', '#include <common>' + VERT_P], ['v', '#include <begin_vertex>', '#include <begin_vertex>' + VERT], ['f', '#include <common>', '#include <common>' + FURO], ['f', '#include <map_fragment>', 'if ( ( vFG.w > 0.5 ? texture2D( fiManto, vFU, 1.0 ).a : texture2D( fiAlbum, vFU, 1.0 ).a ) < 0.42 ) discard;\n']]); }; m.customProgramCacheKey = () => 'gp:fios-sombra'; return m;
   }
 
   // the roots: what is seen of the scalp and of a shaven cheek between the hairs — each root a stroke, and the shadow of those still under the skin. A picture on the skin's own triangles, over them
-  function raizes(c, d, U) {
-    const X = c.THREE, g = GP.malhaDaPele && GP.malhaDaPele(c); if (!g || !d.raiz) return null; g.setIndex(new X.BufferAttribute(GP.abre(d.raiz.i, Uint32Array), 1));
+  function raizes(c, d, U, S) {
+    const X = c.THREE; if (!S || !d.raiz) return null; const g = new X.BufferGeometry(); for (const k in S.attributes) g.setAttribute(k, S.attributes[k]); for (const k in S.morphAttributes) g.morphAttributes[k] = S.morphAttributes[k]; g.morphTargetsRelative = S.morphTargetsRelative; g.userData = S.userData; g.setIndex(new X.BufferAttribute(GP.abre(d.raiz.i[Math.min(c.nivel, d.raiz.i.length - 1)], Uint32Array), 1));
     const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75, metalness: 0, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), V = Object.assign({ fiMapa: { value: GP.imagem(d.raiz.img, { aniso: 8 }) }, fiBranco: { value: d.cor.branco } }, U);
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, V); GP.remenda(sh, [['v', '#include <common>', '#include <common>\nvarying vec2 vRU;'], ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvRU = uv; transformed += normal * 0.00012;\n'], ['f', '#include <common>', '#include <common>\nvarying vec2 vRU; uniform sampler2D fiMapa; uniform vec3 fiRaiz; uniform vec3 fiAlvo; uniform float fiBranco;'], ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ['f', '#include <map_fragment>', `
 vec3 rz = texture2D( fiMapa, vRU ).rgb; float rzB = smoothstep( fiBranco + 0.06, fiBranco - 0.06, rz.g ); float rzS = rz.b * 0.80, rzF = min( rz.r * 1.25, 1.0 );
@@ -121,10 +138,15 @@ diffuseColor.a = 1.0 - ( 1.0 - rzS ) * ( 1.0 - rzF ); diffuseColor.rgb = mix( fi
   GP.parte('fios', {
     ordem: 40,
     faz(c) {
-      const d = c.pac('fios:' + c.quem); if (!d || !c.pac('fios:album')) return null; const X = c.THREE, U = { fiAlbum: { value: doAlbum(c) }, fiRaiz: cor(d.cor.raiz), fiPonta: cor(d.cor.ponta), fiAlvo: cor(d.cor.alvo) }, s = sombra(c, U), S = [], z = raizes(c, d, U); if (z) S.push(z);
-      for (const p of ['cabelo', 'rosto']) { const q = d[p] && d[p][Math.min(c.nivel, d[p].length - 1)]; if (!q) continue; const o = new X.Mesh(geometria(c, q), material(c, U, p === 'rosto')); o.name = 'fios-' + p; if (p === 'rosto') o.renderOrder = 3; o.userData.sombra = s; o.customDepthMaterial = s; if (q.formas) o.updateMorphTargets(); if (c.nivel !== 2 && d[p][2]) o.userData.dobro = geometria(c, d[p][2]); S.push(o); }   // (dobro: the light double that throws its shade, pele-malha.js)
+      const d = c.pac('fios:' + c.quem), dp = c.pac('pele:' + c.quem); if (!d || !c.pac('fios:album')) return null; const X = c.THREE, olhos = dp && dp.olho && ['e', 'd'].map(k => dp.olho[k].c), daPele = GP.malhaDaPele && GP.malhaDaPele(c), U = { fiAlbum: { value: doAlbum(c) }, fiManto: { value: quadro(c, d.manto) }, fiRelevo: { value: d.relevo ? quadro(c, d.relevo) : liso(c) }, fiRaiz: cor(d.cor.raiz), fiPonta: cor(d.cor.ponta), fiAlvo: cor(d.cor.alvo) }, s = sombra(c, U), S = [], z = raizes(c, d, U, daPele); if (z) S.push(z);
+      for (const p of ['cabelo', 'rosto']) { const q = d[p] && d[p][Math.min(c.nivel, d[p].length - 1)]; if (!q) continue; const feita = q => segue(c, geometria(c, q), q, daPele, olhos), o = new X.Mesh(feita(q), material(c, U, p === 'rosto')); o.name = 'fios-' + p; if (p === 'rosto') o.renderOrder = 3; o.userData.sombra = s; o.customDepthMaterial = s; if (c.nivel !== 2 && d[p][2]) o.userData.dobro = feita(d[p][2]); S.push(o); }   // (dobro: the light double that throws its shade, pele-malha.js)
+      const daMao = !c.nivel && d.braco && GP.malhaDe(c, 'bracos'); if (daMao) { const o = new X.Mesh(segue(c, geometria(c, d.braco), d.braco, daMao), material(c, U, true)); o.name = 'fios-braco'; o.renderOrder = 3; o.userData.semSombra = true; S.push(o); }
       return S;
     },
-    cada(c) { c.grupo.traverse(o => { if ((o.name === 'fios-rosto' || o.name === 'fios-raiz') && GP.vidaDaPele) GP.vidaDaPele(o, c.vida); }); },
+    cada(c) {
+      const a = (c.vida && c.vida.ombros) || 0; c.grupo.traverse(o => {
+        if ((o.name === 'fios-rosto' || o.name === 'fios-raiz') && GP.vidaDaPele) GP.vidaDaPele(o, c.vida);
+        if (o.name === 'fios-braco' && o.geometry.morphAttributes.position) { if (!o.morphTargetInfluences) o.updateMorphTargets(); const w = o.morphTargetInfluences, D = o.morphTargetDictionary; if (D.ombros !== undefined) { w[D.ombros] = a; w[D.ombros2] = a * a; } if (D.respira !== undefined) w[D.respira] = (c.vida && c.vida.respira) || 0; } }); // (as the arm itself, bracos.js)
+    },
   });
 })();
