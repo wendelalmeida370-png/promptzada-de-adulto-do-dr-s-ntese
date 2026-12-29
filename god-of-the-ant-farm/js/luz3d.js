@@ -138,7 +138,7 @@
   // (largo: an open hearth — a bowl, a ring of stones, a corner of the floor — is no point, as a wide fire is not (LEITO): parte, how much of the piece's width its bed takes with the evening's wood in it, to the
   // foot of its rim; n and alto, its tongues; fino, how many more of them than a hall's fire has in the same room; queda and real, how its light falls and how strong it is. Three small tongues in the middle of a
   // bowl of two feet, and the light of one point a span over the lime, which it burnt white: L-2959c)
-  const DA_CASA = { fogao: { alto: 0.13, roda: 0.11, sobre: 0.4, luz: 0.5, forca: 0.8 }, forno: { alto: 0.16, sobre: 0.2, luz: 0.7, forca: 0.35 }, 'forno-cupula': { alto: 0.16, sobre: 0.2, luz: 0.7, forca: 0.35 },
+  const DA_CASA = { fogao: { alto: 0.13, roda: 0.11, sobre: 0.4, luz: 0.5, forca: 0.8 }, forno: { alto: 0.16, sobre: 0.2, luz: 0.7, forca: 0.35 }, 'forno-cupula': { alto: 0.13, sobre: 0.2, luz: 0.7, forca: 0.35 },
     'lareira-redonda': { alto: 0.46, sobre: 0.5, largo: { parte: 0.7, n: 9, alto: 0.54, fino: 1.3, queda: 1.3, real: 4 } }, 'tres-pedras': { alto: 0.22, sobre: 0.44, largo: { parte: 0.46, n: 8, alto: 0.16, fino: 1.2, queda: 1.3, real: 4 } },
     'fogo-chao': { alto: 0.26, sobre: 0.44, largo: { parte: 0.5, n: 7, alto: 0.42, fino: 1.3, queda: 1.3, real: 3.4 } }, 'lareira-baixa': { alto: 0.32, sobre: 0.48, luz: 0.3, largo: { parte: 0.66, n: 9, alto: 0.48, fino: 1.3, queda: 1.3, real: 4.4 } },
     'fogo-canto': { alto: 0.26, sobre: 0.44, luz: 0.35, forca: 0.9, largo: { parte: 0.56, n: 6, alto: 0.34, fino: 1.3, queda: 1.3, real: 3.4 } }, fogareiro: { alto: 0.18, sobre: 0.38, luz: 0.45, forca: 0.7 } };

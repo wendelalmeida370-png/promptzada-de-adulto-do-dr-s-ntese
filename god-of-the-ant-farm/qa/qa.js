@@ -4201,7 +4201,7 @@
           const q = pl.list.find(o => o.key === t.sobre), n = q && MD(q.k); if (!q || !n || q.lv !== t.lv || Math.hypot(q.x - t.x, q.z - t.z) > 0.08 || Math.abs(t.y - q.y - n.h * q.s[1]) > n.h * 0.22 + 0.01) out.push([3, `${what} sobre nada: ${q ? 'fora da pilha de baixo' : 'a de baixo não existe'}`, b.id]);
         } else if (t.on === 'festao') { // (a garland: over the heads, under the ceiling, in a room, through no piece but the column it is tied to)
           const m2 = p.rooms.find(r => (r.lv || 0) === t.lv && t.x > r.r[0] - 0.05 && t.x < r.r[2] + 0.05 && t.z > r.r[1] - 0.05 && t.z < r.r[3] + 0.05), alto = (p.shell && Number.isFinite(p.shell.eave) && !(p.abertos || []).length ? p.shell.eave : 1e9) - l.y; if (!m2) out.push([3, `${what} fora de toda sala`, b.id]); if (t.y - l.y < 1.95 || t.y - l.y > alto - 0.1) out.push([3, `${what} fora da altura (${(t.y - l.y).toFixed(2)} m do chão)`, b.id]);
-          for (const it of p.items) if (it.lv === t.lv && it.kind !== 'coluna' && !(t.sinal && it.id === t.it) && t.x > it.r[0] && t.x < it.r[2] && t.z > it.r[1] && t.z < it.r[3] && t.y - 0.12 < l.y + (it.y || 0) + it.h) { out.push([3, `${what} dentro de ${it.kind}`, b.id]); break; }
+          for (const it of p.items) if (it.lv === t.lv && it.kind !== 'coluna' && t.x > it.r[0] && t.x < it.r[2] && t.z > it.r[1] && t.z < it.r[3] && t.y - 0.12 < l.y + (it.y || 0) + it.h) { out.push([3, `${what} dentro de ${it.kind}`, b.id]); break; }
         } else if (t.on === 'mastro') { // (a people's banner: by its own mast, its rod at the cross-bar, that mast without a cloth of its own — L-2349m)
           const q = pl.list.find(o => o.k === 'mastro' && o.lv === t.lv && Math.hypot(o.x - t.x, o.z - t.z) < 0.06); if (!q || !q.semPano || q.de !== t.de) out.push([3, `${what} sem o seu mastro, ou por cima de outro pano`, b.id]); else if (Math.abs(t.y + 1.3 - q.y - 2.135) > 0.03) out.push([3, `${what} fora da travessa do mastro (${(t.y + 1.3 - q.y).toFixed(2)} m)`, b.id]);
         } else if (t.on === 'cama') { // (what lies on a cot: over it, on its top)
@@ -4214,6 +4214,11 @@
             for (const it of p.items) if (it.lv === t.lv && (it.parts || [it.r]).some(q => ovR(R, q, -0.015))) { out.push([3, `${what} dentro de ${it.kind}`, b.id]); break; }
             if (keep(p, t.lv).some(q => ovR(R, q, -0.03))) out.push([3, `${what} no caminho (o corredor, uma porta, uma escada, onde se usa uma peça)`, b.id]);
           } else if (p.stairs.some(st => (st.lv0 === t.lv || st.lv1 === t.lv) && ovR(R, st.r, -0.02))) out.push([3, `${what} sobre uma escada`, b.id]);
+        } else if (t.sinal) { // (the sign of a trade: from the pegs of its own rack — on the wall, or under the loft's beam —, at their height, in no other piece and over no stair: D-1550)
+          const it = p.items.find(q => q.id === t.it), topo = t.y + m.h * sz; if (!it || it.kind !== 'parede-oficio' || it.lv !== t.lv || t.x < it.r[0] - 0.25 || t.x > it.r[2] + 0.25 || t.z < it.r[1] - 0.25 || t.z > it.r[3] + 0.25) out.push([3, `${what} fora da régua`, b.id]);
+          else if (Math.abs(topo - (l.y + (it.y || 0) + it.h * 0.94)) > 0.15) out.push([3, `${what} longe dos ganchos (${(topo - l.y).toFixed(2)} m)`, b.id]);
+          if (faceDist(p, t.lv, t.x, t.z) < -0.01) out.push([3, `${what} dentro da parede`, b.id]); if (p.stairs.some(st => (st.lv0 === t.lv || st.lv1 === t.lv) && ovR(R, st.r, -0.06))) out.push([3, `${what} sobre uma escada`, b.id]);
+          for (const q of p.items) if (q !== it && q.lv === t.lv && q.solid && ovR(R, q.r, -0.05) && t.y < l.y + (q.y || 0) + q.h - 0.02 && topo > l.y + (q.y || 0) + 0.02) { out.push([3, `${what} dentro de ${q.kind}`, b.id]); break; }
         } else if (t.on === 'parede') {
           const d = faceDist(p, t.lv, t.x, t.z); if (d > m.d / 2 * sz + 0.1) out.push([3, `${what} longe da parede (${d.toFixed(2)} m)`, b.id]);
           if (d < -0.01) out.push([3, `${what} dentro da parede`, b.id]);

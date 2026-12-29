@@ -33,7 +33,17 @@ def tubo(M, part, pts, r, seg=8, caps=True, closed=False, rs=None, chao=None, **
 def torno(M, part, perfil, seg=12, **k):
     if not M.lod: return F.torno(M, part, perfil, seg=seg, **k)
     m = len(perfil); return _perto(M, F.torno, part, perfil if m < 6 else [perfil[q] for q in sorted({0, m - 1, *range(0, m, 2)})], seg=6, **k)
+def frente(f, n=6):
+    """how much a sheet faces the room (+z): 1 all of it, -1 all of it the wall, about 0 what is rolled or closed"""
+    q = [[f(i / n, j / n) for i in range(n + 1)] for j in range(n + 1)]; z = t = 0
+    for j in range(n):
+        for i in range(n):
+            a, b, c = q[j][i], q[j][i + 1], q[j + 1][i]; u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
+            x = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]); z += x[2]; t += math.sqrt(sum(k * k for k in x))
+    return z / t if t > 1e-12 else 0
 def lamina(M, part, f, nu, nv, **k):
+    # (what hangs on a wall is seen from the room. A sheet of one face that faced the wall is turned over: the workshop's own sheet draws both faces, the game one, and the hide, the net and the boughs were not there — L-2960)
+    if not k.get('both') and frente(f) < -.35: g = f; f = lambda u, v: g(1 - u, v)
     return F.lamina(M, part, f, nu, nv, **k) if not M.lod else _perto(M, F.lamina, part, f, max(1, -(-nu // 2)), max(1, -(-nv // 2)), **k)
 def ovo(M, part, x, y, z, rx, ry, rz=None, seg=10, nv=6):
     return F.ovo(M, part, x, y, z, rx, ry, rz, seg=seg, nv=nv) if not M.lod else _perto(M, F.ovo, part, x, y, z, rx, ry, rz, seg=5, nv=3)
