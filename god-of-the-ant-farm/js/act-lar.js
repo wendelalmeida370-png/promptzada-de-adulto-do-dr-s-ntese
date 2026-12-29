@@ -49,6 +49,17 @@
 //                  o ano em que nasceu] } — as alturas das crianças no
 //                  batente, até doze, os de quem já saiu também (a casa
 //                  guarda dias; quem lê, lê anos);
+//    L.veio(b, v)  o dia em que alguém veio morar nesta casa, pelo que o
+//                  mundo guarda (o registro da casa, as mudanças, o dia em
+//                  que a casa veio à família, o do nascimento);
+//    L.nascidos(b) [[id, o ano]…] quem nasceu debaixo deste teto, do
+//                  mais velho ao mais novo: pelos riscos; sem eles (um
+//                  mundo de antes), por quem mora com o pai ou a mãe que
+//                  já ali estava;
+//    L.palmas(b)   { id: [o dia em que chegou, o dia em que saiu ou
+//                  morreu, ou 0, o dia em que nasceu, a tinta: 0 ou 1] } —
+//                  quem deixou a mão na parede branca (as primeiras
+//                  cidades); numa casa alugada, ninguém;
 //    L.lote(b)     { família: cômodo }, como o dia o deixou;
 //    L.uso(b)      { bem: [quanto, o dia, o gasto de 0 a 1] } — o que
 //                  esta família gastou por último e está em uso: o pano,
@@ -585,6 +596,37 @@
   L.riscos = function (b) {
     if (!b || !obj(b.riscos)) return NADA; const out = {};
     for (const k of Object.keys(b.riscos)) { const r = b.riscos[k]; if (Array.isArray(r)) out[k] = [L.ano(r[0]), r[1] ? Math.max(1, L.ano(r[1])) : 0, L.ano(r[2])]; }
+    return out;
+  };
+  // the day somebody came to live in a house, by what the world keeps: the house's own register; the last move, one's own or — but for a move to the partner's, which takes only who goes and their children —
+  // that of the father, the mother, the partner one lives with there; the day the house came to the family; the day one was born. With nothing kept but the age of the house (a world of before), a grown one is
+  // not said to have been a baby there: the year they were fifteen, at the soonest — L-2959i
+  const nasceu = v => Math.floor(Number.isFinite(v.born) ? v.born : G.S.day - (v.age || 0));
+  L.veio = function (b, v) {
+    const S = G.S; for (const R of [b.riscos, b.palmas]) { const r = obj(R) ? R[v.id] : null; if (Array.isArray(r)) return r[0]; }
+    const aqui = q => !!q && q.home === b.id, M = q => (aqui(q) && Array.isArray(q.moves) && q.moves.length ? q.moves[q.moves.length - 1] : null), nas = nasceu(v), pais = [v.mother, v.father].map(id => S.villagers.get(id)); let d = -1; const eu = M(v); if (eu) d = eu[0] || 0;
+    for (const q of pais.map(M)) if (q && (q[2] !== 'par' || q[0] - nas < 16 * L.ANO)) d = Math.max(d, q[0] || 0);
+    const par = M(S.villagers.get(v.partner)); if (par && par[2] !== 'par') d = Math.max(d, par[0] || 0); const n = L.nasceu(b); if (n && n.quem) d = Math.max(d, n.dia || 0);
+    if (d < 0 && !pais.some(aqui)) d = nas + 15 * L.ANO;
+    return Math.max(0, Math.min(S.day, Math.floor(Math.max(d, nas, b.born || 0))));
+  };
+  // who was born under this roof: [[id, the year of the birth]…], the first first. By the marks the house keeps; and, where it keeps none — the towns made before the marks, whose altars stood empty in every
+  // house: L-2959h —, by who lives there with a father or a mother who was there before the birth. (a mark written a day late, by a world of before, is of a child born there too)
+  L.nascidos = function (b) {
+    const S = G.S; if (!b || !S) return []; const R = L.riscos(b), Q = new Map(), aqui = id => { const q = id && S.villagers.get(id); return q && q.home === b.id ? q : null; };
+    for (const k of Object.keys(R)) if (R[k][0] - R[k][2] <= 0) Q.set(+k, R[k][2]);
+    for (const v of residentes(b)) { if (Q.has(v.id) || v.captive) continue; const n = L.ano(nasceu(v)), r = R[v.id]; if (![v.mother, v.father].some(q => { const o = aqui(q); return !!o && L.ano(L.veio(b, o)) <= n && L.ano(nasceu(o)) < n; })) continue; if (r ? r[0] - n <= 1 : L.ano(L.veio(b, v)) <= n) Q.set(v.id, n); }
+    return [...Q].sort((x, y) => x[1] - y[1] || x[0] - y[0]);
+  };
+  // who pressed a hand on the white wall (D-1545): the register as the town's day left it (b.palmas, js/act-casa.js), and who came since. Who goes, or dies, leaves theirs, where it was and of the paint it was; a family has one
+  // paint, the one of whoever of it was there first. In a house let, nobody: the wall is another's. The same answer before the town's day and after it — L-2959i
+  L.PALMAS = 40;
+  L.palmas = function (b, g) {
+    const S = G.S; if (!b || !S || b.aluga) return NADA; const hoje = S.day, out = {}, R = obj(b.palmas) ? b.palmas : NADA; g = (g || residentes(b)).filter(v => !v.captive && v.age >= 1); const aqui = new Set(g.map(v => v.id));
+    for (const k of Object.keys(R)) { const r = R[k]; if (Array.isArray(r)) out[k] = [r[0], aqui.has(+k) ? 0 : r[1] || Math.max(1, hoje), r[2], r[3] ? 1 : 0]; }
+    const dela = (v, q) => !!q && (v.mother === q.id || v.father === q.id || v.partner === q.id || (v.kids || []).includes(q.id) || (!!v.mother && v.mother === q.mother) || (!!v.father && v.father === q.father)), gente = id => S.villagers.get(id) || S.dead.get(id);
+    for (const [d, v] of g.filter(v => !out[v.id]).map(v => [L.veio(b, v), v]).sort((x, y) => x[0] - y[0] || x[1].id - y[1].id)) { const K = Object.keys(out).map(Number), par = K.find(id => dela(v, gente(id))); const ult = K.sort((x, y) => out[y][0] - out[x][0] || y - x)[0]; out[v.id] = [d, 0, nasceu(v), par !== undefined ? out[par][3] : ult !== undefined ? 1 - out[ult][3] : 0]; }
+    const K = Object.keys(out); if (K.length > L.PALMAS) for (const k of K.filter(k => out[k][1]).sort((x, y) => out[x][1] - out[y][1] || x - y).slice(0, K.length - L.PALMAS)) delete out[k];
     return out;
   };
   // (who lived there before: null while the one there now is the first, or has been there for years)

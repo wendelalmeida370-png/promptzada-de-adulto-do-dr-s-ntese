@@ -19,7 +19,8 @@
 //     parede a de quem está fora e volta.
 //  2. As mãos na parede branca (as primeiras cidades): cada um deixou a
 //     sua, na altura dele, no ano em que chegou — e outra, já crescido.
-//     A tinta é a da família; as velhas desbotam.
+//     A tinta é a da família; as velhas desbotam, e a de quem se foi
+//     fica onde estava (G.Lar.palmas). Numa casa alugada, nada.
 //  3. Os riscos das crianças na madeira da porta, por dentro (no norte,
 //     no poste): uma coluna por filho, seis no máximo, um traço por ano
 //     até os catorze, na altura média da idade; os de quem saiu ficam.
@@ -35,12 +36,14 @@
 //    As.maos(b)         [{ id, x, y, t, gira, esq, cor, k }] — onde está
 //                       cada mão (metros do canto de baixo da faixa de
 //                       As.FAIXA), o tamanho, o quanto resta dela (0 a 1);
-//    As.colunas(b, fam)  [{ id, saiu, ate, alturas: [metros] }] — as
-//                       colunas, da mais velha à mais nova (fam: só os
-//                       desta família e os de quem já saiu);
+//    As.colunas(b, fam, rua)  [{ id, saiu, ate, alturas: [metros] }] —
+//                       as colunas, da mais velha à mais nova (fam: só
+//                       os desta família e os de quem saiu dela; rua: e
+//                       os de quem já não é de família nenhuma da casa);
 //    As.mortos(b)       os mortos da família que mora ali [ids], do mais
 //                       recente ao mais antigo, cinco no máximo;
 //    As.nascidos(b)     [{ id, ofício }] quem nasceu na casa, sete;
+//    As.dono(b)         { id, ofício } de quem a levantou, ou a tem;
 //    As.mestre(b)       a idade de quem manda na casa, ou 0;
 //    As.fora(v)         está fora e volta (no mar, na guerra, preso);
 //    As.forma(b, n, k)  a forma, entre n, que a história da casa escolhe;
@@ -70,35 +73,38 @@
     for (const f of familias(b)) for (const id of f.gente) { const v = S.villagers.get(id); if (!v) continue; poe(v.father); poe(v.mother); poe(v.widow); for (const c of v.kids || NADA) poe(c); }
     return [...q].sort((a, z) => z[1] - a[1] || z[0] - a[0]).slice(0, 5).map(a => a[0]);
   };
-  // who was born under this roof, by the marks it keeps, the first first — and what the one who raised it lived by, whose tool its little one carries
-  As.nascidos = function (b) {
-    const R = G.Lar && G.Lar.riscos ? G.Lar.riscos(b) : null; if (!R) return NADA; const L = Object.keys(R).filter(k => R[k][0] - R[k][2] <= 0).map(Number).sort((x, y) => R[x][2] - R[y][2] || x - y);
-    return L.slice(0, 7).map(id => { const v = pessoa(id), p = v && (pessoa(v.father) || pessoa(v.mother)); return { id, oficio: (p && p.role) || '' }; });
-  };
+  // who was born under this roof (G.Lar.nascidos), the seven first — and what the one who raised it lived by, whose tool its little one carries
+  As.nascidos = b => (G.Lar && G.Lar.nascidos && b ? G.Lar.nascidos(b) : NADA).slice(0, 7).map(([id]) => { const v = pessoa(id), p = v && (pessoa(v.father) || pessoa(v.mother)); return { id, oficio: (p && p.role) || '' }; });
+  // (whoever raised the house, or has it: the tool on an altar where no child was born yet — an altar never stands empty, as a niche without its dead has its flower)
+  As.dono = b => { const id = raiz(b), v = pessoa(id) || pessoa((familias(b)[0] || { id: 0 }).id); return { id, oficio: (v && v.role) || '' }; };
 
   // ------------------------------ the hands on the white wall ------------------------------
   As.FAIXA = { w: 1.5, h: 1.3, y: 0.6 }; // (the bare strip of the wall between its two little pilasters: metres, y the floor's)
   const palma = a => 0.080 + 0.0078 * clamp(a, 0, 15) - 0.00018 * a * a * (a < 15 ? 1 : 0); // (a hand's length by the age)
+  As.CABEM = 22; // (as many as are seen: the older ones are under the new)
   As.maos = function (b) {
-    const L = G.Lar, S = G.S; if (!b || !L || !L.riscos || !S) return NADA; const hoje = ano(), R = L.riscos(b), F = familias(b), de = new Map(), q = []; F.forEach((f, i) => { for (const id of f.gente) de.set(id, i); }); const n = L.nasceu(b), veio = n && n.quem ? L.ano(n.dia) : L.ano(b.born || 0);
-    for (const k of Object.keys(R)) { const [che, foi, nas] = R[k], id = +k; q.push([id, Math.max(che, nas + 1), Math.max(1, che - nas), 0]); const g = nas + 15; if (g > che && (foi || hoje) >= g) q.push([id, g, 15, 1]); }
-    for (const [id] of de) { if (R[id]) continue; const v = S.villagers.get(id); if (!v || v.age < 1) continue; const i = Math.floor(v.age + 0.005), a = Math.min(hoje, Math.max(veio, hoje - i + 1)); q.push([id, a, clamp(i - (hoje - a), 1, 99), 0]); } // (the age in whole years, as the marks are: a hand does not grow on the wall, nor by a save)
-    q.sort((x, y) => x[1] - y[1] || x[0] - y[0] || x[3] - y[3]); const W = As.FAIXA, out = []; const cor0 = dado(raiz(b), 3) < 0.6 ? 0 : 1;
-    // (each beside the others, never over one: tried across the wall from where its own number says, a little up and down; a wall full takes no more)
-    for (const [id, a, idade, g] of q.slice(-22)) {
-      const t = palma(idade), y0 = clamp(As.alto(idade) * 0.95 - W.y, t * 0.62, W.h - t * 0.62); let foi = null;
-      for (let k = 0; k < 26 && !foi; k++) { const x = t * 0.6 + (W.w - t * 1.2) * ((dado(id, 7 + g) + k * 0.6180339887) % 1), y = clamp(y0 + (dado(id, 60 + k + g * 30) - 0.5) * (0.06 + k * 0.010), t * 0.6, W.h - t * 0.6); if (out.every(o => Math.hypot((o.x - x) * 1.12, o.y - y) > (o.t + t) * 0.56)) foi = [x, y]; }
-      if (!foi) continue; const f = de.has(id) ? de.get(id) : 0;
-      out.push({ id, x: foi[0], y: foi[1], t, gira: (dado(id, 21 + g) - 0.5) * 0.7, esq: dado(id, 22 + g) < 0.4 ? 1 : 0, cor: (cor0 + f) % 2, k: clamp(1 - (hoje - a) / 42, 0.24, 1), g });
+    const L = G.Lar; if (!b || !L || !L.palmas || !G.S) return NADA; const hoje = ano(), R = L.palmas(b), q = [];
+    for (const k of Object.keys(R)) { const id = +k, che = L.ano(R[k][0]), nas = L.ano(R[k][2]), ate = R[k][1] ? L.ano(R[k][1]) : hoje, a = Math.max(che, nas + 1), g = nas + 15; if (a > ate) continue; q.push([id, a, clamp(a - nas, 1, 99), 0, R[k][3]]); if (g > a && ate >= g) q.push([id, g, 15, 1, R[k][3]]); }
+    q.sort((x, y) => x[1] - y[1] || x[0] - y[0] || x[3] - y[3]); const W = As.FAIXA, out = [], cor0 = dado(raiz(b), 3) < 0.6 ? 0 : 1;
+    // (each beside the ones pressed before it that are still seen with it, never over one: tried across the wall from where its own number says, a little up and down. Nothing that comes after moves it, nor any that goes: L-2959i)
+    for (const [id, a, idade, g, c] of q) {
+      const t = palma(idade), y0 = clamp(As.alto(idade) * 0.95 - W.y, t * 0.62, W.h - t * 0.62), antes = out.slice(1 - As.CABEM); let foi = null;
+      for (let k = 0; k < 40 && !foi; k++) { const x = t * 0.6 + (W.w - t * 1.2) * ((dado(id, 7 + g) + k * 0.6180339887) % 1), y = clamp(y0 + (dado(id, 60 + k + g * 30) - 0.5) * (0.06 + k * 0.012), t * 0.6, W.h - t * 0.6); if (antes.every(o => Math.hypot((o.x - x) * 1.12, o.y - y) > (o.t + t) * 0.56)) foi = [x, y]; }
+      if (!foi) continue;
+      out.push({ id, x: foi[0], y: foi[1], t, gira: (dado(id, 21 + g) - 0.5) * 0.7, esq: dado(id, 22 + g) < 0.4 ? 1 : 0, cor: (cor0 + c) % 2, k: clamp(1 - (hoje - a) / 42, 0.24, 1), g });
     }
-    return out;
+    return out.slice(-As.CABEM);
   };
 
   // ------------------------------ the marks of the children on the door post ------------------------------
   As.COLUNAS = 6; As.ATE = 14;
-  As.colunas = function (b, fam) {
-    const L = G.Lar; if (!b || !L || !L.riscos) return NADA; const R = L.riscos(b), hoje = ano(), S = G.S; const out = [];
-    for (const k of Object.keys(R)) { const id = +k, [che, foi, nas] = R[k]; if (fam && !foi && !fam.includes(id)) continue; const a0 = Math.max(1, che - nas), a1 = Math.min(As.ATE, (foi || hoje) - nas); if (a1 < a0) continue; const alturas = []; for (let a = a0; a <= a1; a++) alturas.push(As.alto(a)); out.push({ id, nas, saiu: foi ? 1 : 0, ate: a1, alturas }); }
+  // (on a family's own door, its children and the ones who went from it — of a father, a mother, a brother or a sister of it —; who is of no family of the house any more, on the first door alone. A child who had
+  // left was marked on every door of the building, the neighbours' too: L-2959j. In a house let, none: D-1545)
+  As.colunas = function (b, fam, rua) {
+    const L = G.Lar; if (!b || b.aluga || !L || !L.riscos) return NADA; const R = L.riscos(b), hoje = ano(), F = fam ? familias(b) : NADA, out = [];
+    const de = id => { const v = pessoa(id); if (!v) return null; const irmao = o => !!o && ((!!v.mother && o.mother === v.mother) || (!!v.father && o.father === v.father)); for (const teste of [o => o.id === v.mother || o.id === v.father, irmao]) for (const f of F) if (f.gente.some(q => teste(pessoa(q) || { id: q }))) return f; return null; };
+    for (const k of Object.keys(R)) { const id = +k, [che, foi, nas] = R[k]; if (fam && !fam.includes(id)) { if (!foi) continue; const f = de(id); if (f ? !f.gente.some(q => fam.includes(q)) : !rua) continue; }
+      const a0 = Math.max(1, che - nas), a1 = Math.min(As.ATE, (foi || hoje) - nas); if (a1 < a0) continue; const alturas = []; for (let a = a0; a <= a1; a++) alturas.push(As.alto(a)); out.push({ id, nas, saiu: foi ? 1 : 0, ate: a1, alturas }); }
     out.sort((x, y) => x.nas - y.nas || x.id - y.id); return out.slice(-As.COLUNAS);
   };
 
@@ -130,7 +136,7 @@
   };
 
   // ------------------------------ where they are ------------------------------
-  // the places of a plan the family writes on: [{ modo, x, y, z, ry, w, h, y0 (its foot over the floor), fam }] — the lot's frame, y over the plinth
+  // the places of a plan the family writes on: [{ modo, x, y, z, ry, w, h, y0 (its foot over the floor), fam, rua (the first door) }] — the lot's frame, y over the plinth
   // (a post of a tall room is a stouter one too: the carving drawn out by half as much)
   As.gordo = h => (h > 2.3 ? Math.sqrt(h / 1.85) : 1);
   As.lugares = function (b, p) {
@@ -142,22 +148,27 @@
     // (on the wood of the door, inside: the post its leaf does not hang on)
     // (each family's own door; where nobody has one — a house whose families all live upstairs, behind a stair and no leaf —, the street's, for the children of the whole house)
     const comPorta = Q.filter(q => q.porta !== null && q.porta !== undefined);
+    // (the first of them has too the children of the families with no door of their own, up the stairs, and the marks of who is of nobody there any more)
+    let rua = 1; const semPorta = [].concat(...Q.filter(q => !comPorta.includes(q)).map(q => q.fam || NADA));
     for (const q of comPorta.length ? comPorta : [{ porta: p.entrance ? p.entrance.door : null, fam: null }]) {
       const d = q.porta === null || q.porta === undefined ? null : p.doors[q.porta]; const l = d && p.holes.find(o => o.door === d.id), w = l && p.walls.find(o => o.id === l.wall); if (!w) continue; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / L, tz = (w.b[1] - w.a[1]) / L, m = p.rooms.find(r => r.id === q.id) || p.rooms.find(r => r.lv === w.lv); if (!m) continue;
       const mx = (m.r[0] + m.r[2]) / 2, mz = (m.r[1] + m.r[3]) / 2, cx = w.a[0] + tx * l.at, cz = w.a[1] + tz * l.at; let nx = -tz, nz = tx; if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz; } const lado = As.semFolha(p, d, tx, tz), u = lado * (l.w / 2 + 0.04), z = w.t / 2 + 0.0425;
-      out.push({ modo: 'riscos', x: cx + tx * u + nx * z, y: nv(w.lv) + y0, z: cz + tz * u + nz * z, ry: Math.atan2(nx, nz), w: 0.076, h, y0, fam: Q.length > 1 ? q.fam : null });
+      out.push({ modo: 'riscos', x: cx + tx * u + nx * z, y: nv(w.lv) + y0, z: cz + tz * u + nz * z, ry: Math.atan2(nx, nz), w: 0.076, h, y0, fam: Q.length > 1 && q.fam ? (rua ? q.fam.concat(semPorta) : q.fam) : null, rua }); rua = 0;
     }
     return out;
   };
   // (which of its two posts a door's leaf leaves bare: +1 along the wall, or −1)
   As.semFolha = (p, d) => (d.hinge === 'a' ? 1 : -1);
   As.sig = function (b, p) {
-    if (!b || !p || !G.Sala3D || !G.Sala3D.MORADAS.has(b.type)) return ''; const R = G.Lar && G.Lar.riscos ? G.Lar.riscos(b) : null; let s = ''; if (R) for (const k in R) s += k + ':' + R[k].join() + ';'; const maos = p.items.some(i => i.kind === 'parede-maos'); if (!s && !maos) return ''; if (maos) for (const f of familias(b)) s += f.gente.join() + '/'; return '#as' + ano() + '|' + s;
+    if (!b || !p || !G.Sala3D || !G.Sala3D.MORADAS.has(b.type)) return ''; const R = G.Lar && G.Lar.riscos ? G.Lar.riscos(b) : null; let s = ''; if (R) for (const k in R) s += k + ':' + R[k].join() + ';'; const maos = p.items.some(i => i.kind === 'parede-maos'); if (!s && !maos) return ''; if (b.aluga) s = 'aluga'; if (maos && G.Lar.palmas) { const M = G.Lar.palmas(b); for (const k in M) s += k + ':' + M[k].join() + '/'; } return '#as' + ano() + '|' + s;
   };
 
   // ------------------------------ the sheets, on the walls of an inside open ------------------------------
-  let MAT = null; const FOLHAS = new Map(); const larga = f => { f.tex.dispose(); f.geo.dispose(); f.mat.dispose(); };
+  // (each building's own, kept while its inside is open: the ones of who is seen no more go first, never one still on a wall — L-2959k)
+  const FOLHAS = new Map(); As.GUARDA = 12; const larga = f => { f.tex.dispose(); f.geo.dispose(); f.mat.dispose(); };
   G.worldHooks.push(() => { for (const f of FOLHAS.values()) larga(f); FOLHAS.clear(); });
+  const aberta = id => !!(G.Build3D && G.Build3D.isOpen && G.Build3D.isOpen(id));
+  function sobra(b) { if (FOLHAS.size <= As.GUARDA) return; for (const [k, f] of FOLHAS) { if (f.b === b || aberta(f.b)) continue; larga(f); FOLHAS.delete(k); if (FOLHAS.size <= As.GUARDA) return; } }
   // (paint has no light of its own: what is behind it, lit as it is, times the paint. It gives way before the eye with the wall it is on — B3.eyeGLSL)
   function materia(THREE, tex) {
     const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); const B3 = G.Build3D;
@@ -168,11 +179,11 @@
     const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || (typeof window !== 'undefined' && window.THREE), b = o && o.b, p = o && o.p, out = []; if (!THREE || !b || !p) return out;
     const sig = As.sig(b, p); if (!sig) return out; const povo = b.style || (b.ip && b.ip.c) || 'classico';
     As.lugares(b, p).forEach((q, i) => {
-      const L = q.modo === 'maos' ? As.maos(b) : As.colunas(b, q.fam); if (!L.length) return; const k = b.id + '/' + i, v = FOLHAS.get(k); let f = v && v.sig === sig ? v : null;
-      if (!f) { const c = As.pinta(L, { modo: q.modo, w: q.w, h: q.h, y: q.y0, povo, ppm: q.modo === 'maos' ? 640 : 980 }); if (!c) return; const tex = new THREE.CanvasTexture(c); if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const geo = new THREE.PlaneGeometry(q.w, q.h); geo.translate(0, q.h / 2, 0); if (v) larga(v); f = { sig, tex, geo, mat: materia(THREE, tex) }; FOLHAS.delete(k); FOLHAS.set(k, f); while (FOLHAS.size > 12) { const k0 = FOLHAS.keys().next().value; larga(FOLHAS.get(k0)); FOLHAS.delete(k0); } }
+      const L = q.modo === 'maos' ? As.maos(b) : As.colunas(b, q.fam, q.rua); if (!L.length) return; const k = b.id + '/' + i, v = FOLHAS.get(k); let f = v && v.sig === sig ? v : null;
+      if (!f) { const c = As.pinta(L, { modo: q.modo, w: q.w, h: q.h, y: q.y0, povo, ppm: q.modo === 'maos' ? 640 : 980 }); if (!c) return; const tex = new THREE.CanvasTexture(c); if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const geo = new THREE.PlaneGeometry(q.w, q.h); geo.translate(0, q.h / 2, 0); if (v) larga(v); f = { sig, tex, geo, mat: materia(THREE, tex), b: b.id }; } FOLHAS.delete(k); FOLHAS.set(k, f); // (the last looked at, at the end)
       const m = new THREE.Mesh(f.geo, f.mat); m.name = 'dentro:assina/' + q.modo; m.matrixAutoUpdate = false; m.matrix.makeRotationY(q.ry); m.matrix.setPosition(at[0] + q.x, at[1] + q.y, at[2] + q.z); m.renderOrder = 2; out.push(m);
     });
-    return out;
+    sobra(b.id); return out;
   };
 
   // ------------------------------ the people's own piece, in its noble stuff ------------------------------
@@ -200,8 +211,8 @@
   for (const [t, L] of [['machado', 'lenhador'], ['escudo', 'guerreiro cacador arqueiro vigia carcereiro'], ['rede', 'pescador marinheiro mergulhador estivador'], ['fuso', 'tecelao pastor'], ['pote', 'oleiro cozinheiro taverneiro cervejeiro acougueiro curandeiro'], ['martelo', 'construtor mineiro ferreiro ourives foguista'], ['coa', 'agricultor coletor lavrador']]) for (const o of L.split(' ')) FERRAMENTA[o] = t;
   const ferramenta = q => FERRAMENTA[q.oficio] || TODAS[Math.floor(dado(q.id, 31) * TODAS.length)];
   Sa.estilo('asteca', { casa: casa(['tres-pedras', 'altar-miniaturas'], (S, K) => {
-    for (const q of S.itens) { if (q.kind === 'tres-pedras' && K.item(q, 'tres-pedras', { ajusta: 1, y: 0 }) && barro(S.b)) K.modelo('casa-comal', { p: loc(q, 0, 0, 0), ry: q.ry + dado(S.id, 6) * TAU }); if (q.kind !== 'altar-miniaturas' || !K.item(q, 'altar-miniaturas', { y: 0 })) continue; const M = G.Nobre3D.modelo(S.povo, 'altar-miniaturas'), A = (M && M.anc) || {}, L = As.nascidos(S.b), LUGAR = [2, 1, 3, 4, 5, 6, 7];
-      L.forEach((c, i) => { const a = A['apoio' + LUGAR[i]], v = pessoa(c.id); if (a) K.modelo('casa-miniatura-' + ferramenta(c), { p: loc(q, a[0], a[1] + 0.0005, a[2]), ry: q.ry + (dado(c.id, 8) - 0.5) * 0.5, k: 0.74 + 0.26 * Math.min(1, (v ? v.age : 20) / 20) + 0.10 * dado(c.id, 7) }); }); } }, b => (barro(b) ? 'b' : '') + As.nascidos(b).map(q => q.id + ferramenta(q)[0]).join()) });
+    for (const q of S.itens) { if (q.kind === 'tres-pedras' && K.item(q, 'tres-pedras', { ajusta: 1, y: 0 }) && barro(S.b)) K.modelo('casa-comal', { p: loc(q, 0, 0, 0), ry: q.ry + dado(S.id, 6) * TAU }); if (q.kind !== 'altar-miniaturas' || !K.item(q, 'altar-miniaturas', { y: 0 })) continue; const M = G.Nobre3D.modelo(S.povo, 'altar-miniaturas'), A = (M && M.anc) || {}, N = As.nascidos(S.b), L = N.length ? N : [As.dono(S.b)], LUGAR = [2, 1, 3, 4, 5, 6, 7];
+      L.forEach((c, i) => { const a = A['apoio' + LUGAR[i]], v = pessoa(c.id); if (a) K.modelo('casa-miniatura-' + ferramenta(c), { p: loc(q, a[0], a[1] + 0.0005, a[2]), ry: q.ry + (dado(c.id, 8) - 0.5) * 0.5, k: 0.74 + 0.26 * Math.min(1, (v ? v.age : 20) / 20) + 0.10 * dado(c.id, 7) }); }); } }, b => { const N = As.nascidos(b); return (barro(b) ? 'b' : '') + (N.length ? N : [As.dono(b)]).map(q => q.id + ferramenta(q)[0]).join(); }) });
   Sa.estilo('nordico', { casa: casa(['poste-entalhado'], (S, K) => { let i = As.forma(S.b, 4); const P = S.p.quadro && S.p.quadro.postos, outro = 1 + As.forma(S.b, 3, 1); let n = 0; // (the two posts never the same carving)
     for (const q of S.itens) if (q.kind === 'poste-entalhado') { const j = (i + (n++ ? outro : 0)) % 4; if (K.item(q, 'poste-entalhado-' + j, { k: [As.gordo(q.h), q.h / 1.85, As.gordo(q.h)], y: 0 }) && (P ? P.ganchos === q.id : n === 2)) K.modelo('casa-ganchos', { p: loc(q, 0, 0, 0), ry: q.ry, k: [As.gordo(q.h), 1, As.gordo(q.h)] }); } }) });
   Sa.estilo('classico', { casa: casa(['plataforma', 'parede-maos'], (S, K) => { for (const q of S.itens) { if (q.kind === 'plataforma') K.item(q, 'plataforma', { ajusta: 1, y: 0 }); if (q.kind === 'parede-maos') K.item(q, 'parede-maos', { ajusta: 1, y: 0 }); } }) });
