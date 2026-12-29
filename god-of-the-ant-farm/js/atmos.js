@@ -107,7 +107,9 @@
   };
   // ------------------------------ the light behind the window ------------------------------
   // how many are awake inside; a window is lit — by night, the view's own measure of it — only with someone awake behind it
-  At.awake = b => { const e = b && census().ins.get(b.id); return e ? e.awake : 0; };
+  // (At.cena: the building where the two of «A gente nova» stand, awake by its fire, while their scene is drawn — js/gente-cena.js, D-1438; 0 for ever else —: they are nobody of the world, and the hall burns for them as for whoever is up in it)
+  At.cena = 0;
+  At.awake = b => { const e = b && census().ins.get(b.id); return (e ? e.awake : 0) + (b && At.cena && b.id === At.cena ? 2 : 0); };
   At.inside = b => { const e = b && census().ins.get(b.id); return e ? e.n : 0; };
   At.lit = b => !!b && !!b.built && b.type !== 'ruin' && At.awake(b) > 0 && !dark(b);
   // the kept fire of a temple (D-1296): the town's priest — free and at home: not in chains, not in jail, not at sea — feeds it at dusk and it burns the

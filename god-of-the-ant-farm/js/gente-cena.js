@@ -54,7 +54,7 @@
   };
   // everything of the scene taken out of the game: the two, their pictures and their light, the doors held
   function larga(eu) {
-    desmonta(eu); if (eu.motor) { const r = R3(), cam = r.camera(); r.palco = null; r.cala(false); G.People3D.cena = null; if (cam) cam.layers.disable(9); if (eu.casa || !eu.dentro) { G.People3D.clear(); refaz3x3(eu); } }
+    desmonta(eu); if (eu.motor) { const r = R3(), cam = r.camera(); r.palco = null; r.cala(false); G.People3D.cena = null; G.Atmos.cena = 0; if (cam) cam.layers.disable(9); if (eu.casa || !eu.dentro) { G.People3D.clear(); refaz3x3(eu); } }
     for (const [o, n, f] of eu.ouve || []) o.removeEventListener(n, f, true); eu.ouve = []; if (eu.quer) { eu.quer.no(new Error('saiu')); eu.quer = null; }
   }
   // (what a graphics card holds of them, given back: the pictures and the matters the stage listed, those the shades and the neck made besides, the shapes and their lighter twins)
@@ -122,7 +122,8 @@
     const L = LUGARES[eu.onde], S = G.S, TL = G.Space.TILE; let b = null; for (const x of S.buildings.values()) if (x.type === 'palacio' && x.style === POVO) { b = x; break; } const p = b && G.Space.planNow(b); if (!p) throw falta('Neste mundo não há o palácio grego.');
     let o, y; if (eu.onde === 'salao') { const m = p.rooms.find(q => q.fn === 'trono'), s = m && G.Sala3D.sala(b, p, m); if (!s) throw falta('Este palácio não tem o salão do trono.'); o = s.o; y = s.yaw; } else { const D = FR[p.side]; y = Math.atan2(D[0], D[1]); o = [b.x * TL + b.w * TL / 2, 0, b.y * TL + b.h * TL / 2]; }
     const [x, z] = L.em, X = o[0] + Math.cos(y) * x + Math.sin(y) * z, Z = o[2] - Math.sin(y) * x + Math.cos(y) * z; eu.b = b; eu.p = p; eu.pe = [X, eu.onde === 'salao' ? o[1] : G.Space.footAt(X / TL, Z / TL), Z]; eu.vira = y + L.gira * RAD; eu.livre = null;
-    if (Math.abs(S.time * 24 - L.hora) > 0.01) { G.Passeio.hora(L.hora); if (eu.onde === 'salao') G.Build3D.insideClear(); refaz3x3(eu); } R3().palco = { b: eu.onde === 'salao' ? b.id : 0 }; await quadro(); vivo();
+    const casa = eu.onde === 'salao' ? b.id : 0, acende = G.Atmos.cena !== casa; G.Atmos.cena = casa; // (two people awake in the hall: its fires burn for them, D-164)
+    if (acende || Math.abs(S.time * 24 - L.hora) > 0.01) { G.Passeio.hora(L.hora); if (casa) G.Build3D.insideClear(); refaz3x3(eu); } R3().palco = { b: casa }; await quadro(); vivo();
   }
   function refaz3x3(eu) { if (!eu.pe) return; const t = G.Space.TILE, x = eu.pe[0] / t, y = eu.pe[2] / t; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) R3().refreshAt(x + i * 16, y + j * 16); } // (the windows are the hour's, and the clock stands still)
   // what is still missing of the place, in the order it comes: { n: how many of the steps are done, de }
