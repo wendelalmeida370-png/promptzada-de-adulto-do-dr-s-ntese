@@ -2853,7 +2853,7 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 // das mesas da taverna (G.Taverna.briga: o empurrão e os punhos, o taverneiro que põe para fora), e em outro prédio nenhuma — nunca a luta
 // da rua (o G.Convivio.agride, cuja tarefa de combate punha quem estava à mesa na porta, para lutar com o corpo lá dentro)
 { const sv = (src['soc-verbos.js'] || []).join('\n');
-  if (!/const hits = \(o, me\) => \(o\.inside \? !!\(room\(o, me\) && adult\(o\) && G\.Taverna && G\.Taverna\.briga && G\.Taverna\.briga\(o, me\)\) : /.test(sv)) fails.push('a briga de dentro é a das mesas: o hits do soc-verbos.js leva quem está dentro à luta da rua (L-2173)'); }
+  if (!/const hits = \(o, me\) => \(o\.inside \? !!\(room\(o, me\) && G\.Vg\.grown\(o\) && G\.Vg\.grown\(me\) && G\.Taverna && G\.Taverna\.briga && G\.Taverna\.briga\(o, me\)\) : /.test(sv)) fails.push('a briga de dentro é a das mesas: o hits do soc-verbos.js leva quem está dentro à luta da rua (L-2173)'); }
 // 449. "o corpo fica no assento" (I, L-2177): cortar o ato do corpo sentado (um verbo pedido no meio de um gole) não o põe «no chão» — o
 // Av.cancelAct do avatar.js guarda o 'seat'; posto no chão, o passo do lugar não rodava mais, e levantar não soltava o lugar no mundo
 { const av = (src['avatar.js'] || []).join('\n');
@@ -4187,5 +4187,28 @@ for (const f of ['body3d.js', 'fauna3d.js']) { const t = inteiro(f); if (t && /\
 // 537. "o corte do pátio não fica de fora" (L-2287): os cortes de um prédio aberto entram no sombreador pelo B3.cutsNear — os mais perto do olho quando não cabem todos —,
 // nunca pela ordem da lista, em que o do pátio é o último
 { const b3 = (src['build3d.js'] || []).join('\n'); if (!/of B3\.cutsNear\(o\.cuts, CUT_MAX - boxes\.length, focus\)/.test(b3) || /of o\.cuts\) if \(boxes\.length < CUT_MAX\)/.test(b3)) fails.push('o corte do pátio não fica de fora: o build3d.js põe os cortes de um prédio pela ordem da lista (B3.cutsNear)'); }
+// 1580. "a regra dos dezoito: uma porta para o cativo e uma para a cela" (D-2140): só o Wr.enslave (war.js) escreve um v.captive novo, só o arrest (crime.js) põe
+// alguém na cela, e a primeira linha de cada um pergunta se a pessoa já cresceu (G.Vg.grown)
+{ const corpo = (f, ini) => { const L = (src[f] || []).map(semC); const i = L.findIndex(l => l.includes(ini)); return i < 0 ? '' : L.slice(i + 1, i + 3).find(l => l.trim()) || ''; };
+  for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l);
+    if (/\.captive\s*=\s*\{/.test(c) && !(f === 'war.js' && /Wr\.enslave = /.test((src[f][k - 1] || '') + (src[f][k - 2] || '')))) fails.push(`a regra dos dezoito: ${f}:${k + 1} faz um cativo por fora do G.War.enslave (D-2140): ${l.trim().slice(0, 100)}`);
+    if (/\.jail\s*=\s*(?!=|0\b|null\b)/.test(c) && !(f === 'crime.js') && !/^\s*J\.jail = function/.test(c)) fails.push(`a regra dos dezoito: ${f}:${k + 1} põe alguém na cela por fora do arrest do crime.js (D-2140): ${l.trim().slice(0, 100)}`); });
+  if (!/if \(!G\.Vg\.grown\(v\)\) return false;/.test(corpo('war.js', 'Wr.enslave = function'))) fails.push('a regra dos dezoito: o G.War.enslave não pergunta a idade na primeira linha (D-2140)');
+  if (!/if \(!G\.Vg\.grown\(th\)\) return paraCasa\(/.test(corpo('crime.js', 'function arrest('))) fails.push('a regra dos dezoito: o arrest do crime.js não pergunta a idade na primeira linha (D-2140)'); }
+// 1581. "a regra dos dezoito: nas suas portas não há idade escrita à mão" (D-2140): a guerra, o mar, a lei, o motim, a ordem, o rito, o jogo, a bebida e a luta do corpo perguntam ao
+// G.Vg.grown — um número de 10 a 18 comparado com a idade, nestas funções, é o buraco de antes
+{ const PORTAS = { 'war.js': ['Wr.capture = ', 'Wr.strike = ', 'Wr.conquer = ', 'function captivesTick('], 'wars.js': ['function canServe('], 'siege.js': ['function equip('], 'naval.js': ['function board2('], 'justice.js': ['J.sentence = ', 'J.jail = '],
+    'riots.js': ['Ri.start = ', 'Ri.run = '], 'secrets.js': ['function join(', 'Sc.silence = '], 'crime.js': ['function desperate('], 'act-taverna.js': ['T.pick = ', 'T.urge = ', 'function listen(', 'function game(', 'T.order = ', 'T.bite = ', 'function serve('],
+    'jogo-dados.js': ['  function free(', 'JD.verbo = '], 'cartas-mesa.js': ['function olhos(', 'function mesas(', 'function quemJoga(', 'C.podeCorpo = '], 'jogos-casa.js': ['JC.querComprar = '], 'taverna-festa.js': ['function bardsOf(', 'function moreBards(', 'TF.bardoDe = ', 'function match('],
+    'combate.js': ['Cb.strike = ', 'function wound(', 'Cb.wouldDuel = '], 'citygifts.js': ['function updateWine('], 'soc-vida.js': ['C.agride = ', 'C.grudge = '] };
+  for (const f in PORTAS) for (const ini of PORTAS[f]) { const L = src[f] || []; const i = L.findIndex(l => l.includes(ini)); if (i < 0) { fails.push(`a regra dos dezoito: ${f} já não tem a porta «${ini.trim()}» (D-2140): a regra 1581 precisa do nome novo dela`); continue; } const m0 = L[i].match(/^\s*/)[0].length; let j = i + 1; if (!/[;}]\s*(\/\/.*)?$/.test(L[i]) || /\{\s*(\/\/.*)?$/.test(L[i])) while (j < L.length && !(L[j].trim() && L[j].match(/^\s*/)[0].length <= m0)) j++;
+    let pede = false; for (let k = i; k < j; k++) { const c = semC(L[k]); if (/\bgrown\(|\bmenor\(/.test(c)) pede = true; const q = c.match(/\bage\s*(?:<|>=|>|<=)\s*(1[0-8])\b/); if (q && f !== 'soc-vida.js') fails.push(`a regra dos dezoito: ${f}:${k + 1}, na porta «${ini.trim()}», compara a idade com ${q[1]} em vez de perguntar ao G.Vg.grown (D-2140)`); }
+    if (!pede) fails.push(`a regra dos dezoito: ${f}, a porta «${ini.trim()}» não pergunta ao G.Vg.grown (D-2140)`); } }
+// 1582. "a regra dos dezoito: a última porta" (D-2140): quem não cresceu não é ferido por mão de gente (Vg.damage, antes de a vida descer; o escudo do corpo do possess.js só recebe o que
+// passa por ela), e nenhuma bebida entra nele (G.Ebrio.dose, antes do estômago)
+{ const vg = (src['villagers.js'] || []).map(semC).join('\n'), eb = (src['embriaguez.js'] || []).map(semC).join('\n'), ps = (src['possess.js'] || []).map(semC).join('\n');
+  const d = vg.indexOf('Vg.damage = function'), n = vg.indexOf('Vg.deGente(cause, by) && !Vg.grown(v)', d), h = vg.indexOf('v.hp -= amt', d); if (d < 0 || n < 0 || h < 0 || n > h) fails.push('a regra dos dezoito: o Vg.damage deixa passar o golpe de gente em quem não cresceu (D-2140)');
+  const e = eb.indexOf('E.dose = function'), g = eb.indexOf('!G.Vg.grown(v)', e), s = eb.indexOf('v.ebrioG = ', e); if (e < 0 || g < 0 || g > s) fails.push('a regra dos dezoito: o G.Ebrio.dose põe bebida em quem não cresceu (D-2140)');
+  if (!/G\.Vg\.grown\(v\) \|\| !G\.Vg\.deGente\(cause, by\)/.test(ps)) fails.push('a regra dos dezoito: o escudo do corpo (possess.js) recebe o golpe de gente num corpo que não cresceu (D-2140)'); }
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
