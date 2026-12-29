@@ -10,6 +10,7 @@
 //   a5 a peça de cada povo, do pacote que vem sozinho: a receita põe na peça da planta o modelo do seu nome, dentro da caixa dela; e o estado da
 //      família manda — a idade do Gênio, a taça de quem está no mar, um busto por morto, uma miniatura por nascido —, e refaz a sala só quando muda
 //   a6 os riscos na madeira da porta: do lado de dentro, no batente que a folha não tapa, dentro do cômodo; no norte, na cara do poste para quem sai
+//   a7 onde cada lar arde: as brasas onde o modelo as tem, as línguas nascidas delas, a luz por cima e longe da parede, nunca dentro da alvenaria (L-2959)
 'use strict';
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..'));
 const T = require('./visual/tres-node.js'); const { G, M, THREE } = T.load({ extra: [], pacotes: false }); const As = G.CasaAssina, Sa = G.Sala3D, N = G.Nobre3D, L = G.Lar;
@@ -62,6 +63,16 @@ if (quer('a5')) { const POVOS = (process.env.POVOS || 'romano,egipcio,grego,aste
     if (povo === 'nordico') { const P = r.feitos.filter(q => /^poste-/.test(q[0])).map(q => q[0]); if (new Set(P).size !== 2 || !n0.includes('casa-ganchos')) mal.push('os dois postes iguais, ou sem os ganchos: ' + P.join()); muda = P.join(' e '); }
     if (j(nomes(fazer().feitos)) !== j(n0)) mal.push('a mesma casa, outra sala'); ok(`a5 ${povo}`, !mal.length && pecas >= itens.length, `${pecas} modelos, ${tri} triângulos; ${muda}${poucos([...new Set(mal)])}`); }
   Sa.povoDe = quem; N.want = g0.w; N.ready = g0.w; N.gen = g0.g; N.on = g0.on; N.estado = g0.e; N.nivel = g0.n; }
+
+// ------------------------------ where each hearth burns (L-2959) ------------------------------
+if (quer('a7')) { const L3 = G.Luz3D, MV = G.Movel3D, mal = [], nos = {}; let n = 0, casa = 0; for (const k of Object.keys(G.MOVEIS.packs).sort()) M.run(G.MOVEIS.packs[k].f); // (the furniture's packs, by the proof's own hand)
+  for (const b of casas()) { const p = G.Interiors.plan(b); if (!p || !p.ok) continue; casa++; const look = MV.look(b); for (const it of p.items) { if (!it.fire || L3.LEITO[it.kind]) continue; const mv = MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : ''), A = mv ? MV.anchorsOf(mv) : [], q = L3.boca(it, mv ? mv.name : '', A), qual = `${b.type}#${b.id} (${look.civ}) ${it.kind}`; n++; nos[it.kind] = (nos[it.kind] || 0) + 1;
+      if (!mv) { mal.push(`${qual}: sem modelo`); continue; } if (!q) { // (nobody says it — a brazier —: it burns at the middle of the piece, 0.3 under its rim, as build3d's chamaDe draws it; and there its coals have to be)
+        const c = A.find(a => a.k === 'fogo'), pe = Math.min(it.h, 0.6) - 0.3; if (!c || Math.hypot(c.x, c.z) > 0.05 || Math.abs(c.y - pe) > 0.12) mal.push(`${qual}: ninguém diz onde ele arde, e as brasas não estão no meio (${c ? [c.x, c.y, c.z].map(v => v.toFixed(2)) : 'sem âncora'}; o pé da chama a ${pe.toFixed(2)})`); continue; }
+      // (its coals where the model has its embers; its tongues born of them, inside the piece; its light over the coals or before the mouth, and a step off the wall behind it: never in the masonry)
+      const f = A.find(a => a.k === 'fogo'), [x, y, z, w, d] = q.leito; if (f && Math.hypot(f.x - x, f.z - z) + Math.abs(f.y - y) > 0.05) mal.push(`${qual}: as brasas a ${(Math.hypot(f.x - x, f.z - z) * 100).toFixed(0)} cm das do móvel`); for (const c of q.chamas) if (Math.abs(c[0] - x) > w / 2 + 0.06 || Math.abs(c[2] - z) > d / 2 + 0.06 || Math.abs(c[1] - y) > 0.13 || Math.abs(c[0]) > it.w / 2 || Math.abs(c[2]) > it.d / 2 + 0.05) mal.push(`${qual}: uma língua fora das brasas`);
+      if (f && (q.luz[1] < y + 0.15 || (it.wall && q.luz[2] + it.d / 2 < 0.45))) mal.push(`${qual}: a luz a ${((q.luz[2] + it.d / 2) * 100).toFixed(0)} cm da parede, ${((q.luz[1] - y) * 100).toFixed(0)} acima das brasas`); } }
+  ok('a7 o fogo de cada lar', !mal.length && n > 60, `${n} lares em ${casa} casas (${Object.entries(nos).map(q => q.join(' ')).join(', ')})${poucos([...new Set(mal.map(t => t.replace(/^\S+ /, '')))])}`); }
 
 // ------------------------------ the bad cases (last: the world is changed by them) ------------------------------
 if (quer('a3')) { const mal = [], b = casas().find(q => { const F = L.familias(q)[0]; return F && !alugada(q) && As.colunas(q).length && F.gente.some(i => { const v = S.villagers.get(i); return v && v.age < 14 && L.riscos(q)[i]; }) && F.gente.length > 2; });
