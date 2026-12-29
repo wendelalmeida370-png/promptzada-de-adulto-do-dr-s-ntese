@@ -1,7 +1,7 @@
 // miudezas: o que os dois usam e levam além da lã (o pacote é do miudezas.py) — dele, as botas de vaca com as correias, as faixas das canelas e o
 // anel de ferro; dela, os sapatos de cabra, a agulha de osso no coque, os brincos e o fio de contas. Um material só para tudo, com três imagens (a
 // cor; o relevo com o céu que cada ponto vê; a aspereza, o metal e a poeira). O vidro não tem imagem nem malha: de cada conta (e de cada gota) vai um disco
-// virado para quem olha, e o programa atravessa-a como a luz faz — entra, tinge-se pelo caminho, junta-se na parede do outro lado e brilha lá dentro.
+// virado para quem olha, e o programa atravessa-a como a luz faz — entra, tinge-se pelo caminho e junta-se do lado de lá: uma meia-lua acesa na beira.
 // A barra da túnica faz sombra no pé (a segunda sombra do palco não chega ao chão): a sua forma é perguntada à própria lã. No chão, por baixo das
 // solas, uma folha que só escurece. Os brincos balançam: um pêndulo que responde à cabeça do instante — e de há pouco —, sem guardar nada.
 //   malhas: 'miudezas' (o que assenta no corpo: calçado, faixas, contas), 'miudezas-anel', 'miudezas-cabeca' (rígida: agulha e brincos), 'miudezas-chao'
@@ -69,7 +69,7 @@ uniform vec3 mzLeite;
 uniform vec4 mzGt;
 // mzGt: the drop — its ball, how far over its middle that ball is, the small ball of its neck, and where. mzHem: the hem of the tunic, by the hour of its circle: how far out, how high; mzHc: its middle (x, z), 1 where there is one, how high the ground is. mzMundo3: from the world's ways to the person's. mzVd: the glasses
 float mzAO, mzRug, mzMet, mzPel, mzPed, mzLit, mzCam, mzGl;
-vec3 mzU, mzS, mzNo;
+vec3 mzS, mzNo;
 vec3 mzAbs;
 float mzH3( vec3 p ) { p = fract( p * 0.3183099 + vec3( 0.71, 0.113, 0.419 ) ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
 float mzR3( vec3 x ) { vec3 i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( mix( mzH3( i ), mzH3( i + vec3( 1, 0, 0 ) ), f.x ), mix( mzH3( i + vec3( 0, 1, 0 ) ), mzH3( i + vec3( 1, 1, 0 ) ), f.x ), f.y ), mix( mix( mzH3( i + vec3( 0, 0, 1 ) ), mzH3( i + vec3( 1, 0, 1 ) ), f.x ), mix( mzH3( i + vec3( 0, 1, 1 ) ), mzH3( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z ); }
@@ -91,6 +91,8 @@ float mzBarra( vec3 l ) {
 	for ( int i = 0; i < 2; i ++ ) { t = max( h - vMp.y, 0.0 ) / l.y; c = q + l.xz * t; an = fract( atan( c.x, c.y ) / 6.2831853 ) * 24.0; int a = int( an ); vec2 b = mix( mzHem[ a % 24 ], mzHem[ ( a + 1 ) % 24 ], fract( an ) ); r = b.x; h = b.y; }
 	if ( vMp.y > h ) return 0.0; return smoothstep( - 0.004 - 0.045 * t, 0.004 + 0.045 * t, length( c ) - r );
 }
+// (a ball of glass gathers what comes the way l on the side away from it: a crescent along its edge; what comes from behind goes straight through)
+float mzJunta( vec3 n, vec3 v, vec3 l ) { float c = dot( l, v ); vec3 p = l - v * c; float s = length( p ); return smoothstep( 0.66, 1.36, length( n - v * dot( n, v ) - p / max( s, 0.05 ) * 0.42 ) ) * s + max( - c, 0.0 ) * 0.8 * saturate( dot( n, v ) ); }
 float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatrix ).xyz ); }
 `;
   // the matter, before the light
@@ -103,8 +105,8 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 		vec3 P; if ( vMq < 13.5 ) { float q2 = dot( vMr.zw, vMr.zw ); if ( q2 > 1.0 ) discard; vec3 e, f1, f2; mzBase( vMd, vMe.xyz, vMr.x, vMr.y, e, f1, f2 ); vec3 u = f1 * vMr.z + f2 * vMr.w + e * sqrt( max( 1.0 - q2, 0.0 ) ); mzNo = normalize( mzBola( u ) ); P = u * vMr.x + vMe.xyz * dot( vMe.xyz, u ) * ( vMr.y - vMr.x ); } else { vec3 rd = - normalize( vViewPosition ); float d = 1.0, s = 0.0; P = vMd - rd * vMr.y * 1.5; for ( int i = 0; i < 24; i ++ ) { d = mzGota( P, vMe.xyz, mzNo ); if ( d < 4e-6 || s > vMr.y * 3.2 ) break; P += rd * d; s += d; } if ( d > 4e-5 ) discard; }
 		int k = int( vMe.w + 0.5 ); vec4 vd = mzVd[ k ]; mzAbs = vd.xyz; mzLit = vd.w; mzGl = 1.0; mzAO = 0.9; mzRug = 0.16; mzMet = 0.0; mzPel = 0.0;
 		// (the grain is of the wheel: it is a hair out of true, and its skin has gone a little dull in the ground of a pocket)
-		vec3 V = normalize( vViewPosition ), t = refract( - V, mzNo, 0.66 ), u = mzBola( P ), w = mzBola( t ); float A = dot( w, w ), B = dot( u, w ), C = min( dot( u, u ) - 1.0, 0.0 ); mzCam = max( ( - B + sqrt( max( B * B - A * C, 0.0 ) ) ) / A, 0.0 ); mzU = normalize( u + w * mzCam ); vec3 sa = normalize( mzBola( mzU ) ); mzC = mzLeite;
-		if ( vMq > 13.5 ) { vec3 n; float s = 0.0; P -= mzNo * 2e-5; for ( int i = 0; i < 12; i ++ ) { float d = - mzGota( P + t * s, vMe.xyz, n ); if ( d < 4e-6 ) break; s += d; } mzCam = s; mzU = normalize( mzBola( P + t * s ) ); sa = n; }
+		vec3 V = normalize( vViewPosition ), t = refract( - V, mzNo, 0.66 ), u = mzBola( P ), w = mzBola( t ); float A = dot( w, w ), B = dot( u, w ), C = min( dot( u, u ) - 1.0, 0.0 ); mzCam = max( ( - B + sqrt( max( B * B - A * C, 0.0 ) ) ) / A, 0.0 ); vec3 sa = normalize( mzBola( normalize( u + w * mzCam ) ) ); mzC = mzLeite;
+		if ( vMq > 13.5 ) { vec3 n; float s = 0.0; P -= mzNo * 2e-5; for ( int i = 0; i < 12; i ++ ) { float d = - mzGota( P + t * s, vMe.xyz, n ); if ( d < 4e-6 ) break; s += d; } mzCam = s; sa = n; }
 		// (and out on the other side, bent once more: a ball of glass shows the day at its foot and the ground at its head)
 		mzS = refract( t, - sa, 1.515 ); if ( dot( mzS, mzS ) < 0.5 ) mzS = reflect( t, sa );
 	} else if ( vMq > 3.5 && vMq < 4.5 || vMq > 11.5 ) {
@@ -132,8 +134,8 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 	if ( gpLuz.w > 0.5 && mzMet < 0.5 ) mzL = mix( mzL, vec3( dot( mzL, vec3( 0.30, 0.59, 0.11 ) ) ) * 0.94, 0.32 );
 	#endif
 	if ( mzGl > 0.5 ) {
-		// (it goes in on the lamp's side, and the ball of glass gathers it on the wall opposite: that is where a bead burns)
-		vec3 lu = normalize( mzBola( directLight.direction ) ); float ju = exp( ( - dot( mzU, lu ) - 1.0 ) * 3.6 ), ca = mzCam + vMr.x * ( 1.0 - 0.55 * dot( mzU, - lu ) ); vec3 den = exp( - mzAbs * ca ) * ( 0.05 + 1.0 * ju ) * 0.30;
+		// (it goes in on the lamp's side, and the glass gathers it on the other: that is where a bead burns)
+		vec3 den = exp( - mzAbs * ( vMr.x * 1.6 + 0.35 * mzCam ) ) * ( 0.10 + 2.3 * mzJunta( geometryNormal, geometryViewDir, directLight.direction ) ) * 0.27;
 		float dw = saturate( ( mzNL + 0.35 ) / 1.35 ); vec3 lei = mzLeite * dw * dw * 0.92 * RECIPROCAL_PI; reflectedLight.directDiffuse += mzL * mix( den, lei, mzLit );
 	} else {
 		float w = mzPel > 0.02 ? 0.10 + 0.14 * mzPel : 0.08, d = saturate( ( mzNL + w ) / ( 1.0 + w ) ); d *= d * mix( 1.0, 1.0 / max( d, 0.25 ), 0.55 );
@@ -161,14 +163,14 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
 		vec3 mu = em * mix( vec3( 0.42, 0.38, 0.34 ), vec3( 1.55 ) + 1.1 * pow( saturate( 1.0 - abs( r.y - 0.25 ) ), 6.0 ), smoothstep( li - la, li + la, r.y ) );
 		if ( mzGl > 0.5 ) {
 			// (what is seen through it: the neck, if the way through meets it — a drop hangs free of it, and takes the day from behind —, the shoulders below, the day)
-			vec3 f = ( vec4( mzS, 0.0 ) * viewMatrix ).xyz, q = mzMundo3 * f, dia = irr;
+			vec3 f = ( vec4( mzS, 0.0 ) * viewMatrix ).xyz, q = mzMundo3 * f, dia = irr, alto = irr, dz = normalize( vec3( 0.0, 1.0, 0.0 ) + ( gpLuz.w < 0.5 ? gpLuz.xyz * 0.8 : vec3( 0.0 ) ) );   // (dz: where the sky is brightest, over the side of the sun)
 			#ifdef MZ_LUZ
-			dia = gpCeu( f ) * RECIPROCAL_PI;
+			dia = gpCeu( f ) * RECIPROCAL_PI; alto = gpCeu( dz ) * RECIPROCAL_PI;
 			#endif
-			vec2 o = vMp.xz + vec2( 0.0, 0.015 ); float a = max( dot( q.xz, q.xz ), 1e-4 ), b = dot( o, q.xz ), pe = b < 0.0 ? smoothstep( -0.0006, 0.0006, b * b / a - dot( o, o ) + 0.0034 ) : 0.0; pe = max( pe, vMq > 13.5 ? smoothstep( -0.15, -0.60, q.y ) : smoothstep( 0.35, -0.25, q.y ) );
-			vec3 at = mix( dia * mix( vec3( 0.42, 0.38, 0.34 ), vec3( 1.5 ), smoothstep( -0.25, 0.30, f.y ) ), irr * vec3( 0.55, 0.36, 0.27 ), pe ) * exp( - mzAbs * mzCam ) * 0.70;
-			at += irr * exp( - mzAbs * ( mzCam + vMr.x * 0.4 ) ) * 0.95 * exp( - ( 1.0 + dot( mzU, ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) ) * 1.5 );   // (the sky comes in by its head and is gathered in its foot)
-			reflectedLight.indirectDiffuse = mix( at, irr * mzLeite * 0.95, mzLit ) * mix( 1.0, 0.72, smoothstep( 0.6, - 0.8, ( vec4( mzNo, 0.0 ) * viewMatrix ).y ) ); reflectedLight.indirectSpecular = mu * fr;
+			vec2 o = vMp.xz + vec2( 0.0, 0.015 ); float a = max( dot( q.xz, q.xz ), 1e-4 ), b = dot( o, q.xz ), pe = b < 0.0 ? smoothstep( -0.0022, 0.0022, b * b / a - dot( o, o ) + 0.0034 ) * smoothstep( 0.95, 0.55, f.y ) * 0.7 : 0.0; pe = max( pe, vMq > 13.5 ? 0.75 * smoothstep( 0.05, -0.75, q.y ) : smoothstep( 0.35, -0.25, q.y ) );
+			vec3 at = mix( dia * 0.62, irr * vec3( 0.50, 0.36, 0.28 ), pe ) * exp( - mzAbs * mzCam ) * 0.70;
+			at += alto * exp( - mzAbs * ( vMr.x * 1.8 + 0.35 * mzCam ) ) * 2.1 * mzJunta( mzNo, geometryViewDir, ( viewMatrix * vec4( dz, 0.0 ) ).xyz ); at *= 1.0 - 0.45 * pow( 1.0 - nv, 3.0 );   // (the sky comes in by its head and is gathered along its foot; and the very edge shows the dark of the sides)
+			reflectedLight.indirectDiffuse = mix( at, irr * mzLeite * 0.95 * mix( 1.0, 0.72, smoothstep( 0.6, - 0.8, ( vec4( mzNo, 0.0 ) * viewMatrix ).y ) ), mzLit ); reflectedLight.indirectSpecular = mu * fr;
 		} else {
 			vec3 al = min( material.diffuseColor, vec3( 0.9 ) ), mb = max( vec3( 0.06 + 0.94 * mzAO ), ( ( mzAO * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * mzAO + ( 2.7552 * al + 0.6903 ) ) * mzAO ); reflectedLight.indirectDiffuse = irr * material.diffuseColor * mb;
 			if ( mzPed > 0.02 ) reflectedLight.indirectDiffuse = mzPed * irr * mzAO * mix( vec3( 0.062, 0.0075, 0.0045 ), vec3( 0.34, 0.040, 0.010 ), smoothstep( -0.22, 0.34, dot( geometryNormal - normalize( vNormal ), ( viewMatrix * vec4( 0.0, -1.0, 0.0, 0.0 ) ).xyz ) ) );   // (the stone: dark where the sky goes in, and lit from within on the side below)
