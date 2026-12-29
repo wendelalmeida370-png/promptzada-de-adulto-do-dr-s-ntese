@@ -215,11 +215,11 @@ def cesta(M, x, z, r, h, y=0.0, seg=14, voltas=7, boca=1.12, part='palha', faixa
     if aberta: torno(M, dentro, [(y + h, raio(1.0) - 0.008), (y + h * 0.45, raio(0.45) - 0.012), (y + h * 0.45, 0.0001)], seg=seg, x=x, z=z, cap0=False, cap1=False, oval=oval)
 
 # ------------------------------ cords ------------------------------
-def corda(M, pts, r=0.006, n=8, part='palha', seg=5, reta=False):
-    """a cord along the points"""
-    tubo(M, part, pts if reta else curva(pts, n if M.lod == 0 else 4), r, seg=seg if M.lod == 0 else 4, chao=None)
+def corda(M, pts, r=0.006, n=8, part='corda', seg=5, reta=False):
+    """a cord along the points: of bast or tow, grey and dull — of straw it was a wire of gold by the fire (L-2959o)"""
+    tubo(M, part, pts if reta else curva(pts, n if M.lod == 0 else 4), r * 1.25, seg=seg if M.lod == 0 else 4, chao=None)
 
-def no(M, x, y, z, r=0.012, part='palha'): ovo(M, part, x, y, z, r, r * 0.85, seg=6, nv=4)
+def no(M, x, y, z, r=0.012, part='corda'): ovo(M, part, x, y, z, r, r * 0.85, seg=6, nv=4)
 
 # ------------------------------ the bed of a fire ------------------------------
 def cinza(M, x0, x1, z0, z1, y, seed=0, h=0.035, brasa=0.55, n=6, redonda=False):

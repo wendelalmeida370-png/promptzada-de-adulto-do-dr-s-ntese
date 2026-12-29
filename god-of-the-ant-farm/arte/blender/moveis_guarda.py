@@ -90,12 +90,12 @@ def jarros(style):
     def barricas(M, w, d, h):
         # (the northerner's: a cask of split staves bound with withies, a tub half its height with a board on it, a pail on its cord; birch, ash and willow, and no iron)
         x0 = -w / 2; k = w / 0.90; H = 0.70; f = lambda y: 0.192 + 0.024 * math.sin(math.pi * y / H); X, Z = x0 + 0.225 * k, -0.01; M.at(X, 0, Z); aduelas(M, 'madeira', H, f, n=12, t=0.02, rings=4, part_dentro='madeira2'); fundo_tabuas(M, 'madeira', 0.175, H - 0.02, n=3)
-        for y in (0.10, 0.155, 0.52, 0.575) if M.lod == 0 else (): r = f(y) + 0.005; tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, y, math.sin(TAU * i / 12) * r) for i in range(12)], 0.011, seg=4, closed=True, chao=None)
+        for y in (0.10, 0.155, 0.52, 0.575) if M.lod == 0 else (): r = f(y) + 0.004; tubo(M, 'madeira2', [(math.cos(TAU * i / 12) * r, y, math.sin(TAU * i / 12) * r) for i in range(12)], 0.0135, seg=4, closed=True, chao=None)
         M.pop(); H2 = 0.37; g = lambda y: 0.188 - 0.05 * y; X2, Z2 = w / 2 - 0.235 * k, -0.03; M.at(X2, 0, Z2, ry=0.4); aduelas(M, 'madeira2', H2, g, n=12, t=0.018, rings=3, part_dentro='madeira2', aberto=False, chime=0.03)
-        for y in (0.07, 0.26) if M.lod == 0 else (): r = g(y) + 0.005; tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, y, math.sin(TAU * i / 12) * r) for i in range(12)], 0.011, seg=4, closed=True, chao=None)
+        for y in (0.07, 0.26) if M.lod == 0 else (): r = g(y) + 0.004; tubo(M, 'madeira2', [(math.cos(TAU * i / 12) * r, y, math.sin(TAU * i / 12) * r) for i in range(12)], 0.0135, seg=4, closed=True, chao=None)
         M.pop(); prancha(M, 'madeira', (X2 - 0.20, H2 + 0.026, Z2 - 0.055), (X2 + 0.185, H2 + 0.024, Z2 - 0.045), 0.15, 0.022, seed=9, viva=0.014, n=4); prancha(M, 'madeira', (X2 - 0.185, H2 + 0.024, Z2 + 0.10), (X2 + 0.2, H2 + 0.03, Z2 + 0.095), 0.135, 0.022, seed=10, viva=0.012, n=4)
         X3, Z3 = 0.03 * k, 0.135; H3 = 0.20; e = lambda y: 0.078 + 0.09 * y; M.at(X3, 0, Z3); aduelas(M, 'madeira', H3, e, n=10, t=0.013, rings=2, part_dentro='madeira2', aberto=True); r = e(0.13) + 0.004
-        if M.lod == 0: tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, 0.13, math.sin(TAU * i / 12) * r) for i in range(12)], 0.009, seg=4, closed=True, chao=None)
+        if M.lod == 0: tubo(M, 'madeira2', [(math.cos(TAU * i / 12) * r, 0.13, math.sin(TAU * i / 12) * r) for i in range(12)], 0.011, seg=4, closed=True, chao=None)
         corda(M, [(-0.094, 0.185, 0), (-0.075, 0.28, 0.01), (0.0, 0.315, 0.02), (0.075, 0.28, 0.01), (0.094, 0.185, 0)], 0.008, n=8); M.pop()
         for x, y, z in ((X, H, Z), (X2, H2 + 0.03, Z2), (X3, H3, Z3)): M.anchor('boca', x, y, z, 0.14, 0.14)
         M.anchor('tampo', X, H - 0.018, Z, 0.24, 0.24); M.anchor('tampo', X2, H2 + 0.03, Z2, 0.26, 0.2)

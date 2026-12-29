@@ -31,7 +31,7 @@ MAOS = (dict(cor='#e9dfca', arcos=3, serpes='frente', oferta='ovos', lares=('rub
 PELOS = ('preto', 'cinza', 'branco')
 def _tintas():
     import cortejo as co
-    return dict(co.TINTAS, pele='#ab7048', panos=dict(marfim=('#f4ecda', .92), rubro=(ALMAGRE, .95), ocre=('#c8923f', .95), verde=('#7d8a55', .95), mar=('#8f9a78', .9)), cabelos=dict(co.TINTAS['cabelos'], preto=('#33261f', '#17100c', '#5a4638'), cinza=('#9a9084', '#5e564d', '#cfc6b8'), branco=('#efe8da', '#b3a895', '#ffffff')))
+    return dict(co.TINTAS, pele='#ab7048', panos=dict(toga=('#d3bb93', .95), marfim=('#f4ecda', .92), rubro=(ALMAGRE, .95), ocre=('#c8923f', .95), verde=('#7d8a55', .95), mar=('#8f9a78', .9)), cabelos=dict(co.TINTAS['cabelos'], preto=('#33261f', '#17100c', '#5a4638'), cinza=('#9a9084', '#5e564d', '#cfc6b8'), branco=('#efe8da', '#b3a895', '#ffffff')))
 
 
 def _serpe(M, L, larg, cor, ventre, escura, cab, s_):
@@ -88,7 +88,7 @@ def lararo(i):
     # the three: bodies of the game's own, dressed by the brush (relevo.figuras, gente.vulto)
     danca = dict(shRp=-2.70, elR=.75, shLp=.30, elL=.95, hipL=-.42, knL=.62, hipR=.38, knR=.55, lean=.05, neck=.12, grip=1, gripL=1); quieto = dict(shRp=-.95, elR=.65, shLp=-.35, elL=1.20, neck=-.04, grip=1, gripL=1); nua = np.broadcast_to(lin(hexa(q['cor'])), M.c.shape).copy()
     Fs = figuras([dict(id='l', gente='idle', t=.3, sp=0, fem=0, chao=0, pose=danca), dict(id='g', gente='idle', t=.6, sp=0, fem=0, chao=0, pose=quieto)], os.path.join(RASC, 'g-lar')); C = fg.Cena(M, nua); e = .212; chao = y2 + .012; cab = None
-    for s_, k, g in ((-1, 'l', dict(cor=q['lares'][0], cinto='marfim', capa='marfim', pelo='castanho', cab=dict(cabelo='crespo', fita=1), ouro=0)), (1, 'l', dict(cor=q['lares'][1], cinto='marfim', capa='marfim', pelo='castanho', cab=dict(cabelo='crespo', fita=1), ouro=0)), (0, 'g', dict(cor='marfim', cor3='marfim', cinto='rubro', cab=dict(cabelo='curto', barba=.30)))):
+    for s_, k, g in ((-1, 'l', dict(cor=q['lares'][0], cinto='marfim', capa='marfim', pelo='castanho', cab=dict(cabelo='crespo', fita=1), ouro=0)), (1, 'l', dict(cor=q['lares'][1], cinto='marfim', capa='marfim', pelo='castanho', cab=dict(cabelo='crespo', fita=1), ouro=0)), (0, 'g', dict(cor='toga', cor3='rubro', cinto='rubro', cab=dict(cabelo='curto', barba=.30)))):
         vs = [co.T_(ate=.50, seed=4 + i, manga=.36), co.K_(vento=.12, comp=.42, largo=.30, seed=5)] if s_ else [co.T_(ate=.92, seed=5), co.M_(seed=3)]; ee = e * (1.0 if s_ else 1.10); x = xc + s_ * .318; vira = s_ > 0
         V, J = ge.vulto(Fs[k], M.px * ee, vs, (0, 0), 0., 1., 'tres', vira); y = chao - V.y0 * ee - .02 * ee; T(M, lambda c, p: mo.oval(c, p, x, chao - .001, .075 if s_ else .062, .008), '#8a7a58', .5, .5); C.por(V, x, y, ee, .030, .005, co._roupa(g, PAN)); c = J['cab']; at = (x + c[0] * ee, y + c[1] * ee, c[2], ee * 1.14, vira)
         if s_: C.cabeca(ge.poe_camadas(ge.cabeca(**dict(g['cab'], seed=7 + s_)), *at), co._cara(g, PAN), ee)
@@ -523,9 +523,9 @@ def nordico():
         talha(M, q([(-.25, -.50), (.55, -.58), (1.30, -.62), (2.15, -.56), (2.75, -.62), (3.05, -.44), (2.70, -.26), (1.95, -.22), (1.10, -.10), (.2, 0)]), cor, .0070, r=.007); talha(M, q([(-.30, .45), (.45, .70), (1.05, .88), (1.60, .72), (2.20, .42), (2.80, .36), (3.20, .62), (3.50, .52), (3.52, .18), (3.10, .02), (2.30, .02), (1.50, -.02), (.80, -.10), (-.25, -.30)]), cor, .0088, r=.009)
         e = M.mascara(cheio(q([(.95, .30), (1.35, .52), (1.80, .30), (1.35, .20)]))); M.z = np.where(e > .5, .0052, M.z).astype(F32); M.c += (lin(hexa('#e2cfa0')) - M.c) * (e * .6)[..., None]; e = M.mascara(lambda c, p: mo.disco(c, p, *q([(1.36, .34)])[0], .12 * w)); M.z -= e * .004; M.c *= (1 - e * .8)[..., None]; e = M.mascara(tuf(q([(3.18, .44), (3.02, .34), (3.16, .24), (3.28, .34)]), [.09 * w, .10 * w, .04 * w])); M.z -= e * .0028; e = M.mascara(tuf(q([(.70, .62), (.35, .20), (.62, -.40)]), [.05 * w, .10 * w, .05 * w])); M.z -= e * .0024
     def campo(M):  # (the sunk field the carving stands in)
-        q = M.mascara(lambda c, p: c.drawRoundRect(__import__('skia').Rect.MakeLTRB(.010, y0, W - .010, y1), .016, .016, p)); M.z = np.where(q > .5, -.0060 + M.z * .3, M.z).astype(F32); M.c *= (1 - q * .48)[..., None]
+        q = M.mascara(lambda c, p: c.drawRoundRect(__import__('skia').Rect.MakeLTRB(.010, y0, W - .010, y1), .016, .016, p)); M.z = np.where(q > .5, -.0060 + M.z * .3, M.z).astype(F32); M.c *= (1 - q * .30)[..., None]
     for j in range(4):
-        M = tronco_(401 + j * 7); campo(M); Y = ((M.ny - np.arange(M.ny) - .5) / M.py)[:, None]; X = ((np.arange(M.nx) + .5) / M.px)[None]; e0, e1 = y0 + .020, y1 - .100; u = (Y - e0) / (e1 - e0); fora = np.maximum(np.maximum(e0 - Y, Y - e1), 0)
+        M = tronco_(401 + j * 7); nua = M.c.copy(); campo(M); Y = ((M.ny - np.arange(M.ny) - .5) / M.py)[:, None]; X = ((np.arange(M.nx) + .5) / M.px)[None]; e0, e1 = y0 + .020, y1 - .100; u = (Y - e0) / (e1 - e0); fora = np.maximum(np.maximum(e0 - Y, Y - e1), 0)
         def fio(xf, w, fr, a=e0, b_=e1):  # (a strand that only climbs: its line's x at each height)
             yy = Y[:, 0]; x_ = xf(yy); dx = np.gradient(x_, yy); d = np.abs(X - x_[:, None]) / np.sqrt(1 + dx * dx)[:, None]; return np.hypot(d, np.maximum(np.maximum(a - Y, Y - b_), 0)), np.maximum(w(yy)[:, None] if callable(w) else w, 1e-4), fr(yy)[:, None]
         if j == 0:  # a braid of three
@@ -551,7 +551,8 @@ def nordico():
             g = talha(M, [(xc - .044, ys + .062), (xc + .044, ys + .062), (xc + .044, ys + .145), (xc - .044, ys + .145)], OSSO, .0062, False, r=.02, gr=.004); f_ = M.mascara(lambda c, p: [mo.ret(c, p, xc - .044 + i * .0176, ys + .062, xc - .044 + (i + .5) * .0176, ys + .145) for i in range(5)]); M.c += (lin(hexa(verm)) - M.c) * (f_ * g * .8)[..., None]; cordao(M, [(xc, ys + .02 + i * .0045) for i in range(31)], .0064, .0098, cru)
             for s in S2: cordao(M, [(xc + s * a, ys + .150 - abs(b) * .1) for a, b in ((-.050, 0), (.0, 0), (.050, 0))], .0052, .0070, cru)
             [cordao(M, np.vstack([[(xc + s * .044, ys + .030), (xc + s * .056, ys + .046)], mo.espiral(xc + s * .050, ys + .064, .0125, .0030, -PI / 2 + s * .5, s * 1.2, 40)]), [.0100, .0068, .0052], .0072, ocre_) for s in S2]; talha(M, [(xc - .056, ys + .050), (xc - .046, ys + .020), (xc - .026, ys + .002), (xc, ys - .004), (xc + .026, ys + .002), (xc + .046, ys + .020), (xc + .056, ys + .050), (xc + .036, ys + .030), (xc, ys + .022), (xc - .036, ys + .030)], ocre_, .0092, r=.010); g = M.mascara(varios(tuf([(xc - .046, ys + .030), (xc - .024, ys + .014), (xc, ys + .009), (xc + .024, ys + .014), (xc + .046, ys + .030)], .0016))); M.z -= g * .0024
-        aneis_(M, (.402, 1.580)); A.poe('frente%d' % j, fim(M))
+        l_ = M.c.mean(-1) / np.maximum(nua.mean(-1), 1e-4); g_ = np.clip(.72 + .5 * ruido(M.ny, M.nx, .035 * M.px, 477 + j, 4) + .55 * M.quinas(.004), .38, 1)  # (the paint of a grandfather: rubbed off the ridges by hands and smoke, left in patches. Whole and bright on a black ground, the carving was a printed tape — L-2959o)
+        M.c += (nua * np.clip(l_, .22, 1.5)[..., None] - M.c) * g_[..., None]; aneis_(M, (.402, 1.580)); A.poe('frente%d' % j, fim(M))
     for j in range(2): M = tronco_(441 + j * 5); aneis_(M, (.402, 1.580)); A.poe('lado%d' % j, fim(M))
     def poste(j):
         def fn(d): L = bloco((-.073, .020, -.073), (.073, 1.85, .073), .014, dict(Z='frente%d' % j, z='lado1', x='lado0', X='lado1'), (1, 1, 1), 2 if d else 1); return L + pe(d)

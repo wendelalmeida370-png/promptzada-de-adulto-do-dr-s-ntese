@@ -32,7 +32,7 @@
   // (how far a model may be stretched to its piece: a bench a fifth shorter, a table a little wider — no more, or it is not the piece)
   V.FIT = [0.78, 1.28];
   // the parts a model is made of, in the order the file keeps them (arte/blender/moveis_pecas.py)
-  V.PARTS = ['madeira', 'madeira2', 'pintura', 'ferro', 'bronze', 'pano', 'pano2', 'couro', 'palha', 'barro', 'pedra', 'reboco', 'liquido', 'brasa'];
+  V.PARTS = ['madeira', 'madeira2', 'pintura', 'ferro', 'bronze', 'pano', 'pano2', 'couro', 'palha', 'barro', 'pedra', 'reboco', 'liquido', 'brasa', 'corda'];
 
   // ------------------------------ the packs: the libraries in files by family, loaded when needed (F8 — D-1020, D-1022) ------------------------------
   // Two libraries, each an index the page loads — js/movelmesh.js (G.MOVEIS: the furniture, with its base: the models the shell and the
@@ -240,6 +240,7 @@
       case 'barro': return look.barro ? { c: V.CLAY[civ], p: PATK.barro } : { c: mul(V.CRU, tone), p: PATK.barro };
       case 'pedra': { const rich = look.marmore && (civ === 'romano' || civ === 'grego' || civ === 'classico'); return { c: rich ? [228, 222, 208] : rgb((P.base && P.base[2]) || '#a09a8e'), p: rich ? PATK.marmore : STONE[civ] || PATK.pedra }; }
       case 'reboco': return { c: calm(P.wr || '#d2c19e', 0.9, 0.97), p: RENDER[civ] || PATK.reboco };
+      case 'corda': return { c: [126, 110, 86], p: 'rope' }; // (bast, tow, a withe's bark: grey and dull)
       case 'liquido': return { c: V.DRINK[civ], p: PATK.liquido };
       case 'brasa': return { c: [92, 86, 80], p: PATK.brasa }; // (coals gone out, under their ash: the live ones are drawn over them while something burns there, FX3D — painted live, every hearth of the world burnt at every hour)
     }
