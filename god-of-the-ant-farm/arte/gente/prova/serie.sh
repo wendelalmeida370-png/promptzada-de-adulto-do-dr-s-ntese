@@ -8,20 +8,20 @@ L=; foto() { L="$L${L:+ // }$2 tag=$1"; }; vai() { [ -n "$JUNTO" ] && [ -z "$1" 
 R="w=700 h=900 vida=olha:camera"; tem() { [ -z "$P" ] && return 0; case " $P " in *" $1 "*) return 0;; esac; return 1; }; P="$*"
 # (a studio just opened gives the first grey picture black: one small photograph of the street first wakes it)
 foto acorda "fundo=rua hora=15.5 cams=par@0,3 w=200 h=160 folha=0"
-# THE TWO PLACES. The hall by night: before the west brazier of the nave, a pace from it, the fire on her side; behind the two the red of the south wall, between the bronze door and a column in the shade; the throne behind who looks.
+# THE TWO PLACES. The hall by night: toward the door, two paces and a half from the west brazier, which is the key, on her side; behind the two the red of the south wall, between the bronze door and a column in the shade; the throne behind who looks.
 # The street in the afternoon: at the west end of the palace's front, where the sun comes over the end of the town wall; behind them that wall, in the shade, darker than any face; the palace, its lion and its frieze out of the picture.
-# In both the pair stands as the hands put it (palco.js, LUGAR), half turned from its light, and who looks stands on the other side of the noses: 26 degrees off the pair's own way in the hall (34 from near, that his head leaves the frame of the door), 35 in the
-# street; before one of them alone, where the wall behind is calm and the eyes need not go to their corners: 16 for her and 36 for him in the hall, 40 and 30 in the street
-SALAO="fundo=salao hora=21.5 lugar=-2.15,0.4 gira=202"; RUA="fundo=rua hora=14 lugar=-8,20.5 gira=5"; O="vida=pai.olha:outro+filha.olha:camera"
-# lugar NOME "PEDIDO" GRAU_DELA GRAU_DELE GRAU_DO_PAR GRAU_DO_PAR_DE_PERTO LONGE(m, graus, alto de quem olha de mais longe) — the whole series of a place. (Twelve metres do not fit in the hall: from the farthest it lets one stand, as large as they would be from twelve)
+# In both the pair stands as the hands put it (palco.js, LUGAR), half turned from its light, and who looks stands on the other side of the noses: 20 degrees off the pair's own way in the hall (30 from near, that his head leaves the frame of the door), 35 in the
+# street; before one of them alone, where the wall behind is calm and the eyes need not go to their corners: 16 for her and 36 for him in the hall, 40 and 30 in the street. From two metres on, who looks has the eyes at the height of theirs (the fourth and the fifth numbers of a camera)
+SALAO="fundo=salao hora=21.5 lugar=-1.7,1.6 gira=189"; RUA="fundo=rua hora=14 lugar=-8,20.5 gira=5"; O="vida=pai.olha:outro+filha.olha:camera"
+# lugar NOME "PEDIDO" GRAU_DELA GRAU_DELE GRAU_DO_PAR GRAU_DO_PAR_DE_PERTO LONGE(m, lente, alvo, olho: a câmera de mais longe) — the whole series of a place. (Twelve metres do not fit in the hall: from the foot of the throne, the farthest it lets one stand)
 lugar() { local n=$1 d=$2 f=$3 h=$4 p=$5 pp=$6 longe=$7; foto $n-rosto "$d cams=filha@$f,0.95,30,-0.02;pai@$h,0.95,30,-0.02 $R"; foto $n-busto "$d cams=filha@$f,1.3,36,-0.10;pai@$h,1.3,36,-0.10 $R"; foto $n-par "$d cams=par@$pp,1.3,43.5,-0.05,0.0 w=860 h=1100 $O"
-  foto $n-24 "$d cams=par@$p,2.4,47,-0.76;filha@$f,2.4,47,-0.76;pai@$h,2.4,47,-0.76 w=700 h=900 $O"; foto $n-34 "$d cams=par@$p,3.4,33.5,-0.76;filha@$f,3.4,33.5,-0.76;pai@$h,3.4,33.5,-0.76 w=700 h=900 $O"
-  foto $n-longe "$d cams=par@$p,$longe;filha@$p,$longe;pai@$h,$longe w=900 h=560 $O"; foto $n-costas "$d cams=par@$((p + 180)),2.4,47,-0.76 w=700 h=900 $O"; }
-if tem salao; then lugar salao "$SALAO" -16 -36 -26 -34 4.2,29,-0.74; vai; fi
-if tem rua; then lugar rua "$RUA" 40 30 35 35 12,10.2,-0.70; vai; fi
-# (all round, the eight ways; toward the fire of the hall and the column by it nobody stands farther than a metre: from there, the two from the waist up)
-if tem volta; then V() { for a in 0 45 90 135 180 225 270 315; do case " $2 " in *" $a "*) printf '%spar@%s,1.15,56,-0.15' "$q" $a;; *) printf '%spar@%s,%s' "$q" $a $1;; esac; q=';'; done; }
-  foto volta-salao "$SALAO cams=$(V 2.0,54,-0.76 '45 90') w=380 h=520 $O"; foto volta-rua "$RUA cams=$(V 2.4,47,-0.76) w=380 h=520 $O"; vai; fi
+  foto $n-24 "$d cams=par@$p,2.4,49,-0.74,0.26;filha@$f,2.4,49,-0.74,0.26;pai@$h,2.4,49,-0.74,0.26 w=700 h=900 $O"; foto $n-34 "$d cams=par@$p,3.4,34.5,-0.75,0.19;filha@$f,3.4,34.5,-0.75,0.19;pai@$h,3.4,34.5,-0.75,0.19 w=700 h=900 $O"
+  foto $n-longe "$d cams=par@$p,$longe;filha@$p,$longe;pai@$h,$longe w=900 h=560 $O"; foto $n-costas "$d cams=par@$((p + 180)),2.4,49,-0.74,0.26 w=700 h=900 $O"; }
+if tem salao; then lugar salao "$SALAO" -16 -36 -20 -30 4.6,25.5,-0.75,0.14; vai; fi
+if tem rua; then lugar rua "$RUA" 40 30 35 35 12,10.2,-0.70,0.055; vai; fi
+# (all round, the eight ways)
+if tem volta; then V() { for a in 0 45 90 135 180 225 270 315; do printf '%spar@%s,%s' "$q" $a $1; q=';'; done; }
+  foto volta-salao "$SALAO cams=$(V 2.0,56,-0.74,0.31) w=380 h=520 $O"; foto volta-rua "$RUA cams=$(V 2.4,49,-0.74,0.26) w=380 h=520 $O"; vai; fi
 # WHERE NOBODY TUNED ANYTHING: the long fire on the floor of a northern hall; a Roman house by its one lamp; the square of the Romans at noon and in the hour of gold; the square of the Greeks at noon, in the shade of a house; the street by the moon.
 # (Each place says where the two stand and whence they are seen, and nothing else.) If a face falls apart in one of them, the rule of luz.js is wrong, not the place
 if tem provas; then T() { local n=$1 d=$2 a=$3 dist=$4; foto prova-$n "$d cams=filha@$a,0.95,30,-0.02;pai@$a,0.95,30,-0.02;par@$a,$dist w=560 h=700 vida=olha:camera"; }
@@ -37,10 +37,10 @@ if tem cabelo; then foto cabelo "$RUA cams=filha@180,0.8;filha@150,0.6,30,-0.05;
 if tem pisca; then foto pisca "fundo=cinza hora=9.5 cams=filha@-15,0.35|pisca:0.5;filha@-15,0.35|pisca:1;pai@15,0.35|pisca:0.5;pai@15,0.35|pisca:1 w=700 h=480"; vai; fi
 if tem sorriso; then foto sorriso "fundo=cinza hora=9.5 cams=pai@25,0.7|olha:camera+sorriso:0.4;filha@-25,0.7|olha:camera+sorriso:0.4 w=640 h=760"; vai; fi
 if tem retrato; then for q in filha,-16,40 pai,-36,30; do IFS=, read -r n f r <<< "$q"; foto retrato-$n "$SALAO cams=$n@$f,0.95,30,-0.02 ss=2 w=1000 h=1280 vida=olha:camera"; foto retrato-$n-rua "$RUA cams=$n@$r,0.95,30,-0.02 ss=2 w=1000 h=1280 vida=olha:camera"; done
-  foto retrato-par "$SALAO cams=par@-34,1.3,43.5,-0.05,0.0 ss=2 w=1000 h=1280 $O"; foto retrato-par-rua "$RUA cams=par@35,1.3,43.5,-0.05,0.0 ss=2 w=1000 h=1280 $O"; vai; fi
+  foto retrato-par "$SALAO cams=par@-30,1.3,43.5,-0.05,0.0 ss=2 w=1000 h=1280 $O"; foto retrato-par-rua "$RUA cams=par@35,1.3,43.5,-0.05,0.0 ss=2 w=1000 h=1280 $O"; vai; fi
 # (the film: seconds 4 to 14 of the scene, twelve pictures a second, forty to a request, and the pictures put in order: the pair by the fire, come alive)
-if tem filme; then for k in 0 1 2; do c=$($PY -c "print(';'.join('par@-34,1.3,43.5,-0.05,0.0,%.4f' % (4 + ($k * 40 + i) / 12) for i in range(40)))"); foto filme$k "$SALAO cams=$c w=560 h=716 folha=0"; done; vai; fi
-if tem custo; then for k in 0 1 2; do foto custo$k "$RUA cams=par@35,2.4,47,-0.76 w=1000 h=800 nivel=$k mede=1 $O"; done; foto custo-salao "$SALAO cams=par@-26,2.4,47,-0.76 w=1000 h=800 mede=1 $O"; vai; fi
+if tem filme; then for k in 0 1 2; do c=$($PY -c "print(';'.join('par@-30,1.3,43.5,-0.05,0.0,%.4f' % (4 + ($k * 40 + i) / 12) for i in range(40)))"); foto filme$k "$SALAO cams=$c w=560 h=716 folha=0"; done; vai; fi
+if tem custo; then for k in 0 1 2; do foto custo$k "$RUA cams=par@35,2.4,49,-0.74,0.26 w=1000 h=800 nivel=$k mede=1 $O"; done; foto custo-salao "$SALAO cams=par@-20,2.4,49,-0.74,0.26 w=1000 h=800 mede=1 $O"; vai; fi
 vai ja
 if tem filme; then $PY - "$S" <<'PYF' || mau=1
 import sys, os, glob, re, subprocess, shutil
