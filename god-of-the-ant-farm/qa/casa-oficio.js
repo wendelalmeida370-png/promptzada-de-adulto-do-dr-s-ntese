@@ -11,12 +11,13 @@
 //   o7  a mesa que espera (D-1552): na hora da ceia uma tigela por pessoa, cheia só com a ceia feita; o resto do dia, em pilha; um pano por cima da de quem está longe, e um
 //       sem cor no lugar de quem morreu; nunca duas no mesmo ponto; nenhum sorteio do mundo
 //   o9  as crianças (D-1554): um brinquedo por criança de três a sete, do que o povo tem, no chão; as faixas do bebê a secar perto do fogo; quem cresce deixa de o ter
+//   o11 o bicho da casa que dorme na soleira deita na pedra, não dentro dela (L-2964)
 //   o10 a porta (D-1555): uma coisa só, o luto antes do nascimento e este antes da festa; nada numa casa vazia nem por uma criança que morreu
 //   o8  as esteiras da noite (D-1553): desenhada só a esteira em que alguém está deitado; as outras de alguém, enroladas no canto do cômodo; a de ninguém não se vê; nada em cima de nada
 'use strict';
 const path = require('path'); const ROOT = path.resolve(__dirname, '..'); process.chdir(ROOT);
 const { G, M } = require('./visual/tres-node.js').load({ extra: [], qa: false });
-const so = (process.env.ONLY || 'o1,o2,o3,o4,o5,o6,o7,o8,o9,o10').split(','), MUNDO = process.env.MUNDO || 'metropole'; let falhas = 0;
+const so = (process.env.ONLY || 'o1,o2,o3,o4,o5,o6,o7,o8,o9,o10,o11').split(','), MUNDO = process.env.MUNDO || 'metropole'; let falhas = 0;
 const diz = (id, ok, txt, n) => { if (!ok) falhas++; console.log(`${ok ? 'PASSOU' : 'FALHOU'} | casa-oficio ${id} ${txt} | ${n}`); };
 M.pronto(MUNDO); for (const f of Object.keys(G.MOVEIS.packs)) G.Movel3D.pacote('movel', f); for (const f of new Set(Object.values(G.DECO.of))) G.Movel3D.pacote('deco', f);
 const DC = G.DentroCasa, D = G.Dentro3D; let S = G.S; const papel = v => v.roleBack || v.role;
@@ -103,6 +104,12 @@ if (so.includes('o9')) {
     for (const t of J) for (const i of p.items) if (t.on === 'chao' && i.lv === t.lv && t.x > i.r[0] && t.x < i.r[2] && t.z > i.r[1] && t.z < i.r[3]) ruim.push(`#${b.id} ${t.key} dentro de ${i.kind}`);
     if (J.length) { const v = S.villagers.get(J[0].v), era = v.age, s0 = DC.sig(b, p), k0 = J[0].k; v.age = 9; const E = coisas(b, p); if (E.some(t => t.v === v.id)) ruim.push(`#${b.id} brinquedo de quem fez nove anos`); if (DC.sig(b, p) === s0) ruim.push(`#${b.id} a casa não vê quem cresceu`); v.age = era; const F = coisas(b, p).find(t => t.v === v.id); if (!F || F.k !== k0 || F.x !== J[0].x) ruim.push(`#${b.id} o brinquedo mudou sozinho`); } } vira();
   diz('o9', casasN > 0 && tem > 0 && faixas > 0 && !ruim.length && tem >= quer * 0.9 && faixas >= bebes * 0.9, 'cada criança de três a sete tem o seu brinquedo no chão, e as faixas do bebê secam perto do fogo', `${casasN} casas; ${tem} brinquedos para ${quer} crianças; ${faixas} casas com as faixas, de ${bebes} com bebê; ${ruim.length ? ruim.length + ' faltas: ' + ruim.slice(0, 6).join(' · ') : 'nenhuma falta'}`);
+}
+if (so.includes('o11')) {
+  let n = 0, na = 0, dorme = 0; const fora = []; for (const b of S.buildings.values()) { if (!b.built || !['house', 'hut', 'sobrado'].includes(b.type)) continue; const p = G.Interiors.plan(b), e = p && p.ok && p.entrance; if (!e || !e.out) continue;
+    const l = Math.hypot(e.out[0] - e.x, e.out[1] - e.z) || 1, y0 = G.Space.plinth(b).y0, em = d => { const X = b.x * 4 + e.x + (e.out[0] - e.x) / l * d, Z = b.y * 4 + e.z + (e.out[1] - e.z) / l * d, g = G.Space.floorY(X, Z), s = G.Space.stepTop(X, Z); return y0 - g < 0.2 ? 0 : s > g + 0.1 && s < y0 + 0.3 ? 2 : 1; }, r = [0.15, 0.3, 0.5].map(em); if (!r.some(q => q)) continue; n++; if (r.includes(2)) na++; else fora.push(b.id); } // (a step may be a hand deep where the street comes to the wall: three points of it)
+  for (const a of S.animals.values()) if ((a.kind === 'gato' || a.kind === 'cao') && G.Space.stepTop(a.x * 4, a.y * 4) > G.Space.floorY(a.x * 4, a.y * 4) + 0.1) dorme++;
+  diz('o11', n > 0 && na >= n * 0.9 && /degrauDe\(s, X, Z\)/.test(require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'feras3d.js'), 'utf8')), 'o bicho da casa pisa a pedra da soleira', `${na} de ${n} soleiras com a pedra sob o pé; ${dorme} gatos e cães em cima de uma agora${fora.length ? '; sem pedra: #' + fora.slice(0, 6).join(', #') : ''}`);
 }
 if (so.includes('o10')) {
   const ruim = [], vira = () => { S.clock += 1; if (G.Atmos.flush) G.Atmos.flush(); }, porta = (b, p) => { vira(); return D.plan(b, p, true).list.filter(t => t.porta); }, sets = [...S.settlements.values()], antes = sets.map(q => [q, q.feast, q.festPlan]), n = { festa: 0, nasceu: 0, luto: 0 }; let casasN = 0, sem = 0;

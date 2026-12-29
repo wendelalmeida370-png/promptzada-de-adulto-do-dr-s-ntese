@@ -650,6 +650,16 @@ float m3scale(float p) {
   const palOf = b => { const P = G.Arch && G.Arch.PAL || {}; const st = b.style || ((G.Fac.ofSet ? G.Fac.ofSet(b.set) : null) || {}).civ || 'classico'; if (b.type && !NOBLE[b.type] && (P[st] || P.classico)) return palTerra(P[st] || P.classico, P[st] ? st : 'classico', b); return P[st] || P.classico || { wl: '#efe2c4', wr: '#d2c19e', base: ['#8a8478', '#6f6a60', '#a09a8e'], roof: ['#b85a3c', '#94452d', '#7a3826'], gable: '#dccba6', trim: '#6b4a30', win: '#2f3a48', door: '#5a3b25', kind: 'gable' }; };
   const styleOf = b => b.style || ((G.Fac.ofSet ? G.Fac.ofSet(b.set) : null) || {}).civ || 'classico';
   const dim = (c, f) => { const r = typeof c === 'string' ? G.hex2rgb(c) : c; return [r[0] * f, r[1] * f, r[2] * f]; };
+  // what grows in a window's box — by the house's id: poppies, roses, daisies —: short leaves in tufts, and the heads over them on their stems. at(a, d) = its earth, a along the wall, d outward from the box's middle. (Six
+  // flags of paper, drawn in two places: L-2963)
+  const TERRA_VASO = [74, 56, 40];
+  function flores(K, at, ww, k) {
+    const fl = [[168, 46, 38], [200, 108, 126], [228, 222, 204]][Math.floor(K.hv(125 + k) * 3)], n = Math.max(4, Math.round(ww / 0.075)), R = G.Realm;
+    for (let q = 0; q < n; q++) { const u = K.hv(140 + k * 16 + q), at2 = (a, d) => { const e = at(((q + 0.5) / n - 0.5) * (ww - 0.04) + a, d); return [K.x0 + e[0], K.y0 + e[1], K.z0 + e[2]]; }, [X, Y, Z] = at2(0, 0.05);
+      for (let i = 0; i < 7; i++) { const g = i * 0.9 + q * 2.1 + u, h = 0.075 + ((i * 5 + q * 3) % 7) * 0.012, [tx, , tz] = at2(Math.cos(g) * 0.055, 0.062 + Math.sin(g) * 0.04); K.gp.blade(X, Y, Z, 0.05, g + 1.57, tx, Y + h, tz, [46, 78, 36], [96, 136, 62], 0.2); }
+      for (const e of q % 3 ? [0] : [-1, 1]) { const H = 0.095 + ((u * 7 + e * 0.5 + 1) % 1) * 0.05, [hx, , hz] = at2(e * 0.022 + (u - 0.5) * 0.03, 0.06), w = 0.034 + u * 0.012; K.gp.blade(X, Y, Z, 0.018, q, hx, Y + H, hz, [58, 90, 42], [84, 118, 54], 0.3);
+        K.g.put(R.SH.sph, R.mat(hx, Y + H, hz, q, w, w * 0.78, w), K.c(fl.map(v => Math.min(255, v * (0.86 + u * 0.24))))); if (fl[1] > 200) K.g.put(R.SH.ico0, R.mat(hx, Y + H + w * 0.3, hz, q, w * 0.45, w * 0.3, w * 0.45), K.c([214, 160, 54])); } }
+  }
   const rgbOf = c => (typeof c === 'string' ? G.hex2rgb(c) : c);
   const mixc = (a, b, t) => { a = rgbOf(a); b = rgbOf(b); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
   // (a colour calmed: less saturated (sat) and darker (val) — the palette's bright paint as weathered stuff has it)
@@ -943,12 +953,10 @@ float m3scale(float p) {
       if (st === 'egipcio') K.as('beam', () => { for (const e of [-0.22, 0, 0.22]) fx(e * ww, 0, 0.035, hh, 0.04, '#5a4430', 0.06); });
       if (st === 'romano' && K.fine && r < 0.45) { const gr = grade(K); K.as(gr.pat, () => { for (const e of [-0.25, 0.25]) fx(e * ww, 0, 0.025 * gr.k, hh, 0.04, gr.col, 0.08); fx(0, hh * 0.5, ww, 0.025 * gr.k, 0.03, gr.col, 0.08); }); }
       if (st === 'asteca' && K.fine && r < 0.4) K.as('wicker', () => fx(0, hh - 0.16, ww + 0.04, 0.16, 0.16, [176, 150, 98], RV + 0.1)); // (a mat of reed, rolled up)
-      // (a box of flowers under some windows of the classical and the southern towns — the house's id: geraniums, a white one)
+      // (a box of flowers under some windows of the classical and the southern towns, by the house's id)
       if (K.fine && (st === 'classico' || st === 'grego' || st === 'romano') && K.hv(120 + k) < 0.32) {
-        K.as('jamb', () => K.box(px + ox * (RV + 0.18), py - 0.36, pz + oz * (RV + 0.18), ax ? ww + 0.08 : 0.2, 0.2, ax ? 0.2 : ww + 0.08, dim(fc, 0.9)));
-        const fl = [[204, 62, 56], [222, 112, 140], [236, 230, 214]][Math.floor(K.hv(125 + k) * 3)];
-        for (let q = 0; q < 6; q++) { const t = (q + 0.5) / 6 - 0.5, a = t * ww; const X = K.x0 + px + ox * (RV + 0.19) + (ax ? a : 0), Z = K.z0 + pz + oz * (RV + 0.19) + (ax ? 0 : a), Y = K.y0 + py - 0.17; const ang = q * 1.9 + k;
-          K.gp.blade(X, Y, Z, 0.09, ang, X + ox * 0.12 + Math.cos(ang) * 0.05, Y + 0.24, Z + oz * 0.12 + Math.sin(ang) * 0.05, [62, 104, 46], q % 2 ? [84, 140, 62] : fl, 0.5); }
+        const cx = px + ox * (RV + 0.18), cz = pz + oz * (RV + 0.18), L = ww + 0.08; K.as('jamb', () => K.box(cx, py - 0.36, cz, ax ? L : 0.2, 0.2, ax ? 0.2 : L, dim(fc, 0.9))); K.box(cx, py - 0.17, cz, ax ? L - 0.05 : 0.15, 0.022, ax ? 0.15 : L - 0.05, TERRA_VASO);
+        flores(K, (a, d) => [cx + (ax ? a : ox * d), py - 0.155, cz + (ax ? oz * d : a)], ww, k);
       }
       // (shutters: open flat on the wall beside the reveal, or half shut over its mouth — the classical town's all, most Greek ones,
       // some Roman ones)
@@ -5124,9 +5132,7 @@ float m3scale(float p) {
     if (st === 'asteca' && K.fine && r < 0.4) K.as('wicker', () => fx(0, hh - 0.16, ww + 0.04, 0.16, 0.16, [176, 150, 98], 0.09));
     if (K.fine && !formed && (st === 'classico' || st === 'grego' || st === 'romano') && K.b.type !== 'cadeia' && K.hv(120 + k) < 0.32 && hh < 1.4) {
       K.as('jamb', () => fx(0, -0.36, ww + 0.08, 0.2, 0.2, dim(fc, 0.9), 0.12));
-      const fl = [[204, 62, 56], [222, 112, 140], [236, 230, 214]][Math.floor(K.hv(125 + k) * 3)];
-      for (let j = 0; j < 6; j++) { const a = ((j + 0.5) / 6 - 0.5) * ww; const p0 = F.P(q.uc + a, py - 0.17, 0.13); const X = K.x0 + p0[0], Y = K.y0 + p0[1], Z = K.z0 + p0[2]; const ang = j * 1.9 + k;
-        K.gp.blade(X, Y, Z, 0.09, ang, X + F.o[0] * 0.12 + Math.cos(ang) * 0.05, Y + 0.24, Z + F.o[1] * 0.12 + Math.sin(ang) * 0.05, [62, 104, 46], j % 2 ? [84, 140, 62] : fl, 0.5); }
+      fx(0, -0.17, ww + 0.03, 0.022, 0.15, TERRA_VASO, 0.12); flores(K, (a, d) => F.P(q.uc + a, py - 0.155, 0.12 + d), ww, k);
     }
     const sh = K.b.type === 'cadeia' || formed ? false : shut ? (st === 'grego' ? r < 0.78 : true) : (st === 'romano' && K.b.type !== 'insula' && r >= 0.45 && r < 0.75) || (st === 'nordico' && r < 0.6);
     // (opened flat on the wall only where both leaves lie on it, clear of the face's other openings and their frames — beside a

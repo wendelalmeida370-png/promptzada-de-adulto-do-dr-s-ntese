@@ -640,6 +640,16 @@
     const m = kept.get(b.id); if (m && m.k === recKey(b)) return m.p;
     return In.ready && In.ready(b) ? In.plan(b) : null;
   };
+  // (the top of a door's steps under a point of the world, in metres, or −Infinity: the cat asleep on its family's doorstep lies on the stone, not in it — L-2964. Only of the plans already made: the drawing reads it)
+  Sp.stepTop = function (X, Z) {
+    const S = G.S, x0 = Math.floor(X / TILE), y0 = Math.floor(Z / TILE); let best = -Infinity, last = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= N || y >= N) continue;
+      const id = S.occ[y * N + x]; if (!id || id === last) continue; last = id; const b = S.buildings.get(id), p = b && b.built ? Sp.planMade(b) : null; if (!p) continue;
+      const s = doorstep(b, p, p.entryLv || 0, X - b.x * TILE, Z - b.y * TILE); if (s) best = Math.max(best, Sp.plinth(b).y0 + s.fy);
+    }
+    return best;
+  };
   // (what is kept with it: the plan and its doors' cells; the plinth it stands on, as the ground is now)
   Sp.planEntry = id => { const m = kept.get(id); const b = m && G.S.buildings.get(id); if (!b) return null; m.y0 = Sp.plinth(b).y0; return m; };
   // (made now, whatever it costs: the body is in it already — a game loaded with the body indoors)

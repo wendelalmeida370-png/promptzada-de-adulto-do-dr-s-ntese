@@ -17,6 +17,8 @@
 (function (G) {
   const W = G.W, P3 = G.People3D, TAU = Math.PI * 2;
   const { M, mats, color, groundY, inField, seenAt, scan } = P3.comum;
+  // (a door's steps under a beast, asked again only when it has moved a hand's breadth, or once a second or so: the plan is slow to ask)
+  function degrauDe(s, X, Z) { if (s.dg === undefined || --s.dgN < 0 || Math.abs(X - s.dgX) + Math.abs(Z - s.dgZ) > 0.08) { s.dg = G.Space.stepTop(X, Z); s.dgX = X; s.dgZ = Z; s.dgN = 60; } return s.dg; }
   // (count: the beasts drawn in the last frame; peles: those of them drawn as one skin; cortadas: those left out, outside the eye's field)
   const Fe = G.Feras3D = { count: 0, peles: 0, cortadas: 0 };
   // (the names they had in the old house, for whoever asks People3D: the counts are read here, never kept twice)
@@ -260,7 +262,7 @@
     if (fam === 'quad' && !air && !a.swim && Y > groundY(a.x, a.y) - 0.05) {
       const fy = FMR.fy || (FMR.fy = new Float32Array(4)), e = FMR.m.elements, TL = G.Space.TILE, lim = LL / sc * 0.3; st.fy = fy;
       for (let k = 0; k < 4; k++) { const b = FEET[k] * 3, x = J[b], z = J[b + 2]; const fX = e[0] * x + e[8] * z + e[12], fY = e[1] * x + e[9] * z + e[13], fZ = e[2] * x + e[10] * z + e[14];
-        fy[k] = G.clamp((Math.max(groundY(fX / TL, fZ / TL), G.Space.stoneTop(fX, fZ)) - fY) / sc, -lim, lim); }
+        fy[k] = G.clamp((Math.max(groundY(fX / TL, fZ / TL), G.Space.stoneTop(fX, fZ), Y > groundY(a.x, a.y) + 0.04 ? G.Space.stepTop(fX, fZ) : -Infinity) - fY) / sc, -lim, lim); }
     }
     const spx = SPX; SPX.browse = sp.diet === 'browse'; SPX.swish = sp.diet === 'herb' || sp.diet === 'browse' ? 1 : 0.6;
     const R = (FA[fam] || FA.quad)(THREE, FMR.m, form, spx, st);
@@ -417,7 +419,7 @@
       const run = G.clamp(s.v / 3, 0, 1.4); s.ph += dt * (F.biped ? (s.v * 6 / Math.max(0.4, F.leg * u * 2) + 0.4) : (s.v * 0.55 / Math.max(0.4, F.leg * u * 2) + 0.06)); // (four legs: strides; two: radians)
       const col = F.col, dark = darker(col, 0.78), bel = F.belly || darker(col, 1.12);
       // (over a boulder's tile the feet go up onto the stone, as the people's do)
-      const Yf = sp.cls === 'water' || air || a.swim ? W.groundH(a.x, a.y) * HM : Math.max(groundY(a.x, a.y), G.Space.stoneTop(X, Z));
+      const Yf = sp.cls === 'water' || air || a.swim ? W.groundH(a.x, a.y) * HM : Math.max(groundY(a.x, a.y), G.Space.stoneTop(X, Z), degrauDe(s, X, Z)); // (and onto a door's steps: L-2964)
       // (a beast first seen stands where the ground is — not rising to it from the height 0, out of the ground, as before)
       s.Y = s.Y === null || Math.abs(Yf - s.Y) > 3 ? Yf : s.Y + (Yf - s.Y) * (1 - Math.exp(-14 * dt));
       const Y = s.Y + (air ? Math.max(0.5, (a.z || 0) * 0.22) : !air && (a.z || 0) > 3 ? (G.Arvore3D ? G.Arvore3D.perchY(a) : Math.min(4, a.z * 0.22)) : 0) + (sp.cls === 'amph' && W.waterH && S.type[W.idx(Math.floor(a.x), Math.floor(a.y))] <= G.T.RIVER ? -0.3 : 0);

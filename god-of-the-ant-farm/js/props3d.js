@@ -317,15 +317,18 @@
       return true; }
     return false;
   }
-  // a braid of onions and garlic hung to dry by the door (in the lands of the maize, of red peppers)
+  // a braid of onions and garlic hung to dry by the door (in the lands of the maize, of red peppers): a plait of their own dry leaves over the peg, and the bulbs close round it, three a row, each with the neck it is plaited
+  // by; it was eight cut stones on a string (L-2963)
   function braid(K, T) {
-    const R3 = G.Realm;
+    const R3 = G.Realm, MI = K.st === 'asteca';
     for (const s of byDoor(T)) { const dp = Math.min(s.depth, 0.09); const f = take(K, s, 0.26, dp, s.door && s.a1 <= s.da ? 'end' : 'start', false, 1.65); if (!f) continue;
-      const wz = wallZ(K, f) + dp / 2, top = 1.56; peg(K, f, 0, top, dp);
-      K.as('rope', () => K.log(xyz(f, 0, top, wz), xyz(f, 0, top - 0.62, wz), 0.008, [176, 152, 108]));
-      for (let q = 0; q < 8; q++) { const k = K.hv(1810 + q); const p = xyz(f, (q % 2 ? 0.04 : -0.04) + (k - 0.5) * 0.02, top - 0.1 - q * 0.07, wz);
-        const col = K.st === 'asteca' ? mix([176, 48, 40], [150, 36, 30], k) : k < 0.3 ? [226, 220, 200] : mix([198, 150, 92], [176, 120, 70], k);
-        K.g.put(R3.SH.ico0, R3.mat(K.x0 + p[0], K.y0 + p[1], K.z0 + p[2], q * 1.7, 0.095, K.st === 'asteca' ? 0.13 : 0.095, Math.min(0.08, dp - 0.01)), K.c(col)); }
+      const wz = wallZ(K, f) + dp / 2, top = 1.56, v = k => K.hv(1800 + k), at = (x, y, z) => xyz(f, x, top + y, wz + z); peg(K, f, 0, top, dp);
+      K.as('rope', () => { for (let q = 0; q < (MI ? 9 : 5); q++) for (const e of [-1, 1]) K.log(at(e * 0.016, 0.012 - q * 0.05, 0), at(-e * 0.016, -0.046 - q * 0.05, 0.008 * e), 0.0135, mix([192, 168, 116], [158, 132, 84], v(q * 2 + (e > 0 ? 1 : 0)))); });
+      if (MI) { for (let q = 0; q < 20; q++) { const k = v(20 + q), g = q * 2.4 + k, y = -0.07 - q * 0.024, dx = Math.sin(g), dz = Math.cos(g) * 0.4, col = mix([190, 44, 34], [132, 26, 24], k);
+        K.log(at(dx * 0.012, y, dz * 0.012), at(dx * (0.05 + k * 0.03), y - 0.055 - k * 0.03, Math.max(-0.03, dz * 0.05)), 0.0155, col, 0.004); if (K.fine) K.log(at(0, y + 0.012, 0), at(dx * 0.014, y - 0.002, dz * 0.014), 0.009, [104, 120, 62]); }
+      } else for (let q = 0; q < 6; q++) for (const c of [-1, 1, 0]) { const n = q * 3 + c + 1, k = v(50 + n), r = 0.033 + q * 0.0016 + k * 0.006, x = c * (0.043 + k * 0.006), y = -0.185 - q * 0.074 - (c ? 0 : 0.034), z = c ? 0 : 0.016, alho = v(80 + n) < 0.22;
+        const col = alho ? mix([232, 226, 210], [212, 200, 184], k) : mix([204, 142, 78], [158, 88, 50], k), p = at(x, y, z);
+        K.g.put(K.fine ? R3.SH.sph : R3.SH.ico0, R3.mat(K.x0 + p[0], K.y0 + p[1], K.z0 + p[2], n, r * 2, r * 1.72, Math.min(r * 2, dp - 0.02)), K.c(col)); if (K.fine) K.log(at(x, y + r * 0.5, z), at(x * 0.35, y + r * 1.75, z * 0.5), r * 0.36, mix(col, [186, 160, 108], 0.6), r * 0.16); }
       return true; }
     return false;
   }
