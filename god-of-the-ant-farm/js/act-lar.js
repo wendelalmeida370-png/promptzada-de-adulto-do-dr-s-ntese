@@ -38,7 +38,9 @@
 //                  o ano em que nasceu] } — as alturas das crianças no
 //                  batente, até doze, os de quem já saiu também;
 //    L.lote(b)     { família: cômodo }, como o dia o deixou;
-//    L.uso(b)      { bem: [quanto, o dia] } — o que se gastou por último;
+//    L.uso(b)      { bem: [quanto, o dia] } — o que se gastou por último:
+//                  o pano, a louça, o couro, as joias (a comida da mesa
+//                  sai por L.eat, e a ceia de hoje é h.ceia);
 //    L.mudou(v)    o código da última mudança de alguém, ou ''
 //                  (K.moved, act-casa.js, diz quais são);
 //    L.noiteEmCasa()  o corpo do deus acordado na própria casa, do
@@ -415,7 +417,7 @@
   const moradia = b => !!(b && G.BDEF[b.type] && G.BDEF[b.type].housing); // (a house of the town's: the seat of who rules has its own beds, L-2326)
   const crescido = v => (G.Vg && G.Vg.grown ? G.Vg.grown(v) : v.age >= 18); // (rule 745: a couple is of grown people only)
   const doVelho = (x, y) => (y.age >= 18) - (x.age >= 18) || y.age - x.age || x.id - y.id; // (the grown first, the eldest first)
-  // THE FAMILIES OF A HOUSE, as they sleep: a couple living there, both grown; whoever has no partner there goes with their mother, or
+  // THE FAMILIES OF A HOUSE, as they sleep: a couple living there, both grown; whoever has no partner and no child there goes with their mother, or
   // their father, at any age; a little one with neither, with who has them in charge (G.Tutela), a grandparent, a grown brother or
   // sister; an old one alone with their child there; a grown one alone with a brother or sister; whoever is left is a family of one. Each: { id (who
   // heads it: the eldest grown), gente: [the people] }, the house's owner's first, then the eldest's. Pure; it only says where one sleeps and
@@ -429,7 +431,9 @@
     const irmaos = (v, o) => v !== o && ((!!v.mother && v.mother === o.mother) || (!!v.father && v.father === o.father));
     const avos = v => { const out = []; for (const pid of [v.mother, v.father]) { const q = pid ? S.villagers.get(pid) || S.dead.get(pid) : null; if (q) for (const id of [q.mother, q.father]) if (at(id)) out.push(at(id)); } return out; };
     for (const v of P) { const o = par(v); if (o) junta(v, o); }
-    for (const v of P) { if (par(v)) continue; const o = at(v.mother) || at(v.father); if (o && o !== v) junta(v, o); }
+    // (a grown one with a child of theirs there — a widow, a widower — heads their own: a death sends nobody back to the grandparents' room)
+    const criam = new Set(); for (const v of P) if (!par(v)) for (const id of [v.mother, v.father]) { const o = at(id); if (o && crescido(o)) criam.add(o.id); }
+    for (const v of P) { if (par(v) || criam.has(v.id)) continue; const o = at(v.mother) || at(v.father); if (o && o !== v) junta(v, o); }
     for (const v of P) { const f = de.get(v.id); if (crescido(v) || f.some(crescido)) continue;
       const t = G.Tutela && G.Tutela.de ? G.Tutela.de(v) : null; const o = (t && at(t.id)) || avos(v)[0] || P.filter(q => crescido(q) && irmaos(v, q)).sort(doVelho)[0]; if (o) junta(v, o); }
     for (const v of P) { if (de.get(v.id).length > 1 || !crescido(v)) continue;

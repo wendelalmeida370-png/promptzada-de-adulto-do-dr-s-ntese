@@ -3,7 +3,8 @@
 //   node qa/casa-retrato.js                      ONLY=r1 node qa/casa-retrato.js      (em Node; MUNDO=metropole)
 //   r1 os campos contra o mundo: o retrato (within(b).casa) e o que a casa guarda de si (G.Lar.comodos, nasceu, riscos, lote, uso, mudou) em
 //      toda casa com planta do mundo pronto: a forma combinada, os cômodos com todos os que moram nela, uma vez cada; quantos já dizem algo
-//   r3 o olhar · r4 as horas · r5 os pregos · r6 os casos ruins · r7 o mundo igual com e sem quem olhe · r8 as duas cidades: por escrever
+//   r6 os casos ruins do que a casa sabe (qa/casa-sabe.js, da B1; os da B2 e da B7 por escrever)
+//   r3 o olhar · r4 as horas · r5 os pregos · r7 o mundo igual com e sem quem olhe · r8 as duas cidades: por escrever
 //   bash qa/navegador.sh node qa/casa-retrato.js dez PASTA        r2, as dez portas, pelo desenho do jogo:
 //      por rua (a mais rica e a mais pobre de cada povo do mundo pronto: ruas() da qa/casa-prova.js), dez casas vizinhas desenhadas do olho
 //      da soleira, na mesma hora e sem ninguém, e lidas a 64 × 36 pontos. Entre duas do mesmo povo: quantos pontos em cada 100 mudam de cor
@@ -39,7 +40,9 @@ function emNode() {
     r3: 'B2 e B4 — o olhar: raios do olho de verdade (C3.last) a 58° e a 68°: a peça do povo no terço do meio, o sinal ≥ 6 em 100 da altura, a mesa ou a esteira de comer, nenhuma cama na linha da porta (a conta da planta já está na c3 da qa/casa-planta.js)',
     r4: 'B1 e B6 — as seis horas do §4: a mesa nua fora da ceia, a esteira da criança aberta antes da dos pais',
     r5: 'B6 — os pregos: quem sai leva a ferramenta, quem volta a pendura; a mesma coisa nunca em dois lugares',
-    r6: 'B1, B2 e B7 — os casos ruins do §8 (os da noite nas esteiras já estão na c5 da qa/casa-planta.js)',
+    // (the cases of the B1 — what a house knows — are its own proof's, the parts that take a minute; the B2's and the B7's still to write: the ones of the
+    // night on the mats are in the c5 of qa/casa-planta.js)
+    r6() { const f = require('./casa-sabe.js').roda(G, (process.env.CASOS || 's3,s5,s9').split(',')); diz('r6 os casos ruins: a B1 (qa/casa-sabe.js)', f.length ? 'FALHOU' : 'PASSOU', f.length ? f.join(', ') : 'o lote, os riscos, o save na ceia e na noite, a planta de antes, a morte à mesa, a casa que cai, doze, ninguém, a cabana, o órfão, duas famílias'); diz('r6', 'VAZIA', 'B2 e B7 — a cabana de 2,20 m com as esteiras, o deus que leva a comida à mesa, o corpo que leva a ferramenta na bolsa'); },
     r7: 'B7 — o mundo igual com e sem quem olhe',
     r8: 'B4 e B6 — a rua mais rica e a mais pobre, e as cidades com e sem olaria e tear (o palco: qa/visual/palco-casas.js, SEM=1)',
   };

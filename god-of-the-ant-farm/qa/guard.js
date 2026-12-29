@@ -4025,14 +4025,15 @@ for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(
 
 // === as casas do povo: o que a casa sabe (planos/interiores-3-onda-b.md, a frente B1; D-1500 a D-1509) ===
 // 940. "o que uma casa sabe de si tem uma mão só" (D-1500, D-1503): b.nasceu, b.riscos e b.lote só o act-casa.js escreve; a memória das mudanças de uma pessoa (v.moves) só o K.moved — uma linha dele, com o código
-// ao lado da frase —; o que se gastou por último numa casa (h.uso) só a linha do consumo do economy.js, ao lado do livro. E o load não os decide: o act-casa.js não tem gancho do save
+// ao lado da frase —; o que se gastou por último numa casa (h.uso) só a linha do consumo do economy.js, ao lado do livro. E o load não os decide: o act-casa.js não tem gancho do save (o save.js só lhe pede que deixe cair um registro estragado, K.limpa)
 { const CAMPO = /(?<!\bL)\.(nasceu|riscos|lote)\s*(?:=(?!=)|\[[^\]]+\]\s*=(?!=)|\.\w+\s*=(?!=))|\bdelete\s+[\w.]+\.(nasceu|riscos|lote)\b/, MOVE = /\.moves\s*(?:=(?!=)|\.(?:push|shift|splice|unshift|pop)\b)|\.moves \|\| \(|\.moves = \[\]/, USO = /(?<!\b(?:L|N|SD))\.uso\s*(?:=(?![=>])|\[[^\]]+\]\s*=(?!=)|\|\| \()/;
   const moves = [], usos = []; for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l);
     if (!/^(act-casa|mapa)\.js$/.test(f) && CAMPO.test(c)) // (the map's features have a day they were born of their own)
       fails.push(`o que uma casa sabe de si tem uma mão só: ${f}:${k + 1} escreve b.nasceu, b.riscos ou b.lote (só o act-casa.js; regra 940): ${l.trim().slice(0, 110)}`);
     if (MOVE.test(c) && !/\bFG\.moves\b/.test(c)) moves.push([f, k, c]); if (USO.test(c)) usos.push([f, k, c]); });
   if (moves.length !== 1 || moves[0][0] !== 'act-casa.js' || !/\.push\(\[S\.day, frase, c\]\)/.test(moves[0][2])) fails.push(`uma mudança tem uma porta só (K.moved, act-casa.js; regra 940): o v.moves é escrito em ${moves.map(q => q[0] + ':' + (q[1] + 1)).join(', ') || 'lugar nenhum'}`);
-  if (usos.length !== 1 || usos[0][0] !== 'economy.js' || !/code: 'consumo'/.test(usos[0][2])) fails.push(`o uso de um bem é o do livro (a linha do consumo do economy.js; regra 940): o h.uso é escrito em ${usos.map(q => q[0] + ':' + (q[1] + 1)).join(', ') || 'lugar nenhum'}`);
+  const us = usos.filter(q => !(q[0] === 'act-casa.js' && /poda\(b\.uso,/.test(q[2]))); // (K.limpa: a ruined record dropped on loading)
+  if (us.length !== 1 || us[0][0] !== 'economy.js' || !/code: 'consumo'/.test(us[0][2])) fails.push(`o uso de um bem é o do livro (a linha do consumo do economy.js; regra 940): o h.uso é escrito em ${us.map(q => q[0] + ':' + (q[1] + 1)).join(', ') || 'lugar nenhum'}`);
   if (/\bsaveHooks\b/.test((src['act-casa.js'] || []).map(semC).join('\n'))) fails.push('o load não decide o que uma casa sabe: o act-casa.js com um gancho do save (regra 940)'); }
 // 941. "um degrau só para a parede, os móveis e as coisas" (D-1502): o degrau de uma casa é o da regra In.wealthRule('casa', …), uma só, do act-lar.js, sem o valor da terra nem o bairro; o G.Atmos.rich e o G.Movel3D.rico
 // de uma casa leem o degrau do registro (b.ip.q), e nada mais: nem moeda, nem bandeira, nem marca própria

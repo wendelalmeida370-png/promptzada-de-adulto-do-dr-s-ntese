@@ -190,7 +190,7 @@
   //   b.riscos { id: [the year they came to the house, the year they left it or 0, the year they were born] }: the marks of the children on the
   //     door post, from under fourteen; K.RISCOS at the most, the first to go the ones who left first. They stay when the family goes;
   //   b.lote { who heads the family: the room it begins in }: where two families or more live, whose each room is (G.Lar.loteia)
-  K.RISCOS = 12; K.RISCO = 14;
+  K.RISCOS = 12; K.RISCO = 14; const VEIO = ['povo', 'maos', 'comprada', 'dada', 'aluguel'];
   const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const ano = d => G.Lar.ano(d);
   const cabeca = L => { const g = L.slice().sort((a, c) => (c.age >= 16) - (a.age >= 16) || c.age - a.age || a.id - c.id)[0]; return g ? g.id : 0; };
@@ -202,7 +202,7 @@
     const S = G.S; let n = obj(b.nasceu) ? b.nasceu : null; if (!n && b.nasceu) b.nasceu = null;
     // (the day the world began to keep how a house came: one raised since — the founders' of a new world, a shack —, one with nobody in it and a
     // shack, which nobody but who sleeps there raises, have their record made now)
-    const desde = G.mod('casa.desde') || G.mod('casa.desde', S.day), nova = (b.born || 0) >= desde, barraco = b.type === 'barraco';
+    let desde = G.mod('casa.desde'); if (desde === undefined) desde = G.mod('casa.desde', S.day); const nova = (b.born || 0) >= desde, barraco = b.type === 'barraco';
     if (!n && (nova || barraco || !L.length)) n = b.nasceu = nova && !barraco ? { como: 'povo', dia: b.born || 0, quem: 0 } : vazia(b);
     if (n && !L.length && n.quem) { const o = b.dono ? P(b.dono) : null, q = lembra(n.quem); if (!o || !q || !kin(q, o)) b.nasceu = vazia(b); } // (left empty: the people's again — or its owner's still, who may come back)
     else if (n && L.length && !daCasa(n, L)) {
@@ -219,13 +219,22 @@
     if (!l) { if (b.lote) b.lote = null; } else { const a = obj(b.lote) ? b.lote : {}, k = Object.keys(l); if (k.length !== Object.keys(a).length || k.some(x => a[x] !== l[x])) b.lote = l; }
   }
   K.LOTES = 4; // (lots drawn in a town in a day)
-  // (the lots are of the plans they were drawn on: plans of another grammar — an older save, a new version of a type's — have other rooms, and every lot is drawn again)
-  const gramatica = () => { const In = G.Interiors, V = (In && In.VERSION_T) || {}; return [In ? In.VERSION : 0].concat(Object.keys(V).filter(t => G.BDEF[t] && G.BDEF[t].housing).sort().map(t => t + V[t])).join(' '); };
+  // (the lots are of the plans they were drawn on: plans of another grammar — an older save, a new version of a type's — have other rooms, and every lot is
+  // drawn again. A number, not the words: S.mod keeps nothing else through a save)
+  const gramatica = () => { const In = G.Interiors, V = (In && In.VERSION_T) || {}; let h = In ? In.VERSION : 0; for (const c of Object.keys(V).filter(t => G.BDEF[t] && G.BDEF[t].housing).sort().map(t => t + V[t]).join(' ')) h = (h * 31 + c.charCodeAt(0)) % 1000000007; return h; };
   function sabem(homes) {
     const res = new Map(homes.map(b => [b.id, []])); for (const v of G.S.villagers.values()) { const l = v.home ? res.get(v.home) : null; if (l) l.push(v); } // (everyone whose home it is, of whatever town they are now)
-    const g = gramatica(); if (G.mod('casa.gram') !== g) { if (G.mod('casa.gram') !== undefined) for (const b of G.S.buildings.values()) if (b.lote) b.lote = null; G.mod('casa.gram', g); }
+    const g = gramatica(); if (G.mod('casa.gram') !== g) { for (const b of G.S.buildings.values()) if (b.lote) b.lote = null; G.mod('casa.gram', g); }
     const cota = { n: K.LOTES }; for (const b of homes) if (lived(b)) sabe(b, res.get(b.id), cota);
   }
+  // (a ruined record of a save is no record: what has not its form is dropped on loading — nothing is made up in its place, the town's day writes what it knows)
+  K.limpa = function (b) {
+    const n = v => Number.isInteger(v) && v >= 0, q = b.nasceu, poda = (o, vale) => { if (!obj(o)) return null; for (const k of Object.keys(o)) if (!vale(k, o[k])) delete o[k]; return Object.keys(o).length ? o : null; };
+    if (q !== undefined && !(obj(q) && VEIO.includes(q.como) && n(q.dia) && n(q.quem))) b.nasceu = null;
+    if (b.riscos !== undefined) { b.riscos = poda(b.riscos, (k, r) => n(+k) && Array.isArray(r) && r.length > 1 && r.every(n)); if (b.riscos) for (const k of Object.keys(b.riscos).slice(K.RISCOS)) delete b.riscos[k]; }
+    if (b.lote !== undefined) b.lote = poda(b.lote, (k, r) => n(+k) && n(r));
+    if (b.uso !== undefined && !(b.uso = poda(b.uso, (k, r) => Array.isArray(r) && r[0] > 0 && n(r[1])))) delete b.uso;
+  };
   // (K.saber: this part of a town's day alone — for the proofs' hand)
   K.saber = set => { const homes = []; for (const b of G.S.buildings.values()) if (b.set === set.id && housing(b)) homes.push(b); sabem(homes); };
   function riscos(b, L) {
@@ -250,7 +259,7 @@
   const COMO = { comprou: 'comprada', levantou: 'comprada', voltou: 'comprada', cedida: 'dada', saiu: 'dada', casa: 'dada', vendeu: 'comprada', alugou: 'aluguel', maos: 'maos', paredes: 'maos' };
   K.moved = function (v, frase, codigo, fam) {
     const S = G.S; if (!v) return; const b = v.home ? S.buildings.get(v.home) : null, c = codigo || CODIGO(v, b);
-    (v.moves || (v.moves = [])).push([S.day, frase, c]); if (v.moves.length > 6) v.moves.shift();
+    const m = Array.isArray(v.moves) ? v.moves : (v.moves = []); m.push([S.day, frase, c]); if (m.length > 6) m.shift();
     if (!housing(b)) return; const n = obj(b.nasceu) ? b.nasceu : null; const q = n && n.quem ? P(n.quem) : null, vai = o => o.id === v.id || (fam || K.family(v)).includes(o);
     // (into a house where others live — the partner's, one with a bed to spare —: it came to them, not to who joins them; back to one's own: as it came)
     if (c !== 'paredes' && ((q && q.home === b.id && !vai(q)) || residents(b).some(o => !vai(o) && !kin(v, o)))) return;
