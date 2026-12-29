@@ -607,7 +607,8 @@
     requestAnimationFrame(loop);
   }
 
-  window.addEventListener('load', () => {
+  // (jogo: said once by index.html, when the page and the last of its files are there)
+  window.addEventListener('jogo', () => {
     G.Render.init($('#game'));
     G.UI.init();
     G.Cinema.init();
