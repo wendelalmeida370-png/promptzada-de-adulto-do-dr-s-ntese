@@ -157,7 +157,8 @@
   const visto = e => { try { return e.matches(':focus-visible'); } catch (x) { return true; } };
   function mao() {
     SALAS.forEach((e, i) => {
-      e.addEventListener('pointerenter', ev => { if (ev.pointerType !== 'touch') abre(i); }); e.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch' && aberta === i) abre(-1); });
+      // (a hand that moves opens it: of a mouse that was resting there when the page came the browser says it entered, and a slat opened by itself, the five others in the shade — L-2319ai)
+      e.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch' && aberta !== i && !uma && !Ab.vai) abre(i); }); e.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch' && aberta === i) abre(-1); });
       e.addEventListener('focus', () => { if (!visto(e)) return; if (uma) { tocou = agoraMs(); vaiA(i); } else abre(i); }); e.addEventListener('blur', () => { if (aberta === i) abre(-1); });
       // (a hall on its way in is the one under the finger, where its window already is)
       e.addEventListener('click', ev => { if (agoraMs() - mudo < 350) return; let k = i; if (vem && ev.clientX) { const r = figs[vem.i].janela.getBoundingClientRect(); if (ev.clientX >= r.left && ev.clientX < r.right) k = vem.i; } Ab.entra(k); });
