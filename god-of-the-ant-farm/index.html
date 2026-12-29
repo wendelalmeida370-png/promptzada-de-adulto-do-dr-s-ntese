@@ -4,13 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>God of the Ant Farm</title>
+  <meta name="claude:search" content="Jogo de simulação em 3D: um mundo inteiro de povos antigos que nascem, trabalham, constroem, namoram e brigam sozinhos. Quem joga olha de cima, como um deus, ou desce ao corpo de qualquer pessoa e vive a vida dela. Abre com seis salas do trono, e cada trono é uma porta para o palácio de um povo: romanos, gregos, egípcios, astecas, nórdicos e as primeiras cidades.">
   <meta name="description" content="Um pequeno ecossistema vivo numa ilha. Observe, ajude — ou lembre-os de quem é o deus deles.">
-  <!-- the first hall of the opening comes with the letters, before the game's own three hundred files (js/abertura.js asks for the others) -->
-  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="capa/larga/grego-noite.webp" media="(min-width: 600px) and (min-height: 600px)" onload="this.dataset.v = 1">
-  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="capa/alta/grego-noite.webp" media="(max-width: 599.98px), (max-height: 599.98px)" onload="this.dataset.v = 1">
+  <!-- (where one hall is seen at a time, each opening begins with the people that comes after the last one's: that hall's picture is asked for here, as soon as it is known whose) -->
+  <script>
+    (function (P, m, k, l) {
+      try { if (m('(max-aspect-ratio: 1/1)')) k = (P.indexOf(localStorage.getItem('gotaf-abertura')) + 1) % P.length; } catch (e) { k = 0; }
+      if (!k) return; l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.setAttribute('fetchpriority', 'high'); l.onload = function () { l.dataset.v = 1; };
+      l.href = 'capa/' + (m('(max-width: 599.98px), (max-height: 599.98px)') ? 'alta/' : 'larga/') + P[k] + '-noite.webp'; document.head.appendChild(l);
+    })(['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico'], function (q) { return matchMedia(q).matches; }, 0, document.createElement('link'));
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- the first hall of the opening (js/abertura.js asks for the others), before the game's own files. It stands here, and as a picture, because the browser asks for what comes after
+       a picture with less haste: without it the three hundred files went first, and the opening's other pictures after them all (L-2319ah) -->
+  <picture id="ab-primeira" hidden><source media="(max-width: 599.98px), (max-height: 599.98px)" srcset="capa/alta/grego-noite.webp"><img src="capa/larga/grego-noite.webp" fetchpriority="high" alt=""></picture>
   <canvas id="game"></canvas>
 
   <!-- ================= HUD ================= -->
@@ -202,6 +211,7 @@
   <script src="js/dinheiro.js"></script>
   <script src="js/moeda.js"></script>
   <script src="js/cunho.js"></script>
+  <script src="js/cunho-vivo.js"></script>
   <script src="js/bolsa.js"></script>
   <script src="js/act-compras.js"></script>
   <script src="js/act-pesca.js"></script>

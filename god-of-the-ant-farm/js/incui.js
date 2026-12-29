@@ -94,7 +94,8 @@
     // (the cards and the menu are the mouse's: a click there is not a look-around)
     for (const el of [card, menu]) el.addEventListener('mousedown', e => e.stopPropagation());
   };
-  IU.show = function (on) { if (!root) return; hud.classList.toggle('hidden', !on); if (on) { hintT = 14; if (G.Input3D.touch) IU.touchOn(); } if (!on) { label.classList.add('hidden'); } };
+  // (semTeclas: who brings the body there says itself what the hands do — js/passeio.js, D-1079)
+  IU.show = function (on, semTeclas) { if (!root) return; hud.classList.toggle('hidden', !on); if (on) { hintT = semTeclas ? 0 : 14; if (G.Input3D.touch) IU.touchOn(); } if (!on) { label.classList.add('hidden'); } };
   IU.touchOn = () => { if (root) hud.querySelector('.ih-touch').classList.remove('hidden'); };
   // (the thumb's knob where the thumb is, to the ring's edge; past the ring — the sprint — the ring glows)
   let stickSeen = false; // (the player's, not a world's: who has pushed the ring once knows where it is)

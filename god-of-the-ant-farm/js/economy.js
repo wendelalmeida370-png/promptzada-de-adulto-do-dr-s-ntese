@@ -1450,7 +1450,7 @@
     const dec = n => G.Moeda.num(fmt(n)), cunho = (L.made || {}).moedas >= 1 ? `${{ cunha: 'cunhou', pesa: 'pesou', conta: 'contou' }[G.Dinheiro.do(f).modo]} ${G.Moeda.quanto(Math.round(L.made.moedas), f)}` : '';
     const rate = Math.round(E.taxRate(f) * 100);
     return `<div class="rm-eco">${goods ? `<div class="rm-goods">${goods}</div>` : ''}
-      <div class="rm-money">${coin ? `${G.Moeda.fig(f, 22)} Tesouro <b>${esc(G.Moeda.quanto(Math.floor(st.moedas), f))}</b> · famílias <b>${Math.floor(homes)}</b> · imposto <b>${rate}%</b>${(g => (g ? ` · ${G.Moeda.fig(g, 22)} também ${esc(g.plural)}` : ''))(G.Moeda.grande(f))}` : `${esc(G.Dinheiro.frase(f))} Tudo vai ao armazém e é repartido${rate ? ` · tributo <b>${rate}%</b>` : ''}`}</div>
+      <div class="rm-money">${coin ? `${G.Moeda.fig(f, 22)} Tesouro <b>${esc(G.Moeda.quanto(Math.floor(st.moedas), f))}</b> · famílias <b>${Math.floor(homes)}</b> · imposto <b>${rate}%</b>${(g => (g ? ` · ${G.Moeda.fig(g, 22)} também ${esc(g.plural)}` : ''))(G.Moeda.grande(f))}` : `${esc(G.Dinheiro.frase(f))} Tudo vai ao armazém e é repartido${rate ? ` · tributo <b>${rate}%</b>` : ''}`}</div>${coin && G.CunhoVivo ? G.CunhoVivo.gaveta(f) : ''}
       ${made || cunho || L.tax || L.sales ? `<div class="rm-day">Ontem: ${made ? 'produziu ' + esc(made) : 'nenhuma produção de ofício'}${cunho ? ` · ${esc(cunho)}` : ''}${L.tax ? ` · arrecadou ${dec(L.tax)}` : ''}${L.wages ? ` · pagou ${dec(L.wages)} em salários` : ''}${L.sales ? ` · vendeu ${dec(L.sales)}` : ''}${L.stolen ? ` · <em class="neg">${dec(L.stolen)} roubados</em>` : ''}</div>` : ''}</div>`;
   };
   const ROLE_OF = b => (G.BDEF[b.type] || {}).role;

@@ -57,9 +57,9 @@
   Sv.has = function () { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
   Sv.info = function () {
     try {
-      const s = localStorage.getItem(KEY); if (!s) return null;
-      const i = localStorage.getItem(INFO); if (i) { const o = JSON.parse(i); return { day: o.day, pop: o.pop, era: o.era, when: o.when }; }
-      if (s.startsWith('gz1:')) return null;
+      const s = localStorage.getItem(KEY); if (!s) return null; let i = null; try { i = JSON.parse(localStorage.getItem(INFO)); } catch (e) { i = null; }
+      if (i && i.day >= 0 && i.pop >= 0) return { day: i.day, pop: i.pop, era: i.era, when: i.when };
+      if (s.startsWith('gz1:')) return {}; // (its note gone or broken: a world all the same, and its door opens — L-2319ae)
       const o = JSON.parse(s); return { day: o.day, pop: o.villagers.length, era: o.era, when: o.savedAt }; // (a save from before the note)
     } catch (e) { return null; }
   };

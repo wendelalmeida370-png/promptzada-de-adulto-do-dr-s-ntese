@@ -321,6 +321,41 @@ G.Rosto.fala(sons, tempos)          // a boca; e os acentos: [{ t, forca }], os 
 - **O desvio na rua** (quem cruza com quem) é **só do desenho**, ≤ 15 cm, e **zero a menos de 3 m do jogador** e para quem luta ou fala com
   ele: senão o golpe acerta o ar.
 
+### 4.7b O que um rosto tem de dizer (o pedido das Vidas à G3 e à G6; 29/12/2026)
+
+A mira do dono é a ilusão de um cérebro em cada pessoa ([`patch23-as-vidas.md`](patch23-as-vidas.md) §0). Um cérebro lê-se num rosto **no
+que ele segura, no que ele demora e para onde ele olha**, muito mais do que na alegria e na raiva inteiras. Por isso a lista das expressões
+vem daqui, e não de um catálogo de caretas: a cabeça só está pronta quando estas dezesseis se leem.
+
+| O que se lê | Como se vê (e em que ordem) | Pede |
+|---|---|---|
+| **reconheceu alguém** | as sobrancelhas sobem e descem num quinto de segundo, o queixo sobe um dedo, e só depois vem a cara que essa pessoa merece | `browUp` rápido |
+| **está prestando atenção** | os olhos, depois a cabeça, depois o peito; um amigo olha-se três segundos, um estranho menos de um | a escada do `Anim.olha` |
+| **está pensando** | o olhar foge para o lado e para baixo, a boca fecha de um lado, uma respiração antes de falar | `press`, `smileSide` |
+| **está lembrando** | o olhar sobe e fica parado, sem ver o que tem à frente; volta com um piscar | `gazeY` |
+| **duvida** | uma sobrancelha só, a pálpebra de baixo sobe, o queixo recua | **`browOne`**, **`lidLow`** |
+| **desconfia** | os olhos estreitam sem sorriso e a cabeça vira um pouco para o lado, sem tirar os olhos | **`lidLow`** |
+| **o sorriso de verdade** | os olhos primeiro (a maçã sobe, a pálpebra de baixo sobe), a boca um décimo de segundo depois; desfaz-se devagar, a boca antes dos olhos | **`cheek`** |
+| **o sorriso de quem mente ou é só educado** | só a boca, um pouco torto, aparece e some depressa | `smile` sem `cheek` |
+| **segura a raiva** | lábios apertados, a asa do nariz abre, o músculo do maxilar mexe; os olhos não saem de quem a causou | `press`, **`nostril`** |
+| **segura o choro** | o queixo enruga e treme, os olhos enchem sem cair, olha para cima, engole | **`chin`**, `cry` até a metade |
+| **segura o riso** | lábios apertados com a maçã subindo, o ar sai pelo nariz, olha para outro lado | `press` com **`cheek`** |
+| **tem vergonha** | o olhar cai, o queixo cai, o rubor sobe do pescoço, a mão vai à nuca | `blush` |
+| **tem ternura** | a cabeça inclina, os olhos amolecem (pálpebra de cima mais baixa), o sorriso pequeno | `cheek` a um terço |
+| **sente desprezo ou inveja** | um canto só, por um instante, e já passou: aparece meio segundo antes da frase educada | `smileSide`, `sneer` |
+| **está aliviada** | tudo se solta junto: a testa, os ombros, o ar | a soltura das outras |
+| **está cansada, ou farta da conversa** | pálpebra pesada, o piscar lento, o olhar que vai para a porta | `blink` lento |
+
+- **Cinco canais novos no fim da lista do `G.Rosto`** (os vinte de hoje ficam com o nome e o lugar): `browOne` (uma sobrancelha, com lado),
+  `cheek` (a maçã que sobe, com o pé de galinha), `lidLow` (a pálpebra de baixo), `chin` (o queixo que enruga) e `nostril` (a asa do nariz).
+- **O tempo é metade da expressão.** Nenhuma cara aparece num instante, salvo o susto; toda emoção tem chegada, sustento e saída, e quem a
+  esconde deixa-a **vazar um quinto de segundo** antes de a cobrir. É esse vazamento que faz o jogador dizer «ela está escondendo alguma coisa».
+- **O rosto nunca mente ao mundo:** ele mostra o que a pessoa sente de verdade (`G.Indole.humor`, os laços, o que ela sabe) e o que ela
+  **quer** que se veja. A diferença entre os dois é uma decisão dela, com causa, nunca um sorteio do desenho.
+- **Provas, além das da G3:** as dezesseis caras, no pai e na filha, a 1 m e a 3,4 m, mostradas sem nome a quem não as fez, com a lista das
+  dezesseis à mão: onze certas a 3,4 m, treze a 1 m; e um filme de vinte segundos sem som de duas pessoas conversando, em que o leitor diz
+  quem esconde alguma coisa.
+
 ### 4.8 Os pacotes
 
 ```js

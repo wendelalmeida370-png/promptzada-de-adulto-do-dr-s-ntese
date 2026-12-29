@@ -102,6 +102,13 @@
 
   // (all of a frame made and nothing painted: the picture stays as it was. The measure's too, for less than a second — the screen's own pace, which a picture that takes too long hides)
   let calada = false; R3.cala = on => { calada = !!on; };
+  // (how light the next picture is, of 255, read once it is painted and before it leaves the card, on a small copy of it. The card is waited for: it is asked behind a photograph
+  // — js/passeio.js, naFoto —, never in play)
+  let querLuz = null, copia = null; R3.clareza = f => { querLuz = f; };
+  function claridade() {
+    const w = 64, h = 36; if (!copia) { const c = document.createElement('canvas'); c.width = w; c.height = h; copia = c.getContext('2d', { willReadFrequently: true }); } copia.drawImage(renderer.domElement, 0, 0, w, h);
+    const d = copia.getImageData(0, 0, w, h).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722; return s / (w * h);
+  }
 
   let THREE = null, renderer = null, scene = null, camera = null, canvas = null;
   let skyU = null; // (the sky's uniforms — G.Ceu3D's —: what reflects the sky reads them)
@@ -859,6 +866,7 @@
     // (with the eye in a room, the town only where it is seen through the room's openings: the rest is not drawn this frame — D-708)
     const hid = portalCull(); escondidos = hid; quadroN++; if (ordem !== sala) { ordem = sala; renderer.setOpaqueSort(sala ? dentroPrimeiro : null); }
     if (!calada && !(G.Post3D && G.Post3D.render(scene, camera))) renderer.render(scene, camera); // (the post-processing, where the quality has it)
+    if (querLuz && !calada) { const f = querLuz; querLuz = null; f(claridade()); }
     escondidos = null; if (hid) for (const g of hid) g.visible = true;
     G.Medidor.termina(); R3.info = renderer.info;
     if (rdt > 0) R3.fps = R3.fps ? R3.fps * 0.95 + (1 / rdt) * 0.05 : 1 / rdt;

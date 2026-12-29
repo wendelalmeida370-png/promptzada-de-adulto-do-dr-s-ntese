@@ -42,7 +42,7 @@
   // (the target held, the aim, the shoulder as it is now, the time the eye last came in, a turn asked of it — recentre)
   let lockGet = null, lockPt = null, aiming = false, aimK = 0, shNow = 0.32, inT = -1e9, turnAsk = null;
   let talkK = 0, talkPt = null, talkVeto = 0; // (22a wave 2, D-644: the conversation's framing — how far in, the other's face; a talk the player took the eye from)
-  G.worldHooks.push(() => { piv = null; C3.lock = null; C3.inside = false; trauma = 0; attend = null; lockGet = null; lockPt = null; aiming = false; aimK = 0; turnAsk = null; talkK = 0; talkPt = null; talkVeto = 0; talkS = { id: 0, s: 1 }; });
+  G.worldHooks.push(() => { piv = null; C3.lock = null; C3.inside = false; trauma = 0; attend = null; lockGet = null; lockPt = null; aiming = false; aimK = 0; turnAsk = null; talkK = 0; talkPt = null; talkVeto = 0; talkS = { id: 0, s: 1 }; ladoK = 0; });
   // a blow taken (D-333): the eye shakes — the more the bigger the blow, fading in half a second — and, if what struck is out of
   // the picture and the mouse is left alone, it turns a while to bring it in beside the body. Only the eye: by the view's own
   // clock, no chance drawn (OPT.shake turns the shaking off)
@@ -54,7 +54,7 @@
   };
   C3.trauma = () => trauma; // (for the proofs)
 
-  C3.attach = function (pos, yaw) { C3.yaw = yaw; C3.pitch = 0.26; C3.dist = G.clamp(OPT.dist, DMIN, DMAX); C3.cur = C3.dist; piv = { X: pos.X, Y: pos.Y + 1.5, Z: pos.Z }; lookT = -1e9; fovNow = OPT.fov; lockGet = null; lockPt = null; C3.lock = null; aiming = false; aimK = 0; turnAsk = null; shNow = 0.32 * (OPT.side < 0 ? -1 : 1); freshIn(); };
+  C3.attach = function (pos, yaw) { C3.yaw = yaw; C3.pitch = 0.26; C3.dist = G.clamp(OPT.dist, DMIN, DMAX); C3.cur = C3.dist; piv = { X: pos.X, Y: pos.Y + 1.5, Z: pos.Z }; lookT = -1e9; fovNow = OPT.fov; lockGet = null; lockPt = null; C3.lock = null; aiming = false; aimK = 0; turnAsk = null; ladoK = 0; shNow = 0.32 * (OPT.side < 0 ? -1 : 1); freshIn(); };
   // the mouse turns it (pixels of movement) — not while a target is held: the eye keeps it in front
   C3.look = function (dx, dy) {
     lookT = clock; if (lockPt) { flick += dx; return; } // (held: the mouse's sideways push is kept for the fight's change of target — 20f, C3.flick)
@@ -115,6 +115,11 @@
     if (!best) return null; if (talkS.id !== best.id) talkS = { id: best.id, s: G.People3D && G.People3D.look ? G.People3D.look(best).s : 1 };
     return { X: best.x * L, Y: G.W.groundH(best.x, best.y) * G.Space.HM + 1.6 * talkS.s, Z: best.y * L, id: best.id };
   }
+  // the arrival out of a photograph of the opening (js/passeio.js, D-1079): the body beside what it came to see, not before it — the eye m metres to its right, so that it
+  // stands at a third of the picture and the throne is free beside its head —, until it takes a step or the player looks round; then the eye goes over to its own place, in LADO_S
+  let lado = 0, ladoK = 0; C3.LADO_S = 2.2; C3.deLado = m => { lado = m; ladoK = m ? 1 : 0; };
+  // (how far aside of what is d metres before it the eye stands to have it k of the half picture from the middle: under a roof, on a screen asp)
+  C3.aoLado = (k, d, asp) => k * d * asp * Math.tan(Math.min(C3.FOV_MAX, lenteDe(asp) + C3.IN_FOV) * Math.PI / 360);
   C3.aiming = () => aiming;
   // (where the aim's ray meets what is drawn — the first point of it that is solid and not cut away (a wall the fourth wall takes
   // away is no target: what the reticle shows is past it), or the ground —, within d metres: { X, Y, Z, d } or null)
@@ -391,6 +396,7 @@
   C3.vistaOn = () => vistaOn; C3.vistaK = () => vistaK; C3.vistaPose = () => vistaMemo; // (for the proofs: { E, A, fov, seen } of the corner)
   C3.under = () => !!(eb && eb !== kept); // (the body under a roof the eye is open to: the screen by the place, the vista's button)
   let aspNow = 16 / 9; // (the screen's proportion, as the last frame had it)
+  const lenteDe = asp => Math.max(OPT.fov, Math.min(C3.FOV_MAX, 2 * Math.atan(Math.tan(C3.SIDE_FOV * Math.PI / 360) / asp) * 180 / Math.PI)); // (the lens at rest, out of doors, on a screen of that proportion)
   // (the corner of the vista, for the room the body is in: of the room's four, a hand in from its walls, a hand under its ceiling, the
   // one whose line to the most of the room's floor — points 0,4 m apart, a hand over it — crosses nothing drawn; the look at the
   // room's middle; the lens up and down as wide as the three far corners of its floor need, across as the screen is)
@@ -497,11 +503,14 @@
     // with the eye and the head both over the floor of the storey it comes up to, from over that floor: its slab whole — L-2529)
     const yl = !o.lance ? y0 : Math.min(P.Y, piv.Y) > o.piso + 0.05 && o.piso > body.Y ? o.piso + 0.035 : Math.min(body.Y + 0.035, P.Y - 0.45);
     const ex = P.X - body.X, ez = P.Z - body.Z, eh = Math.hypot(ex, ez);
+    // (in a noble room, whose walls have a cut of their own, it begins over what lies under the line from the eye to the knees, s metres from the body: that hides its shins at
+    // most, and the low border of the north's long fire was a chequer of holes beside who had just come in — L-2319ac)
+    const sob = s => (nobre(o.b) && o.rm && !o.ceu && !o.lance ? Math.max(yl, G.lerp(body.Y + 0.45, P.Y, s / eh)) : yl);
     if (eh > C3.CUT_NEAR + 0.1 && vistaK < 0.5) { const ux = ex / eh, uz = ez / eh, nx = -uz, nz = ux, w = C3.CUT_W;
       const E = [body.X + ux * C3.CUT_NEAR, body.Z + uz * C3.CUT_NEAR], A = [P.X + ux * 0.3, P.Z + uz * 0.3]; const parts = Math.min(ux * ux, uz * uz) > 0.12 ? 2 : 1;
       for (let k = 0; k < parts; k++) { const a = [G.lerp(E[0], A[0], k / parts), G.lerp(E[1], A[1], k / parts)], b = [G.lerp(E[0], A[0], (k + 1) / parts), G.lerp(E[1], A[1], (k + 1) / parts)];
         const xs = [a[0] + nx * w, a[0] - nx * w, b[0] + nx * w, b[0] - nx * w], zs = [a[1] + nz * w, a[1] - nz * w, b[1] + nz * w, b[1] - nz * w];
-        pushIn([Math.min(xs[0], xs[1], xs[2], xs[3]), yl, Math.min(zs[0], zs[1], zs[2], zs[3]), Math.max(xs[0], xs[1], xs[2], xs[3]), top, Math.max(zs[0], zs[1], zs[2], zs[3])]); } }
+        pushIn([Math.min(xs[0], xs[1], xs[2], xs[3]), sob(G.lerp(C3.CUT_NEAR, eh + 0.3, k / parts)), Math.min(zs[0], zs[1], zs[2], zs[3]), Math.max(xs[0], xs[1], xs[2], xs[3]), top, Math.max(zs[0], zs[1], zs[2], zs[3])]); } }
     // (the shell's sides that face the eye; a round one, the part of its ring on the eye's side)
     if (fora) { /* (nothing) */ } else if (sh.kind === 'round') { const cx = o.X0 + sh.cx, cz = o.Z0 + sh.cz, r = sh.r; if (Math.hypot(P.X - cx, P.Z - cz) > r - (sh.t || 0.3)) { const ax = Math.abs(P.X - cx) >= Math.abs(P.Z - cz);
       const sp = C3.CUT_SPAN; if (ax) { const s = Math.sign(P.X - cx); push([s > 0 ? cx + r * 0.35 : cx - r - 40, y0, Math.max(cz - r - 0.6, P.Z - sp), s > 0 ? cx + r + 40 : cx - r * 0.35, top, Math.min(cz + r + 0.6, P.Z + sp)]); }
@@ -614,6 +623,8 @@
     const poAt = dd => Math.min(poCap, Math.max(pit, -Math.asin(Math.min(1, Math.max(0.2, piv.Y - (body.Y + 0.45)) / Math.max(0.5, dd)))));
     // over the shoulder — the right or the left, crossing over in a moment —, closer in, nearer the middle; aiming, farther out
     const shW = (OPT.side < 0 ? -1 : 1) * G.lerp(0.32 * G.clamp(C3.cur / 4, 0.3, 1), 0.58, aimK); shNow += (shW - shNow) * (1 - Math.exp(-7 * rdt));
+    // (the arrival's framing: held while nothing is asked of the eye; let go once, it does not come back)
+    if (ladoK > 0) { if (ladoK < 1 || (body.speed || 0) > 0.3 || clock - lookT < 0.3 || aiming || lockPt) ladoK = Math.max(0, ladoK - rdt / C3.LADO_S); shNow = G.lerp(shW, lado, ladoK * ladoK * (3 - 2 * ladoK)); }
     const rx = -Math.sin(C3.yaw), rz = Math.cos(C3.yaw); const sh = sideFree(piv, shNow);
     const Q = { X: piv.X + rx * sh, Y: piv.Y + 0.08 * aimK, Z: piv.Z + rz * sh }; // (the shoulder: the boom starts there)
     let po = poAt(dist), d = fwd(C3.yaw, po), free = reach(Q, d, dist);
@@ -642,7 +653,7 @@
     const spK = body.sprintK !== undefined ? body.sprintK : body.speed > 4.6 ? 1 : 0; // (the sprint's own share — not a dodge's burst)
     // (the lens by the screen, D-732: never narrower than C3.SIDE_FOV degrees across — a phone held upright opens up and down, it was
     // a spyglass of 29° across —, a few degrees more under a roof, coming in slowly; the talk narrows it only out of doors: D-644)
-    const asp = aspNow = cam.aspect > 0 ? cam.aspect : 16 / 9; const base = Math.max(OPT.fov, Math.min(C3.FOV_MAX, 2 * Math.atan(Math.tan(C3.SIDE_FOV * Math.PI / 360) / asp) * 180 / Math.PI));
+    const base = lenteDe(aspNow = cam.aspect > 0 ? cam.aspect : 16 / 9);
     fovNow += (Math.min(C3.FOV_MAX, base + 7 * spK + C3.IN_FOV * inK) - 12 * aimK - 10 * talkK * (1 - inK) - fovNow) * (1 - Math.exp(-3.5 * rdt));
     // (the far end of the view where the haze of the quality has already hidden everything: nothing past it is drawn)
     cam.fov = fovNow; cam.near = 0.12; cam.far = G.Realm && G.Realm.viewFar ? G.Realm.viewFar() : 1600; cam.updateProjectionMatrix();
