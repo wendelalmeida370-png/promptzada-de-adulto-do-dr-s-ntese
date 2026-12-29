@@ -35,10 +35,14 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T23:03:49Z',
+  atualizado: '2026-12-29T23:23:53Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T23:23:53Z', itens: [
+      { e: 'novo', t: 'A versão 33.3 está no ar: o gato e o cão que dormem na porta agora deitam em cima do degrau.', etapa: 'predios', leva: 'folha' },
+      { e: 'pronto', t: 'A cebola e o alho ao lado da porta pendem numa trança, e a jardineira da janela tem flores.', etapa: 'predios', leva: 'feno' },
+    ] },
     { quando: '2026-12-29T23:03:49Z', itens: [
       { e: 'novo', t: 'A versão 33.2 está no ar: a porta da casa conta à rua se há festa, um nascimento ou um luto.', etapa: 'predios', leva: 'folha' },
       { e: 'pronto', t: 'Cada criança pequena tem o seu brinquedo no chão da casa: um pião, um barquinho, um bicho, uma boneca.', etapa: 'predios', leva: 'barro' },
@@ -86,21 +90,16 @@ window.MAPA = {
       { e: 'pronto', t: 'Cada taverna acende o que o seu povo sabe fazer: óleo de peixe, sebo, chifre ou resina.', etapa: 'predios', leva: 'lamparina' },
       { e: 'pronto', t: 'O caderno de histórias está escrito: oitenta e cinco ideias de missão. Doze viraram folhetos de cordel para você ler.', etapa: 'missoes', leva: 'semente' },
     ] },
-    { quando: '2026-12-29T11:46:00Z', itens: [
-      { e: 'novo', t: 'A versão 32.3 está no ar: a casa sabe quem mora nela, quem nasceu ali e quem morou antes.', etapa: 'predios', leva: 'chave' },
-      { e: 'novo', t: 'O fogo das fotografias da abertura agora se acende e se mexe. E o jogo baixa 30 MB a menos.', etapa: 'entrada', leva: 'lamparina' },
-      { e: 'novo', t: 'O pai e a filha já estão de pé dentro do jogo. Falta vestir neles o rosto e o cabelo novos.', etapa: 'gente', leva: 'barro' },
-    ] },
   ],
 
   no_ar: {
-    versao: '33.2', nome: 'O que a porta conta', quando: '2026-12-29T23:03:41Z',
+    versao: '33.3', nome: 'A soleira', quando: '2026-12-29T23:23:49Z',
     link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
   },
 
   // o que já se pode abrir: as páginas do projeto
   abrir: [
-    { n: 'O jogo', d: 'A versão 33.2.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
+    { n: 'O jogo', d: 'A versão 33.3.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
     { n: 'Doze histórias de cordel', d: 'Os folhetos no barbante, para ler no celular.', link: 'https://claude.ai/artifact/2x7FhpWae7R8c8YfhuKadm', arte: { f: 'cordel', t: 'desenho', a: 'Três capas de folheto cortadas em madeira: uma mão com moedas, um homem que mente e um pote muito feio' } },
     { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
     { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
@@ -556,6 +555,7 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T23:23:49Z', n: 'Versão 33.3: a soleira', d: 'O bicho em cima do degrau, a trança de cebola e as flores da janela.' },
     { q: '2026-12-29T23:03:41Z', n: 'Versão 33.2: o que a porta conta', d: 'Festa, nascimento e luto à vista de quem passa. E os brinquedos no chão.' },
     { q: '2026-12-29T22:34:22Z', n: 'Versão 33.1: a mesa que espera', d: 'Uma tigela por pessoa. E de dia o chão da casa fica livre.' },
     { q: '2026-12-29T21:38:41Z', n: 'Versão 33: o prego vazio', d: 'De dia entra o dia. Na parede fica a marca da ferramenta de quem saiu.' },
