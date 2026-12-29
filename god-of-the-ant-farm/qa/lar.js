@@ -271,7 +271,9 @@ if (want('l4')) {
   // (and the town's feast: one that begins before the day wakes the people its rite needs — the ones asleep last, the children
   // in their beds never: festivals.js, its own rule —: in the «cidade» of the sailors a feast of dawn called two of the fifteen
   // asleep, seven minutes before their hour, and the one in twenty the case allows is one of fifteen, T-687)
-  const soon = ws.filter(w => fromNoon(w.t) < fromNoon(w.wake) - 0.005 && w.hunger < 80 && w.task !== 'flee' && w.task !== 'fire' && w.task !== 'patrol' && w.task !== 'combat' && w.task !== 'fest' && !SECRET[w.task]);
+  // (and who camps on the road of a story's journey, leading it or in its company: up with the light — stories.js, the camp —, not at the
+  // hour of their bed: in the «cidade» whose houses are laid by the account of the door Sitamun rose from it at 0h29, ten minutes early, T-2747)
+  const soon = ws.filter(w => fromNoon(w.t) < fromNoon(w.wake) - 0.005 && w.hunger < 80 && w.task !== 'flee' && w.task !== 'fire' && w.task !== 'patrol' && w.task !== 'combat' && w.task !== 'fest' && w.task !== 'saga' && w.task !== 'party' && !SECRET[w.task]);
   const span = ws.length ? Math.max(...ws.map(w => fromNoon(w.t))) - Math.min(...ws.map(w => fromNoon(w.t))) : 0;
   ok('l4 o save no meio da noite', !lar.length && !moved.length && ws.length >= 3 && soon.length <= Math.max(1, ws.length * 0.05) && span >= 0.02,
     `${atHome} em casa no save (${rt.bytes} caracteres)${lar.length ? ' — DIFERENÇA: ' + lar.slice(0, 2).join(' · ') : ', a mesma casa depois'}${moved.length ? ` — MUDARAM: ${moved.slice(0, 3).join(' · ')}` : ''}${rt.diff.length > lar.length ? ` (outras partes do save: ${rt.diff.length - lar.length})` : ''}; de manhã ${ws.length} de ${asleep.length} acordaram, entre ${ws.length ? fmtT(ws.slice().sort((x, y) => fromNoon(x.t) - fromNoon(y.t))[0].t) : '—'} e ${ws.length ? fmtT(ws.slice().sort((x, y) => fromNoon(y.t) - fromNoon(x.t))[0].t) : '—'}; antes da própria hora: ${soon.length}${soon.length ? ' (' + soon.slice(0, 2).map(w => `${fmtT(w.t)} < ${fmtT(w.wake)}`).join(', ') + ')' : ''}`);

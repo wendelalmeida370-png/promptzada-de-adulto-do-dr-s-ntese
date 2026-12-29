@@ -176,9 +176,9 @@
 
   // (the back one a mat's length deep and a hair: a child lies there beside the couple)
   // a storey cut in two by a thin partition: from the edge of the flight's well to the far wall, so who comes up steps out in the room at the back, the older couple's, and the door beside the well
-  // gives on the one over the street — the younger's, with the cradle (S1)
-  function divide(P, lv, room, h, st) {
-    const m = medida(P, P.rooms[room].r), t = 0.08, corte = r3(cl(Math.min(m.D * 0.485, m.D - 1.8), 1.42, m.D - 1.42)), poco = st && st.hole ? st.hole : null; if (m.D < 2.84) return null;
+  // gives on the one over the street — the younger's, with the cradle (S1). fundo: how deep the back one is asked, 0 the book's own measure
+  function divide(P, lv, room, h, st, fundo) {
+    const m = medida(P, P.rooms[room].r), t = 0.08, corte = r3(cl(fundo ? m.D - fundo : Math.min(m.D * 0.485, m.D - 1.8), 1.42, m.D - 1.42)), poco = st && st.hole ? st.hole : null; if (m.D < 2.84) return null;
     const x0 = poco ? r3((m.vira ? m.r[2] - poco[0] : poco[2] - m.r[0]) + 0.02) : 0, x = poco && x0 > m.W / 2 ? [0, r3((m.vira ? m.r[2] - poco[2] : poco[0] - m.r[0]) - 0.02)] : [x0, m.W]; // (the well by the near wall, or by the far one)
     const v = m.r[3] - corte, u = f => (m.vira ? m.r[2] - f : m.r[0] + f), R = P.rooms[room], r = R.r; R.r = [r[0], r[1], r[2], v - t / 2]; const frente = P.room(lv, 'quarto', [r[0], v + t / 2, r[2], r[3]]);
     const w = P.wall(lv, [u(x[0]), v], [u(x[1]), v], t, h, 0, 'divisoria'), px = x[0] > 0.01 || !poco ? x[0] + 0.05 + 0.4 : x[1] - 0.05 - 0.4;
@@ -209,12 +209,12 @@
     // (how many the picture is to leave floor for: all of them where there is no other; a couple under the house that sleeps on its roof, for the night of rain)
     const o = { lv: 0, room: lar, lv1: 1, jir: c.jir, topo: T && T.quarto !== null ? m => m.fn === 'terraco' : null, casais: so ? c.casais : T ? 1 : 0, lugares: so ? c.quer : T ? 2 : 0 };
     const Q = P.quadro(rec.c, c.sub, ap ? Object.assign(o, K1) : o);
-    if (!Q) { c.porque = 'não cabe ' + P.naoCabe; return null; }
+    c.tem = !!Q; if (!Q) { c.porque = 'não cabe ' + P.naoCabe; return null; }
     const vem = k => P.stairs.find(s => s.lv1 === k && s.lv0 === k - 1); if (J) passagem(P, J, vem(1));
     // the storeys above: cut in two where the family says so, and the way on up
     const fechados = [], abertos = T ? T.abertos.slice() : [], alto = []; if (T && T.quarto !== null) fechados.push(T.quarto); if (J) fechados.push(J.id);
     let ultimo = lar; for (let k = 1; k < c.floors; k++) {
-      let frente = andares[k - 1], fundo = null; if (c.q) { const d = divide(P, k, frente, P.lvl(k).h, vem(k)); if (!d) { c.porque = 'o andar não se divide'; return null; } frente = d.frente; fundo = d.fundo; }
+      let frente = andares[k - 1], fundo = null; if (c.q) { const d = divide(P, k, frente, P.lvl(k).h, vem(k), c.fundo); if (!d) { c.porque = 'o andar não se divide'; return null; } frente = d.frente; fundo = d.fundo; }
       if (k + 1 < c.floors) { const m = medida(P, P.rooms[frente].r); if (!(!c.q && sobeMais(P, k, frente, lanco(m), 'escada')) && !sobeMais(P, k, frente, demao(m), 'escada-de-mao')) { c.porque = `não cabe a escada do ${k + 1}º andar`; return null; } }
       alto.push(...(fundo === null ? [frente] : [fundo, frente])); ultimo = frente;
     }
@@ -287,16 +287,21 @@
     const area = sob + (c.floors - 1) * cima + quarto + (c.topo === 'jirau' ? (c.top[2] - c.top[0]) * (c.top[3] - c.top[1] - c.jirT) : 0) + (c.adega ? 1.95 * 2.2 : 0) + (rec.cl === 'q' && P.terr ? (P.terr.T[2] - P.terr.T[0]) * (P.terr.T[3] - P.terr.T[1]) / 2 : 0);
     if (area < M2 * need) c.quer = Math.min(c.quer, Math.floor(area / M2 + 1e-6));
     let melhor = null; const covas = c.adega ? ALCAPAO(medida(P, c.I)) : [null]; if (c.adega && c.sub === 'lanco' && c.I[2] - c.I[0] < 3.14) covas.splice(0, 2, covas[1], covas[0]); // (a room with a flight and no more than three metres: beside the flight first)
-    const f0 = foto(P), nota = r => Math.min(r.dorme, need) * 10 - r.falta.length;
+    // (a big house parted in two rooms above: with the partition where the book puts it one door in two left no floor for its nine — the flight's well takes a mat's from one room or the other —; a hand
+    // nearer the back or nearer the street, three in four have it: L-2926)
+    const f0 = foto(P), nota = r => Math.min(r.dorme, need) * 10 - r.falta.length, cortes = c.q && rec.t === 'sobrado' ? [0, 1.6, 1.45] : [0];
     // the people's own picture, at each place of the hatch; the tight room's where it goes in at none of them — or where the house made with it was refused: the second attempt (home, int-familias.js)
     for (const ap of P.attempt ? [1] : [0, 1]) {
       if (melhor) break; for (const cova of covas) {
-        const A = cova && adega(P, c.I, cova); if (cova && !A) { volta(P, f0); continue; } const r = monta(P, c, lar, ap); yield;
-        if (r && (!melhor || nota(r) > nota(melhor))) melhor = Object.assign(r, { cova, ap }); if (r && (covas.length < 2 || nota(r) >= need * 10)) { melhor.fica = 1; break; } volta(P, f0);
+        for (const fundo of cortes) {
+          const A = cova && adega(P, c.I, cova); if (cova && !A) { volta(P, f0); break; } c.fundo = fundo; const r = monta(P, c, lar, ap); yield;
+          if (r && (!melhor || nota(r) > nota(melhor))) melhor = Object.assign(r, { cova, ap, fundo }); if (r && (covas.length * cortes.length < 2 || nota(r) >= need * 10)) { melhor.fica = 1; break; } volta(P, f0); if (!c.tem) break;
+        }
+        if (melhor && melhor.fica) break;
       }
     }
     if (!melhor) { P.errs.push('sem composição: ' + (c.porque || 'não cabe o alçapão do porão')); return; }
-    if (!melhor.fica) { if (melhor.cova) adega(P, c.I, melhor.cova); monta(P, c, lar, melhor.ap); }
+    if (!melhor.fica) { if (melhor.cova) adega(P, c.I, melhor.cova); c.fundo = melhor.fundo; monta(P, c, lar, melhor.ap); }
     if (c.adega) { const d = P.rooms.find(m => m.fn === 'despensa'); poe(P, 'jarros', -1, d.id, paredes(medida(P, d.r), 0.9, 0.5, 'FDER')); }
     folga(P, need); lugares(P, lar);
   }
@@ -391,8 +396,8 @@
       if (alv && !R0.circ) L.push(() => { for (const s of [1, -1]) for (let y = m0.D - 0.4; y > 0.9; y -= 0.15) { const p = acha(lar, [s > 0 ? m0.W - 0.36 : 0.36, y], 0.1, q => (s > 0 ? m0.W - q.x : q.x) < 0.48); if (p) return diz('esconderijo', p, m0.olha(s > 0 ? 'E' : 'W')); } return null; });
       if (J && !P.items.some(it => it.lv === J.lv && IT[it.kind].fire)) L.push(() => { const p = acha(lar, em(m0, (J.area[0] + J.area[2]) / 2, J.area[3] + 0.36), 0.9); return p && diz('esconderijo', p, [0, -1]); });
       let ha = null; if (L.length) { const k0 = Math.floor(P.axes(escolhas).esconde * L.length) % L.length; for (let k = 0; k < L.length && !ha; k++) ha = L[(k0 + k) % L.length](); }
-      // (a round hut of wattle has no chest, no jar and no brick: in the floor, under a mat of the ground)
-      if (!ha) for (const it of P.items) if (it.lv === R0.lv && !it.noite && /^esteira(-casal)?$/.test(it.kind) && marca('esconderijo', acha(it.room, em(M(it.room), ...meio(it)), 1.6, p => ate(it, p) > 0.05 && ate(it, p) <= 0.65), it)) break; }
+      // (a hut of wattle has no brick to loosen, a round one no chest and no jar either, and a small one's jar may stand where nobody kneels, between the oven and the platform: in the floor, under a mat, L-2927)
+      if (!ha) for (const it of P.items) if (it.lv === R0.lv && !it.noite && /^esteira(-casal|-comer)?$/.test(it.kind) && marca('esconderijo', acha(it.room, em(M(it.room), ...meio(it)), 1.6, p => ate(it, p) > 0.05 && ate(it, p) <= 0.65), it)) break; }
     // 7. where a traveller lays his bundle and lies on it, everybody of the house in bed: a mat's length of floor by a wall with nothing on it by night either, downstairs first
     { const dorme = P.rooms.filter(r => !r.open && !r.circ && r.fn !== 'despensa').sort((a, b) => (a.id !== lar) - (b.id !== lar) || a.lv - b.lv || a.id - b.id);
       busca: for (const r of dorme) { const m = M(r.id), F = P.floorOf(r.lv), f = pisa(r.lv); if (!f) continue; for (const c of paredes(m, 1.75, 0.7, 'EDRF').concat(paredes(m, 0.7, 1.75, 'EDRF'))) { const q = m.can(c), cu = r3((q[0] + q[2]) / 2), cv = r3((q[1] + q[3]) / 2); if (F.solid.some(it => over(q, it.r)) || F.mats.some(it => over(q, it.r)) || F.zones.some(z => over(q, z)) || (P.headOK && !P.headOK(r.lv, q, 'esteira')) || !f(cu, cv)) continue; diz('hospede', { lv: r.lv, id: r.id, u: cu, v: cv }, m.olha(c[4])); break busca; } } }
@@ -420,7 +425,7 @@
   // where a house hides what it hides, and in what — onde: 'arca', the floor under the chest; 'pote', the jar that holds nothing; 'tijolo', a loose one low in the wall; 'viga', over the beam of the loft;
   // 'trouxa', the floor under the board of a shack's bundle; 'esteira', the floor under a mat, in a hut with none of these —: one a house (the building's own number chose it), where one kneels to it the
   // post 'esconderijo'. → { onde, lv, x, z, item } (x, z: the hiding place; item: the piece's id) | null
-  const ESCONDE = { arca: 'arca', jarros: 'pote', cesto: 'pote', 'tabua-trouxa': 'trouxa' }, NO_CHAO = { esteira: 'esteira', 'esteira-casal': 'esteira' };
+  const ESCONDE = { arca: 'arca', jarros: 'pote', cesto: 'pote', 'tabua-trouxa': 'trouxa' }, NO_CHAO = { esteira: 'esteira', 'esteira-casal': 'esteira', 'esteira-comer': 'esteira' };
   function esconderijo(p) {
     const M = p && !p.ruin && (p.marks || []).find(m => m.papel === 'esconderijo'); if (!M) return null; const q = M.pts[0], dx = Math.sin(q.ry), dz = Math.cos(q.ry), [nx, nz] = RUA[p.side] || RUA.S;
     // (the piece of those kinds one kneels before, facing its middle)
