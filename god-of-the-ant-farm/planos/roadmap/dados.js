@@ -35,10 +35,15 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T17:34:39Z',
+  atualizado: '2026-12-29T18:36:30Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T18:36:30Z', itens: [
+      { e: 'novo', t: 'A versão 32.6 está no ar: o fogo de cada casa tem brasa de verdade, e a luz da sala ficou mais macia.', etapa: 'predios', leva: 'lamparina' },
+      { e: 'pronto', t: 'Cada povo tece o seu próprio pano de parede e o seu tapete. Antes era um desenho só.', etapa: 'predios', leva: 'pano' },
+      { e: 'pronto', t: 'Os telhados de palha e de turfa da cidade inteira ganharam desenho de verdade.', etapa: 'predios', leva: 'feno' },
+    ] },
     { quando: '2026-12-29T17:34:39Z', itens: [
       { e: 'novo', t: 'A versão 32.5 está no ar: as casas de cada povo têm planta própria, com os móveis e as coisas de quem mora ali.', etapa: 'predios', leva: 'torrao' },
       { e: 'novo', t: 'Você disse sim ao pai e à filha. As pessoas novas já podem entrar no mundo, um povo de cada vez.', etapa: 'gente', leva: 'barro' },
@@ -80,19 +85,16 @@ window.MAPA = {
     { quando: '2026-12-29T06:24:00Z', itens: [
       { e: 'pronto', t: 'O cavalo em barro ficou pronto: anda, trota e galopa com a crina e o rabo ao vento.', etapa: 'gente', leva: 'feno' },
     ] },
-    { quando: '2026-12-29T05:43:00Z', itens: [
-      { e: 'novo', t: 'A parede das mil taças já está na sala do banquete: tomou o fundo inteiro.', etapa: 'predios', leva: 'ladrilho' },
-    ] },
   ],
 
   no_ar: {
-    versao: '32.5', nome: 'As casas de cada povo', quando: '2026-12-29T17:33:32Z',
+    versao: '32.6', nome: 'O fogo de cada casa', quando: '2026-12-29T18:36:02Z',
     link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
   },
 
   // o que já se pode abrir: as páginas do projeto
   abrir: [
-    { n: 'O jogo', d: 'A versão 32.5.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
+    { n: 'O jogo', d: 'A versão 32.6.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
     { n: 'Doze histórias de cordel', d: 'Os folhetos no barbante, para ler no celular.', link: 'https://claude.ai/artifact/2x7FhpWae7R8c8YfhuKadm', arte: { f: 'cordel', t: 'desenho', a: 'Três capas de folheto cortadas em madeira: uma mão com moedas, um homem que mente e um pote muito feio' } },
     { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
     { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
@@ -548,6 +550,7 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T18:36:02Z', n: 'Versão 32.6: o fogo de cada casa', d: 'O pano de cada povo na parede, a palha com desenho de verdade e a brasa nos fogões.' },
     { q: '2026-12-29T17:33:32Z', n: 'Versão 32.5: as casas de cada povo', d: 'Cada povo com a sua planta, os seus móveis e a marca da família. E quem ainda não cresceu, fora da guerra e da aposta.' },
     { q: '2026-12-29T15:18:41Z', n: 'Versão 32.4: o pai e a filha', d: 'As duas primeiras pessoas novas estão dentro do jogo. E os palácios mostram o que a cidade guardou.' },
     { q: '2026-12-29T11:44:43Z', n: 'Versão 32.3: o que a casa sabe', d: 'Cada casa lembra quem nasceu ali e quem morou antes. A abertura se acende, e o jogo ficou mais leve de baixar.' },
