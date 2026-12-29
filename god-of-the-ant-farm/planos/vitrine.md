@@ -127,7 +127,7 @@ simples que as amarram: as lavradas são dela. O kit que a receita recebe (as as
 | `K.pedra({ tile, cor })`, `K.ombreira(lado, vao, { tile, cor } \| false)` | o vão pela espessura da parede — os lados, a verga, o peitoril, a soleira — em pedra: toda abertura o tem sozinha, na pedra que veste aquele lado; `K.pedra` escolhe a da sala inteira, `K.ombreira` a de uma só (`false`: a receita tem o seu) (L-2637) |
 | `K.piso({ tile\|mural, r, y })`, `K.medalhao(mural, { x, z, ry, k })` | o pavimento e o seu emblema |
 | `K.teto({ tile\|mural, y })`, `K.caixoes({ nu, nv, fundo, trim, desce, modelo })`, `K.vigas({ eixo, passo, sec, trim, y })` | o teto: pintado, de caixotões fundos de verdade, de vigas |
-| `K.bloco(r3, { trim, tile, cor })`, `K.torno(perfil, o)`, `K.varre(perfil, caminho, o)` | as formas simples feitas no jogo |
+| `K.bloco(r3, { trim, tile, cor })`, `K.torno(perfil, o)`, `K.varre(perfil, caminho, o)` | as formas simples feitas no jogo; `sombra: false` no torno e no varrido: não fazem sombra nenhuma (uma lâmpada pendurada, cuja luz arde dentro do prato: L-2691n) |
 | `K.pano({ mural, x, y, z, ry, w, h, ondas })` | o pano que pende e mexe de leve |
 | `K.mapa(peça, { ry, y, margem })` | o mapa do reino sobre uma mesa (D-1301); a mesa do conselho o ganha sozinha, sem a receita pedir — quem o quer de outro jeito chama a porta antes |
 | `K.fachos()` | o sol que entra pelas janelas em fachos de luz com poeira, só quando ele entra mesmo |
