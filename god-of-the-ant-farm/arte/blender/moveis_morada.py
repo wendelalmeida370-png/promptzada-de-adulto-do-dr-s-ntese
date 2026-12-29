@@ -183,11 +183,11 @@ def banco_cama(style, fino=0):
     def do_jirau(M, w, d, h):
         # (the wide bench along the wall: earth behind a front of boards set on end, a carved rail along its edge between two low posts; straw under, a woven blanket in bands, a fleece and a rolled
         # sheepskin at its head. By day one sits on its edge)
-        x0, x1, z0, z1 = -w / 2 + 0.008, w / 2 - 0.008, -d / 2 + 0.004, d / 2 - 0.02; H = h - 0.055; n = max(5, int(round(w / 0.205))) if M.lod == 0 else 3; x = x0 + 0.055; q = (x1 - x0 - 0.11) / n
+        x0, x1, z0, z1 = -w / 2 + 0.008, w / 2 - 0.008, -d / 2 + 0.004, d / 2 - 0.02; H = h - 0.055; larga, onda = (0.205, 0.30) if w <= 2.2 else (0.27, 0.42) if w <= 3 else (0.42, 0.60); n = max(5, int(round(w / larga))) if M.lod == 0 else 3; x = x0 + 0.055; q = (x1 - x0 - 0.11) / n  # (the bench of a block, two and four metres long: broader boards, a longer wave)
         for k in range(n): tabua(M, 'madeira2' if (k * 5 + 1) % 7 == 3 else 'madeira', (x + 0.002, 0, z1 - 0.045 - 0.004 * (k % 2)), (x + q - 0.003, H - 0.05, z1 - 0.018 - 0.004 * ((k * 3) % 2)), ch=0.005, grain='y', seed=360 + k, jit=0.0 if fino else 0.005); x += q
         for s in (-1, 1): a = s * (w / 2 - 0.045); tabua(M, 'madeira2', (a - 0.034, 0, z1 - 0.060), (a + 0.034, h + 0.065, z1 + 0.008), ch=0.010, grain='y', seed=370 + s, jit=0.0 if fino else 0.005); torno(M, 'madeira2', [(0, 0.030), (0.02, 0.020), (0.04, 0.032), (0.065, 0.030), (0.085, 0.012)], seg=8, x=a, z=z1 - 0.026, y=h + 0.062, cap0=False)
         for s in (-1, 1): a = s * (w / 2 - 0.045); caixa(M, 'madeira', (a - 0.014, 0, z0), (a + 0.014, H, z1 - 0.055), ch=0.0, grain='y')
-        tabua(M, 'madeira', (x0 + 0.05, H - 0.055, z1 - 0.052), (x1 - 0.05, H + 0.035, z1 + 0.002), ch=0.008, grain='x', seed=373, jit=0.0 if fino else 0.003); m = (4 * int(round(w / 0.30)) + 1) if M.lod == 0 else 0
+        tabua(M, 'madeira', (x0 + 0.05, H - 0.055, z1 - 0.052), (x1 - 0.05, H + 0.035, z1 + 0.002), ch=0.008, grain='x', seed=373, jit=0.0 if fino else 0.003); m = (4 * int(round(w / onda)) + 1) if M.lod == 0 else 0
         for f in (0, 1):
             if m: tubo(M, 'pintura' if f else 'madeira2', [(x0 + 0.09 + (x1 - x0 - 0.18) * i / (m - 1), H - 0.010 + 0.024 * math.sin(i * math.pi / 2 + f * math.pi), z1 + 0.004 + 0.003 * math.cos(i * math.pi / 2 + f * math.pi)) for i in range(m)], 0.0075, seg=4, chao=None, caps=False)
         caixa(M, 'madeira2', (x0, H - 0.02, z0), (x1, H, z1 - 0.05), ch=0.0, grain='x'); almofada(M, 'palha', (x0 + 0.05, H - 0.012, z0 + 0.012), (x1 - 0.05, h + 0.0, z1 - 0.055), e=0.16, nu=8, nv=4)

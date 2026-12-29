@@ -557,7 +557,7 @@ O «novo ganha em todas as vistas» quer dizer: nas gb-01 a gb-20 e na gb-34, qu
 | **7 As marcas** ● | o celular medido | nanismo, curvado, queimadura | olho leitoso, vitiligo, albinismo | calvas, raspados | armaduras, muletas, manga presa | o corpo que compensa | **urso, elefante, girafa, cervo, aves, cobra** | tromba, asa, luta |
 | **8 O fecho** ● | limpeza, os cinco filmes, a soma medida | — | — | — | — | — | **o dragão** | **o dragão** |
 
-● = publica. ■ = a parada do dono: **nada segue sem o sim dele.**
+● = publica. ■ = a parada do dono: **nada segue sem o sim dele.** (A da onda 1, o pai e a filha: sim, em 29/12/2026.)
 
 - **A onda 0 não se pula.** Tudo que nela se congela (a lista dos ossos, a pose, o anel, as idades, os genes, a escada, a linha, os donos)
   é o que, mudado depois, joga fora a roupa e o cabelo já feitos.
@@ -758,7 +758,7 @@ vídeo de vinte segundos, a cena para abrir no celular, e a folha com o mesmo ro
 simplificados, mais perto das estátuas dos palácios, que já convencem. **E se a dúvida for o cabelo ou o pano, eles saem do protótipo e ele
 segue:** o rosto é que decide.
 
-**O segundo tempo, só depois do sim do dono** (o que o engenheiro pedia, e que testa o **custo**): o mesmo homem inteiro, no esqueleto novo
+**O segundo tempo, só depois do sim do dono — que veio em 29/12/2026, vendo a cena no jogo («Ficou lindo… Ficou incrível, cara. Parabéns»): está livre para abrir** (o que o engenheiro pedia, e que testa o **custo**): o mesmo homem inteiro, no esqueleto novo
 — a túnica de lã em três poses (de pé, no passo, sentado), três moldes da mesma malha (magro, gordo, velho), cinco passos, parar, virar, a
 mão na caneca a < 5 mm, e **quarenta cópias com moldes diferentes**: ≤ 2 ms na placa do dono, ≤ 1 ms de processador, nenhuma costura de
 luz, nenhuma pele que fure.
@@ -766,6 +766,24 @@ luz, nenhuma pele que fure.
 **Ao lado, duas provas pequenas que não dependem do rosto:** cinco bonecos cinzentos andando (jovem, velha, criança, homem gordo, homem com
 carga), de lado, de frente e de costas, contra o andar de hoje; e o cavalo tordilho em barro, parado, no passo, no trote e no galope,
 contra o de hoje. Os três juntos respondem às três queixas dele: «feios», «o andar deles tá esquisito», «os animais são bem porcos».
+
+**O que ainda falta nos dois, dito por um leitor que nunca os tinha visto (outro agente, sem saber de nada; 29/12/2026, com a cena já aprovada).** O dono disse sim ao
+caminho; antes de estes dois virarem o molde dos romanos, estas faltas são da onda 2 e da onda 3, por esta ordem. Leu a idade dele em 64 anos e a dela em 32 (as pretendidas),
+e «na rua» como pessoas de verdade; e viu:
+
+- **Ela, de frente (G3):** os olhos abertos demais, com a íris inteira à mostra e os dois apontando para lados um pouco diferentes; sem expressão, dá ar de boneca. A pálpebra
+  cobre a borda de cima da íris (§7) também na cara em repouso, e os dois olhos miram o mesmo ponto.
+- **Ele, de perfil (G3):** o nariz vira bico, a boca some para dentro e o olho desaparece numa prega; não parece o mesmo homem da foto de frente. O juiz da cabeça passa a olhar
+  o perfil e os três quartos, não só a frente.
+- **O pescoço dela** comprido e quase da largura do queixo, por cima de ombros enormes de pano; **a roupa** incha nos ombros como um saco e a gola fica solta (G2, G5). No ombro
+  esquerdo dele a prega nasce com um entalhe escuro (`arte/gente/pano.py`).
+- **O cabelo dela (G4):** um capacete liso, com a risca aberta como um corte e a borda dura junto da orelha.
+- **A pose (G6):** os dois retos, o braço livre caído, só as cabeças se movem; falta o peso numa perna, o ombro que cai, a mão que faz alguma coisa.
+- **A mão dele (G2):** dedos compridos e sem osso; o antebraço dela dobra como um toco no cotovelo.
+- **O chão da rua** parece de um jogo mais velho do que as pessoas: é do patch N.
+
+E uma da oficina nobre: a folha da porta de bronze atrás deles (figura «guarda» do `js/nobre-grego-3.js`) devolve o fogo em quadrados, porque o relevo foi apertado demais
+(L-2899n): refazer essa figura com mais qualidade.
 
 ## 11. Os riscos
 

@@ -12,7 +12,7 @@ from moveis_fogo import lareira, chamine, forno_barro, fogao_comal, fogo_comprid
 from moveis_quarto import estrado, lampadario, cama
 from moveis_porta import folha
 from moveis_casa import mesa_terreiro, talha, lar, esteira
-from moveis_lar import fogao, fogareiro, lareira_redonda, tres_pedras, fogo_casa, forno_cupula, lareira_baixa, fogo_canto
+from moveis_lar import fogao, lenha, fogareiro, lareira_redonda, tres_pedras, fogo_casa, forno_cupula, lareira_baixa, fogo_canto
 from moveis_guarda import jarros, arca, cesto, cesto_pendurado, nicho, prateleira_parede, tabua_trouxa
 from moveis_morada import mesa_parede, mesa_casa, banco_comer, banco_fundo, esteira_comer, mo_banco, metate, banco_cama, berco, tear, tear_pano
 from moveis_povo import quadro_larario, edicula, regua_tacas, cama_altar, nicho_bustos, altar_miniaturas, poste_entalhado, tronco_pintado, plataforma, parede_maos, parede_oficio, escada_mao, parapeito, poco, varal
@@ -49,7 +49,7 @@ TABLE = [
     ('mesa-terreiro', [(2.20, 1.70, 0.75)], {'tabuas': ['romano', 'classico', 'egipcio'], 'grego': ['grego'], 'cavalete': ['nordico'], 'asteca': ['asteca']}, mesa_terreiro),
     ('talha', [(0.60, 0.60, 1.20)], {'pithos': ['romano', 'classico', 'grego', 'nordico'], 'zir': ['egipcio'], 'olla': ['asteca']}, talha),
     ('jarros', [(0.88, 0.50, 0.78)], {'anforas': ['romano'], 'potes': ['classico'], 'pitoi': ['grego'], 'zires': ['egipcio'], 'barricas': ['nordico'], 'ollas': ['asteca']}, jarros),
-    ('fogao', [(1.20, 0.60, 0.90)], {'arco': ALL}, fogao),
+    ('fogao', [(1.20, 0.60, 0.90)], {'arco': ALL}, fogao), ('lenha', [(1.00, 0.50, 0.90)], {'pilha': ALL}, lenha),
     ('lar', [(0.80, 1.20, 0.25), (4.00, 1.00, 0.25)], {'pedras': ALL}, lar),
     ('esteira', [(0.72, 1.80, 0.06)], {'junco': ['romano', 'classico', 'grego', 'egipcio', 'asteca'], 'pele': ['nordico']}, esteira),
     ('esteira-casal', [(1.25, 1.85, 0.08)], {'junco': ['romano', 'classico', 'grego', 'egipcio', 'asteca'], 'pele': ['nordico']}, esteira),
@@ -76,7 +76,7 @@ TABLE = [
     ('esteira-comer', [(0.80, 0.80, 0.05), (1.10, 0.40, 0.05)], {'junco': ['egipcio', 'classico', 'romano', 'grego', 'nordico'], 'petate': ['asteca']}, esteira_comer),
     ('mo-banco', [(0.90, 0.50, 0.55)], {'nilo': ['egipcio', 'romano', 'classico', 'grego', 'nordico', 'asteca']}, mo_banco),
     ('metate', [(0.60, 0.40, 0.30)], {'tres-pes': ['asteca', 'romano', 'classico', 'grego', 'egipcio', 'nordico']}, metate),
-    ('banco-cama', [(1.45, 0.85, 0.45), (2.10, 0.85, 0.45)], {'jirau': ['nordico', 'romano', 'classico', 'grego', 'egipcio', 'asteca']}, banco_cama),
+    ('banco-cama', [(1.45, 0.85, 0.45), (2.10, 0.85, 0.45), (2.80, 0.85, 0.45), (4.20, 0.85, 0.45)], {'jirau': ['nordico', 'romano', 'classico', 'grego', 'egipcio', 'asteca']}, banco_cama),
     ('berco', [(0.55, 0.95, 0.50)], {'cocho': ['romano'], 'barca': ['classico'], 'liknon': ['grego'], 'cestinho': ['egipcio'], 'nordico': ['nordico'], 'tabua': ['asteca'], 'cocho+': ['romano~rico'], 'nordico+': ['nordico~rico']}, lambda st: berco(st.rstrip('+'), st.endswith('+'))),
     ('tear', [(1.30, 0.50, 1.90)], {'pesos': ['grego', 'romano', 'classico', 'egipcio', 'nordico', 'asteca']}, tear),
     ('tear-pano', [(1.06, 0.03, 1.00)], {'feito': ['grego', 'romano', 'classico', 'egipcio', 'nordico', 'asteca']}, tear_pano),
@@ -91,7 +91,7 @@ TABLE = [
     ('tronco', [(0.18, 0.18, 2.40)], {'faixas': ['egipcio', 'romano', 'classico', 'grego', 'nordico', 'asteca']}, tronco_pintado),
     ('plataforma', [(1.90, 0.95, 0.30)], {'branca': ['classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca']}, plataforma),
     ('parede-maos', [(1.80, 0.07, 1.30)], {'caiada': ['classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca']}, parede_maos),
-    ('parede-oficio', [(1.00, 0.08, 1.00), (0.90, 0.08, 0.55)], {'paus': ALL}, parede_oficio),
+    ('parede-oficio', [(1.00, 0.08, 1.00), (0.90, 0.08, 0.55), (0.63, 0.08, 0.92)], {'paus': ALL}, parede_oficio),
     # (the ladder, the rail of a gallery, the well, the line)
     ('escada-mao', [(0.60, 0.65, 2.60)], {'paus': ALL}, escada_mao),
     ('parapeito', [(1.00, 0.10, 0.95)], {'varas': ALL}, parapeito),

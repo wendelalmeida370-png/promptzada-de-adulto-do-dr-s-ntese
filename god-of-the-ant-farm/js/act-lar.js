@@ -49,6 +49,17 @@
 //                  o ano em que nasceu] } — as alturas das crianças no
 //                  batente, até doze, os de quem já saiu também (a casa
 //                  guarda dias; quem lê, lê anos);
+//    L.veio(b, v)  o dia em que alguém veio morar nesta casa, pelo que o
+//                  mundo guarda (o registro da casa, as mudanças, o dia em
+//                  que a casa veio à família, o do nascimento);
+//    L.nascidos(b) [[id, o ano]…] quem nasceu debaixo deste teto, do
+//                  mais velho ao mais novo: pelos riscos; sem eles (um
+//                  mundo de antes), por quem mora com o pai ou a mãe que
+//                  já ali estava;
+//    L.palmas(b)   { id: [o dia em que chegou, o dia em que saiu ou
+//                  morreu, ou 0, o dia em que nasceu, a tinta: 0 ou 1] } —
+//                  quem deixou a mão na parede branca (as primeiras
+//                  cidades); numa casa alugada, ninguém;
 //    L.lote(b)     { família: cômodo }, como o dia o deixou;
 //    L.uso(b)      { bem: [quanto, o dia, o gasto de 0 a 1] } — o que
 //                  esta família gastou por último e está em uso: o pano,
@@ -482,6 +493,14 @@
   const parentes = (f, g) => !!(G.Casa && G.Casa.kin) && f.gente.some(v => g.gente.some(o => G.Casa.kin(v, o)));
   const avo = (v, o) => [v.mother, v.father].some(id => { const q = id ? G.S.villagers.get(id) || G.S.dead.get(id) : null; return !!q && (q.mother === o.id || q.father === o.id); });
   L.sangue = (v, o) => (!!(G.Casa && G.Casa.kin) && G.Casa.kin(v, o)) || avo(v, o) || avo(o, v); // (a parent, a child, a brother, a grandparent — whoever's family they are counted with)
+  // WHO MAY LIE IN HALF OF A BED FOR TWO BESIDE THOSE IN IT (rules 942, 745; L-2916): one judge, asked by the share-out below and by whoever takes a bed that is not
+  // theirs — the half of one away for the night (Vg.bedChoice), a bed of nobody's (the engine's places, In.besideRule): the boy with no bed of his own was given, with
+  // the husband at sea, the half beside a married man or woman not of his blood (L-2929b). What it costs v: 1 with their own, 3 with a stranger; Infinity, never: a little
+  // one and a grown one of another blood — who has them in charge neither —, a stranger's husband or wife, a brother-in-law by his brother's wife. de: whose family one is of
+  const casou = v => { const o = v.partner ? G.S.villagers.get(v.partner) : null; return !!o && crescido(v) && crescido(o); };
+  const juizDaCama = (v, l, de) => { const alheios = l.filter(o => !(o.id === v.partner && casou(v)) && !L.sangue(o, v) && (crescido(o) !== crescido(v) || de(o) !== de(v) || (o.g !== v.g && (casou(o) || casou(v))))); if (!alheios.length) return 1;
+    return alheios.some(o => crescido(o) !== crescido(v)) || alheios.some(casou) || casou(v) ? Infinity : 3; };
+  L.naoAoLado = function (v, o, b) { let F = null; return !!v && !!o && !!b && v !== o && juizDaCama(v, [o], q => { F = F || FAM(b, residentes(b)); const f = F.find(e => e.gente.includes(q)); return f ? f.id : -q.id; }) === Infinity; };
   // (how ill a family — or the ones that share a room — is housed in these beds: who has none, then the couples with no bed for two, then the crowding)
   const aperto = (n, k, camas, dup) => Math.max(0, n - camas) * 100 + Math.max(0, k - dup) * 10 + (camas ? n / camas : 9);
   const pede = l => { const gente = [].concat(...l.map(f => f.gente)); return { n: gente.filter(v => v.age >= 2).length, k: l.reduce((s, f) => s + casais(f.gente), 0) }; };
@@ -579,6 +598,37 @@
     for (const k of Object.keys(b.riscos)) { const r = b.riscos[k]; if (Array.isArray(r)) out[k] = [L.ano(r[0]), r[1] ? Math.max(1, L.ano(r[1])) : 0, L.ano(r[2])]; }
     return out;
   };
+  // the day somebody came to live in a house, by what the world keeps: the house's own register; the last move, one's own or — but for a move to the partner's, which takes only who goes and their children —
+  // that of the father, the mother, the partner one lives with there; the day the house came to the family; the day one was born. With nothing kept but the age of the house (a world of before), a grown one is
+  // not said to have been a baby there: the year they were fifteen, at the soonest — L-2959i
+  const nasceu = v => Math.floor(Number.isFinite(v.born) ? v.born : G.S.day - (v.age || 0));
+  L.veio = function (b, v) {
+    const S = G.S; for (const R of [b.riscos, b.palmas]) { const r = obj(R) ? R[v.id] : null; if (Array.isArray(r)) return r[0]; }
+    const aqui = q => !!q && q.home === b.id, M = q => (aqui(q) && Array.isArray(q.moves) && q.moves.length ? q.moves[q.moves.length - 1] : null), nas = nasceu(v), pais = [v.mother, v.father].map(id => S.villagers.get(id)); let d = -1; const eu = M(v); if (eu) d = eu[0] || 0;
+    for (const q of pais.map(M)) if (q && (q[2] !== 'par' || q[0] - nas < 16 * L.ANO)) d = Math.max(d, q[0] || 0);
+    const par = M(S.villagers.get(v.partner)); if (par && par[2] !== 'par') d = Math.max(d, par[0] || 0); const n = L.nasceu(b); if (n && n.quem) d = Math.max(d, n.dia || 0);
+    if (d < 0 && !pais.some(aqui)) d = nas + 15 * L.ANO;
+    return Math.max(0, Math.min(S.day, Math.floor(Math.max(d, nas, b.born || 0))));
+  };
+  // who was born under this roof: [[id, the year of the birth]…], the first first. By the marks the house keeps; and, where it keeps none — the towns made before the marks, whose altars stood empty in every
+  // house: L-2959h —, by who lives there with a father or a mother who was there before the birth. (a mark written a day late, by a world of before, is of a child born there too)
+  L.nascidos = function (b) {
+    const S = G.S; if (!b || !S) return []; const R = L.riscos(b), Q = new Map(), aqui = id => { const q = id && S.villagers.get(id); return q && q.home === b.id ? q : null; };
+    for (const k of Object.keys(R)) if (R[k][0] - R[k][2] <= 0) Q.set(+k, R[k][2]);
+    for (const v of residentes(b)) { if (Q.has(v.id) || v.captive) continue; const n = L.ano(nasceu(v)), r = R[v.id]; if (![v.mother, v.father].some(q => { const o = aqui(q); return !!o && L.ano(L.veio(b, o)) <= n && L.ano(nasceu(o)) < n; })) continue; if (r ? r[0] - n <= 1 : L.ano(L.veio(b, v)) <= n) Q.set(v.id, n); }
+    return [...Q].sort((x, y) => x[1] - y[1] || x[0] - y[0]);
+  };
+  // who pressed a hand on the white wall (D-1545): the register as the town's day left it (b.palmas, js/act-casa.js), and who came since. Who goes, or dies, leaves theirs, where it was and of the paint it was; a family has one
+  // paint, the one of whoever of it was there first. In a house let, nobody: the wall is another's. The same answer before the town's day and after it — L-2959i
+  L.PALMAS = 40;
+  L.palmas = function (b, g) {
+    const S = G.S; if (!b || !S || b.aluga) return NADA; const hoje = S.day, out = {}, R = obj(b.palmas) ? b.palmas : NADA; g = (g || residentes(b)).filter(v => !v.captive && v.age >= 1); const aqui = new Set(g.map(v => v.id));
+    for (const k of Object.keys(R)) { const r = R[k]; if (Array.isArray(r)) out[k] = [r[0], aqui.has(+k) ? 0 : r[1] || Math.max(1, hoje), r[2], r[3] ? 1 : 0]; }
+    const dela = (v, q) => !!q && (v.mother === q.id || v.father === q.id || v.partner === q.id || (v.kids || []).includes(q.id) || (!!v.mother && v.mother === q.mother) || (!!v.father && v.father === q.father)), gente = id => S.villagers.get(id) || S.dead.get(id);
+    for (const [d, v] of g.filter(v => !out[v.id]).map(v => [L.veio(b, v), v]).sort((x, y) => x[0] - y[0] || x[1].id - y[1].id)) { const K = Object.keys(out).map(Number), par = K.find(id => dela(v, gente(id))); const ult = K.sort((x, y) => out[y][0] - out[x][0] || y - x)[0]; out[v.id] = [d, 0, nasceu(v), par !== undefined ? out[par][3] : ult !== undefined ? 1 - out[ult][3] : 0]; }
+    const K = Object.keys(out); if (K.length > L.PALMAS) for (const k of K.filter(k => out[k][1]).sort((x, y) => out[x][1] - out[y][1] || x - y).slice(0, K.length - L.PALMAS)) delete out[k];
+    return out;
+  };
   // (who lived there before: null while the one there now is the first, or has been there for years)
   L.antes = b => (b && Array.isArray(b.antes) ? { quem: b.antes[0], dia: b.antes[1], oficios: b.antes.slice(2) } : null);
   // (what the family there now has in use of each good, and how worn — nothing of who left. With another in the chest, half the way at the most: it is
@@ -654,6 +704,7 @@
   if (G.Interiors && G.Interiors.doorRule) G.Interiors.doorRule('templo', b => { if (G.isNight && G.isNight()) return null; for (const v of G.S.villagers.values()) if (v.role === 'sacerdote' && v.set === b.set && v.set > 0 && !v.captive && !v.jail && !(v.aboard > 0)) return 'aberta'; return null; });
   if (G.Interiors && G.Interiors.placeRule) { G.Interiors.placeRule('casa', (b, v) => L.want(v, b)); G.Interiors.placeRule('templo', (b, v) => L.want(v, b)); }
   if (G.Interiors && G.Interiors.bedRule) G.Interiors.bedRule((b, people) => L.beds(b, people));
+  if (G.Interiors && G.Interiors.besideRule) G.Interiors.besideRule((v, o, b) => L.naoAoLado(v, o, b));
   // THE BEDS BY FAMILY (the wave B's front B1, D-1501): where two families or more live, each sleeps in the rooms of its lot (aLotes): the couple in a bed
   // for two of its rooms — or two mats of the night that touch —, else in one another lot has to spare; then the others, the eldest first, a bed of one's own
   // before half of one for two; the baby in the cradle or with its mother. Who has no bed left there takes one elsewhere in the house: the couples first, and
@@ -671,8 +722,7 @@
     const casado = v => w.pair.has(v.id);
     // (what a place costs one: a bed of one's own, half of one with one's own, a whole one for two, half with a stranger; never a little one and a grown one
     // of another blood, never a stranger's husband or wife)
-    const custa = (v, q) => { if (q.n < 2) return 0; const l = (leito.get(q.it) || []).filter(o => o !== v); if (!l.length) return 2; const alheios = l.filter(o => !L.sangue(o, v) && (crescido(o) !== crescido(v) || de.get(o.id) !== de.get(v.id))); if (!alheios.length) return 1;
-      return alheios.some(o => crescido(o) !== crescido(v)) || alheios.some(casado) || casado(v) ? Infinity : 3; };
+    const custa = (v, q) => { if (q.n < 2) return 0; const l = (leito.get(q.it) || []).filter(o => o !== v); return l.length ? juizDaCama(v, l, o => de.get(o.id)) : 2; };
     const melhor = (l, conta) => { let q = null, c = Infinity; for (const e of l) { const k = conta(e); if (k < c) { c = k; q = e; } } return q; };
     const ordem = w.order.map(id => S.villagers.get(id)).filter(v => v && !w.floor.has(v.id)); const lote = new Map();
     const grupos = lotes.map(([fams, a, z]) => { const seus = new Set([].concat(...fams.map(f => f.gente))), salas = new Set(R.slice(a, z).map(q => q.id)); const g = { gente: ordem.filter(v => seus.has(v)), lug: places.filter(q => salas.has(q.it.room)), lv: R[a].lv }; for (const v of g.gente) lote.set(v.id, g); return g; });

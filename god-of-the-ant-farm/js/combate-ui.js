@@ -45,7 +45,7 @@
     const b = Av.state(); const ax = In.axes(); const cy = Math.cos(C3.yaw), sy = Math.sin(C3.yaw);
     const wx = cy * ax.mz - sy * ax.mx, wz = sy * ax.mz + cy * ax.mx; const want = Math.hypot(wx, wz) > 0.25 ? Math.atan2(wz, wx) : b.yaw;
     const v = body(); const T = Cb.targets(v, want, reach + 1.4, 140);
-    for (const t of T) { const o = t.o || t.a; if (t.o && Cb.dueling && !Cb.dueling(v, t.o) && t.o.age < 14) continue; return Math.atan2(o.y - v.y, o.x - v.x); }
+    for (const t of T) { const o = t.o || t.a; if (t.o && !G.Vg.grown(t.o)) continue; return Math.atan2(o.y - v.y, o.x - v.x); }
     return want;
   }
 
@@ -265,7 +265,7 @@
     // (combate.js reachable): the F of the one at the tavern's table was «Desafiar», and the world said «Não está mais aqui», L-2175)
     const mine = {
       id: 'desafiar', k: 'outra', label: (ctx, t) => `Desafiar ${G.Possess.knows ? G.Possess.knows.call(ctx.v, t.o) : t.o.name} para um duelo`,
-      can(ctx, t) { const o = t.o; if (!G.S.villagers.has(o.id)) return { ok: false, why: 'Não está mais aqui.' }; if (o.inside) return { ok: false, why: 'Aqui dentro, não: um duelo é na rua.' }; if (Cb.duel()) return { ok: false, why: 'Já há um duelo.' }; if (o.age < 16) return { ok: false, why: 'Uma criança não duela.' }; if (o.sleeping) return { ok: false, why: 'Está dormindo.' }; return { ok: true }; },
+      can(ctx, t) { const o = t.o; if (!G.S.villagers.has(o.id)) return { ok: false, why: 'Não está mais aqui.' }; if (o.inside) return { ok: false, why: 'Aqui dentro, não: um duelo é na rua.' }; if (Cb.duel()) return { ok: false, why: 'Já há um duelo.' }; if (!G.Vg.grown(o) || !G.Vg.grown(ctx.v)) return { ok: false, why: `${(G.Vg.grown(o) ? ctx.v : o).name} tem ${Math.floor((G.Vg.grown(o) ? ctx.v : o).age)} anos: não duela.` }; if (o.sleeping) return { ok: false, why: 'Está dormindo.' }; return { ok: true }; },
       run(ctx, t) {
         const o = t.o; const ask = G.Possess.apply(wv => { const r = Cb.challenge(wv, o); if (G.Possess.meet(o.id)) G.Possess.deed('conversa'); return r; }); // (asked face to face: the two meet — Possess.knows)
         Av.act({ anim: 'talk', dur: 1.2, lock: false, face: Math.atan2(t.Z - ctx.Z, t.X - ctx.X) });

@@ -7,13 +7,18 @@
 # the floats of before (v 1), and every model made is decoded again here and set beside the shape's own numbers before it is written:
 # a point never more than a millimetre from where the shape put it, a normal never more than a degree — or nothing is written. The
 # game reads it in js/mesh3d.js (G.Mesh3D: the one reader of G.MESH3D).
-import base64, math, os, re
+# It is written here in the clear; afterwards run «node qa/mala.js aperta», which packs the long fields (D-1288d).
+import base64, math, os, re, zlib
 import numpy as np
 
 Q16 = 65535
 TOL = {'pos': 0.001, 'nor': 1.0, 'uv': 0.001}  # (the 16 bits' tolerance: a millimetre, a degree, a millimetre of the uv's metres)
 
 def b64(a): return base64.b64encode(a.tobytes()).decode()
+def abre(t):
+    """a pack's text with every long field as this workshop writes it, in the clear: the file in the game has been through «qa/mala.js aperta»
+    since (D-1288d), and set beside a fresh bake as it lies, every model of it was «another shape» (T-2775)"""
+    return re.sub(r'"~\d+~([A-Za-z0-9+/=]+)"', lambda m: '"' + base64.b64encode(zlib.decompress(base64.b64decode(m.group(1)), -15)).decode() + '"', t)
 
 def _oct_dec(qx, qy):
     """a normal's two bytes back to the unit vector they stand for — the same sums as js/mesh3d.js"""
@@ -128,7 +133,7 @@ MOVEL = {
     # (the fires that go anywhere: the drum of clay, the baker's oven, the few stones of who has only a floor — D-1542)
     'braseiro': 'comum', 'forno': 'comum', 'fogo-chao': 'comum',
     # (to sleep and to cook at home)
-    'cama': 'casa', 'cama-casal': 'casa', 'esteira': 'casa', 'esteira-casal': 'casa', 'lar': 'casa', 'fogao': 'casa',
+    'cama': 'casa', 'cama-casal': 'casa', 'esteira': 'casa', 'esteira-casal': 'casa', 'lar': 'casa', 'fogao': 'casa', 'lenha': 'casa',
     # (the houses of ordinary people — the wave B, D-1490; their boxes and places in js/int-moveis.js, by the same names: the fires, where
     # they eat, sit and grind, what they keep things in, the piece of each people — its plain model, till the noble art's comes —, what
     # hangs on a wall, the ladder, the court. 'fogo-comprido' came here with its model of a house, D-1542: a northern house does not ask for
@@ -228,7 +233,7 @@ def read(js_dir, lib):
         if f != f'{lib}.js' and not re.match(rf'^{lib}-[\w-]+\.js$', f): continue
         for l in open(os.path.join(js_dir, f), encoding='utf8'):
             m = re.match(r'  M\["([^"]+)"\] = ', l)
-            if m: old[m.group(1)] = l.rstrip('\n')
+            if m: old[m.group(1)] = abre(l.rstrip('\n'))
     return old
 
 def confere(js_dir, lib, out):
@@ -238,7 +243,7 @@ def confere(js_dir, lib, out):
     for f, t in out.items():
         p = os.path.join(js_dir, f)
         if not os.path.exists(p): bad.append(f'{f}: falta'); continue
-        if open(p, encoding='utf8').read() != t: bad.append(f'{f}: outro')
+        if abre(open(p, encoding='utf8').read()) != t: bad.append(f'{f}: outro')
     for f in sorted(os.listdir(js_dir)):
         if re.match(rf'^{lib}-[\w-]+\.js$', f) and f not in out: bad.append(f'{f}: um pacote que o gerador não faz')
     return bad

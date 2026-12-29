@@ -569,6 +569,15 @@ void main() {
   // (the rooms of a building something noble is made in, and by whose recipe: one place says it)
   const comodos = (b, p) => { const L = Sa.rooms(b, p); return L.length ? L : Sa.pecas(b, p); };
   const receitaDe = (b, m) => (Sa.CASAS.has(b.type) ? Sa.receita(Sa.povoDe(b), m.fn) : casaDe(b));
+  // (the art of this street's houses, asked for from the street: the first door of a people opened on its spare pieces, and the file only then set out — L-2959q. Every second and a half, the peoples of the
+  // dwellings within thirty metres of the eye, the nearest first, two at most, and only a group that comes alone: a street never asks for a palace)
+  Sa.RUA = 30; let olha = 0;
+  Sa.chama = function (rdt, f) {
+    olha -= rdt || 0; if (olha > 0 || !f || !G.S || !G.Nobre3D || !G.Nobre3D.on()) return; olha = 1.5; const T = G.Space.TILE, L = new Map();
+    for (const b of G.S.buildings.values()) { if (!b.built || !Sa.MORADAS.has(b.type)) continue; const d = Math.hypot(Math.max(b.x * T - f.X, 0, f.X - (b.x + b.w) * T), Math.max(b.y * T - f.Z, 0, f.Z - (b.y + b.h) * T)); if (d > Sa.RUA) continue;
+      const g = (casaDe(b) || {}).grupo, c = Sa.povoDe(b), k = c + '/' + g; if (g && G.Nobre3D.SO.has(g) && !(L.has(k) && L.get(k)[0] <= d)) L.set(k, [d, c, g]); }
+    for (const [, c, g] of [...L.values()].sort((a, z) => a[0] - z[0] || (a[1] < z[1] ? -1 : 1)).slice(0, 2)) G.Nobre3D.want(c, g);
+  };
   const grupoDe = (b, m) => { const f = receitaDe(b, m); return (f && f.grupo) || ''; };
   // (a building the people's art dresses: a noble room in it, or a front of its own)
   const temFrente = b => !!(G.Fachada3D && G.Fachada3D.veste && G.Fachada3D.veste(b));

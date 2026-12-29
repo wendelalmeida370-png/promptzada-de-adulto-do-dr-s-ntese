@@ -64,7 +64,7 @@ const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.0
 {
   const show = f => cp.execFileSync('git', ['show', `${BASE}:god-of-the-ant-farm/js/${f}`], { cwd: ROOT, maxBuffer: 256 * 1048576, encoding: 'utf8' });
   let base = null; try { base = context(); for (const L of LIBS) for (const [f, s] of libFiles(show, L)) vm.runInContext(s, base, { filename: 'base:' + f }); } catch (e) { base = null; ok('p1 a base', false, `${BASE}: ${e.message.split('\n')[0]}`); }
-  const now = context(); vm.runInContext(fs.readFileSync(js('lib/three.min.js'), 'utf8'), now, { filename: 'three.min.js' }); vm.runInContext(fs.readFileSync(js('mesh3d.js'), 'utf8'), now, { filename: 'mesh3d.js' });
+  const now = context(); vm.runInContext(fs.readFileSync(js('lib/three.min.js'), 'utf8'), now, { filename: 'three.min.js' }); for (const f of ['mala.js', 'mesh3d.js']) vm.runInContext(fs.readFileSync(js(f), 'utf8'), now, { filename: f });
   for (const L of LIBS) for (const [f, s] of libFiles(f => fs.readFileSync(js(f), 'utf8'), L)) vm.runInContext(s, now, { filename: f });
   if (base) {
     const B = base.G.MESH3D, N = now.G.MESH3D, M3 = now.G.Mesh3D; const bad = [], lost = []; let n = 0, v2 = 0; const worst = { pos: 0, nor: 0, uv: 0 }; const at = { pos: '', nor: '', uv: '' };
@@ -72,13 +72,17 @@ const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.0
     // (drawn again since, by another hand and in another box — the fires, the jars and the chests of the houses: D-1542 —: there is no
     // «before» to be equal to; their 16 bits are held against the floats they were drawn in by the workshop: moveis.py --confere)
     const REFEITAS = /^movel-(fogao|jarros|arca)-/; let feitas = 0;
+    // (whose cord became a part of its own — it was the brass of the cord, and shone: L-2959o —: the same shape, its points in another order. Each is
+    // held against the point of before it is, wherever that one now lies in the file: place, normal, uv and light at once, both ways)
+    const CORDAS = /^deco-(cabaca|guirlanda-horta|lanterna|lousa|ocote|presunto)(@1)?$/; let cordas = 0;
     for (const name of Object.keys(B).filter(k => /^(movel|deco|comida|bebida)-/.test(k)).sort()) {
       if (REFEITAS.test(name)) { feitas++; continue; }
       const b = B[name], d = N[name]; if (!d) { lost.push(name); continue; } n++; if (d.v === 2) v2++;
       const fail = w => bad.push(`${name}: ${w}`);
       if (d.n !== b.n || d.t !== b.t) { fail(`${d.n} pontos e ${d.t} triângulos, antes ${b.n} e ${b.t}`); continue; }
       if (JSON.stringify(d.box) !== JSON.stringify(b.box)) fail(`a caixa ${JSON.stringify(d.box)}, antes ${JSON.stringify(b.box)}`);
-      if (JSON.stringify(d.parts) !== JSON.stringify(b.parts)) fail('as partes não são as de antes');
+      const deCorda = CORDAS.test(name) && JSON.stringify(d.parts) !== JSON.stringify(b.parts);
+      if (deCorda ? !/corda/.test(JSON.stringify(d.parts)) : JSON.stringify(d.parts) !== JSON.stringify(b.parts)) fail('as partes não são as de antes');
       for (const k of META) if (k !== 'anc' && JSON.stringify(d[k]) !== JSON.stringify(b[k])) fail(`o ${k} não é o de antes`);
       // (the places of the wicks — `chama`, `chama2`… — are of after: D-1303; every other anchor is the one of before)
       { const de = b.anc || [], pavio = a => /^chama\d*$/.test(a.k) && !de.some(o => o.k === a.k); if (JSON.stringify((d.anc || []).filter(a => !pavio(a))) !== JSON.stringify(de)) fail('as âncoras não são as de antes'); }
@@ -87,6 +91,9 @@ const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.0
       const P0 = arr(b.pos, Float32Array), N0 = arr(b.nor, Int8Array), U0 = b.uv ? arr(b.uv, Float32Array) : null, C0 = b.col ? arr(b.col, Uint8Array) : null, I0 = arr(b.idx, b.i32 ? Uint32Array : Uint16Array);
       const P = g.attributes.position.array, Nn = g.attributes.normal.array, U = g.attributes.uv ? g.attributes.uv.array : null, C = g.attributes.color ? g.attributes.color.array : null, I = g.index.array;
       let dp = 0, dn = 0, du = 0, di = 0, dc = 0;
+      if (deCorda) { cordas++; const v0 = i => { const l = Math.hypot(N0[i * 3], N0[i * 3 + 1], N0[i * 3 + 2]) || 1; return [P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2], N0[i * 3] / l, N0[i * 3 + 1] / l, N0[i * 3 + 2] / l, U0 ? U0[i * 2] : 0, U0 ? U0[i * 2 + 1] : 0, C0 ? Math.fround(lin(C0[i * 3])) : 0]; }, v1 = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2], Nn[i * 3], Nn[i * 3 + 1], Nn[i * 3 + 2], U ? U[i * 2] : 0, U ? U[i * 2 + 1] : 0, C ? C[i * 3] : 0];
+        const A = Array.from({ length: d.n }, (_, i) => v0(i)), Z = Array.from({ length: d.n }, (_, i) => v1(i)), par = (a, z) => Math.abs(a[0] - z[0]) < 0.001 && Math.abs(a[1] - z[1]) < 0.001 && Math.abs(a[2] - z[2]) < 0.001 && a[3] * z[3] + a[4] * z[4] + a[5] * z[5] > 0.99984 && Math.abs(a[6] - z[6]) < 0.001 && Math.abs(a[7] - z[7]) < 0.001 && a[8] === z[8];
+        const so = A.filter(a => !Z.some(z => par(a, z))).length, soz = Z.filter(z => !A.some(a => par(a, z))).length; if (so || soz) fail(`${so} pontos de antes sem par, e ${soz} de agora`); if (I.length !== I0.length) fail('os triângulos não são os de antes (a conta)'); continue; }
       for (let i = 0; i < P0.length; i++) dp = Math.max(dp, Math.abs(P[i] - P0[i]));
       for (let i = 0; i < N0.length; i += 3) { const l = Math.hypot(N0[i], N0[i + 1], N0[i + 2]) || 1; const c = (N0[i] * Nn[i] + N0[i + 1] * Nn[i + 1] + N0[i + 2] * Nn[i + 2]) / l; dn = Math.max(dn, Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI); }
       if (!!U0 !== !!U) fail('o uv: um tem, o outro não'); else if (U0) for (let i = 0; i < U0.length; i++) du = Math.max(du, Math.abs(U[i] - U0[i]));
@@ -97,7 +104,7 @@ const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.0
       for (const [k, v] of [['pos', dp], ['nor', dn], ['uv', du]]) if (v > worst[k]) { worst[k] = v; at[k] = name; }
     }
     ok(`p1 os 16 bits são os números de antes (${BASE}): os mesmos pontos, triângulos, partes, caixa, cor e dados; cada ponto a menos de 1 mm, cada normal a menos de 1°, cada uv a menos de 1 mm`,
-      n > 300 && !bad.length && !lost.length, `${n} modelos comparados (${v2} na forma de 16 bits; ${feitas} refeitos depois, fora da conta); o mais longe: ponto ${(worst.pos * 1000).toFixed(3)} mm (${at.pos}), normal ${worst.nor.toFixed(3)}° (${at.nor}), uv ${(worst.uv * 1000).toFixed(3)} mm (${at.uv})${few(bad)}${lost.length ? '; faltam ' + lost.length + few(lost) : ''}`);
+      n > 300 && !bad.length && !lost.length, `${n} modelos comparados (${v2} na forma de 16 bits; ${feitas} refeitos depois, fora da conta; ${cordas} com a corda numa parte sua, ponto por ponto); o mais longe: ponto ${(worst.pos * 1000).toFixed(3)} mm (${at.pos}), normal ${worst.nor.toFixed(3)}° (${at.nor}), uv ${(worst.uv * 1000).toFixed(3)} mm (${at.uv})${few(bad)}${lost.length ? '; faltam ' + lost.length + few(lost) : ''}`);
   }
 }
 

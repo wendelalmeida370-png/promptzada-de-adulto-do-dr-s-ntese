@@ -115,7 +115,7 @@
   };
   const stuff = b => STUFF[styleOf(b)] || STUFF.classico;
   const PFRAG = `
-uniform sampler2D uDet; varying vec3 vPP; varying vec3 vPN; flat varying float vPat;
+uniform sampler2D uDet; varying vec3 vPP; varying vec3 vPN; flat varying float vPat; flat varying float vPA;
 float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float rodaU(float g, float n) { return n < 0.75 ? abs(g) * n : g * floor(n + 0.5); } // (L-2497)
 vec3 pattern(float p, vec2 uv, vec3 wp, out vec2 bump) {
@@ -456,10 +456,11 @@ float m3scale(float p) {
       // then the object's; its normal through the instance as three's own normal is, the stretch undone —, and with M3UV its own
       // coordinates in metres, so a piece's grain runs along it: the leg of a table, the board of a bench, D-709)
       // (and, with the insides' high pictures — M3HI, P8 —, a piece of furniture reads them by its own uv too: vM3hi says it is one)
-      sh.vertexShader = 'attribute float aP; varying vec3 vPP; varying vec3 vPN; flat varying float vPat;\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3EYE\ncentroid varying vec3 vPC;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+      sh.vertexShader = 'attribute float aP; varying vec3 vPP; varying vec3 vPN; flat varying float vPat; flat varying float vPA;\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3EYE\ncentroid varying vec3 vPC;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
  #ifdef USE_INSTANCING
  mat3 pIM = mat3(instanceMatrix); vec3 pIN = objectNormal / vec3(dot(pIM[0], pIM[0]), dot(pIM[1], pIM[1]), dot(pIM[2], pIM[2]));
  vPP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vPN = normalize(mat3(modelMatrix) * (pIM * pIN));
+ vec3 pIX = mat3(modelMatrix) * pIM[0]; vPA = atan(pIX.z, pIX.x);
  #ifdef M3HI
  vM3hu = uv; vM3hi = 1.0;
  #endif
@@ -471,6 +472,7 @@ float m3scale(float p) {
  vOrg = vec3(0.0, -1e5, 0.0);
  #endif
  vPP = (modelMatrix * vec4(transformed, 1.0)).xyz; vPN = normalize(mat3(modelMatrix) * objectNormal);
+ vPA = -9.0;
  #ifdef M3HI
  vM3hu = vec2(0.0); vM3hi = 0.0;
  #endif
@@ -511,6 +513,12 @@ float m3scale(float p) {
         #endif
         if (pp > 0.5) {
           vec3 pn = normalize(vPN), pf = dot(pL, pL) > 0.5 ? pL : pn; vec3 pt = abs(pf.y) > 0.92 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-pf.z, 0.0, pf.x)); vec3 pb = normalize(cross(pf, pt)); if (pb.y < 0.0) pb = -pb;
+          // (what is woven — a mat, a cloth, a basket — runs along the sides of its own piece, as the loom made it, never by the way its face is turned: on a
+          // mat with a belly the thread went round with the slope, and drew eyes on it like the ones of a finger — L-2959f)
+          if (vPA > -8.0 && rC <= 0.0 && (pp == 22.0 || pp == 24.0 || pp == 26.0 || pp == 29.0 || pp == 48.0 || pp == 49.0)) {
+            vec3 ax = vec3(cos(vPA), 0.0, sin(vPA)), az = vec3(-ax.z, 0.0, ax.x); bool deita = abs(pn.y) > 0.6;
+            pt = deita || abs(dot(pn, az)) >= abs(dot(pn, ax)) ? ax : az; pb = deita ? az : vec3(0.0, 1.0, 0.0);
+          }
           vec2 puv = vec2(dot(vPP, pt), dot(vPP, pb));
           #ifdef M3UV
           puv = vM3uv;
@@ -528,11 +536,12 @@ float m3scale(float p) {
           // over the world's colour, its relief by its normal, its sheen by its roughness; a piece of furniture by its own uv along its
           // grain, the relief by the frame of that uv; where it has no grid — the plaster, the earth, the clay — the repeat broken by a
           // second read, shifted, blended in; and over all a broad patch lighter or darker, rougher or smoother: the eye never finds
-          // the picture's edge)
+          // the picture's edge). A mat's reeds run along its own sides, as every woven thing's here above, never by the furniture's uv:
+          // a mat with a belly is a fan of faces, and its reeds were a star of yellow and black (L-2959s)
           int hk = m3hiOf(pp); bool hp = vM3hi > 0.5; if (hp && hk >= 0) hk = m3hiPiece(hk); vec4 hA, hS; m3hiInfo(hk, hA, hS);
           if (hk >= 0 && hA.w > 0.5 && dA.z <= 0.0) {
             bool hturn = !hp && ((pp > 29.5 && pp < 33.5 && (abs(pn.y) < 0.92 || mod(pp, 2.0) < 0.5)) || m3hiTurn(pp));
-            vec2 hm = hp ? vM3hu : puv; vec2 hu = (hturn ? hm.yx : hm) * hS.xy; vec2 hv = hm;
+            vec2 hm = hp && !(pp == 48.0 && vPA > -8.0 && rC <= 0.0) ? vM3hu : puv; vec2 hu = (hturn ? hm.yx : hm) * hS.xy; vec2 hv = hm;
             if (rC > 0.0 && !hp) { hv.x = (pn.x + pn.z) * rC * 0.16; float n = rC * (hturn ? hS.y : hS.x), u1 = rodaU(giro, n); if (n >= 0.75) gsg = 1.0; if (hturn) hu.y = u1; else hu.x = u1; }
             if (fY >= 0.0) hu.y = clamp((mod(vPP.y - fY + 0.5, 4.0) - 0.5) / fH, 0.004, 0.996);
             float lum, rgh; vec2 nxy, ch; m3hiRead(hA, hu, lum, nxy, rgh, ch);
@@ -4009,13 +4018,16 @@ float m3scale(float p) {
       const k = it.places >= 2 || w > 1.2 ? 2 : 1; for (let q = 0; q < k; q++) F.box(k === 2 ? (q ? 1 : -1) * w / 4 : 0, 0.5, -d / 2 + 0.25, k === 2 ? w / 2 - 0.12 : w - 0.3, 0.08, 0.32, ILINEN, 'linen');
       F.box(0, 0.5, d * 0.16, w - 0.04, 0.03, d * 0.6, F.hv(1) < 0.5 ? IWOOL : [128, 92, 70], 'wool'); },
     'cama-casal'(F, it) { FURN.cama(F, it); },
-    esteira(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.03, d, ISTRAW, 'wicker'); F.log(-w / 2 + 0.08, 0.1, -d / 2 + 0.16, w / 2 - 0.08, 0.1, -d / 2 + 0.16, 0.07, IWOOL, 'wool'); },
-    'esteira-casal'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.04, d, ISTRAW, 'wicker'); for (const e of [-1, 1]) F.log(e * w / 4 - w / 5, 0.11, -d / 2 + 0.16, e * w / 4 + w / 5, 0.11, -d / 2 + 0.16, 0.07, IWOOL, 'wool');
+    esteira(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.03, d, ISTRAW, 'esteira'); F.log(-w / 2 + 0.08, 0.1, -d / 2 + 0.16, w / 2 - 0.08, 0.1, -d / 2 + 0.16, 0.07, IWOOL, 'wool'); },
+    'esteira-casal'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.04, d, ISTRAW, 'esteira'); for (const e of [-1, 1]) F.log(e * w / 4 - w / 5, 0.11, -d / 2 + 0.16, e * w / 4 + w / 5, 0.11, -d / 2 + 0.16, 0.07, IWOOL, 'wool');
       F.box(0, 0.04, d * 0.12, w - 0.06, 0.025, d * 0.55, F.hv(2) < 0.5 ? IWOOL : [128, 92, 70], 'wool'); },
     fogareiro(F, it, cx) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.05, h - 0.06, ICLAY, 'mud'); F.box(0, 0.08, w / 2 - 0.1, 0.18, 0.14, 0.1, [40, 32, 28]); F.cyl(0, h - 0.06, 0, w / 2 - 0.12, 0.05, ICARVAO); F.cyl(0.03, h - 0.03, 0, 0.12, 0.14, ...FERRO(cx)); },
     nicho(F, it) { const { w, d } = it; F.box(w * 0.18, 0, 0, w * 0.34, 0.12, d - 0.06, IWOOD, 'plankH'); }, // (its jar and bowl were drawn without cause: L-1880)
     'banco-cama'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.05, d, dim(IWOOD, 0.9), 'plankH'); F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH');
       const k = Math.max(1, Math.floor(w / 0.7 + 1e-6)); for (let q = 0; q < k; q++) F.box(-w / 2 + w * (q + 0.5) / k, h, -0.04, Math.min(0.62, w / k - 0.06), 0.05, d - 0.18, q % 2 ? [120, 96, 70] : [150, 126, 92], 'fur'); },
+    // (the board that opens a northern bench, there while somebody sleeps on it — fill: B3.fillOf —; by day it stands behind the bench: L-2929e)
+    'tabua-noite'(F, it, cx) { if (!(cx && cx.fill > 0)) return; const { w, d, h } = it, k = Math.max(1, Math.floor(w / 0.7 + 1e-6)); F.box(0, h - 0.06, 0, w, 0.06, d, IWOOD, 'plankH'); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.1), 0, d / 2 - 0.08, 0.08, h - 0.06, 0.08, IDARK, 'beam');
+      for (let q = 0; q < k; q++) F.box(-w / 2 + w * (q + 0.5) / k, h, -0.04, Math.min(0.62, w / k - 0.06), 0.05, d - 0.12, q % 2 ? [120, 96, 70] : [150, 126, 92], 'fur'); },
     berco(F, it) { const { w, d } = it; F.box(0, 0.12, 0, w, 0.3, d, IWOOD, 'plankH'); F.box(0, 0.3, 0, w - 0.08, 0.1, d - 0.08, ILINEN, 'linen'); for (const e of [-1, 1]) F.box(0, 0, e * (d / 2 - 0.1), w + 0.06, 0.12, 0.06, IDARK, 'beam'); },
     lar(F, it) { const { w, d } = it; F.box(0, 0, -d / 2 + 0.06, w, 0.25, 0.12, ISTONE, 'stone'); F.box(0, 0, d / 2 - 0.06, w, 0.25, 0.12, ISTONE, 'stone'); F.box(-w / 2 + 0.06, 0, 0, 0.12, 0.25, d - 0.24, ISTONE, 'stone'); F.box(w / 2 - 0.06, 0, 0, 0.12, 0.25, d - 0.24, ISTONE, 'stone');
       F.box(0, 0, 0, w - 0.24, 0.06, d - 0.24, IASH, 'soil'); F.box(0, 0.06, 0, w * 0.35, 0.05, d * 0.3, ICARVAO); F.log(-w * 0.2, 0.1, -d * 0.2, w * 0.2, 0.12, d * 0.2, 0.045, IDARK, 'bark'); F.log(w * 0.2, 0.1, -d * 0.2, -w * 0.2, 0.12, d * 0.2, 0.045, IDARK, 'bark'); },
@@ -4037,7 +4049,7 @@ float m3scale(float p) {
     'banco-comer'(F, it) { FURN.banco(F, it); },
     // (the mat a household eats round, on the ground — D-196: the pot and the bowls on it are the house's own, with their cause — the
     // decoration, G.Dentro3D —, never drawn here: L-1880)
-    'esteira-comer'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.025, d, ISTRAW, 'wicker'); },
+    'esteira-comer'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.025, d, ISTRAW, 'esteira'); },
     banco(F, it) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.12), 0, 0, 0.05, h - 0.05, d - 0.04, IDARK, 'plankV'); F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH'); },
     arca(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.06, d, IWOOD, 'plankH'); F.box(0, h - 0.06, 0, w + 0.02, 0.06, d + 0.02, IDARK, 'plankH'); for (const e of [-1, 1]) F.box(e * w / 4, 0, 0, 0.04, h + 0.005, d + 0.025, IIRON, 'iron'); },
     // (a keeping piece shows how full it is when the world says — cx.fill, Interiors.state: its share of the store it holds —, the
@@ -4226,7 +4238,7 @@ float m3scale(float p) {
     'mesinha-banquete'(F, it) { const { w, d, h } = it; F.legs(w, d, h - 0.04, 0.025, IDARK); F.box(0, h - 0.04, 0, w, 0.04, d, IWOOD, 'plankH'); },
     'mesa-cavalete'(F, it) { const { w, d, h } = it; F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH'); for (const e of [-1, 1]) for (const s of [-1, 1]) F.log(e * (w / 2 - 0.4), 0, s * d * 0.42, e * (w / 2 - 0.4), h - 0.05, s * d * 0.12, 0.035, IDARK, 'bark'); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.4), h - 0.12, 0, 0.08, 0.07, d - 0.1, IDARK, 'beam'); },
     'cadeira-leao'(F, it) { const { w, d, h } = it; F.legs(w - 0.04, d - 0.04, 0.4, 0.035, IDARK); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.06), 0, d / 2 - 0.03, 0.09, 0.05, 0.12, IDARK, 'beam'); F.box(0, 0.4, 0, w - 0.04, 0.05, d - 0.04, ISTRAW, 'wicker'); F.box(0, 0.45, -d / 2 + 0.05, w - 0.06, h - 0.45, 0.05, IWOOD, 'plankV'); },
-    'esteira-banquete'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.015, d, ISTRAW, 'wicker'); F.box(0, h - 0.015, 0, w - 0.16, 0.015, d - 0.16, dim(ISTRAW, 0.8), 'wicker'); },
+    'esteira-banquete'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.015, d, ISTRAW, 'esteira'); F.box(0, h - 0.015, 0, w - 0.16, 0.015, d - 0.16, dim(ISTRAW, 0.8), 'esteira'); },
     braseirinho(F, it) { const { w, h } = it; for (let k = 0; k < 3; k++) { const a = k * TAU / 3; F.cyl(Math.cos(a) * w * 0.28, 0, Math.sin(a) * w * 0.28, 0.03, 0.08, ICLAY, 'mud'); } F.cyl(0, 0.06, 0, w * 0.34, 0.05, ICLAY, 'mud'); F.cyl(0, 0.11, 0, w * 0.46, h - 0.11, dim(ICLAY, 0.9), 'mud'); F.cyl(0, h - 0.004, 0, w * 0.38, 0.008, IASH); },
     'assento-junco'(F, it) { const { w, d, h } = it; F.box(0, 0, 0.03, w, 0.28, d - 0.06, ISTRAW, 'wicker'); F.box(0, 0.28, 0.03, w - 0.08, 0.03, d - 0.14, IRUG, 'wool'); F.box(0, 0, -d / 2 + 0.05, w, h, 0.09, dim(ISTRAW, 0.92), 'wicker'); F.box(0, h - 0.05, -d / 2 + 0.05, w + 0.02, 0.05, 0.11, IRUG, 'wool'); },
     biombo(F, it) { const { w, d, h } = it; for (let k = 0; k < 3; k++) F.box((k - 1) * w / 3, 0, (k - 1) * 0.015, w / 3 - 0.02, h, d * 0.5, k === 1 ? [150, 108, 60] : dim(IWOOD, 0.95), 'plankV'); F.box(0, h - 0.05, 0, w, 0.05, d * 0.8, dim(IGOLD, 0.85)); F.box(0, 0, 0, w, 0.06, d, IDARK, 'beam'); },
@@ -5592,7 +5604,8 @@ float m3scale(float p) {
   // (the smoke's mouth of an inside, a frame: with the eye under it — in the room, at its door, or past a wall it cut to see the body in it — the hole is a hole: the town's copy of the roof gives way there, the shaft and its
   // cap stand, and the sky's light comes down through the smoke, cold over the orange of the flame. From the street, the roof the street has)
   function sobABoca(o, inB, boxes) {
-    const B = o.boca, e = R3.camera().position, ky = R3.scene().scale.y || 1, c = o.out.box, m = 1, sob = e.y / ky < B.y && ((inB && inB.id === o.b.id) || (e.x > c[0] - m && e.x < c[3] + m && e.z > c[2] - m && e.z < c[5] + m)); B.m.visible = sob; if (!sob) { B.raio.visible = false; return; }
+    const B = o.boca, cam = R3.camera(); if (!cam) { B.m.visible = B.raio.visible = false; return; } // (no eye, no hole: the proofs that open a house with no screen — T-2776)
+    const e = cam.position, ky = R3.scene().scale.y || 1, c = o.out.box, m = 1, sob = e.y / ky < B.y && ((inB && inB.id === o.b.id) || (e.x > c[0] - m && e.x < c[3] + m && e.z > c[2] - m && e.z < c[5] + m)); B.m.visible = sob; if (!sob) { B.raio.visible = false; return; }
     for (const q of B.cuts) boxes.push(q); const sk = R3.skyU, q = B.q[0], x = (q.r[0] + q.r[2]) / 2, z = (q.r[1] + q.r[3]) / 2, f = (o.src || []).find(s => s.fire && Math.hypot(s.x - x, s.z - z) < 1.3), t = R3.U.time.value; const a = sk ? sk.hor.value : null, b = sk ? sk.top.value : null, k = B3.RAIO;
     const fl = f && f.y - q.base < 1 ? f.forca * (0.85 + 0.15 * Math.sin(t * 7.3) * Math.sin(t * 3.1)) : 0; B.raio.diz(e, a ? [(a.r * 0.35 + b.r * 0.65) * k, (a.g * 0.35 + b.g * 0.65) * k, (a.b * 0.35 + b.b * 0.65) * k] : [0, 0, 0], [0.9 * fl * B3.BRASA, 0.42 * fl * B3.BRASA, 0.14 * fl * B3.BRASA], f ? 1 : 0, t);
   }
@@ -5647,6 +5660,7 @@ float m3scale(float p) {
       for (const c of o.sunk) if (ns < 4) { SUNKU.a.value[ns].set(c[0], c[1], c[2]); SUNKU.b.value[ns].set(c[3], c[4], c[5]); ns++; } }
     setCut(boxes); SUNKU.n.value = ns;
     if (G.Fachada3D) G.Fachada3D.tick(rdt, focus, made); // (the noble fronts near the eye: a slice of their work in a frame the insides made nothing in)
+    if (G.Sala3D && G.Sala3D.chama) G.Sala3D.chama(rdt, focus); // (and the art of the houses of this street, before a door of them opens)
     // (the light of the insides open: baked from their plans, the one the body is in first — G.Luz3D)
     if (G.Luz3D && G.Luz3D.frame) { const list = [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)) || dRect(a.b) - dRect(c.b));
       const pre = want.filter(w => !opened.has(w[1].id) && G.Space.planMade(w[1])).map(w => ({ b: w[1], p: w[2], open: null }));
@@ -5654,7 +5668,8 @@ float m3scale(float p) {
   };
   // (how full each keeping piece of a building is, as the world says — Interiors.state —, and its signature by the ninth: what is
   // shown on its shelves, in its bays and bins; drawn again when a ninth changes, and only then)
-  B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; const D = G.Dentro3D, P = D && D.partes ? D.partes(b) : null; if (P) Object.assign(out, P); return out; };
+  B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; const D = G.Dentro3D, P = D && D.partes ? D.partes(b) : null; if (P) Object.assign(out, P);
+    const p = In && b.ip ? In.plan(b) : null; if (p && p.items && p.items.some(i => i.de)) for (const e of In.esteiras(b)) if (e.it.de) out[e.it.id] = e.deitados.length ? 1 : 0; return out; }; // (a northern bench's board, drawn up to it while somebody sleeps there: L-2929e)
   const fillSig = f => Object.keys(f).sort().map(id => id + ':' + Math.round(f[id] * 9)).join(',');
   B3.fillSig = b => fillSig(B3.fillOf(b));
   function* makeOpen(b, p) {
@@ -5760,11 +5775,13 @@ float m3scale(float p) {
   }
   // (where a fire burns in the piece it burns in, in the world — G.Luz3D.boca: its bed of coals, the foot of each tongue, its light —, or null: L-2349g. Found once a reading of the lights)
   function bocaDe(o, s) {
-    const g = G.Movel3D ? G.Movel3D.gen() : 0; if (s.boca !== undefined && s.gen === g) return s.boca; s.boca = null; s.gen = g; const it = o.p.items.find(q => q.id === s.id); if (!it || !G.Luz3D.boca) return null;
-    const MV = G.Movel3D, look = MV && MV.look(o.b), mv = look ? MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null, q = G.Luz3D.boca(it, mv ? mv.name : ''); if (!q) return null;
+    const g = G.Movel3D ? G.Movel3D.gen() : 0; if (s.boca !== undefined && s.gen === g && s.daSala === o.sala) return s.boca; s.boca = null; s.gen = g; s.daSala = o.sala; const it = o.p.items.find(q => q.id === s.id); if (!it || !G.Luz3D.boca) return null;
+    const MV = G.Movel3D, look = MV && MV.look(o.b), mv = look ? MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null, nb = brasaNobre(o, it), q = G.Luz3D.boca(it, mv ? mv.name : '', nb || (mv ? MV.anchorsOf(mv) : null)); if (!q) return null;
     const L = TL(), l = o.p.levels.find(e => e.lv === it.lv) || { y: 0 }, c = Math.cos(it.ry || 0), t = Math.sin(it.ry || 0), X = o.b.x * L + it.x, Y = o.out.at[1] + l.y + (it.y || 0) + FLOOR_UP, Z = o.b.y * L + it.z; const P = a => [X + a[0] * c + a[2] * t, Y + a[1], Z - a[0] * t + a[2] * c];
-    return (s.boca = { id: +String(it.id).split(':').pop() || 1, leito: P(q.leito), w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0, sobe: q.sobe || 0, chamas: q.chamas.map(a => [...P(a), a[3]]), luz: P(q.luz), forca: q.forca || 1 });
+    return (s.boca = { id: +String(it.id).split(':').pop() || 1, leito: P(q.leito), w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0, sobe: q.sobe || 0, chamas: q.chamas.map(a => [...P(a), a[3]]), luz: P(q.luz), forca: q.forca || 1, largo: q.largo ? Object.assign({ w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0 }, q.largo) : null });
   }
+  // (the embers of a hearth its people's own model draws — Sala3D —, as that model has them, in the piece's frame; null, the furniture's: the painted hearth of Greece has its ash a hand higher than the plain one, and the fire burnt under it — L-2959d)
+  function brasaNobre(o, it) { const Sa = G.Sala3D, q = Sa && Sa.posta && Sa.owns(o, it) ? Sa.posta(o.b, it) : null; return q ? G.Nobre3D.brasa(Sa.povoDe(o.b), q.nome, q.k) : null; }
   // (the wicks of a stand of the plan, in the world: the noble model's (Sala3D), the furniture's own (its model's anchor chama), or none told —
   // the flame at the middle of its top —; found once a reading of the lights: D-1303)
   B3.bicosDe = bicosDe; function bicosDe(o, s) {

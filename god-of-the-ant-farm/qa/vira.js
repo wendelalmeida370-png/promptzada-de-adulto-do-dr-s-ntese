@@ -60,7 +60,7 @@ const ROOT = path.resolve(__dirname, '..');
     const S = G.S; const F = G.Fac.all().filter(f => f.alive).sort((a, b) => G.Fac.pop(a.id) - G.Fac.pop(b.id));
     const f = F[0]; const cap = G.Fac.capitalOf(f.id);
     // two strangers taken captive into its capital
-    const strangers = [...S.villagers.values()].filter(v => !v.captive && G.Fac.idOfV(v) !== f.id && v.age >= 16 && !v.aboard && !v.ug && !v.jail).slice(0, 2);
+    const strangers = [...S.villagers.values()].filter(v => !v.captive && G.Fac.idOfV(v) !== f.id && v.age >= 18 && !v.aboard && !v.ug && !v.jail).slice(0, 2);
     for (const v of strangers) { G.War.enslave(v, G.Fac.idOfV(v), v.set); v.set = cap.id; v.x = cap.cx; v.y = cap.cy; }
     const mine = [...S.villagers.values()].filter(v => !v.captive && G.Fac.idOfV(v) === f.id);
     for (const v of mine) G.Village.kill(v, 'sick');
@@ -78,7 +78,7 @@ const ROOT = path.resolve(__dirname, '..');
     const f = F[0]; const cap = G.Fac.capitalOf(f.id);
     const g = F.find(o => o !== f && o.leader && S.villagers.has(o.leader) && !S.villagers.get(o.leader).captive && G.Fac.pop(o.id) >= 4);
     if (!f || !g) return { ok: false, info: 'sem dois povos para o caso' };
-    const queen = S.villagers.get(g.leader); const other = [...S.villagers.values()].find(v => !v.captive && G.Fac.idOfV(v) !== f.id && v !== queen && v.age >= 16 && !v.aboard && !v.ug && !v.jail);
+    const queen = S.villagers.get(g.leader); const other = [...S.villagers.values()].find(v => !v.captive && G.Fac.idOfV(v) !== f.id && v !== queen && v.age >= 18 && !v.aboard && !v.ug && !v.jail);
     for (const v of [queen, other].filter(Boolean)) { G.War.enslave(v, G.Fac.idOfV(v), v.set); v.set = cap.id; v.x = cap.cx; v.y = cap.cy; }
     const mine = [...S.villagers.values()].filter(v => !v.captive && G.Fac.idOfV(v) === f.id);
     for (const v of mine) G.Village.kill(v, 'sick');

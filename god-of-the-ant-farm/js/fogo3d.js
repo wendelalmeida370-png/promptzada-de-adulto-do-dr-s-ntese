@@ -154,13 +154,13 @@
   Fg.nivel = q => (!q || !q.lights ? 0 : q.lights >= 4 ? 3 : q.lights >= 3 ? 2 : 1);
   // (a new frame: none asked for yet; where one was asked for in the last, a few slices more of the noise)
   Fg.comeca = function () { if (quer && !malha) G.Fila.pede('fogo:ruido', { prio: 'natureza', perto: ONDE, pagina: true, passo: faz }); quer = false; Fg.n = 0; };
-  // a fire asked for this frame: its bed (lt: w × d, round when it has a r, ry, alto), where, whose, how near the eye (1 at hand, less far off);
+  // a fire asked for this frame: its bed (lt: w × d, round when it has a r, ry, alto; fino, a house's small bowl has more tongues for its size), where, whose, how near the eye (1 at hand, less far off);
   // false while it cannot be drawn so — the tongues of cards, then
   Fg.poe = function (X, Y, Z, lt, seed, perto) {
     if (!R3 || !Fg.nivel(R3.Q()) || Fg.n >= MAXQ) return false; quer = true; if (!malha) { ONDE[0] = X; ONDE[1] = Y; ONDE[2] = Z; return false; }
     const i = Fg.n++, H = lt.alto * 1.25; M.makeRotationY(lt.ry || 0); M.setPosition(X, Y, Z); malha.setMatrixAt(i, M);
     aA[i * 4] = lt.w / 2; aA[i * 4 + 1] = lt.d / 2; aA[i * 4 + 2] = H; aA[i * 4 + 3] = lt.r > 0 ? 1 : 0;
-    aS[i * 4] = G.hash(seed * 13 + 7); aS[i * 4 + 1] = 1.15 / Math.pow(H, 0.75); aS[i * 4 + 2] = 1.9 * Math.sqrt(H); aS[i * 4 + 3] = perto === undefined ? 1 : perto;
+    aS[i * 4] = G.hash(seed * 13 + 7); aS[i * 4 + 1] = 1.15 * (lt.fino || 1) / Math.pow(H, 0.75); aS[i * 4 + 2] = 1.9 * Math.sqrt(H); aS[i * 4 + 3] = perto === undefined ? 1 : perto;
     return true;
   };
   // (the frame's fires handed over: exp, how far the hour has opened the eye)

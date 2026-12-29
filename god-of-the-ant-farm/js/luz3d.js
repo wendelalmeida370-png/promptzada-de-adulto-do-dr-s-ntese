@@ -61,9 +61,9 @@
   // (and by night its flames the same way: a candle lights the wall it stands by, and that wall the room. FOGO_SALA: the most of it, in the fire's
   // measure. Without it the face of a doorway turned from every flame was a black hole, and a bedchamber black two paces from its candle: L-2539)
   L.FOGO_SALA = 0.06;
-  // (and twice that where the walls are near: the one room of a common house gives back two to four times the measure of a bedchamber of a palace, and held to the hall's own ceiling its ladder and its benches
+  // (and up to four times that where the walls are near — all that they do give back, L-2699i —: the one room of a common house gives back two to four times the measure of a bedchamber of a palace, and held to the hall's own ceiling its ladder and its benches
   // were as black as ink beside a fire, their dark wood turned from it: L-2946c. A: the faces of the room, in square metres — a house's room has fifty, the smallest of a palace over eighty)
-  L.fogoTeto = A => L.FOGO_SALA * (1 + G.clamp((75 - A) / 20, 0, 1));
+  L.fogoTeto = A => L.FOGO_SALA * (1 + 3 * G.clamp((75 - A) / 20, 0, 1));
   // ------------------------------ the sources, with their causes ------------------------------
   // (the colour of each light: the hearth's embers and flame, the oil lamp's, a candle's)
   const HEARTH = [1, 0.6, 0.3], LAMP = [1, 0.74, 0.44], CANDLE = [1, 0.8, 0.52];
@@ -132,7 +132,20 @@
     'lar-romano-400': () => ({ leito: [0, 0.1, 0, 1.56, 0.62], chamas: [[-0.45, 0.13, 0.02, 0.42], [-0.02, 0.13, -0.03, 0.52], [0.38, 0.13, 0.03, 0.4]], luz: [0, 0.6, 0] }),
     'lar-romano-80': () => ({ leito: [0, 0.068, 0, 0.46, 0.74], chamas: [[-0.06, 0.11, 0, 0.42], [0.09, 0.1, 0.04, 0.3]], luz: [0, 0.5, 0] }),
   };
-  L.boca = (it, modelo) => { const m = (modelo || '').replace(/^movel-/, ''), k = m && Object.keys(BOCA_DE).find(q => m.startsWith(q)), f = k ? BOCA_DE[k] : BOCA[it.kind]; return f ? f(it) : null; };
+  // (the hearths of the houses, D-1542, say themselves where they burn: the anchor `fogo` of the model that draws the piece — the middle of its embers, how wide, how deep (rule 980); it speaks before
+  // the numbers of the older workshop. Here, what a model cannot say — alto: its tallest tongue, the pot or the griddle over it; sobre: how far over the embers its real light stands, and luz, where from
+  // the middle of the piece toward the room, a step off the wall it leans on; forca: how much of the fire comes out)
+  // (largo: an open hearth — a bowl, a ring of stones, a corner of the floor — is no point, as a wide fire is not (LEITO): parte, how much of the piece's width its bed takes with the evening's wood in it, to the
+  // foot of its rim; n and alto, its tongues; fino, how many more of them than a hall's fire has in the same room; queda and real, how its light falls and how strong it is. Three small tongues in the middle of a
+  // bowl of two feet, and the light of one point a span over the lime, which it burnt white: L-2959c)
+  const DA_CASA = { fogao: { alto: 0.13, roda: 0.11, sobre: 0.4, luz: 0.5, forca: 0.8 }, forno: { alto: 0.16, sobre: 0.2, luz: 0.7, forca: 0.35 }, 'forno-cupula': { alto: 0.16, sobre: 0.2, luz: 0.7, forca: 0.35 },
+    'lareira-redonda': { alto: 0.46, sobre: 0.5, largo: { parte: 0.7, n: 9, alto: 0.54, fino: 1.3, queda: 1.3, real: 4 } }, 'tres-pedras': { alto: 0.22, sobre: 0.44, largo: { parte: 0.46, n: 8, alto: 0.16, fino: 1.2, queda: 1.3, real: 4 } },
+    'fogo-chao': { alto: 0.26, sobre: 0.44, largo: { parte: 0.5, n: 7, alto: 0.42, fino: 1.3, queda: 1.3, real: 3.4 } }, 'lareira-baixa': { alto: 0.32, sobre: 0.48, luz: 0.3, largo: { parte: 0.66, n: 9, alto: 0.48, fino: 1.3, queda: 1.3, real: 4.4 } },
+    'fogo-canto': { alto: 0.26, sobre: 0.44, luz: 0.35, forca: 0.9, largo: { parte: 0.56, n: 6, alto: 0.34, fino: 1.3, queda: 1.3, real: 3.4 } }, fogareiro: { alto: 0.18, sobre: 0.38, luz: 0.45, forca: 0.7 } };
+  const daCasa = (it, anc) => { const q = DA_CASA[it.kind], a = q && anc ? anc.find(e => e.k === 'fogo') : null; if (!a) return null; const { x, y, z, w, d } = a, h = q.alto, g = q.largo, W = g ? it.w * g.parte : w, D = g ? it.d * g.parte : d;
+    return { leito: [x, y + 0.012, z, W, D], r: g || Math.abs(w - d) < 0.02 ? Math.min(W, D) / 2 : 0, chamas: q.roda ? [1.35, 3.44, 5.53].map((t, i) => [x + Math.cos(t) * q.roda, y + 0.01, z + Math.sin(t) * q.roda, h * (1 - i * 0.12)])
+      : [[x + w * 0.04, y + 0.01, z - d * 0.1, h], [x - w * 0.24, y + 0.005, z + d * 0.06, h * 0.78], [x + w * 0.26, y + 0.005, z + d * 0.14, h * 0.6]], luz: [x, y + q.sobre, q.luz || z], forca: q.forca || 1, largo: g || null }; };
+  L.boca = (it, modelo, anc) => { const c = daCasa(it, anc); if (c) return c; const m = (modelo || '').replace(/^movel-/, ''), k = m && Object.keys(BOCA_DE).find(q => m.startsWith(q)), f = k ? BOCA_DE[k] : BOCA[it.kind]; return f ? f(it) : null; };
   L.sources = function (b, p) {
     const out = []; if (!b || !p || !p.items) return out;
     const At = G.Atmos; const fire = At && At.fire ? At.fire(b) : null; const lit = At && At.lit ? At.lit(b) : false; const salas = lit && At.salas ? At.salas(b) : null, na = it => !salas || salas.has(it.room); // (in a seat, only the rooms somebody is up in, and the hall while it is kept: L-2349h)
@@ -150,7 +163,7 @@
     // it is (kind, chama) and its light (luz) the G.Luz3D.LAMPS's, D-1012)
     const D = G.Dentro3D && G.Dentro3D.fontes ? G.Dentro3D.fontes(b) : null;
     if (D) for (const f of D) { let lv = p.levels[0].lv, ly = -1e9; for (const l of p.levels) if (l.y <= f.y + 0.05 && l.y > ly) { ly = l.y; lv = l.lv; }
-      out.push({ x: f.x, y: f.y, z: f.z, lv, forca: f.forca, raio: f.raio || 5, cor: f.cor || LAMP, tremor: f.tremor || 0.05, why: f.why || 'decoracao', kind: f.kind || 'lamparina', id: f.id !== undefined ? f.id : 'd' + out.length, fire: 0, chama: f.chama || 0, luz: f.luz || f.kind || 'lamparina', modelo: f.modelo || '', queda: (LAMPS[f.luz] || {}).queda || 0, real: (LAMPS[f.luz] || {}).real || 0 }); }
+      out.push({ x: f.x, y: f.y, z: f.z, lv, forca: f.forca, raio: f.raio || 5, cor: f.cor || LAMP, tremor: f.tremor || 0.05, why: f.why || 'decoracao', kind: f.kind || 'lamparina', id: f.id !== undefined ? f.id : 'd' + out.length, fire: 0, chama: f.chama || 0, luz: f.luz || f.kind || 'lamparina', modelo: f.modelo || '', queda: (LAMPS[f.luz] || {}).queda || 0, real: (LAMPS[f.luz] || {}).real || 0, fora: f.fora || null, alto: f.alto || 0 }); }
     return out;
   };
   // (what the volume depends on: the sources lit — each with all the bake reads of it: where it is, its strength, its reach, its colour and
@@ -545,7 +558,9 @@
     slots = next;
     const A = GX.gxVolA.value, B = GX.gxVolB.value, F = GX.gxVolF.value, H = GX.gxTeto.value; let any = 0; L.drawn = [];
     // (which of them is a noble hall now: its people are lit by its flames as its marble is, L-2673)
-    const nobre = s => (slots[s] && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(slots[s]) ? 1 : 0); H.x = nobre(0); H.y = nobre(1); H.z = nobre(2);
+    // (and a house of the people: L.TETO_CASA)
+    const casa = s => { const b = slots[s] && G.Sala3D && G.Sala3D.MORADAS ? G.S.buildings.get(slots[s]) : null; return b && G.Sala3D.MORADAS.has(b.type) ? L.TETO_CASA : 0; };
+    const nobre = s => (slots[s] && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(slots[s]) ? 1 : casa(s)); H.x = nobre(0); H.y = nobre(1); H.z = nobre(2);
     for (let s = 0; s < SLOTS; s++) {
       const id = slots[s]; const e = id ? kept.get(id) : null; const o = id ? want.find(q => q.b.id === id) : null;
       if (!e || !o) { A[s * 4] = A[s * 4 + 1] = A[s * 4 + 2] = 0; A[s * 4 + 3] = 0; B[s * 4] = B[s * 4 + 1] = B[s * 4 + 2] = 0; B[s * 4 + 3] = 0; F[s * 4] = F[s * 4 + 1] = F[s * 4 + 2] = F[s * 4 + 3] = 0; continue; }
@@ -566,6 +581,9 @@
   };
   // (the dials of the light inside, for the photos that compare: the sky's gain, the fire's strength, the baked fill under a real light)
   L.SKY_GAIN = 4.0; L.FIRE_I = 3.4; L.FILL_LIT = 0.55;
+  // (how much of a noble hall's ceiling on the light (1) a house of the people has: a wall a step from the fire takes the light of a bed, not of a point — its white lime went over the picture's edge, 4 % of a night of the
+  // first cities —, and what is far from it takes as much as before: the room is no darker. L-2959c, qa/luz.js)
+  L.TETO_CASA = 0.12;
   // (for the verifier: the signature of the volume drawn for a building, and of the one baking)
   L.state = id => { const e = kept.get(id); return e ? { sig: e.sig, jsig: e.jsig, src: e.src, at: e.at } : null; };
   // which slot a building's volume is drawn in (-1 none)

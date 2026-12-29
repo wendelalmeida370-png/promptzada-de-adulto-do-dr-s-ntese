@@ -626,7 +626,7 @@
     const parts = k === 'food' ? [].concat(of || []) : [k]; const prod = new Set(); for (const p of parts) for (const r of PRODUZ[p] || []) prod.add(r);
     let best = null, bs = Infinity;
     for (const v of S.villagers.values()) {
-      if (v === buyer || v.set !== buyer.set || v.age < 16 || v.age >= 62 || !A.able(v) || A.isBody(v) || v.sleeping || v.inside || v.air) continue;
+      if (v === buyer || v.set !== buyer.set || !G.Vg.grown(v) || v.age >= 62 || !A.able(v) || A.isBody(v) || v.sleeping || v.inside || v.air) continue;
       const rank = prod.has(v.role) ? 0 : CARREGA.includes(v.role) ? 1 : -1; if (rank < 0) continue;
       if ((v.carry && v.carry.n > EPS) || (v.task && (v.task.pri || 0) >= 1) || v.hunger > 70 || v.energy < 30) continue;
       const d = G.dist(v.x, v.y, fx, fy); if (d > TO.PORTE) continue;
@@ -742,7 +742,7 @@
 
   // ------------------------------ the operations (and the god's body at the vat and at the fire) ------------------------------
   // (who may work the house's vat and fire with the body's own hands: the body that works at this tavern)
-  const mayWork = (v, b) => !!(v && b && v.job === b.id && v.age >= 14 && G.Village.facOfSet(b.set) === G.Fac.idOfV(v) && !v.captive);
+  const mayWork = (v, b) => !!(v && b && v.job === b.id && (G.Vg.grown(v) || (v.age >= 14 && !G.isNight())) && G.Village.facOfSet(b.set) === G.Fac.idOfV(v) && !v.captive);
   function offers(kind, v, x, y, r) {
     const S = S_(); const out = [];
     for (const b of S.buildings.values()) {

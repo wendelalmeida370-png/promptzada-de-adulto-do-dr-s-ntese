@@ -433,7 +433,7 @@ Nada começa antes de os palácios acabarem, e ninguém sai deles para vir para 
 | Onda | O que chega | Você pode… |
 |---|---|---|
 | **0 · Os consertos** · *publica* | a criança com corpo de criança, a pálpebra no lugar, o laranja fora da pele, a luz que segue o rosto, as patas na ordem certa; e as 34 fotos de «antes» | jogar o de hoje já menos feio |
-| **1 · O pai e a filha** | o protótipo (abaixo), cinco figuras andando e um cavalo em barro | **dizer se é este o caminho.** Nada segue antes disso |
+| **1 · O pai e a filha** | o protótipo (abaixo), cinco figuras andando e um cavalo em barro | **dizer se é este o caminho.** Nada seguia antes disso. **O «sim» veio em 29/12/2026, com a cena já dentro do jogo** (versão 32.4): «Ficou lindo o artefato aí mostrando o pai e a filha. Ficou incrível, cara. Parabéns. (…) pode dar continuidade aí no seu trabalho» |
 | **2 · O corpo que anda** | o corpo, o esqueleto, as mãos, o andar novo; homem, mulher, criança, velho, gordo, magro, grávida | passear por uma vila de ensaio e trocar, com uma tecla, o velho pelo novo |
 | **3 · A cabeça** | o rosto, as onze idades, a pele, o olho, os genes novos, o cabelo curto e o comprido | ver a família na fonte e procurar o nariz do avô |
 | **4 · O romano vestido** · *publica* | a gente nova **no mundo inteiro**: o romano completo; os outros cinco no corpo novo, com roupa simples e digna. O cavalo, o cão e o lobo | jogar com a gente nova |

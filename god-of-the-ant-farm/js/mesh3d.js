@@ -22,9 +22,8 @@
   const T = () => (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE;
   // (base64 to a typed array of the kind the exporter wrote: little-endian, as every machine that runs a browser is)
   function arr(b64, Kind) {
-    const s = atob(b64); const u = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
-    return new Kind(u.buffer, 0, u.byteLength / Kind.BYTES_PER_ELEMENT);
+    const u = G.Mala.bytes(b64); // (the long fields travel packed: js/mala.js, D-1288d)
+    return new Kind(u.buffer, u.byteOffset, u.byteLength / Kind.BYTES_PER_ELEMENT);
   }
   // (sRGB 0..255 to the linear floats the vertex colours of the 3D are kept in)
   const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };

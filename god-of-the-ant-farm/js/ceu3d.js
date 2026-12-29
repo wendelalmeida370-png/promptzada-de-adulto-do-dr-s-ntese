@@ -69,7 +69,7 @@
     // -1 the open air; whether it has its picture of the shadows; the slot of the room it goes out of; whether it has its sight) · gxLampV[8]: that
     // sight — the share of the flame each place of its storey sees, a row of gxVol: G.Luz3D.vistaDe, D-1197 —, the world's x, z of its window's
     // corner, the heights its storey goes from and to: FX3D sets them both · gxTeto: (in each slot, a noble hall or not — who stands in one is lit
-    // by its flames as its marble is, L-2673 —, -)
+    // by its flames as its marble is, L-2673 —; a house of the people, a small one of its own: L.TETO_CASA, L-2959c —, -)
     gxVol: { value: null }, gxVolD: { value: null }, gxVolA: { value: new Float32Array(12) }, gxVolB: { value: new Float32Array(12) }, gxVolF: { value: new Float32Array(12) },
     gxVolK: v4(0, 0, 0.22, 3), gxLamp: { value: new Float32Array(32).fill(-1) }, gxLampV: { value: new Float32Array(32) }, gxTeto: v4(0, 0, 0, 0) };
   R3.GX = GX;
@@ -290,10 +290,11 @@ vec3 gxGrade( vec3 c ) {
 		}
 	}
 	// (the fire of the room a point is in, baked with the walls between — G.Luz3D: warmer on the faces turned to it)
+	// (in a common house what its walls give back is whole: the real light that takes over the flame's own share throws none back — L-2699i)
 	if ( gxIn > 0.004 ) {
 		vec4 gxF = gxVS < 0.5 ? gxVolF[ 0 ] : gxVS < 1.5 ? gxVolF[ 1 ] : gxVolF[ 2 ];
 		vec3 gxFd = gxVD.xyz * 2.0 - 1.0; float gxFl = length( gxFd ); float gxFw = gxFl > 0.05 ? dot( gxNW, gxFd / gxFl ) : 0.0;
-		irradiance += gxF.rgb * gxF.w * gxV.g * gxV.g * mix( 1.0, saturate( gxFw * 0.75 + 0.45 ), gxVD.a ) * gxIn;
+		irradiance += gxF.rgb * gxV.g * gxV.g * mix( gxTetoK > 0.001 && gxTetoK < 0.5 ? 1.0 : gxF.w, gxF.w * saturate( gxFw * 0.75 + 0.45 ), gxVD.a ) * gxIn;
 	}
 #endif`;
     // (a flame is a body, not a point: a wall two palms from a lamp was lit eleven times as much as one a metre away, and burnt white. Lit as
@@ -330,7 +331,7 @@ IncidentLight directLight;`);
     // from a brazier is lit, not burnt white —, and the light it throws has a shoulder: twice as near is brighter, never past what the eye
     // still reads as marble — L-2598. And so is whoever stands in it, and each thing of it that is not of that material: the hands of who
     // prays over the altar's flame were two white gloves, L-2673)
-    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g, UNROLLED_LOOP_INDEX, gxWP, gxNW );\n\t\tif ( gxTetoK > 0.5 ) { vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }');
+    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g, UNROLLED_LOOP_INDEX, gxWP, gxNW );\n\t\tif ( gxTetoK > 0.5 ) { vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }\n\t\telse if ( gxTetoK > 0.001 ) { vec3 ncL = pointLight.position - geometryPosition; float ncD = dot( ncL, ncL ); directLight.color *= ncD * ( 1.0 + 1.6 * gxTetoK ) / ( ncD + 2.0 * gxTetoK ); float ncM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + ncM * ncM * 0.35 * gxTetoK ); }');
     rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= gxKS;');
     // (what lights a ceiling is the room's own floor, lit by the same openings — not the land out of doors, whose bounce is the sun's on the
     // ground and dies with the afternoon: from two o'clock on every ceiling went black under a hall still full of day. A noble floor, of

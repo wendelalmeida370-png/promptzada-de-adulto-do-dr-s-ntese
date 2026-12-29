@@ -519,6 +519,8 @@
     for (const v of (cs.homes.get(b.id) || NOINV).vs || NONE) one(v, v.roleBack || v.role);
     return out.sort((a, c2) => a.v - c2.v);
   }
+  // (who has this building for a home: the day's census, only to be read)
+  At.moradores = b => (b ? (census().homes.get(b.id) || NOINV).vs || NONE : NONE);
   // (the use of a building: its plan's, else its type)
   const usoOf = b => { const T = b && G.Interiors && G.Interiors.TYPES ? G.Interiors.TYPES[b.type] : null; return (T && T.use) || (b ? b.type : ''); };
   At.usoOf = usoOf;

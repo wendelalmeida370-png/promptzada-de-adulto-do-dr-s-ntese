@@ -12,11 +12,12 @@
 //  t8 o taverneiro longe, a caminho do balcão: quem espera se serve no balcão e paga como ao taverneiro (L-592)
 //  t9 um freguês que perdeu os dois braços: quem serve dá de comer e de beber na boca, e a casa paga igual (D-152, L-693)
 //  e nenhum erro de módulo nem aviso no console.
-//   node qa/taverna.js [mundo]    (rodar pela catraca: bash SP/onda2/catraca.sh node qa/taverna.js)
+//   [ONLY=t1,…,t9] node qa/taverna.js [mundo]    (rodar pela catraca: bash SP/onda2/catraca.sh node qa/taverna.js)
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['qa/oficio-inv.js'] });
 const D = G.Depot, A = G.Act, T = G.Taverna, E = G.Eco, V = G.Village;
 const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | taverna ${name} | ${info}`); if (!c) fails.push(name); };
 const world = process.argv[2] || 'metropole';
+const parte = t => !process.env.ONLY || process.env.ONLY.split(',').includes(t); // (each case opens the same world anew: any of them runs alone)
 // (the snapshot after the trades the world's own step deals out once the world is open — a load gives them back as they
 // were saved, L-419, and the ready worlds of the generation 7 are older than the trades of the Patch 2, which the load of
 // before dealt at once; the twelve seconds stay for any world, a save of before too, T-298)
@@ -69,7 +70,7 @@ const insideOf = b => [...S().villagers.values()].filter(v => v.inside === b.id 
 const digest = op => JSON.stringify([op.st, op.data.servidos, op.data.receita, op.data.gasto, op.data.faltas, op.data.recusas, Object.keys(op.data.mesa).sort(), op.data.fila, S().rng]);
 
 // ---------------- t1 a whole night ----------------
-{
+if (parte('t1')) {
   fresh(); const b = S().buildings.get(P.id); ready(b); const bad = []; seen.length = 0;
   const opened = liveSec(30, () => !!T.dia(b), bad);
   const op = T.dia(b); let most = 0, strangers = 0; const who = new Set();
@@ -84,7 +85,7 @@ const digest = op => JSON.stringify([op.st, op.data.servidos, op.data.receita, o
     op ? `abriu às ${r2(T.horas(b).abre)}, fechou (${op.st}, ${op.end ? op.end.why : ''}): ${op.data.servidos} servidos a ${who.size} fregueses, ${most} à mesa no máximo de ${seats(b)} lugares${strangers ? `, ${strangers} de fora` : ''}; caixa ${op.data.receita}, o livro ${paid}; faltas ${op.data.faltas}, recusas ${op.data.recusas}, cheia ${op.data.cheia}; ${left} lá dentro depois; ${bad.slice(0, 2).join(' | ') || 'verificador limpo'}` : 'não abriu');
 }
 // ---------------- t2 a save in the middle of the night, loaded twice ----------------
-{
+if (parte('t2')) {
   fresh(); const b = S().buildings.get(P.id); ready(b);
   liveSec(30, () => !!T.dia(b)); const op = T.dia(b);
   if (op) liveSec(40, () => !A.live(op) || atTables(op) >= 2);
@@ -94,7 +95,7 @@ const digest = op => JSON.stringify([op.st, op.data.servidos, op.data.receita, o
   ok('t2 save-no-meio-da-noite', !!mid && a === c, !mid ? 'a noite não chegou ao meio' : a === c ? `o mesmo futuro (${a.slice(0, 120)})` : `${a} ≠ ${c}`);
 }
 // ---------------- t3 the keeper dies in the middle of the night ----------------
-{
+if (parte('t3')) {
   fresh(); const b = S().buildings.get(P.id); ready(b); const bad = []; seen.length = 0;
   liveSec(30, () => !!T.dia(b)); const op = T.dia(b);
   if (op) liveSec(50, () => !A.live(op) || atTables(op) >= 1);
@@ -107,20 +108,22 @@ const digest = op => JSON.stringify([op.st, op.data.servidos, op.data.receita, o
   ok('t3 o-taverneiro-morre', !!op && !!kid && closed && (!A.live(op) ? !stuck : !!nk) && !bad.length, op && kid ? `${had} à mesa quando ${k.name} morreu: ${!A.live(op) ? `o dia fechou (${op.st}, ${op.end.why}), ${stuck} presos lá dentro` : `outro taverneiro assumiu (${nk.name}), ${tables} à mesa`}; ${bad.slice(0, 2).join(' | ') || 'verificador limpo'}` : 'a noite não chegou a ter freguês');
 }
 // ---------------- t4 nobody served from nothing ----------------
-{
+if (parte('t4')) {
   fresh(); const b = S().buildings.get(P.id); ready(b); const ref = 'b:' + b.id; const bad = []; seen.length = 0;
   const shelf0 = D.list(ref);
   liveSec(30, () => !!T.dia(b)); const op = T.dia(b);
   if (op) liveSec(120, () => !A.live(op), bad);
   const into = {}, outOf = {};
-  for (const e of seen) { if (e[4] === ref) into[e[5]] = r2((into[e[5]] || 0) + e[6]); if (e[3] === ref) outOf[e[5]] = r2((outOf[e[5]] || 0) + e[6]); }
+  // (summed as they are, and rounded only to be read: the splinters of the lake burn 0.064 a time, and a sum rounded at each of them lost a hundredth in an evening — T-2326)
+  for (const e of seen) { if (e[4] === ref) into[e[5]] = (into[e[5]] || 0) + e[6]; if (e[3] === ref) outOf[e[5]] = (outOf[e[5]] || 0) + e[6]; }
+  const lido = o => JSON.stringify(Object.fromEntries(Object.keys(o).map(k => [k, r2(o[k])])));
   const served = op ? op.data.vendas : {};
   const over = Object.keys(served).filter(k => served[k] > (shelf0[k] || 0) + (into[k] || 0) + 0.01);
   const shelf1 = D.list(ref); const books = Object.keys(Object.assign({}, shelf0, shelf1, into, outOf)).filter(k => k !== 'moedas' && Math.abs((shelf0[k] || 0) + (into[k] || 0) - (outOf[k] || 0) - (shelf1[k] || 0)) > 0.01);
-  ok('t4 ninguem-servido-do-nada', !!op && !over.length && !books.length && !bad.length, op ? `servido ${JSON.stringify(served)}; a prateleira tinha ${JSON.stringify(shelf0)}, entrou ${JSON.stringify(into)}, saiu ${JSON.stringify(outOf)}, tem ${JSON.stringify(shelf1)}${over.length ? ` — servido do nada: ${over.join(', ')}` : ''}${books.length ? ` — a prateleira não fecha com o livro: ${books.join(', ')}` : ''}` : 'não abriu');
+  ok('t4 ninguem-servido-do-nada', !!op && !over.length && !books.length && !bad.length, op ? `servido ${JSON.stringify(served)}; a prateleira tinha ${JSON.stringify(shelf0)}, entrou ${lido(into)}, saiu ${lido(outOf)}, tem ${JSON.stringify(shelf1)}${over.length ? ` — servido do nada: ${over.join(', ')}` : ''}${books.length ? ` — a prateleira não fecha com o livro: ${books.join(', ')}` : ''}` : 'não abriu');
 }
 // ---------------- t5 the god pulls the tavern down in the middle of the night ----------------
-{
+if (parte('t5')) {
   fresh(); const b = S().buildings.get(P.id); ready(b); const ref = 'b:' + b.id; seen.length = 0;
   liveSec(30, () => !!T.dia(b)); const op = T.dia(b);
   if (op) liveSec(50, () => !A.live(op) || atTables(op) >= 1);
@@ -132,7 +135,7 @@ const digest = op => JSON.stringify([op.st, op.data.servidos, op.data.receita, o
   ok('t5 a-taverna-cai', !!op && !A.live(op) && op.st === 'int' && !stuck && !lost.length, op ? `${had} à mesa: o dia ${op.st} (${op.end ? op.end.why : ''}); a prateleira ${JSON.stringify(shelf)} saiu pelo livro ${JSON.stringify(gone)} ('ruina'); ${stuck} ainda a caminho ou lá dentro` : 'não abriu');
 }
 // ---------------- t6 no demand: no coin in the town's houses ----------------
-{
+if (parte('t6')) {
   fresh(); const b = S().buildings.get(P.id); ready(b); const bad = [];
   if (!T.withCoin(b)) ok('t6 sem-demanda', true, `${town().name} não usa moeda: sem o caso`);
   else {
@@ -148,7 +151,7 @@ const digest = op => JSON.stringify([op.st, op.data.servidos, op.data.receita, o
 // (the guests of the cases t7 and t8: the town's grown people, awake, fed and rested, with their hands free and — in a people of
 // coin — the price of a round, nearest the tavern first; sent by the world's own door, T.visitTask, which calls the keeper)
 // (not the night watch nor the smuggler, whose work of the night still calls)
-const guests = (b, n) => [...S().villagers.values()].filter(v => v.set === b.set && v.age >= 16 && v.age < 62 && !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !v.sleeping && !A.isBody(v) && v.role !== 'taverneiro' && v.role !== 'guerreiro' && v.role !== 'contrabandista' && !(G.Vg.nightWatch && G.Vg.nightWatch.get(v.set) === v.id) && v.hunger < 40 && v.energy > 50 && !(v.carry && v.carry.n > 1e-6) && (!v.task || v.task.pri < 1.5) && (!T.withCoin(b) || E.purse(v) >= 1) && (!T.dia(b) || !T.pick(v) || T.pick(v) === b))
+const guests = (b, n) => [...S().villagers.values()].filter(v => v.set === b.set && v.age >= 18 && v.age < 62 && !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !v.sleeping && !A.isBody(v) && v.role !== 'taverneiro' && v.role !== 'guerreiro' && v.role !== 'contrabandista' && !(G.Vg.nightWatch && G.Vg.nightWatch.get(v.set) === v.id) && v.hunger < 40 && v.energy > 50 && !(v.carry && v.carry.n > 1e-6) && (!v.task || v.task.pri < 1.5) && (!T.withCoin(b) || E.purse(v) >= 1) && (!T.dia(b) || !T.pick(v) || T.pick(v) === b))
   .sort((a, c) => G.dist2(a.x, a.y, b.x, b.y) - G.dist2(c.x, c.y, b.x, b.y) || a.id - c.id).slice(0, n);
 // (to this tavern: in a town with two, each one goes to the tavern of their own streets — D-157 —, and a guest who would
 // choose the other is not this case's guest: the game's own choice, T.pick, asked before the errand)
@@ -157,7 +160,7 @@ const send = (b, who) => who.filter(v => { G.Vg.endTask(v); if (T.pick(v) !== b)
 // (the evening's guests, the night falling while they sit: none taken by the night's little work of one awake with nothing to
 // do — of priority 1, it took everyone at the tables at the fall of night, long before the closing and their bed, L-591 —; they
 // leave at their bed, the closing, hunger)
-{
+if (parte('t7')) {
   fresh(); const b = S().buildings.get(P.id); ready(b); const bad = [];
   liveSec(30, () => !!T.dia(b), bad); const op = T.dia(b);
   let went = [], night = new Set(), taken = [], prev = new Set();
@@ -183,7 +186,7 @@ const send = (b, who) => who.filter(v => { G.Vg.endTask(v); if (T.pick(v) !== b)
 // farthest from the tavern that he reaches, his errand to the counter given —: a guest who waits a while with nobody at the
 // counter serves himself there and pays as to the keeper; called from the market across the town, the keeper walked half a
 // minute, the guests waited for him all of it, and none served himself, L-592)
-{
+if (parte('t8')) {
   // (the town calm for the walk: its feast of the day kept for another day by the god's hand — festivals.js, the plan of the day —
   // and none under way: the feast calls the whole town, 3,2, over the keeper's errand, as it should. The clock the case puts at 0,63
   // fell in the hour of the feast of Mênfis of the generation 18, which took Hatshepsut at the first step — «0 s a caminho» —; and
@@ -234,7 +237,7 @@ const send = (b, who) => who.filter(v => { G.Vg.endTask(v); if (T.pick(v) !== b)
 // ---------------- t9 a guest who lost both arms: given to eat and to drink by the keeper's hand (D-152, L-693) ----------------
 // (the cup never fitted the hands — the store's rule: no strength in the arms, no load —, the round was not served, the guest
 // waited 45 s, left «sem serviço», and came back every night: in the metropole of the generation 19, two grown people of 375)
-{
+if (parte('t9')) {
   fresh(); const b = S().buildings.get(P9.id); ready(b); const bad = []; seen.length = 0;
   // (the keeper with a plain load in his hands as the evening begins — the meat of a hunt, as the world gave Xiuhtonal of
   // Tenochtitlan in the metrópole of the generation 21, who woke with it —: it goes to its place first, and the counter after, L-793)

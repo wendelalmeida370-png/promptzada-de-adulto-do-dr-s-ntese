@@ -656,6 +656,8 @@
         // (a lamp hung apart from its stand — q[6].outra — is a place of its own: its glow there, never one in the air between the two: D-1095h)
         for (const B of q[6] ? (q[6].outra ? [q[6], q[6].outra] : [q[6]]) : [[q]]) { let hx = 0, hy = 0, hz = 0, m = 0; for (const w of B) { if (n >= MAXF) break; hy += w[1] + pavio(n, w[0], w[1], w[2], k, sd + m + (B === q[6] ? 0 : 7), t) * 0.45; hx += w[0]; hz += w[2]; n++; m++; } if (m) halo(hx / m, hy / m, hz / m, k * (2.6 + Math.min(m, 6) * 0.5), 0.5, ti); } }
       // (the fire of a stove, an oven, a hearth: its bed of coals where its model has them, its tongues born of the log or of the mouth, none through the pot — G.Luz3D.boca, L-2349g)
+      // (an open hearth of a house: the whole of its bed burns, as a wide fire's — L-2959c)
+      else if (q[7] && q[7].largo) { const bo = q[7]; n = leito(n, bo.leito[0], bo.leito[1], bo.leito[2], bo.largo, 41 + bo.id, t); F3.torches++; }
       else if (q[7]) { const bo = q[7]; brasas(bo.leito[0], bo.leito[1], bo.leito[2], bo, 41 + bo.id); let m = 0; for (const c of bo.chamas) { if (n >= MAXF) break; const sd = G.hash(bo.id * 31 + m * 7 + 3); tongue(n, c[0], c[1], c[2], c[3] * 0.52, c[3] * (0.86 + Math.sin(t * (7 + sd * 5) + m * 2.1) * 0.12 + G.VR() * 0.07), sd, true); n++; m++; } F3.torches++;
         halo(bo.leito[0], bo.leito[1] + 0.12, bo.leito[2], 1.0, 0.6, bo.id); }
       else { tongue(n, q[0], q[1], q[2], 0.26 * k, 0.55 * k * fl, G.hash(ti * 13 + 5), true); n++; F3.torches++;
@@ -664,8 +666,8 @@
       // (a flame of an inside — Build3D's: its building and its own key —: the strongest lights go first to the room the body is in)
       // (its real light the colour and the flicker of what burns in it — the decoration's lamp of each people, the torch of ocote, the
       // brazier: its source's, G.Luz3D.LAMPS (D-1012) —; a fire's, the hearth's)
-      if (q[4]) { const da = ls && ls.sala !== undefined ? q[4] + ':' + ls.sala : '', nobre = !!da && !!(G.Sala3D && G.Sala3D.vestida(q[4])); const lz = q[7] ? q[7].luz : [q[0], q[1] + G.Luz3D.lume(ls, nobre), q[2]];
-        if (!da || !largos.has(da)) src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], lz[0], lz[1], lz[2], Math.min(8, 9 * k) * (q[7] ? q[7].forca : 1), 14, ls ? ls.cor : k < 0.4 ? CANDLE : HEARTH, ls ? ls.tremor : k < 0.4 ? 0.06 : 0.12, q[4], 0, 0, 0, nobre ? da : '', nobre ? conta.get(da) : 0]);
+      if (q[4]) { const da = ls && ls.sala !== undefined ? q[4] + ':' + ls.sala : '', nobre = !!da && !!(G.Sala3D && G.Sala3D.vestida(q[4])); const lz = q[7] ? q[7].luz : [q[0] + (ls && ls.fora ? ls.fora[0] : 0), q[1] + G.Luz3D.lume(ls, nobre), q[2] + (ls && ls.fora ? ls.fora[1] : 0)], La = q[7] && q[7].largo;
+        if (!da || !largos.has(da)) src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], lz[0], lz[1], lz[2], (La ? La.real : Math.min(8, 9 * k)) * (q[7] ? q[7].forca : 1), La ? 18 : 14, ls ? ls.cor : k < 0.4 ? CANDLE : HEARTH, ls ? ls.tremor : k < 0.4 ? 0.06 : 0.12, q[4], 0, La ? La.queda : 0, La ? G.clamp(La.r || Math.min(La.w, La.d) * 0.4, 0.12, 0.5) : 0, nobre ? da : '', nobre ? conta.get(da) : 0]);
         const U = q[6] && q[6].outra; if (U && nobre && !largos.has(da)) { const c = i => U.reduce((x, w) => x + w[i], 0) / U.length; src.push([8 * k / (1 + near2(c(0), c(2)) / 40) * vez(q), q[5] + '~', c(0), c(1) + 0.1, c(2), Math.min(8, 9 * k), 14, ls.cor, ls.tremor, q[4], 0, 0, 0, da, conta.get(da)]); } ti++; } // (and its own light, of the same lamp)
       else src.push([8 * k / (1 + near2(q[0], q[2]) / 40), 't' + (ti++), q[0], q[1] + 0.35, q[2], Math.min(8, 9 * k), 16, TORCH, 0.12]);
       if (!oculta && G.VR() < rdt * 1.6 * k) spawn(PG, { x: q[0], y: q[1] + 0.3 * k, z: q[2], vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.8, 1.6), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.5, 0.9), s0: 0.06, s1: 0.02, c: [1, 0.7, 0.3], a: 1, sh: 4, drag: 0.5, wob: 1 });

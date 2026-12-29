@@ -215,7 +215,7 @@
     const v = P().body(); if (!panel || !v) return; const s = s0 || T().carta(v); if (!s || s.cv !== 'carta') { hide(true); return; }
     const W = WORD[look.porte] || WORD.quadro, slate = look.porte === 'lousa';
     // (the slate has what the house has today, and nothing else)
-    items = slate ? s.items.filter(x => x.ok) : s.items;
+    items = slate ? s.items.filter(x => x.ok || x.idade) : s.items; // (and what it will not serve this one, by age: said, not hidden — D-2140)
     const b = G.S.buildings.get(s.b); const pu = purse(v, s); const mat = (G.Inv && G.Inv.made ? G.Inv.made('prato', v) || '' : '').split('.')[1] || 'madeira';
     const kp = s.srv > 0 ? G.S.villagers.get(s.srv) : null; const touch = !!G.Input3D.touch;
     // the head: the house's name, who serves — the face, the name as the body can say it —, the word of welcome
@@ -230,13 +230,13 @@
     // (a regular of the house: «o de sempre» at the top — the line of the menu it is, chosen at once; out of it today, said so — D-804)
     const sp = s.sempre && s.sempre.key ? s.sempre : null; const us = sp ? items.findIndex(x => T().keyOf(x) === sp.key || (sp.k === 'food' && x.k === 'food' && [].concat(x.of || []).includes(sp.of))) : -1;
     if (sp && us >= 0 && items[us].ok && sel < 0 && !UI._sempre) { sel = us; UI._sempre = s.op + ':' + s.ck; }
-    const st = JSON.stringify([items.map(x => [x.id, x.n, x.ok]), pu.n, sel, busy, note, touch, us]);
+    const st = JSON.stringify([items.map(x => [x.id, x.n, x.ok, x.idade || '']), pu.n, sel, busy, note, touch, us]);
     if (st === sig) return; sig = st;
     const row = (it, i) => {
-      const can = it.ok && pu.n + 1e-6 >= it.p; const why = !it.ok ? 'acabou' : !can ? 'falta dinheiro' : '';
+      const can = it.ok && pu.n + 1e-6 >= it.p; const why = it.idade ? it.idade : !it.ok ? 'acabou' : !can ? 'falta dinheiro' : '';
       const k = i < 5 && !touch ? `<kbd>${i + 1}</kbd>` : '';
       const ic = slate ? '' : `<span class="ic">${it.sort === 'beber' ? cupSVG(it.k, mat) : plateSVG(it.of, mat)}</span>`;
-      const pr = !it.ok ? '<i class="mn-out">acabou</i>' : s.moeda ? `${priceOf(s, it.p)}${can ? '' : '<em>falta dinheiro</em>'}` : '';
+      const pr = it.idade ? '<i class="mn-out">não lhe servem</i>' : !it.ok ? '<i class="mn-out">acabou</i>' : s.moeda ? `${priceOf(s, it.p)}${can ? '' : '<em>falta dinheiro</em>'}` : '';
       return `<button class="mn-row${i === sel ? ' sel' : ''}${it.ok ? '' : ' out'}${can ? '' : ' off'}" data-i="${i}"${why ? ` title="${esc(cap(why))}"` : ''}>${k}${ic}<span class="nm"><b>${esc(cap(it.nome))}</b><small>${esc(subOf(it))}</small></span>${slate ? '<span class="dots"></span>' : ''}<span class="pr">${pr}</span></button>`;
     };
     const part = (sort, title) => { const L = items.map((it, i) => [it, i]).filter(([it]) => it.sort === sort); return L.length ? `<div class="mn-sec"><span>${esc(title)}</span></div>${L.map(([it, i]) => row(it, i)).join('')}` : ''; };
@@ -256,7 +256,7 @@
   // (the choice: a row chosen — again, or «Pedir»: asked of the world by the hands)
   function choose(i) {
     const it = items[i]; if (!it) return; const v = P().body(); const s = v && T().carta(v); if (!s) return;
-    if (!it.ok) { note = `${cap(it.nome)}: acabou por hoje.`; sel = i; sig = ''; render(); play('deny', 0.6); return; }
+    if (!it.ok) { note = it.idade || `${cap(it.nome)}: acabou por hoje.`; sel = i; sig = ''; render(); play('deny', 0.6); return; }
     const pu = purse(v, s); if (pu.n + 1e-6 < it.p) { note = `Falta dinheiro: ${it.nome} custa ${s.price(it.p)}.`; sel = i; sig = ''; render(); play('deny', 0.6); return; }
     if (sel === i) { order(); return; }
     sel = i; note = ''; sig = ''; render(); play('click', 0.3);

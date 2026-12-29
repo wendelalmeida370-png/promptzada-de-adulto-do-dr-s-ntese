@@ -16,7 +16,7 @@ from moveis_forma import (caixa, tabua, tampo, torno, cilindro, perna_torneada, 
                           pedra, brasas, tora, bloco_arco, TAU)
 
 CIVS = ['classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca']
-PART_ORDER = ['madeira', 'madeira2', 'pintura', 'ferro', 'bronze', 'pano', 'pano2', 'couro', 'palha', 'barro', 'pedra', 'reboco', 'liquido', 'brasa']
+PART_ORDER = ['madeira', 'madeira2', 'pintura', 'ferro', 'bronze', 'pano', 'pano2', 'couro', 'palha', 'barro', 'pedra', 'reboco', 'liquido', 'brasa', 'corda']
 # (the colours of the sheet's pictures — near what the game paints by default: js/movel3d.js COR; linear, for Cycles)
 COR = {'madeira': (0.30, 0.17, 0.085), 'madeira2': (0.17, 0.095, 0.05), 'pintura': (0.36, 0.09, 0.06), 'ferro': (0.05, 0.05, 0.048), 'bronze': (0.42, 0.25, 0.08),
        'pano': (0.62, 0.56, 0.45), 'pano2': (0.42, 0.14, 0.10), 'couro': (0.28, 0.15, 0.07), 'palha': (0.52, 0.40, 0.18), 'barro': (0.46, 0.18, 0.08),

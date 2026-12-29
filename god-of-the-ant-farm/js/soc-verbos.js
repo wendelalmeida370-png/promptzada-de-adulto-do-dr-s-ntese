@@ -125,7 +125,7 @@
   // (in a room, the tavern's own brawl at the tables — the shove and the fists, the keeper who puts the starter out: act-taverna.js —, and
   // no street fight: that one's errand put the one at the table out at the door, to fight the body inside — L-2173; in another room,
   // none: the word stays a word)
-  const hits = (o, me) => (o.inside ? !!(room(o, me) && adult(o) && G.Taverna && G.Taverna.briga && G.Taverna.briga(o, me)) : !!(G.Convivio && G.Convivio.agride && adult(o) && G.Convivio.agride(o, me, false)));
+  const hits = (o, me) => (o.inside ? !!(room(o, me) && G.Vg.grown(o) && G.Vg.grown(me) && G.Taverna && G.Taverna.briga && G.Taverna.briga(o, me)) : !!(G.Convivio && G.Convivio.agride && G.Vg.grown(o) && G.Vg.grown(me) && G.Convivio.agride(o, me, false))); // (nobody strikes one not grown, nor one not grown anybody: D-2140)
 
   // ------------------------------ the verbs ------------------------------
   const GREET = ['Olá!', 'Bom te ver por aqui.', 'Que bom dia!'];
@@ -198,9 +198,10 @@
       } },
     // (at the tavern both are in, the invitation is a cup paid for them there — G.Taverna.convida, the house's: the keeper serves it,
     // the body pays it as it is handed over —; sent off to «the tavern» from inside it, they walked out by the door to come back in, L-2174)
-    { id: 'beber', anim: 'talk', label: (me, o) => { if (!adult(o) || !G.Taverna) return ''; if (atTav(o, me)) { const c = G.Taverna.convidaCan(me, o); return c.ok || c.why ? `Pagar uma bebida ${ao(me, o)}${c.ok && c.price ? ` (${c.price})` : ''}` : ''; } return `Convidar ${who(me, o)} para beber`; },
+    { id: 'beber', anim: 'talk', label: (me, o) => { if (!G.Vg.grown(o) || !G.Taverna) return ''; if (atTav(o, me)) { const c = G.Taverna.convidaCan(me, o); return c.ok || c.why ? `Pagar uma bebida ${ao(me, o)}${c.ok && c.price ? ` (${c.price})` : ''}` : ''; } return `Convidar ${who(me, o)} para beber`; },
       can(me, o) {
         const c = base(me, o); if (!c.ok) return c;
+        if (!G.Vg.grown(me)) return { ok: false, why: G.Taverna.menor(me) };
         if (atTav(o, me)) return G.Taverna.convidaCan(me, o);
         const b = G.Taverna.pick(me); if (!b) return { ok: false, why: 'Não há taverna aberta por perto.' };
         if (G.Taverna.withCoin(b) && G.Eco.purse(me) + 1e-6 < G.Taverna.PRICE.drink) return { ok: false, why: 'Você não tem com que pagar a rodada.' };
@@ -274,7 +275,7 @@
         responde(o, me, 'agree', 'Está bem. Vamos esquecer isso.', 2.5);
         return { ok: true, say: `${Who(me, o)} aceita fazer as pazes.` };
       } },
-    { id: 'adotar', anim: 'hug', dur: 1.6, label: (me, o) => (G.Tutela && G.Tutela.orfao(o) && !G.Tutela.de(o) && me.age >= 18 && o.set === me.set ? `Adotar ${who(me, o)}` : ''),
+    { id: 'adotar', anim: 'hug', dur: 1.6, label: (me, o) => (G.Tutela && G.Tutela.orfao(o) && !G.Tutela.de(o) && G.Vg.grown(me) && o.set === me.set ? `Adotar ${who(me, o)}` : ''),
       can(me, o) { const c = base(me, o); if (!c.ok) return c; if (!G.Tutela.pode(me, o)) return { ok: false, why: me.home ? 'Você já tem pequenos demais em casa.' : 'Você não tem uma casa para levá-l' + oa(o) + '.' }; return OK; },
       faz(me, o, R) {
         // (a child old enough to say asks whether it wants to: one it fears, or hates, no)

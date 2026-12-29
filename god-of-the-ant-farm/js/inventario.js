@@ -141,7 +141,9 @@
     const k = made('bola', G.Fac.idOfV(v), artsOf(v)); if (k) out.mao = k;
   }
   function trade0(v, out, mk) {
-    const fighter = v.age >= 14 && !v.captive && (v.role === 'guerreiro' || !!v.unit);
+    // (who learns the arms before 18 learns them with a staff of wood: no blade, no bow, no helmet — D-2140)
+    if (!G.Vg.grown(v) && (v.role === 'guerreiro' || v.role === 'arqueiro' || v.unit)) { if (v.age >= 14 && !v.captive) out.mao = mk('cajado'); return; }
+    const fighter = !v.captive && (v.role === 'guerreiro' || !!v.unit);
     if (fighter) {
       // (the archer: the bow in the bow hand, a knife at the belt; the levy by its company; the warrior by the people's way)
       if (v.arm === 'arco') { out.outra = mk('arco'); out.cinto = mk('faca'); }
@@ -156,7 +158,7 @@
       if (v.unit !== 'milicia') out.cabeca = mk('elmo');
       return;
     }
-    if (v.role === 'arqueiro' && v.age >= 14 && !v.captive) { out.outra = mk('arco'); out.cinto = mk('faca'); out.cabeca = mk('elmo'); return; }
+    if (v.role === 'arqueiro' && !v.captive) { out.outra = mk('arco'); out.cinto = mk('faca'); out.cabeca = mk('elmo'); return; }
     if (v.age < 14) return;
     if ((v.role === 'cacador' || v.role === 'vigia') && !v.captive) { if (v.arm === 'arco') out.outra = mk('arco'); else out.mao = mk('lanca'); if (v.role === 'cacador') out.cinto = mk('faca'); return; }
     if (v.role === 'anciao' && v.age >= 60) { out.mao = mk('cajado'); return; }
