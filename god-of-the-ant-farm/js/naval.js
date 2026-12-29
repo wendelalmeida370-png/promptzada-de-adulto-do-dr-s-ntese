@@ -253,8 +253,8 @@
   Nv.recebe = function (vs, s, from) { const d = G.S.buildings.get(s.dock); const set = (d && G.S.settlements.get(d.set)) || G.Fac.capitalOf(s.fac); for (const v of vs) G.War.acolhe(v, set, from); return set; };
   function runPorto(s, dt) {
     const h = home(s);
-    if (!h || !h.moor) { Nv.clearCrew(s); s.st = 'idle'; s.t = 0; return; }
-    if ((!s.path || s.pi >= s.path.length) && G.dist(s.x, s.y, h.moor[0], h.moor[1]) > 1.2 && !sailTo(s, h.moor[0], h.moor[1])) { Nv.clearCrew(s, W.nearestLand(s.x, s.y, 60)); s.st = 'idle'; s.t = 0; return; } // (no water leads there: the nearest beach)
+    // (no port any more, or no water that leads to it: the nearest beach)
+    if (!h || !h.moor || ((!s.path || s.pi >= s.path.length) && G.dist(s.x, s.y, h.moor[0], h.moor[1]) > 1.2 && !sailTo(s, h.moor[0], h.moor[1]))) { Nv.clearCrew(s, W.nearestLand(s.x, s.y, 60)); s.st = 'idle'; s.t = 0; return; }
     const at = moveShip(s, dt); for (const v of Nv.aboardOf(s)) { v.x = s.x; v.y = s.y; }
     if (at) { Nv.arrived(s); Nv.clearCrew(s, h.quay); s.st = 'idle'; s.t = 0; }
   }
