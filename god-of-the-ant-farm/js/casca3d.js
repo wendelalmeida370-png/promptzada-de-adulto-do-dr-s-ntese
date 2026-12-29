@@ -33,6 +33,8 @@
 //         material, or a far picture, sees of it)
 //    C.VIGAS              the joists each people lays under it
 //    C.le(code)           what a code says (for the proofs)
+//    C.lumes(fires, ways) what the fires of the insides open did to them: the
+//         soot over each, the ash round it, the earth worn from the door to it
 //    C.raio(THREE, q)     the cold light that comes down from the smoke's
 //         mouth of a house over its fire (q: G.Luz3D.fumeiro)
 //    C.PAREDE             each people's wall, by name: for whoever
@@ -82,6 +84,15 @@
   C.e = q => q >= BASE;
   C.le = code => { let q = code - BASE; const r = { y0: (q % 256) * 0.04 }; q = Math.floor(q / 256); const pv = q % 8; q = Math.floor(q / 8); r.trato = q % 4; q = Math.floor(q / 4); r.gasto = q % 4; q = Math.floor(q / 4); r.mao = q % 8; const h = Math.floor(q / 8);
     if (pv === CHAO) { r.que = r.trato ? 'fora' : 'chao'; r.tijolo = r.trato === 2 ? 1 : 0; } else if (pv === TETO) { r.que = 'teto'; r.povo = POVOS[h % 8]; r.ao = h > 7 ? 1 : 0; } else { r.que = 'parede'; r.povo = POVOS[pv]; r.h = h ? H0 + HP * h : 0; } return r; };
+  // ------------------------------ what its fire did to a house ------------------------------
+  // (a hearth burns every day under the same roof: the soot climbs from it, up the wall it leans on and over what lies above it, black where it begins and thinner as it spreads; the ash lies round it; and the earth is worn from the door to it by who walks there.
+  // Who draws the insides says them, in the world's metres — [x, y, z, the top of its room, how much, how wide] and [x0, z0, x1, z1] —, the insides open together: no more than these)
+  const LUMES = C.LUMES = 6, VIAS = C.VIAS = 14, LU = { a: { value: [] }, b: { value: [] }, n: { value: 0 }, v: { value: [] }, m: { value: 0 } };
+  // (each hearth: how much soot it leaves, how wide it begins, how high over the floor its smoke leaves it. Charcoal hardly smokes; an oven smokes at its mouth)
+  C.FUMO = { lar: [1, 0.42, 0.25], 'lareira-redonda': [1, 0.36, 0.25], 'tres-pedras': [1, 0.34, 0.28], 'lareira-baixa': [1, 0.36, 0.2], 'fogo-canto': [1.1, 0.27, 0.28], 'fogo-chao': [1, 0.3, 0.15], 'fogo-comprido': [1, 0.5, 0.3], 'lar-redondo': [1, 0.7, 0.35],
+    'forno-cupula': [0.8, 0.28, 0.75], 'forno-barro': [0.8, 0.3, 0.9], fogareiro: [0.62, 0.22, 0.5], braseiro: [0.34, 0.2, 0.6], fogao: [0.8, 0.36, 0.85], lareira: [0.85, 0.4, 0.95], 'fogao-comal': [1, 0.36, 0.55], forno: [0.8, 0.3, 0.9] };
+  C.lumesU = THREE => { if (!LU.a.value.length) { for (let i = 0; i < LUMES; i++) { LU.a.value.push(new THREE.Vector4()); LU.b.value.push(new THREE.Vector4()); } for (let i = 0; i < VIAS; i++) LU.v.value.push(new THREE.Vector4()); } return { uLuA: LU.a, uLuB: LU.b, uLuN: LU.n, uVia: LU.v, uViaN: LU.m }; };
+  C.lumes = (F, V) => { if (!LU.a.value.length) return; LU.n.value = Math.min(F.length, LUMES); LU.m.value = Math.min(V.length, VIAS); for (let i = 0; i < LU.n.value; i++) { const q = F[i]; LU.a.value[i].set(q[0], q[1], q[2], q[3]); LU.b.value[i].set(q[4], q[5], 0, 0); } for (let i = 0; i < LU.m.value; i++) LU.v.value[i].set(...V[i]); };
   // ------------------------------ the shader ------------------------------
   // (every chunk of it ends in a new line, a comment only at the end of its line: rule 236)
   const lin = v => { v /= 255; return (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)).toFixed(5); }, v3 = c => `vec3(${c.map(lin).join(', ')})`, f = v => (Number.isInteger(v) ? v + '.0' : String(v));
@@ -95,6 +106,7 @@
       + tab('CA_FC', 'vec3', P => v3(P.fio ? P.fio[2] : [0, 0, 0])) + tab('CA_FY', 'vec2', P => (P.fio ? `vec2(${f(P.fio[0])}, ${f(P.fio[1])})` : 'vec2(-9.0, 0.0)'))
       + tab('CA_FU', 'vec4', P => `vec4(${v3(P.fumo[0]).slice(5, -1)}, ${f(P.fumo[1])})`) + tab('CA_ON', 'float', P => f(P.onda))
       + `const vec3 CA_B[6] = vec3[6](${POVOS.map(p => v3(C.BARRACO[p][1])).join(', ')});\n` + `const vec3 CA_CAL = ${v3([226, 217, 198])}; const vec3 CA_BARRO = ${v3([164, 134, 102])}; const vec3 CA_TERRA = ${v3(C.TERRA)};\n` + `
+uniform vec4 uLuA[${LUMES}]; uniform vec4 uLuB[${LUMES}]; uniform int uLuN; uniform vec4 uVia[${VIAS}]; uniform int uViaN;
 float cH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(cH(i), cH(i + vec2(1.0, 0.0)), f.x), mix(cH(i + vec2(0.0, 1.0)), cH(i + vec2(1.0, 1.0)), f.x), f.y); }
 // the strokes of a palm, or of a trowel: two ways that cross, a stroke half a metre long and a hand wide
@@ -116,6 +128,11 @@ vec3 cTabua(float s, float mao) { float k = floor(s / 1.2), g = s - k * 1.2, t =
 vec2 cVeio(float u, float v, float id) { float n = cN(vec2(u * 9.0 + id * 3.7, v * 0.7 + id)), r = sin((u * 46.0 + n * 9.0 + id * 5.0)) * 0.5 + 0.5, fi = cN(vec2(u * 170.0 + id * 31.0, v * 3.0 + id * 7.0));
   vec2 c = vec2(u - 0.045 - 0.05 * cH(vec2(id, 4.0)), mod(v + cH(vec2(id, 6.0)) * 2.9, 2.9) - 1.4); float no = step(0.62, cH(vec2(id, 9.0))) * (1.0 - smoothstep(0.35, 1.0, length(c * vec2(52.0, 21.0))));
   return vec2(0.84 + 0.13 * r + 0.18 * (fi - 0.5) + 0.1 * (cN(vec2(u * 5.0, v * 1.3 + id * 9.0)) - 0.5), no); }
+// the soot of the fires under this roof, at a point of a wall that looks at one, or of what lies over it: in tongues that climb
+float cFuligem(vec3 wp, vec3 pn, vec2 p) { float k = 0.0; for (int i = 0; i < ${LUMES}; i++) { if (i >= uLuN) break; vec4 a = uLuA[i], b = uLuB[i]; vec3 v = wp - a.xyz; if (wp.y > a.w || v.y < -0.12 || dot(v, pn) > 0.0) continue;
+    float w = b.y + 0.29 * max(0.0, v.y), d = dot(v.xz, v.xz) / (w * w); if (d < 9.0) k = max(k, b.x * exp(-d * 0.72) * smoothstep(-0.12, 0.26, v.y)); }
+  return k > 0.0 ? min(0.93, k * (0.55 + 0.75 * cN(vec2(p.x * 4.3, p.y * 1.1 + 77.0)) + 0.4 * cN(p * vec2(13.0, 3.1) + 5.0))) : 0.0; }
+const vec3 CA_FULIGEM = vec3(0.1, 0.082, 0.072);
 // the walls of who has nothing: their light and hue over the colour of their stuff (alb), their relief — canes, reeds, wattle, field stones, logs
 void cBarraco(int pv, vec2 p, float y, float H, float mao, float gasto, out vec3 alb, out vec2 rel) {
   alb = CA_B[pv]; rel = vec2(0.0); float s = p.x, bar = 0.0; vec2 sz = vec2(0.0);
@@ -161,8 +178,12 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
     // (beaten earth: wetted and beaten again in broad patches, the arcs of the broom, the grit; never a crack that has no cause)
     vec2 p = wp.xz + mao * 3.7; float n = cN(p * 0.9), m = cN(p * 2.7 + 9.0), g = cN(p * 46.0), v = cN(vec2(length(fract(p / 2.4) - vec2(0.5, -0.35)) * 58.0, n * 5.0));
     alb = base * (0.86 + 0.2 * n + 0.1 * (m - 0.5) + 0.07 * (v - 0.5) + 0.07 * (g - 0.5)) * mix(vec3(1.0), vec3(1.05, 1.0, 0.93), m);
+    // (the way from the door to the fire, beaten smooth and pale by the feet of the house; and round the fire its ash, and the black at its edge)
+    float via = 9.0; for (int i = 0; i < ${VIAS}; i++) { if (i >= uViaN) break; vec2 a = uVia[i].xy, ab = uVia[i].zw - a, ap = wp.xz - a; via = min(via, length(ap - ab * clamp(dot(ap, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0))); }
+    via = 1.0 - smoothstep(0.1, 0.4, via + (m - 0.5) * 0.22); alb = mix(alb, base * (1.12 + 0.12 * (n - 0.5)) * vec3(1.03, 1.0, 0.95), via * 0.72); brilho = 0.02 + 0.05 * via;
+    for (int i = 0; i < ${LUMES}; i++) { if (i >= uLuN) break; float d = length(wp.xz - uLuA[i].xz) - uLuB[i].y, c = 1.0 - smoothstep(0.02, 0.42, d + (m - 0.5) * 0.3); if (c <= 0.0) continue; alb = mix(alb, ${v3([150, 143, 134])} * (0.62 + 0.5 * g), c * (0.22 + 0.4 * cN(p * 6.0 + 13.0))); alb *= 1.0 - 0.5 * (1.0 - smoothstep(-0.02, 0.17, d + (g - 0.5) * 0.06)); }
     #ifndef NOPAT
-    if (perto > 0.0) { const float e = 0.02; vec2 k = vec2(1.6, 1.6); float h0 = cN(p * k) * 0.009 + g * 0.0004; rel = -vec2(cN((p + vec2(e, 0.0)) * k) * 0.009 + cN((p + vec2(e, 0.0)) * 46.0) * 0.0004 - h0, cN((p + vec2(0.0, e)) * k) * 0.009 + cN((p + vec2(0.0, e)) * 46.0) * 0.0004 - h0) / e * perto; }
+    if (perto > 0.0) { const float e = 0.02; vec2 k = vec2(1.6, 1.6); float h0 = cN(p * k) * 0.009 + g * 0.0004; rel = -vec2(cN((p + vec2(e, 0.0)) * k) * 0.009 + cN((p + vec2(e, 0.0)) * 46.0) * 0.0004 - h0, cN((p + vec2(0.0, e)) * k) * 0.009 + cN((p + vec2(0.0, e)) * 46.0) * 0.0004 - h0) / e * perto * (1.0 - 0.6 * via); }
     #endif
     return;
   }
@@ -180,7 +201,7 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
       float l = step(0.8, cH(vec2(floor(p.y * 9.0 + tt * 9.0 + g * 2.0), floor(p.x * 58.0) + id))) * nit; alb = mix(${v3([178, 156, 128])}, ${v3([132, 98, 72])}, clamp(tt * 0.75 + 0.5 * (cN(p * vec2(2.0, 5.0)) - 0.3), 0.0, 1.0)) * (1.0 - 0.38 * l) * (0.82 + 0.3 * cN(p * vec2(3.0, 40.0)));
       alb *= (0.4 + 0.6 * smoothstep(0.0, 0.1, g)) * (0.6 + 0.4 * smoothstep(0.0, 0.012, min(fract(w), 1.0 - fract(w)))); rel = vec2(-(1.0 - smoothstep(0.0, 0.14, g)) * 0.7 + (cN(p * vec2(9.0, 3.0)) - 0.5) * 0.25, 0.0) * perto; if (hk > 7.5 || agua) rel = rel.yx;
     } else { vec3 t = cTabua(p.x, mao); float id = t.x, jn = min(t.y, t.z - t.y); vec2 w = cVeio(t.y, p.y, id); alb = ${v3([132, 106, 80])} * w.x * (0.8 + 0.36 * cH(vec2(id, 3.0))) * (1.0 - 0.4 * w.y) * (1.0 - 0.68 * cJunta(jn, 0.0035, max(fwidth(p.x), 0.0006))); }
-    alb *= fum * base / ${v3([168, 134, 96])}; return;
+    alb *= fum * base / ${v3([168, 134, 96])}; alb *= mix(vec3(1.0), CA_FULIGEM, cFuligem(wp, pn, p)); return;
   }
   bool nua = hk < 0.5, deitada = abs(pn.y) > 0.92; float H = nua ? 2.6 : ${f(H0)} + ${f(HP)} * hk, y = mod(wp.y - f0 + 0.5, 8.0) - 0.5, s = dot(wp, pt); vec2 p = vec2(s, deitada ? wp.z : wp.y - f0) + vec2(mao * 13.7, 0.0); float yz = nua || deitada ? 7.0 : y;
   vec3 sombra = base / (trato < 0.5 ? CA_B[pv] : CA_C2[pv]);
@@ -225,6 +246,7 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
   }
   if (!nua && !deitada) { float pe = 1.0 - smoothstep(0.0, 0.1 + 0.2 * cN(vec2(p.x * 1.7, 5.0)), y); alb *= mix(vec3(1.0), vec3(0.6, 0.54, 0.48), pe * (0.45 + 0.13 * gasto)); }
   vec4 fu = CA_FU[pv]; float k = nua ? 1.0 : smoothstep(0.42, 1.08, y / H); alb *= mix(vec3(1.0), fu.rgb / CA_CAL, k * k * fu.a * (trato < 1.5 ? 1.0 : 0.72) * (0.8 + 0.4 * cN(p * vec2(0.8, 1.7) + 61.0)));
+  alb *= mix(vec3(1.0), CA_FULIGEM, cFuligem(wp, pn, p) * (0.8 + 0.06 * gasto)); // (whose house is cared for limes over it now and then)
   alb *= sombra;
 }
 `;

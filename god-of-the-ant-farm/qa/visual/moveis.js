@@ -138,7 +138,7 @@ if (TAV) {
   M.pronto(WORLDS[0]); const b0 = taverns()[0]; const plan = In.plan(b0); const l0 = plan.levels.find(q => q.kind !== 'porao') || plan.levels[0];
   const room = plan.rooms.filter(r => r.lv === l0.lv).sort((a, c) => (c.r[2] - c.r[0]) * (c.r[3] - c.r[1]) - (a.r[2] - a.r[0]) * (a.r[3] - a.r[1]))[0];
   const cx = (room.r[0] + room.r[2]) / 2, cz = (room.r[1] + room.r[3]) / 2;
-  const items = SEC4.map(([kind, w, d, h], k) => ({ id: 'p2-' + k, k: 900 + k, kind, lv: l0.lv, x: cx, z: cz, w, d, h, ry: (k % 4) * Math.PI / 2, y: 0, r: (k % 2 ? [cx - d / 2, cz - w / 2, cx + d / 2, cz + w / 2] : [cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2]) }));
+  const items = SEC4.map(([kind, w, d, h], k) => ({ id: 'p2-' + k, k: 900 + k, kind, lv: l0.lv, room: plan.rooms.indexOf(room), x: cx, z: cz, w, d, h, ry: (k % 4) * Math.PI / 2, y: 0, r: (k % 2 ? [cx - d / 2, cz - w / 2, cx + d / 2, cz + w / 2] : [cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2]) }));
   const p2 = Object.assign({}, plan, { items });
   for (const civ of CIVS) {
     const b2 = Object.assign({}, b0, { style: civ }); const out = B3.interior(p2, b2, { fine: true });

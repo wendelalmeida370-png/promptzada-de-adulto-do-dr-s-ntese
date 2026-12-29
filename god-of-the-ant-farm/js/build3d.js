@@ -434,7 +434,7 @@ float m3scale(float p) {
     mat.onBeforeCompile = sh => {
       sh.uniforms.uDet = { value: G.Ground3D.detail() }; Object.assign(sh.uniforms, G.Ground3D.U3());
       if (G.Agua3D && mat === (G.Realm.mats && G.Realm.mats().solid)) { Object.assign(sh.uniforms, G.Agua3D.wetU()); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + G.Agua3D.solidGLSL()).replace('#include <opaque_fragment>', 'outgoingLight += gAgSheen;\n#include <opaque_fragment>'); } // (21c: the rain wets the roofs and the walls out of doors)
-      Object.assign(sh.uniforms, { uCutA: CUTU.a, uCutB: CUTU.b, uCutN: CUTU.n, uCutLo: CUTU.lo, uCutHi: CUTU.hi, uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uEyeF: EYEU.f, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n });
+      Object.assign(sh.uniforms, { uCutA: CUTU.a, uCutB: CUTU.b, uCutN: CUTU.n, uCutLo: CUTU.lo, uCutHi: CUTU.hi, uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uEyeF: EYEU.f, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n }); if (G.Casca3D) Object.assign(sh.uniforms, G.Casca3D.lumesU(THREE));
       // (the world's place of a point — a piece drawn as one of many, the furniture of an inside (Movel3D, D-712): its own frame first,
       // then the object's; its normal through the instance as three's own normal is, the stretch undone —, and with M3UV its own
       // coordinates in metres, so a piece's grain runs along it: the leg of a table, the board of a bench, D-709)
@@ -3422,7 +3422,10 @@ float m3scale(float p) {
     const fc = FRISO[K.st]; if (fc && !mud && B3.shownIn(K.b) && H >= 2.4) { const fy = Math.min(1.95, H - 0.62); out.push([fy, fy + 0.26, fc, 'friso']); }
     return out;
   }
-  const IWOOD = [132, 98, 66], IDARK = [98, 72, 48], ILINEN = [224, 216, 198], ISTRAW = [198, 174, 112], IIRON = [54, 52, 50], ICLAY = [178, 106, 68], ISTONE = [152, 146, 136], IASH = [72, 66, 62], IEMBER = [226, 98, 40], IWOOL = [160, 116, 82];
+  const IWOOD = [132, 98, 66], IDARK = [98, 72, 48], ILINEN = [224, 216, 198], ISTRAW = [198, 174, 112], IIRON = [54, 52, 50], ICLAY = [178, 106, 68], ISTONE = [152, 146, 136], IASH = [72, 66, 62], ICARVAO = [52, 45, 41], IWOOL = [160, 116, 82];
+  // (ICARVAO: the coals of a hearth are painted dead, black under their ash. What glows in it is drawn by the fire, while the world has it burning — G.Luz3D's bed and its tongues —: painted orange, a cold hearth glowed all night, L-2902)
+  // the metal of a pot, a brazier, a lamp's stand is the one the people has — iron, bronze —; who has neither has them of clay (cx.look: Movel3D.look; told nothing, iron): the colour and the pattern
+  const FERRO = cx => { const m = cx && cx.look ? cx.look.metal : 'ferro'; return m === 'ferro' ? [IIRON, 'iron'] : m ? [[132, 96, 54], 'iron'] : [dim(ICLAY, 0.82), 'mud']; };
   const IGOLD = [196, 160, 78], IRUG = [146, 64, 50], IWATER = [72, 126, 144];
   const ICEIL = [168, 134, 96]; // (the boards of a ceiling: a paler wood than the walls' and the furniture's — the planes of a room part, D-703) // (the god's image and the chief's seat; a prayer mat; the water of a pool, a tub, a fountain)
   const UP = [0, 1, 0], DOWN = [0, -1, 0];
@@ -3646,6 +3649,8 @@ float m3scale(float p) {
     const RA = clipR(l.area, A), aoX = !RA || RA[2] - RA[0] <= RA[3] - RA[1], sob = tetoOf(K, aoX, l.kind === 'jirau' ? 'romano' : ''); // (a loft is boards in every land: they were brought up one by one)
     K.as('tabuado', () => {
       K.as(sob, () => { for (const r of pieces) { const q = clipR(r, A); if (q) flatQ(K, q, yb + jh, wd, -1); } });
+      // (and inside the slab of a terrace, seen by nobody, a face for the sun's picture of the shadows — it draws the faces turned from the sun, and of a terrace that was the ceiling's alone: a hand under it the slack of that picture let the sun in, a bright band along the top of the wall — L-2909)
+      if (l.kind === 'terraco') for (const r of pieces) flatQ(K, r, y - 0.015, wd, -1);
       // (the edges: of the storey's own area where it stands free over the room, and round each hole)
       const R = l.area; const edge = (x0, z0, x1, z1, out) => K.quad([x0, yb, z0], [x1, yb, z1], [x1, y, z1], [x0, y, z0], wd, out);
       // (an edge of the storey's area where it runs over the court open through it — the palace of six's open front, its court's
@@ -3942,18 +3947,20 @@ float m3scale(float p) {
     esteira(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.03, d, ISTRAW, 'wicker'); F.log(-w / 2 + 0.08, 0.1, -d / 2 + 0.16, w / 2 - 0.08, 0.1, -d / 2 + 0.16, 0.07, IWOOL, 'wool'); },
     'esteira-casal'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.04, d, ISTRAW, 'wicker'); for (const e of [-1, 1]) F.log(e * w / 4 - w / 5, 0.11, -d / 2 + 0.16, e * w / 4 + w / 5, 0.11, -d / 2 + 0.16, 0.07, IWOOL, 'wool');
       F.box(0, 0.04, d * 0.12, w - 0.06, 0.025, d * 0.55, F.hv(2) < 0.5 ? IWOOL : [128, 92, 70], 'wool'); },
-    fogareiro(F, it) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.05, h - 0.06, ICLAY, 'mud'); F.box(0, 0.08, w / 2 - 0.1, 0.18, 0.14, 0.1, [40, 32, 28]); F.cyl(0, h - 0.06, 0, w / 2 - 0.12, 0.05, IEMBER); F.cyl(0.03, h - 0.03, 0, 0.12, 0.14, IIRON, 'iron'); },
+    fogareiro(F, it, cx) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.05, h - 0.06, ICLAY, 'mud'); F.box(0, 0.08, w / 2 - 0.1, 0.18, 0.14, 0.1, [40, 32, 28]); F.cyl(0, h - 0.06, 0, w / 2 - 0.12, 0.05, ICARVAO); F.cyl(0.03, h - 0.03, 0, 0.12, 0.14, ...FERRO(cx)); },
     nicho(F, it) { const { w, d } = it; F.box(w * 0.18, 0, 0, w * 0.34, 0.12, d - 0.06, IWOOD, 'plankH'); }, // (its jar and bowl were drawn without cause: L-1880)
     'banco-cama'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.05, d, dim(IWOOD, 0.9), 'plankH'); F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH');
       const k = Math.max(1, Math.floor(w / 0.7 + 1e-6)); for (let q = 0; q < k; q++) F.box(-w / 2 + w * (q + 0.5) / k, h, -0.04, Math.min(0.62, w / k - 0.06), 0.05, d - 0.18, q % 2 ? [120, 96, 70] : [150, 126, 92], 'fur'); },
     berco(F, it) { const { w, d } = it; F.box(0, 0.12, 0, w, 0.3, d, IWOOD, 'plankH'); F.box(0, 0.3, 0, w - 0.08, 0.1, d - 0.08, ILINEN, 'linen'); for (const e of [-1, 1]) F.box(0, 0, e * (d / 2 - 0.1), w + 0.06, 0.12, 0.06, IDARK, 'beam'); },
     lar(F, it) { const { w, d } = it; F.box(0, 0, -d / 2 + 0.06, w, 0.25, 0.12, ISTONE, 'stone'); F.box(0, 0, d / 2 - 0.06, w, 0.25, 0.12, ISTONE, 'stone'); F.box(-w / 2 + 0.06, 0, 0, 0.12, 0.25, d - 0.24, ISTONE, 'stone'); F.box(w / 2 - 0.06, 0, 0, 0.12, 0.25, d - 0.24, ISTONE, 'stone');
-      F.box(0, 0, 0, w - 0.24, 0.06, d - 0.24, IASH, 'soil'); F.box(0, 0.06, 0, w * 0.35, 0.05, d * 0.3, IEMBER); F.log(-w * 0.2, 0.1, -d * 0.2, w * 0.2, 0.12, d * 0.2, 0.045, IDARK, 'bark'); F.log(w * 0.2, 0.1, -d * 0.2, -w * 0.2, 0.12, d * 0.2, 0.045, IDARK, 'bark'); },
-    fogao(F, it, cx) { const { w, d, h } = it; F.box(0, 0, 0, w, h, d, ISTONE, 'stone'); F.box(0, 0.15, d / 2, w * 0.42, 0.3, 0.02, [36, 30, 28]); F.box(0, 0.17, d / 2 - 0.02, w * 0.3, 0.08, 0.04, IEMBER);
-      F.cyl(-w * 0.22, h, 0, 0.13, 0.18, IIRON, 'iron'); const hy = Math.min(cx.ceil - 0.25, h + 0.75); F.box(0, hy, -0.04, w * 0.9, 0.35, d * 0.7, dim(ISTONE, 0.9), 'stone'); if (cx.ceil > hy + 0.36) F.box(0, hy + 0.35, -d / 2 + 0.18, 0.34, cx.ceil - hy - 0.35, 0.32, dim(ISTONE, 0.85), 'stone'); },
+      F.box(0, 0, 0, w - 0.24, 0.06, d - 0.24, IASH, 'soil'); F.box(0, 0.06, 0, w * 0.35, 0.05, d * 0.3, ICARVAO); F.log(-w * 0.2, 0.1, -d * 0.2, w * 0.2, 0.12, d * 0.2, 0.045, IDARK, 'bark'); F.log(w * 0.2, 0.1, -d * 0.2, -w * 0.2, 0.12, d * 0.2, 0.045, IDARK, 'bark'); },
+    fogao(F, it, cx) { const { w, d, h } = it; F.box(0, 0, 0, w, h, d, ISTONE, 'stone'); F.box(0, 0.15, d / 2, w * 0.42, 0.3, 0.02, [36, 30, 28]); F.box(0, 0.17, d / 2 - 0.02, w * 0.3, 0.08, 0.04, ICARVAO);
+      F.cyl(-w * 0.22, h, 0, 0.13, 0.18, ...FERRO(cx)); const hy = Math.min(cx.ceil - 0.25, h + 0.75); F.box(0, hy, -0.04, w * 0.9, 0.35, d * 0.7, dim(ISTONE, 0.9), 'stone'); if (cx.ceil > hy + 0.36) F.box(0, hy + 0.35, -d / 2 + 0.18, 0.34, cx.ceil - hy - 0.35, 0.32, dim(ISTONE, 0.85), 'stone'); },
     forno(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h * 0.45, d, ISTONE, 'stone'); F.sph(0, h * 0.5, 0, w / 2 - 0.04, ICLAY, h * 0.5, 'mud'); F.box(0, h * 0.45, d / 2 - 0.08, 0.3, 0.22, 0.12, [40, 32, 28]); },
-    braseiro(F, it) { const { h } = it; for (let k = 0; k < 3; k++) { const a = k * TAU / 3; F.log(Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2, Math.cos(a) * 0.08, h - 0.1, Math.sin(a) * 0.08, 0.015, IIRON, 'iron'); }
-      F.cyl(0, h - 0.14, 0, 0.22, 0.12, IIRON, 'iron'); F.cyl(0, h - 0.03, 0, 0.17, 0.03, IEMBER); },
+    // (on three legs of metal; who has none keeps his charcoal in a bowl of clay on a foot of clay)
+    braseiro(F, it, cx) { const { h } = it, M = FERRO(cx); if (M[1] === 'mud') { F.cyl(0, 0, 0, 0.17, 0.06, ...M); F.cyl(0, 0.06, 0, 0.1, h - 0.24, ...M); F.cyl(0, h - 0.18, 0, 0.19, 0.08, ...M); F.cyl(0, h - 0.1, 0, 0.23, 0.08, ...M); F.cyl(0, h - 0.025, 0, 0.18, 0.025, ICARVAO); return; }
+      for (let k = 0; k < 3; k++) { const a = k * TAU / 3; F.log(Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2, Math.cos(a) * 0.08, h - 0.1, Math.sin(a) * 0.08, 0.015, ...M); }
+      F.cyl(0, h - 0.14, 0, 0.22, 0.12, ...M); F.cyl(0, h - 0.03, 0, 0.17, 0.03, ICARVAO); },
     mesa(F, it) { const { w, d, h } = it; F.legs(w, d, h - 0.05, 0.035, IDARK); F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH'); },
     'mesa-baixa'(F, it) { FURN.mesa(F, it); },
     // (the table of a house between its two benches along its depth — one bench, the board to the wall's side, where the piece
@@ -4015,7 +4022,7 @@ float m3scale(float p) {
       for (let k = 0; k < n; k++) F.box(0, h - 0.05, -d / 2 + d * (k + 0.5) / n, w, 0.05, d / n - 0.02, dim(IWOOD, 0.88 + F.hv(k) * 0.18), 'plankH'); },
     bancada(F, it) { const { w, d, h } = it; F.legs(w, d, h - 0.08, 0.045, IDARK); F.box(0, h - 0.08, 0, w, 0.08, d, IWOOD, 'plankH'); F.box(0, 0.15, 0, w - 0.1, 0.03, d - 0.1, dim(IWOOD, 0.85), 'plankH');
       F.log(-w * 0.25, h + 0.03, 0.05, -w * 0.25 + 0.28, h + 0.03, 0.05, 0.02, IDARK); F.box(-w * 0.25 + 0.3, h, 0.05, 0.12, 0.07, 0.07, IWOOD); F.box(w * 0.3, h, -0.05, 0.22, 0.1, 0.12, IIRON, 'iron'); },
-    'forja-fogo'(F, it, cx) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.1, d, ISTONE, 'stone'); F.box(0, h - 0.1, 0, w * 0.55, 0.06, d * 0.55, IEMBER); F.box(0, h - 0.1, -d / 2 + 0.1, w, 0.25, 0.2, dim(ISTONE, 0.9), 'stone');
+    'forja-fogo'(F, it, cx) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.1, d, ISTONE, 'stone'); F.box(0, h - 0.1, 0, w * 0.55, 0.06, d * 0.55, ICARVAO); F.box(0, h - 0.1, -d / 2 + 0.1, w, 0.25, 0.2, dim(ISTONE, 0.9), 'stone');
       const hy = Math.min(cx.ceil - 0.3, h + 0.8); F.box(0, hy, -0.05, w * 0.85, 0.3, d * 0.8, dim(ISTONE, 0.85), 'stone'); if (cx.ceil > hy + 0.31) F.box(0, hy + 0.3, -d / 2 + 0.2, 0.4, cx.ceil - hy - 0.3, 0.4, dim(ISTONE, 0.8), 'stone');
       F.box(-w / 2 + 0.2, h - 0.1, d / 2 - 0.14, 0.3, 0.14, 0.24, [112, 82, 60], 'leather'); },
     bigorna(F, it) { F.cyl(0, 0, 0, 0.2, 0.5, IWOOD, 'bark'); F.box(0, 0.5, 0, 0.42, 0.17, 0.16, IIRON, 'iron'); F.box(0.2, 0.58, 0, 0.14, 0.07, 0.09, IIRON, 'iron'); },
@@ -4030,14 +4037,14 @@ float m3scale(float p) {
     // (the fire on the floor of a round hut — T-161 —: eight stones round its ashes, the embers, two logs across; its light, FIRE_K)
     'fogo-chao'(F, it) { const r = Math.min(it.w, it.d) / 2;
       for (let k = 0; k < 8; k++) { const a = k * TAU / 8; F.cyl(Math.cos(a) * (r - 0.06), 0, Math.sin(a) * (r - 0.06), 0.06, Math.min(it.h || 0.15, 0.12), k % 2 ? ISTONE : dim(ISTONE, 0.88), 'stone'); }
-      F.cyl(0, 0, 0, r - 0.11, 0.03, IASH, 'soil'); F.cyl(0, 0.03, 0, r * 0.42, 0.03, IEMBER);
+      F.cyl(0, 0, 0, r - 0.11, 0.03, IASH, 'soil'); F.cyl(0, 0.03, 0, r * 0.42, 0.03, ICARVAO);
       F.log(-r * 0.55, 0.07, -r * 0.3, r * 0.55, 0.09, r * 0.3, 0.035, IDARK, 'bark'); F.log(-r * 0.55, 0.07, r * 0.3, r * 0.55, 0.09, -r * 0.3, 0.035, IDARK, 'bark'); },
     // (the trestle table of a yard and its two benches, one piece: the board on its two trestles in the middle, a bench along
     // each side where the plan seats the eaters — d/2 − 0.175 out, the seat's height —; a jug, a cup and a bowl on it)
     'mesa-terreiro'(F, it) { const { w, d, h } = it; const sy = it.seat || 0.45, nb = d / 2 - 0.175;
       for (const e of [-1, 1]) { F.box(e * (w / 2 - 0.3), 0, 0, 0.08, h - 0.05, 0.62, IDARK, 'plankV'); F.box(0, sy - 0.05, e * nb, w - 0.1, 0.05, 0.3, IWOOD, 'plankH'); for (const s of [-1, 1]) F.box(s * (w / 2 - 0.2), 0, e * nb, 0.06, sy - 0.05, 0.24, IDARK, 'plankV'); }
       F.box(0, 0.22, 0, w - 0.66, 0.06, 0.06, IDARK, 'beam'); F.box(0, h - 0.05, 0, w - 0.1, 0.05, 0.78, IWOOD, 'plankH');
-      F.cyl(-w * 0.22, h, 0.05, 0.07, 0.2, ICLAY, 'mud'); F.cyl(w * 0.08, h, -0.12, 0.045, 0.08, dim(ICLAY, 0.82)); F.cyl(w * 0.26, h, 0.1, 0.12, 0.05, IWOOD); },
+    }, // (its jar, its cup and its bowl stood on it by day and by night, whoever was at home: what is on a table is the table's hour, G.Dentro3D's — L-2902)
     // (the potter's tank: four walls of clay and in it the wet clay, up to how full it is — told nothing, near the brim)
     'tanque-barro'(F, it, cx) { const { w, d, h } = it; for (const e of [-1, 1]) { F.box(0, 0, e * (d / 2 - 0.04), w, h, 0.08, ICLAY, 'mud'); F.box(e * (w / 2 - 0.04), 0, 0, 0.08, h, d - 0.16, ICLAY, 'mud'); }
       const f = cx && Number.isFinite(cx.fill) ? G.clamp(cx.fill, 0, 1) : 0.85; const top = 0.04 + (h - 0.14) * f;
@@ -4067,7 +4074,7 @@ float m3scale(float p) {
     // (the speaker's stone where no form draws it: a block of the people's stone, a slab a little wider over it)
     tribuna(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w - 0.06, h - 0.06, d - 0.06, ISTONE, 'stone'); F.box(0, h - 0.06, 0, w, 0.06, d, dim(ISTONE, 1.06), 'stone'); },
     'bancada-ourives'(F, it) { FURN.bancada(F, it); },
-    fornalha(F, it) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.02, h, ISTONE, 'stone'); F.box(0, 0.12, w / 2 - 0.08, 0.2, 0.22, 0.12, IEMBER); },
+    fornalha(F, it) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.02, h, ISTONE, 'stone'); F.box(0, 0.12, w / 2 - 0.08, 0.2, 0.22, 0.12, ICARVAO); },
     cepo(F, it) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.04, h, dim(IWOOD, 0.85), 'bark'); F.box(0.05, h, 0, 0.26, 0.02, 0.12, IIRON, 'iron', 0.4); },
     ganchos(F, it) { const { w, d, h } = it; F.box(0, h - 0.08, -d / 2 + 0.1, w, 0.08, 0.08, IDARK, 'beam'); for (let k = 0; k < 4; k++) { const a = -w / 2 + w * (k + 0.5) / 4; F.box(a, h - 0.3, -d / 2 + 0.1, 0.015, 0.22, 0.015, IIRON, 'iron');
       if (F.hv(k) < 0.75) F.sph(a, h - 0.62, -d / 2 + 0.12, 0.13, [150, 70, 60], 0.32, 'leather'); } },
@@ -4080,10 +4087,10 @@ float m3scale(float p) {
       const s = h - ph; F.cyl(0, ph, -0.02, Math.min(w, d) * 0.3, s * 0.62, IGOLD); F.box(0, ph + s * 0.5, -0.02, Math.min(w * 0.7, 0.56), s * 0.14, Math.min(d * 0.5, 0.3), IGOLD);
       F.sph(0, ph + s * 0.74, -0.02, Math.min(w, d) * 0.2, IGOLD, Math.min(w, d) * 0.22); F.cyl(0, ph + s * 0.86, -0.02, Math.min(w, d) * 0.12, s * 0.12, dim(IGOLD, 0.85)); },
     altar(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w - 0.06, h - 0.07, d - 0.06, ISTONE, 'stone'); F.box(0, h - 0.07, 0, w, 0.07, d, dim(ISTONE, 1.06), 'stone');
-      F.cyl(0, h, 0.04, 0.12, 0.06, dim(IGOLD, 0.9)); for (const e of [-1, 1]) { F.cyl(e * (w / 2 - 0.12), h, -0.1, 0.03, 0.14, ILINEN); F.cyl(e * (w / 2 - 0.12), h + 0.14, -0.1, 0.012, 0.03, IEMBER); } },
+      F.cyl(0, h, 0.04, 0.12, 0.06, dim(IGOLD, 0.9)); for (const e of [-1, 1]) { F.cyl(e * (w / 2 - 0.12), h, -0.1, 0.03, 0.14, ILINEN); F.cyl(e * (w / 2 - 0.12), h + 0.14, -0.1, 0.012, 0.03, ICARVAO); } },
     'banco-fieis'(F, it) { FURN.banco(F, it); },
     'esteira-oracao'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, Math.max(0.015, h - 0.01), d, IRUG, 'wool'); F.box(0, 0.002, 0, w - 0.12, Math.max(0.016, h - 0.008), d - 0.12, dim(IRUG, 1.25), 'wool'); },
-    lampadario(F, it) { const { w, h } = it; F.cyl(0, 0, 0, w * 0.38, 0.05, IIRON, 'iron'); F.cyl(0, 0.05, 0, 0.022, h - 0.16, IIRON, 'iron'); F.cyl(0, h - 0.11, 0, w * 0.28, 0.05, IIRON, 'iron'); F.cyl(0, h - 0.06, 0, 0.03, 0.05, IEMBER); },
+    lampadario(F, it, cx) { const { w, h } = it, M = FERRO(cx), P = M[1] === 'mud' ? [IDARK, 'beam'] : M; F.cyl(0, 0, 0, w * 0.38, 0.05, ...P); F.cyl(0, 0.05, 0, 0.022, h - 0.16, ...P); F.cyl(0, h - 0.11, 0, w * 0.28, 0.05, ...M); F.cyl(0, h - 0.06, 0, 0.03, 0.05, ICARVAO); },
     // ---- the barracks: the cots, the weapons' rack, the training post
     catre(F, it) { const { w, d } = it; F.legs(w, d, 0.3, 0.03, IDARK); F.box(0, 0.3, 0, w, 0.05, d, IWOOD, 'plankH'); F.box(0, 0.35, 0.02, w - 0.08, 0.07, d - 0.12, ILINEN, 'linen');
       F.box(0, 0.42, d / 2 - 0.32, w - 0.1, 0.03, 0.4, F.hv(1) < 0.5 ? IWOOL : [118, 98, 72], 'wool'); },
@@ -4100,7 +4107,7 @@ float m3scale(float p) {
     piscina(F, it) { const { w, d, h } = it; const t = 0.16; F.box(0, 0, 0, w - 2 * t, 0.03, d - 2 * t, dim(ISTONE, 1.1), 'tile');
       for (const e of [-1, 1]) { F.box(0, 0, e * (d / 2 - t / 2), w, h, t, ISTONE, 'stone'); F.box(e * (w / 2 - t / 2), 0, 0, t, h, d - 2 * t, ISTONE, 'stone'); } F.box(0, h - 0.14, 0, w - 2 * t, 0.02, d - 2 * t, IWATER); },
     'tina-banho'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.04, d, IWOOD, 'plankV'); for (const y of [0.08, h - 0.16]) F.box(0, y, 0, w + 0.012, 0.03, d + 0.012, IIRON, 'iron'); F.box(0, h - 0.12, 0, w - 0.1, 0.02, d - 0.1, IWATER); },
-    'fornalha-banho'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h, d, ISTONE, 'stone'); F.box(0, 0.1, d / 2 - 0.02, w * 0.45, 0.32, 0.03, [36, 30, 28]); F.box(0, 0.12, d / 2 - 0.04, w * 0.32, 0.12, 0.04, IEMBER);
+    'fornalha-banho'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h, d, ISTONE, 'stone'); F.box(0, 0.1, d / 2 - 0.02, w * 0.45, 0.32, 0.03, [36, 30, 28]); F.box(0, 0.12, d / 2 - 0.04, w * 0.32, 0.12, 0.04, ICARVAO);
       F.box(0, h - 0.04, 0, w + 0.04, 0.04, d + 0.04, dim(ISTONE, 0.9), 'stone'); },
     cabide(F, it) { const { w, d, h } = it; F.box(0, h - 0.08, -d / 2 + 0.03, w, 0.07, 0.05, IDARK, 'beam'); const n = Math.max(2, Math.round(w / 0.3));
       for (let k = 0; k < n; k++) { const a = -w / 2 + w * (k + 0.5) / n; F.box(a, h - 0.1, -d / 2 + 0.08, 0.02, 0.02, 0.07, IWOOD); if (F.hv(k) < 0.7) F.box(a, 0, -d / 2 + 0.1, w / n - 0.06, h - 0.12, 0.03, F.hv(k + 3) < 0.5 ? ILINEN : [156, 92, 70], 'linen'); } },
@@ -4126,7 +4133,7 @@ float m3scale(float p) {
       for (const e of [-1, 1]) { F.box(e * w * 0.27, p, -d * 0.29, 0.14, r * 1.35, d * 0.24, c, M); F.box(e * w * 0.28, p, -d * 0.14, 0.15, 0.13, d * 0.26, c, M); F.box(e * w * 0.19, p, d * 0.27, 0.17, 0.14, d * 0.34, c, M); F.box(e * w * 0.15, h - 0.13, m + 0.1, 0.1, 0.13, 0.07, c, M); }
       F.box(0, p, m, w * 0.6, h * 0.24, 0.42, c, M); F.box(0, p + h * 0.2, m, w * 0.66, h * 0.33, 0.3, dim(ISTONE, 0.98), M); F.box(0, h - 0.56, m + 0.24, w * 0.42, 0.44, 0.34, c, M); F.box(0, h - 0.54, m + 0.44, w * 0.24, 0.19, 0.14, c, M); },
     'braseiro-estado'(F, it) { const { w, h } = it; for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; F.log(Math.cos(a) * w * 0.4, 0, Math.sin(a) * w * 0.4, Math.cos(a) * w * 0.26, h - 0.22, Math.sin(a) * w * 0.26, 0.03, IIRON, 'iron'); }
-      F.cyl(0, h * 0.35, 0, w * 0.3, 0.03, IIRON, 'iron'); F.cyl(0, h - 0.26, 0, w * 0.36, 0.1, IIRON, 'iron'); F.cyl(0, h - 0.16, 0, w * 0.48, 0.13, IIRON, 'iron'); F.cyl(0, h - 0.05, 0, w * 0.4, 0.05, IASH); F.cyl(0, h - 0.02, 0, w * 0.26, 0.03, IEMBER); },
+      F.cyl(0, h * 0.35, 0, w * 0.3, 0.03, IIRON, 'iron'); F.cyl(0, h - 0.26, 0, w * 0.36, 0.1, IIRON, 'iron'); F.cyl(0, h - 0.16, 0, w * 0.48, 0.13, IIRON, 'iron'); F.cyl(0, h - 0.05, 0, w * 0.4, 0.05, IASH); F.cyl(0, h - 0.02, 0, w * 0.26, 0.03, ICARVAO); },
     'banco-corte'(F, it) { const { w, d, h } = it; F.box(0, h - 0.07, 0, w, 0.07, d, IWOOD, 'plankH'); for (const e of [-1, 0, 1]) F.box(e * (w / 2 - 0.16), 0, 0, 0.1, h - 0.07, d - 0.06, IDARK, 'plankV'); },
     // (the low hearths of the small houses, till their models come — the interiors 3, B5 —: open, the ash seen in them and the flame over it. By the box of what has no drawing
     // the light of the evening came out of a closed lid, and a flame was seen in the north's houses only: L-2904l)
@@ -4134,12 +4141,12 @@ float m3scale(float p) {
     'lareira-baixa'(F, it) { FURN['lareira-redonda'](F, it); }, 'fogo-canto'(F, it) { FURN['lareira-redonda'](F, it); },
     'forno-cupula'(F, it) { FURN.forno(F, it); }, // (the game's oven, its dome and its mouth to the room)
     // (the north's long fire where its model, made for the hall's three metres, does not reach — a house's metre —: a kerb of stones, the ash and the embers between them)
-    'fogo-comprido'(F, it) { const { w, d, h } = it, m = Math.max(3, Math.round(w / 0.3)), q = Math.max(1, Math.round((d - 0.28) / 0.3)); F.box(0, 0, 0, w - 0.2, h * 0.38, d - 0.2, IASH, 'soil'); F.box(0, h * 0.38, 0, w * 0.6, 0.03, d * 0.34, IEMBER);
+    'fogo-comprido'(F, it) { const { w, d, h } = it, m = Math.max(3, Math.round(w / 0.3)), q = Math.max(1, Math.round((d - 0.28) / 0.3)); F.box(0, 0, 0, w - 0.2, h * 0.38, d - 0.2, IASH, 'soil'); F.box(0, h * 0.38, 0, w * 0.6, 0.03, d * 0.34, ICARVAO);
       for (const s of [0, 1]) { for (let k = 0; k < m; k++) F.box(w * ((k + 0.5) / m - 0.5), 0, (s - 0.5) * (d - 0.14), w / m - 0.012, h * (0.84 + F.hv(k + s * 13) * 0.16), 0.14, dim(ISTONE, 0.8 + F.hv(k + s * 13 + 5) * 0.2), 'stone');
         for (let k = 0; k < q; k++) F.box((s - 0.5) * (w - 0.14), 0, (d - 0.28) * ((k + 0.5) / q - 0.5), 0.14, h * (0.84 + F.hv(k + s * 13 + 40) * 0.16), (d - 0.28) / q - 0.012, dim(ISTONE, 0.8 + F.hv(k + s * 13 + 45) * 0.2), 'stone'); } },
     'tres-pedras'(F, it) { const r = Math.min(it.w, it.d) / 2; F.cyl(0, 0, 0, r - 0.06, 0.03, IASH, 'soil'); for (let k = 0; k < 3; k++) { const a = TAU * (k / 3 + 0.0833 + F.hv(k) * 0.03); F.box(Math.cos(a) * (r - 0.13), 0, Math.sin(a) * (r - 0.13), 0.19, it.h * 0.78, 0.22, dim(ISTONE, 0.82 + F.hv(k + 3) * 0.16), 'stone', -a); } },
     'lar-redondo'(F, it) { const { w, h } = it; const r = w / 2; F.cyl(0, 0, 0, r - 0.12, h * 0.4, IASH, 'soil'); const n = 16; for (let k = 0; k < n; k++) { const a = TAU * k / n; F.box(Math.cos(a) * (r - 0.16), 0, Math.sin(a) * (r - 0.16), 0.3, h * (0.92 + F.hv(k) * 0.08), TAU * (r - 0.16) / n - 0.02, dim(ISTONE, 0.92 + F.hv(k + 5) * 0.14), 'stone', -a); }
-      F.cyl(0, h * 0.4, 0, r * 0.42, 0.05, IEMBER); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + 0.3; F.log(Math.cos(a) * r * 0.5, h * 0.4 + 0.06, Math.sin(a) * r * 0.5, -Math.cos(a) * r * 0.5, h * 0.4 + 0.1 + k * 0.03, -Math.sin(a) * r * 0.5, 0.06, IDARK, 'bark'); } },
+      F.cyl(0, h * 0.4, 0, r * 0.42, 0.05, ICARVAO); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + 0.3; F.log(Math.cos(a) * r * 0.5, h * 0.4 + 0.06, Math.sin(a) * r * 0.5, -Math.cos(a) * r * 0.5, h * 0.4 + 0.1 + k * 0.03, -Math.sin(a) * r * 0.5, 0.06, IDARK, 'bark'); } },
     // ---- the hall of the council: its table on trestles, its high-backed seats
     'mesa-conselho'(F, it) { const { w, d, h } = it; const n = Math.max(2, Math.round(w / 2) + 1); for (let k = 0; k < n; k++) { const a = -w / 2 + 0.4 + (w - 0.8) * k / (n - 1); F.box(a, 0, 0, 0.12, 0.08, d - 0.24, IDARK, 'beam'); F.box(a, 0.08, 0, 0.1, h - 0.2, d * 0.42, IDARK, 'plankV'); F.box(a, h - 0.12, 0, 0.12, 0.05, d - 0.2, IDARK, 'beam'); }
       F.box(0, 0.2, 0, w - 0.9, 0.08, 0.08, IDARK, 'beam'); F.box(0, h - 0.07, 0, w, 0.07, d, IWOOD, 'plankH'); },
@@ -4609,7 +4616,7 @@ float m3scale(float p) {
   }
   // (the paint of a home's posts, frames, shutters and leaf: fresh where its street is kept, gone back to its grey wood where nobody cares for it, and thinner from the start where the family has little — G.Atmos.wear and .rich: D-1539)
   const PAU = [152, 138, 118], TINTA = [0, 0.14, 0.34, 0.56];
-  function pinta(K, col) { const C0 = LAR[K.b.type] ? cascaOf(K) : null; return C0 ? mixc(col, PAU, TINTA[C0.gasto] + (C0.trato === 1 ? 0.14 : 0)) : col; }
+  function pinta(K, col) { const C0 = K.b && LAR[K.b.type] ? cascaOf(K) : null; return C0 ? mixc(col, PAU, TINTA[C0.gasto] + (C0.trato === 1 ? 0.14 : 0)) : col; }
   // (what nobody mends, on the worst of the streets and there in some houses only, by their id: a shutter gone, a board gone from a wall of planks, a prop against a side)
   const largada = (K, k) => { const C0 = LAR[K.b.type] && K.b.built ? cascaOf(K) : null; return !!C0 && C0.gasto >= 3 && C0.trato < 3 && K.hv(k) < 0.4; };
   // (the prop: a raking pole flat along a side without a street door, from its block on the ground to a pad of plank on the wall — the lot leaves a hand
@@ -5490,7 +5497,7 @@ float m3scale(float p) {
       if (q.ct && X > q.ct[0] && X < q.ct[2] && Z > q.ct[1] && Z < q.ct[3]) continue; return true; }
     return false;
   };
-  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); obras.clear(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !(R3 && R3.on)) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
+  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); if (G.Casca3D) G.Casca3D.lumes([], []); obras.clear(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !(R3 && R3.on)) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
   // ------------------------------ the work on the insides, a few milliseconds of it a frame (D-1071) ------------------------------
   // (a shell, a furniture: each a work in steps — a generator —, kept by its building until it is done: a palace's shell and furniture in one
   // go each held a frame for a twentieth of a second and more, on a good machine)
@@ -5502,6 +5509,19 @@ float m3scale(float p) {
     for (;;) { const q = j.g.next(); if (q.done) return q; if (!(performance.now() - t0 < ms)) { obras.set(k, j); return null; } }
   }
   B3.emObra = () => obras.size > 0 || [...opened.values()].some(o => o.itemsDue || (G.Dentro3D && G.Dentro3D.emObra && G.Dentro3D.emObra(o))); // (is there work on an inside still to do: for who waits to look — a photo, a proof)
+  // (what the fires of a house did to it, in the world's metres — G.Casca3D.lumes —: the soot over each hearth of its plan, burning now or not, up to what closes its room; and the earth worn from the street's door to the one its people cook at, along the way they walk — In.pathIn)
+  B3.lumeDe = function (b, p) {
+    const CA = G.Casca3D, In = G.Interiors, sh = p.shell, fogos = [], vias = []; if (!CA || !sh || sh.kind === 'aberta') return { fogos, vias }; const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = G.Space.plinth(b).y0;
+    for (const it of p.items) { const F = CA.FUMO[it.kind], m = p.rooms[it.room], l = p.levels.find(q => q.lv === it.lv); if (!F || !m || m.open || !l) continue; const cima = p.levels.some(q => q.lv === it.lv + 1 && (q.kind === 'andar' || q.kind === 'terraco')) || !sh.roof || sh.roof.kind === 'plano';
+      fogos.push([X0 + it.x, Y0 + l.y + (it.y || 0) + F[2], Z0 + it.z, Y0 + (cima ? l.y + l.h + 0.04 : sh.eave + sh.roof.h + 0.1), F[0], F[1]]);
+      if (vias.length || it.lv !== (p.entryLv || 0)) continue; const s = (it.spots || [])[0], w = s && In.pathIn(b, { b, lv: it.lv, x: s.x, z: s.z, y: 0, ry: 0, use: '', item: null, it: null, q: -1 });
+      if (w) for (let i = 1; i < w.pts.length; i++) { const u = w.pts[i - 1], v = w.pts[i]; if (u[2] === it.lv && v[2] === it.lv) vias.push([X0 + u[0], Z0 + u[1], X0 + v[0], Z0 + v[1]]); } }
+    return { fogos, vias };
+  };
+  function lumesAgora(X, Z) {
+    const F = [], V = []; for (const o of opened.values()) { if (!o.lume) continue; F.push(...o.lume.fogos); V.push(...o.lume.vias); }
+    const d = q => Math.hypot(q[0] - X, q[2] - Z), e = q => Math.hypot((q[0] + q[2]) / 2 - X, (q[1] + q[3]) / 2 - Z); if (F.length > G.Casca3D.LUMES) F.sort((a, c) => d(a) - d(c)); if (V.length > G.Casca3D.VIAS) V.sort((a, c) => e(a) - e(c)); G.Casca3D.lumes(F, V);
+  }
   // (the smoke's mouth of an inside, a frame: with the eye under it — in the room, at its door, or past a wall it cut to see the body in it — the hole is a hole: the town's copy of the roof gives way there, the shaft and its
   // cap stand, and the sky's light comes down through the smoke, cold over the orange of the flame. From the street, the roof the street has)
   function sobABoca(o, inB, boxes) {
@@ -5554,7 +5574,7 @@ float m3scale(float p) {
     eyes.forEach((c, k) => { boxes.push(c); EYEU.a.value[k].set(c[0], c[1], c[2]); EYEU.b.value[k].set(c[3], c[4], c[5]); }); EYEU.n.value = eyes.length; olho = eyes; const cs = eyes.findIndex(c => c.casca); EYEU.f.value = cs < 0 ? EYE_N : cs;
     { const ks = G.Modes && G.Modes.inc && G.Modes.inc() && G.Cam3D && G.Cam3D.keepBoxes ? G.Cam3D.keepBoxes() : []; let n = 0; // (the pieces the body uses: whole in the weave)
       for (const c of ks) { if (n >= KEEP_N) break; KEEPU.a.value[n].set(c[0], c[1], c[2]); KEEPU.b.value[n].set(c[3], c[4], c[5]); n++; } KEEPU.n.value = n; }
-    for (const o of opened.values()) if (o.boca) sobABoca(o, inB, boxes);
+    for (const o of opened.values()) if (o.boca) sobABoca(o, inB, boxes); if (G.Casca3D) lumesAgora(X, Z);
     // (the one the body is in first: its cut is never the one left out)
     for (const o of [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)))) { stepOpen(o, rdt, focus); if (G.Dentro3D && G.Dentro3D.step) G.Dentro3D.step(o); if (G.Sala3D) G.Sala3D.step(o, rdt); for (const c of B3.cutsNear(o.cuts, CUT_MAX - boxes.length, focus)) boxes.push(c);
       for (const c of o.sunk) if (ns < 4) { SUNKU.a.value[ns].set(c[0], c[1], c[2]); SUNKU.b.value[ns].set(c[3], c[4], c[5]); ns++; } }
@@ -5586,13 +5606,13 @@ float m3scale(float p) {
     const leaves = [], lids = [];
     for (const f of out.leaf) { leaves.push({ f, m: piece(f), cur: 0, was: undefined }); yield; }
     for (const f of out.hatch) { lids.push({ f, m: piece(f, 'YXZ'), cur: 0 }); yield; }
-    const cuts = B3.cuts(b, B3.shellOf(b)); yield;
+    const cuts = B3.cuts(b, B3.shellOf(b)); yield; const lume = B3.lumeDe(b, p); yield;
     R3.scene().add(grp); // (whole: in, in this step)
     // (the floors under the street — a sunken one, a cellar: the ground over them given way, from their floor to the plinth's top)
     const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = G.Space.plinth(b).y0; const sunk = [];
     if (boca) { const q = boca.q[0]; boca.m.castShadow = boca.m.visible = false; boca.raio = G.Casca3D.raio(THREE, q); boca.raio.position.set(X0 + (q.r[0] + q.r[2]) / 2, Y0 + q.base + 0.02, Z0 + (q.r[1] + q.r[3]) / 2); grp.add(boca.raio); boca.y = Y0 + q.y; boca.cuts = boca.q.map(k => [X0 + k.r[0], Y0 + k.y - 0.1, Z0 + k.r[1], X0 + k.r[2], Y0 + k.yc + 0.6, Z0 + k.r[3]]); }
     for (const l of p.levels) if (l.y < -0.05 && l.area) sunk.push([X0 + l.area[0] + 0.02, Y0 + l.y - 0.1, Z0 + l.area[1] + 0.02, X0 + l.area[2] - 0.02, Y0 - 0.01, Z0 + l.area[3] - 0.02]);
-    return { b, p, out, grp, geos, boca, leaves, lids, guardas, cuts, sunk, homeT: -1, home: false, fill: null, fillT: G.S.clock, items: null, itemsDue: true, MI: MF, MS: MI, shade, lod: -1, look: null };
+    return { b, p, out, grp, geos, boca, leaves, lids, guardas, cuts, sunk, homeT: -1, home: false, fill: null, fillT: G.S.clock, items: null, itemsDue: true, MI: MF, MS: MI, shade, lod: -1, look: null, lume };
   }
   // the furniture of an inside open — in a frame of its own after its shell, and made again alone when what its keeping pieces hold,
   // what it is made of or the level it is wanted at changes (the old one drawn until the new one is in: D-708, D-712)
