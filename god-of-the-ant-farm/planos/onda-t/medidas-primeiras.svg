@@ -1,0 +1,206 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39.00 17.80" font-family="Inter, sans-serif" fill="#3a291f">
+<title>Primeiras cidades: as plantas em metros. u para a direita, v para a rua (embaixo). O nome e a medida de cada peça estão no título dela.</title>
+<g id="P8" transform="translate(0.50 1)"><title>Primeiras cidades, 8 m</title><text x="0" y="-.35" font-size=".5" font-weight="600">8 m</text>
+<rect width="8" height="8" fill="#faf6ec" stroke="#cbbfa8" stroke-width=".03"/>
+<circle cx="4.00" cy="3.65" r="3.350" fill="#3a291f"/>
+<rect x="3.05" y="6.20" width="1.90" height="1.50" fill="#3a291f"/>
+<circle cx="1.05" cy="6.70" r="0.720" fill="#3a291f"/>
+<circle cx="4.00" cy="3.65" r="3.100" fill="#eee3d0"><title>a sala, 0,50 m mais baixa</title></circle>
+<rect x="3.50" y="6.55" width="1.00" height="1.17" fill="#f3ead9"><title>porta: dois degraus</title></rect>
+<circle cx="4.00" cy="3.65" r="0.430" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>o jarro, com seis canudos — Ø 0,86</title></circle>
+<circle cx="4.00" cy="4.78" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<circle cx="4.98" cy="4.21" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<circle cx="4.98" cy="3.08" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<circle cx="4.00" cy="2.52" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<circle cx="3.02" cy="3.08" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<circle cx="3.02" cy="4.21" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<path d="M6.43 1.75 A3.08 3.08 0 1 0 1.71 5.71 L2.07 5.39 A2.60 2.60 0 1 1 6.05 2.05 Z" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco de barro em volta: 8 — raio 2,60 a 3,05</title></path>
+<rect x="5.55" y="4.75" width="1.05" height="0.40" fill="#b97f52" stroke="#5c4433" stroke-width=".02"><title>venda baixa — 1,05 × 0,40</title></rect>
+<circle cx="6.35" cy="4.05" r="0.300" fill="#8cb2bf" stroke="#5c4433" stroke-width=".02"><title>cuba — Ø 0,60</title></circle>
+<path d="M7.08 3.54 A3.08 3.08 0 0 0 6.61 2.02 L6.48 2.10 A2.92 2.92 0 0 1 6.92 3.55 Z" fill="#a85c40" stroke="#5c4433" stroke-width=".02"><title>fio das fichas</title></path>
+<circle cx="1.05" cy="6.70" r="0.600" fill="#ee9546" stroke="#5c4433" stroke-width=".02"><title>forno, a boca para dentro — Ø 1,20</title></circle>
+<g fill="none" stroke="#c23a24" stroke-width=".04"><title>lugar: jarro, olha a 180° (vago)</title><circle cx="4.00" cy="4.78" r=".15"/><circle cx="4.00" cy="4.64" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 240°</title><circle cx="4.98" cy="4.21" r=".15"/><circle cx="4.86" cy="4.14" r=".06"/></g>
+<g fill="#27578a"><title>lugar: jarro, olha a 300°</title><circle cx="4.98" cy="3.08" r=".15"/><circle cx="4.86" cy="3.15" r=".06"/></g>
+<g fill="#27578a"><title>lugar: jarro, olha a 0°</title><circle cx="4.00" cy="2.52" r=".15"/><circle cx="4.00" cy="2.66" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 60°</title><circle cx="3.02" cy="3.08" r=".15"/><circle cx="3.14" cy="3.15" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 120°</title><circle cx="3.02" cy="4.21" r=".15"/><circle cx="3.14" cy="4.14" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 318°</title><circle cx="5.87" cy="1.57" r=".15"/><circle cx="5.78" cy="1.67" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 341°</title><circle cx="4.91" cy="1.00" r=".15"/><circle cx="4.87" cy="1.13" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 4°</title><circle cx="3.80" cy="0.86" r=".15"/><circle cx="3.81" cy="1.00" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 27°</title><circle cx="2.73" cy="1.16" r=".15"/><circle cx="2.79" cy="1.28" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 50°</title><circle cx="1.86" cy="1.85" r=".15"/><circle cx="1.96" cy="1.94" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 73°</title><circle cx="1.32" cy="2.83" r=".15"/><circle cx="1.46" cy="2.87" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 96°</title><circle cx="1.22" cy="3.94" r=".15"/><circle cx="1.35" cy="3.93" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 119°</title><circle cx="1.55" cy="5.01" r=".15"/><circle cx="1.67" cy="4.94" r=".06"/></g>
+<circle cx="4.00" cy="3.65" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.2</title></circle>
+<circle cx="1.55" cy="6.00" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 0.6</title></circle>
+<g fill="none" stroke="#007a6e" stroke-width=".035"><title>o ouvido</title><circle cx="3.02" cy="3.08" r=".2"/><circle cx="3.02" cy="3.08" r=".1"/></g>
+</g>
+<g id="P12" transform="translate(9.50 1)"><title>Primeiras cidades, 12 m</title><text x="0" y="-.35" font-size=".5" font-weight="600">12 m</text>
+<rect width="12" height="12" fill="#faf6ec" stroke="#cbbfa8" stroke-width=".03"/>
+<rect x="4.62" y="5.06" width="2.76" height="2.94" fill="#3a291f"/>
+<circle cx="3.45" cy="8.35" r="3.050" fill="#3a291f"/>
+<circle cx="8.55" cy="8.35" r="3.050" fill="#3a291f"/>
+<rect x="2.50" y="10.80" width="1.90" height="0.85" fill="#3a291f"/>
+<circle cx="2.35" cy="3.05" r="2.150" fill="#3a291f"/>
+<circle cx="9.60" cy="3.30" r="1.750" fill="#3a291f"/>
+<rect x="1.90" y="4.50" width="1.40" height="1.50" fill="#3a291f"/>
+<rect x="8.30" y="4.40" width="1.30" height="1.60" fill="#3a291f"/>
+<circle cx="3.45" cy="8.35" r="2.750" fill="#eee3d0"><title>a sala do primeiro jarro</title></circle>
+<circle cx="8.55" cy="8.35" r="2.750" fill="#eee3d0"><title>a sala do segundo</title></circle>
+<rect x="5.40" y="7.40" width="1.20" height="1.90" fill="#eee3d0"><title></title></rect>
+<rect x="4.75" y="0.60" width="2.85" height="4.46" fill="#dfe8d2"><title>pátio do forno</title></rect>
+<rect x="4.90" y="5.30" width="2.20" height="2.30" fill="#eee3d0"><title></title></rect>
+<rect x="2.90" y="10.95" width="1.10" height="0.73" fill="#f3ead9"><title>porta</title></rect>
+<circle cx="2.35" cy="3.05" r="1.900" fill="#f0e2da"><title>quarto dela</title></circle>
+<rect x="2.00" y="4.60" width="1.00" height="1.60" fill="#f3ead9"><title>vão</title></rect>
+<circle cx="9.60" cy="3.30" r="1.500" fill="#efe0c6"><title>despensa, cubas</title></circle>
+<rect x="8.60" y="4.50" width="1.00" height="1.40" fill="#f3ead9"><title>vão</title></rect>
+<rect x="5.20" y="5.00" width="1.60" height="0.45" fill="#f3ead9"><title>vão</title></rect>
+<circle cx="3.45" cy="8.35" r="0.430" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>jarro de seis canudos — Ø 0,86</title></circle>
+<circle cx="3.45" cy="9.48" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="4.43" cy="8.91" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="4.43" cy="7.79" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="3.45" cy="7.22" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="2.47" cy="7.78" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="2.47" cy="8.91" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="8.55" cy="8.35" r="0.430" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>jarro de seis canudos — Ø 0,86</title></circle>
+<circle cx="8.55" cy="9.48" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="9.53" cy="8.91" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="9.53" cy="7.79" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="8.55" cy="7.22" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="7.57" cy="7.78" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="7.57" cy="8.91" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<path d="M1.85 6.14 A2.73 2.73 0 0 0 1.92 10.61 L2.18 10.24 A2.28 2.28 0 0 1 2.11 6.51 Z" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco de barro: 6</title></path>
+<path d="M10.23 10.50 A2.73 2.73 0 0 0 9.39 5.75 L9.25 6.18 A2.28 2.28 0 0 1 9.95 10.15 Z" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco de barro: 6</title></path>
+<circle cx="6.20" cy="2.20" r="1.050" fill="#ee9546" stroke="#5c4433" stroke-width=".02"><title>forno do pão — Ø 2,10</title></circle>
+<rect x="1.00" y="2.00" width="1.00" height="2.00" fill="#d6b0ab" stroke="#5c4433" stroke-width=".02"><title>cama — 1,00 × 2,00</title></rect>
+<circle cx="9.00" cy="2.70" r="0.400" fill="#8cb2bf" stroke="#5c4433" stroke-width=".02"><title>cuba — Ø 0,80</title></circle>
+<circle cx="10.30" cy="2.70" r="0.400" fill="#8cb2bf" stroke="#5c4433" stroke-width=".02"><title>cuba — Ø 0,80</title></circle>
+<rect x="4.92" y="5.95" width="1.13" height="0.40" fill="#b97f52" stroke="#5c4433" stroke-width=".02"><title>venda baixa — 1,13 × 0,40</title></rect>
+<g fill="none" stroke="#c23a24" stroke-width=".04"><title>lugar: jarro, olha a 180° (vago)</title><circle cx="3.45" cy="9.48" r=".15"/><circle cx="3.45" cy="9.34" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 240°</title><circle cx="4.43" cy="8.91" r=".15"/><circle cx="4.31" cy="8.84" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 300°</title><circle cx="4.43" cy="7.79" r=".15"/><circle cx="4.31" cy="7.86" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 0°</title><circle cx="3.45" cy="7.22" r=".15"/><circle cx="3.45" cy="7.36" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 60°</title><circle cx="2.47" cy="7.78" r=".15"/><circle cx="2.59" cy="7.85" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 120°</title><circle cx="2.47" cy="8.91" r=".15"/><circle cx="2.59" cy="8.84" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 180°</title><circle cx="8.55" cy="9.48" r=".15"/><circle cx="8.55" cy="9.34" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 240°</title><circle cx="9.53" cy="8.91" r=".15"/><circle cx="9.41" cy="8.84" r=".06"/></g>
+<g fill="#27578a"><title>lugar: jarro, olha a 300°</title><circle cx="9.53" cy="7.79" r=".15"/><circle cx="9.41" cy="7.86" r=".06"/></g>
+<g fill="#27578a"><title>lugar: jarro, olha a 0°</title><circle cx="8.55" cy="7.22" r=".15"/><circle cx="8.55" cy="7.36" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 60°</title><circle cx="7.57" cy="7.78" r=".15"/><circle cx="7.69" cy="7.85" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 120°</title><circle cx="7.57" cy="8.91" r=".15"/><circle cx="7.69" cy="8.84" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 43°</title><circle cx="1.76" cy="6.54" r=".15"/><circle cx="1.85" cy="6.64" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 61°</title><circle cx="1.28" cy="7.15" r=".15"/><circle cx="1.40" cy="7.22" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 79°</title><circle cx="1.02" cy="7.88" r=".15"/><circle cx="1.15" cy="7.90" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 97°</title><circle cx="0.99" cy="8.65" r=".15"/><circle cx="1.13" cy="8.64" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 115°</title><circle cx="1.20" cy="9.40" r=".15"/><circle cx="1.33" cy="9.34" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 136°</title><circle cx="1.73" cy="10.13" r=".15"/><circle cx="1.82" cy="10.03" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco 2, olha a 226°</title><circle cx="10.33" cy="10.07" r=".15"/><circle cx="10.23" cy="9.98" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco 2, olha a 248°</title><circle cx="10.85" cy="9.28" r=".15"/><circle cx="10.72" cy="9.23" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco 2, olha a 270°</title><circle cx="11.03" cy="8.35" r=".15"/><circle cx="10.89" cy="8.35" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco 2, olha a 292°</title><circle cx="10.85" cy="7.42" r=".15"/><circle cx="10.72" cy="7.47" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco 2, olha a 314°</title><circle cx="10.33" cy="6.63" r=".15"/><circle cx="10.23" cy="6.72" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco 2, olha a 334°</title><circle cx="9.64" cy="6.12" r=".15"/><circle cx="9.58" cy="6.25" r=".06"/></g>
+<circle cx="3.45" cy="8.35" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.1</title></circle>
+<circle cx="8.55" cy="8.35" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.1</title></circle>
+<g fill="none" stroke="#007a6e" stroke-width=".035"><title>o ouvido</title><circle cx="7.57" cy="7.78" r=".2"/><circle cx="7.57" cy="7.78" r=".1"/></g>
+</g>
+<g id="P16" transform="translate(22.50 1)"><title>Primeiras cidades, 16 m</title><text x="0" y="-.35" font-size=".5" font-weight="600">16 m</text>
+<rect width="16" height="16" fill="#faf6ec" stroke="#cbbfa8" stroke-width=".03"/>
+<circle cx="3.85" cy="11.75" r="3.350" fill="#3a291f"/>
+<circle cx="12.15" cy="11.75" r="3.350" fill="#3a291f"/>
+<circle cx="8.00" cy="3.85" r="3.350" fill="#3a291f"/>
+<rect x="4.30" y="6.30" width="7.40" height="3.60" fill="#3a291f"/>
+<rect x="6.70" y="9.30" width="2.60" height="6.15" fill="#3a291f"/>
+<rect x="3.30" y="5.30" width="1.90" height="2.20" fill="#3a291f"/>
+<rect x="10.80" y="5.30" width="1.90" height="2.20" fill="#3a291f"/>
+<circle cx="2.20" cy="5.60" r="1.800" fill="#3a291f"/>
+<circle cx="13.80" cy="5.60" r="1.800" fill="#3a291f"/>
+<circle cx="3.85" cy="11.75" r="3.050" fill="#eee3d0"><title>primeiro jarro</title></circle>
+<circle cx="12.15" cy="11.75" r="3.050" fill="#eee3d0"><title>segundo jarro</title></circle>
+<circle cx="8.00" cy="3.85" r="3.050" fill="#eee3d0"><title>terceiro jarro</title></circle>
+<rect x="4.60" y="6.60" width="6.80" height="3.00" fill="#dfe8d2"><title>pátio</title></rect>
+<rect x="7.00" y="9.30" width="2.00" height="6.20" fill="#dfe8d2"><title></title></rect>
+<rect x="5.90" y="9.20" width="1.20" height="1.40" fill="#f3ead9"><title>vão</title></rect>
+<rect x="8.90" y="9.20" width="1.20" height="1.40" fill="#f3ead9"><title>vão</title></rect>
+<rect x="7.30" y="6.20" width="1.40" height="0.70" fill="#f3ead9"><title>vão</title></rect>
+<circle cx="2.20" cy="5.60" r="1.550" fill="#f0e2da"><title>quarto dela</title></circle>
+<rect x="3.40" y="5.60" width="1.40" height="1.10" fill="#f3ead9"><title>vão</title></rect>
+<rect x="3.90" y="6.20" width="1.00" height="1.00" fill="#f3ead9"><title>vão</title></rect>
+<circle cx="13.80" cy="5.60" r="1.550" fill="#f0e2da"><title>hóspedes</title></circle>
+<rect x="11.20" y="5.60" width="1.40" height="1.10" fill="#f3ead9"><title>vão</title></rect>
+<rect x="11.10" y="6.20" width="1.00" height="1.00" fill="#f3ead9"><title>vão</title></rect>
+<circle cx="3.85" cy="11.75" r="0.450" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>jarro de seis canudos — Ø 0,90</title></circle>
+<circle cx="3.85" cy="12.90" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="4.85" cy="12.32" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="4.85" cy="11.18" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="3.85" cy="10.60" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="2.85" cy="11.17" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="2.85" cy="12.32" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<path d="M2.82 8.91 A3.02 3.02 0 0 0 2.34 14.37 L2.57 13.96 A2.55 2.55 0 0 1 2.98 9.35 Z" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco de barro: 6</title></path>
+<circle cx="12.15" cy="11.75" r="0.450" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>jarro de seis canudos — Ø 0,90</title></circle>
+<circle cx="12.15" cy="12.90" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="13.15" cy="12.32" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="13.15" cy="11.18" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="12.15" cy="10.60" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="11.15" cy="11.17" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="11.15" cy="12.32" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<path d="M13.66 14.37 A3.02 3.02 0 0 0 13.18 8.91 L13.02 9.35 A2.55 2.55 0 0 1 13.43 13.96 Z" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco de barro: 6</title></path>
+<circle cx="8.00" cy="3.85" r="0.450" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>jarro de seis canudos — Ø 0,90</title></circle>
+<circle cx="8.00" cy="5.00" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="9.00" cy="4.42" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="9.00" cy="3.28" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="8.00" cy="2.70" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="7.00" cy="3.27" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="7.00" cy="4.42" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<path d="M10.97 3.33 A3.02 3.02 0 0 0 5.03 3.33 L5.49 3.41 A2.55 2.55 0 0 1 10.51 3.41 Z" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco de barro: 6</title></path>
+<circle cx="5.60" cy="8.00" r="0.850" fill="#ee9546" stroke="#5c4433" stroke-width=".02"><title>forno grande — Ø 1,70</title></circle>
+<rect x="9.40" y="7.40" width="0.45" height="1.60" fill="#b97f52" stroke="#5c4433" stroke-width=".02"><title>venda baixa — 0,45 × 1,60</title></rect>
+<rect x="10.60" y="7.00" width="0.70" height="1.80" fill="#8cb2bf" stroke="#5c4433" stroke-width=".02"><title>cubas — 0,70 × 1,80</title></rect>
+<rect x="1.00" y="4.80" width="1.00" height="1.80" fill="#d6b0ab" stroke="#5c4433" stroke-width=".02"><title>cama</title></rect>
+<rect x="13.90" y="4.80" width="1.00" height="1.80" fill="#d6b0ab" stroke="#5c4433" stroke-width=".02"><title>cama</title></rect>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 180°</title><circle cx="3.85" cy="12.90" r=".15"/><circle cx="3.85" cy="12.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 240°</title><circle cx="4.85" cy="12.32" r=".15"/><circle cx="4.72" cy="12.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 300°</title><circle cx="4.85" cy="11.18" r=".15"/><circle cx="4.72" cy="11.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 0°</title><circle cx="3.85" cy="10.60" r=".15"/><circle cx="3.85" cy="10.74" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 60°</title><circle cx="2.85" cy="11.17" r=".15"/><circle cx="2.98" cy="11.24" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 120°</title><circle cx="2.85" cy="12.32" r=".15"/><circle cx="2.98" cy="12.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 30°</title><circle cx="2.47" cy="9.36" r=".15"/><circle cx="2.54" cy="9.48" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 52°</title><circle cx="1.68" cy="10.05" r=".15"/><circle cx="1.79" cy="10.14" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 74°</title><circle cx="1.20" cy="10.99" r=".15"/><circle cx="1.33" cy="11.03" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 96°</title><circle cx="1.11" cy="12.04" r=".15"/><circle cx="1.24" cy="12.02" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 118°</title><circle cx="1.41" cy="13.05" r=".15"/><circle cx="1.54" cy="12.98" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 140°</title><circle cx="2.08" cy="13.86" r=".15"/><circle cx="2.17" cy="13.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 180°</title><circle cx="12.15" cy="12.90" r=".15"/><circle cx="12.15" cy="12.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 240°</title><circle cx="13.15" cy="12.32" r=".15"/><circle cx="13.02" cy="12.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 300°</title><circle cx="13.15" cy="11.18" r=".15"/><circle cx="13.02" cy="11.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 0°</title><circle cx="12.15" cy="10.60" r=".15"/><circle cx="12.15" cy="10.74" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 60°</title><circle cx="11.15" cy="11.17" r=".15"/><circle cx="11.28" cy="11.24" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 120°</title><circle cx="11.15" cy="12.32" r=".15"/><circle cx="11.28" cy="12.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 220°</title><circle cx="13.92" cy="13.86" r=".15"/><circle cx="13.83" cy="13.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 242°</title><circle cx="14.59" cy="13.05" r=".15"/><circle cx="14.46" cy="12.98" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 264°</title><circle cx="14.89" cy="12.04" r=".15"/><circle cx="14.76" cy="12.02" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 286°</title><circle cx="14.80" cy="10.99" r=".15"/><circle cx="14.67" cy="11.03" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 308°</title><circle cx="14.32" cy="10.05" r=".15"/><circle cx="14.21" cy="10.14" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 330°</title><circle cx="13.53" cy="9.36" r=".15"/><circle cx="13.46" cy="9.48" r=".06"/></g>
+<g fill="none" stroke="#c23a24" stroke-width=".04"><title>lugar: jarro, olha a 180° (vago)</title><circle cx="8.00" cy="5.00" r=".15"/><circle cx="8.00" cy="4.86" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 240°</title><circle cx="9.00" cy="4.42" r=".15"/><circle cx="8.87" cy="4.35" r=".06"/></g>
+<g fill="#27578a"><title>lugar: jarro, olha a 300°</title><circle cx="9.00" cy="3.28" r=".15"/><circle cx="8.87" cy="3.35" r=".06"/></g>
+<g fill="#27578a"><title>lugar: jarro, olha a 0°</title><circle cx="8.00" cy="2.70" r=".15"/><circle cx="8.00" cy="2.84" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 60°</title><circle cx="7.00" cy="3.27" r=".15"/><circle cx="7.13" cy="3.34" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: jarro, olha a 120°</title><circle cx="7.00" cy="4.42" r=".15"/><circle cx="7.13" cy="4.35" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 290°</title><circle cx="10.59" cy="2.91" r=".15"/><circle cx="10.46" cy="2.95" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 318°</title><circle cx="9.85" cy="1.80" r=".15"/><circle cx="9.75" cy="1.90" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 346°</title><circle cx="8.67" cy="1.17" r=".15"/><circle cx="8.63" cy="1.31" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 14°</title><circle cx="7.33" cy="1.17" r=".15"/><circle cx="7.37" cy="1.31" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 42°</title><circle cx="6.15" cy="1.80" r=".15"/><circle cx="6.25" cy="1.90" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 70°</title><circle cx="5.41" cy="2.91" r=".15"/><circle cx="5.54" cy="2.95" r=".06"/></g>
+<circle cx="3.85" cy="11.75" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.1</title></circle>
+<circle cx="12.15" cy="11.75" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.1</title></circle>
+<circle cx="8.00" cy="3.85" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.1</title></circle>
+<circle cx="6.20" cy="8.00" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 0.6</title></circle>
+<g fill="none" stroke="#007a6e" stroke-width=".035"><title>o ouvido</title><circle cx="7.00" cy="3.27" r=".2"/><circle cx="7.00" cy="3.27" r=".1"/></g>
+</g>
+</svg>

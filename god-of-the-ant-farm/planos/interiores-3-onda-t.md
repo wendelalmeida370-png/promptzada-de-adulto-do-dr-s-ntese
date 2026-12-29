@@ -912,14 +912,110 @@ corda, estender o canudo, remar e dormir sentado entram pela fila de clipes; **a
 3. **A casa pode guardar o que você fez?** A sua sombra na Grécia, a sua briga pintada em Roma, para sempre, mesmo depois que aquele corpo morrer. *Recomendo sim.* Se a casa queima, perde-se.
 4. **O nome da casa asteca:** «a casa da roda». *Recomendo este*, e dizer no livro que ela é invenção nossa sobre costumes provados.
 5. **Se faltar verba, o que cai primeiro?** *Recomendo:* o velho até a porta dele (fica até o portão), a oliveira, o segundo polvo no teto. Nunca o ouvido, nunca a primeira vista.
-
 ---
 
 ## 13. As medidas exatas
 
-*(u, v) em metros, no quadrado do lote: u para a direita de quem entra, v para a rua, a frente da casa em v = 7,70 na de 8 m; margem de 0,30 até o limite do lote. «z» é a altura do chão da sala. As paredes contam por dentro da medida.*
+*Todas em metros, no quadrado do lote: `u` para a direita de quem entra, `v` para a rua, que fica em v = 8, 12 ou 16. Os números em graus dizem para onde a pessoa olha: 0° a rua, 90° a direita, 180° o fundo, 270° a esquerda. Em negrito, o lugar vago. As alturas das peças estão na §7.1.*
 
-*(As plantas em escala e as tabelas entram na próxima gravação.)*
+*O que se conferiu nas 21 plantas, por conta e não a olho: nenhuma peça entra em outra nem na parede; um corpo de um metro vai da porta a cada grupo de lugares, à venda, a quem serve, à cama e ao ouvido, e um de 0,60 a cada assento; todo lugar «à mesa» tem mesa ou fogo a 0,75 m; o tabique, o casco e a parede do poço estão na conta. Quem construir prova outra vez, com
+a régua do jogo (`qa/taverna-casa.js`).*
+
+*Cada povo tem também um arquivo `medidas-<povo>.svg`, com as plantas dos três tamanhos **em metros de verdade**, e o nome e a medida de cada peça dentro dele: a planta do jogo pode nascer dali por um programa, sem copiar número à mão.*
+
+### 13.1 A conta, e o mínimo de cada povo
+
+*À direita da seta, o que vai para o `TMIN[povo]`: chão de quem vem e lugares à mesa. No Egito, os dois andares somados.*
+
+| | 8 m | 12 m | 16 m |
+|---|---|---|---|
+| **Norte** | 8 à mesa, 10 ao todo; 22,2 m²; os dois a 3,0 da chama → `{hall: 21, seats: 8}` | 15 à mesa, 17 ao todo; 54,1 m²; os dois a 3,5 da chama → `{hall: 52, seats: 15}` | 29 à mesa, 33 ao todo; 100,5 m²; os dois a 3,1 da chama → `{hall: 97, seats: 29}` |
+| **Grécia** | 9 à mesa, 11 ao todo; 29,4 m²; os dois a 0,9 da chama → `{hall: 28, seats: 9}` | 17 à mesa, 19 ao todo; 62,5 m²; os dois a 1,1 da chama → `{hall: 60, seats: 17}` | 28 à mesa, 30 ao todo; 111,5 m²; os dois a 1,1 da chama → `{hall: 108, seats: 28}` |
+| **Egito** | 12 à mesa, 14 ao todo; 38,7 + 39,1 m²; os dois a 3,2 da chama → `{hall: 75, seats: 12}` | 32 à mesa, 34 ao todo; 69,8 + 103,6 m²; os dois a 5,3 da chama → `{hall: 168, seats: 32}` | 52 à mesa, 54 ao todo; 110,9 + 177,4 m²; os dois a 5,9 da chama → `{hall: 279, seats: 52}` |
+| **Astecas** | 8 à mesa, 16 ao todo; 32,5 m²; os dois a 1,2 da chama → `{hall: 31, seats: 8}` | 15 à mesa, 26 ao todo; 87,5 m²; os dois a 1,6 da chama → `{hall: 84, seats: 15}` | 32 à mesa, 34 ao todo; 158,6 m²; os dois a 1,8 da chama → `{hall: 153, seats: 32}` |
+| **Roma** | 8 à mesa, 16 ao todo; 30,7 m²; os dois a 3,1 da chama → `{hall: 29, seats: 8}` | 21 à mesa, 31 ao todo; 80,8 m²; os dois a 3,4 da chama → `{hall: 78, seats: 21}` | 37 à mesa, 47 ao todo; 100,7 m²; os dois a 1,8 da chama → `{hall: 97, seats: 37}` |
+| **Primeiras cidades** | 6 à mesa, 14 ao todo; 30,2 m²; os dois a 1,1 da chama → `{hall: 29, seats: 6}` | 12 à mesa, 24 ao todo; 46,9 m²; os dois a 1,1 da chama → `{hall: 45, seats: 12}` | 18 à mesa, 36 ao todo; 106,1 m²; os dois a 1,1 da chama → `{hall: 102, seats: 18}` |
+
+### 13.2 Norte, 8 m
+
+- *Chão:* o casco `0,78–7,42 × 3,4–7,2, na curva`; atrás do casco `0,5–7,4 × 0,5–3,55`. *Vãos:* porta `3,7–4,9 × 6,6–7,72`.
+- *Peças:* fogo comprido `2,8–5,9 × 4,76–5,28`; banco do fundo, 6 `2,7–6,3 × 3,8–4,14`; banco de cá, 2 `4,95–6,05 × 5,84–6,16`; banco da proa, os dois `1,42–1,74 × 4,8–5,8`; venda, sobre barris `5,2–7,3 × 2,4–2,8`; barris e cuba `5,2–7,3 × 0,5–1,15`; estrado, a cama de quem serve `0,6–4,2 × 0,5–2,45`; quem toca a lira `(7,06; 6,84) Ø 0,42`.
+- *Lugares:* fogo, 0°: (3; 3,99) (3,6; 3,99) **(4,2; 3,99)** (4,8; 3,99) (5,4; 3,99) (6; 3,99); cá, 180°: (5,22; 6) (5,78; 6); proa (sem mesa), 90°: (1,58; 5,02) (1,58; 5,58).
+- *Luz:* (4,62; 5,02) (5,05; 5,02) (5,35; 5,02) (6,9; 2,6); *os dois:* (1,58; 5,02) (1,58; 5,58); *o ouvido:* (3,42; 6,5).
+
+![Norte, a de 12 e a de 16](onda-t/maiores-norte.webp)
+
+*As três plantas em metros, peça por peça: [`medidas-norte.svg`](onda-t/medidas-norte.svg).*
+
+### 13.3 Grécia, 8 m
+
+- *Chão:* corredor `0,6–2,1 × 5–7,4`; pátio, céu aberto `0,6–7,4 × 2,3–5,05`; varanda `3,15–7,4 × 0,6–2,3`; quarto dela `0,6–3 × 0,6–2,1`; cozinha `2,25–7,4 × 5,2–7,4`. *Vãos:* `2,95–3,2 × 1,05–2,05`; `6,2–7,2 × 5–5,25`; porta `0,85–1,85 × 7,35–7,72`.
+- *Por cima:* a parede passa por cima do poço `2,62–4,08 × 5–5,2`.
+- *Peças:* poço de duas bocas `(3,35; 5,1) Ø 1,32`; mesa do pátio `(6,3; 3,36) Ø 0,6`; banquinho `(5,75; 3,36) Ø 0,34 · (6,3; 3,91) Ø 0,34 · (6,85; 3,36) Ø 0,34`; banco da varanda, 6 `4,1–7,4 × 0,6–1,02`; mesa baixa `4,2–5,1 × 1,58–2 · 6,1–7 × 1,58–2`; bacia de misturar `(2,46; 4,72) Ø 0,5`; venda, na janela da cozinha `4,6–5,9 × 4,98–5,38`; fogo `6,5–7,4 × 6,6–7,4`; ânforas na areia `2,25–2,75 × 5,75–7,35`; cuba e prateleira `3,6–5,9 × 6,95–7,4`; cama `0,6–1,5 × 0,6–2,1`; oliveira `(7,16; 2,66) Ø 0,26`.
+- *Lugares:* varanda, 0°: (4,35; 0,86) (4,82; 0,86) (5,29; 0,86); varanda, 0°: (5,9; 0,86) (6,4; 0,86) (6,9; 0,86); pátio, 90°: (5,75; 3,36); pátio, 180°: (6,3; 3,91); pátio, 270°: (6,85; 3,36); poço (sem mesa), 90°: (2,58; 3,89); poço (sem mesa), 270°: (3,08; 3,89).
+- *Luz:* (3,35; 4,8) (6,95; 7); *os dois:* (2,58; 3,89) (3,08; 3,89); *o ouvido:* (3,35; 6,06); *o lugar vago:* (2,09; 2,58); *onde se dança:* `0,75–2,2 × 2,8–4,85`.
+
+![Grécia, a de 12 e a de 16](onda-t/maiores-grecia.webp)
+
+*As três plantas em metros, peça por peça: [`medidas-grecia.svg`](onda-t/medidas-grecia.svg).*
+
+### 13.4 Egito, 8 m
+
+**Embaixo.**
+
+- *Chão:* a sala `0,64–7,36 × 0,64–7,36`. *Vãos:* porta `1,85–2,85 × 7,3–7,72`.
+- *Por cima:* cano do vento `6,75–7,36 × 2,8–3,5`; buraco da escada `2,4–6 × 0,64–1,66`.
+- *Peças:* escada pintada, 15 degraus `1,45–5,8 × 0,64–1,6`; a cama de quem serve `5,8–7,36 × 0,64–1,6`; jarrão `(1; 6,5) Ø 0,68 · (1; 5,65) Ø 0,68 · (1; 4,8) Ø 0,68 · (1; 3,95) Ø 0,68 · (1; 3,1) Ø 0,68`; venda baixa `4,85–5,3 × 4,7–6,5`; forno `(6,85; 6,7) Ø 1`; cuba `(6,85; 5,2) Ø 0,9`; mesa baixa `3,45–4,05 × 3,6–4,2`; banco do cano, os dois `6,9–7,36 × 2,2–4,4`.
+- *Lugares:* mesa, 0°: (3,75; 3,2); mesa, 180°: (3,75; 4,6); mesa, 90°: (3,05; 3,9); mesa, 270°: (4,45; 3,9); cano (sem mesa), 270°: (7,12; 2,95) (7,12; 3,6).
+- *Luz:* (5,07; 6,1); *os dois:* (7,12; 2,95) (7,12; 3,6); *o lugar vago:* (1,15; 1,85).
+
+**Em cima, a 2,65 m.**
+
+- *Chão:* o terraço, céu aberto `0,5–7,5 × 0,5–7,5`.
+- *Por cima:* toldo de junco `0,8–6,2 × 3,2–7`.
+- *Peças:* a saída da escada `2,4–6 × 0,5–1,7`; mesa baixa `1,7–2,3 × 4,9–5,5 · 3,6–4,2 × 4,9–5,5 · 5,45–6,05 × 4,1–4,7`; capuz do vento `6,75–7,4 × 2,8–3,5`; pau do toldo `0,75–0,85 × 3,15–3,25 · 6,15–6,25 × 3,15–3,25 · 0,75–0,85 × 6,95–7,05 · 6,15–6,25 × 6,95–7,05`; harpa e quem toca `6,96–7,46 × 1,5–2,62`; jarros virados no parapeito `1–5,8 × 7,25–7,5`.
+- *Lugares:* esteira, 0°: (2; 4,5); esteira, 90°: (1,3; 5,2); esteira, 180°: (2; 5,9); esteira, 0°: (3,9; 4,5); esteira, 180°: (3,9; 5,9); esteira, 270°: (4,55; 5,2); esteira, 0°: (5,75; 3,7); esteira, 180°: (5,75; 5,1).
+- *Luz:* (3; 5,9) (6,05; 3,14) (3,6; 3,2) (1; 3,2); *o ouvido:* (6,55; 2,62); *onde se dança:* `1,2–6 × 2–3`.
+
+![Egito, a de 12 e a de 16](onda-t/maiores-egito.webp)
+
+*As três plantas em metros, peça por peça: [`medidas-egito.svg`](onda-t/medidas-egito.svg).*
+
+### 13.5 Astecas, 8 m
+
+- *Chão:* pátio, céu aberto `0,6–7,4 × 2,3–7,4`; estrado, 0,30 m mais alto `0,6–7,4 × 0,6–2,3`; varanda `0,6–2,45 × 2,75–7,1`. *Vãos:* portão `4,2–5,3 × 7,35–7,72`.
+- *Peças:* mesinha `1,15–1,7 × 3,25–3,75 · 1,15–1,7 × 5,45–5,95`; banco, 6 `6,95–7,4 × 2,8–7`; tambor de pé `(4,75; 1,95) Ø 0,5`; tambor deitado `3,54–4,16 × 1,8–2,02`; venda baixa `0,9–2,3 × 1,9–2,28`; jarros e cuba `0,6–1,6 × 0,6–0,98`; a cama dela, atrás da esteira `5,9–7,4 × 0,6–1,5`; fogo do milho `(1,88; 0,84) Ø 0,48`; bordões, na parede `2,7–4 × 7,28–7,4`.
+- *Lugares:* velhos, 0°: (1,42; 2,9); velhos, 180°: (1,42; 4,12); velhos, 270°: (2,05; 3,5); velhos, 90°: (0,84; 3,5); velhos, 0°: (1,42; 5,08); velhos, 180°: (1,42; 6,32); velhos, 270°: (2,05; 5,7); velhos, 90°: (0,84; 5,7); banco (sem mesa), 270°: (7,15; 3,2) (7,15; 3,9) (7,15; 4,6) (7,15; 5,3) (7,15; 6) (7,15; 6,7); atrás do tambor (sem mesa), 0°: (4,35; 0,88) (5,05; 0,88).
+- *A roda no chão:* centro (4,75; 4,8), raio 1,8; 9 lugares a 1,55 do centro, o primeiro na falha.
+- *Luz:* (4,75; 2,05) (2,55; 4,7) (7,3; 4,7); *os dois:* (4,35; 0,88) (5,05; 0,88); *o ouvido:* (5,3; 1,75); *o lugar vago:* (4,75; 6,35).
+
+![Astecas, a de 12 e a de 16](onda-t/maiores-astecas.webp)
+
+*As três plantas em metros, peça por peça: [`medidas-astecas.svg`](onda-t/medidas-astecas.svg).*
+
+### 13.6 Roma, 8 m
+
+- *Chão:* calçada, dentro do lote, rua coberta `0,3–7,7 × 6,38–7,7`; a sala `0,58–4,35 × 0,58–6,1`; quem serve, o fogo `4,3–7,42 × 3,9–6,1`; quarto de quem serve `4,47–7,42 × 0,58–3,76`. *Vãos:* `2,7–6,55 × 6,05–6,42`; `4,7–5,7 × 3,7–3,95`.
+- *Por cima:* janelinha `0,95–1,55 × 6,08–6,4`.
+- *Peças:* balcão de cacos, 5 jarros `3,7–6,55 × 4,9–6,38, na curva`; fogo e água quente `6,6–7,42 × 4,3–5,5`; mesa `1,55–2,3 × 1,6–3,2`; banco de alvenaria, 3 + 2 `0,58–2,6 × 0,58–3,45, na curva`; banco, 3 `2,36–2,7 × 1,6–3,2`; banco da janelinha, os dois `0,7–1,95 × 5,68–6,08`; banco de fora, 3 `0,5–2,2 × 6,42–6,75`; cama `5,6–7,42 × 0,58–1,48`; a tira pintada `0,58–0,66 × 3,55–5,6`; cuba e ânforas `6,55–7,42 × 2,6–3,7`.
+- *Lugares:* mesa, 90°: (0,84; 1,75) (0,84; 2,4) (0,84; 3,05); mesa, 0°: (1,65; 0,86) (2,2; 0,86); mesa, 270°: (2,53; 1,85) (2,53; 2,4) (2,53; 2,95); janelinha (sem mesa), 180°: (1; 5,88) (1,62; 5,88); de pé (sem mesa), 180°: (4,15; 6,75) **(4,85; 6,75)** (5,55; 6,75) (6,2; 6,75); banco de fora (sem mesa), 0°: (1,35; 6,6) (1,9; 6,6).
+- *Luz:* (4,75; 5,62) (5,15; 5,62) (5,55; 5,62) (5,95; 5,62) (6,35; 5,62) (1,92; 2,4); *os dois:* (1; 5,88) (1,62; 5,88); *o ouvido:* (0,8; 6,6).
+
+![Roma, a de 12 e a de 16](onda-t/maiores-roma.webp)
+
+*As três plantas em metros, peça por peça: [`medidas-roma.svg`](onda-t/medidas-roma.svg).*
+
+### 13.7 Primeiras cidades, 8 m
+
+- *Chão:* a sala, 0,50 m mais baixa `(4; 3,65) Ø 6,2`. *Vãos:* porta: dois degraus `3,5–4,5 × 6,55–7,72`.
+- *Peças:* o jarro, com seis canudos `(4; 3,65) Ø 0,86`; banquinho `(4; 4,78) Ø 0,34 · (4,98; 4,21) Ø 0,34 · (4,98; 3,08) Ø 0,34 · (4; 2,52) Ø 0,34 · (3,02; 3,08) Ø 0,34 · (3,02; 4,21) Ø 0,34`; banco de barro em volta, 8 `arco em (4; 3,65), raio 2,6–3,08, 128°–312°`; venda baixa `5,55–6,6 × 4,75–5,15`; cuba `(6,35; 4,05) Ø 0,6`; fio das fichas `arco em (4; 3,65), raio 2,92–3,08, 92°–122°`; forno, a boca para dentro `(1,05; 6,7) Ø 1,2`.
+- *Lugares:* jarro, 180°: **(4; 4,78)**; jarro, 240°: (4,98; 4,21); jarro, 300°: (4,98; 3,08); jarro, 0°: (4; 2,52); jarro, 60°: (3,02; 3,08); jarro, 120°: (3,02; 4,21); banco (sem mesa), 318°: (5,87; 1,57); banco (sem mesa), 341°: (4,91; 1); banco (sem mesa), 4°: (3,8; 0,86); banco (sem mesa), 27°: (2,73; 1,16); banco (sem mesa), 50°: (1,86; 1,85); banco (sem mesa), 73°: (1,32; 2,83); banco (sem mesa), 96°: (1,22; 3,94); banco (sem mesa), 119°: (1,55; 5,01).
+- *Luz:* (4; 3,65) (1,55; 6); *os dois:* (4,98; 3,08) (4; 2,52); *o ouvido:* (3,02; 3,08).
+
+![Primeiras cidades, a de 12 e a de 16](onda-t/maiores-primeiras.webp)
+
+*As três plantas em metros, peça por peça: [`medidas-primeiras.svg`](onda-t/medidas-primeiras.svg).*
+
 
 ---
 

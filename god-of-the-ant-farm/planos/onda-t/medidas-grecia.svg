@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39.00 17.80" font-family="Inter, sans-serif" fill="#3a291f">
+<title>Grécia: as plantas em metros. u para a direita, v para a rua (embaixo). O nome e a medida de cada peça estão no título dela.</title>
+<g id="G8" transform="translate(0.50 1)"><title>Grécia, 8 m</title><text x="0" y="-.35" font-size=".5" font-weight="600">8 m</text>
+<rect width="8" height="8" fill="#faf6ec" stroke="#cbbfa8" stroke-width=".03"/>
+<rect x="0.30" y="0.30" width="7.40" height="7.40" fill="#3a291f"/>
+<rect x="0.60" y="5.00" width="1.50" height="2.40" fill="#eee3d0"><title>corredor</title></rect>
+<rect x="0.60" y="2.30" width="6.80" height="2.75" fill="#dfe8d2"><title>pátio</title></rect>
+<rect x="3.15" y="0.60" width="4.25" height="1.70" fill="#eee3d0"><title>varanda</title></rect>
+<rect x="2.62" y="4.95" width="1.46" height="0.30" fill="none"><title>janela da venda, ou o que atravessa a parede</title></rect>
+<rect x="4.60" y="4.98" width="1.30" height="0.40" fill="none"><title>janela da venda, ou o que atravessa a parede</title></rect>
+<rect x="0.60" y="0.60" width="2.40" height="1.50" fill="#f0e2da"><title>quarto dela</title></rect>
+<rect x="2.95" y="1.05" width="0.25" height="1.00" fill="#f3ead9"><title>vão</title></rect>
+<rect x="2.25" y="5.20" width="5.15" height="2.20" fill="#efe0c6"><title>cozinha</title></rect>
+<rect x="6.20" y="5.00" width="1.00" height="0.25" fill="#f3ead9"><title>vão</title></rect>
+<rect x="0.85" y="7.35" width="1.00" height="0.37" fill="#f3ead9"><title>porta</title></rect>
+<circle cx="3.35" cy="5.10" r="0.660" fill="#c4bdb0" stroke="#5c4433" stroke-width=".02"><title>poço de duas bocas — Ø 1,32; boca 0,90</title></circle>
+<circle cx="6.30" cy="3.36" r="0.300" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa do pátio — Ø 0,60</title></circle>
+<circle cx="5.75" cy="3.36" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<circle cx="6.30" cy="3.91" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<circle cx="6.85" cy="3.36" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho — Ø 0,34</title></circle>
+<rect x="4.10" y="0.60" width="3.30" height="0.42" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco da varanda: 6 — 3,30 × 0,42</title></rect>
+<rect x="4.20" y="1.58" width="0.90" height="0.42" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 0,90 × 0,42</title></rect>
+<rect x="6.10" y="1.58" width="0.90" height="0.42" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 0,90 × 0,42</title></rect>
+<circle cx="2.46" cy="4.72" r="0.250" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>bacia de misturar — Ø 0,50</title></circle>
+<rect x="4.60" y="4.98" width="1.30" height="0.40" fill="#b97f52" stroke="#5c4433" stroke-width=".02"><title>venda, na janela da cozinha — 1,30 × 0,40</title></rect>
+<rect x="6.50" y="6.60" width="0.90" height="0.80" fill="#ee9546" stroke="#5c4433" stroke-width=".02"><title>fogo — 0,90 × 0,80</title></rect>
+<rect x="2.25" y="5.75" width="0.50" height="1.60" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>ânforas na areia — 0,50 × 1,60</title></rect>
+<rect x="3.60" y="6.95" width="2.30" height="0.45" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>cuba e prateleira — 2,30 × 0,45</title></rect>
+<rect x="0.60" y="0.60" width="0.90" height="1.50" fill="#d6b0ab" stroke="#5c4433" stroke-width=".02"><title>cama — 0,90 × 1,50</title></rect>
+<circle cx="7.16" cy="2.66" r="0.130" fill="#8aa06a" stroke="#5c4433" stroke-width=".02"><title>oliveira</title></circle>
+<rect x="2.62" y="5.00" width="1.46" height="0.20" fill="none" stroke="#5c4433" stroke-width=".03" stroke-dasharray=".12 .08"><title>por cima: a parede passa por cima do poço</title></rect>
+<rect x="0.75" y="2.80" width="1.45" height="2.05" fill="none" stroke="#8a6d50" stroke-width=".025" stroke-dasharray=".05 .07"><title>onde se dança</title></rect>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="4.35" cy="0.86" r=".15"/><circle cx="4.35" cy="1.00" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="4.82" cy="0.86" r=".15"/><circle cx="4.82" cy="1.00" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="5.29" cy="0.86" r=".15"/><circle cx="5.29" cy="1.00" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="5.90" cy="0.86" r=".15"/><circle cx="5.90" cy="1.00" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="6.40" cy="0.86" r=".15"/><circle cx="6.40" cy="1.00" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="6.90" cy="0.86" r=".15"/><circle cx="6.90" cy="1.00" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 90°</title><circle cx="5.75" cy="3.36" r=".15"/><circle cx="5.89" cy="3.36" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 180°</title><circle cx="6.30" cy="3.91" r=".15"/><circle cx="6.30" cy="3.77" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 270°</title><circle cx="6.85" cy="3.36" r=".15"/><circle cx="6.71" cy="3.36" r=".06"/></g>
+<g fill="#27578a"><title>lugar: poço, olha a 90°</title><circle cx="2.58" cy="3.89" r=".15"/><circle cx="2.72" cy="3.89" r=".06"/></g>
+<g fill="#27578a"><title>lugar: poço, olha a 270°</title><circle cx="3.08" cy="3.89" r=".15"/><circle cx="2.94" cy="3.89" r=".06"/></g>
+<circle cx="3.35" cy="4.80" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.5</title></circle>
+<circle cx="6.95" cy="7.00" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 0.9</title></circle>
+<g fill="none" stroke="#007a6e" stroke-width=".035"><title>o ouvido</title><circle cx="3.35" cy="6.06" r=".2"/><circle cx="3.35" cy="6.06" r=".1"/></g>
+<circle cx="2.09" cy="2.58" r=".18" fill="none" stroke="#c23a24" stroke-width=".04"><title>o lugar vago</title></circle>
+</g>
+<g id="G12" transform="translate(9.50 1)"><title>Grécia, 12 m</title><text x="0" y="-.35" font-size=".5" font-weight="600">12 m</text>
+<rect width="12" height="12" fill="#faf6ec" stroke="#cbbfa8" stroke-width=".03"/>
+<rect x="0.35" y="0.35" width="11.30" height="11.30" fill="#3a291f"/>
+<rect x="0.65" y="6.85" width="2.40" height="4.50" fill="#eee3d0"><title>corredor</title></rect>
+<rect x="0.65" y="3.60" width="10.70" height="3.30" fill="#dfe8d2"><title>pátio</title></rect>
+<rect x="5.75" y="0.65" width="5.60" height="2.95" fill="#eee3d0"><title>varanda</title></rect>
+<rect x="4.20" y="6.80" width="1.60" height="0.32" fill="none"><title>janela da venda, ou o que atravessa a parede</title></rect>
+<rect x="6.60" y="6.85" width="1.80" height="0.42" fill="none"><title>janela da venda, ou o que atravessa a parede</title></rect>
+<rect x="0.65" y="0.65" width="2.95" height="2.77" fill="#f0e2da"><title>quarto dela</title></rect>
+<rect x="3.75" y="0.65" width="1.85" height="2.77" fill="#efe0c6"><title>despensa</title></rect>
+<rect x="3.55" y="1.20" width="0.25" height="1.00" fill="#f3ead9"><title>vão</title></rect>
+<rect x="5.55" y="1.60" width="0.25" height="1.00" fill="#f3ead9"><title>vão</title></rect>
+<rect x="3.22" y="7.07" width="8.13" height="4.28" fill="#efe0c6"><title>cozinha</title></rect>
+<rect x="9.60" y="6.85" width="1.20" height="0.27" fill="#f3ead9"><title>vão</title></rect>
+<rect x="1.25" y="11.30" width="1.20" height="0.40" fill="#f3ead9"><title>porta</title></rect>
+<circle cx="5.00" cy="6.98" r="0.720" fill="#c4bdb0" stroke="#5c4433" stroke-width=".02"><title>poço de duas bocas — Ø 1,44; boca 1,00</title></circle>
+<circle cx="7.40" cy="5.00" r="0.360" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa redonda — Ø 0,72</title></circle>
+<circle cx="7.85" cy="5.45" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="7.85" cy="4.55" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="6.95" cy="4.55" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="6.95" cy="5.45" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="9.80" cy="5.00" r="0.360" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa redonda — Ø 0,72</title></circle>
+<circle cx="10.25" cy="5.45" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="10.25" cy="4.55" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="9.35" cy="4.55" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="9.35" cy="5.45" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<rect x="6.40" y="0.65" width="4.95" height="0.45" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco da varanda: 8 — 4,95 × 0,45</title></rect>
+<rect x="10.90" y="1.45" width="0.45" height="1.85" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco: 3 — 0,45 × 1,85</title></rect>
+<rect x="6.60" y="1.68" width="1.00" height="0.44" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 1,00 × 0,44</title></rect>
+<rect x="8.60" y="1.68" width="1.00" height="0.44" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 1,00 × 0,44</title></rect>
+<rect x="9.95" y="2.00" width="0.45" height="1.00" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 0,45 × 1,00</title></rect>
+<circle cx="6.30" cy="4.02" r="0.300" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>bacia de misturar — Ø 0,60</title></circle>
+<rect x="6.60" y="6.85" width="1.80" height="0.42" fill="#b97f52" stroke="#5c4433" stroke-width=".02"><title>venda, na janela da cozinha — 1,80 × 0,42</title></rect>
+<rect x="10.20" y="10.20" width="1.15" height="1.15" fill="#ee9546" stroke="#5c4433" stroke-width=".02"><title>fogo — 1,15 × 1,15</title></rect>
+<rect x="3.22" y="8.00" width="0.63" height="3.30" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>ânforas na areia — 0,63 × 3,30</title></rect>
+<rect x="5.00" y="10.80" width="3.60" height="0.55" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>cuba, prateleira — 3,60 × 0,55</title></rect>
+<rect x="6.40" y="8.80" width="1.80" height="0.70" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa da cozinha — 1,80 × 0,70</title></rect>
+<rect x="0.65" y="0.65" width="1.40" height="2.00" fill="#d6b0ab" stroke="#5c4433" stroke-width=".02"><title>cama — 1,40 × 2,00</title></rect>
+<rect x="3.75" y="2.80" width="1.65" height="0.62" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>jarros — 1,65 × 0,62</title></rect>
+<rect x="4.20" y="6.90" width="1.60" height="0.17" fill="none" stroke="#5c4433" stroke-width=".03" stroke-dasharray=".12 .08"><title>por cima: a parede passa por cima do poço</title></rect>
+<rect x="6.20" y="3.90" width="5.10" height="2.80" fill="none" stroke="#5c4433" stroke-width=".03" stroke-dasharray=".12 .08"><title>por cima: videira</title></rect>
+<rect x="0.90" y="4.20" width="2.60" height="2.40" fill="none" stroke="#8a6d50" stroke-width=".025" stroke-dasharray=".05 .07"><title>onde se dança</title></rect>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 225°</title><circle cx="7.85" cy="5.45" r=".15"/><circle cx="7.75" cy="5.35" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 315°</title><circle cx="7.85" cy="4.55" r=".15"/><circle cx="7.75" cy="4.65" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 45°</title><circle cx="6.95" cy="4.55" r=".15"/><circle cx="7.05" cy="4.65" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 135°</title><circle cx="6.95" cy="5.45" r=".15"/><circle cx="7.05" cy="5.35" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 225°</title><circle cx="10.25" cy="5.45" r=".15"/><circle cx="10.15" cy="5.35" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 315°</title><circle cx="10.25" cy="4.55" r=".15"/><circle cx="10.15" cy="4.65" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 45°</title><circle cx="9.35" cy="4.55" r=".15"/><circle cx="9.45" cy="4.65" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 135°</title><circle cx="9.35" cy="5.45" r=".15"/><circle cx="9.45" cy="5.35" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="6.70" cy="0.92" r=".15"/><circle cx="6.70" cy="1.06" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="7.15" cy="0.92" r=".15"/><circle cx="7.15" cy="1.06" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="7.60" cy="0.92" r=".15"/><circle cx="7.60" cy="1.06" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="8.60" cy="0.92" r=".15"/><circle cx="8.60" cy="1.06" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="9.10" cy="0.92" r=".15"/><circle cx="9.10" cy="1.06" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="9.60" cy="0.92" r=".15"/><circle cx="9.60" cy="1.06" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 3, olha a 270°</title><circle cx="11.10" cy="1.75" r=".15"/><circle cx="10.96" cy="1.75" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 3, olha a 270°</title><circle cx="11.10" cy="2.35" r=".15"/><circle cx="10.96" cy="2.35" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 3, olha a 270°</title><circle cx="11.10" cy="2.95" r=".15"/><circle cx="10.96" cy="2.95" r=".06"/></g>
+<g fill="#27578a"><title>lugar: poço, olha a 90°</title><circle cx="4.02" cy="5.62" r=".15"/><circle cx="4.16" cy="5.62" r=".06"/></g>
+<g fill="#27578a"><title>lugar: poço, olha a 270°</title><circle cx="4.58" cy="5.62" r=".15"/><circle cx="4.44" cy="5.62" r=".06"/></g>
+<circle cx="5.00" cy="6.65" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.5</title></circle>
+<circle cx="10.70" cy="10.80" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 0.9</title></circle>
+<circle cx="8.00" cy="1.90" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 0.5</title></circle>
+<g fill="none" stroke="#007a6e" stroke-width=".035"><title>o ouvido</title><circle cx="5.00" cy="7.98" r=".2"/><circle cx="5.00" cy="7.98" r=".1"/></g>
+<circle cx="3.00" cy="3.90" r=".18" fill="none" stroke="#c23a24" stroke-width=".04"><title>o lugar vago</title></circle>
+</g>
+<g id="G16" transform="translate(22.50 1)"><title>Grécia, 16 m</title><text x="0" y="-.35" font-size=".5" font-weight="600">16 m</text>
+<rect width="16" height="16" fill="#faf6ec" stroke="#cbbfa8" stroke-width=".03"/>
+<rect x="0.40" y="0.40" width="15.20" height="15.20" fill="#3a291f"/>
+<rect x="2.30" y="10.75" width="2.40" height="4.50" fill="#eee3d0"><title>corredor</title></rect>
+<rect x="0.75" y="5.20" width="7.15" height="5.60" fill="#dfe8d2"><title>pátio da porta</title></rect>
+<rect x="8.10" y="5.20" width="7.15" height="5.60" fill="#dfe8d2"><title>pátio de trás</title></rect>
+<rect x="7.90" y="2.35" width="7.35" height="2.85" fill="#eee3d0"><title>varanda</title></rect>
+<rect x="8.60" y="10.78" width="2.20" height="0.44" fill="none"><title>janela da venda, ou o que atravessa a parede</title></rect>
+<circle cx="8.00" cy="8.60" r="0.800" fill="none"><title>janela da venda, ou o que atravessa a parede</title></circle>
+<rect x="5.60" y="0.75" width="2.10" height="4.25" fill="#efe0c6"><title>despensa</title></rect>
+<rect x="5.35" y="2.20" width="0.30" height="1.00" fill="#f3ead9"><title>vão</title></rect>
+<rect x="0.75" y="0.75" width="2.45" height="4.25" fill="#f0e2da"><title>quarto dela</title></rect>
+<rect x="3.40" y="0.75" width="2.00" height="4.25" fill="#f0e2da"><title>hóspedes</title></rect>
+<rect x="4.00" y="4.95" width="1.00" height="0.30" fill="#f3ead9"><title>vão</title></rect>
+<rect x="1.40" y="4.95" width="1.00" height="0.30" fill="#f3ead9"><title>vão</title></rect>
+<rect x="4.95" y="11.00" width="10.30" height="4.25" fill="#efe0c6"><title>cozinha</title></rect>
+<rect x="11.60" y="10.75" width="1.20" height="0.30" fill="#f3ead9"><title>vão</title></rect>
+<rect x="7.85" y="5.40" width="0.30" height="1.50" fill="#f3ead9"><title>vão</title></rect>
+<rect x="0.75" y="11.00" width="1.35" height="4.25" fill="#efe0c6"><title>despensa</title></rect>
+<rect x="2.05" y="12.20" width="0.30" height="1.00" fill="#f3ead9"><title>vão</title></rect>
+<rect x="2.90" y="15.20" width="1.20" height="0.45" fill="#f3ead9"><title>porta</title></rect>
+<rect x="7.90" y="0.75" width="7.35" height="1.40" fill="#efe0c6"><title>ânforas</title></rect>
+<rect x="13.60" y="2.10" width="1.00" height="0.30" fill="#f3ead9"><title>vão</title></rect>
+<circle cx="8.00" cy="8.60" r="0.750" fill="#c4bdb0" stroke="#5c4433" stroke-width=".02"><title>um poço para dois pátios — Ø 1,50; boca 1,05</title></circle>
+<circle cx="3.00" cy="8.90" r="0.360" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa redonda — Ø 0,72</title></circle>
+<circle cx="3.45" cy="9.35" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="3.45" cy="8.45" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="2.55" cy="8.45" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="2.55" cy="9.35" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="10.60" cy="9.60" r="0.360" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa redonda — Ø 0,72</title></circle>
+<circle cx="11.05" cy="10.05" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="11.05" cy="9.15" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="10.15" cy="9.15" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="10.15" cy="10.05" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="12.90" cy="9.20" r="0.360" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa redonda — Ø 0,72</title></circle>
+<circle cx="13.35" cy="9.65" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="13.35" cy="8.75" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="12.45" cy="8.75" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="12.45" cy="9.65" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="12.30" cy="6.60" r="0.360" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa redonda — Ø 0,72</title></circle>
+<circle cx="12.75" cy="7.05" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="12.75" cy="6.15" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="11.85" cy="6.15" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<circle cx="11.85" cy="7.05" r="0.170" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banquinho</title></circle>
+<rect x="8.30" y="2.35" width="5.40" height="0.45" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco da varanda: 9 — 5,40 × 0,45</title></rect>
+<rect x="8.50" y="3.35" width="1.00" height="0.45" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 1,00 × 0,45</title></rect>
+<rect x="10.50" y="3.35" width="1.00" height="0.45" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 1,00 × 0,45</title></rect>
+<rect x="12.50" y="3.35" width="1.00" height="0.45" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 1,00 × 0,45</title></rect>
+<circle cx="9.40" cy="6.00" r="0.320" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>bacia de misturar — Ø 0,64</title></circle>
+<rect x="14.80" y="5.60" width="0.45" height="2.60" fill="#dfbe8f" stroke="#5c4433" stroke-width=".02"><title>banco: 4 — 0,45 × 2,60</title></rect>
+<rect x="13.85" y="6.30" width="0.45" height="1.20" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa baixa — 0,45 × 1,20</title></rect>
+<rect x="8.60" y="10.78" width="2.20" height="0.44" fill="#b97f52" stroke="#5c4433" stroke-width=".02"><title>venda, na janela da cozinha — 2,20 × 0,44</title></rect>
+<rect x="13.90" y="13.80" width="1.35" height="1.45" fill="#ee9546" stroke="#5c4433" stroke-width=".02"><title>fogo — 1,35 × 1,45</title></rect>
+<rect x="6.40" y="14.70" width="5.00" height="0.55" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>cuba, prateleira — 5,00 × 0,55</title></rect>
+<rect x="8.40" y="12.60" width="2.20" height="0.80" fill="#cda874" stroke="#5c4433" stroke-width=".02"><title>mesa da cozinha — 2,20 × 0,80</title></rect>
+<rect x="0.75" y="13.40" width="0.75" height="1.80" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>ânforas na areia — 0,75 × 1,80</title></rect>
+<rect x="8.00" y="0.75" width="4.60" height="0.60" fill="#ce875b" stroke="#5c4433" stroke-width=".02"><title>ânforas — 4,60 × 0,60</title></rect>
+<rect x="0.75" y="0.75" width="1.40" height="2.00" fill="#d6b0ab" stroke="#5c4433" stroke-width=".02"><title>cama — 1,40 × 2,00</title></rect>
+<rect x="3.40" y="0.75" width="0.90" height="1.95" fill="#d6b0ab" stroke="#5c4433" stroke-width=".02"><title>cama — 0,90 × 1,95</title></rect>
+<rect x="3.40" y="2.95" width="0.90" height="1.85" fill="#d6b0ab" stroke="#5c4433" stroke-width=".02"><title>cama — 0,90 × 1,85</title></rect>
+<rect x="3.90" y="8.00" width="2.70" height="2.30" fill="none" stroke="#8a6d50" stroke-width=".025" stroke-dasharray=".05 .07"><title>onde se dança</title></rect>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 225°</title><circle cx="3.45" cy="9.35" r=".15"/><circle cx="3.35" cy="9.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 315°</title><circle cx="3.45" cy="8.45" r=".15"/><circle cx="3.35" cy="8.55" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 45°</title><circle cx="2.55" cy="8.45" r=".15"/><circle cx="2.65" cy="8.55" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 135°</title><circle cx="2.55" cy="9.35" r=".15"/><circle cx="2.65" cy="9.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 225°</title><circle cx="11.05" cy="10.05" r=".15"/><circle cx="10.95" cy="9.95" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 315°</title><circle cx="11.05" cy="9.15" r=".15"/><circle cx="10.95" cy="9.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 45°</title><circle cx="10.15" cy="9.15" r=".15"/><circle cx="10.25" cy="9.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 135°</title><circle cx="10.15" cy="10.05" r=".15"/><circle cx="10.25" cy="9.95" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 225°</title><circle cx="13.35" cy="9.65" r=".15"/><circle cx="13.25" cy="9.55" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 315°</title><circle cx="13.35" cy="8.75" r=".15"/><circle cx="13.25" cy="8.85" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 45°</title><circle cx="12.45" cy="8.75" r=".15"/><circle cx="12.55" cy="8.85" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 135°</title><circle cx="12.45" cy="9.65" r=".15"/><circle cx="12.55" cy="9.55" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 225°</title><circle cx="12.75" cy="7.05" r=".15"/><circle cx="12.65" cy="6.95" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 315°</title><circle cx="12.75" cy="6.15" r=".15"/><circle cx="12.65" cy="6.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 45°</title><circle cx="11.85" cy="6.15" r=".15"/><circle cx="11.95" cy="6.25" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: pátio, olha a 135°</title><circle cx="11.85" cy="7.05" r=".15"/><circle cx="11.95" cy="6.95" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="8.55" cy="2.62" r=".15"/><circle cx="8.55" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="9.00" cy="2.62" r=".15"/><circle cx="9.00" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda, olha a 0°</title><circle cx="9.45" cy="2.62" r=".15"/><circle cx="9.45" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="10.55" cy="2.62" r=".15"/><circle cx="10.55" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="11.00" cy="2.62" r=".15"/><circle cx="11.00" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 2, olha a 0°</title><circle cx="11.45" cy="2.62" r=".15"/><circle cx="11.45" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 3, olha a 0°</title><circle cx="12.55" cy="2.62" r=".15"/><circle cx="12.55" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 3, olha a 0°</title><circle cx="13.00" cy="2.62" r=".15"/><circle cx="13.00" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: varanda 3, olha a 0°</title><circle cx="13.45" cy="2.62" r=".15"/><circle cx="13.45" cy="2.76" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 270°</title><circle cx="15.02" cy="6.40" r=".15"/><circle cx="14.88" cy="6.40" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 270°</title><circle cx="15.02" cy="6.95" r=".15"/><circle cx="14.88" cy="6.95" r=".06"/></g>
+<g fill="#6b5a4c"><title>lugar: banco, olha a 270°</title><circle cx="15.02" cy="7.50" r=".15"/><circle cx="14.88" cy="7.50" r=".06"/></g>
+<g fill="#27578a"><title>lugar: poço, olha a 90°</title><circle cx="6.55" cy="7.60" r=".15"/><circle cx="6.69" cy="7.60" r=".06"/></g>
+<g fill="#27578a"><title>lugar: poço, olha a 270°</title><circle cx="7.11" cy="7.60" r=".15"/><circle cx="6.97" cy="7.60" r=".06"/></g>
+<circle cx="7.62" cy="8.60" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.4</title></circle>
+<circle cx="8.38" cy="8.60" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.4</title></circle>
+<circle cx="14.50" cy="14.50" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 0.9</title></circle>
+<circle cx="9.00" cy="3.60" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 0.5</title></circle>
+<g fill="none" stroke="#007a6e" stroke-width=".035"><title>o ouvido</title><circle cx="9.05" cy="8.60" r=".2"/><circle cx="9.05" cy="8.60" r=".1"/></g>
+<circle cx="4.95" cy="5.50" r=".18" fill="none" stroke="#c23a24" stroke-width=".04"><title>o lugar vago</title></circle>
+</g>
+</svg>
