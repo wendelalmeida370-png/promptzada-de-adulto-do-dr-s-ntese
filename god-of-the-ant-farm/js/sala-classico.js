@@ -125,6 +125,7 @@
       if (dele) { const w = 2.6 * m.e, y0 = topoE + (y2 - topoE - w) / 2; quadro(S, K, k, 'frota', m.u - w, m.u + w, y0, y0 + w, 'batente'); } if (h > 0.7) escudos(S, K, k, topoE + (y2 - topoE) / 2, h, dele ? [m.u - 2.6 * m.e - 0.2, m.u + 2.6 * m.e + 0.2] : null);
       if (y2 < yT) { K.linha('espiral', { y: y2, lados: [k], sai: 0.05 }); K.parede(k, { de: y2 + 0.28, ate: yT + 0.02, tile: 'gesso', cor: CAL, sai: 0.018 }); paineis(S, K, y2 + 0.3, yT, 2.3, false, k); } }
     tapete(S, K, 0.25, 'rede'); pecas(S, K); K.fachos({ k: 0.8 });
+    const P = Sa.oficina.classico.portas; if (P) P(S, K); // (its door: the great shield, D-1095j)
   }
   // a picture on a wall in its painted frame, whole or cut to its own middle: its left edge at u0, its foot at y0
   function quadro(S, K, k, mural, u0, u1, y0, y1, trim) { if (!K.tem('mural', mural)) return; const w = 0.12; K.parede(k, { mural, u0, u1, de: y0, ate: y1, sai: 0.03 }); K.moldura(k, { u0: u0 + 0.01, u1: u1 - 0.01, y0: y0 + 0.01, y1: y1 - 0.01 }, { trim: trim || 'moldura', w, sai: 0.05 }); }
