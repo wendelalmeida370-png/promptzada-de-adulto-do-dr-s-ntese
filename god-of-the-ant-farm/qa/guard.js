@@ -2256,7 +2256,7 @@ for (const f of files) { if (f === 'dentro3d.js' || DECOLIB.test(f)) continue; (
 // 314. "o bebê no colo em todo prédio" (D-660): o repartidor dá ao bebê de colo o colo de quem o carrega em todo prédio, antes de
 // qualquer lugar da planta — nunca o fogão, o banco ou a piscina para um bebê sozinho
 { const ir = (src['interiors.js'] || []).join('\n');
-  if (!/for \(const v of people\) \{ if \(done\(v\) \|\| !\(v\.age < 2\) \|\| \(T\.use === 'casa' && v\.sleeping\)\) continue; const c = v\.carrier && S\.villagers\.get\(v\.carrier\);[^\n]*else if \(c && c\.inside === b\.id && c\.id !== v\.id\) withM\.set\(v\.id, c\.id\);/.test(ir)) fails.push('o bebê no colo em todo prédio: o repartidor sem o colo do bebê antes dos lugares (assign 1b, D-660)'); }
+  if (!/for \(const v of people\) \{ if \(done\(v\) \|\| !\(v\.age < 2\) \|\| \(T\.use === 'casa' && v\.sleeping && v\.home === b\.id\)\) continue; const c = v\.carrier && S\.villagers\.get\(v\.carrier\);[^\n]*else if \(c && c\.inside === b\.id && c\.id !== v\.id\) withM\.set\(v\.id, c\.id\);/.test(ir)) fails.push('o bebê no colo em todo prédio: o repartidor sem o colo do bebê antes dos lugares (assign 1b, D-660)'); }
 // 315. "a porta abre para quem passa" (D-766): a porta de fora do caminho de entrada fica aberta enquanto alguém passa por ela
 // (In.passage), e a regra de cada uso (In.doorRule: a taverna aberta na hora dela) vem antes da do tempo
 { const ir = (src['interiors.js'] || []).join('\n'), tv = (src['act-taverna.js'] || []).join('\n');
