@@ -2789,6 +2789,7 @@
   // (skip: one person left out — the share-out without them, for the place they would take: In.hold)
   // (fresh: who is inside now, not the step's memo of it — the place one takes is asked by each one who comes in, and two who come in
   // in the same part of a step of the skip took the same seat: the memo of the part did not have the first, L-1980, T-1903)
+  const DUAS_VOLTAS = { hut: 1, house: 1, sobrado: 1, barraco: 1 }; // (the types whose beds go out in two rounds: L-2904g)
   function assign(b, t, probe, nobody, skip, fresh) {
     const S = G.S; const T = TYPES[b.ip.t] || {}; const inn = fresh ? insideFresh(b.id) : insideOf(b.id); const people = skip ? inn.filter(v => v.id !== skip) : inn;
     const by = new Map(), withM = new Map(); const used = new Set(); const discs = [], rects = [], deitados = [];
@@ -2884,8 +2885,8 @@
     const beds = T.use === 'casa' && people.some(v => (v.sleeping || bedward(v)) && !done(v)) ? In.beds(b) : null;
     // (in a house with mats of the night, first each to their own bed, then whoever has none, or found it taken: in one round, by the ids, the seventh of
     // a house of six lay down on the floor across the mat of one who came after in the list, and its owner slept on the floor — in 185 nights of 435 with
-    // more of them than mats: L-2904g. The houses with no such mat keep the one round until they are made anew: theirs are worlds people live in)
-    if (beds) for (const vez of t.spots.some(s => s.it.noite) ? [0, 1] : [1]) for (const v of people) {
+    // more of them than mats: L-2904g. So in the four types made anew, mats of the night or not — a round hut, a rich house —; the ínsula and the block keep the one round until theirs)
+    if (beds) for (const vez of t.spots.some(s => s.it.noite) || DUAS_VOLTAS[b.ip.t] ? [0, 1] : [1]) for (const v of people) {
       if (done(v) || !(v.sleeping || bedward(v))) continue;
       const w = beds.with.get(v.id); if (w && people.some(o => o.id === w)) { withM.set(v.id, w); continue; }
       const pl = beds.by.get(v.id); const e = pl ? t.spots.find(s => s.it.id === pl.it.id && s.q === pl.q) : null;

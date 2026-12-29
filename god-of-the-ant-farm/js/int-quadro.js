@@ -271,11 +271,13 @@
   Object.assign(KIT, {
     // (a picture of the floor to go back to: the pieces, the places they took from each other, the flights, the zones)
     _foto() { return { n: this.items.length, drops: this.items.map(it => (it.drop ? it.drop.slice() : null)), st: this.stairs.length, z: this.zones.length, w: this.walls.length, h: this.holes.length }; },
-    _volta(f) { this.items.length = f.n; this.items.forEach((it, q) => { it.drop = f.drops[q]; }); this.stairs.length = f.st; this.zones.length = f.z; this._ver = (this._ver || 0) + 1; },
+    // (_st: the cells of the storeys with nothing on them, which the engine keeps by how many flights and walls there are, not by where: with the flight tried at another place it asked the walk of
+    // the last one's — a good place refused, a bad one taken, and the house then had no way to its bedroom: L-2921)
+    _volta(f) { if (this.stairs.length !== f.st) this._st = {}; this.items.length = f.n; this.items.forEach((it, q) => { it.drop = f.drops[q]; }); this.stairs.length = f.st; this.zones.length = f.z; this._ver = (this._ver || 0) + 1; },
 
     // (a picture laid, to come back to when the other side shows no more)
     _guarda(nota, v) { return { nota, v, itens: this.items.slice(), drops: this.items.map(it => (it.drop ? it.drop.slice() : null)), st: this.stairs.slice(), z: this.zones.slice(), folha: this.doors[this.entrance.door].hinge }; },
-    _repoe(g) { this.items.splice(0, Infinity, ...g.itens); g.itens.forEach((it, k) => { it.drop = g.drops[k]; }); this.stairs.splice(0, Infinity, ...g.st); this.zones.splice(0, Infinity, ...g.z); this.doors[this.entrance.door].hinge = g.folha; this._ver = (this._ver || 0) + 1; },
+    _repoe(g) { this.items.splice(0, Infinity, ...g.itens); g.itens.forEach((it, k) => { it.drop = g.drops[k]; }); this.stairs.splice(0, Infinity, ...g.st); this._st = {}; this.zones.splice(0, Infinity, ...g.z); this.doors[this.entrance.door].hinge = g.folha; this._ver = (this._ver || 0) + 1; },
 
     // the frame a picture is reckoned in, in the room r of a storey: which side is the far one (flip: the mirror), where the loft begins, the beam the posts
     // carry, the eye that judges it (§2.1: 0.95 m behind who stops in the doorway, 0.60 m to the far side, 1.50 m high)
@@ -385,7 +387,7 @@
       const lv1 = o.lv1 !== undefined ? o.lv1 : lv + 1; const frente = sub === 'jirau';
       const st = In.HOME.ladderAt(this, lv, lv1, [{ r: rr, du: 0, dv: -1, hole: frente ? null : rr }], o.topo || null, sub === 'lanco' ? 'escada' : 'escada-de-mao'); if (!st) return null;
       // (and the pieces laid before it keep the places a body stands at, as every piece put is asked — P.put: the stove the flight stood by had its cook's place taken, and only the plan made said so)
-      this._ver = (this._ver || 0) + 1; if (this.walks(lv) && this.bodyFits(lv, { r: rr }) && this.footFits(lv, st)) return st; this.stairs.pop(); this._ver++; return null;
+      this._ver = (this._ver || 0) + 1; if (this.walks(lv) && this.bodyFits(lv, { r: rr }) && this.footFits(lv, st)) return st; this.stairs.pop(); this._st = {}; this._ver++; return null;
     },
     // (nothing laid after it in the place of who goes up: P.footFits, on the storey as it now stands)
     _peLivre(lv) { const st = this.stairs.find(k => k.lv0 === lv && k.kind !== 'degraus'); if (!st) return true; const w = this._walk; if (!w || w.lv !== lv || w.ver !== this._ver) this.walks(lv); return this.footFits(lv, st); },

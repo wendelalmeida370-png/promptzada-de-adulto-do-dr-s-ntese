@@ -25,15 +25,23 @@
   // the street; round: its huts are round; sunk: it digs its floors; cellar: it keeps a cellar; long: its houses are long;
   // roofSleep: it sleeps on its flat roofs (out of the cold lands) when the house is full; roofK: the god's roof of a house, its
   // height over its span (the classical 1.22, the Greek 0.74, the Roman 0.81 — D-082); insulaN: the storeys of its ínsula (3,
-  // the Roman 4, the north's 2); longJirau: its sobrado is the long house with a loft (the north)
+  // the Roman 4, the north's 2); longJirau: its sobrado is the long house with a loft (the north); chao: it sleeps on the ground whatever
+  // the purse — the well-off on more and better mats, never on a bed with feet: L-2900 (its ínsula still, until it is made anew)
   In.addTraditions({
     nordico: { mat: 'tabua', t: 0.14, hutT: 0.12, roof: 'turfa', insulaN: 2, longJirau: 1, h0: 2.2, h1: 2.3, bed: ['banco-cama'], rich: ['banco-cama'], couple: 'cama-casal', coupleRich: 'cama-casal', fire: 'lar', eat: 'mesa-casa', keep: ['arca', 'cesto'], win: 0.3, sunk: 1, long: 1, taste: { 'integrado.terreo': 3, 'integrado.funda': 1.6, 'anexo.terreo': 2.2, 'setores.terreo': 1.2, 'integrado.jirau': 1.4 } },
     classico: { mat: 'taipa', t: 0.2, hutT: 0.15, roof: 'duas-aguas', roofK: 1.22, hutRoof: 'palha', h0: 2.4, h1: 2.4, bed: ['esteira'], rich: ['cama'], couple: 'esteira-casal', coupleRich: 'cama-casal', fire: 'lar', eat: 'mesa-casa', keep: ['arca', 'cesto'], win: 0.5, round: 1, sunk: 1, cellar: 1, taste: { 'redonda.terreo': 3, 'integrado.jirau': 2 } },
     grego: { mat: 'adobe-caiado', t: 0.3, hutT: 0.18, roof: 'duas-aguas', roofK: 0.74, hutRoof: 'palha', h0: 2.6, h1: 2.5, bed: ['esteira', 'cama'], rich: ['cama'], couple: 'esteira-casal', coupleRich: 'cama-casal', fire: 'fogao', hutFire: 'fogareiro', eat: 'mesa-casa', keep: ['jarros', 'arca'], win: 0.6, round: 1, cellar: 1, taste: { 'setores.jirau': 1.8, 'redonda.terreo': 1.5 } },
     romano: { mat: 'reboco', t: 0.28, hutT: 0.15, roof: 'quatro-aguas', roofK: 0.81, insulaN: 4, hutRoof: 'palha', h0: 2.8, h1: 2.6, bed: ['esteira', 'cama'], rich: ['cama'], couple: 'esteira-casal', coupleRich: 'cama-casal', fire: 'fogao', hutFire: 'fogareiro', eat: 'mesa-casa', keep: ['jarros', 'arca'], win: 0.5, round: 1, cellar: 1, taberna: 1, taste: { 'produtiva.jirau': 2.2 } },
     egipcio: { mat: 'adobe', t: 0.34, hutT: 0.25, roof: 'plano', roofSleep: 1, h0: 2.6, h1: 2.5, bed: ['esteira', 'cama'], rich: ['cama'], couple: 'esteira-casal', coupleRich: 'cama', fire: 'forno', hutFire: 'fogareiro', eat: 'esteira-comer', keep: ['jarros', 'cesto'], win: 0.3, cellar: 1, taste: { 'integrado.quarto': 3, 'integrado.terraco': 2, 'produtiva.quarto': 1.4 } },
-    asteca: { mat: 'adobe-estuque', t: 0.3, hutT: 0.15, roof: 'plano', hutRoof: 'palha', roofSleep: 1, h0: 2.5, h1: 2.4, bed: ['esteira'], rich: ['esteira', 'cama'], couple: 'esteira-casal', coupleRich: 'esteira-casal', fire: 'lar', eat: 'esteira-comer', keep: ['jarros', 'cesto'], win: 0.4, round: 1, taste: { 'integrado.terraco': 2.5, 'redonda.terreo': 1.4, 'setores.quarto': 1.6 } },
+    asteca: { mat: 'adobe-estuque', t: 0.3, hutT: 0.15, roof: 'plano', hutRoof: 'palha', roofSleep: 1, h0: 2.5, h1: 2.4, bed: ['esteira'], rich: ['esteira', 'cama'], couple: 'esteira-casal', coupleRich: 'esteira-casal', chao: 1, fire: 'lar', eat: 'esteira-comer', keep: ['jarros', 'cesto'], win: 0.4, round: 1, taste: { 'integrado.terraco': 2.5, 'redonda.terreo': 1.4, 'setores.quarto': 1.6 } },
   });
+  // (laid by the account of its door — int-casas.js — the parted house and the one with a workshop's front are the hall's own plan: of the three a new home has one family, the hall's, and takes it as often
+  // as it took any of them; over a storey the annexed one weighs a third instead, for there the ínsula, which keeps the three, has the same tastes — D-1510)
+  for (const T of Object.values(In.TRAD)) {
+    const g = T.taste = Object.assign({}, T.taste), w = f => g[f] || 1; for (const v of ['terreo', 'jirau', 'terraco', 'quarto', 'porao-jirau', 'porao-quarto']) g['integrado.' + v] = w('integrado.' + v) + w('setores.' + v) + w('produtiva.' + v);
+    for (const v of ['andar', 'andarq', 'andar-jirau', 'andar-terraco', 'andar-quarto', 'porao-andar']) g['anexo.' + v] = w('anexo.' + v) / 3;
+  }
+  const mesma = (rec, H, V) => ((H === 'setores' || H === 'produtiva') && In.CASA && In.CASA.sobe(rec, H, V) ? 'a mesma planta do salão: pela conta da porta, a divisória e a frente de trabalho são uma sala só' : null);
   const PITCHED = { turfa: 1, 'duas-aguas': 1, 'quatro-aguas': 1, palha: 1, 'palha-conica': 1 };
   const roofOf = (rec, tr) => (rec.t === 'hut' && tr.hutRoof ? tr.hutRoof : rec.t === 'barraco' ? 'alpendre' : rec.t === 'insula' && tr.flatTall ? 'plano' : tr.roof);
   const pitched = (rec, tr) => !!PITCHED[roofOf(rec, tr)];
@@ -124,7 +132,7 @@
     if (seenF.has(id)) continue; seenF.add(id); const [h, v] = id.split('.');
     // (S: the shell it raises — the hall, the parted house and the workshop house stand in the same shell; the annexed and
     // the round ones in their own)
-    In.addFamilies([{ id, H: h, V: v, S: (h === 'anexo' || h === 'redonda' ? h : 'casa') + '.' + v, name: (HS[h].name + (VS[v].name ? ' ' + VS[v].name : '')).replace(/^Salão$/, 'Salão único'), can: (rec, T, tr) => (rec.t === 'barraco' && h !== 'integrado' ? 'um barraco é um cômodo só' : HS[h].can(rec, tr) || VS[v].can(rec, tr) || storeysCan(rec, tr, v) || hutCan(rec, tr, h, v)), build: P => home(P) }]);
+    In.addFamilies([{ id, H: h, V: v, S: (h === 'anexo' || h === 'redonda' ? h : 'casa') + '.' + v, name: (HS[h].name + (VS[v].name ? ' ' + VS[v].name : '')).replace(/^Salão$/, 'Salão único'), can: (rec, T, tr) => (rec.t === 'barraco' && h !== 'integrado' ? 'um barraco é um cômodo só' : HS[h].can(rec, tr) || VS[v].can(rec, tr) || storeysCan(rec, tr, v) || hutCan(rec, tr, h, v) || mesma(rec, h, v)), build: P => home(P) }]);
   }
   In.addTypes({
     barraco: { use: 'casa', fams: LISTS.barraco }, hut: { use: 'casa', fams: LISTS.hut }, house: { use: 'casa', fams: LISTS.house, prefer: preferGod },
@@ -254,7 +262,7 @@
     if (casa) In.CASA.janelas(P, casa); else windows(P, round);
     if (P.inside()) return; yield;
     // ======== the inside: the picture of the door first; where a house does not hold it, or a plan that has none, each attempt's own dice ========
-    if (casa && !P.attempt) { yield* In.CASA.compor(P, casa); return; }
+    if (casa && P.attempt < 2) { if (H !== 'integrado') P.fam = Object.assign({}, F, { name: In.famName('integrado.' + V) }); yield* In.CASA.compor(P, casa); return; } // (an old parted house, or a workshop's: the hall now, and called so)
     const rooms = {};
     if (round) { const ri = S.rad - t; rooms.lar = P.room(0, 'lar', [S.cu - ri, S.cv - ri, S.cu + ri, S.cv + ri], 0, [S.cu, S.cv, ri]); }
     else rooms.lar = P.room(0, 'lar', I);
@@ -292,7 +300,7 @@
     if (cellar) porao(P, rooms, I);
     if (topK === 'jirau') loft(P, rooms, top, lvT);
     if (topK === 'terraco' || topK === 'quarto') terrace(P, rooms, top, lvT);
-    yield; yield* furnishHome(P, rooms, need);
+    yield; yield* furnishHome(P, rooms, need); In.CASA.veste(P, rooms.lar);
   }
   const touches = (r, w) => { const vert = Math.abs(w.a[0] - w.b[0]) < 1e-6; const e = w.t / 2 + 0.02; if (vert) { const x = w.a[0]; return (Math.abs(r[0] - x) <= e || Math.abs(r[2] - x) <= e) && r[1] < Math.max(w.a[1], w.b[1]) && r[3] > Math.min(w.a[1], w.b[1]); } const z = w.a[1]; return (Math.abs(r[1] - z) <= e || Math.abs(r[3] - z) <= e) && r[0] < Math.max(w.a[0], w.b[0]) && r[2] > Math.min(w.a[0], w.b[0]); };
   In.touches = touches;
@@ -551,7 +559,7 @@
     // (the round hut: single mats along its ring, round the fire — D-082 (6), T-161)
     const round = !!P.rooms[lar].circ;
     const couple = shack || round ? null : rich || rec.w >= 1 ? tr.coupleRich || tr.couple : tr.couple;
-    const kinds = round ? ['esteira'] : rich ? tr.rich : tr.bed;
+    const kinds = round ? ['esteira'] : (rich ? tr.rich : tr.bed).filter(k => k !== 'cama' || !tr.chao || rec.t === 'insula');
     // (every other attempt, the beds first in a row along the back wall, head to it, one against the other — what holds most
     // sleepers in a small room —, then wherever they go)
     const rowFirst = P.attempt % 2 === 0;
