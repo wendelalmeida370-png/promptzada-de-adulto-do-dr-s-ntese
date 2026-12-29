@@ -64,7 +64,7 @@
       // (an ember is a grain of light no bigger than a grain however near the eye, with its glare, drawn out along its way over the instant the eye
       // holds it: a disc the size of a thumb before, a pale ball by the braziers — L-2619. In points of the screen: uScale is a metre at a metre)
       if (aShape > 3.5) { float z = max(0.3, -mv.z), u = uScale * 0.0011; vec3 v = (modelViewMatrix * vec4(aVel, 0.0)).xyz * 0.024; vec2 d = (v.xy + mv.xy / z * v.z) * uScale / z; float n = min(length(d), 26.0 * u);
-        vGrao = clamp(aSize * 0.16 * uScale / z, 0.6 * u, 1.9 * u); float m = 8.0 * u + n * 0.5; gl_PointSize = 2.0 * m; vRisco = vec4(n > 1e-3 ? normalize(d) : vec2(1.0, 0.0), n * 0.5, m); } }`;
+        vGrao = max(0.8, clamp(aSize * 0.16 * uScale / z, 0.6 * u, 1.9 * u)); float m = max(4.0, 8.0 * u) + n * 0.5; /* (never under a point of the screen: a grain thinner than one was a square of it) */ gl_PointSize = 2.0 * m; vRisco = vec4(n > 1e-3 ? normalize(d) : vec2(1.0, 0.0), n * 0.5, m); } }`;
   // (the colours of the points are given as the eye sees them; drawn in the light of everything else — linear, through the
   // same tone curve — so they are the same straight to the screen and through the post-processing)
   const PFRAG = `varying vec4 vCol; varying float vShape; varying float vRot; varying float vFog; varying vec4 vRisco; varying float vGrao; uniform vec3 uFogC; uniform float uLit; uniform float uAdd; uniform float uFk;
@@ -285,14 +285,15 @@
           float hw = 0.46 * pow(max(1.0 - y, 0.0), 0.75) * smoothstep(0.0, 0.12, y + 0.02);
           float e = abs(x - sw) / max(hw, 1e-3) + (n - 0.5) * (0.35 + y * 1.4);
           float a = (1.0 - smoothstep(0.6, 1.0, e)) * (1.0 - smoothstep(0.62, 1.0, y + (n - 0.5) * 0.45));
+          a *= 1.0 - smoothstep(0.38, 0.49, abs(x)); // (it ends in its own tongue, never at the edge of its card: a wide one was cut by a straight line)
           if (a < 0.02) discard;
-          // (its heat: white-gold at the heart and the foot, then orange, red at the thinning edges and the tips — brighter than
-          // white only at the very heart, so the gradient shows and the glow of the high qualities still catches it)
+          // (its heat: gold at the heart and the foot, then orange, red at the thinning edges and the tips — brighter than
+          // white only at the very heart, so the gradient shows and the glow of the high qualities still catches it. A body the wall behind it hardly comes through: half seen through, by night it was the peach of the wall it lights — L-2946l)
           float h = clamp((1.0 - e) * 1.2 * (1.0 - y * 0.8) + (n - 0.5) * 0.35, 0.0, 1.0);
-          vec3 c = mix(vec3(0.5, 0.05, 0.01), vec3(1.0, 0.34, 0.04), smoothstep(0.05, 0.45, h));
-          c = mix(c, vec3(1.0, 0.8, 0.4), smoothstep(0.55, 0.95, h)) * (1.15 + h * 1.5) * uFk; // (uFk: as bright as the eye sees it, whatever the hour opened the eye to — L-2600)
+          vec3 c = mix(vec3(0.5, 0.045, 0.005), vec3(1.0, 0.25, 0.018), smoothstep(0.05, 0.45, h));
+          c = mix(c, vec3(1.0, 0.62, 0.18), smoothstep(0.58, 1.0, h)) * (1.0 + h * 1.25) * uFk; // (uFk: as bright as the eye sees it, whatever the hour opened the eye to — L-2600)
           c = mix(c, uFogC, vFog * 0.6);
-          gl_FragColor = vec4(c * a, a * (0.45 + 0.35 * h));
+          gl_FragColor = vec4(c * a, a * (0.74 + 0.2 * h));
           ${FIM}
         }` }), MAXF);
     flame.count = 0; flame.frustumCulled = false; flame.renderOrder = 4; flame.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(flame);
@@ -646,7 +647,7 @@
       // it burnt the wall white and left the table two steps off in the dark, L-2425b)
       if (ls && ls.kind === 'tocha') { const h = oculta ? 0 : facho(n, q[0], q[1], q[2], k, G.hash(Math.round(q[0] * 8) * 7 + Math.round(q[2] * 8) * 131) * 1e4 | 0, t); F3.torches++; if (!oculta) { n++; halo(q[0], q[1] + h * 0.4, q[2], 2.2 * k, 0.4, ti); } ti++;
         src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], q[0], q[1] + 0.12, q[2], ls.real || 3, 16, ls.cor, ls.tremor, q[4], 0, ls.queda || 0, 0.05]); if (oculta) continue;
-        if (G.VR() < rdt * 2.4) spawn(PA, { x: q[0], y: q[1] + h, z: q[2], vx: G.vrr(-0.03, 0.03), vy: G.vrr(0.35, 0.6), vz: G.vrr(-0.03, 0.03), life: G.vrr(1.2, 2.2), s0: 0.05, s1: 0.34, c: [0.1, 0.09, 0.085], a: 0.16, drag: 0.3, fade: 1 });
+        if (G.VR() < rdt * 9) spawn(PA, { x: q[0] + G.vrr(-0.012, 0.012), y: q[1] + h, z: q[2] + G.vrr(-0.012, 0.012), vx: G.vrr(-0.03, 0.03), vy: G.vrr(0.35, 0.6), vz: G.vrr(-0.03, 0.03), life: G.vrr(0.9, 1.8), s0: 0.04, s1: 0.24, c: [0.1, 0.09, 0.085], a: 0.05, drag: 0.3, fade: 1 }); // (many and thin, a thread: a few thick ones were two grey discs over the torch)
         if (G.VR() < rdt * 1.1) spawn(PG, { x: q[0], y: q[1] + h * 0.7, z: q[2], vx: G.vrr(-0.15, 0.15), vy: G.vrr(0.5, 1.1), vz: G.vrr(-0.15, 0.15), life: G.vrr(0.4, 0.8), s0: 0.025, s1: 0.01, c: [1, 0.7, 0.3], a: 1, sh: 4, drag: 0.5, wob: 1 });
         continue; }
       // (an oil lamp's, a candle's: the drop of light of a wick, one on every wick its model has — q[6], D-1303 —, and one soft glow round

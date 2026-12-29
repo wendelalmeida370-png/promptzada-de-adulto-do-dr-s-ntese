@@ -488,7 +488,7 @@ float m3scale(float p) {
  #endif
 `);
       if (G.Ground3D.hiU) Object.assign(sh.uniforms, G.Ground3D.hiU());
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3EYE\ncentroid varying vec3 vPC;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN; uniform int uEyeF; uniform int uEyeP;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Casca3D ? G.Casca3D.glsl() : '', G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3EYE\ncentroid varying vec3 vPC;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN; uniform int uEyeF; uniform int uEyeP;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Casca3D ? '#define CASCAON\n' + G.Casca3D.glsl() : '', G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
         .replace('#include <clipping_planes_fragment>', CUTFRAG + '#define M3SAI\n' + EYEFRAG + '#include <clipping_planes_fragment>').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float pp = vPat > 8388607.0 ? vPat : floor(vPat + 0.5); // (over 2^23 a half added to an odd number rounds to the even one beside it: the anchor of a frieze stood 2 cm off — L-2940)
         #ifdef M3SPEC
@@ -583,6 +583,11 @@ float m3scale(float p) {
             bump = -sl * ts * 0.03;
             diffuseColor.rgb *= pk;
           } else diffuseColor.rgb *= mix(vec3(0.88), pk, fade);
+          #ifdef CASCAON
+          // (a coat of lime or of stucco stands out by the palm that laid it — the hollows and the strokes of the walls inside, G.Casca3D —, and hardly by its photograph's own relief: under a torch beside it that one swelled into worms and blisters, the same on every wall of the street: L-2946e)
+          if (pp == 1.0 || pp == 36.0 || pp == 39.0) { bump *= 0.14; float pe = 1.0 - smoothstep(9.0, 20.0, length(vViewPosition));
+            if (pe > 0.0 && rC <= 0.0) { const float e = 0.012; float h0 = cAlto(puv, 1.0); bump -= vec2(cAlto(puv + vec2(e, 0.0), 1.0) - h0, cAlto(puv + vec2(0.0, e), 1.0) - h0) / e * 1.2 * pe; } }
+          #endif
           normal = normalize(normal + (viewMatrix * vec4(pt * bump.x + pb * bump.y, 0.0)).xyz * fade);
           #ifdef M3SPEC
           specularStrength = m3spec(pp) * hSpec;
@@ -635,7 +640,14 @@ float m3scale(float p) {
   B3.paneStep = () => { for (const rec of GLASS) paneSet(rec); };
   B3.panes = () => [...GLASS]; // (for the proofs: each near picture's panes — its geometry, [building, first point, past the last]…, who is dark)
   const TL = () => G.Space.TILE, HM = () => G.Space.HM;
-  const palOf = b => { const P = G.Arch && G.Arch.PAL || {}; const st = b.style || ((G.Fac.ofSet ? G.Fac.ofSet(b.set) : null) || {}).civ || 'classico'; return P[st] || P.classico || { wl: '#efe2c4', wr: '#d2c19e', base: ['#8a8478', '#6f6a60', '#a09a8e'], roof: ['#b85a3c', '#94452d', '#7a3826'], gable: '#dccba6', trim: '#6b4a30', win: '#2f3a48', door: '#5a3b25', kind: 'gable' }; };
+  // (a home is painted with the earths dug beside any town — the red one, the yellow one —, with lime and soot, or its wood is left as it came: the blue and the green of the
+  // palettes are the powders of a far trade, and the world has no source of them yet. The Greek's blue door and shutters, the turquoise of the Nile's and of the Aztec's stood on the poorest hut:
+  // D-1539b. Which of them, by the building's id. The seats of who rules, the temples and the halls of the town keep their palette: they pay the far trade)
+  const ALMAGRE = [150, 68, 48], OCRE = [180, 134, 76], CRUA = [116, 90, 64], PALT = new Map();
+  const terra = (c, st, r) => (c[0] >= c[1] && c[1] >= c[2] - 6 ? (c[0] > 1.7 * c[1] ? mixc(c, ALMAGRE, 0.7) : c) : st === 'asteca' || st === 'egipcio' ? OCRE : r < 0.5 ? ALMAGRE : r < 0.78 ? OCRE : CRUA); // (red over green over blue: an earth, a wood, a soot; a red too pure for one is the almagre)
+  function palTerra(P, st, b) { const r = hv0(b, 861), k = st + (r < 0.5 ? 0 : r < 0.78 ? 1 : 2); let q = PALT.get(k); if (q) return q; q = Object.assign({}, P);
+    for (const n of ['trim', 'trim2', 'door']) if (P[n]) q[n] = '#' + terra(rgbOf(P[n]), st, r).map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); PALT.set(k, q); return q; }
+  const palOf = b => { const P = G.Arch && G.Arch.PAL || {}; const st = b.style || ((G.Fac.ofSet ? G.Fac.ofSet(b.set) : null) || {}).civ || 'classico'; if (b.type && !NOBLE[b.type] && (P[st] || P.classico)) return palTerra(P[st] || P.classico, P[st] ? st : 'classico', b); return P[st] || P.classico || { wl: '#efe2c4', wr: '#d2c19e', base: ['#8a8478', '#6f6a60', '#a09a8e'], roof: ['#b85a3c', '#94452d', '#7a3826'], gable: '#dccba6', trim: '#6b4a30', win: '#2f3a48', door: '#5a3b25', kind: 'gable' }; };
   const styleOf = b => b.style || ((G.Fac.ofSet ? G.Fac.ofSet(b.set) : null) || {}).civ || 'classico';
   const dim = (c, f) => { const r = typeof c === 'string' ? G.hex2rgb(c) : c; return [r[0] * f, r[1] * f, r[2] * f]; };
   const rgbOf = c => (typeof c === 'string' ? G.hex2rgb(c) : c);
@@ -809,7 +821,7 @@ float m3scale(float p) {
   // (stones laid round a footing: courses from the floor down to the ground, each stone its own size and tone — the
   // house's id, not chance; the core behind them reaches below the lowest ground)
   function footing(K, x, z, sx, sz, dressed, ring, body) {
-    const P = K.P; const base = P.base || ['#8a8478', '#6f6a60', '#a09a8e']; K.footed = true; // (dressed: squared blocks in even courses, as the classical lands lay them)
+    const P = K.P; const base = P.base || ['#8a8478', '#6f6a60', '#a09a8e']; K.footed = true; // (dressed: squared blocks in even courses, as the classical lands lay them — for who can pay a mason; of the poorest home, stones of the field: portal)
     // (body: the house an annex leans on — the shell's rectangle —: on the annex's side against it no face and no stones, which
     // stood into the house below its floor, and into its cellar there: the hut#3289 of the metropole, L-492)
     const against = (px, pz) => !!body && px > body[0] + 1e-3 && px < body[2] - 1e-3 && pz > body[1] + 1e-3 && pz < body[3] - 1e-3;
@@ -929,7 +941,7 @@ float m3scale(float p) {
       if (st === 'romano' || st === 'grego' || st === 'egipcio') K.as(st === 'egipcio' ? 'stucco' : cut, () => fx(0, hh + 0.09, ww + 0.34, 0.12, 0.08, st === 'egipcio' ? (P.trim || '#2f8f8a') : stone));
       const r = K.hv(130 + k); // (what closes it, by the house's id)
       if (st === 'egipcio') K.as('beam', () => { for (const e of [-0.22, 0, 0.22]) fx(e * ww, 0, 0.035, hh, 0.04, '#5a4430', 0.06); });
-      if (st === 'romano' && K.fine && r < 0.45) K.as('iron', () => { for (const e of [-0.25, 0.25]) fx(e * ww, 0, 0.025, hh, 0.04, '#2e2c2a', 0.08); fx(0, hh * 0.5, ww, 0.025, 0.03, '#2e2c2a', 0.08); });
+      if (st === 'romano' && K.fine && r < 0.45) { const gr = grade(K); K.as(gr.pat, () => { for (const e of [-0.25, 0.25]) fx(e * ww, 0, 0.025 * gr.k, hh, 0.04, gr.col, 0.08); fx(0, hh * 0.5, ww, 0.025 * gr.k, 0.03, gr.col, 0.08); }); }
       if (st === 'asteca' && K.fine && r < 0.4) K.as('wicker', () => fx(0, hh - 0.16, ww + 0.04, 0.16, 0.16, [176, 150, 98], RV + 0.1)); // (a mat of reed, rolled up)
       // (a box of flowers under some windows of the classical and the southern towns — the house's id: geraniums, a white one)
       if (K.fine && (st === 'classico' || st === 'grego' || st === 'romano') && K.hv(120 + k) < 0.32) {
@@ -1241,18 +1253,20 @@ float m3scale(float p) {
       const gp = K.gp; const W0 = [K.x0, K.y0, K.z0]; let kk = 0;
       const blade = (p, d, len, w, sw2, tip) => { const k = kk++; const l = Math.hypot(d[0], d[1], d[2]) || 1; const X = W0[0] + p[0], Y = W0[1] + p[1], Z = W0[2] + p[2]; const a = G.hash(seed * 613 + k) * TAU;
         gp.blade(X, Y, Z, w, a, X + d[0] / l * len, Y + d[1] / l * len, Z + d[2] / l * len, tc.tuft, tip || mixc(tc.tip, tc.grass, G.hash(seed + k * 3) * 0.6), sw2); };
+      // (a bunch: a few blades a finger wide, no two of a length, from one root, the colour of the turf they grow in, some of them dry. One broad leaf every hand's breadth, all of a size and greener than the roof, was a string of paper flags: L-2945b)
+      const SECA = [150, 134, 88]; const tufo = (p, d, lo, hi, q0, ab) => { const n = 3 + Math.floor(G.hash(q0) * 3); for (let q = 0; q < n; q++) { const r = i => G.hash(q0 * 5 + q * 17 + i); blade([p[0] + rU[0] * (r(1) - 0.5) * 0.07, p[1], p[2] + rU[2] * (r(1) - 0.5) * 0.07], add(d, add(sc(rU, (r(2) - 0.5) * ab), [0, (r(3) - 0.5) * 0.3, 0])), lo + (hi - lo) * r(4) * r(5), 0.022 + 0.014 * r(6), 0.6, r(7) < 0.34 ? SECA : mixc(tc.grass, tc.tuft, 0.1 + 0.5 * r(8))); } };
       for (const sd of [-1, 1]) {
-        const ne = Math.round(2 * eu / 0.13);
-        for (let k = 0; k < ne; k++) { const hh = G.hash(seed * 31 + k * 7 + (sd > 0 ? 1 : 0)); const u = -eu + 0.08 + (2 * eu - 0.16) * (k + hh * 0.8) / ne; const p = S(u, runOf(sd) + 0.02, T * 0.9, sd); p[1] -= sagY(u);
-          blade(p, add(add(sc(tD(sd), 0.6), [0, -0.5 - hh * 0.4, 0]), sc(rU, (hh - 0.5) * 0.7)), 0.14 + 0.16 * G.hash(k * 5 + seed), 0.09, 0.8); }
+        const ne = Math.round(2 * eu / 0.17);
+        for (let k = 0; k < ne; k++) { const hh = G.hash(seed * 31 + k * 7 + (sd > 0 ? 1 : 0)), falta = G.hash(seed * 7 + Math.floor(k / 3) * 13 + (sd > 0 ? 5 : 0)); if (hh < 0.18 || falta < 0.22) continue; const u = -eu + 0.08 + (2 * eu - 0.16) * (k + hh * 0.9) / ne; const p = S(u, runOf(sd) + 0.09, T * 0.55, sd); p[1] -= sagY(u); // (over the log and down its face, in patches, with gaps)
+          tufo(p, add(sc(tD(sd), 0.34), [0, -0.8, 0]), 0.07, 0.4, seed * 3 + k * 11 + (sd > 0 ? 7 : 0), 0.7); }
         const nsf = Math.round(2 * eu * run * 0.9);
         for (let k = 0; k < nsf; k++) { const i = G.hash(seed * 17 + k * 11 + sd) * nu, j = 0.6 + G.hash(seed * 23 + k * 13 + sd) * (ns - 1.2); const i0 = Math.floor(i), j0 = Math.floor(j);
           const p = top(Math.min(nu, i0), Math.min(ns, j0), sd); const lean = add(nN(sd), add(sc(tD(sd), 0.35), sc(rU, (G.hash(k + seed) - 0.5) * 0.8)));
           for (let q = 0; q < 3; q++) blade([p[0] + (q - 1) * 0.04, p[1] - 0.02, p[2] + (q - 1) * 0.03], add(lean, [0, q * 0.2, 0]), 0.12 + 0.14 * G.hash(k * 3 + q), 0.07, 0.7); }
-        for (const e of [-1, 1]) for (let j = 1; j < ns; j++) { const p = top(e < 0 ? 0 : nu, j, sd); blade([p[0], p[1] + 0.02, p[2]], add(sc(rU, e * 0.5), add(nN(sd), [0, 0.3, 0])), 0.12 + 0.1 * G.hash(j * 7 + seed + e), 0.08, 0.7); }
+        for (const e of [-1, 1]) for (let j = 1; j < ns; j++) { const p = top(e < 0 ? 0 : nu, j, sd); tufo([p[0], p[1] + 0.02, p[2]], add(sc(rU, e * 0.5), add(nN(sd), [0, 0.3, 0])), 0.08, 0.26, j * 7 + seed + e, 0.6); }
       }
-      const nr = Math.round(2 * eu / 0.11);
-      for (let k = 0; k < nr; k++) { const u = -eu + 0.1 + (2 * eu - 0.2) * k / nr; const p = at(u, ridgeY + 0.06 - sagY(u), (G.hash(k * 3 + seed) - 0.5) * 0.18); blade(p, [(G.hash(k + seed * 5) - 0.5) * 0.7, 1, (G.hash(k * 7 + seed) - 0.5) * 0.7], 0.16 + 0.18 * G.hash(k * 11 + seed), 0.09, 0.85); }
+      const nr = Math.round(2 * eu / 0.2);
+      for (let k = 0; k < nr; k++) { if (G.hash(k * 19 + seed) < 0.2) continue; const u = -eu + 0.1 + (2 * eu - 0.2) * (k + G.hash(k * 23 + seed)) / nr; const p = at(u, ridgeY + 0.04 - sagY(u), (G.hash(k * 3 + seed) - 0.5) * 0.2); tufo(p, [(G.hash(k + seed * 5) - 0.5) * 0.5, 1, (G.hash(k * 7 + seed) - 0.5) * 0.5], 0.1, 0.42, k * 29 + seed, 0.8); }
       // (flowers on the old roofs: yellow, white, a pink thrift)
       const nf = Math.round(tc.age * 10); const FL = [[236, 206, 84], [238, 234, 220], [214, 128, 168]];
       for (let k = 0; k < nf; k++) { const sd = k % 2 ? 1 : -1; const p = top(Math.floor(G.hash(seed * 41 + k) * nu), 1 + Math.floor(G.hash(seed * 43 + k) * (ns - 2)), sd); const fc = FL[Math.floor(G.hash(k * 9 + seed) * 3)];
@@ -1375,7 +1389,7 @@ float m3scale(float p) {
       scaffold(K, x, z, sx, sz, h); return h;
     }
     // (a house stands on its own footing of stones; the halls and the yards whose things stand round them keep the plinth)
-    if (!o.plinth) footing(K, x, z, sx, sz, K.st !== 'egipcio' && K.st !== 'asteca');
+    if (!o.plinth) footing(K, x, z, sx, sz, K.st !== 'egipcio' && K.st !== 'asteca' && portal(K) > 1);
     if (K.st === 'asteca' && floors > 1 && (o.roof || P.kind) === 'flat' && !o.noRoof && !o.wall) return stepped(g, gw, K, o, x, z, sx, sz, h, floors);
     warmWalls(K, x, z, sx, sz, h, floors, o);
     // (the band under the eaves: a cornice of cut stone in two steps in the Roman and the Greek town, timber in the classical,
@@ -3309,7 +3323,8 @@ float m3scale(float p) {
       // (its wear and what lies about it are the world's — G.Atmos: drawn again when a step of them is crossed; what lies
       // about it, only where its picture has room for things — one drawn from its plan fills its lot: Props3D.yardOf)
       if (b.built && G.Atmos && G.Atmos.sig) s = (s * 5 + G.Atmos.sig(b, !!formOf(b), !fine || !(G.Props3D && G.Props3D.yardOf && G.Props3D.yardOf(b))) * 43) | 0;
-      if (G.Fachada3D) s = (s + G.Fachada3D.codigo(b) * 37) | 0; } // (what a noble front takes over it)
+      if (G.Fachada3D) s = (s + G.Fachada3D.codigo(b) * 37) | 0; // (what a noble front takes over it)
+      if (b.built && LAR[b.type]) s = (s + ferroSig(b) * 47) | 0; } // (and the metal of its hinges and grilles, the day its people learn it: D-1536c)
     // (the arches standing in this chunk: one built across the map does not change it)
     for (const a of G.S.aqueducts || []) for (let k = 0; k < a.built; k++) { const t = a.tiles[k]; if (t[0] >= x0 && t[1] >= y0 && t[0] < x0 + n && t[1] < y0 + n) s = (s + (k + 1) * 23 + (a.dead ? 5 : 0)) | 0; }
     // (a chunk with buildings or ways the body comes near is drawn again, finer — its walks of planks too; one without has
@@ -3456,7 +3471,7 @@ float m3scale(float p) {
     const f = INNER[m] || INNER.reboco; if (f[0] !== 'caiado') return [];
     const [, col, mud, feita] = innerMat(K, m); const out = feita ? [] : [[0, 0.035, dim(col, 0.5), 'caiado']]; // (feita: its bands are in its own coats — Casca3D —, and only the frieze is laid over it)
     const d = feita ? null : mud ? { h: 0.5, col: dim(col, 0.78) } : DADO[K.st]; if (d) { const h = Math.min(d.h, H * 0.4); out.push([0.035, h, d.col, 'caiado'], [h, h + 0.03, dim(d.col, 0.55), 'caiado']); }
-    const fc = FRISO[K.st]; if (fc && !mud && B3.shownIn(K.b) && H >= 2.4) { const fy = Math.min(1.95, H - 0.62); out.push([fy, fy + 0.26, fc, 'friso']); }
+    const f0 = FRISO[K.st], fc = f0 && LAR[K.b.type] ? terra(f0, K.st, hv0(K.b, 861)) : f0; if (fc && !mud && B3.shownIn(K.b) && H >= 2.4) { const fy = Math.min(1.95, H - 0.62); out.push([fy, fy + 0.26, fc, 'friso']); }
     return out;
   }
   const IWOOD = [132, 98, 66], IDARK = [98, 72, 48], ILINEN = [224, 216, 198], ISTRAW = [198, 174, 112], IIRON = [54, 52, 50], ICLAY = [178, 106, 68], ISTONE = [152, 146, 136], IASH = [72, 66, 62], ICARVAO = [52, 45, 41], IWOOL = [160, 116, 82];
@@ -3656,6 +3671,7 @@ float m3scale(float p) {
         K.as(pat, () => { for (const e of sg ? [sg] : [1, -1]) { const o = e * (t / 2 - 0.003); K.quad(P(s0, y0, o), P(s1, y0, o), P(s1, y1, o), P(s0, y1, o), col, [-tz * e, 0, tx * e]); } }); } }
   }
   // the ring of a round hut: its inner face from the floor to the eaves, open where the straight piece with the door stands
+  const redondo = pat => (typeof pat === 'number' && G.Casca3D ? G.Casca3D.redonda(pat) : pat);
   function inRing(K, plan, l) {
     const sh = plan.shell; const ri = sh.r - sh.t; const H = sh.eave - l.y; if (H <= 0) return; const [pat, col] = innerMat(K, sh.mat, l.y, H);
     const seg = plan.walls.find(w => w.kind === 'anel' && w.lv === l.lv); const n = 22; const pts = [];
@@ -3668,8 +3684,12 @@ float m3scale(float p) {
       const d = md(aA - aB); const sw = md(e - aB) < d ? d - TAU : d;
       pts.push(B); for (let k = 1; k < n; k++) pts.push(on(aB + sw * k / n)); pts.push(A);
     } else for (let k = 0; k <= n; k++) pts.push(on(TAU * k / n));
-    K.as(pat, () => { for (let k = 0; k + 1 < pts.length; k++) { const p = pts[k], q = pts[k + 1]; const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2;
-      K.quad([p[0], l.y, p[1]], [q[0], l.y, q[1]], [q[0], l.y + H, q[1]], [p[0], l.y + H, p[1]], col, [sh.cx - mx, 0, sh.cz - mz]); } });
+    // (one sheet, its light and its drawing going round without a joint: twenty flat panels showed as slices — L-2946j)
+    const m = pts[pts.length >> 1], P = []; for (let j = 0; j <= 1; j++) for (const p of pts) P.push([p[0], l.y + j * H, p[1]]);
+    K.as(redondo(pat), () => K.sheet(P, pts.length - 1, 1, col, [sh.cx - m[0], 0, sh.cz - m[1]]));
+    // (and in its masonry, seen by nobody, the face for the sun's picture of the shadows that a straight wall has — L-2909 —, up to the straw's underside: the sun came through the ring and under its eaves, L-2946k)
+    const rise = (sh.roof && sh.roof.h) || 2.4, H2 = l.y + H + rise * (1 - (ri + sh.t * 0.7) / sh.r), Q = []; for (let j = 0; j <= 1; j++) for (const p of pts) { const dx = p[0] - sh.cx, dz = p[1] - sh.cz, d = Math.hypot(dx, dz) || 1, k = (d + sh.t * 0.7) / d; Q.push([sh.cx + dx * k, j ? H2 : l.y, sh.cz + dz * k]); }
+    K.as(0, () => K.sheet(Q, pts.length - 1, 1, col, [sh.cx - m[0], 0, sh.cz - m[1]]));
   }
   // (a round as rows of the plan's cells: in each row, the cells whose middle is in it — one rectangle a row)
   function discRows(cx, cz, r) {
@@ -4276,6 +4296,9 @@ float m3scale(float p) {
     const O = G.Origem, V = G.Village; if (!b || !O || !O.forged || !V || !V.facOfSet) return null; const f = V.facOfSet(b.set), rico = G.Atmos && G.Atmos.rich ? G.Atmos.rich(b) : 1; if (!f) return null;
     if (rico >= 1 && O.forged(f, 'ferro')) return [IIRON, 'iron', 0.62, 0.04]; if (rico >= 1 && O.forged(f, 'bronze')) return [[146, 108, 58], 'bronze', 0.5, 0.045]; return O.matOK(f, 'couro') ? [[98, 66, 42], 'leather', 0.22, 0.085] : [[158, 130, 88], 'rope', 0.14, 0.06];
   }
+  // (what the metal of a people says of its homes, a small number, kept a day: nothing asked twice while a town is drawn)
+  const FESIG = new Map(); let feDia = -1; G.worldHooks.push(() => { FESIG.clear(); feDia = -1; });
+  function ferroSig(b) { const O = G.Origem, V = G.Village; if (!O || !O.forged || !V || !V.facOfSet) return 0; if (feDia !== G.S.day) { feDia = G.S.day; FESIG.clear(); } const f = V.facOfSet(b.set) || 0; let k = FESIG.get(f); if (k === undefined) FESIG.set(f, k = f ? (O.forged(f, 'ferro') ? 1 : 0) + (O.forged(f, 'bronze') ? 2 : 0) + (O.matOK(f, 'couro') ? 4 : 0) : 0); return k; }
   function leafParts(w, h, col, fer) {
     const lw = w - 0.03, lh = h - 0.02; const out = [[lw / 2 + 0.015, 0.01, 0, lw, lh, 0.05, col, 'plankV']];
     for (const y of [0.25, lh / 2, lh - 0.35]) out.push([lw / 2 + 0.015, y, 0.04, lw - 0.1, 0.1, 0.03, dim(col, 0.85), 'plankH']);
@@ -4543,9 +4566,11 @@ float m3scale(float p) {
   function leafModel(w, h, K, look, lod) {
     const MV = G.Movel3D; if (!MV || !look || !G.Mesh3D) return null; const p = MV.pick('folha', look.civ, 1, 0.14, 2); if (!p) return null;
     const name = lod ? p.lod1 : p.name; const g = R3.Geo(); const door = pinta(K, (K.P && K.P.door) || '#5a3b25');
-    const sx = (w - 0.03) / 0.97, sy = (h - 0.02) / 1.98; const m = R3.mat(w / 2, 0.01 - 0.01 * sy, 0, 0, sx, sy, 1).clone();
+    const sx = (w - 0.03) / 0.97, sy = (h - 0.02) / 1.98; const m = R3.mat(w / 2, 0.01 - 0.01 * sy, 0, 0, sx, sy, 1).clone(), fe = ferragemOf(K.b);
     for (const pt of MV.parts(p.name)) { const geo = G.Mesh3D.part(name, pt); const pp = MV.paint(pt, look, 7); if (!geo || !pp) continue;
-      const col = pt === 'madeira' ? rgbOf(door) : pt === 'madeira2' ? dim(door, 0.78) : pp.c; g.pat = PAT[pp.p] || 0; g.put(geo, m, K.c(col)); }
+      const col = pt === 'madeira' ? rgbOf(door) : pt === 'madeira2' ? dim(door, 0.78) : fe && (pt === 'ferro' || pt === 'bronze') ? fe[0] : pp.c; g.pat = PAT[fe && (pt === 'ferro' || pt === 'bronze') ? fe[1] : pp.p] || 0; g.put(geo, m, K.c(col)); }
+    // (its two hinges, on both its faces, of what the house has — the street's leaf has them, and near to, the modelled one had none, or iron nobody forged: D-1536c)
+    if (fe) for (const [x, y, , a, b, , c, pat] of leafParts(w, h, door, fe).slice(-2)) for (const z of [-1, 1]) { g.pat = PAT[pat] || 0; g.put(SH.box, R3.mat(x, y, z * 0.045, 0, a, b, 0.034), K.c(c)); }
     g.pat = 0; return g.empty ? null : g;
   }
   B3.leafModel = leafModel; // (for the proofs)
@@ -4682,7 +4707,7 @@ float m3scale(float p) {
     return { pat: OUTPAT[m] || 'plaster', col: rgbOf(col), mat: m, frame: m === 'enxaimel' };
   }
   // (the homes; the walls that are limed; and the brick the work of a building took in the place of its stone — b.brick, D-075, kept from its foundation —, where who lives there could pay to show it: the corners, over the door, the foot of the wall)
-  const LAR = { hut: 1, house: 1, sobrado: 1, insula: 1, quarteirao: 1 }, CAIADA = { 'adobe-caiado': 1, 'adobe-estuque': 1, reboco: 1 }, TIJ = { tijolo: [168, 106, 82], adobe: [186, 152, 112] }, OUTFR = { enxaimel: 1 };
+  const LAR = { hut: 1, house: 1, sobrado: 1, insula: 1, quarteirao: 1 }, CAIADA = { 'adobe-caiado': 1, 'adobe-estuque': 1, reboco: 1 }, TIJ = { tijolo: [168, 106, 82], adobe: [160, 157, 141] /* (over the red of the bricks' own picture, the mud of its wall dried in the sun: of its own colour it came out fired — L-2946m) */ }, OUTFR = { enxaimel: 1 };
   const tijoloOf = b => (b && b.built && b.brick && b.brick.n > 0 ? b.brick.k : '');
   const tijoloVisto = K => { const k = tijoloOf(K.b), C0 = k && LAR[K.b.type] ? cascaOf(K) : null; return C0 && C0.trato >= 2 ? TIJ[k] || TIJ.tijolo : null; }; // (its colour, or null: the foot of the wall — dressSide — is of it too)
   function tijolos(K, ctx, F, ws, ops, cuts, ya, yb) {
@@ -4696,7 +4721,11 @@ float m3scale(float p) {
   }
   // (the paint of a home's posts, frames, shutters and leaf: fresh where its street is kept, gone back to its grey wood where nobody cares for it, and thinner from the start where the family has little — G.Atmos.wear and .rich: D-1539)
   const PAU = [152, 138, 118], TINTA = [0, 0.14, 0.34, 0.56];
-  function pinta(K, col, sob) { const C0 = K.b && LAR[K.b.type] ? cascaOf(K) : null; return C0 ? mixc(col, sob || PAU, TINTA[C0.gasto] + (C0.trato === 1 ? 0.14 : 0)) : col; } // (sob: what shows under the paint where it goes — a wood's grey, a wall's lime)
+  function pinta(K, col, sob) { const C0 = K.b && LAR[K.b.type] ? cascaOf(K) : null; if (!C0) return col; const c = terra(rgbOf(col), K.st, hv0(K.b, 861)); return mixc(sob || C0.trato > 1 ? c : mixc(c, CRUA, 0.72), sob || PAU, TINTA[C0.gasto] + (C0.trato === 1 ? 0.14 : 0)); } // (sob: what shows under the paint where it goes — a wood's grey, a wall's lime; of the poorest the wood is left bare, and only a wall has its brush of earth)
+  // (what a home could pay for at its openings — G.Atmos.rich, D-1539c —: 1 a board and a beam of wood, 2 stone cut for the sill and the lintel, 3 the little gable and the second band; what is no home, as ever)
+  const portal = K => { const C0 = K.b && LAR[K.b.type] ? cascaOf(K) : null; return C0 ? C0.trato : 3; };
+  // (what bars a window: iron where the people forged it and the house could pay it, rods of wood where not. A Roman street had its grille of iron in 33 houses out of 35, and nobody had ever forged any: D-1536b)
+  const grade = K => { const O = G.Origem, V = G.Village, f = O && O.forged && V && V.facOfSet ? V.facOfSet(K.b.set) : null; return f && O.forged(f, 'ferro') && portal(K) > 1 ? { pat: 'iron', col: '#2e2c2a', k: 1 } : { pat: 'beam', col: [104, 82, 58], k: 1.5 }; };
   // (what nobody mends, on the worst of the streets and there in some houses only, by their id: a shutter gone, a board gone from a wall of planks, a prop against a side)
   const largada = (K, k) => { const C0 = LAR[K.b.type] && K.b.built ? cascaOf(K) : null; return !!C0 && C0.gasto >= 3 && C0.trato < 3 && K.hv(k) < 0.4; };
   // (the prop: a raking pole flat along a side without a street door, from its block on the ground to a pad of plank on the wall — the lot leaves a hand
@@ -4824,7 +4853,7 @@ float m3scale(float p) {
     K.body = { x, z, sx, sz, door: e ? { side, o: od, a: od[1] ? e.x - x : e.z - z, w: (e.w || 1) + 0.5 } : null, shell: true };
     const ctx = { S, byLv, l0, foot, eave, rk, flat, raised, k: 0, gw, form: !!FO };
     // the base: stones under the walls (an annex's too), or the posts of a raised floor — a form's, its own plinth
-    if (raised) stilts(K, ctx, R); else if (!FO) { footing(K, x, z, sx, sz, K.st !== 'egipcio' && K.st !== 'asteca', true); for (const a of sh.annex || []) footing(K, (a.r[0] + a.r[2]) / 2, (a.r[1] + a.r[3]) / 2, a.r[2] - a.r[0], a.r[3] - a.r[1], false, true, R); }
+    if (raised) stilts(K, ctx, R); else if (!FO) { footing(K, x, z, sx, sz, K.st !== 'egipcio' && K.st !== 'asteca' && portal(K) > 1, true); for (const a of sh.annex || []) footing(K, (a.r[0] + a.r[2]) / 2, (a.r[1] + a.r[3]) / 2, a.r[2] - a.r[0], a.r[3] - a.r[1], false, true, R); }
     // the sides — the shell's from its foot to the eaves (where an annex stands against one, from its lean-to up) — and the
     // annexes' own, and their lean-tos; where the court comes out to a side — the palace of six's, open to its front —, none
     // there: the court's front is its own (the form's screen of columns, the pylon's wall, the palisade)
@@ -5082,13 +5111,15 @@ float m3scale(float p) {
     if (framed || st === 'nordico') K.as('jamb', () => { const fw = st === 'asteca' ? 0.13 : 0.09;
       fx(0, -0.08, ww + 0.2, 0.08, 0.05, fc, 0.025); fx(0, hh, ww + 0.2, 0.09, 0.05, fc, 0.025); fx(-ww / 2 - fw / 2, 0, fw, hh, 0.05, fc, 0.025); fx(ww / 2 + fw / 2, 0, fw, hh, 0.05, fc, 0.025);
       if ((st === 'classico' || st === 'grego') && !(G.Fachada3D && G.Fachada3D.nua(K.b))) fx(0, 0, 0.05, hh, 0.04, fc, -0.03); }); // (a noble front has a lattice of its own: L-2550)
-    if (st !== 'nordico') K.as(cut, () => fx(0, -0.14, ww + 0.3, 0.08, 0.2, stone, 0.06));
-    if (st === 'romano' || st === 'grego' || st === 'egipcio') K.as(st === 'egipcio' ? 'stucco' : cut, () => fx(0, hh + 0.09, ww + 0.34, 0.12, 0.08, st === 'egipcio' ? (P.trim || '#2f8f8a') : stone, 0.04));
+    const po = portal(K), viga = mixc(PAU, CRUA, 0.6), rico = po > 1; // (of the poorest, the sill is a board and the lintel a beam)
+    if (st !== 'nordico') K.as(rico ? cut : 'beam', () => fx(0, rico ? -0.14 : -0.13, ww + (rico ? 0.3 : 0.18), rico ? 0.08 : 0.05, rico ? 0.2 : 0.14, rico ? stone : viga, 0.06));
+    if (st === 'romano' || st === 'grego' || st === 'egipcio') K.as(!rico ? 'beam' : st === 'egipcio' ? 'stucco' : cut, () => fx(0, hh + 0.09, ww + (rico ? 0.34 : 0.26), rico ? 0.12 : 0.09, 0.08, !rico ? viga : st === 'egipcio' ? pinta(K, P.trim || '#b8452f', P.wl) : stone, 0.04));
     const r = K.hv(130 + k);
     if (st === 'egipcio') K.as('beam', () => { for (const e of [-0.22, 0, 0.22]) fx(e * ww, 0, 0.035, hh, 0.04, '#5a4430', -0.03); });
     // (the bars of a jail's windows, three up and one across — the god's —; now and then a Roman street's grille)
-    if (K.b.type === 'cadeia') K.as('iron', () => { for (const e of [-0.25, 0, 0.25]) fx(e * ww, 0, 0.03, hh, 0.04, '#2e2c2a', -0.03); fx(0, hh * 0.5, ww, 0.03, 0.03, '#2e2c2a', -0.03); });
-    else if (st === 'romano' && K.fine && r < 0.45) K.as('iron', () => { for (const e of [-0.25, 0.25]) fx(e * ww, 0, 0.025, hh, 0.04, '#2e2c2a', -0.03); fx(0, hh * 0.5, ww, 0.025, 0.03, '#2e2c2a', -0.03); });
+    const gr = grade(K);
+    if (K.b.type === 'cadeia') K.as(gr.pat, () => { for (const e of [-0.25, 0, 0.25]) fx(e * ww, 0, 0.03 * gr.k, hh, 0.04, gr.col, -0.03); fx(0, hh * 0.5, ww, 0.03 * gr.k, 0.03, gr.col, -0.03); });
+    else if (st === 'romano' && K.fine && r < 0.45) K.as(gr.pat, () => { for (const e of [-0.25, 0.25]) fx(e * ww, 0, 0.025 * gr.k, hh, 0.04, gr.col, -0.03); fx(0, hh * 0.5, ww, 0.025 * gr.k, 0.03, gr.col, -0.03); });
     if (st === 'asteca' && K.fine && r < 0.4) K.as('wicker', () => fx(0, hh - 0.16, ww + 0.04, 0.16, 0.16, [176, 150, 98], 0.09));
     if (K.fine && !formed && (st === 'classico' || st === 'grego' || st === 'romano') && K.b.type !== 'cadeia' && K.hv(120 + k) < 0.32 && hh < 1.4) {
       K.as('jamb', () => fx(0, -0.36, ww + 0.08, 0.2, 0.2, dim(fc, 0.9), 0.12));
@@ -5111,21 +5142,21 @@ float m3scale(float p) {
   function doorDress(K, ctx, F, q) {
     const P = K.P, st = K.st; const dw = q.u1 - q.u0, dh = q.y1 - q.y0, y = q.y0;
     const bx = (a, yy, n, wa, hy, wn, col) => { const c = F.P(q.uc + a, yy, n); K.box(c[0], c[1], c[2], F.ax ? wa : wn, hy, F.ax ? wn : wa, col); };
-    const tr = pinta(K, P.trim || '#6b4a30'); const stone = P.base ? P.base[2] : '#a09a8e'; const cut = st === 'grego' ? 'marble' : st === 'romano' ? 'ashlar' : st === 'egipcio' ? 'sandstone' : 'stone';
+    const tr = pinta(K, P.trim || '#6b4a30'), po = portal(K); const stone = P.base ? P.base[2] : '#a09a8e'; const cut = st === 'grego' ? 'marble' : st === 'romano' ? 'ashlar' : st === 'egipcio' ? 'sandstone' : 'stone';
     // (a noble front has its own portal: no plain posts, lintel or little gable over it — L-2573)
     if (G.Fachada3D && G.Fachada3D.nua(K.b)) { /* the front's */ } else if (st === 'nordico') { const wd = nordWood(K).dark; K.as('beam', () => { for (const s2 of [-1, 1]) bx(s2 * (dw / 2 + 0.08), y, 0.06, 0.16, dh + 0.1, 0.12, wd); bx(0, y + dh, 0.07, dw + 0.4, 0.18, 0.14, wd); }); }
     else {
-      const sl = st === 'romano' || st === 'grego' || st === 'egipcio' || st === 'asteca';
+      const sl = po > 1 && (st === 'romano' || st === 'grego' || st === 'egipcio' || st === 'asteca');
       K.as('beam', () => { for (const s2 of [-1, 1]) bx(s2 * (dw / 2 + 0.07), y, 0.07, 0.14, dh, 0.14, tr); });
       if (!(K.fine && tijoloOf(K.b) === 'tijolo' && tijoloVisto(K))) K.as(sl ? (st === 'asteca' ? 'stucco' : cut) : 'beam', () => bx(0, y + dh, 0.08, dw + 0.42, 0.2, 0.18, sl ? (st === 'asteca' ? tr : stone) : tr)); // (none where the brick makes its flat arch over the door: tijolos)
-      if (st === 'classico' && y < 0.3 && K.hv(26) < 0.6 && q.y1 + 0.9 < ctx.eave) { const D2 = (a, yy, n) => F.P(q.uc + a, yy, n); const yb = y + dh + 0.36, dep = 0.62, wdt = dw + 0.7;
+      if (st === 'classico' && po > 1 && y < 0.3 && K.hv(26) < 0.6 && q.y1 + 0.9 < ctx.eave) { const D2 = (a, yy, n) => F.P(q.uc + a, yy, n); const yb = y + dh + 0.36, dep = 0.62, wdt = dw + 0.7;
         K.as('beam', () => { for (const s2 of [-1, 1]) K.bar(D2(s2 * (wdt / 2 - 0.1), yb - 0.45, 0.03), D2(s2 * (wdt / 2 - 0.1), yb + 0.02, dep - 0.08), [0, 0.07, 0], F.ax ? [0.06, 0, 0] : [0, 0, 0.06], tr); bx(0, yb - 0.03, dep / 2, wdt - 0.1, 0.03, dep, dim(tr, 0.8)); });
         const c0 = D2(0, yb, dep / 2); K.as('tile', () => K.gable(c0[0], c0[1], c0[2], F.ax ? wdt : dep + 0.1, 0.4, F.ax ? dep + 0.1 : wdt, (P.roof && P.roof[1]) || '#94452d', F.ax)); }
-      if (st === 'romano') K.as('stone', () => { for (const s2 of [-1, 1]) { const a = s2 * (dw / 2 + 0.28); const A = F.P(q.uc + a, y + dh + 0.22, 0.13), B = F.P(q.uc, y + dh + 0.58, 0.13); const da = -a, dy = 0.36, l = Math.hypot(da, dy);
+      if (st === 'romano' && po > 2) K.as('stone', () => { for (const s2 of [-1, 1]) { const a = s2 * (dw / 2 + 0.28); const A = F.P(q.uc + a, y + dh + 0.22, 0.13), B = F.P(q.uc, y + dh + 0.58, 0.13); const da = -a, dy = 0.36, l = Math.hypot(da, dy);
         K.bar(A, B, [F.ax ? -dy / l * 0.12 : 0, da / l * 0.12, F.ax ? 0 : -dy / l * 0.12], [F.o[0] * 0.12, 0, F.o[1] * 0.12], stone); } });
-      if (st === 'grego' && ctx.gw && q.y1 + 0.5 < ctx.eave) { const c = F.P(q.uc, y + dh + 0.24, 0.03), a = dw * 0.36; ctx.gw.put(SH.box, R3.mat(K.x0 + c[0], K.y0 + c[1], K.z0 + c[2], F.ax ? 0 : Math.PI / 2, a * 2, 0.2, 0.05), '#2a3440');
+      if (st === 'grego' && po > 1 && ctx.gw && q.y1 + 0.5 < ctx.eave) { const c = F.P(q.uc, y + dh + 0.24, 0.03), a = dw * 0.36; ctx.gw.put(SH.box, R3.mat(K.x0 + c[0], K.y0 + c[1], K.z0 + c[2], F.ax ? 0 : Math.PI / 2, a * 2, 0.2, 0.05), '#2a3440');
         if (K.fine) K.as('jamb', () => { for (const s2 of [-1, 1]) { bx(s2 * (a + 0.03), y + dh + 0.2, 0.05, 0.07, 0.28, 0.1, tr); bx(0, y + dh + (s2 < 0 ? 0.19 : 0.43), 0.05, a * 2, 0.06, 0.1, tr); } for (const e of [-0.5, 0, 0.5]) bx(e * a, y + dh + 0.24, 0.058, 0.035, 0.2, 0.03, tr); }); } // (a light over the door: a hole in its frame, with its bars of wood — bare, it hung there as a black board)
-      if (st === 'asteca') K.as('stucco', () => { bx(0, y + dh + 0.2, 0.1, dw + 0.7, 0.14, 0.2, pinta(K, P.trim2 || '#2fae8f')); bx(0, y + dh + 0.34, 0.1, dw + 0.25, 0.1, 0.2, tr); });
+      if (st === 'asteca' && po > 1) K.as('stucco', () => { bx(0, y + dh + 0.2, 0.1, dw + 0.7, 0.14, 0.2, pinta(K, P.trim2 || '#2fae8f', P.wl)); if (po > 2) bx(0, y + dh + 0.34, 0.1, dw + 0.25, 0.1, 0.2, pinta(K, P.trim || '#b33a2a', P.wl)); });
     }
     // (the step: down to the ground before the door — no further out than a hand past the lot): Space's reckoning, the one the
     // feet go up (Space.doorFlight; L-163)
@@ -5138,7 +5169,7 @@ float m3scale(float p) {
   // a flat roof: its own top), the timbers of a half-timbered storey, the north's corner posts, sill and plate — all of it a
   // hand out of the face, broken where an opening is
   function dressSide(K, ctx, F, ws, ops, ya, yb, main, covers) {
-    const P = K.P, st = K.st; const S = ctx.S; const wc = outStuff(K, S, null).col; const tr = pinta(K, P.trim || '#6b4a30');
+    const P = K.P, st = K.st; const S = ctx.S; const wc = outStuff(K, S, null).col; const tr = pinta(K, P.trim || '#6b4a30'), po = portal(K), muro = c => pinta(K, c, P.wl); // (muro: a band brushed on the wall itself, earth on lime)
     const gaps = ops.map(q => [q.u0 - 0.03, q.y0, q.u1 + 0.03, q.y1]).concat(covers || []);
     const band = (y0, hy, d, col, pat, pad) => { if (y0 + hy <= ya + 1e-3 || y0 >= yb) return; const spans = cutRect([F.u0 - pad, Math.max(ya, y0), F.u1 + pad, Math.min(yb, y0 + hy)], gaps);
       K.as(pat, () => { for (const r of spans) { if (r[2] - r[0] < 0.04 || r[3] - r[1] < 0.01) continue;
@@ -5152,20 +5183,21 @@ float m3scale(float p) {
       if (main && K.fine && largada(K, 750 + 'NESW'.indexOf(F.sd))) { const w2 = 0.19, h2 = Math.min(1.5, yb - ya - 0.7), y0 = ya + 0.3, u = [0.24, 0.76, 0.5, 0.12, 0.88].map(f => F.u0 + (F.u1 - F.u0) * f).find(a => a > F.u0 + 0.35 && a < F.u1 - 0.35 && !ops.some(q => q.u0 < a + 0.4 && q.u1 > a - 0.4)); // (a board gone, two slats nailed over the gap)
         if (u !== undefined && h2 > 0.6) { K.as('beam', () => K.quad(F.P(u - w2 / 2, y0, 0.012), F.P(u + w2 / 2, y0, 0.012), F.P(u + w2 / 2, y0 + h2, 0.012), F.P(u - w2 / 2, y0 + h2, 0.012), dim(wd, 0.34), F.out)); K.as('plankH', () => { for (const [f, r] of [[0.24, 0.05], [0.7, -0.06]]) { const A = F.P(u - 0.24, y0 + h2 * f - r, 0.03), B = F.P(u + 0.24, y0 + h2 * f + r, 0.03); K.bar(A, B, [0, 0.11, 0], [F.o[0] * 0.03, 0, F.o[1] * 0.03], [150, 124, 90]); } }); } }
     } else if (main && tijoloVisto(K)) band(ya, 0.42, 0.04, tijoloVisto(K), 'brick', 0.04); // (the foot of the wall in the brick the work took in the place of its stone)
-    else if (!frameAll && (st === 'grego' || st === 'romano' || st === 'classico')) band(ya, 0.42, 0.04, base[1], stuff(K.b).base === 'marble' || stuff(K.b).base === 'ashlar' ? stuff(K.b).base : 'stone', 0.04);
-    else if (st === 'egipcio') band(ya, 0.36, 0.05, base[1] || '#cdb98f', 'sandstone', 0.05);
-    else if (st === 'asteca') { band(ya, 0.5, 0.03, pinta(K, P.trim2 || '#2fae8f'), 'stucco', 0.03); band(ya + 0.5, 0.08, 0.025, tr, 'stucco', 0.025); }
+    else if (!frameAll && (st === 'grego' || st === 'romano' || st === 'classico')) band(ya, 0.42, 0.04, base[1], po > 1 && (stuff(K.b).base === 'marble' || stuff(K.b).base === 'ashlar') ? stuff(K.b).base : 'stone', 0.04);
+    else if (st === 'egipcio') band(ya, po > 1 ? 0.36 : 0.24, 0.05, po > 1 ? base[1] || '#cdb98f' : dim(wc, 0.8), po > 1 ? 'sandstone' : 'mud', 0.05);
+    else if (st === 'asteca') { band(ya, 0.5, 0.03, muro(P.trim2 || '#2fae8f'), 'stucco', 0.03); if (po > 1) band(ya + 0.5, 0.08, 0.025, muro(P.trim || '#b33a2a'), 'stucco', 0.025); }
     // (the bands of the storeys over the first)
     for (const l of [...new Set(ws.map(w => w.lv))].map(v => ctx.byLv.get(v)).filter(l => l && l !== ctx.l0 && l.y > ya + 0.5)) {
       const yj = l.y - (l.slab || 0);
       if (st === 'grego' || st === 'romano') band(yj - 0.06, 0.16, 0.05, dim(wc, 0.86), outStuff(K, S, null).pat, 0.05);
-      else if (st === 'asteca') band(yj - 0.04, 0.24, 0.05, P.trim || '#b33a2a', 'stucco', 0.05);
+      else if (st === 'asteca') band(yj - 0.04, 0.24, 0.05, muro(P.trim || '#b33a2a'), 'stucco', 0.05);
       else band(yj - 0.06, 0.24, 0.07, st === 'nordico' ? nordWood(K).dark : tr, 'beam', 0.07);
     }
     // (the cornice under the eaves of a pitched roof)
     if (main && !ctx.flat) {
-      if (st === 'romano' || st === 'grego') { const cs = base[2]; const cp = st === 'grego' ? 'marble' : 'ashlar'; band(yb - 0.24, 0.13, 0.06, cs, cp, 0.06); band(yb - 0.11, 0.11, 0.14, dim(cs, 0.95), cp, 0.14); }
-      else if (st !== 'nordico') band(yb - 0.2, 0.2, 0.06, st === 'egipcio' ? (P.trim || '#2f8f8a') : tr, st === 'egipcio' ? 'stucco' : 'beam', 0.06);
+      if (po < 2 && st !== 'nordico' && st !== 'classico') band(yb - 0.13, 0.13, 0.05, st === 'egipcio' ? dim(wc, 0.88) : tr, st === 'egipcio' ? 'mud' : 'beam', 0.05); // (of the poorest, the plate the rafters stand on, and no cornice cut of stone)
+      else if (st === 'romano' || st === 'grego') { const cs = base[2]; const cp = st === 'grego' ? 'marble' : 'ashlar'; band(yb - 0.24, 0.13, 0.06, cs, cp, 0.06); band(yb - 0.11, 0.11, 0.14, dim(cs, 0.95), cp, 0.14); }
+      else if (st !== 'nordico') band(yb - 0.2, 0.2, 0.06, st === 'egipcio' ? muro(P.trim || '#b8452f') : tr, st === 'egipcio' ? 'stucco' : 'beam', 0.06);
     }
     // (the half-timber: posts at the ends and by each opening, the sill and the plate of each storey, a brace in each wide panel)
     for (const [b0, b1, sf] of stuffBands(K, ctx, ws, ya, yb)) {
@@ -5439,7 +5471,7 @@ float m3scale(float p) {
       K.quad([p[0], 0, p[2]], [q[0], 0, q[2]], on(TAU * (k + 1) / N2, r, 0), on(TAU * k / N2, r, 0), dim(base[1], 0.86), UP); } });
     // (the wall: a smooth ring, darker where the rain splashes at its foot)
     { const pts = []; for (let j = 0; j <= 1; j++) for (let i = 0; i <= N2; i++) { const a = a0 + sw * i / N2; pts.push(on(a, r, j ? eave : 0)); }
-      const am = a0 + sw * (N2 >> 1) / N2; K.as(typeof st.pat === 'number' ? st.pat : rodaPat(PAT[st.pat] || 0, r), () => K.sheet(pts, N2, 1, (X, Y) => { const f = 0.78 + 0.22 * G.clamp((Y - K.y0) / 0.7, 0, 1); return qc([st.col[0] * f, st.col[1] * f, st.col[2] * f]); }, [Math.cos(am), 0, Math.sin(am)])); }
+      const am = a0 + sw * (N2 >> 1) / N2; K.as(typeof st.pat === 'number' ? redondo(st.pat) : rodaPat(PAT[st.pat] || 0, r), () => K.sheet(pts, N2, 1, (X, Y) => { const f = 0.78 + 0.22 * G.clamp((Y - K.y0) / 0.7, 0, 1); return qc([st.col[0] * f, st.col[1] * f, st.col[2] * f]); }, [Math.cos(am), 0, Math.sin(am)])); }
     if (seg && F) sideFace(g, gw, K, ctx, F, 0, Math.min(eave, l0.y + (seg.h || eave)), [], false);
     // (the straw: a cone from a hand past the wall at the eaves up to the top, its edge thick, its underside, the knot)
     const th = rgbOf((P.thatch && P.thatch[0]) || '#c8a85a'), th2 = rgbOf((P.thatch && P.thatch[1]) || '#a3843f'); const R0 = r + 0.45, T = 0.35;
@@ -5593,7 +5625,7 @@ float m3scale(float p) {
   B3.lumeDe = function (b, p) {
     const CA = G.Casca3D, In = G.Interiors, sh = p.shell, fogos = [], vias = []; if (!CA || !sh || sh.kind === 'aberta') return { fogos, vias }; const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = G.Space.plinth(b).y0, w = b.built ? wornBy(b) : null, anos = w ? Math.min(1, 0.64 + 0.12 * w.ageLv) : 0.8; // (by its years: a first winter already smokes a wall, a house of many is black over its fire)
     for (const it of p.items) { const F = CA.FUMO[it.kind], m = p.rooms[it.room], l = p.levels.find(q => q.lv === it.lv); if (!F || !m || m.open || !l) continue; const cima = p.levels.some(q => q.lv === it.lv + 1 && (q.kind === 'andar' || q.kind === 'terraco')) || !sh.roof || sh.roof.kind === 'plano';
-      fogos.push([X0 + it.x, Y0 + l.y + (it.y || 0) + F[2], Z0 + it.z, Y0 + (cima ? l.y + l.h + 0.04 : sh.eave + sh.roof.h + 0.1), F[0] * anos, F[1]]);
+      fogos.push([X0 + it.x, Y0 + l.y + (it.y || 0) + F[2], Z0 + it.z, Y0 + (cima ? l.y + l.h + 0.04 : sh.eave + sh.roof.h + 0.1), F[0] * anos, F[1], X0 + m.r[0], Z0 + m.r[1], X0 + m.r[2], Z0 + m.r[3]]); // (and the room it is in: the smoke goes through no wall, L-2948b)
       if (vias.length || it.lv !== (p.entryLv || 0)) continue; const s = (it.spots || [])[0], w = s && In.pathIn(b, { b, lv: it.lv, x: s.x, z: s.z, y: 0, ry: 0, use: '', item: null, it: null, q: -1 });
       if (w) for (let i = 1; i < w.pts.length; i++) { const u = w.pts[i - 1], v = w.pts[i]; if (u[2] === it.lv && v[2] === it.lv) vias.push([X0 + u[0], Z0 + u[1], X0 + v[0], Z0 + v[1]]); } }
     return { fogos, vias };

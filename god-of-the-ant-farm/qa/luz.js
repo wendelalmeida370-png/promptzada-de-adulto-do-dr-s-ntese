@@ -27,7 +27,7 @@
 //  l13 o que está a céu aberto é da rua: o meio de cada pátio e terreiro que a planta marca aberto (sem andar por cima), e o vão do portão
 //      entre ele e a rua, fora do volume — nos seis povos e nos três tamanhos dos templos também (o pátio ficava preto: L-2566)
 //  l14 a sala que as próprias paredes iluminam (L-2634): assada com e sem essa luz, em cada planta — a sala sem abertura nenhuma igual, byte a
-//      byte; a que tem janelas nunca mais escura, e a luz a mais nunca além do teto dela (L.SALA); a que já era clara, igual no meio; e, nos
+//      byte; a que tem janelas nunca mais escura, e a luz a mais nunca além do teto dela (L.ceuTeto: L.SALA, e mais numa sala pequena); a que já era clara, igual no meio; e, nos
 //      palácios da vitrine, a sala do conselho de janelas pequenas ao menos meia vez mais clara sobre a mesa
 //  l15 a vista de cada chama (D-1197, L-2586): o que cada casa da planta vê de cada uma, com todas acesas — com as portas fechadas, nada nos
 //      cômodos que um vão aberto não liga ao dela; no próprio cômodo, inteira onde a reta até ela é livre; a porta aberta deixa-a passar, e só
@@ -268,7 +268,7 @@ if (want('l14')) {
       // (by each room's own openings and its ways standing open: one with none, and none lent through a way, has nothing to spread)
       const R = L.salas(p, null, null);
       for (const m of p.rooms) { if (m.open || m.circ) continue; const q = R.find(z => z.r === m.r && z.lv === m.lv), l = p.levels.find(z => z.lv === m.lv); if (!q || !l) continue; const r = m.r; let dif = 0, menor = 0, alem = 0, meio = null;
-        for (let x = r[0] + 0.3; x < r[2] - 0.25; x += 0.45) for (let z = r[1] + 0.3; z < r[3] - 0.25; z += 0.45) for (const y of [0.4, 0.95, 1.8]) { if (y > (m.h || l.h || 2.6) - 0.3) continue; const A = L.sample(v0, x, l.y + y, z), B = L.sample(v1, x, l.y + y, z); if (!A || !B || A.dentro < 0.99 || naParede(p, l.lv, x, z, v0.vs)) continue; const d = B.rebate - A.rebate; dif = Math.max(dif, Math.abs(d)); menor = Math.min(menor, d); if (B.rebate > Math.max(A.rebate, T0) + 0.012) alem++; maior = Math.max(maior, d); }
+        for (let x = r[0] + 0.3; x < r[2] - 0.25; x += 0.45) for (let z = r[1] + 0.3; z < r[3] - 0.25; z += 0.45) for (const y of [0.4, 0.95, 1.8]) { if (y > (m.h || l.h || 2.6) - 0.3) continue; const A = L.sample(v0, x, l.y + y, z), B = L.sample(v1, x, l.y + y, z); if (!A || !B || A.dentro < 0.99 || naParede(p, l.lv, x, z, v0.vs)) continue; const d = B.rebate - A.rebate; dif = Math.max(dif, Math.abs(d)); menor = Math.min(menor, d); if (B.rebate > Math.max(A.rebate, L.ceuTeto(q.A)) + 0.012) alem++; /* (a small room's walls give back more: L-2946h) */ maior = Math.max(maior, d); }
         const c = [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2], A = L.sample(v0, c[0], l.y + 0.95, c[1]), B = L.sample(v1, c[0], l.y + 0.95, c[1]); if (A && B && A.dentro > 0.9) meio = [lum(A), lum(B)];
         if (q.k <= 1e-4) { cegas++; if (dif > 0.012) bad.push(`${tag} ${m.fn}${m.lv}: sem abertura, mudou ${dif.toFixed(3)}`); } else { comJan++; if (menor < -0.006) bad.push(`${tag} ${m.fn}${m.lv}: mais escura ${menor.toFixed(3)}`); if (alem) bad.push(`${tag} ${m.fn}${m.lv}: ${alem} pontos além do teto`); }
         if (meio && meio[0] > 0.9) { claras++; if (Math.abs(meio[1] - meio[0]) > 0.03) bad.push(`${tag} ${m.fn}${m.lv}: era clara, mudou ${meio.map(z => z.toFixed(2)).join('→')}`); } } }

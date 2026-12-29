@@ -331,7 +331,7 @@ IncidentLight directLight;`);
     // from a brazier is lit, not burnt white —, and the light it throws has a shoulder: twice as near is brighter, never past what the eye
     // still reads as marble — L-2598. And so is whoever stands in it, and each thing of it that is not of that material: the hands of who
     // prays over the altar's flame were two white gloves, L-2673)
-    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g, UNROLLED_LOOP_INDEX, gxWP, gxNW );\n\t\tif ( gxTetoK > 0.5 ) { vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }\n\t\telse if ( gxTetoK > 0.001 ) { vec3 ncL = pointLight.position - geometryPosition; float ncD = dot( ncL, ncL ); directLight.color *= ncD * ( 1.0 + 1.6 * gxTetoK ) / ( ncD + 2.0 * gxTetoK ); float ncM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + ncM * ncM * 0.35 * gxTetoK ); }');
+    rep('lights_fragment_begin', 'getPointLightInfo( pointLight, geometryPosition, directLight );', 'getPointLightInfo( pointLight, geometryPosition, directLight ); directLight.color *= gxLampK( gxLamp[ i ], gxIn, gxVS, gxOut, gxV.g, UNROLLED_LOOP_INDEX, gxWP, gxNW );\n\t\tif ( gxTetoK > 0.5 ) { vec3 nbL = pointLight.position - geometryPosition; float nbD = dot( nbL, nbL ); directLight.color *= nbD / ( nbD + 0.8 ); float nbM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + nbM * nbM * 0.3 ); }\n\t\telse if ( gxTetoK > 0.001 ) { vec3 ncL = pointLight.position - geometryPosition; float ncD = dot( ncL, ncL ); directLight.color *= gxTeto.w * ncD * ( 1.0 + 1.6 * gxTetoK ) / ( ncD + 2.0 * gxTetoK ); float ncM = max( directLight.color.r, max( directLight.color.g, directLight.color.b ) ); directLight.color *= inversesqrt( 1.0 + ncM * ncM * 0.35 * gxTetoK ); }');
     rep('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= gxKS;');
     // (what lights a ceiling is the room's own floor, lit by the same openings — not the land out of doors, whose bounce is the sun's on the
     // ground and dies with the afternoon: from two o'clock on every ceiling went black under a hall still full of day. A noble floor, of
@@ -852,11 +852,11 @@ ${GXAIR}`;
   // (the light of this hour, read only: for the tests and for what wants to match it)
   const LT = { air: [1, 1, 1], sun: [0, 0, 0], zen: [0, 0, 0], hor: [0, 0, 0], glow: [0, 0, 0], belt: [0, 0, 0], fill: [0, 0, 0], sky: [0, 0, 0], bounce: [0, 0, 0], key: [0, 0, 0] };
   R3.LT = LT;
-  let _sd = null, _md = null, _cf = null, shadowKey = '', shadowTick = 0; let lastVT = -1; let MU = null, MV = null, MQ = null, MAX = null; const MOON = {}; const DR = {}, SKY = { band: [0, 0, 0, 0], halo: [0, 0, 0, 0], shadow: [0, 0], under: [0, 0, 0] };
-  // (the eye inside: how far it opens — EYE.k over the light where it is, never past max —, how fast going into the dark and out of it)
+  let _sd = null, _md = null, _cf = null, _ol = null, shadowKey = '', shadowTick = 0; let lastVT = -1; let MU = null, MV = null, MQ = null, MAX = null; const MOON = {}; const DR = {}, SKY = { band: [0, 0, 0, 0], halo: [0, 0, 0, 0], shadow: [0, 0], under: [0, 0, 0] };
+  // (the eye inside: how far it opens — EYE.k over the light where it is, never past max; in a common house over the light of the room it looks at, up to casa, a fire weighing lume in it —, how fast going into the dark and out of it)
   // (and a little more over a page: what fills the view close by — the map of the realm under its lamps, G.Passeio — asks for it every frame it
   // is there, up to EYE.folha times; not asked, it is gone)
-  const EYE = Ce3.EYE = { k: 0.8, lo: 0.3, max: 2.0, folha: 1.35, perto: 0, fora: 0, abre: 1, pede: 0, dark: 1.1, light: 2.6, cur: 1, t: -1, at: null };
+  const EYE = Ce3.EYE = { k: 0.8, lo: 0.3, max: 2.0, casa: 3.0, lume: 0.35, sombra: 0.29, folha: 1.35, perto: 0, fora: 0, abre: 1, pede: 0, dark: 1.1, light: 2.6, cur: 1, t: -1, at: null };
   Ce3.sobreAFolha = () => { EYE.perto = 1; };
   // (and who has just come in at the door has it still closed: k = 1, not used to the place at all; 0, as used to it as one gets — asked every frame while it lasts, at the pace
   // of who asks. The photographs of the opening were taken by such an eye: js/passeio.js, L-2319v. x: and so many times wider than that eye, where the hall alive has less light
@@ -866,7 +866,7 @@ ${GXAIR}`;
   // the light of the frame: G.Ceu's light of the hour given to the lights, the dome and the air; the sun's picture of the
   // shadows over the ground round the focus. Gives the light (G.Ceu.L) — the water and the others read it
   Ce3.light = function (focus) {
-    if (!_sd) { _sd = new THREE.Vector3(); _md = new THREE.Vector3(); _cf = new THREE.Vector3(); MU = new THREE.Vector3(); MV = new THREE.Vector3(); MQ = new THREE.Quaternion(); MAX = new THREE.Vector3(); }
+    if (!_sd) { _sd = new THREE.Vector3(); _ol = new THREE.Vector3(); _md = new THREE.Vector3(); _cf = new THREE.Vector3(); MU = new THREE.Vector3(); MV = new THREE.Vector3(); MQ = new THREE.Quaternion(); MAX = new THREE.Vector3(); }
     const S = G.S; const w = S.weather; const t = S.time;
     const L = Ce().light(t, w, S.clouds ? S.clouds.length : 0, TUNE);
     for (const k in LT) { const a = L[k]; for (let q = 0; q < 3; q++) LT[k][q] = a[q]; }
@@ -949,6 +949,9 @@ ${GXAIR}`;
     // ours does; a jump of the eye is met at once. Only seen: the eye's own clock)
     { const cp = camera.position; const inn = G.Luz3D && G.Luz3D.at ? G.Luz3D.at(cp.x, cp.y, cp.z) : null; let want = 1;
       if (inn && inn.dentro > 0.5) { const lvl = Math.min(1, inn.ceu * G.Luz3D.SKY_GAIN + inn.rebate) * L.dayL + Math.min(1, inn.fogo * 0.35); want = G.clamp(EYE.k / Math.max(EYE.lo, lvl), 1, EYE.max); if (EYE.perto) want *= 1 + (EYE.folha - 1) * (want - 1) / (EYE.max - 1); } EYE.perto = 0;
+      // (in a common house it opens to the room it looks at: from the bright doorway, or from past the wall that gives way behind the body, it stayed shut to the street, and at ten in the morning the house was darker than itself by night — L-2946h)
+      camera.getWorldDirection(_ol); const pl = Math.hypot(_ol.x, _ol.z) || 1, vi = focus && G.Luz3D && G.Luz3D.olhada ? G.Luz3D.olhada(cp.x, cp.y, cp.z, _ol.x / pl, _ol.z / pl, focus) : null;
+      if (vi) { const lvl = Math.min(1, vi.ceu * G.Luz3D.SKY_GAIN + vi.rebate) * EYE.sombra * L.dayL + Math.min(1, vi.fogo * EYE.lume) * (1 - 0.75 * L.dayL), abre = G.clamp(EYE.k / Math.max(EYE.lo, lvl), 1, 1.1 + (EYE.casa - 1.1) * L.dayL); want = 1 + (abre - 1) * vi.k; } // (its share of the sky is a shade's: out in the street there is the sun over it, EYE.sombra. By night the eye is open already)
       const rdt = Math.max(0, Math.min(0.5, U.time.value - (EYE.t < 0 ? U.time.value : EYE.t))); EYE.t = U.time.value;
       const jump = EYE.at ? Math.hypot(cp.x - EYE.at[0], cp.y - EYE.at[1], cp.z - EYE.at[2]) : 1e9; EYE.at = [cp.x, cp.y, cp.z];
       EYE.cur = EYE.fora > 0 ? 1 + (want - 1) * (1 - EYE.fora) : jump > 6 ? want : EYE.cur + (want - EYE.cur) * (1 - Math.exp(-rdt * (want > EYE.cur ? EYE.dark : EYE.light)));

@@ -90,18 +90,25 @@
   C.chao = o => monta(0, CHAO, 0, lim(o.gasto, 0, 3), (o.mao | 0) & 7, 0);
   C.fora = o => monta(o.y0 || 0, CHAO, o.tijolo ? 2 : 1, lim(o.gasto, 0, 3), (o.mao | 0) & 7, 0);
   C.teto = (st, o) => monta(0, TETO, lim(o.trato, 0, 3), lim(o.gasto, 0, 3), (o.mao | 0) & 7, nPovo(st) + (o.ao ? 8 : 0));
+  // (the wall of a round house has a code of its own — the floor's free fourth —: its measure goes round with its face; by the world's two ways, each of the twenty panels of its ring began its drawing again, L-2946j. The people and half the purse stand where the
+  // height did, the hand in two bits. C.medida: how far along its wall a point is, as the shader counts it, for the proofs)
+  const RODA = C.RODA = 2.2;
+  C.redonda = code => { if (code < BASE) return code; const r = C.le(code), y = (code - BASE) % 256, m = (pv, a, g, b, h) => BASE + y + 256 * (pv + 8 * (a + 4 * (g + 4 * (b + 8 * h)))); if (r.redonda) return code; return r.que === 'parede' ? m(CHAO, 3, r.gasto, (r.mao % 4) + 4 * (r.trato % 2), nPovo(r.povo) + 8 * (r.trato >> 1)) : r.que === 'fora' ? m(CHAO, r.tijolo ? 2 : 1, r.gasto, r.mao, 1) : code; };
+  C.medida = (code, x, z, nx, nz) => { const r = C.le(code), l = Math.hypot(nx, nz) || 1; return r.redonda ? Math.atan2(nx, nz) * RODA : r.povo === 'classico' && r.trato > 0 ? (Math.abs(nx) > Math.abs(nz) ? z : x) : (-x * nz + z * nx) / l; };
   C.e = q => q >= BASE;
   C.le = code => { let q = code - BASE; const r = { y0: (q % 256) * 0.04 }; q = Math.floor(q / 256); const pv = q % 8; q = Math.floor(q / 8); r.trato = q % 4; q = Math.floor(q / 4); r.gasto = q % 4; q = Math.floor(q / 4); r.mao = q % 8; const h = Math.floor(q / 8);
-    if (pv === CHAO) { r.que = r.trato ? 'fora' : 'chao'; r.tijolo = r.trato === 2 ? 1 : 0; } else if (pv === TETO) { r.que = 'teto'; r.povo = POVOS[h % 8]; r.ao = h > 7 ? 1 : 0; } else { r.que = 'parede'; r.povo = POVOS[pv]; r.h = h ? H0 + HP * h : 0; } return r; };
+    if (pv === CHAO && r.trato === 3) { r.que = 'parede'; r.redonda = 1; r.povo = POVOS[h % 8]; r.trato = (r.mao >> 2) + 2 * (h >> 3); r.mao %= 4; r.h = H0 + HP * 2; } else if (pv === CHAO) { r.que = r.trato ? 'fora' : 'chao'; r.tijolo = r.trato === 2 ? 1 : 0; if (r.trato && h) r.redonda = 1; } else if (pv === TETO) { r.que = 'teto'; r.povo = POVOS[h % 8]; r.ao = h > 7 ? 1 : 0; } else { r.que = 'parede'; r.povo = POVOS[pv]; r.h = h ? H0 + HP * h : 0; } return r; };
   // ------------------------------ what its fire did to a house ------------------------------
   // (a hearth burns every day under the same roof: the soot climbs from it, up the wall it leans on and over what lies above it, black where it begins and thinner as it spreads; the ash lies round it; and the earth is worn from the door to it by who walks there.
   // Who draws the insides says them, in the world's metres — [x, y, z, the top of its room, how much, how wide] and [x0, z0, x1, z1] —, the insides open together: no more than these)
-  const LUMES = C.LUMES = 6, VIAS = C.VIAS = 14, LU = { a: { value: [] }, b: { value: [] }, n: { value: 0 }, v: { value: [] }, m: { value: 0 } };
+  const LUMES = C.LUMES = 6, VIAS = C.VIAS = 14, LU = { a: { value: [] }, b: { value: [] }, c: { value: [] }, n: { value: 0 }, v: { value: [] }, m: { value: 0 } }; let dito = null;
   // (each hearth: how much soot it leaves, how wide it begins, how high over the floor its smoke leaves it. Charcoal hardly smokes; an oven smokes at its mouth)
   C.FUMO = { lar: [1, 0.42, 0.25], 'lareira-redonda': [1, 0.36, 0.25], 'tres-pedras': [1, 0.34, 0.28], 'lareira-baixa': [1, 0.36, 0.2], 'fogo-canto': [1.1, 0.27, 0.28], 'fogo-chao': [1, 0.3, 0.15], 'fogo-comprido': [1, 0.5, 0.3], 'lar-redondo': [1, 0.7, 0.35],
-    'forno-cupula': [0.8, 0.28, 0.75], 'forno-barro': [0.8, 0.3, 0.9], fogareiro: [0.62, 0.22, 0.5], braseiro: [0.34, 0.2, 0.6], fogao: [0.8, 0.36, 0.85], lareira: [0.85, 0.4, 0.95], 'fogao-comal': [1, 0.36, 0.55], forno: [0.8, 0.3, 0.9] };
-  C.lumesU = THREE => { if (!LU.a.value.length) { for (let i = 0; i < LUMES; i++) { LU.a.value.push(new THREE.Vector4()); LU.b.value.push(new THREE.Vector4()); } for (let i = 0; i < VIAS; i++) LU.v.value.push(new THREE.Vector4()); } return { uLuA: LU.a, uLuB: LU.b, uLuN: LU.n, uVia: LU.v, uViaN: LU.m }; };
-  C.lumes = (F, V) => { if (!LU.a.value.length) return; LU.n.value = Math.min(F.length, LUMES); LU.m.value = Math.min(V.length, VIAS); for (let i = 0; i < LU.n.value; i++) { const q = F[i]; LU.a.value[i].set(q[0], q[1], q[2], q[3]); LU.b.value[i].set(q[4], q[5], 0, 0); } for (let i = 0; i < LU.m.value; i++) LU.v.value[i].set(...V[i]); };
+    'forno-cupula': [1.05, 0.34, 0.75], 'forno-barro': [1.05, 0.36, 0.9], fogareiro: [0.62, 0.22, 0.5], braseiro: [0.34, 0.2, 0.6], fogao: [1.25, 0.5, 0.7], lareira: [1.05, 0.46, 0.95], 'fogao-comal': [1.2, 0.42, 0.5], forno: [1.05, 0.36, 0.9] };
+  // (told before any material was made — an inside open in the first frame —, the last order is kept and laid when the shader asks for its places: it was lost, and that house had no soot till another opened, L-2948c)
+  C.lumesU = THREE => { if (!LU.a.value.length) { for (let i = 0; i < LUMES; i++) for (const k of ['a', 'b', 'c']) LU[k].value.push(new THREE.Vector4()); for (let i = 0; i < VIAS; i++) LU.v.value.push(new THREE.Vector4()); if (dito) C.lumes(dito[0], dito[1]); } return { uLuA: LU.a, uLuB: LU.b, uLuC: LU.c, uLuN: LU.n, uVia: LU.v, uViaN: LU.m }; };
+  // (F: [x, y, z of the fire, how high what closes its room is, how much it sooties, how wide, and its room: x0, z0, x1, z1 — a hand over the walls' faces])
+  C.lumes = (F, V) => { dito = [F, V]; if (!LU.a.value.length) return; LU.n.value = Math.min(F.length, LUMES); LU.m.value = Math.min(V.length, VIAS); for (let i = 0; i < LU.n.value; i++) { const q = F[i]; LU.a.value[i].set(q[0], q[1], q[2], q[3]); LU.b.value[i].set(q[4], q[5], 0, 0); LU.c.value[i].set(...(q.length > 9 ? [q[6] - 0.06, q[7] - 0.06, q[8] + 0.06, q[9] + 0.06] : [-1e6, -1e6, 1e6, 1e6])); } for (let i = 0; i < LU.m.value; i++) LU.v.value[i].set(...V[i]); };
   // ------------------------------ the shader ------------------------------
   // (every chunk of it ends in a new line, a comment only at the end of its line: rule 236)
   const lin = v => { v /= 255; return (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)).toFixed(5); }, v3 = c => `vec3(${c.map(lin).join(', ')})`, f = v => (Number.isInteger(v) ? v + '.0' : String(v));
@@ -115,7 +122,7 @@
       + tab('CA_FC', 'vec3', P => v3(P.fio ? P.fio[2] : [0, 0, 0])) + tab('CA_FY', 'vec2', P => (P.fio ? `vec2(${f(P.fio[0])}, ${f(P.fio[1])})` : 'vec2(-9.0, 0.0)'))
       + tab('CA_FU', 'vec4', P => `vec4(${v3(P.fumo[0]).slice(5, -1)}, ${f(P.fumo[1])})`) + tab('CA_ON', 'float', P => f(P.onda))
       + `const vec3 CA_B[6] = vec3[6](${POVOS.map(p => v3(C.BARRACO[p][1])).join(', ')});\n` + `const vec3 CA_CAL = ${v3([226, 217, 198])}; const vec3 CA_BARRO = ${v3([164, 134, 102])}; const vec3 CA_TERRA = ${v3(C.TERRA)};\n` + `
-uniform vec4 uLuA[${LUMES}]; uniform vec4 uLuB[${LUMES}]; uniform int uLuN; uniform vec4 uVia[${VIAS}]; uniform int uViaN;
+uniform vec4 uLuA[${LUMES}]; uniform vec4 uLuB[${LUMES}]; uniform vec4 uLuC[${LUMES}]; uniform int uLuN; uniform vec4 uVia[${VIAS}]; uniform int uViaN;
 float cH(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float cN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(cH(i), cH(i + vec2(1.0, 0.0)), f.x), mix(cH(i + vec2(0.0, 1.0)), cH(i + vec2(1.0, 1.0)), f.x), f.y); }
 // the strokes of a palm, or of a trowel: two ways that cross, a stroke half a metre long and a hand wide
@@ -138,8 +145,8 @@ vec2 cVeio(float u, float v, float id) { float n = cN(vec2(u * 9.0 + id * 3.7, v
   vec2 c = vec2(u - 0.045 - 0.05 * cH(vec2(id, 4.0)), mod(v + cH(vec2(id, 6.0)) * 2.9, 2.9) - 1.4); float no = step(0.62, cH(vec2(id, 9.0))) * (1.0 - smoothstep(0.35, 1.0, length(c * vec2(52.0, 21.0))));
   return vec2(0.84 + 0.13 * r + 0.18 * (fi - 0.5) + 0.1 * (cN(vec2(u * 5.0, v * 1.3 + id * 9.0)) - 0.5), no); }
 // the soot of the fires under this roof, at a point of a wall that looks at one, or of what lies over it: in tongues that climb
-float cFuligem(vec3 wp, vec3 pn, vec2 p) { float k = 0.0; for (int i = 0; i < ${LUMES}; i++) { if (i >= uLuN) break; vec4 a = uLuA[i], b = uLuB[i]; vec3 v = wp - a.xyz; if (wp.y > a.w || v.y < -0.12 || dot(v, pn) > 0.0) continue;
-    float w = b.y + 0.29 * max(0.0, v.y), d = dot(v.xz, v.xz) / (w * w); if (d < 9.0) k = max(k, b.x * exp(-d * 0.72) * smoothstep(-0.12, 0.26, v.y)); }
+float cFuligem(vec3 wp, vec3 pn, vec2 p) { float k = 0.0; for (int i = 0; i < ${LUMES}; i++) { if (i >= uLuN) break; vec4 a = uLuA[i], b = uLuB[i]; vec3 v = wp - a.xyz; vec4 c = uLuC[i]; if (wp.y > a.w || v.y < -0.12 || dot(v, pn) > 0.0 || wp.x < c.x || wp.z < c.y || wp.x > c.z || wp.z > c.w) continue;
+    vec2 h = v.xz - pn.xz * dot(v.xz, pn.xz) * 0.6; float w = b.y + 0.29 * max(0.0, v.y), d = dot(h, h) / (w * w); if (d < 9.0) k = max(k, b.x * exp(-d * 0.72) * smoothstep(-0.12, 0.26, v.y)); } // (h: the smoke leans on the wall it meets — how far the fire stands off it counts for less than half)
   return k > 0.0 ? min(0.93, k * (0.55 + 0.75 * cN(vec2(p.x * 4.3, p.y * 1.1 + 77.0)) + 0.4 * cN(p * vec2(13.0, 3.1) + 5.0))) : 0.0; }
 const vec3 CA_FULIGEM = vec3(0.1, 0.082, 0.072);
 // the walls of who has nothing: their light and hue over the colour of their stuff (alb), their relief — canes, reeds, wattle, field stones, logs
@@ -172,10 +179,12 @@ void cBarraco(int pv, vec2 p, float y, float H, float mao, float gasto, out vec3
 // falls on; rel: the way its face leans, along the wall and up it (or along X and Z); brilho: how much of a sheen it has
 void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, out vec3 alb, out vec2 rel, out float brilho) {
   float q = code - ${BASE}.0, f0 = mod(q, 256.0) * 0.04; q = floor(q / 256.0); int pv = int(mod(q, 8.0) + 0.5); q = floor(q / 8.0); float trato = mod(q, 4.0); q = floor(q / 4.0); float gasto = mod(q, 4.0); q = floor(q / 4.0); float mao = mod(q, 8.0), hk = floor(q / 8.0);
+  bool roda = pv == ${CHAO} && trato > 2.5; if (roda) { trato = floor(mao / 4.0) + 2.0 * floor(hk / 8.0); mao = mod(mao, 4.0); pv = int(mod(hk, 8.0) + 0.5); hk = 2.0; } else if (pv == ${CHAO} && hk > 0.5) roda = true;
+  float volta = roda ? atan(pn.x, pn.z) * ${f(RODA)} + 40.0 : 0.0; // (a round wall: C.redonda)
   rel = vec2(0.0); brilho = 0.02; float perto = 1.0 - smoothstep(9.0, 20.0, dist);
   if (pv == ${CHAO} && trato > 0.5) {
     // (the street's side of a limed wall nobody limes again: the rain's streaks, the coat eaten from the foot up along a stretch of it — to half its height where it is worst —, its lip, and under it the earth or the bricks in their courses)
-    float y = mod(wp.y - f0 + 0.5, 8.0) - 0.5; vec2 p = vec2(dot(wp, pt) + mao * 13.7, wp.y - f0); float n = cN(p * 0.7 + 3.0), r = cRisco(p), g = cN(p * 27.0), fo = clamp(dot(base, vec3(0.3, 0.5, 0.2)) / 0.62, 0.25, 1.1);
+    float y = mod(wp.y - f0 + 0.5, 8.0) - 0.5; vec2 p = vec2((roda ? volta : dot(wp, pt)) + mao * 13.7, wp.y - f0); float n = cN(p * 0.7 + 3.0), r = cRisco(p), g = cN(p * 27.0), fo = clamp(dot(base, vec3(0.3, 0.5, 0.2)) / 0.62, 0.25, 1.1);
     alb = base * (0.95 + 0.09 * n + 0.05 * (r - 0.5) + 0.04 * (g - 0.5)) * (1.0 - 0.05 * gasto * smoothstep(0.55, 0.9, cN(vec2(p.x * 5.0, p.y * 0.45 + 9.0)))) * mix(vec3(0.74, 0.68, 0.6), vec3(1.0), smoothstep(-0.05, 0.5 + 0.3 * n, y));
     float up = 0.2 + 0.36 * gasto, lim = up * smoothstep(0.3, 0.75, cN(vec2(p.x * 0.55, 19.0))) * (0.7 + 0.5 * cN(vec2(p.x * 2.3, 23.0))) + (cN(p * vec2(5.0, 7.0)) - 0.5) * 0.17 - 0.05, d = y - lim, k = 1.0 - smoothstep(-0.005, 0.005, d);
     vec3 so = CA_BARRO * (0.84 + 0.26 * n + 0.12 * (g - 0.5)); vec2 rb = vec2(0.0);
@@ -212,7 +221,7 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
     } else { vec3 t = cTabua(p.x, mao); float id = t.x, jn = min(t.y, t.z - t.y); vec2 w = cVeio(t.y, p.y, id); alb = ${v3([132, 106, 80])} * w.x * (0.8 + 0.36 * cH(vec2(id, 3.0))) * (1.0 - 0.4 * w.y) * (1.0 - 0.68 * cJunta(jn, 0.0035, max(fwidth(p.x), 0.0006))); }
     alb *= fum * base / ${v3([168, 134, 96])}; alb *= mix(vec3(1.0), CA_FULIGEM, cFuligem(wp, pn, p)); return;
   }
-  bool nua = hk < 0.5, deitada = abs(pn.y) > 0.92; float H = nua ? 2.6 : ${f(H0)} + ${f(HP)} * hk, y = mod(wp.y - f0 + 0.5, 8.0) - 0.5, s = pv == 5 && trato > 0.5 ? (abs(pn.x) > abs(pn.z) ? wp.z : wp.x) : dot(wp, pt); vec2 p = vec2(s, deitada ? wp.z : wp.y - f0) + vec2(mao * 13.7, 0.0); float yz = nua || deitada ? 7.0 : y;
+  bool nua = hk < 0.5, deitada = abs(pn.y) > 0.92; float H = nua ? 2.6 : ${f(H0)} + ${f(HP)} * hk, y = mod(wp.y - f0 + 0.5, 8.0) - 0.5, s = roda ? volta : pv == 5 && trato > 0.5 ? (abs(pn.x) > abs(pn.z) ? wp.z : wp.x) : dot(wp, pt); vec2 p = vec2(s, deitada ? wp.z : wp.y - f0) + vec2(mao * 13.7, 0.0); float yz = nua || deitada ? 7.0 : y;
   vec3 sombra = base / (trato < 0.5 ? CA_B[pv] : CA_C2[pv]);
   if (trato < 0.5) { cBarraco(pv, p, nua ? 2.0 : y, H, mao, gasto, alb, rel); rel *= perto; }
   else if (pv == 4) {
@@ -273,13 +282,14 @@ float rH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.54
 float rN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0);
   return mix(mix(mix(rH(i), rH(i + e.yxx), f.x), mix(rH(i + e.xyx), rH(i + e.yyx), f.x), f.y), mix(mix(rH(i + e.xxy), rH(i + e.yxy), f.x), mix(rH(i + e.xyy), rH(i + e.yyy), f.x), f.y), f.z); }
 void main() {
-  vec3 lo = vec3(-uM.w, 0.0, -uM.w), hi = vec3(uM.w, uM.z, uM.w); bool dentro = all(greaterThan(uE, lo)) && all(lessThan(uE, hi)); if (gl_FrontFacing == dentro) discard;
+  vec3 lo = vec3(-uM.w, 0.0, -uM.w), hi = vec3(uM.w, uM.z, uM.w); bool dentro = all(greaterThan(uE, lo)) && all(lessThan(uE, hi)); if (gl_FrontFacing && dentro) discard; // (who stands in the light has most of it behind: it is drawn on the far sides of its box, which a body hides, and a fifth of it on the near ones — all of it on the near ones washed the people out, L-2946i)
+  float parte = dentro ? 1.0 : gl_FrontFacing ? 0.2 : 0.8, passos = gl_FrontFacing ? 5.0 : 16.0;
   vec3 r = normalize(vP - uE); r += vec3(lessThan(abs(r), vec3(1e-5))) * 1e-5; vec3 a = (lo - uE) / r, b = (hi - uE) / r, m = min(a, b), n = max(a, b); float t0 = max(0.0, max(m.x, max(m.y, m.z))), t1 = min(n.x, min(n.y, n.z)), l = t1 - t0; if (l <= 0.0) discard;
   float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); vec3 s = vec3(0.0);
-  for (int i = 0; i < 16; i++) { vec3 p = uE + r * (t0 + l * (float(i) + j) / 16.0); float y = p.y / uM.z, w = mix(uM.y, uM.x, smoothstep(0.0, 0.95, y)), d = dot(p.xz, p.xz) / (w * w); if (d > 2.6) continue;
+  for (int i = 0; i < 16; i++) { if (float(i) >= passos) break; vec3 p = uE + r * (t0 + l * (float(i) + j) / passos); float y = p.y / uM.z, w = mix(uM.y, uM.x, smoothstep(0.0, 0.95, y)), d = dot(p.xz, p.xz) / (w * w); if (d > 2.6) continue;
     float nv = 0.65 * rN(vec3(p.x * 3.4, p.y * 1.7 - uT * 0.42, p.z * 3.4)) + 0.35 * rN(vec3(p.x * 7.3 + 3.0, p.y * 4.1 - uT * 0.8, p.z * 7.3)), fu = mix(0.45, 0.3 + 1.9 * smoothstep(0.3, 0.85, nv), uFumo);
     float k = (exp(-d * 1.7) - 0.012) * fu * smoothstep(0.0, 0.12, y); s += uCeu * k * mix(0.16, 1.0, y) + uFogo * k * uFumo * exp(-max(0.0, p.y - 0.35) * 3.2); }
-  gl_FragColor = vec4(max(vec3(0.0), s) * l / 16.0, 1.0);
+  gl_FragColor = vec4(max(vec3(0.0), s) * parte * l / passos, 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }` });

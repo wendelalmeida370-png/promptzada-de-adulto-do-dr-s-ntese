@@ -63,7 +63,11 @@
   L.FOGO_SALA = 0.06;
   // (and up to four times that where the walls are near — all that they do give back, L-2699i —: the one room of a common house gives back two to four times the measure of a bedchamber of a palace, and held to the hall's own ceiling its ladder and its benches
   // were as black as ink beside a fire, their dark wood turned from it: L-2946c. A: the faces of the room, in square metres — a house's room has fifty, the smallest of a palace over eighty)
-  L.fogoTeto = A => L.FOGO_SALA * (1 + 3 * G.clamp((75 - A) / 20, 0, 1));
+  L.pequena = A => G.clamp((75 - A) / 20, 0, 1); // (1: a common house's one room; 0: a palace's smallest)
+  L.fogoTeto = A => L.FOGO_SALA * (1 + 1.8 * L.pequena(A));
+  // (and by day as the fire's: what comes in at a small window crosses three paces of floor and is on the wall across, and the wall gives it back — held to a hall's own ceiling, with its share of the sky read as a hall's, a poor
+  // house at half past ten was a grey cave, darker than itself by night beside its fire: L-2946h. CEU_CASA: how much more of the sky a small room has than the bare opening lets in — its deep pale reveals, the street's wall lit across the way)
+  L.CEU_CASA = 1.6; L.ceuTeto = A => L.SALA * (1 + 4 * L.pequena(A));
   // ------------------------------ the sources, with their causes ------------------------------
   // (the colour of each light: the hearth's embers and flame, the oil lamp's, a candle's)
   const HEARTH = [1, 0.6, 0.3], LAMP = [1, 0.74, 0.44], CANDLE = [1, 0.8, 0.52];
@@ -450,9 +454,9 @@
     const bytes = (k0, k1) => { for (let k = k0; k < k1; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const v = idx(i, j, k); const o = v * 4;
         if (kind[v] === 0) { OUTV(o); continue; }
         if (kind[v] >= 2) continue; // (filled below, from its rooms)
-        const b = Math.max(bnc[v] * BOUNCE + mean * BOUNCE * 0.25, sal[v] ? Math.min(L.SALA, salas[sal[v] - 1].k * L.SKY_GAIN) : 0);
+        const b = Math.max(bnc[v] * BOUNCE + mean * BOUNCE * 0.25, sal[v] ? Math.min(L.ceuTeto(salas[sal[v] - 1].A), salas[sal[v] - 1].k * L.SKY_GAIN * (1 + L.CEU_CASA * L.pequena(salas[sal[v] - 1].A))) : 0);
         const fg = fir[v] + (sal[v] ? Math.min(L.fogoTeto(salas[sal[v] - 1].A), salas[sal[v] - 1].kf) : 0);
-        d1[o] = enc(sky[v]); d1[o + 1] = enc(fg / FIRE_REF); d1[o + 2] = enc(b); d1[o + 3] = 255;
+        d1[o] = enc(sky[v] * (sal[v] ? 1 + L.CEU_CASA * L.pequena(salas[sal[v] - 1].A) : 1)); d1[o + 1] = enc(fg / FIRE_REF); d1[o + 2] = enc(b); d1[o + 3] = 255;
         const fl = Math.hypot(fdx[v], fdy[v], fdz[v]); if (fl > 1e-6) { d2[o] = Math.round((fdx[v] / fl * 0.5 + 0.5) * 255); d2[o + 1] = Math.round((fdy[v] / fl * 0.5 + 0.5) * 255); d2[o + 2] = Math.round((fdz[v] / fl * 0.5 + 0.5) * 255); d2[o + 3] = Math.round(G.clamp(fl / Math.max(1e-6, fg), 0, 1) * 255); } else { d2[o] = d2[o + 1] = d2[o + 2] = 128; d2[o + 3] = 0; } }
       for (let k = k0; k < k1; k++) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const v = idx(i, j, k); if (kind[v] !== 3) continue; let q = -1;
         for (let dj = 1; dj < ny && q < 0; dj++) { if (j - dj >= 0 && kind[idx(i, j - dj, k)] === 1) q = idx(i, j - dj, k); else if (j + dj < ny && kind[idx(i, j + dj, k)] === 1) q = idx(i, j + dj, k); }
@@ -561,6 +565,9 @@
     // (and a house of the people: L.TETO_CASA)
     const casa = s => { const b = slots[s] && G.Sala3D && G.Sala3D.MORADAS ? G.S.buildings.get(slots[s]) : null; return b && G.Sala3D.MORADAS.has(b.type) ? L.TETO_CASA : 0; };
     const nobre = s => (slots[s] && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(slots[s]) ? 1 : casa(s)); H.x = nobre(0); H.y = nobre(1); H.z = nobre(2);
+    // (by day a house's fire is a small thing beside the light of its door — to an eye that has shut to the day —, and by night it is the house: the baked flames' and the real lights' share in a home, H.w what is left of it. Every hour of the day
+    // was the same orange: L-2946h)
+    const dia = L.FOGO_DIA * (G.Ceu && G.Ceu.L ? G.clamp(G.Ceu.L.dayL, 0, 1) : 0); H.w = (1 - dia) * L.FOGO_CASA;
     for (let s = 0; s < SLOTS; s++) {
       const id = slots[s]; const e = id ? kept.get(id) : null; const o = id ? want.find(q => q.b.id === id) : null;
       if (!e || !o) { A[s * 4] = A[s * 4 + 1] = A[s * 4 + 2] = 0; A[s * 4 + 3] = 0; B[s * 4] = B[s * 4 + 1] = B[s * 4 + 2] = 0; B[s * 4 + 3] = 0; F[s * 4] = F[s * 4 + 1] = F[s * 4 + 2] = F[s * 4 + 3] = 0; continue; }
@@ -572,7 +579,7 @@
       const fl = 1 + v.tremor * (Math.sin(t * 7.3 + s * 1.7) * 0.55 + Math.sin(t * 12.9 + s) * 0.3 + Math.sin(t * 23.1 + s * 3) * 0.15);
       // (as much less as a real light is in sight, FX3D's litIn; from one to the other in a third of a second: a door crossed is no switch)
       const luz = opt.lit && opt.lit.has(id) ? opt.lit.get(id) : 0; e.lit = e.lit === undefined ? luz : luz + (e.lit - luz) * Math.exp(-9 * G.clamp(t - e.litT, 0, 1)); e.litT = t;
-      const I = L.FIRE_I * fl; const fill = 1 - (1 - L.FILL_LIT) * e.lit;
+      const I = L.FIRE_I * fl * (casa(s) ? (1 - dia) * L.FOGO_CASA : 1); const fill = 1 - (1 - L.FILL_LIT) * e.lit;
       F[s * 4] = v.fireCol[0] * I; F[s * 4 + 1] = v.fireCol[1] * I; F[s * 4 + 2] = v.fireCol[2] * I; F[s * 4 + 3] = fill;
       L.drawn.push({ id, slot: s, sig: e.sig, ms: +v.ms.toFixed(2), n: [v.nx, v.ny, v.nz], vs: v.vs, src: e.src.length });
     }
@@ -580,7 +587,7 @@
     L.frameClock = G.S.clock; // (the world's clock of the frame these volumes and their sources are of: the verifier compares only then)
   };
   // (the dials of the light inside, for the photos that compare: the sky's gain, the fire's strength, the baked fill under a real light)
-  L.SKY_GAIN = 4.0; L.FIRE_I = 3.4; L.FILL_LIT = 0.55;
+  L.SKY_GAIN = 4.0; L.FIRE_I = 3.4; L.FILL_LIT = 0.55; L.FOGO_DIA = 0.55; L.FOGO_CASA = 0.36; // (how much of a home's fire the day puts out of sight)
   // (how much of a noble hall's ceiling on the light (1) a house of the people has: a wall a step from the fire takes the light of a bed, not of a point — its white lime went over the picture's edge, 4 % of a night of the
   // first cities —, and what is far from it takes as much as before: the room is no darker. L-2959c, qa/luz.js)
   L.TETO_CASA = 0.12;
@@ -595,6 +602,15 @@
     const TL = G.Space.TILE;
     for (const id of slots) { if (!id) continue; const e = kept.get(id); const b = G.S.buildings.get(id); if (!e || !e.vol || !b) continue;
       const y0 = G.Space.plinth(b).y0; const r = L.sample(e.vol, X - b.x * TL, Y - y0, Z - b.y * TL); if (r) return r; }
+    return null;
+  };
+  // the light a common house shows the eye of who is in it: the room it looks at, not the bright doorway it stands in — the mean of what lies from one to four paces ahead of it —, the body in the house; the eye itself may be past the wall
+  // that gives way behind it. → { ceu, rebate, fogo, k: how much of its look is in the house }, or null: the body is in no home, or it looks out (L-2946h)
+  L.olhada = function (X, Y, Z, dx, dz, corpo) {
+    if (!corpo || !slots.some(Boolean) || !G.Sala3D || !G.Sala3D.MORADAS) return null; const TL = G.Space.TILE;
+    for (const id of slots) { if (!id) continue; const e = kept.get(id), b = G.S.buildings.get(id); if (!e || !e.vol || !b || !G.Sala3D.MORADAS.has(b.type)) continue; const y0 = G.Space.plinth(b).y0, ox = b.x * TL, oz = b.y * TL, em = L.sample(e.vol, corpo.X - ox, (corpo.Y || 0) + 1.2 - y0, corpo.Z - oz); if (!em || em.dentro < 0.5) continue;
+      const r = { ceu: 0, rebate: 0, fogo: 0, k: 0 }; for (const s of [1.2, 2, 2.8, 3.6]) { const q = L.sample(e.vol, X + dx * s - ox, Y - y0, Z + dz * s - oz); if (!q || q.dentro < 0.5) continue; r.k++; r.ceu += q.ceu; r.rebate += q.rebate; r.fogo += q.fogo; }
+      if (!r.k) return null; r.ceu /= r.k; r.rebate /= r.k; r.fogo /= r.k; r.k /= 4; return r; }
     return null;
   };
   L.drawn = [];
