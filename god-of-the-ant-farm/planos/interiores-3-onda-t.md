@@ -6,8 +6,8 @@ o capítulo da taverna). Os números são desta onda: as regras do guarda 1590 a
 limites de prova T-3380 a T-3449.*
 
 *Como ler: as §1 e §2 são para olhar; da §3 em diante é para quem constrói. As fontes vão entre colchetes: [C] a casa de hoje, [L] as peças, a luz e o
-som, [N] a noite, o ouvido e os ofícios, [H] a história — as quatro leituras de 29/12 —; [código] é o arquivo e a linha, lidos na v33. Uma conta sem
-fonte é minha e está dita.*
+som, [N] a noite, o ouvido e os ofícios, [H] a história — as quatro leituras de 29/12 —; [código] é o arquivo e a linha, conferidos no
+tronco de 29/12, às 13h, com a frente Y dentro: se a linha andar, vale o nome da função. Uma conta sem fonte é minha e está dita.*
 
 ## 0. O pedido do dono
 
@@ -514,7 +514,7 @@ Achados lendo; cada um se **reproduz** antes de se corrigir [N §2.1, L §4.1]:
 | **os barcos** | os furos do norte: um aceso por barco no mar, um tapado por barco perdido | o costado | `S.ships`, `S.wrecks` (`js/naval.js` 313–333) |
 | **a noite de ontem** | três cenas da tira romana; os jarros virados no parapeito do Egito | a tira; o parapeito | `b.mural`, `b.ontem`, escritos ao fechar |
 | **as noites da casa** | o gasto da roda; as pessoas pintadas da escada | o chão; a parede | `b.noites`, os dias do prédio |
-| **quem vem sempre** (`b.freg`) | o entalhe, o contorno, os nós, o fio de fichas | a viga, a parede, o bordão, o fio | `b.freg`, `T.freg(b, v)` (`js/act-taverna.js` 1758) |
+| **quem vem sempre** (`b.freg`) | o entalhe, o contorno, os nós, o fio de fichas | a viga, a parede, o bordão, o fio | `b.freg`, `T.freg(b, v)` (`js/act-taverna.js` 1782) |
 | **quem morreu** | o lugar vazio (§2.1) | a mesma marca, mudada | `b.vazios`: os doze últimos, com o dia |
 | **o fiado** | a ficha escura | o fio das primeiras cidades | `T.fiado(b, c)` |
 | **a festa, o luto, a guerra** | §3.4 | tudo | `G.TavernaFesta`, `G.TavernaContexto` |
@@ -627,7 +627,7 @@ como seio (é jarro: ombro, pescoço, lábio virado, a tampa na vara); contorno 
 
 ### 7.3 A luz: poucos pontos, e o escuro é uma regra
 
-Hoje a casa ganha uma lamparina a cada 18 m², onde calhar (`lamps(ctx)`, `js/dentro3d.js` 707 e 755). **Isto sai das seis casas.** Os pontos de luz e de escuro são da planta: `P.luz = [{ id, lv, u, v, z, tipo, atos, mestra }]`.
+Hoje a casa ganha uma lamparina a cada 18 m², onde calhar (`lamps(ctx)`, `js/dentro3d.js` 773 e 815). **Isto sai das seis casas.** Os pontos de luz e de escuro são da planta: `P.luz = [{ id, lv, u, v, z, tipo, atos, mestra }]`.
 
 | | As duas luzes que fazem o quadro | As outras chamas | O escuro de propósito |
 |---|---|---|---|
@@ -689,7 +689,7 @@ Tudo sintetizado em `js/audio.js`, como os de hoje: nenhum arquivo de som. O tam
 
 **Por fora.** A casa vista da rua é uma **forma** (`G.Forma.def`, `js/forma.js` 140), a mesma de perto, ao longe e na vista do deus: até 3 mil triângulos, como as outras casas do bairro [L §2.5]. O vocabulário das formas já tem o que as seis pedem (`js/forma.js` 75 a 125): `pano`
 com espessura para cada tábua do casco, `vaso` torneado para a casa de barro, `bloco` para o muro e o parapeito, `tora` para os postes e o tronco da oliveira, `tina`, `banco`. A máquina das fachadas nobres não é para ela: pula os lotes de menos de 16 m, e as duas vagas são dos
-palácios (`js/fachada3d.js` 30 e 281). A 8 m do olho a casa se abre (`OPEN_R`, `js/build3d.js` 5324), e o casco que se vê já é o de dentro, tábua por tábua.
+palácios (`js/fachada3d.js` 30 e 281). A 8 m do olho a casa se abre (`OPEN_R`, `js/build3d.js` 5330), e o casco que se vê já é o de dentro, tábua por tábua.
 
 **Por povo, em arquivo:** até 3 MB (D do diretor, 12). A conta de papel é Roma 1,0; Grécia 1,2; Egito 1,2; astecas 1,3; norte 1,5; primeiras cidades 1,0: **7,2 MB os seis**, porque a ideia mora na planta e na luz, não no pacote. A primeira casa mede a conta de verdade, e as outras cinco se acertam por ela.
 
@@ -708,10 +708,10 @@ A taverna tem uma vida inteira que funciona e que tem as suas provas: a noite e 
 | O que a vida pede | Quem pede | Como as seis casas dão |
 |---|---|---|
 | `sentar` ou `comer` sobre a peça, no mínimo 8, 16 e 30 lugares à mesa | `js/act-taverna.js` 226; `TMIN`, `js/int-trabalho.js` 518 | os mínimos passam a ser **por povo** (`TMIN[povo]`). Na de 8 m: Roma 8, Grécia 9, Egito 12 (4 embaixo e 8 em cima), astecas 8, norte 8, **primeiras cidades 6**. Chão de quem vem: 31, 29, 39 + 39, 33, **22** e 30 m² (a conta inteira, dos três tamanhos, na §13) |
-| uma mesa (`mes…` ou `fogo-comprido`) a até 0,75 m do assento, senão não há brinde, conversa de mesa, dados nem Tabuletas | `groupsOf`, `js/interiors.js` 2665 | todo assento tem a sua: o fogo é a mesa do norte; o jarro chama-se `mesa-jarro`; o banco da janelinha, o da proa, o da borda do poço, o do cano e as esteiras de trás do tambor são grupos de dois, sem mesa, de propósito |
-| `vender` e `comprar` na mesma peça, de tipo `balcao` ou `balcao-alvenaria` | `bizSpot`, `js/interiors.js` 2315; `js/dentro3d.js` 317, 717 | uma em cada casa. **Continua um comprador por vez**; os outros são servidos onde estão. Em Roma, os quatro lugares de `encostar` são assentos em pé, com grupo próprio |
-| chão livre a até 1,6 m de cada lugar, para quem serve | `standBy`, `js/interiors.js` 2824 | conferido nas plantas (§13) |
-| um lugar de `tocar`, e chão para 4 a 8 dançarem ou cantarem em volta | `toDance`, 1657; `js/taverna-festa.js` 282 | um em cada casa (dois na da roda). E **a dança passa a ter lugar na planta**: marcas `dancar` (a roda, a fila do terraço, a calçada, a frente da parede branca, os dois bancos que remam). Onde a planta tem marcas, `toDance` as usa |
+| uma mesa (`mes…` ou `fogo-comprido`) a até 0,75 m do assento, senão não há brinde, conversa de mesa, dados nem Tabuletas | `groupsOf`, `js/interiors.js` 2668 | todo assento tem a sua: o fogo é a mesa do norte; o jarro chama-se `mesa-jarro`; o banco da janelinha, o da proa, o da borda do poço, o do cano e as esteiras de trás do tambor são grupos de dois, sem mesa, de propósito |
+| `vender` e `comprar` na mesma peça, de tipo `balcao` ou `balcao-alvenaria` | `bizSpot`, `js/interiors.js` 2377; `js/dentro3d.js` 367, 782 | uma em cada casa. **Continua um comprador por vez**; os outros são servidos onde estão. Em Roma, os quatro lugares de `encostar` são assentos em pé, com grupo próprio |
+| chão livre a até 1,6 m de cada lugar, para quem serve | `standBy`, `js/interiors.js` 2829 | conferido nas plantas (§13) |
+| um lugar de `tocar`, e chão para 4 a 8 dançarem ou cantarem em volta | `toDance`, `js/act-taverna.js` 1681; `js/taverna-festa.js` 282 | um em cada casa (dois na da roda). E **a dança passa a ter lugar na planta**: marcas `dancar` (a roda, a fila do terraço, a calçada, a frente da parede branca, os dois bancos que remam). Onde a planta tem marcas, `toDance` as usa |
 | `cozinhar` com fogo; `mexer` na cuba; `guardar` | `js/taverna-oficios.js` 467, 674; `js/int-moveis.js` 150 | em cada casa: o fogo, a cuba, a prateleira e os jarros |
 | `deitar`: o primeiro é de quem serve | `js/int-postos.js` 257–266 | sempre no chão da casa; o quarto do norte é um estrado aberto. **Nas de 8 m sai o quarto de cima** (no Egito vira terraço): 34 das 46 têm uma pessoa só morando [C §4]; família maior dorme em casa própria, como hoje, ou a casa nasce de 12 m |
 | salas com os nomes `salao`, `terreiro`, `galeria`, `cozinha`, `aposento`, `quarto`, `adega` | `js/int-postos.js` 261 | os mesmos. **Entra um nome só: `terraco`** (Egito). A calçada romana, o pátio grego e o da casa da roda são `terreiro` |
@@ -795,8 +795,8 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 
 | Passo | O que fica pronto | Em que arquivos mexe | Pelo que espera |
 |---|---|---|---|
-| **1. O lugar** | a planta, o casco por dentro, o fogo que obedece ao ato, a luz e o escuro, o lugar vago, **sem pacote nenhum**: é a casa do celular. *Se não der vontade de ficar, para aqui* | novos: `js/int-taverna.js`, `js/taverna-nordico.js`, `arte/blender/moveis_taverna.py`. Dela: `js/act-taverna.js`. Uma linha em cada: `js/int-trabalho.js` 610 (a família pergunta primeiro à casa do povo), `js/interiors.js` (a versão), `js/dentro3d.js` 305 e 707 (`tavern` e `lamps` se calam onde a planta tem `P.luz`) | a r18 e a Y, que têm o `js/act-taverna.js` na mão; no `js/dentro3d.js`, a vez, combinada com a B6 |
-| **2. A mão e a rua** | as peças da oficina, a tábua com enxó, o breu, a viga polida; a forma de fora, os furos acesos | `arte/nobre/povos/nordico_taverna.py`, `js/nobre-nordico-taverna.js`, `js/forma-taverna.js` (novo). Poucas linhas: `js/sala3d.js` 33, 556 e 560 (a receita por tipo de prédio), `js/arch.js` 1411 (a vista do deus pela mesma forma) | uma linha da B4; o pacote que vem sozinho, da B5 (abaixo); no `js/arch.js`, a vez, combinada com a B3 |
+| **1. O lugar** | a planta, o casco por dentro, o fogo que obedece ao ato, a luz e o escuro, o lugar vago, **sem pacote nenhum**: é a casa do celular. *Se não der vontade de ficar, para aqui* | novos: `js/int-taverna.js`, `js/taverna-nordico.js`, `arte/blender/moveis_taverna.py`. Dela: `js/act-taverna.js`. Uma linha em cada: `js/int-trabalho.js` 610 (a família pergunta primeiro à casa do povo), `js/interiors.js` (a versão), `js/dentro3d.js` 355 e 773 (`tavern` e `lamps` se calam onde a planta tem `P.luz`) | a r18 e a Y, que têm o `js/act-taverna.js` na mão; no `js/dentro3d.js`, a vez, combinada com a B6 |
+| **2. A mão e a rua** | as peças da oficina, a tábua com enxó, o breu, a viga polida; a forma de fora, os furos acesos | `arte/nobre/povos/nordico_taverna.py`, `js/nobre-nordico-taverna.js`, `js/forma-taverna.js` (novo). Poucas linhas: `js/sala3d.js` 33, 556 e 560 (a receita por tipo de prédio), `js/arch.js` 1397 e 1411 (a vista do deus pela mesma forma) | uma linha da B4; o pacote que vem sozinho, da B5 (abaixo); no `js/arch.js`, a vez, combinada com a B3 |
 | **3. O ouvido** | o sinal, a proa, o batente, o caderno; os defeitos do §4.5 | `js/soc-boatos.js` (o caderno), `js/incui.js` e `js/talk.js` (o balão), `js/audio.js`; uma linha em `js/audio-src.js` | a r18 (de onde se mede a distância); a vez, combinada com a B7 |
 | **4. O chifre** | o assunto, a linha verdadeira, o brinde por um morto, a casa que rema; os entalhes e o lugar vazio | `js/life.js` (a linha dita), `js/act-taverna.js` | nada |
 
@@ -828,7 +828,7 @@ r18, Y ── T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e di
 
 **O que se pede às outras frentes, agora, para ninguém esperar depois:**
 
-- **à B4** (única dona do `js/build3d.js` na onda B): **uma linha** no `bodyForm` (4543). Hoje o 3D desenha pela forma, de perto e ao longe, o prédio cuja planta é de uma família `forma.*`, como a biblioteca (`byForm`, 612); que ele aceite também o registro que diz `forma: 1`. Os nomes das famílias da taverna ficam, e o casco, o jarro, o muro baixo e o toldo aparecem
+- **à B4** (única dona do `js/build3d.js` na onda B): **uma linha** no `bodyForm` (4549). Hoje o 3D desenha pela forma, de perto e ao longe, o prédio cuja planta é de uma família `forma.*`, como a biblioteca (`byForm`, 612); que ele aceite também o registro que diz `forma: 1`. Os nomes das famílias da taverna ficam, e o casco, o jarro, o muro baixo e o toldo aparecem
   inteiros da rua, da cidade e do céu. Sem ela, a casa nova tem por fora o telhado de hoje até a linha entrar;
 - **à B5**: o pacote que vem **sozinho** (`so: 1`), sem trazer o do palácio (`js/nobre3d.js` 79). Se ela atrasar, quem o faz é a T1, e a B5 usa;
 - **à B7**: que o portão de `A.salaDe` (`js/audio-src.js` 946) deixe passar a casa de um cômodo só. Se não, é a T1 que o abre;
@@ -848,7 +848,7 @@ r18, Y ── T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e di
 | `T.assunto(v, o)` | leitura pura: o que os dois têm em comum, e de que lado devem sentar | idem |
 | `T.segredoDe(a, c)`, `T.entende(b, corpo, par)` | por que cochicham; o que o corpo entende | idem |
 | `d.sinal = { t, de, por, porque }` | quem fez o sinal, por quem, e o motivo; no máximo três por noite | idem |
-| `b.vazios = [[id, nome, noites, dia]]` | os doze últimos da casa que morreram | idem, onde hoje se apagam (`remember`, 1776) |
+| `b.vazios = [[id, nome, noites, dia]]` | os doze últimos da casa que morreram | idem, onde hoje se apagam (`remember`, 1790) |
 | `G.Boatos.caderno(v)` | doze linhas do que se ouviu, com quem, onde, quando e a idade da notícia | `js/soc-boatos.js` |
 | `G.Life.dito(v, o)` | as linhas verdadeiras de uma vida, para dizer em voz alta, a que mais toca `o` primeiro | `js/life.js` |
 
@@ -971,7 +971,8 @@ corda, estender o canudo, remar e dormir sentado entram pela fila de clipes; **a
 2. **O que você faz com a sua linha no chifre: escolhe, ou o jogo diz por você?** *Recomendo escolher* entre até três linhas verdadeiras da vida do corpo, ou beber por um morto, ou beber calado. Nunca se pode inventar.
 3. **A casa pode guardar o que você fez?** A sua sombra na Grécia, a sua briga pintada em Roma, para sempre, mesmo depois que aquele corpo morrer. *Recomendo sim.* Se a casa queima, perde-se.
 4. **O nome da casa asteca:** «a casa da roda». *Recomendo este*, e dizer no livro que ela é invenção nossa sobre costumes provados.
-5. **Se faltar verba, o que cai primeiro?** *Recomendo:* o velho até a porta dele (fica até o portão), a oliveira, o segundo polvo no teto. Nunca o ouvido, nunca a primeira vista.
+5. **Se faltar tempo, o que cai primeiro?** *Recomendo:* o velho até a porta dele (fica até o portão), a oliveira, o segundo polvo no teto. Nunca o ouvido, nunca a primeira vista.
+
 ---
 
 ## 13. As medidas exatas
@@ -993,7 +994,7 @@ a régua do jogo (`qa/taverna-casa.js`).*
 | **Grécia** | 9 à mesa, 11 ao todo; 29,4 m²; os dois a 0,9 da chama → `{hall: 28, seats: 9}` | 17 à mesa, 19 ao todo; 62,5 m²; os dois a 1,1 da chama → `{hall: 60, seats: 17}` | 28 à mesa, 30 ao todo; 111,5 m²; os dois a 1,1 da chama → `{hall: 108, seats: 28}` |
 | **Egito** | 12 à mesa, 14 ao todo; 38,7 + 39,1 m²; os dois a 3,2 da chama → `{hall: 75, seats: 12}` | 32 à mesa, 34 ao todo; 69,8 + 103,6 m²; os dois a 5,3 da chama → `{hall: 168, seats: 32}` | 52 à mesa, 54 ao todo; 110,9 + 177,4 m²; os dois a 5,9 da chama → `{hall: 279, seats: 52}` |
 | **Astecas** | 8 à mesa, 16 ao todo; 32,5 m²; os dois a 1,2 da chama → `{hall: 31, seats: 8}` | 15 à mesa, 26 ao todo; 87,5 m²; os dois a 1,6 da chama → `{hall: 84, seats: 15}` | 32 à mesa, 34 ao todo; 158,6 m²; os dois a 1,8 da chama → `{hall: 153, seats: 32}` |
-| **Roma** | 8 à mesa, 16 ao todo; 30,7 m²; os dois a 3,1 da chama → `{hall: 29, seats: 8}` | 21 à mesa, 31 ao todo; 80,8 m²; os dois a 3,4 da chama → `{hall: 78, seats: 21}` | 37 à mesa, 47 ao todo; 100,7 m²; os dois a 1,8 da chama → `{hall: 97, seats: 37}` |
+| **Roma** | 8 à mesa, 16 ao todo; 30,7 m²; os dois a 3,1 da chama → `{hall: 29, seats: 8}` | 21 à mesa, 31 ao todo; 80,8 m²; os dois a 3,4 da chama → `{hall: 78, seats: 21}` | 37 à mesa, 47 ao todo; 100,7 m²; os dois a 3,1 da chama → `{hall: 97, seats: 37}` |
 | **Primeiras cidades** | 6 à mesa, 14 ao todo; 30,2 m²; os dois a 1,1 da chama → `{hall: 29, seats: 6}` | 12 à mesa, 24 ao todo; 46,9 m²; os dois a 1,1 da chama → `{hall: 45, seats: 12}` | 18 à mesa, 36 ao todo; 106,1 m²; os dois a 1,1 da chama → `{hall: 102, seats: 18}` |
 
 ### 13.2 Norte, 8 m
