@@ -26,7 +26,7 @@
   const cria = (t, c, pai) => { const e = document.createElement(t); e.className = c; if (pai) pai.appendChild(e); return e; };
   const quer = q => (typeof window.matchMedia === 'function' ? window.matchMedia(q) : { matches: false }), ouve = (m, f) => { if (m.addEventListener) m.addEventListener('change', f); };
   const agoraMs = () => performance.now();
-  // which set of pictures (the same words as the two preloads of index.html), and whether the screen shows the slats or one hall at a time
+  // which set of pictures (the same words as in the head of index.html, which asks for the first one), and whether the screen shows the slats or one hall at a time
   const PEQUENA = quer('(max-width: 599.98px), (max-height: 599.98px)'), EMPE = quer('(max-aspect-ratio: 1/1)'), QUIETO = quer('(prefers-reduced-motion: reduce)');
   const conjunto = Ab.conjunto = PEQUENA.matches ? 'alta' : 'larga'; let uma = EMPE.matches, quieto = QUIETO.matches;
   // (on: it is before the eye; cobre: over a world that is still on its way)
@@ -62,7 +62,7 @@
   // taken up when it is here, or once the page has loaded without it)
   const PRE = [...document.querySelectorAll('link[rel="preload"][as="image"]')];
   function poeSrc(im, src) {
-    const l = PRE.find(l => l.getAttribute('href') === src && quer(l.media).matches); let foi = false; const vai = () => { if (!foi) { foi = true; im.src = src; } };
+    const l = PRE.find(l => l.getAttribute('href') === src); let foi = false; const vai = () => { if (!foi) { foi = true; im.src = src; } };
     if (!l || l.dataset.v || document.readyState === 'complete' || performance.getEntriesByName(l.href).length) { vai(); return; } l.addEventListener('load', vai); l.addEventListener('error', vai); window.addEventListener('load', vai);
   }
   // (the first of them all is lit at once, the others slower; and the clock of the day waits for the first day there is to show — or for the news that there is none)
@@ -201,7 +201,7 @@
   const poeEm = (x, y, k) => `translate(-50%, 0px) translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${k.toFixed(5)})`, noFim = f => { const { H, h } = cobre(f); return poeEm(0, (H - h) / 2, h / (f.q.offsetHeight || h)); };
   // (the tall cuts on a screen wider than they are — a phone lying down, or laid down while its hall waits —: the whole hall is one picture more, asked for now, laid over
   // its own middle)
-  function toda(v, f) { if (conjunto !== 'alta' || f.larga || raiz.clientWidth / raiz.clientHeight <= 9 / 16 + 0.01) return; f.larga = figura(f.olho, 'ab-toda'); (v.dia ? f.dia : f.noite).after(f.larga); pede(f.larga, Ab.figura(f.p, v.dia ? 'dia' : 'noite', 'larga'), true); }
+  function toda(v, f) { if (conjunto !== 'alta' || f.larga || raiz.clientWidth / raiz.clientHeight <= 9 / 16 + 0.01) return; f.larga = figura(f.olho, 'ab-toda'); (v.dia ? f.dia : f.noite).after(f.larga); f.e.classList.add('toda'); pede(f.larga, Ab.figura(f.p, v.dia ? 'dia' : 'noite', 'larga'), true); }
   // (while a hall opens, the six and the four doors are behind it: not there for the keys nor for who listens to the page)
   const atras = on => { menu.inert = salas.inert = on; };
   Ab.entra = function (i) {
@@ -253,7 +253,7 @@
   }
   function limpa(v) {
     atras(false); for (const t of v.t) clearTimeout(t); for (const a of v.anda) a.cancel(); if (v.luz) v.luz.cancel(); Ab.vai = null; const f = figs[v.i]; raiz.classList.remove('passa', 'foi', 'volta', 'fala', 'fecha'); menu.classList.remove('passa', 'diz'); if (linha) linha.classList.remove('on');
-    f.e.classList.remove('abriu'); f.e.style.zIndex = ''; f.luz.style.opacity = ''; f.q.style.transform = ''; f.janela.style.left = f.janela.style.right = f.janela.style.width = ''; SALAS.forEach(e => { e.style.flex = e.style.width = e.style.visibility = ''; }); abre(-1); forma();
+    f.e.classList.remove('abriu', 'toda'); f.e.style.zIndex = ''; f.luz.style.opacity = ''; f.q.style.transform = ''; f.janela.style.left = f.janela.style.right = f.janela.style.width = ''; SALAS.forEach(e => { e.style.flex = e.style.width = e.style.visibility = ''; }); abre(-1); forma();
   }
   // (the game goes into a world of its own while a hall was opening — a new one, one from the list —: the hall lets go)
   Ab.solta = function () { Ab.prende(null); if (Ab.vai && !Ab.vai.foi) { Ab.vai.foi = true; limpa(Ab.vai); } };
@@ -267,7 +267,8 @@
   };
 
   // ------------------------------ the beginning, and the game's own calls ------------------------------
-  // (one hall at a time: each opening begins with the people that comes after the last one's — who comes back every day sees the six)
+  // (one hall at a time: each opening begins with the people that comes after the last one's — who comes back every day sees the six; the head of index.html reads the same
+  // note, and has its picture on the way)
   const VEZ = 'gotaf-abertura';
   function vez() { if (!uma) return; try { agora = (POVOS.indexOf(localStorage.getItem(VEZ)) + 1) % N; localStorage.setItem(VEZ, POVOS[agora]); } catch (e) { agora = 0; } }
   // (the state of «Continuar» before the game can tell it: the note js/save.js keeps beside the world)

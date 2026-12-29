@@ -82,6 +82,9 @@
   // (how a people's art stands, for who waits for it behind a title: 'sem' — none made, or none drawn at this quality: nothing to wait for —,
   // 'pronta', 'vindo' — on its way —, 'falhou' — a file of it did not come. Asking asks for it, as N.want. With g, a group's)
   N.estado = function (povo, g) { if (!N.on() || !N.FEITOS.includes(tag(povo, g))) return 'sem'; if (N.want(povo, g)) return 'pronta'; for (const [, q] of files) if (q.povo === povo && q.g === (g || '') && !q.ok && q.dito) return 'falhou'; return 'vindo'; };
+  // (a hand that asks anew — a second touch on a throne whose hall did not come, js/passeio.js Pa.chama —: what failed is forgotten, and the next question is a first
+  // one. The net back, the throne stayed shut half a minute and more: nothing was asked for within N.RETRY, and what was on its way still counted as failed — L-2319r)
+  N.torna = function (povo) { for (const [f, q] of files) if (q.povo === povo && !q.ok) { if (q.busy) q.dito = 0; else files.delete(f); } };
   // (every file of the people in, its pictures on the card at the size of the quality, the material's shader made: nothing left that would
   // stop a frame. Until then the inside is drawn as before)
   const PRONTO = new Map(); // (povo, or povo/group → the quality it is ready at)

@@ -5,9 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>God of the Ant Farm</title>
   <meta name="description" content="Um pequeno ecossistema vivo numa ilha. Observe, ajude — ou lembre-os de quem é o deus deles.">
-  <!-- the first hall of the opening comes with the letters, before the game's own three hundred files (js/abertura.js asks for the others) -->
-  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="capa/larga/grego-noite.webp" media="(min-width: 600px) and (min-height: 600px)" onload="this.dataset.v = 1">
-  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="capa/alta/grego-noite.webp" media="(max-width: 599.98px), (max-height: 599.98px)" onload="this.dataset.v = 1">
+  <!-- the first hall of the opening comes with the letters, before the game's own three hundred files (js/abertura.js asks for the others): the first of the six slats —
+       and, where one hall is seen at a time, the people's that comes after the last opening's -->
+  <script>
+    (function (P, m, k, l) {
+      try { if (m('(max-aspect-ratio: 1/1)')) k = (P.indexOf(localStorage.getItem('gotaf-abertura')) + 1) % P.length; } catch (e) { k = 0; }
+      l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.setAttribute('fetchpriority', 'high'); l.onload = function () { l.dataset.v = 1; };
+      l.href = 'capa/' + (m('(max-width: 599.98px), (max-height: 599.98px)') ? 'alta/' : 'larga/') + P[k] + '-noite.webp'; document.head.appendChild(l);
+    })(['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico'], function (q) { return matchMedia(q).matches; }, 0, document.createElement('link'));
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
