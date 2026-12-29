@@ -2,7 +2,7 @@
 //   GP.malhaDaPele(c)   → a geometria da pessoa no nível de c.nivel: position, normal, uv, tangent, gpZona (0 pele, 1 lábio, 2 borda da
 //                         pálpebra, 3 canto rosado, 4 narina, 5 couro cabeludo, 6 orelha, 7 pescoço), e as formas como alvos com nome
 //                         (pisca1, pisca2, pisca3: o arco sobre o globo; olha_baixo, sorriso, respira), a posição e a normal, relativas.
-//   GP.malhaDe(c, 'bracos')   os braços e as mãos (bracos-<pessoa>.js), do mesmo modo e sem formas; gpZona: 0 pele, 8 unha, 9 lua da
+//   GP.malhaDe(c, 'bracos')   os braços e as mãos (bracos-<pessoa>.js), do mesmo modo; as formas são só as do giro dos ombros (bracos.js); gpZona: 0 pele, 8 unha, 9 lua da
 //                         unha, 10 palma, 11 costas da mão, 12 nó dos dedos, 13 veia; userData.bracos: que triângulos são de cada braço.
 //                         (É outra porta porque a vida.js põe o sorriso por cima da malhaDaPele, e essa é só da cabeça.)
 //   GP.vidaDaPele(malha, c.vida)   põe nela o piscar, o olhar para baixo, o sorriso e a respiração do momento (chama-se no `cada`).
@@ -16,7 +16,7 @@
     for (let k = 0; k < 3; k++) { const a = d.caixa[k], s = (d.caixa[k + 3] - a) / 65535; for (let i = 0; i < n; i++) { p[i * 3 + k] = a + q[i * 3 + k] * s; nn[i * 3 + k] = m[i * 3 + k] / 32767; } }
     for (let i = 0; i < n * 2; i++) u[i] = uq[i] / 65535; for (let i = 0; i < n * 4; i++) t[i] = tq[i] / 32767;
     const nv = d.niveis[Math.min(c.nivel || 0, d.niveis.length - 1)], I = GP.abre(nv.i, Uint32Array), I0 = c.nivel ? GP.abre(d.niveis[0].i, Uint32Array) : I;
-    g.setAttribute('position', new X.BufferAttribute(p, 3)); g.setAttribute('normal', new X.BufferAttribute(nn, 3)); g.setAttribute('uv', new X.BufferAttribute(u, 2)); g.setAttribute('tangent', new X.BufferAttribute(t, 4)); g.setAttribute('gpZona', new X.BufferAttribute(new Float32Array(GP.abre(d.zona)), 1)); g.setIndex(new X.BufferAttribute(I, 1)); g.userData.bracos = nv.bracos || null; if (!d.formas.pisca) return g;
+    g.setAttribute('position', new X.BufferAttribute(p, 3)); g.setAttribute('normal', new X.BufferAttribute(nn, 3)); g.setAttribute('uv', new X.BufferAttribute(u, 2)); g.setAttribute('tangent', new X.BufferAttribute(t, 4)); g.setAttribute('gpZona', new X.BufferAttribute(new Float32Array(GP.abre(d.zona)), 1)); g.setIndex(new X.BufferAttribute(I, 1)); g.userData.bracos = nv.bracos || null; if (d.bracos && GP.giroDosBracos) GP.giroDosBracos(c, g, d); if (!d.formas.pisca) return g;
     // the forms: the way each moved point goes, and how its normal turns with it — found on the near triangles, only where something moves
     const alvo = (nome, f) => {
       const P = new Float32Array(n * 3), N = new Float32Array(n * 3); if (f) { const k = GP.abre(f.k, Uint32Array), w = GP.abre(f.d, Int16Array), mexe = new Uint8Array(n); for (let i = 0; i < k.length; i++) { mexe[k[i]] = 1; for (let j = 0; j < 3; j++) P[k[i] * 3 + j] = w[i * 3 + j] * f.e; }
