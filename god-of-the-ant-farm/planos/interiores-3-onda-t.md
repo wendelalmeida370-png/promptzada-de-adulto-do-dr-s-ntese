@@ -90,7 +90,7 @@ norte.
 *Birka, no norte, no dia seguinte a um cerco. Você é Signy, de Hedeby, 21 anos, e não conhece ninguém aqui. As pessoas, as idades e a notícia são do
 mundo pronto «mundial»; a noite inteira, e o que nela é nosso, está na §14.*
 
-A casa mais baixa da rua é um navio virado: o dorso preto, a quilha a quatro metros do chão, e uma fila de sete buracos acesos que tremem com o fogo de dentro. Lá
+A casa mais baixa da rua parece um navio virado: o dorso preto, a quilha a quatro metros do chão, e uma fila de sete buracos acesos que tremem com o fogo de dentro. Lá
 dentro batem os bancos no compasso de um refrão. A madeira inteira range junto.
 
 A porta é baixa. Para passar embaixo da viga você se curva e põe a mão no batente. E a madeira, embaixo da sua mão, diz:
@@ -400,7 +400,7 @@ oito e dez, e ficam pelo menos três minutos de sala quase vazia.
 | **Egito** | bebe-se embaixo, no fresco; o sol que cai pelo buraco acende seis cabeças pintadas, depois três, depois a última: **sobe a escada antes das pessoas** | **todos se levantam e sobem**; o sol se põe de um lado e a lua nasce do outro; harpa e palmas | uma fila dança no terraço; embaixo, pó no compasso e dois vultos | a última corda da harpa; quem serve desce com a última luz, e **as pessoas pintadas acendem e apagam uma por uma** |
 | **Astecas** | o tambor coberto com um pano, o sol nele; os velhos chegam primeiro | tira-se o pano, vem a brasa, o som afina, **a roda se abre** | a quarta cuia; a roda se desfaz em duas; o cacau de alto | a pá leva a brasa, **o tambor se apaga, e o silêncio dói**; saem aos pares, um moço e um velho de braço |
 | **Roma** | duas chamas; come-se de pé, com o sol nas pedras | quem serve acende a fileira com um pavio só, da direita para a esquerda; as costas fecham o balcão; dança-se na calçada | a chama do canto da janelinha se apaga, e ninguém enche: o óleo custa; os dados | **as dez tábuas entram no trilho**; a rua some em tiras; quem serviu senta |
-| **Primeiras cidades** | quebra-se a tampa de barro do jarro; a boca da casa vai de azul a cobre e a preto | seis testas, um leque, uma lâmpada; os do banco esperam a vez | **o jarro passa da metade**: os canudos ficam curtos, as testas se juntam, e o bojo começa a falar | os canudos roncam no fundo; o dedo dela no fio das fichas; com a vara, **tampa a casa: a claridade fecha como um olho** |
+| **Primeiras cidades** | quebra-se a tampa de barro do jarro; a boca da casa vai de azul a cobre e a preto | seis testas, um leque, uma lâmpada; os do banco esperam a vez | **o jarro passa da metade**: os canudos ficam curtos, as testas se juntam; bebidos dois terços, o bojo começa a falar | os canudos roncam no fundo; o dedo dela no fio das fichas; com a vara, **tampa a casa: a claridade fecha como um olho** |
 
 ### 3.3 Como se faz
 
@@ -444,7 +444,7 @@ reconhece de longe como «o canto do segredo».
 | **Egito** | banco debaixo do cano, 3,2 m da lamparina | nenhuma | no terraço, na esteira ao lado da harpa | de 4 m com o teto no meio para 0,9 | a harpa: 44 s toca, 33 s cala |
 | **Astecas** | duas esteiras atrás do tambor | contraluz da brasa | ao lado do tambor, tocando junto ou aquecendo as mãos | nada: 1,2 m de verdade | o tambor: 44 s, 33 s |
 | **Roma** | banco da janelinha, por dentro, 3,1 m da última chama | nenhuma | na calçada, no banco de fora | de 0,75 m com parede para 0,75 | carroça e gente que passa |
-| **Primeiras cidades** | dois banquinhos lado a lado no jarro | a única da casa | num banquinho do jarro, com o canudo na boca | de 2 m para 0,9, **só depois que o jarro passa de dois terços** | o ronco dos canudos |
+| **Primeiras cidades** | dois banquinhos lado a lado no jarro | a única da casa | num banquinho do jarro, com o canudo na boca | de 2 m para 0,9, **só depois de bebidos dois terços do jarro** | o ronco dos canudos |
 
 **A escuta no ar livre** (fora desses pontos) continua valendo, e a festa a encurta: com doze vozes entende-se a 1,45 m; com oito, 1,65; com quatro, 1,95; no fim da noite, com duas, 2,2; em silêncio, quase a 3,8 [L §4.2, conta]. A música encurta mais.
 
