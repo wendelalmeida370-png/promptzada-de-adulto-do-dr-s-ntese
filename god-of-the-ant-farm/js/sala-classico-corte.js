@@ -233,9 +233,7 @@
   // ------------------------------ the family's room ------------------------------
   // a pavilion open on the garden: the blue country all round over a low foot, pale boards on red beams, the net of flowers underfoot
   function familia(S, K) {
-    // (paler where the wall has the day behind it, and palest over the stairs, where no floor gives any light back)
-    const P = Sa.pocos(S) || [], escada = k => { const F = S.lados[k]; return P.some(r => [[r[0], r[1]], [r[2], r[3]]].some(([x, z]) => Math.abs((x - F.o[0]) * F.n[0] + (z - F.o[1]) * F.n[1]) < 0.35)); };
-    const yT = cimo(S, K); vaos(S, K); pe(S, K, 0.55, 'degrau', 0.15); pais(S, K, 'ondas-azul', 3.5, 0.68, yT - 0.28, k => (escada(k) ? [2.9, 2.72, 2.34] : [1.9, 1.8, 1.62]), 0.02, 0.43); colunata(S, K, 0.70, yT - 0.30); orla(S, K, yT, 0.05);
+    const yT = cimo(S, K); vaos(S, K); pe(S, K, 0.55, 'degrau', 0.15); pais(S, K, 'ondas-azul', 3.5, 0.68, yT - 0.28, [1.9, 1.8, 1.62], 0.02, 0.43); colunata(S, K, 0.70, yT - 0.30); orla(S, K, yT, 0.05);
     forro(S, K, { tabua: [1.6, 1.48, 1.27], viga: VERM, mangas: [[0.30, AZUL, 0.014], [0.045, CREME, 0.02], [0.08, OCRE, 0.014], [0.045, CREME, 0.02]] }); chao(S, K, { tile: 'rede', l: 0.4, m: 1.6, folga: 0.12 }); mobilia(S, K); cortinas(S, K); guarda(K); K.fachos({ k: 0.8 });
   }
   // the children's: they sleep under the sea — its scales and its fishes, whole, up to a child's own height and a line of waves —, and over the waves is the air, with swallows alone in it, half as large
@@ -252,8 +250,9 @@
     pais(S, K, 'ondas-fresco', 3.5, y0, y1, cor, 0.02, base); alturas = alturas.filter(h => h < y1 - 0.26); if (!K.tem('tile', 'jardim') || !alturas.length) return; const w = ANDORINHA[2] - ANDORINHA[0]; let n = S.id % 2;
     for (const k of RODA) if (parede(S, k)) for (const [a, b] of livres(S, K, k, Math.min(...alturas) - 0.3, Math.max(...alturas) + 0.3)) { const l = b - a - 0.16, q = Math.min(max, Math.max(1, Math.floor(l / (w * e + 0.35)))), g = Math.min(e, l / q / w); if (g < 1) continue; for (let j = 0; j < q; j++, n++) andorinha(S, K, k, a + (b - a) * (j + 0.5) / q, alturas[n % alturas.length], g, n % 3 === 1, cor); }
   }
+  // (the sea's foot is 11 cm up: the line of waves passes over the fishes and under the stars of that picture, and cuts none of them)
   function filhos(S, K) {
-    const y1 = 1.10, yT = cimo(S, K), y2 = Math.min(4.0, yT - 0.15); vaos(S, K, 'degrau', 0.22); K.linha('rodape', { y: 0, h: 0.24, perfil: 'rodape', sai: 0.06 }); pais(S, K, 'mar-chao', 2.4, 0, y1 + 0.02, CLARO, 0.032); liso(S, K, y1, y2 + 0.02, CLARO);
+    const y1 = 1.10, yT = cimo(S, K), y2 = Math.min(4.0, yT - 0.15); vaos(S, K, 'degrau', 0.22); K.linha('rodape', { y: 0, h: 0.24, perfil: 'rodape', sai: 0.06 }); pais(S, K, 'mar-chao', 2.4, 0, y1 + 0.02, CLARO, 0.032, 0.11); liso(S, K, y1, y2 + 0.02, CLARO);
     ceuAves(S, K, y1, y2 + 0.02, y2 - 3.92, [2.20, 2.78], 1.5, 3, CLARO); K.linha('degrau', { y: y1, h: 0.15, sai: 0.055 }); K.linha('degrau', { y: y2, h: yT - y2 + 0.01, sai: 0.045 }); orla(S, K, yT, 0.05);
     forro(S, K, { tabua: [0.92, 1.12, 1.16], viga: OCRE, mangas: MANGA }); chao(S, K, { folga: 0.10 }); mobilia(S, K); brinquedos(S, K); guarda(K); K.fachos({ k: 0.8 });
   }
