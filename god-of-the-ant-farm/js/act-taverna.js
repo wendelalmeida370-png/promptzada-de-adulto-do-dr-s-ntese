@@ -1595,7 +1595,7 @@
   // the dark, not counted (undefined: the 3D draws the one the store has, whole); in the dark, none on the shelf, none alight: 0 (a lamp drawn
   // burning by the store's oil burnt nothing in the ledger, L-2420) —, and of what; the wood by the fire
   T.luz = function (b) {
-    const op = b && T.dia(b); if (!op) return null; const d = op.data; const k = L => (d[L.t] ? d[L.k] || L.antes : undefined), q = L => (d[L.t] ? r2(Math.min(1, Math.min(d[L.n] || 0, D.get('b:' + b.id, k(L))) / L.um())) : d.escuro ? 0 : undefined); // (never more than the shelf has: a god's hand puts it out at once) const [V, O2, P, R] = LUZES;
+    const op = b && T.dia(b); if (!op) return null; const d = op.data; const k = L => (d[L.t] ? d[L.k] || L.antes : undefined), q = L => (d[L.t] ? r2(Math.min(1, Math.min(d[L.n] || 0, D.get('b:' + b.id, k(L))) / L.um())) : d.escuro ? 0 : undefined); const [V, O2, P, R] = LUZES;
     return { vela: q(V), azeite: q(O2), ocote: q(P), resina: q(R), velaK: k(V), oleoK: k(O2), resinaK: k(R), lenha: r2(D.get('b:' + b.id, 'wood')) };
   };
 

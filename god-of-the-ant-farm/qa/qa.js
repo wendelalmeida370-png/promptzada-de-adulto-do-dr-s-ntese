@@ -4778,9 +4778,9 @@
   QA.more.push(function (add, s) {
     const Fo = G.Fontes, At = G.Atmos, D = G.Depot; if (!Fo || !At || !At.LUZ) return;
     for (const b of s.buildings.values()) if (b.figado !== undefined) { if (b.type !== 'doca') add('fontes', 2, `${b.type} #${b.id} com um barril de fígados`); else if (!(Number.isFinite(b.figado) && b.figado >= 0 && b.figado <= Fo.BARRIL + 1e-6)) add('fontes', 2, `o barril do cais #${b.id} com ${b.figado}`); }
-    if (At.within && At.fire) for (const b of s.buildings.values()) { if (b.type !== 'taverna' || !b.built) continue; const n = k => D.get('b:' + b.id, k), l = At.within(b).luz;
+    if (At.within && At.fire) { At.flush(); for (const b of s.buildings.values()) { if (b.type !== 'taverna' || !b.built) continue; const n = k => D.get('b:' + b.id, k), l = At.within(b).luz;
       if (l && l.acesa) for (const [q, k] of [['a lamparina', l.oleo], ['a vela', l.velaDe], ['a tocha', l.tocha ? 'wood' : null], ['o braseiro', l.braseira ? 'wood' : null]]) if (k && !(n(k) > 0)) add('fontes', 3, `a taverna #${b.id} com ${q} acesa e nada de ${k} na prateleira`);
-      if (At.fire(b) && !(n('wood') > 0)) add('fontes', 3, `a taverna #${b.id} com a lareira acesa sem lenha`); }
+      if (At.fire(b) && !(n('wood') > 0)) add('fontes', 3, `a taverna #${b.id} com a lareira acesa sem lenha`); } }
     for (const id in s.sangria || {}) { const d = s.sangria[id]; if (!Number.isFinite(d) || d > s.day) add('fontes', 2, `a árvore #${id} sangrada no dia ${d}`); }
     if (seenS !== s) { seenS = s; seenN = s.ledgerN || 0; } const L = D.ledger(), from = seenN; seenN = s.ledgerN || 0;
     const civ = ref => { const id = +String(ref).slice(2); const o = ref[0] === 'v' ? s.villagers.get(id) : s.buildings.get(id); const st = o && s.settlements.get(o.set), f = st && s.factions.get(st.fac); return f ? { f, o } : null; };
