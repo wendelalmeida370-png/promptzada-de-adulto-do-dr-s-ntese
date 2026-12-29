@@ -170,6 +170,15 @@ if (want('a22')) {
   ok('a22 o braseiro de coluna: a luz por cima da borda da bacia, e brasas dentro dela', !bad.length, `${n} braseiro(s), a luz de ${(menor * 100).toFixed(0)} a ${(maior * 100).toFixed(0)} cm acima da borda${bad.length ? ' — ' + bad.slice(0, 4).join('; ') : ''}`);
 }
 
+// (the bronze of an arm is not the gold of a bar: darker and duller than any metal of the treasury — L-2349c —; and under a writing on hard boards, on a wide desk, a dark hide)
+if (want('a23')) {
+  const bad = [], B_ = P.BRILHO || {}, l = q => q ? 0.2126 * q[0] + 0.7152 * q[1] + 0.0722 * q[2] : 9, da = P.daArma || (m => m), a = l(B_[da('bronze')]); for (const m of ['ouro', 'bronze', 'cobre']) if (!(a < l(B_[m]) * 0.72)) bad.push(`o bronze das armas (${a.toFixed(2)}) brilha como ${m} (${l(B_[m]).toFixed(2)})`); if (!(a > l(B_.ferro) * 0.8)) bad.push('o bronze das armas mais escuro que o ferro'); let n = 0, sem = 0; const info = [];
+  for (const b of pals()) { const w = W(b), L = coisas(b), f = L.filter(t => t.k === 'folha-couro'), A = P.escreve(w.civ, w.poder.arq.tipos[0]); if (f.length && !(A.couro && w.couro)) bad.push(`${povo(b)}: o couro sob o que não o pede`); if (A.couro && w.couro && f.length !== 1) { const p = plan(b), d = p.items.find(q => q.kind === 'mesa-gabinete'); if (d && d.w > 0.7 && d.d > 0.45) bad.push(`${povo(b)}: a mesa de quem governa sem o couro (${f.length})`); }
+    if (!f.length) { sem++; continue; } n++; const sobre = L.filter(t => t.it === f[0].it && t.key.includes('/aberto')); if (!sobre.length || Math.hypot(sobre[0].x - f[0].x, sobre[0].z - f[0].z) > 0.12) bad.push(`${povo(b)}: o couro longe do que se escreve`); const q = limpo([b]); if (q.length) bad.push(`${povo(b)}: ${q.slice(0, 2).join(' | ')}`); info.push(povo(b)); }
+  if (!n) bad.push('nenhuma mesa com o couro na vitrine'); const g = G.Mesh3D.info('deco-folha-couro'); if (!g || g.t < 60 || g.box[4] > 0.02) bad.push('a folha de couro mal feita');
+  ok('a23 o bronze das armas escuro ao pé do ouro, e o couro sob as tábuas de escrever', !bad.length, `armas ${a.toFixed(2)}, ouro ${l(B_.ouro).toFixed(2)}, barras de bronze ${l(B_.bronze).toFixed(2)}; o couro na mesa de: ${info.join(', ') || 'ninguém'}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
+}
+
 if (want('a11')) {
   const bad = [], info = []; const L3 = G.Luz3D, t0 = S().time; const FORA = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 };
   for (const b of pals()) { const c = povo(b), p = plan(b); let inn = [...S().villagers.values()].filter(v => v.inside === b.id), hosp = null; if (!inn.length) { hosp = livres()[0]; hosp.inside = b.id; inn = [hosp]; } const era = inn.map(v => v.sleeping); S().time = 0.95; const nomes = {}; let longe = 0;

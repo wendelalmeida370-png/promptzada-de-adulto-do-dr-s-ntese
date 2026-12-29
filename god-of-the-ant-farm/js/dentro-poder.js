@@ -65,16 +65,16 @@
     while (r >= VALE.g && o.g < 5) { o.g++; r -= VALE.g; } while (r >= VALE.m && o.m < 3) { o.m++; r -= VALE.m; } if (r >= 8 || !(o.sacos + o.g + o.m)) o.p = 1; return fz(o);
   };
   // what a people writes on — the first of each it has had the stuff of (G.Origem.matOK), who knows how to write (the art «escrita»); who does
-  // not keeps the count on notched sticks and knotted cords. doc: what stands on the shelves; aberto: the one being written, with its tool; ladeira: the
+  // not keeps the count on notched sticks and knotted cords. doc: what stands on the shelves; aberto: the one being written, with its tool; couro: it is written on hard boards, over a hide; ladeira: the
   // set of them a people's own pack has for a shelf that falls to the front
   const ESCRITA = P.ESCRITA = {
     egipcio: [{ mat: ['papiro'], doc: 'rolos', aberto: 'rolo-aberto', pena: 'tinteiro', c: [222, 202, 150], nome: 'rolos de papiro' }, { mat: ['couro'], doc: 'rolos', aberto: 'rolo-aberto', pena: 'tinteiro', c: [206, 178, 132], nome: 'rolos de couro' }],
-    grego: [{ mat: ['couro'], doc: 'rolos', aberto: 'rolo-aberto', pena: 'tinteiro', c: [214, 190, 146], nome: 'rolos de couro' }, { mat: ['cera'], doc: 'tabuletas', aberto: 'tabuleta-aberta', pena: 'estilete', nome: 'tabuletas de cera' }],
-    romano: [{ mat: ['cera'], doc: 'tabuletas', aberto: 'tabuleta-aberta', pena: 'estilete', nome: 'tabuletas de cera' }, { mat: ['couro'], doc: 'rolos', aberto: 'rolo-aberto', pena: 'tinteiro', c: [214, 190, 146], nome: 'rolos de couro' }],
+    grego: [{ mat: ['couro'], doc: 'rolos', aberto: 'rolo-aberto', pena: 'tinteiro', c: [214, 190, 146], nome: 'rolos de couro' }, { mat: ['cera'], doc: 'tabuletas', aberto: 'tabuleta-aberta', pena: 'estilete', couro: 1, nome: 'tabuletas de cera' }],
+    romano: [{ mat: ['cera'], doc: 'tabuletas', aberto: 'tabuleta-aberta', pena: 'estilete', couro: 1, nome: 'tabuletas de cera' }, { mat: ['couro'], doc: 'rolos', aberto: 'rolo-aberto', pena: 'tinteiro', c: [214, 190, 146], nome: 'rolos de couro' }],
     asteca: [{ mat: ['amate'], doc: 'livros', aberto: 'livro-aberto', pena: 'tinteiro', nome: 'livros de amate dobrados' }],
-    classico: [{ mat: ['barro'], doc: 'tabuas-barro', aberto: 'tabua-barro', pena: 'estilete', ladeira: 'tabletes-prateleira', nome: 'tábuas de barro' }],
+    classico: [{ mat: ['barro'], doc: 'tabuas-barro', aberto: 'tabua-barro', pena: 'estilete', ladeira: 'tabletes-prateleira', couro: 1, nome: 'tábuas de barro' }],
   };
-  const TABUA = fz({ mat: ['madeira'], doc: 'tabuletas', aberto: 'tabuleta-aberta', pena: 'estilete', nome: 'tabuletas de madeira', c: [196, 160, 110] }), VARA = fz({ mat: ['madeira'], doc: 'varas-conta', aberto: 'varas-conta', pena: null, nome: 'varas de conta', nos: 1 });
+  const TABUA = fz({ mat: ['madeira'], doc: 'tabuletas', aberto: 'tabuleta-aberta', pena: 'estilete', couro: 1, nome: 'tabuletas de madeira', c: [196, 160, 110] }), VARA = fz({ mat: ['madeira'], doc: 'varas-conta', aberto: 'varas-conta', pena: null, nome: 'varas de conta', nos: 1 });
   ESCRITA.nordico = [VARA]; // (runes are cut on a stone or a blade; an account, a debt and a year are notches and knots)
 
   // ------------------------------ what the world says, once a moment ------------------------------

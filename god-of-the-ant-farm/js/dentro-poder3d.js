@@ -19,13 +19,15 @@
   D.pinta('moeda', t => [t.c && t.c.moeda ? cor(t.c.moeda) : [214, 210, 200], t.pm || 'bronze']);
   D.pinta('tinto', t => [t.c && t.c.tinto ? cor(t.c.tinto) : [186, 170, 138], t.pt || 'linen']);
   D.pinta('couro', () => [[122, 82, 50], 'leather']);
+  D.pinta('couro-escuro', () => [[70, 44, 27], 'leather']);
   D.pinta('papel', t => [t.c && t.c.papel ? cor(t.c.papel) : [222, 206, 164], 0]);
 
   // ------------------------------ their doubles, in the noble stuff (D-1107; arte/nobre/povos/bens.py and bens_casa.py) ------------------------------
   // (a metal is what it throws back — silver, gold, copper, bronze, tin —, laid over the picture's own bright and beaten grey; a cloth or a clay takes
   // the world's colour over the picture's neutral one. All throw back more than is theirs, silver and tin the most: in a strongroom with one small
   // window true silver is as dark as the boards it lies on, and the eye, that knows silver, takes it for iron)
-  const BRILHO = { prata: [1.42, 1.39, 1.30], ouro: [1.32, 0.90, 0.35], cobre: [0.98, 0.59, 0.43], bronze: [0.96, 0.69, 0.40], estanho: [1.12, 1.13, 1.14], ferro: [0.46, 0.45, 0.44], aco: [0.66, 0.65, 0.64], vidro: [0.075, 0.08, 0.085] }; // (aco: iron that is scoured — a guard's arm, never a bar in the store; vidro: the black glass of the volcano)
+  const BRILHO = { prata: [1.42, 1.39, 1.30], ouro: [1.32, 0.90, 0.35], cobre: [0.98, 0.59, 0.43], bronze: [0.96, 0.69, 0.40], estanho: [1.12, 1.13, 1.14], ferro: [0.46, 0.45, 0.44], aco: [0.66, 0.65, 0.64], brunido: [0.60, 0.42, 0.25], vidro: [0.075, 0.08, 0.085] }; // (aco: iron that is scoured — a guard's arm, never a bar in the store; brunido: the bronze of the arms, brown under its oil, the light only where an edge is ground: as bright as the ingots' the swords shone like lamps on the rack, L-2349c; vidro: the black glass of the volcano)
+  P.BRILHO = BRILHO; P.daArma = m => (m === 'ferro' ? 'aco' : m === 'bronze' ? 'brunido' : m); // (what a metal is on an arm)
   const deQue = h => { const [r, g, b] = cor(h), M = Math.max(r, g, b), d = M - Math.min(r, g, b); if (d < 0.17 * M) return 'prata'; const m = (r === M ? (g - b) / d : 2) * 60; return m < 24 ? 'cobre' : m < 37 ? 'bronze' : 'ouro'; }; // (which metal a colour of the world's says)
   const luzes_ = nome => BRILHO[nome].map(v => v / 0.83), metal = t => luzes_(t.mt || deQue((t.c && t.c.metal) || [178, 98, 58])), moeda = t => luzes_(deQue((t.c && t.c.moeda) || [214, 210, 200]));
   // (the arms, each people's own — D-1105b; arte/nobre/povos/bens_armas.py. esc: how broad and how high its shield is; copa: how far up into its helmet a post or a peg goes; beira: how high its lowest edge is, 0 where not said; fio: where its spear
@@ -59,7 +61,7 @@
     D.gemeo('vela', [['castical-bronze', deMat('bronze', 'ferro')], ['castical-madeira', deMat('madeira', 'pedra', 'pedra-sabao')], ['castical-barro', deMat('barro')], ...[0, 1, 2, 3].map(n => ['cera-' + n, t => ((t.vs | 0) === n ? null : false)])], 'miudo', 1);
     for (const k of ['taca', 'copo', 'caneca']) D.gemeo(k, [[k, 'louca'], [k + '-vinho', bebida]], 'miudo', 1); for (const k of ['cavilha', 'suporte']) D.gemeo(k, [[k, null]], 'miudo', 1); for (const m of ['couro', 'vime']) D.gemeo('it:bola.' + m, [['bola-' + m, null]], 'miudo', 1);
     // (the arms: of the shapes of the six the house's own people's; its wood and hide as they are, what is painted or dyed in the people's colour, what is of metal of the arm's own)
-    { const so = (p, f) => (t, W) => (povoDe(W) === p ? (f ? f(t, W) : null) : false), tingida = (t, W) => G.Realm.lin(tinge(W.poder.cor)).map(v => v / D.NEUTRO), de = m => () => luzes_(m === 'ferro' ? 'aco' : m), T = Object.entries(ARMA), arma = (k, L) => D.gemeo('it:' + k, L, 'armas', 1), med = t => D.medida(t.k) || { h: 0, d: 0 };
+    { const so = (p, f) => (t, W) => (povoDe(W) === p ? (f ? f(t, W) : null) : false), tingida = (t, W) => G.Realm.lin(tinge(W.poder.cor)).map(v => v / D.NEUTRO), de = m => () => luzes_(P.daArma(m)), T = Object.entries(ARMA), arma = (k, L) => D.gemeo('it:' + k, L, 'armas', 1), med = t => D.medida(t.k) || { h: 0, d: 0 };
       for (const m of ['bronze', 'ferro', 'pedra']) { const pau = m === 'pedra'; arma('lanca.' + m, [['lanca', (t, W) => { const a = armaDe(W); return a.vidro || (a.haste && !pau) ? false : null; }], ...T.filter(([, a]) => a.haste && (!pau || a.vidro)).map(([p]) => ['lanca-' + p, so(p)]),
         ...T.filter(([, a]) => !pau || a.vidro).map(([p]) => [`lanca-${p}-m`, so(p, de(pau ? 'vidro' : m))]), ...(pau ? [['lanca-pedra', (t, W) => (armaDe(W).vidro ? false : null)]] : []), ['lanca-cor', tingida, (t, W) => { const a = armaDe(W); return [0, pau && !a.vidro ? 1.85 : a.fio, 0, 1]; }]]); }
       for (const m of ['bronze', 'ferro']) arma('espada.' + m, [...T.flatMap(([p]) => { const em = (t, W) => (t.pino ? [0, armaDe(W).laco - LACO, 0, 1] : null); return [['espada-' + p, so(p), em], [`espada-${p}-m`, so(p, de(m)), em]]; }), ['espada-cor', (t, W) => (armaDe(W).atado ? false : tingida(t, W)), (t, W) => (t.pino ? [0, armaDe(W).laco - LACO, 0, 1] : null)]]);
@@ -77,6 +79,17 @@
     for (const u of P.USOS) D.porComodo(u).arruma(u, 'despensa', 'mesa-escriba').parte(u, b => { const p = G.Space.planNow(b), W = p && p.ok && p.items.some(it => it.kind === 'anforeira') ? G.Atmos.within(b) : null; return W ? grade(b, p, W).partes : null; }); // (a palace has many rooms of few things: one mesh a room; its larder and its scribes' desks bare, but for what it has)
     const N = G.Nobre3D, PRONTOS = ['bens', 'bens/disco', 'bens/anel', 'bens/barra', 'bens/fio', 'bens/grao', 'bens/mesa', 'bens/cozinha', 'bens/miudo', 'bens/fogo', 'bens/armas']; if (N && N.FEITOS) for (const c of PRONTOS) if (!N.FEITOS.includes(c)) N.FEITOS.push(c); // (the packs written: js/nobre-bens*.js)
   }
+
+  // (a hide for a desk: one skin of the workshop's own making, here — flat, its edge as the knife went round it, a corner that has begun to curl)
+  function folhaDeCouro(nome, w, d, lados) {
+    if (!G.MESH3D || G.MESH3D[nome] || typeof btoa !== 'function') return; const N = lados, pos = [], nor = [], uv = [], idx = [], aro = i => { const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = Math.pow(Math.pow(Math.abs(c), 7) + Math.pow(Math.abs(s), 7), -1 / 7), k = 1 - 0.018 * G.hash(i * 7 + 3); return [c * q * k * w / 2, s * q * k * d / 2]; };
+    const sobe = (x, z) => 0.0022 + 0.012 * Math.pow(Math.max(0, x / w + z / d - 0.62) / 0.38, 2), ponto = (x, y, z, n) => { pos.push(x, y, z); nor.push(...n); uv.push(x + w / 2, z + d / 2); return pos.length / 3 - 1; };
+    const centro = ponto(0, sobe(0, 0), 0, [0, 127, 0]), A = [], B = [], C = []; for (let i = 0; i < N; i++) { const [x, z] = aro(i), l = Math.hypot(x, z); A.push(ponto(x * 0.6, sobe(x * 0.6, z * 0.6), z * 0.6, [0, 127, 0])); B.push(ponto(x, sobe(x, z), z, [0, 127, 0])); C.push(ponto(x * 1.004, 0, z * 1.004, [Math.round(127 * x / l), 0, Math.round(127 * z / l)])); }
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N; idx.push(centro, A[j], A[i], A[i], A[j], B[i], B[i], A[j], B[j], B[i], B[j], C[i], C[i], B[j], C[j]); }
+    const b64 = t => { const u = new Uint8Array(t.buffer); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, box = [9, 9, 9, -9, -9, -9]; pos.forEach((v, i) => { box[i % 3] = Math.min(box[i % 3], v); box[i % 3 + 3] = Math.max(box[i % 3 + 3], v); });
+    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), idx: b64(new Uint16Array(idx)), i32: false, parts: [['couro-escuro', 0, idx.length]], w, d, h: box[4], lod: 0, anc: [], kind: nome.slice(5), pousa: 'mesa' };
+  }
+  folhaDeCouro('deco-folha-couro', 0.54, 0.38, 36);
 
   // ------------------------------ the builder ------------------------------
   // (a small thing of the people's noble pack where the room is dressed and the pack is in; else the workshop's own)
@@ -224,7 +237,9 @@
       if (Q.selo) L.push({ k: fino(ctx, 'selo', fino(ctx, 'sinete', 'selo', 0.22), 0.22), key: 'selo', why: 'o selo de quem governa', at: [xb + mao * (Mb.w / 2 + 0.05), zb - F * mesa.d * 0.3], ry: vira + 0.3, o: { arq: 1 } });
       if (A.n > 3 && est.length) { const k = A.tipos[0]; L.push(Object.assign(papel(ctx, k, k, 'espera', `${A.nome}: o que espera por quem governa`, [-mao * mesa.w * 0.3, -F * mesa.d * 0.22], vira - 0.28 * mao))); }
       if (A.faca) L.push({ k: 'it:' + A.faca, key: 'faca', deita: 1, why: 'a faca com que se entalha a conta na vara', at: [xb + mao * (Mb.w / 2 + 0.1), zb + F * 0.05], ry: vira + 1.2 * mao, o: { arq: 1 } });
-      if (e.nos) L.push({ k: 'nos-conta', key: 'nos', why: 'os nós de conta: o povo não escreve', at: [xb + mao * (Mb.w / 2 + 0.3), zb - F * 0.12], ry: vira + 0.2, o: { arq: 1 } }); espalha(ctx, K, mesa, L); luz(ctx, K, mesa, 'gabinete', mao, F); }
+      if (e.nos) L.push({ k: 'nos-conta', key: 'nos', why: 'os nós de conta: o povo não escreve', at: [xb + mao * (Mb.w / 2 + 0.3), zb - F * 0.12], ry: vira + 0.2, o: { arq: 1 } }); espalha(ctx, K, mesa, L); luz(ctx, K, mesa, 'gabinete', mao, F);
+      // (a hide under what is written on hard boards: the point does not slip on the stone, and the white of a marble top does not burn under the lamp round it — L-2349c)
+      const Mf = e.couro && W.couro ? D.medida('folha-couro') : null; if (Mf && Mf.w < mesa.w - 0.1 && Mf.d < mesa.d - 0.04) { const P = K.frame(it)(lim(mesa.x + xb, mesa.x - (mesa.w - Mf.w) / 2, mesa.x + (mesa.w - Mf.w) / 2), lim(mesa.z + zb, mesa.z - (mesa.d - Mf.d) / 2, mesa.z + (mesa.d - Mf.d) / 2)); ctx.put('folha-couro', P[0], mesa.y, P[1], (it.ry || 0) + vira, { lv: mesa.lv, on: mesa.k, it: it.id, key: `${it.id}/folha`, why: 'o couro sob as tábuas de escrever', arq: 1, sob: 1 }); } }
     escribas(ctx, K, R, m);
   }
   // (the desks of who writes for others, in the study and at the council's side: on each what is being copied and the pen by it — one at work while the writings are few)
