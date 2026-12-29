@@ -3447,8 +3447,9 @@
   // up, down only under keep, one change in o.days days at the most (the patience: 20) — a renovation of the record, with its
   // fact 'riqueza'
   const WEALTH = {};
-  // (In.wealthNow(b): the step judged now, with no wait and no fact — a record that was never judged, a house another household came to live in: its
-  // walls are who lives there now, not a change of theirs, D-1506; asked by who owns the use, in the world's step: act-casa.js)
+  // (In.wealthNow(b, q): the step set now, with no wait and no fact — a record that was never judged, a house another household came to live in: its
+  // walls are who lives there now, not a change of theirs, D-1506 —; q: the step the rule gives, from who owns the use and has just
+  // counted who lives there, in the world's step: act-casa.js)
   In.wealthRule = function (use, fn, o) { if (typeof fn === 'function') WEALTH[use] = { fn, days: (o && o.days) || 20 }; else delete WEALTH[use]; };
   // the band of the steps (the tavern's, D-724), for any rule: an amount n its owner has now — read by the rule through the doors —
   // and the two marks m: up, the middle step from m[0] and the rich one from m[1]; keep, the rich step down to 0.6 of m[1] and the
@@ -3465,7 +3466,7 @@
     return Object.assign({}, w, { up, keep, now, to: up > now ? up : keep < now ? keep : now });
   };
   In.wealthDays = b => { const W = ruleOf(b); return W ? W.days : 0; };
-  In.wealthNow = function (b) { const w = b && b.built ? In.wealthOf(b) : null; if (!w) return; const rec = b.ip, era = rec.q | 0; rec.q = w.to; if (w.to !== era) rec.r++; };
+  In.wealthNow = function (b, q) { if (!b || !b.built || !ruleOf(b)) return; const rec = b.ip, era = rec.q | 0; rec.q = stepQ(q); if (rec.q !== era) rec.r++; };
   function wealthStep(b) {
     const rec = b.ip; const w = In.wealthOf(b); if (!w || w.to === (rec.q | 0)) return;
     let last = -Infinity; for (const f of rec.h) if (f[1] === 'riqueza') last = f[0]; if (G.S.day - last < In.wealthDays(b)) return;

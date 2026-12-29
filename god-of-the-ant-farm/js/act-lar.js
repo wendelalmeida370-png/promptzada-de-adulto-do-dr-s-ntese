@@ -509,7 +509,6 @@
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const [, a1, z1] = out[i], [, a2, z2] = out[j], p = quem[i], q = quem[j]; if (custo(q, a1, z1) + custo(p, a2, z2) < custo(p, a1, z1) + custo(q, a2, z2) - 1e-9) { quem[i] = q; quem[j] = p; out[i][0] = g[q]; out[j][0] = g[p]; mudou = 1; } } }
     return out;
   }
-  L.aperto = (F, R) => reparte(F, R).map(([l, a, z]) => { const q = pede(l); let c = 0, d = 0; for (let i = a; i < z; i++) { c += camasDe(R[i]); d += duplas(R[i]); } return [q.n, q.k, c, d]; }); // (for the proofs: each lot's people, couples, beds, beds for two)
   const cont = x => { let n = 0; for (; x; x &= x - 1) n++; return n; };
   // (the lot as it stands, over the families and the rooms of now: → the same list as reparte's. A family's lot is the one of any of its
   // people — the eldest's —, or the one of a head who is there no more — dead, gone — and was of theirs: the widow, the children)
@@ -700,21 +699,19 @@
   // (L-2917). What is there with a little less — two and a half coins, eight; the last of a good not yet used up — neither adds nor takes. An empty house keeps
   // the step of who left it; the seat of who rules has none
   L.BOLSA = [4, 12]; L.BOLSA_FICA = [2.5, 8]; L.PROPRIA = 30; L.DURA = 8;
-  L.sinais = function (b, fica) { // (the signs of this day, for the rule, the proofs and the panel: [coins, many coins, leather, pottery, cloth, its own])
-    const ref = 'h:' + b.id, tem = k => D.get(ref, k) >= (fica ? 0.01 : 1), m = fica ? L.BOLSA_FICA : L.BOLSA; const g = entry(b).res.filter(v => v.age >= 16).length, c = D.get(ref, 'moedas') / Math.max(1, g);
+  L.sinais = function (b, fica, gente) { // (the signs of this day, for the rule, the proofs and the panel: [coins, many coins, leather, pottery, cloth, its own]; gente: who lives there, from one who has just counted them)
+    const ref = 'h:' + b.id, tem = k => D.get(ref, k) >= (fica ? 0.01 : 1), m = fica ? L.BOLSA_FICA : L.BOLSA; const g = (gente || entry(b).res).filter(v => v.age >= 16).length, c = D.get(ref, 'moedas') / Math.max(1, g);
     const n = L.nasceu(b), desde = Math.max(b.born || 0, n && n.quem && Number.isFinite(n.dia) ? n.dia : 0); const K = G.Casa;
     return [c >= m[0], c >= m[1], tem('couro'), tem('ceramica'), tem('tecido'), !!b.dono && !(K && K.landlord(b)) && G.S.day - desde >= L.PROPRIA];
   };
   // (the count of the days, one more: of each of the five goods, up a day it is there, down a day it is not, from none to L.DURA. A house first looked at, or
   // another household's: today's signs, as if they had been there. Pure: the one that keeps it is act-casa.js, on the town's day)
-  L.conta = function (b, antes) { const s = L.sinais(b), f = L.sinais(b, 1); return s.slice(0, 5).map((x, i) => (Array.isArray(antes) ? Math.max(0, Math.min(L.DURA, (antes[i] | 0) + (x ? 1 : f[i] ? 0 : -1))) : x ? L.DURA : 0)); };
+  L.conta = function (b, antes, gente) { const s = L.sinais(b, 0, gente), f = L.sinais(b, 1, gente); return s.slice(0, 5).map((x, i) => (Array.isArray(antes) ? Math.max(0, Math.min(L.DURA, (antes[i] | 0) + (x ? 1 : f[i] ? 0 : -1))) : x ? L.DURA : 0)); };
   L.duram = function (b) { const s = L.sinais(b), c = Array.isArray(b.fartura) ? b.fartura : null; return c ? c.map(n => n * 2 > L.DURA).concat(s[5]) : s; };
+  L.degrau = b => (b.elite ? 2 : Math.min(2, L.duram(b).filter(Boolean).length));
+  // (the wait of five days: the count above is the patience; this one only spares the walls two coats in a week)
   if (G.Interiors && G.Interiors.wealthRule) {
-    const In = G.Interiors;
-    In.wealthRule('casa', b => {
-      if (!moradia(b) || !entry(b).res.length) return null; const elite = !!b.elite, pontos = L.duram(b).reduce((n, x) => n + (x ? 1 : 0), 0), q = elite || pontos >= 2 ? 2 : pontos;
-      return { up: q, keep: q, moedas: D.get('h:' + b.id, 'moedas'), pontos, elite };
-    }, { days: 5 }); // (the wait: the count above is the patience; this one only spares the walls two coats in a week)
+    const In = G.Interiors; In.wealthRule('casa', b => { if (!moradia(b) || !entry(b).res.length) return null; const q = L.degrau(b); return { up: q, keep: q, moedas: D.get('h:' + b.id, 'moedas'), elite: !!b.elite }; }, { days: 5 });
   }
 
   // ------------------------------ the faithful inside the temple (L-224) ------------------------------

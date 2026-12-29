@@ -217,7 +217,7 @@
     }
     // (the rent begins or ends under the same roof: the way changes, never the day they came)
     if (n && L.length) { if (b.aluga && n.como !== 'aluguel') n.como = 'aluguel'; else if (!b.aluga && n.como === 'aluguel') n.como = 'dada'; }
-    bolsa(b, L); riscos(b, L);
+    bolsa(b, L.filter(v => !v.captive)); riscos(b, L);
     // (whose each room is: the lot kept, while it answers for every family there — with no plan asked —; drawn again where a family has none, a few houses
     // of a town a day: a plan not made yet is dear, and until then G.Lar.comodos gives the same answer by itself)
     let l = L.length > 1 ? G.Lar.loteVale(b, L) : null; if (l === undefined) l = cota.n > 0 ? (cota.n--, G.Lar.loteia(b, L)) : b.lote;
@@ -226,7 +226,7 @@
   K.LOTES = 4; // (lots drawn in a town in a day)
   // (who lives there, and who did; and the purse that shows. The step of the house is of who lives in it: with another household — or none looked at yet —
   // it is judged at once, by what they have, with no wait: a family with nothing sat for twenty years among the painted walls of the one before it, D-1506)
-  const mora = L => { const g = L.filter(v => v.age >= 16 && !v.captive).sort((x, y) => y.age - x.age || x.id - y.id), of = []; for (const v of g) if (v.role && !of.includes(v.role)) of.push(v.role); return [cabeca(L)].concat(of.slice(0, 4)); };
+  const mora = L => { const g = L.filter(v => v.age >= 16).sort((x, y) => y.age - x.age || x.id - y.id), of = []; for (const v of g) if (v.role && !of.includes(v.role)) of.push(v.role); return [cabeca(L)].concat(of.slice(0, 4)); };
   function bolsa(b, L) {
     const S = G.S, m = Array.isArray(b.mora) ? b.mora : null, A = Array.isArray(b.antes) ? b.antes : null; const n = obj(b.nasceu) ? b.nasceu : null;
     // (the same household while who headed it, one of theirs, or a family that shared the house with them is there)
@@ -235,12 +235,12 @@
     else if (A && L.length && (daCasa({ quem: A[0] }, L) || G.Lar.ano(S.day) - G.Lar.ano(n && n.quem ? n.dia : A[1]) >= K.ANTES)) b.antes = null; // (they came back; or the wall has been painted over)
     if (!L.length) { if (m) b.mora = null; if (b.fartura) b.fartura = null; return; }
     const q = mora(L); if (!m || outra || q.length !== m.length || q.some((x, i) => x !== m[i])) b.mora = q;
-    const ja = !outra && Array.isArray(b.fartura); b.fartura = G.Lar.conta(b, ja ? b.fartura : null); if (!ja && G.Interiors && G.Interiors.wealthNow) G.Interiors.wealthNow(b);
+    const ja = !outra && Array.isArray(b.fartura); b.fartura = G.Lar.conta(b, ja ? b.fartura : null, L); if (!ja && G.Interiors && G.Interiors.wealthNow) G.Interiors.wealthNow(b, G.Lar.degrau(b));
   }
   // (the first step of a world whose houses were never judged — a new one, a save of before —: every one of them judged by what it has, at once. Until its
   // town's day came every house of an old save was drawn poor, the merchant's too, and at midnight half the town changed its walls: L-2918)
   function primeira() {
-    G.mod('casa.bolsa', 1); const res = new Map(); for (const v of G.S.villagers.values()) if (v.home) { const l = res.get(v.home); if (l) l.push(v); else res.set(v.home, [v]); }
+    G.mod('casa.bolsa', 1); const res = new Map(); for (const v of G.S.villagers.values()) if (v.home && !v.captive) { const l = res.get(v.home); if (l) l.push(v); else res.set(v.home, [v]); }
     for (const b of G.S.buildings.values()) if (housing(b) && lived(b) && b.ip && !Array.isArray(b.fartura) && res.has(b.id)) bolsa(b, res.get(b.id));
   }
   // (the lots are of the plans they were drawn on: plans of another grammar — an older save, a new version of a type's — have other rooms, and every lot is
