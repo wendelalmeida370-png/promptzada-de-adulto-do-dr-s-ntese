@@ -404,18 +404,28 @@ run('c11', () => {
   // store, the great work waiting for its last 5 and the store empty, is given a house in work by the god's hand, as the next work
   // the builders' choice gives one whose errand was cut — the sleep, an alarm, the execution in the square —: the house takes none
   // of it, and it goes back to the store, where the great work's are kept. In the metrópole of the generation 28 eight of the
-  // twelve stones the theatre of Mênfis's gang took for it went into a house this way, and the theatre waited days for its last)
-  a = monta(); if (a) { const { set, f, b } = a; const h = a.casas.find(q => !q.built && (q.need.stone || 0) >= 4 && q.set === set.id) || null;
+  // twelve stones the theatre of Mênfis's gang took for it went into a house this way, and the theatre waited days for its last. The sky is
+  // clear over it: the ready metrópole opens under a storm with a hundred seconds still to come, and the builder, on her way back to the
+  // store, sat the ninety of the case under a roof with the stone in her hands, on the trunk of v31 as here — T-2315, T-2319. A breach is
+  // what a work takes of it while the great work's last stones are neither in the store nor left in her hands, as in c11e: once the gang has
+  // brought them from the rock, the stone is the town's, and she took it to the next work of the street)
+  a = monta(); if (a) { const { set, f, b } = a; S.weather.storm = 0; S.weather.rain = 0; const h = a.casas.find(q => !q.built && (q.need.stone || 0) >= 4 && q.set === set.id) || null;
     const v = h && [...S.villagers.values()].filter(o => o.set === set.id && o.role === 'construtor' && !o.captive && !o.jail && !o.aboard && !o.sleeping && !(o.carry && o.carry.n > 1e-6)).sort((p, q) => p.id - q.id)[0];
     if (!h || !v) ok('c11h a pedra nas mãos é do povo: a casa não leva as últimas pedras da obra grande', false, !h ? 'nenhuma casa em obra na cidade da obra grande' : 'nenhum construtor livre');
     else {
-      a.falta(5); a.so(0); const L = []; const fn = e => { if (e[5] === 'stone' && (e[3] === 'v:' + v.id || e[4] === 'v:' + v.id)) L.push(e.slice()); }; D.onMove.push(fn);
+      a.falta(5); a.so(0); const L = []; let quebras = 0;
+      const fn = e => {
+        if (e[5] !== 'stone' || (e[3] !== 'v:' + v.id && e[4] !== 'v:' + v.id)) return; L.push(e.slice());
+        if (String(e[4]).startsWith('o:') && e[4] !== 'o:' + b.id && G.Fac.free(set.id, 'stone') + (v.carry && v.carry.k === 'stone' ? v.carry.n : 0) < V.lastStone(S.settlements.get(set.id)) - 1e-6) quebras++;
+      };
+      D.onMove.push(fn);
       try {
         sim(() => { G.Vg.endTask(v); D.make('f:' + f.id, 'stone', 4, { code: 'teste' }); D.move('f:' + f.id, 'v:' + v.id, 'stone', 4, { code: 'obra', by: v.id, pack: true, part: true }); G.Vg.setTask(v, { type: 'build', id: h.id, pri: 1, st: 0 }); });
-        const guard = V.lastStone(set); for (let k = 0; k < 90 && v.carry && v.carry.n > 1e-6; k++) M.viver(1);
+        const guard = V.lastStone(set), porta = V.handStone(h, 4); for (let k = 0; k < 90 && v.carry && v.carry.n > 1e-6; k++) M.viver(1);
         const naCasa = soma(L, e => e[3] === 'v:' + v.id && e[4] === 'o:' + h.id), aoArmazem = soma(L, e => e[3] === 'v:' + v.id && e[4] === 'f:' + f.id), aObra = soma(L, e => e[3] === 'v:' + v.id && e[4] === 'o:' + b.id);
-        ok('c11h a pedra nas mãos é do povo: a casa não leva as últimas pedras da obra grande', guard === 5 && naCasa === 0 && aoArmazem + aObra >= 4 - 1e-6,
-          `${v.name} #${v.id} com 4 de pedra tirados do armazém, a obra à espera das últimas ${guard}, o armazém vazio, mandado à casa #${h.id} (à espera de ${h.need.stone}): na casa ${naCasa}, de volta ao armazém ${aoArmazem}, à obra grande ${aObra}${v.carry && v.carry.n > 1e-6 ? `; AINDA nas mãos ${v.carry.n}` : ''}`);
+        const outras = soma(L, e => e[3] === 'v:' + v.id && String(e[4]).startsWith('o:')) - naCasa - aObra;
+        ok('c11h a pedra nas mãos é do povo: a casa não leva as últimas pedras da obra grande', guard === 5 && porta === 0 && quebras === 0 && naCasa + outras + aoArmazem + aObra >= 4 - 1e-6,
+          `${v.name} #${v.id} com 4 de pedra tirados do armazém, a obra à espera das últimas ${guard}, o armazém vazio, mandado à casa #${h.id} (à espera de ${h.need.stone}), que das mãos dele pode levar ${porta}: na casa ${naCasa}, de volta ao armazém ${aoArmazem}, à obra grande ${aObra}, a outra obra, depois de a grande ter as suas, ${outras} (${quebras} quebras)${v.carry && v.carry.n > 1e-6 ? `; AINDA nas mãos ${v.carry.n}` : ''}`);
       } finally { const k = D.onMove.indexOf(fn); if (k >= 0) D.onMove.splice(k, 1); }
     }
   }
