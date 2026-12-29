@@ -145,10 +145,10 @@ encontra dali. Foi feita por quem bebia ali, com faca, carvão, caco e pincel: n
 | | A obra-prima da casa pobre | Tamanho | Onde está |
 |---|---|---|---|
 | **Norte** | o bicho entalhado na viga da borda | 6,60 m por 0,24 | passa em cima da porta, rente à cabeça |
-| **Primeiras cidades** | dois polvos: um no jarro da cerveja, outro no teto | braços de 2,6 m | o de cima, quando você ergue a cabeça no último degrau |
-| **Astecas** | o chão pintado, e o tambor entalhado que o acende | 4,60 m por 4,60; 1,15 m de alto | começa aos seus pés, no portão |
+| **Primeiras cidades** | dois polvos: um no jarro da cerveja, outro no teto | oito braços de 2,6 m | o de cima, quando você ergue a cabeça no último degrau |
+| **Astecas** | o chão pintado e a fila de mãos dadas no muro; o tambor entalhado que os acende | 4,60 m de roda; 1 m cada pessoa; 1,15 m de alto | começa aos seus pés, no portão |
 | **Egito** | quinze pessoas que sobem a escada para a festa | 0,70 m cada uma | a parede do fundo, a única coisa clara da sala |
-| **Grécia** | o chão de seixo preto e branco, com uma onda que corre da porta até o poço | 1,04 m de largo | você pisa nela ao entrar |
+| **Grécia** | os contornos a carvão, cada um com a cara de quem foi; e, em toda casa, o chão de seixo preto e branco, com uma onda que corre da porta até o poço | uma vez e meia o tamanho de gente; 1,04 m de largo | a parede em frente da porta; a onda, debaixo do seu pé |
 | **Roma** | o balcão de cacos com história, e a tira pintada | 2,85 m; 2,05 por 0,50 | o balcão, onde o seu cotovelo encosta |
 
 **Uma linha de cor.** Cada povo queima uma coisa, e a noite dele tem a cor do que queima: **o norte**, brasa vermelha embaixo e uma fumaça azulada, parada, debaixo da quilha; **as primeiras cidades**, âmbar escuro com a borda preta; **os astecas**,
@@ -242,7 +242,7 @@ posta aqui.
 outra vez. Ouvem-se um pingo, a roldana, uma flauta, vozes com eco. Ao meio-dia a cal dói no olho, e a corda seca no peitoril.
 
 **Da porta.** *Perto:* um corredor preto, e debaixo do seu pé uma onda de seixo branco e preto que corre para dentro. *No meio:* chão claro, e uma luz que vem da direita, de uma coisa que não se vê. *Longe:* a parede branca, com **duas sombras de quase quatro vezes o tamanho de gente**, só cabeça e ombros, cara a cara; entre as duas, um pedaço de cal
-aceso, da largura de uma pessoa, e nele **um contorno a carvão, do peito para cima, sem ninguém dentro**.
+aceso, da largura de uma pessoa, e nele **um contorno a carvão, do peito para cima, sem ninguém dentro**: um homem que ri, com a taça no alto.
 
 **Quem chega, chega primeiro em sombra.** Ao pisar no pátio, a lamparina joga a sua sombra na parede da esquerda. Ela corre à sua frente, dobra a quina, vai encolhendo e para no branco, entre as duas enormes. Você ainda não viu ninguém, e todo mundo já viu você. **Por isso aqui ninguém avisa nada.**
 
@@ -255,7 +255,7 @@ aceso, da largura de uma pessoa, e nele **um contorno a carvão, do peito para c
 
 **Só ali.** *(a) Puxar a corda.* A lamparina desce com ela: as sombras esticam, passam do alto da parede e somem no céu; no escuro alguém diz a palavra; e depois elas caem de volta nos donos. *(b) Quem chega por último mistura para todos.* Você puxa a água, despeja o
 vinho e escolhe: três partes de água para uma, duas, ou uma. É a noite de todo mundo na sua mão. Depois serve, um por um: em cinco minutos quem não conhecia ninguém pôs um copo na mão de cada pessoa da casa. *(c) Deixar a sombra.* Quem serve pega um carvão do fogo, você fica
-parado entre a chama e a parede, e ela risca. O risco fica quando você viaja, e fica quando o corpo em que você vivia morre. *(d) Dançar com a própria sombra:* a flauta dupla toca na beira da varanda, e o chão de dançar é bem na frente da parede.
+parado entre a chama e a parede, e ela risca. O risco fica quando você viaja, e fica quando o corpo em que você vivia morre. *(d) Brindar com quem já foi.* O contorno de quem mais veio tem a taça erguida. Quem para no lugar certo e ergue a sua vê as duas se encostarem na parede: a taça de sombra e a de carvão. Ninguém ensina onde é. *(e) Dançar com a própria sombra:* a flauta dupla toca na beira da varanda, e o chão de dançar é bem na frente da parede.
 
 **O segredo.** Os dois se encostam na borda do poço, um de cada lado do sulco da corda, a mão na pedra, e falam baixo por cima da boca dele. São as duas pessoas mais vistas da casa: a parede mostra os dois do tamanho de portas. Ninguém ouve. **A parede mostra quem; o poço diz o quê.** O terceiro está dentro da cozinha,
 debruçado na outra metade do poço, com uma parede no meio e o melhor pretexto do mundo: falta água. A roldana cobre as palavras; para ouvir é preciso segurar o balde parado, e o braço aguenta oito segundos.
@@ -263,7 +263,7 @@ debruçado na outra metade do poço, com uma parede no meio e o melhor pretexto 
 **A surpresa.** De fora é um poço encostado na parede. Só quem entra na cozinha vê que a parede é uma ponte, e escuta o pátio inteiro sair do chão. E, de dia, o que a noite esconde: ela passa cal na parede toda primavera e contorna os riscos. Dentro de cada um ficou a cal velha,
 amarelada; a mais antiga é a mais amarela.
 
-**O que o mundo escreve.** O contorno de quem vinha sempre (três noites ou mais) e morreu, os três que mais vieram. Riscado com o carvão do fogo, falhado, borrado de dedo, e **cada um com a cara de quem foi**: a barba, o coque, o gorro, a corcunda. Em Corinto, no mundo pronto «mega», a parede já nasce com Creonte, 69 anos, 17 noites; Castor, 63,
+**O que o mundo escreve.** O contorno de quem vinha sempre (três noites ou mais) e morreu, os três que mais vieram. Riscado com o carvão do fogo, falhado, borrado de dedo, e **cada um com a cara de quem foi**: a barba, o coque, o gorro, a corcunda. *(Nove caras, da mão do pintor: [`folhas/grecia-sombras.webp`](onda-t/folhas/grecia-sombras.webp); cada parede tem no máximo três, e a sua.)* Em Corinto, no mundo pronto «mega», a parede já nasce com Creonte, 69 anos, 17 noites; Castor, 63,
 8 noites; e Nestor, 77, 7 noites [contado]. **Em metade das casas ninguém morreu ainda** (três das seis tavernas gregas contadas): a parede está nua, só com as duas sombras vivas e o vão aceso, e a primeira sombra a carvão pode ser a sua.
 
 **A cor.** Lua branca na cal, e uma chama só, que balança. Sem fumaça: o céu é o teto. **Com 5:** dois no poço, três no banco da varanda. **Com 12:** seis na varanda, em dois bancos de três, cada um com a sua mesa; três na mesa do jogo, no pátio; dois no poço; quem toca. **Vazia, de dia:** a parede e os amarelos.
@@ -324,8 +324,8 @@ sente-se no peito a quarenta metros. Ao meio-dia, o pátio vazio, o chão vermel
 **Da porta.** *Perto:* os dois pilares e, aos seus pés, a beirada de flores da roda. *No meio:* **uma falha na roda, do tamanho de uma pessoa, voltada para o portão.** *Longe:* o estrado, quem toca com a cara acesa pelo queixo, e o fogo entre os pés do tambor. Entre as pernas acesas dele, dois pares de joelhos que não dançam. Por cima, céu. O caminho não dobra: dobram
 você, pela mão, para a esquerda.
 
-**O chão é a pintura.** Vermelho polido com pedra, do portão ao estrado; a roda em dois tons, um para o pé de fora e outro para o de dentro; em volta, uma beirada de flores, cada uma com a sua cor. **Os pés vão comendo as flores**, de dentro para fora, e quem serve repinta as que somem. Na parede, por dentro do muro, uma fila de gente de perfil dá a
-volta no pátio de mãos dadas, uma pessoa por metro, cada uma diferente: os braços baixos, um joelho no ar. *(A faixa e o chão: [`folhas/astecas-faixa.webp`](onda-t/folhas/astecas-faixa.webp).)*
+**O chão é a pintura.** Vermelho polido com pedra, do portão ao estrado; em volta, uma beirada de flores, cada uma com a sua cor; no meio, um beija-flor com o bico numa flor, inteiro, porque a roda passa em volta dele. **Os pés gastam um anel claro**, onde a cal aparece, e vão comendo as flores: primeiro em frente do portão, por onde todos entram; perto do tambor elas continuam novas. Quem serve
+repinta as que somem. Por dentro do muro, uma fila de gente de perfil dá a volta no pátio de mãos dadas, uma pessoa por metro, sempre andando para o tambor, cada uma diferente: a mais velha fecha a fila com a mão aberta para quem quiser entrar; um moço pula mais alto que todo mundo; uma leva a cabaça na cabeça sem derramar; o da frente toca. *(A fila e o chão: [`folhas/astecas-faixa.webp`](onda-t/folhas/astecas-faixa.webp).)*
 
 ![De trás de quem toca: o ocote aceso entre os pés do tambor](onda-t/astecas-tambor.webp)
 
@@ -395,7 +395,7 @@ erguida, a casa está aberta; tampada, está fechada.** É a placa dela, e ningu
 **Da porta.** Cinco degraus para baixo, pela garganta. *Perto:* as costas de um banquinho vazio: o seu. *No meio:* um jarro da altura da mesa, com um polvo pintado, **cinco canudos compridos em leque**, uma lâmpada pendurada, quatro caras a menos de um metro umas das outras — e um canudo sem ninguém. *Longe:* a parede que dá a volta inteira, com um banco de tijolo no pé, e, bem na
 frente da porta, debaixo do pescoço, quem toca a lira. Não há canto onde o olho descanse: ele roda e volta ao jarro.
 
-**A surpresa.** Levantar a cabeça. No pescoço da casa mora outro polvo, enorme, de olho aberto, e oito braços descem pela parede até as costas de quem está sentado. São preto-azulados, com as ventosas claras e a ponta enrolada, e não têm uma linha de outra cor. Quem entrou já estava debaixo da mão dele. **Dois dos braços estão quase apagados** de tanta costa que roçou ali:
+**A surpresa.** Levantar a cabeça. No pescoço da casa mora outro polvo, enorme, de olho aberto, e oito braços descem pela parede até as costas de quem está sentado. São preto-azulados, com as ventosas claras e a ponta enrolada, e não têm uma linha de outra cor; entre eles nadam peixes, conchas e algas. Quem entrou já estava debaixo da mão dele. **Dois dos braços estão quase apagados** de tanta costa que roçou ali:
 um em cada ponta do banco. *(O polvo inteiro, visto de baixo: [`folhas/primeiras-polvo.webp`](onda-t/folhas/primeiras-polvo.webp).)*
 
 **Só ali.** *Beber do mesmo jarro que quatro desconhecidos*, sem ter para onde olhar a não ser para eles. Quem se levanta passa o canudo, ainda molhado, a quem esperava há mais tempo no banco: está apresentado. *A lira debaixo do pescoço:* o barro faz a voz crescer, e quem canta ali enche a casa sem força. *A dança do anel:* entre o jarro e o banco há um corredor
@@ -674,7 +674,7 @@ tampada (primeiras cidades). É uma linha por povo, e o lugar é da planta (`P.e
 ### 7.1 As peças novas
 
 *Largura × fundo × altura, em metros. «Lugares» são os usos que a peça dá a uma pessoa. «Âncoras» são os pontos onde a despensa e a decoração pousam alguma coisa: **nenhum móvel vem com louça, comida ou panela dentro** (L-1880). «Onde vive»: P = feita por código, da planta, sem peso de arquivo; M = no pacote do povo. **Todas têm também a versão
-simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres não roda (`js/sala3d.js` 556), e lá a peça é um móvel como os outros. As marcadas com ★ são as obras-primas: têm uma folha do pintor, e entram já na casa pobre.*
+simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres não roda (`js/sala3d.js` 556), e lá a peça é um móvel como os outros. As marcadas com ★ são as obras-primas, e entram já na casa pobre. **Seis delas têm uma folha do pintor** (em `planos/onda-t/folhas/`): o bicho da viga, a escada pintada, a tira de quatro cenas, os contornos a carvão, o chão da roda com a fila de gente, o polvo do teto. As outras quatro (o seixo, o tambor, o balcão de cacos, o jarro) não têm: a frente do povo começa por pintar a sua, e mostra-a antes de modelar.*
 
 | Peça | Povo | L × F × A | Lugares | Âncoras | Triângulos (perto) | Onde vive |
 |---|---|---|---|---|---|---|
@@ -687,6 +687,7 @@ simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres 
 | `tv-venda-barris` (tipo `balcao`) | norte | 2,10 × 0,40 × 0,92 | vender, comprar | 5 na tábua; o prego do chifre | 2 400 | M |
 | `tv-chifre` (na mão, e no prego) | norte | 0,45 | — | — | 600 | M |
 | `tv-poco` (borda, braço, roldana, corda) | grego | Ø 1,32 × 0,62; braço a 2,45 | puxar 1 fora, 1 dentro; `encostar` 2 | a ânfora na corda; a lamparina | 9 000 | M |
+| ★ os contornos a carvão | grego | a cabeça, de 0,36 a 0,48 (gente entre a chama e a parede faz sombra maior que ela) | — | até 3 de quem foi, e o seu | 0: decalque | quadro 2048 × 1024: nove caras, e cada parede usa as que tem |
 | ★ o chão de seixo, com a onda | grego | 1,04 de largo na faixa; o pátio inteiro | — | — | 0: é superfície, com relevo | quadro 2048² |
 | `tv-bacia` (três pés) | grego | Ø 0,50 × 0,82 | misturar 1 | a concha | 2 200 | M |
 | `tv-banco-tres`, `mesa-baixa-tres` | grego | 1,45 a 1,65 × 0,42 × 0,42; 0,85 × 0,42 × 0,48 | sentar 3 | 5 | 600; 500 | M |
@@ -739,7 +740,7 @@ memória.
 | seixo branco e preto, com a onda | grego | 2048², com altura | seixo do rio, cal |
 | a parede da escada: as quinze pessoas, a faixa de cal, o tijolo | egípcio | 4096 × 2048 | terra, cal, fuligem; sem azul na casa pobre |
 | barro lustrado de ombro | egípcio, primeiras cidades | brilho, não cor | — |
-| o chão da roda: vermelho, dois tons, as flores; e a fila de gente | asteca | 2048², mais o gasto por noites; 2048 × 256 | terra vermelha; cal; ocre |
+| o chão da roda: o beija-flor, a beirada de flores, o anel gasto; e a fila de gente (oito pessoas, 7,5 m) | asteca | 2048², mais o gasto por noites; 2048 × 384 | terra vermelha; cal; ocre; fuligem; o verde-azulado é barro branco tingido com folha |
 | a cinta do tambor (frente e costas) | asteca | 1024 × 256 | madeira entalhada |
 | o polvo do jarro e o do teto | primeiras cidades | 1024²; 2048² em volta do pescoço | terra, fuligem; azul só com cobre |
 | chão pisado e reboco | os seis | os da casca (já na placa, 0 MB) | a barra de cada povo é da frente B4 |
@@ -1190,7 +1191,7 @@ corda, estender o canudo, bater o compasso e dormir sentado entram pela fila de 
 - **Medir da câmera de quem joga** as seis plantas novas (§11.1): os desenhos deste contrato usam o olho de quem está na soleira, a 1,60 m.
 - **O consumo de luz por ponto** (o §3.3 dá a conta sem subir o total de óleo) está feito no papel, com os números de hoje; quem o faz valer é a T1, contra o livro.
 - **De memória, a conferir antes do livro do dono:** a moça de Corinto e a tábua que leva o som (Plínio, livros XXXV e XVI), as tampinhas nos furos de remo do navio de Gokstad, a brasa debaixo do tambor, as paredes pintadas das casas de trabalhador no Egito, os bancos de calçada de Pompeia, o ramo verde na porta.
-- **As folhas do pintor que não chegaram até o fecho** estão ditas na lista do §2.1: sem folha, a frente do povo começa por pintá-la, e mostra-a antes de modelar.
+- **Quatro das dez obras-primas não têm folha do pintor** (§7.1): o seixo grego, o tambor da roda, o balcão de cacos e o jarro dos cinco canudos. Os desenhos deste contrato mostram-nas em bruto.
 
 ---
 
@@ -1234,6 +1235,7 @@ de três lugares; em cada casa há um lugar de tocar, um de dançar e uma mesa d
 - *Peças:* poço de duas bocas `(3,35; 5,1) Ø 1,32`; mesa do pátio `(6,3; 3,36) Ø 0,6`; banquinho `(5,75; 3,36) Ø 0,34 · (6,3; 3,91) Ø 0,34 · (6,85; 3,36) Ø 0,34`; banco, 3 `4,1–5,55 × 0,6–1,02 · 5,75–7,4 × 0,6–1,02`; mesa baixa `4,25–5,1 × 1,58–2 · 6,3–7,15 × 1,58–2`; bacia de misturar `(2,46; 4,72) Ø 0,5`; venda, na janela da cozinha `4,6–5,9 × 4,98–5,38`; fogo `6,5–7,4 × 6,6–7,4`; ânforas na areia `2,25–2,75 × 5,75–7,35`; cuba e prateleira `3,6–5,9 × 6,95–7,4`; cama `0,6–1,5 × 0,6–2,1`; oliveira `(7,16; 2,66) Ø 0,26`.
 - *Lugares:* varanda, 0°: (4,4; 0,86) (4,83; 0,86) (5,26; 0,86); varanda, 0°: (6,08; 0,86) (6,55; 0,86) (7,02; 0,86); pátio, o jogo, 90°: (5,75; 3,36); pátio, o jogo, 180°: (6,3; 3,91); pátio, o jogo, 270°: (6,85; 3,36); poço (sem mesa), 90°: (2,9; 4,22); poço (sem mesa), 270°: (3,42; 4,2); quem toca (sem mesa), 0°: (4,12; 2,4).
 - *Luz:* (3,6; 4,9) (6,95; 7); *os dois:* (2,9; 4,22) (3,42; 4,2); *o ouvido:* (3,35; 6,06); *o lugar vago:* (2,09; 2,58); *onde se dança:* `0,75–2,4 × 2,45–4,1`.
+- *O brinde com o contorno:* de pé em (2,6; 3,3), com a taça a 1,90 do chão, a sombra dela cai na taça do desenho, em u = 2,16 e 2,21 de altura (a chama está em (3,6; 4,9), a 1,30). Ali a sombra tem uma vez e meia o tamanho de gente, como o contorno.
 
 ![Grécia, a de 12 e a de 16](onda-t/maiores-grecia.webp)
 
