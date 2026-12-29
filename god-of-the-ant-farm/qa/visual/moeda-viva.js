@@ -26,6 +26,7 @@
 //      mexer na peça que está na mão; e nunca na própria página
 //  v16 os sinais não são letras de ninguém: em cada um, o que não é um corpo fechado é um traço direito entre contas; e o relevo bate os mesmos do cunho de sempre
 //  v17 a figura pequena lê-se de relance: nas duas mãos o claro pousa onde está a cabeça, do nariz à nuca, e não no que é mais alto; e a cara tem luz e sombra que se vejam
+//  v18 o que se bate baixo gasta-se e suja-se como o que se bate fundo: nas duas mãos, na prata e no ouro, a prata brilha onde o dedo a gasta e é escura nas dobras
 //  No navegador: p1 quem bate é o trabalhador, fora da página · p2 sozinha respira, poucos graus · p3 vai com o dedo, para o lado do dedo, e a página não corre por baixo dele · p4 a página
 //  redesenhada no meio do gesto não a larga · p5 um toque a vira: a outra face, as outras palavras, um som · p6 fechada, tapada ou fora da tela, nada corre · p7 a quem pediu menos movimento:
 //  parada, inclinada, e responde ao toque · p8 nenhum erro de página, de console ou de módulo · p9 a face leve, que é a que voa numa máquina lenta, está onde está a inteira, com a mesma luz · p10 seis
@@ -336,6 +337,15 @@ parte('v17', () => {
     const px = O.reduz(v.px, N, 52, v.alto, 0.8); for (let y = 20; y < 34; y++) for (let x = 26; x < 34; x++) { const o = (y * 52 + x) * 4, l = 0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]; s += l; s2 += l * l; q++; } const alma = Math.sqrt(s2 / q - (s / q) ** 2);
     ditos.push(`${nome(j)} ${longe} de ${n} linhas, a cara varia ${alma.toFixed(0)}`); if (n < 40 || longe > n * 0.12) mau.push(`${nome(j)}: o claro longe do perfil em ${longe} de ${n} linhas`); if (alma < 31) mau.push(`${nome(j)}: uma cara lisa (${alma.toFixed(0)} de 255)`); } // (struck as low as the piece in the hand, the Roman's gave 26 to 28)
   ok('v17 a figura pequena lê-se de relance', !mau.length, mau.join('; ') || ditos.join('; '));
+});
+
+// (how much dirt a fold holds, and how bright the fingers rub a height, was counted by how deep the metal had been struck: when the Roman hand came to strike lower, his silver turned clean and pale and
+// his gold the colour of straw: L-2313t. Of each strike: how much of it is dark, against its own middle tone, and how much of it is polished)
+parte('v18', () => {
+  const N = 256, mau = [], ditos = []; for (const i of [0, 28, 3, 1, 2, 31, 9]) {
+    const j = TRABALHOS[i], q = forja(j, N), L = []; let gasto = 0; for (let p = 0; p < N * N; p++) { if ((q.P2[p] >>> 16 & 255) < 250) continue; const c = q.P3[p]; L.push(0.3 * (c & 2047) / 2047 + 0.59 * (c >>> 11 & 2047) / 2047 + 0.11 * (c >>> 22) / 1023); if (q.P1[p] >>> 23 > 255) gasto++; }
+    const m = Float64Array.from(L).sort()[L.length >> 1], sujo = 100 * L.filter(l => l < 0.6 * m).length / L.length; gasto *= 100 / L.length; const d = `${nome(j)} ${sujo.toFixed(0)} % escuro, ${gasto.toFixed(0)} % polido`; ditos.push(d); if (sujo < 7 || gasto < 14) mau.push(d); } // (before: the Roman 2 to 4 dark and 7 or 8 polished, the Greek 13 and 22)
+  ok('v18 o que se bate baixo também se gasta e se suja', !mau.length, mau.join('; ') || ditos.join('; '));
 });
 
 // ------------------------------ the sheets for the eye ------------------------------
