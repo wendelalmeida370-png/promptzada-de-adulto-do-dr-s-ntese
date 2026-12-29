@@ -33,13 +33,32 @@
       min0 = (agora - d) / 6e4,
       zero = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()),
       dias = round((zero(agora) - zero(d)) / 864e5);
-    if (q.length > 10 && min0 < 60) return min0 < 2 ? 'agora há pouco' : `há ${quantos(round(min0), 'minuto', 'minutos')}`;
-    if (q.length > 10 && min0 < 60 * 20) return `há ${quantos(round(min0 / 60), 'hora', 'horas')}`;
+    if (q.length > 10 && min0 < 60) return min0 < 2 ? 'agora há pouco' : `há ${quantos(Math.floor(min0), 'minuto', 'minutos')}`;
+    if (q.length > 10 && min0 < 60 * 20) return `há ${quantos(Math.floor(min0 / 60), 'hora', 'horas')}`;
     if (dias <= 0) return 'hoje';
     if (dias === 1) return 'ontem';
     if (dias < 60) return `há ${dias} dias`;
     return `há ${round(dias / 30.4)} meses`;
   };
+  // o que envelhece enquanto a página fica aberta («há 20 minutos», «neste momento») escreve-se outra vez quando ela volta à vista
+  const vivos = [];
+  const vivo = f => {
+    vivos.push(f);
+    f();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) vivos.forEach(f => f());
+  });
+  const relogio = (q, antes) => {
+    const t = el('time', { datetime: q });
+    vivo(() => {
+      t.textContent = (antes || '') + faz(q);
+    });
+    return t;
+  };
+  // passado um dia, as mãos de que a página fala já não são as de agora
+  const velha = () => Date.now() - dia(M.atualizado) > 864e5;
+  const naqueleDia = () => 'em ' + DATA.format(dia(M.atualizado));
   const CONTA = {
     pronto: ['pronta', 'prontas'],
     sai: ['feita, sai na próxima versão', 'feitas, saem na próxima versão'],
@@ -104,10 +123,16 @@
       );
     if (t !== 'pronta') diz.append(el('span', { class: 'frase', text: e.s.frase }));
     if (t === 'grande' && c.total) diz.append(el('span', { class: 'partes' }, el('b', { text: contaPartes(c) }), sementes(G.itens(e.s))));
-    if (t === 'grande' && e.maos.length)
-      diz.append(
-        el('span', { class: 'mao-aqui', text: quantos(e.maos.length, 'formiga trabalhando aqui agora', 'formigas trabalhando aqui agora') }),
-      );
+    if (t === 'grande' && e.maos.length) {
+      const n = e.maos.length,
+        q = el('span', { class: 'mao-aqui' });
+      vivo(() => {
+        q.textContent = velha()
+          ? `${quantos(n, 'formiga trabalhava', 'formigas trabalhavam')} aqui ${naqueleDia()}`
+          : quantos(n, 'formiga trabalhando aqui agora', 'formigas trabalhando aqui agora');
+      });
+      diz.append(q);
+    }
     return el('a', { class: 'est ' + t, href: G.rota(e), 'data-e': e.e }, vaoDe(e), diz);
   }
   G.modo = e => (e.e === 'pronto' || e.e === 'sai' ? 'pronta' : e.e === 'agora' || e.e === 'seguir' ? 'grande' : 'vem');
@@ -245,9 +270,7 @@
     const s = secao(
       'agora',
       'Nas mãos agora',
-      n
-        ? `${quantos(n, 'formiga trabalhando', 'formigas trabalhando')} neste momento, cada uma num pedaço do jogo.`
-        : 'Nenhuma formiga trabalhando neste momento.',
+      n ? ' ' : 'Nenhuma formiga trabalhando neste momento.',
       n ? galeria : null,
       n ? el('p', { class: 'dica', text: `${dedo() ? 'Toque' : 'Clique'} numa formiga: ela diz o que está fazendo.` }) : null,
       grupos.map(id => {
@@ -265,6 +288,12 @@
       }),
       el('div', { class: 'jeito calmo' }, el('h3', { text: 'Como cada parte é feita' }), el('p', { text: M.jeito })),
     );
+    if (n)
+      vivo(() => {
+        $('.titulo p', s).textContent = velha()
+          ? `${quantos(n, 'formiga trabalhava', 'formigas trabalhavam')} ${naqueleDia()}, cada uma num pedaço do jogo.`
+          : `${quantos(n, 'formiga trabalhando', 'formigas trabalhando')} neste momento, cada uma num pedaço do jogo.`;
+      });
     const P = G.parede(s, { terra: 1, luz: [0.34, 0.33, 0.39] });
     // a galeria: túneis de lado a lado, com as formigas em fila; tantos quantos bastem para elas não se tocarem
     let vaos = 1;
@@ -421,30 +450,97 @@
     return s;
   }
 
-  // ------------------------------------------------------------------ a madeira: os letreiros que levam a cada lugar
-  const batente = () => {
-    const nova = M.historia.slice().sort((a, b) => dia(b.q) - dia(a.q))[0];
+  // ------------------------------------------------------------------ o que mudou desde a última visita: a primeira coisa debaixo do mapa
+  const CABEM = 6; // (quem ficou semanas fora vê as mais novas, e as outras num toque)
+  function mudou() {
+    const R = G.memoria,
+      lista = R.novas.length ? R.novas : R.ultima;
+    if (!lista.length) return null;
+    const linha = i => {
+      const e = G.porId(i.etapa),
+        porta = M.proxima.traz.find(t => t.arte),
+        arte = e ? G.mini(e.s.arte, e.id) : porta && G.foto(porta.arte);
+      return el(
+        'li',
+        { 'data-e': i.e },
+        el(
+          'a',
+          { href: e ? G.rota(e) : '#proxima' },
+          el(
+            'span',
+            { class: 'janelinha' },
+            arte ? el('img', { src: arte, alt: '', decoding: 'async' }) : null,
+            el('span', { class: 'sinal', 'data-e': i.e }, icone(G.SINAL[i.e])),
+          ),
+          el('span', {}, el('b', { text: i.t }), el('small', {}, e ? e.s.nome : 'A entrada do jogo', ' · ', relogio(i.quando))),
+          icone('i-depois'),
+        ),
+      );
+    };
+    const ol = el('ol', { class: 'novidades' + (lista.length > 1 ? ' duas-colunas' : '') }, lista.slice(0, CABEM).map(linha)),
+      resto = lista.slice(CABEM);
+    const sub = el('p');
+    if (R.volta && R.hora && R.novas.length) sub.append('Você esteve aqui ', relogio(R.hora), el('br'));
+    sub.append(
+      relogio(M.atualizado, R.volta && !R.novas.length ? 'Esta foi a última atualização, ' : 'Atualizado '),
+      el('span', { text: ` · ${escreveDia(M.atualizado)}` }),
+    );
     return el(
-      'nav',
-      { class: 'madeira batente', 'aria-label': 'Nesta página' },
-      el('p', { class: 'datado' }, 'Atualizado ', faz(M.atualizado), el('span', { text: ` · ${escreveDia(M.atualizado)}` })),
-      nova ? el('p', { class: 'datado novidade' }, el('a', { href: '#historia' }, el('span', { text: 'A última novidade: ' }), nova.n)) : null,
+      'section',
+      { id: 'mudou', 'aria-labelledby': 't-mudou' },
       el(
-        'ul',
+        'header',
         {},
-        [
-          ['agora', 'Nas mãos agora'],
-          ['proxima', 'A próxima versão'],
-          ['voce', 'Só você'],
-          ['abrir', 'O que já se abre'],
-          ['atos', 'Ato por ato'],
-          ['oficios', 'Os ofícios'],
-          ['historia', 'O que já foi feito'],
-          ['leis', 'As leis do jogo'],
-        ].map(([h, n]) => el('li', {}, el('a', { href: '#' + h, text: n }))),
+        el('h2', {
+          id: 't-mudou',
+          text: R.novas.length ? 'O que mudou desde a sua última visita' : R.volta ? 'Nada mudou desde a sua última visita' : 'A última atualização',
+        }),
+        sub,
+      ),
+      ol,
+      resto.length
+        ? el('button', {
+            type: 'button',
+            class: 'mais-novas',
+            text: `E mais ${quantos(resto.length, 'novidade', 'novidades')}`,
+            on: {
+              click() {
+                const primeira = linha(resto[0]);
+                ol.append(primeira, ...resto.slice(1).map(linha));
+                this.remove();
+                $('a', primeira).focus({ preventScroll: true });
+              },
+            },
+          })
+        : null,
+    );
+  }
+
+  // ------------------------------------------------------------------ a madeira: os letreiros que levam a cada lugar
+  const batente = () =>
+    el(
+      'div',
+      { class: 'madeira batente' },
+      mudou(),
+      el(
+        'nav',
+        { 'aria-label': 'Nesta página' },
+        el(
+          'ul',
+          {},
+          [
+            ['agora', 'Nas mãos agora'],
+            ['proxima', 'A próxima versão'],
+            ['voce', 'Só você'],
+            ['abrir', 'O que já se abre'],
+            ['atos', 'Ato por ato'],
+            ['oficios', 'Os ofícios'],
+            ['historia', 'O que já foi feito'],
+            ['leis', 'As leis do jogo'],
+          ].map(([h, n]) => el('li', {}, el('a', { href: '#' + h, text: n }))),
+        ),
       ),
     );
-  };
 
   // o que cada tipo de imagem quer dizer, com um exemplo tirado do próprio mapa
   const QUE = {
@@ -558,7 +654,13 @@
   function oficios() {
     const O = M.oficios,
       todos = O.familias.flatMap(f => f.lista),
-      livros = todos.filter(o => o[1]).length;
+      livros = todos.filter(o => o[1]).length,
+      porta = (ia, texto, href) => el('a', { class: 'ato-dele', href, style: { '--cor': G.COR[G.terraDe(ia)] }, text: texto });
+    // o ato da família é o da maior parte dos seus ofícios; quem entra noutro diz o seu
+    const atoDe = f => {
+      const n = M.atos.map((a, i) => f.lista.filter(o => o[2] && G.porId(o[2]).ia === i).length);
+      return max(...n) ? n.indexOf(max(...n)) : -1;
+    };
     return el(
       'section',
       { id: 'oficios', class: 'madeira', 'aria-labelledby': 't-oficios', 'data-nome': 'Os ofícios' },
@@ -574,29 +676,34 @@
             {},
             'Do que uma pessoa vai poder viver dentro do jogo. ',
             el('span', { class: 'tem-livro', text: `${livros} já têm o livro escrito` }),
-            '. ',
-            O.primeiros,
+            '.',
           ),
         ),
         el(
           'div',
           { class: 'familias' },
           O.familias.map(f => {
-            const i = M.atos.findIndex(a => a.n === f.ato);
+            const i = atoDe(f);
             return el(
               'div',
               { class: 'familia' },
               objeto(FERRAMENTA[f.n] == null ? 6 : FERRAMENTA[f.n]),
               el('h3', {}, f.n, ' ', el('small', { text: f.lista.length })),
-              i >= 0
-                ? el('a', { class: 'ato-dele', href: '#ato-' + M.atos[i].id, style: { '--cor': G.COR[G.terraDe(i)] }, text: 'Ato ' + f.ato })
-                : null,
+              i >= 0 ? porta(i, 'Ato ' + M.atos[i].n, '#ato-' + M.atos[i].id) : null,
               el(
                 'ul',
                 {},
-                f.lista.map(o =>
-                  el('li', { class: o[1] ? 'tem-livro' : null }, o[0], o[1] ? el('span', { class: 'so-voz', text: ' (livro escrito)' }) : null),
-                ),
+                f.lista.map(o => {
+                  const e = o[2] && G.porId(o[2]);
+                  return el(
+                    'li',
+                    { class: o[1] ? 'tem-livro' : null },
+                    o[0],
+                    o[1] ? el('span', { class: 'so-voz', text: ' (livro escrito)' }) : null,
+                    e && e.ia !== i ? [' ', porta(e.ia, `(Ato ${e.a.n})`, G.rota(e))] : null,
+                    e ? null : el('span', { class: 'sem-lugar', text: ' (ainda sem lugar marcado)' }),
+                  );
+                }),
               ),
             );
           }),
@@ -632,13 +739,6 @@
       ),
     );
   function historia() {
-    let visto = null;
-    try {
-      visto = localStorage.getItem('mapa-visto');
-      localStorage.setItem('mapa-visto', M.atualizado);
-    } catch (e) {
-      /* sem memória: nada muda */
-    }
     return el(
       'section',
       { id: 'historia', class: 'madeira', 'aria-labelledby': 't-historia', 'data-nome': 'O que já foi feito' },
@@ -652,8 +752,8 @@
           M.historia.map(h =>
             el(
               'li',
-              { class: visto && visto < M.atualizado && dia(h.q) > dia(visto) ? 'novo' : null },
-              el('time', { datetime: h.q }, el('b', { text: faz(h.q) }), ' ', escreveDia(h.q)),
+              { class: G.memoria.nova(h.q) ? 'novo' : null },
+              el('time', { datetime: h.q }, el('b', {}, relogio(h.q)), ' ', escreveDia(h.q)),
               el('h3', { text: h.n }),
               el('p', { text: h.d }),
             ),
@@ -745,7 +845,10 @@
             el('h4', { text: g.n }),
             el('span', { text: conta(g.itens) }),
             g.livro === 'entregue' ? el('span', { class: 'livro', text: 'O livro já está com você' }) : null,
-            g.seu_sim ? el('span', { class: 'sim', text: 'Espera o seu sim' }) : null,
+            // (só espera por ele quando já há tudo para ver)
+            g.seu_sim
+              ? el('span', { class: 'sim', text: g.itens.every(p => p.e === 'pronto' || p.e === 'sai') ? 'Espera o seu sim' : 'No fim, o seu sim' })
+              : null,
           ),
           lista(g.itens),
         ),
@@ -842,10 +945,20 @@
     aberta.style.setProperty('--terra', `url(arte/t-${terra + 1}.webp)`);
     aberta.setAttribute('aria-labelledby', 't-aberta');
     aberta.dataset.e = e.e;
+    G.memoria.apaga(e.id); // (aberta uma vez, a câmara que mudou deixa de brilhar)
+    document.querySelectorAll('.cela.mudou').forEach(q => +q.dataset.i === e.i && q.classList.remove('mudou'));
     const abrindo = aberta.hidden;
     if (abrindo) {
-      antes = { y: scrollY, foco: document.activeElement };
-    }
+      const v = $('#vidro').getBoundingClientRect();
+      // mapa: a etapa abriu-se do mapa, e não de um cartão da descida
+      antes = {
+        y: scrollY,
+        foco: document.activeElement,
+        w: innerWidth,
+        id: e.id,
+        mapa: v.bottom > innerHeight / 2 && !descida.contains(document.activeElement),
+      };
+    } else if (antes) antes.id = e.id;
     aberta.hidden = false;
     document.documentElement.classList.add('com-etapa');
     modoDaEtapa();
@@ -900,11 +1013,24 @@
     G.marca(null);
     document.title = 'O mapa do jogo';
     if (antes && !paraOnde) {
-      scrollTo(0, antes.y);
-      if (antes.foco && antes.foco.isConnected && antes.foco.focus) antes.foco.focus({ preventScroll: true });
+      const { y, foco, w, id, mapa } = antes,
+        virou = w !== innerWidth; // (o telefone girou com a etapa aberta: os mesmos px já são outro lugar)
+      if (virou && !mapa) lugarDepois(() => (descida.contains(foco) && foco.isConnected ? foco : $(`.ato .est[href="#etapa-${id}"]`)));
+      else scrollTo(0, virou ? 0 : y);
+      if (foco && foco.isConnected && foco.focus) foco.focus({ preventScroll: true });
     }
     antes = null;
     pedeLugar();
+  }
+
+  // leva à vista a peça de onde se veio, agora e depois de as paredes tomarem a medida nova
+  function lugarDepois(qual) {
+    const vai = () => {
+      const e = qual();
+      if (e && aberta.hidden) e.scrollIntoView({ block: 'center' });
+    };
+    vai();
+    requestAnimationFrame(vai);
   }
 
   // ------------------------------------------------------------------ as rotas: #etapa-x abre uma etapa, #ato-x e os nomes levam a um lugar
@@ -1054,8 +1180,13 @@
   function comeca() {
     $('#onde').textContent = M.onde;
     $('#contagem').textContent = `${G.prontas} de ${quantos(etapas.length, 'etapa pronta', 'etapas prontas')}`;
-    $('#quando').textContent = 'atualizado ' + faz(M.atualizado);
-    $('#quando').dateTime = M.atualizado;
+    const novas = G.memoria.novas.length,
+      q = $('#quando');
+    q.dateTime = M.atualizado;
+    vivo(() => {
+      q.textContent = 'atualizado ' + faz(M.atualizado);
+    });
+    if (novas) q.replaceWith(el('a', { href: '#mudou' }, quantos(novas, 'novidade', 'novidades'), icone('i-depois')));
     $('#bandeira').append(el('span', { text: 'versão ' + M.no_ar.versao }));
     $('#bandeira').setAttribute('aria-label', `Versão ${M.no_ar.versao} no ar: ${M.no_ar.nome}`);
     $('#base').append(

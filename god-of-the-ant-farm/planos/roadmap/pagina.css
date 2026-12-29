@@ -214,9 +214,25 @@ header:focus {
 .sobre span {
   letter-spacing: 0.06em;
 }
-.sobre time {
+.sobre time,
+.sobre a {
   font: 700 13px/16px var(--leitura);
   color: #cfd9ee;
+}
+.sobre a {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: -14px -10px;
+  padding: 14px 10px;
+  color: #ffe3a0;
+  text-decoration: none;
+}
+.sobre a .icone {
+  font-size: 14px;
+  vertical-align: 0;
+  transform: rotate(90deg);
 }
 h1 {
   font: 700 27px/32px var(--nomes);
@@ -272,7 +288,7 @@ h1 {
   left: 0;
   padding-left: max(7px, env(safe-area-inset-left));
   display: grid;
-  grid-template-columns: 29px 1fr;
+  grid-template-columns: max(var(--num, 0px), 29px) 1fr;
   column-gap: 5px;
   align-items: center;
   text-decoration: none;
@@ -295,6 +311,8 @@ h1 {
   font-weight: 700;
   font-size: 13px;
   line-height: 15.5px;
+  hyphens: auto; /* (só com as letras muito grandes é que uma palavra se parte) */
+  overflow-wrap: anywhere;
 }
 .ato-nome i {
   display: block;
@@ -318,9 +336,6 @@ h1 {
   position: absolute;
   display: block;
   border-radius: 10px;
-}
-.cela.aqui {
-  touch-action: none;
 }
 /* a etapa que está aberta ao lado */
 .cela.aberta::after {
@@ -423,6 +438,15 @@ h1 {
     #0000 84.6%
   );
 }
+/* com o telefone deitado, a lente toma o lugar das palavras do alto enquanto conta o que mudou */
+#onde,
+#contagem {
+  transition: opacity 0.7s;
+}
+.deitado:not(.recua) #onde,
+.deitado:not(.recua) #contagem {
+  opacity: 0;
+}
 /* enquanto a lente recua, as letras de dentro da terra esperam */
 #camada,
 #aro,
@@ -498,6 +522,93 @@ h1 {
 #lente i::before {
   -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - 9.5px), #000 calc(100% - 9px));
   mask: radial-gradient(farthest-side, #0000 calc(100% - 9.5px), #000 calc(100% - 9px));
+}
+/* a abertura de quem volta: a lente às escuras, a lamparina que se acende, a fotografia que nasce por cima da pintura, a frase por baixo */
+#lente .depois,
+#lente .noite,
+#lente .clarao {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+#lente .noite,
+#lente .clarao {
+  opacity: 0;
+}
+#lente .noite {
+  background: radial-gradient(circle at var(--x) var(--y), #0b0503a0, #0a0503e0 34%, #080403f2 70%);
+  transition: opacity 0.7s;
+}
+#lente .clarao {
+  background: radial-gradient(circle at var(--x) var(--y), #ffd890c0, #ff9f4080 14%, #ff7f2440 36%, #ff7a1f00 66%);
+  mix-blend-mode: screen;
+}
+#conto {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  text-align: center;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 10px #000d;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.28s,
+    transform 0.28s;
+}
+#conto.dito {
+  opacity: 1;
+  transform: none;
+}
+#conto small {
+  display: block;
+  font: 600 13px/18px var(--nomes);
+  letter-spacing: 0.03em;
+  color: var(--ouro);
+}
+#conto b {
+  display: block;
+  max-width: 25em;
+  margin: 4px auto 5px;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 23px;
+  text-wrap: balance;
+}
+#conto span {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 18px;
+}
+#conto [data-e='pronto'],
+.novidades [data-e='pronto'] > .icone {
+  color: var(--e-pronto);
+}
+#conto [data-e='comecou'],
+.novidades [data-e='comecou'] > .icone {
+  color: var(--e-agora);
+}
+#conto [data-e='novo'],
+.novidades [data-e='novo'] > .icone {
+  color: var(--e-seguir);
+}
+/* a câmara que mudou guarda um brilho até ser aberta */
+.cela.mudou::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffe7a866, #ffc65a4d 55%, #ffb03c00);
+  pointer-events: none;
+  animation: respira 2.6s ease-in-out infinite alternate;
+}
+@keyframes respira {
+  from {
+    opacity: 0.4;
+  }
 }
 @keyframes surge {
   from {
@@ -601,33 +712,12 @@ section.madeira,
 .batente {
   padding: 14px max(14px, env(safe-area-inset-right)) 16px max(14px, env(safe-area-inset-left));
 }
-.batente ul {
+.batente nav ul {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
 }
-.datado {
-  text-align: center;
-  font-size: 14px;
-  font-weight: 700;
-  margin-bottom: 11px;
-  text-shadow: 0 1px 2px #000;
-}
-.datado span {
-  font-weight: 500;
-  color: var(--macio);
-}
-.datado.novidade {
-  margin: -9px 0 5px;
-}
-.novidade a {
-  display: inline-block;
-  padding: 11px 12px;
-  color: var(--ouro);
-  text-decoration: underline 1px #f4c25c66;
-  text-underline-offset: 4px;
-}
-.batente li a,
+.batente nav li a,
 .letreiro {
   position: relative;
   display: flex;
@@ -640,8 +730,116 @@ section.madeira,
   font: 700 15px/18px var(--leitura);
   border-radius: 5px;
 }
+/* o que mudou desde a última visita: uma linha por novidade, sulcada na madeira, e cada uma é uma porta */
+#mudou {
+  max-width: 1180px;
+  margin: 0 auto 14px;
+  text-shadow: 0 1px 2px #000;
+}
+#mudou > header {
+  text-align: center;
+}
+#mudou h2 {
+  font-size: 21px;
+  line-height: 1.2;
+}
+#mudou header p {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+#mudou header span {
+  font-weight: 500;
+  color: var(--macio);
+}
+.novidades {
+  margin-top: 8px;
+}
+.novidades a {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 13px;
+  align-items: center;
+  min-height: 74px;
+  padding: 9px 4px;
+  text-decoration: none;
+}
+/* (o sulco: a sombra de um lado, a luz do outro) */
+.novidades li + li {
+  box-shadow:
+    inset 0 1px 0 #0b0502,
+    inset 0 2px 0 #f0c98226;
+}
+.novidades .janelinha {
+  position: relative;
+  width: 56px;
+  height: 56px;
+}
+.novidades img {
+  display: block;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 45% 45% 22% 22% / 52% 52% 16% 16%;
+  box-shadow:
+    0 0 0 2px #120904,
+    0 0 0 3px #d9a14a88,
+    0 3px 9px #000b;
+}
+.novidades .janelinha .sinal {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #160c06;
+  box-shadow:
+    0 0 0 1px #d9a14aa0,
+    0 2px 5px #000b;
+  font-size: 15px;
+}
+.novidades .sinal .icone {
+  vertical-align: 0;
+}
+.novidades b {
+  display: block;
+  font-size: 15.5px;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+.novidades small {
+  display: block;
+  margin-top: 1px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--macio);
+}
+.novidades a > .icone {
+  font-size: 18px;
+  color: var(--ouro);
+}
+.novidades a:hover b {
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+.mais-novas {
+  display: block;
+  margin: 2px auto 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--ouro);
+  cursor: pointer;
+}
 /* os letreiros: um filete de latão embutido na madeira */
-.batente li a {
+.batente nav li a {
   color: var(--claro);
   background: #120904a8;
   box-shadow:
@@ -651,7 +849,7 @@ section.madeira,
     0 1px 0 #f0c98238;
   text-shadow: 0 1px 2px #000;
 }
-.batente li a:hover {
+.batente nav li a:hover {
   background: #2b1709b8;
 }
 .letreiro {
@@ -962,7 +1160,8 @@ li p span {
 }
 .portas {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow-wrap: anywhere;
   gap: 20px 14px;
 }
 .porta {
@@ -1258,6 +1457,7 @@ li p span {
   gap: 20px 16px;
 }
 .familia {
+  overflow-wrap: anywhere;
   position: relative;
   padding-left: 84px;
   min-height: 74px;
@@ -1288,6 +1488,16 @@ li p span {
 .tem-livro {
   color: var(--ouro);
   font-weight: 800;
+}
+/* o ofício que entra noutro ato leva a sua porta ao lado do nome */
+li .ato-dele {
+  padding: 12px 2px;
+  white-space: nowrap;
+}
+.sem-lugar {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--macio);
 }
 .ato-dele {
   display: inline-block;
@@ -1839,9 +2049,20 @@ li p span {
 
 /* ---------------------------------------------------------------- mais largura */
 @media (min-width: 620px) {
-  .batente ul {
+  .batente nav ul {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+[data-l='g'] .novidades.duas-colunas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 34px;
+}
+[data-l='g'] .novidades.duas-colunas li:nth-child(2) {
+  box-shadow: none;
+}
+[data-l='g'] #mudou h2 {
+  font-size: 23px;
 }
 [data-l='g'] {
   --margem: 46px !important;
@@ -2040,7 +2261,7 @@ li p span {
     line-height: 21px;
   }
   .ato-nome {
-    grid-template-columns: 38px 1fr;
+    grid-template-columns: max(var(--num, 0px), 38px) 1fr;
   }
   .ato-nome b {
     font-size: 21px;
@@ -2114,7 +2335,7 @@ li p span {
     line-height: 23px;
   }
   .ato-nome {
-    grid-template-columns: 44px 1fr;
+    grid-template-columns: max(var(--num, 0px), 44px) 1fr;
   }
   .ato-nome b {
     font-size: 24px;

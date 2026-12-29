@@ -23,11 +23,46 @@
 //   maos       leva: o que a formiga carrega: torrao folha semente moeda ladrilho tijolo chave lamparina barro pano corda feno
 //   proxima    parte: o nome da parte que ela traz, quando os dois nomes não são iguais
 //   numeros    vem: true: ainda não existe (aparece apagado)
+//   mudou      uma entrada por atualização, a mais nova em cima, no máximo dez: { quando: a hora em UTC, itens: [{ e, t, etapa }] }
+//              e: 'pronto' (ficou pronto), 'comecou' (começou) ou 'novo' (uma novidade); t: uma frase; etapa: o id dela, ou 'entrada'
+//              leva: (se quiser) o que a formiga traz na abertura, dos mesmos nomes de `maos`
+//              antes: (só quando uma etapa inteira fica pronta) a imagem que ela tinha, guardada em fotos/<nome>.webp:
+//              na abertura, essa pintura vira a fotografia
+//   oficios    [nome, 1 se o livro dele já está escrito, a etapa em que entra]; sem etapa: nenhum plano lhe deu lugar ainda
 //
-// A cada marco: mude os estados, a lista `maos`, a `proxima`, ponha a linha nova em `historia`, acerte `atualizado`
+// A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T04:35:00Z',
+  atualizado: '2026-12-29T05:15:00Z',
+
+  // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
+  mudou: [
+    { quando: '2026-12-29T04:44:00Z', itens: [
+      { e: 'novo', t: 'A parede das mil taças foi refeita na oficina, de ponta a ponta, com a gruta do polvo na altura dos olhos.', etapa: 'predios', leva: 'ladrilho' },
+    ] },
+    { quando: '2026-12-29T04:29:00Z', itens: [
+      { e: 'novo', t: 'A régua subiu, a seu pedido: as pessoas mais realistas da história dos videogames.', etapa: 'asvidas', leva: 'folha' },
+      { e: 'novo', t: 'As missões ganharam uma etapa só delas, com The Witcher 3 como régua.', etapa: 'missoes', leva: 'chave' },
+    ] },
+    { quando: '2026-12-29T04:20:00Z', itens: [
+      { e: 'comecou', t: 'O palácio das primeiras cidades passou pelo diretor de arte, e a parede das mil taças está sendo refeita.', etapa: 'predios', leva: 'tijolo' },
+    ] },
+    { quando: '2026-12-29T03:55:00Z', itens: [
+      { e: 'comecou', t: 'Começaram as casas de cada povo por dentro.', etapa: 'predios', leva: 'torrao' },
+    ] },
+    { quando: '2026-12-29T03:43:00Z', itens: [
+      { e: 'comecou', t: 'Começou a luz que se compra: cada povo com o seu óleo e a sua fonte.', etapa: 'predios', leva: 'lamparina' },
+    ] },
+    { quando: '2026-12-29T03:39:00Z', itens: [
+      { e: 'pronto', t: 'Ficaram prontos a luz, a roupa e os calçados do pai e da filha.', etapa: 'gente', leva: 'pano' },
+    ] },
+    { quando: '2026-12-29T02:31:00Z', itens: [
+      { e: 'pronto', t: 'As nove salas do palácio das primeiras cidades ficaram montadas.', etapa: 'predios', leva: 'ladrilho' },
+    ] },
+    { quando: '2026-12-28T17:01:00Z', itens: [
+      { e: 'novo', t: 'A versão 32 foi ao ar: o dinheiro tem rosto.', etapa: 'predios', leva: 'moeda' },
+    ] },
+  ],
 
   no_ar: {
     versao: '32', nome: 'O dinheiro tem rosto', quando: '2026-12-28T17:01:00Z',
@@ -69,7 +104,7 @@ window.MAPA = {
 
   // uma formiga por mão que trabalha neste momento; etapa: o id da etapa, ou 'entrada' (a porta do formigueiro, na superfície: a abertura do jogo)
   maos: [
-    { n: 'O palácio das primeiras cidades', leva: 'tijolo', d: 'As nove salas passaram pelo diretor de arte. Agora a parede das mil taças está sendo refeita, para ocupar a parede inteira.', etapa: 'predios' },
+    { n: 'O palácio das primeiras cidades', leva: 'tijolo', d: 'As nove salas passaram pelo diretor de arte. A parede das mil taças já foi refeita na oficina, e agora entra na sala.', etapa: 'predios' },
     { n: 'A decoração dos palácios', leva: 'folha', d: 'Guirlandas no dia de festa, o tesouro que se vê nas prateleiras, a comida pendurada na cozinha.', etapa: 'predios' },
     { n: 'O que a casa sabe', leva: 'chave', d: 'A casa passa a saber quem mora nela, quem nasceu ali e quem faz falta.', etapa: 'predios' },
     { n: 'As casas de cada povo', leva: 'torrao', d: 'A planta da casa romana, da grega, da egípcia, da asteca, da nórdica e das primeiras cidades.', etapa: 'predios' },
@@ -451,27 +486,26 @@ window.MAPA = {
     frase: 'Muito lá na frente: a pólvora, as máquinas, a eletricidade e o futuro que sair das escolhas do seu mundo.',
   },
 
-  // os 85 ofícios aprovados (planos/oficios.md §6); livro: 1 = o plano a fundo daquele ofício já está escrito
+  // os 85 ofícios aprovados (planos/oficios.md §6), cada um com a etapa em que entra (planos/roteiro.md §3): o ato sai dela
   oficios: {
     familias: [
-      { n: 'O mar', ato: 'VI', lista: [['Pescador', 1], ['Mergulhador'], ['Navegador', 1], ['Marinheiro'], ['Construtor naval'], ['Estivador', 1], ['Remador de galé', 1], ['Pirata', 1]] },
-      { n: 'A terra', ato: 'V', lista: [['Agricultor'], ['Vinhateiro'], ['Apicultor'], ['Pastor'], ['Criador de cavalos']] },
-      { n: 'A cozinha', ato: 'V', lista: [['Cozinheiro'], ['Padeiro'], ['Açougueiro']] },
-      { n: 'A mata', ato: 'V', lista: [['Mateiro', 1], ['Caçador', 1], ['Falcoeiro'], ['Ervanário'], ['Lenhador']] },
-      { n: 'As alturas', ato: 'VIII', lista: [['Guia de montanha'], ['Coletor das alturas']] },
-      { n: 'O subterrâneo', ato: 'V', lista: [['Mineiro', 1], ['Garimpeiro'], ['Explorador de cavernas']] },
-      { n: 'A descoberta e a estrada', ato: 'VII', lista: [['Explorador'], ['Correio']] },
-      { n: 'O passado', ato: 'VII', lista: [['Arqueólogo', 1], ['Caçador de tesouros', 1], ['Saqueador de túmulos', 1]] },
-      { n: 'A oficina', ato: 'V', lista: [['Ferreiro'], ['Armeiro'], ['Ourives'], ['Oleiro'], ['Tecelão'], ['Alfaiate'], ['Coureiro'], ['Carpinteiro'], ['Cordoeiro'], ['Vidreiro'], ['Construtor']] },
-      { n: 'A luta', ato: 'VI', lista: [['Soldado'], ['Cavaleiro'], ['Mercenário'], ['Comandante'], ['Gladiador', 1], ['Guarda'], ['Caçador de recompensas'], ['Capataz', 1]] },
-      { n: 'A sombra', ato: 'VI', lista: [['Ladrão'], ['Salteador'], ['Contrabandista'], ['Falsificador'], ['Espião'], ['Assassino']] },
-      { n: 'O comércio', ato: 'VII', lista: [['Taverneiro', 1], ['Mercador'], ['Caravaneiro'], ['Banqueiro']] },
-      { n: 'A fé e o saber', ato: 'VII', lista: [['Sacerdote'], ['Oráculo'], ['Monge'], ['Escriba'], ['Curandeiro'], ['Filósofo'], ['Astrônomo'], ['Engenheiro'], ['Médico'], ['Naturalista'], ['Alquimista']] },
-      { n: 'A arte', ato: 'VII', lista: [['Bardo', 1], ['Músico'], ['Ator'], ['Pintor'], ['Escultor'], ['Auriga'], ['Atleta']] },
-      { n: 'O poder', ato: 'VII', lista: [['Quem governa', 1], ['Conselheiro'], ['Juiz', 1], ['Carrasco', 1], ['Embaixador'], ['Agitador'], ['Fiscal', 1]] },
+      { n: 'O mar', lista: [['Pescador', 1, 'pesca'], ['Mergulhador', 0, 'barcos'], ['Navegador', 1, 'batalha'], ['Marinheiro', 0, 'navio'], ['Construtor naval', 0], ['Estivador', 1, 'navio'], ['Remador de galé', 1, 'navio'], ['Pirata', 1, 'batalha']] },
+      { n: 'A terra', lista: [['Agricultor', 0, 'terra'], ['Vinhateiro', 0, 'terra'], ['Apicultor', 0, 'terra'], ['Pastor', 0, 'terra'], ['Criador de cavalos', 0, 'terra']] },
+      { n: 'A cozinha', lista: [['Cozinheiro', 0, 'cozinha'], ['Padeiro', 0, 'terra'], ['Açougueiro', 0, 'terra']] },
+      { n: 'A mata', lista: [['Mateiro', 1, 'mata'], ['Caçador', 1, 'mata'], ['Falcoeiro', 0, 'mata'], ['Ervanário', 0, 'mata'], ['Lenhador', 0, 'mata']] },
+      { n: 'As alturas', lista: [['Guia de montanha', 0, 'montanha'], ['Coletor das alturas', 0, 'montanha']] },
+      { n: 'O subterrâneo', lista: [['Mineiro', 1, 'mina'], ['Garimpeiro', 0, 'mina'], ['Explorador de cavernas', 0]] },
+      { n: 'A descoberta e a estrada', lista: [['Explorador', 0], ['Correio', 0, 'comercio']] },
+      { n: 'O passado', lista: [['Arqueólogo', 1, 'fe'], ['Caçador de tesouros', 1, 'fe'], ['Saqueador de túmulos', 1, 'fe']] },
+      { n: 'A oficina', lista: [['Ferreiro', 0, 'oficina'], ['Armeiro', 0, 'oficina'], ['Ourives', 0, 'oficina'], ['Oleiro', 0, 'oficina'], ['Tecelão', 0, 'oficina'], ['Alfaiate', 0, 'oficina'], ['Coureiro', 0, 'oficina'], ['Carpinteiro', 0, 'oficina'], ['Cordoeiro', 0, 'oficina'], ['Vidreiro', 0, 'oficina'], ['Construtor', 0, 'oficina']] },
+      { n: 'A luta', lista: [['Soldado', 0, 'arena'], ['Cavaleiro', 0, 'arena'], ['Mercenário', 0, 'arena'], ['Comandante', 0, 'arena'], ['Gladiador', 1, 'arena'], ['Guarda', 0, 'arena'], ['Caçador de recompensas', 0, 'arena'], ['Capataz', 1, 'batalha']] },
+      { n: 'A sombra', lista: [['Ladrão', 0, 'sombra'], ['Salteador', 0, 'sombra'], ['Contrabandista', 0, 'sombra'], ['Falsificador', 0, 'sombra'], ['Espião', 0, 'sombra'], ['Assassino', 0, 'sombra']] },
+      { n: 'O comércio', lista: [['Taverneiro', 1, 'cozinha'], ['Mercador', 0, 'comercio'], ['Caravaneiro', 0, 'comercio'], ['Banqueiro', 0, 'comercio']] },
+      { n: 'A fé e o saber', lista: [['Sacerdote', 0, 'fe'], ['Oráculo', 0, 'fe'], ['Monge', 0, 'fe'], ['Escriba', 0, 'fe'], ['Curandeiro', 0, 'fe'], ['Filósofo', 0, 'fe'], ['Astrônomo', 0, 'fe'], ['Engenheiro', 0, 'fe'], ['Médico', 0, 'fe'], ['Naturalista', 0, 'fe'], ['Alquimista', 0, 'fe']] },
+      { n: 'A arte', lista: [['Bardo', 1, 'arte'], ['Músico', 0, 'arte'], ['Ator', 0, 'arte'], ['Pintor', 0, 'arte'], ['Escultor', 0, 'arte'], ['Auriga', 0, 'arte'], ['Atleta', 0, 'arte']] },
+      { n: 'O poder', lista: [['Quem governa', 1, 'poder'], ['Conselheiro', 0, 'poder'], ['Juiz', 1, 'sombra'], ['Carrasco', 1, 'sombra'], ['Embaixador', 0, 'poder'], ['Agitador', 0, 'poder'], ['Fiscal', 1, 'sombra']] },
     ],
     extra: { n: 'Tabulista', d: 'O 86.º ofício, ideia sua: viver de jogar Tabuletas.' },
-    primeiros: 'O pescador e o taverneiro vêm antes, no Ato IV.',
     condicoes: ['Galeote', 'Escravo da mina', 'Gladiador escravo', 'Cativo e preso', 'Servo', 'Mendigo', 'Exilado', 'Foragido', 'Náufrago', 'Perdido', 'Órfão, criança, ancião', 'Viúvo', 'Herdeiro'],
   },
 

@@ -195,7 +195,8 @@
     return melhor;
   }
   // com o mouse as câmaras podem ser menores do que um dedo
-  G.traca = (w, h, ceu, base, rato) => {
+  // pede: o que os nomes dos atos precisam quando as letras do aparelho são grandes: { col: a largura, altos: a altura de cada faixa }
+  G.traca = (w, h, ceu, base, rato, pede) => {
     const largo = w >= (rato ? 360 : 520),
       borda = largo ? 14 : 6,
       minima = rato ? 31 : 39.5;
@@ -206,18 +207,29 @@
       q.linhas = f.linhas[k];
     });
     h = max(h, ceu + base + f.soma * minima);
-    const u = (h - ceu - base) / f.soma,
-      celas = [],
+    const pesos = as.map(q => pesoDe(q.linhas, q.obra)),
+      precisa = k => (pede && pede.altos[k]) || 0;
+    let u = (h - ceu - base) / f.soma;
+    // a faixa em que o nome não cabe cresce até ele caber; as outras repartem o que sobra, e se não chega é o mapa que cresce
+    for (let v = 0; pede && v < 4; v++) {
+      const altas = as.map((q, k) => precisa(k) > pesos[k] * u),
+        soma = pesos.reduce((s, p, k) => s + (altas[k] ? 0 : p), 0),
+        gasto = as.reduce((s, q, k) => s + (altas[k] ? precisa(k) : 0), 0);
+      u = max(minima, soma ? (h - ceu - base - gasto) / soma : minima);
+    }
+    const altos = pesos.map((p, k) => max(p * u, precisa(k)));
+    h = max(h, ceu + base + altos.reduce((s, a) => s + a, 0));
+    const celas = [],
       faixas = [],
       nomes = [];
     // a largura que as câmaras não usam fica para os nomes
     const gasta = max(...as.map(q => ceil(q.n / q.linhas) * (u * (q.obra ? 1.7 : 1) + (largo ? 18 : 8))));
-    col = max(col, min(largo ? 270 : 140, w * 0.46, w - borda - gasta));
+    col = max(col, min(largo ? 270 : 140, w * 0.46, w - borda - gasta), pede ? min(pede.col, w * 0.5) : 0);
     const util = w - borda - col;
     let y = ceu,
       fila = 0;
-    as.forEach(q => {
-      const alto = pesoDe(q.linhas, q.obra) * u,
+    as.forEach((q, i) => {
+      const alto = altos[i],
         por = ceil(q.n / q.linhas),
         lh = (alto - u * 0.1) / q.linhas;
       faixas.push({ y, terra: G.terraDe(q.i), luz: G.LUZ[G.terraDe(q.i)] });
@@ -269,11 +281,12 @@
         ]),
         r,
         luz: 1,
+        para: c0,
       });
     for (let i = 1; i < cams.length; i++) {
       const p = G.entre(cams[i - 1], cams[i], w);
       if (cavada(cams[i])) cena.tuneis.push({ p, r, luz: 1, para: cams[i] });
-      else cena.trilhas.push({ p, r: largo ? 1.15 : 0.85, passo: largo ? 6 : 4.6, alfa: 0.42 });
+      else cena.trilhas.push({ p, r: largo ? 1.15 : 0.85, passo: largo ? 6 : 4.6, alfa: 0.42, para: cams[i] });
     }
     cena.trilhas.push({
       p: curva([cams[cams.length - 1].x, piso(cams[cams.length - 1]) + 4], [cams[cams.length - 1].x + 6, h - base], [w / 2, h - base * 0.35]),
@@ -302,16 +315,10 @@
       };
     });
   };
-  // o caminho de cada formiga: do túnel por onde veio, pelo chão da câmara, até onde se cava
-  G.formigasDe = (cena, cam, L, op) => {
-    const e = cam.e,
-      n = e.maos.length;
-    if (!n) return [];
-    const m = T.medidas(cam),
-      t = (cena.tuneis || []).find(q => q.para === cam),
-      y = cam.y + cam.h / 2 - m.an * 0.42,
+  // os últimos px do caminho que leva a uma câmara: o túnel, ou a trilha do que ainda se vai cavar
+  G.vemDe = (cena, cam, resto) => {
+    const t = [...(cena.tuneis || []), ...(cena.trilhas || [])].find(q => q.para === cam),
       volta = [];
-    let resto = (op && op.volta) || L * 6;
     if (t)
       for (let i = t.p.length - 1; i > 0 && resto > 0; i--) {
         const [ax, ay] = t.p[i],
@@ -321,6 +328,16 @@
         volta.unshift([ax + (bx - ax) * f, ay + (by - ay) * f + t.r * 0.62]);
         resto -= l;
       }
+    return volta;
+  };
+  // o caminho de cada formiga: do túnel por onde veio, pelo chão da câmara, até onde se cava
+  G.formigasDe = (cena, cam, L, op) => {
+    const e = cam.e,
+      n = e.maos.length;
+    if (!n) return [];
+    const m = T.medidas(cam),
+      y = cam.y + cam.h / 2 - m.an * 0.42,
+      volta = G.vemDe(cena, cam, (op && op.volta) || L * 6);
     const x0 = cam.x - cam.lado * (cam.w / 2 - m.an * 1.6),
       x1 = cam.x + cam.lado * (cam.w * ((cam.aberto || 1) - 0.5) - m.an * 1.2 - L * 0.42),
       p = volta.concat([

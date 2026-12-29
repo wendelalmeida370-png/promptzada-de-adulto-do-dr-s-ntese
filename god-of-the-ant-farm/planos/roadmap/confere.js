@@ -5,18 +5,20 @@
 const fs = require('fs'),
   path = require('path'),
   vm = require('vm'),
-  crypto = require('crypto');
+  crypto = require('crypto'),
+  { spawnSync } = require('child_process');
 const aqui = __dirname,
   planos = path.resolve(process.argv[2] || path.join(aqui, '..'));
 
 const ESTADOS = ['pronto', 'sai', 'agora', 'seguir', 'desenhado', 'plano'];
 const IMAGENS = ['foto', 'ensaio', 'desenho', 'pintura'];
 const CARGAS = ['torrao', 'folha', 'semente', 'moeda', 'ladrilho', 'tijolo', 'chave', 'lamparina', 'barro', 'pano', 'corda', 'feno'];
-const DE_CASA = ['confere.js', 'conta.js', 'LEIA.md', 'miniaturas.py']; // as ferramentas: não vão para a página publicada
+const DE_CASA = ['confere.js', 'conta.js', 'contado.json', 'LEIA.md', 'miniaturas.py']; // as ferramentas: não vão para a página publicada
 const PESO_IMAGEM = 130 * 1024,
   PESO_TOTAL = 4.5e6;
 
-const falhas = [];
+const falhas = [],
+  avisos = []; // (o que uma máquina só suspeita: mostra-se, e quem publica decide)
 const falha = t => falhas.push(t);
 const le = f => fs.readFileSync(f, 'utf8');
 const ha = f => fs.existsSync(path.join(aqui, f));
@@ -43,7 +45,7 @@ try {
   console.log(`o dados.js não abre: ${e.message.split('\n')[0]}`);
   process.exit(1);
 }
-for (const k of ['atos', 'maos', 'historia', 'numeros', 'abrir', 'so_voce', 'leis'])
+for (const k of ['atos', 'mudou', 'maos', 'historia', 'numeros', 'abrir', 'so_voce', 'leis'])
   if (!Array.isArray(M[k])) {
     falha(`falta a lista «${k}» no dados.js`);
     M[k] = [];
@@ -97,7 +99,57 @@ confere('os atos e as etapas', () => {
   for (const { s, p } of partes) if (!ESTADOS.includes(p.e)) falha(`a parte «${p.n}», de «${s.nome}», está com o estado «${p.e}», que não existe`);
 });
 
+// ---------------------------------------------------------------- as chaves: uma letra a mais numa chave some da página em silêncio
+confere('as chaves', () => {
+  const CHAVES = {
+    'um ato': ['id n nome lema porque quando etapas', 'n nome', M.atos],
+    'uma etapa': ['id patch nome e quando frase traz arte livro seu_sim partes', 'nome', etapas.map(({ ato, ...s }) => s)],
+    'um grupo de partes': ['n arte livro seu_sim itens', 'n', grupos.map(q => q.g)],
+    'uma parte': ['n e d', 'n e', partes.map(q => q.p)],
+    'uma mão': ['n leva d etapa', 'n d etapa', M.maos],
+    'uma linha da história': ['q n d', 'q n d', M.historia],
+    'um número': ['v n vem', 'v n', M.numeros],
+    'uma linha de «abrir»': ['n d link arte', 'n d link', M.abrir],
+    'uma linha de «so_voce»': ['n d', 'n d', M.so_voce],
+    'uma lei': ['n d', 'n d', M.leis],
+    'uma linha de «mudou»': ['quando itens', 'quando', M.mudou],
+    'uma novidade de «mudou»': ['e t etapa leva antes', 'e t etapa', M.mudou.flatMap(m => m.itens || [])],
+    'uma linha da próxima versão': ['n e arte d parte', 'n e', M.proxima.traz],
+    'uma família de ofícios': ['n lista', 'n', M.oficios.familias],
+    'uma imagem': ['t f a foco', 't a', [...etapas, ...grupos.map(q => q.g), ...M.proxima.traz, ...M.abrir].map(q => q.arte).filter(Boolean)],
+  };
+  for (const [quem, [pode, precisa, lista]] of Object.entries(CHAVES))
+    for (const o of lista) {
+      const nome = o.nome || o.n || o.t || o.quando || o.id || '';
+      for (const k of Object.keys(o)) if (!pode.split(' ').includes(k)) falha(`${quem} («${nome}») tem a chave «${k}», que a página não lê`);
+      for (const k of precisa.split(' ')) if (o[k] == null || o[k] === '') falha(`${quem} («${nome}») está sem «${k}»`);
+    }
+  // dois nomes iguais: alguém escreveu duas vezes a mesma coisa
+  const repete = (lista, onde) => {
+    const vistos = new Set();
+    for (const n of lista.map(certo)) {
+      if (vistos.has(n)) falha(`«${n}» aparece duas vezes em ${onde}`);
+      vistos.add(n);
+    }
+  };
+  repete(
+    M.maos.map(m => m.n),
+    'maos',
+  );
+  repete(
+    M.historia.map(h => h.n),
+    'historia',
+  );
+  for (const s of etapas)
+    repete(
+      dela(s).map(p => p.n),
+      `«${s.nome}»`,
+    );
+});
+
 // ---------------------------------------------------------------- o roteiro: cada linha da tabela tem o seu lugar, na mesma ordem
+// { nome, cod, o_que, planos }: uma linha da tabela «A ordem de fazer»
+const LINHAS = [];
 confere('o roteiro', () => {
   const f = path.join(planos, 'roteiro.md');
   if (!fs.existsSync(f)) return falha(`não achei o roteiro em ${f} (diga a pasta dos planos: node confere.js /caminho/planos)`);
@@ -111,7 +163,15 @@ confere('o roteiro', () => {
   const codigos = [];
   for (const l of linhas) {
     const nome = /\*\*(.+?)\*\*/.exec(l)[1],
-      [cod, ...tit] = nome.split(' — ');
+      [cod, ...tit] = nome.split(' — '),
+      colunas = l.replace(/\|\s*$/, '').split(/ \| /);
+    // (o que «já veio» noutro patch não é desta linha)
+    LINHAS.push({
+      nome,
+      cod: tit.length ? cod : '',
+      o_que: certo((colunas[1] || '').replace(/\([^()]*já veio[^()]*\)/g, '')),
+      planos: colunas[colunas.length - 1],
+    });
     if (tit.length) {
       codigos.push(cod);
       if (!etapas.some(s => String(s.patch) === cod)) falha(`o roteiro tem «${nome}», e nenhuma etapa da página diz patch: '${cod}'`);
@@ -129,6 +189,51 @@ confere('o roteiro', () => {
   const ordem = etapas.map(s => codigos.indexOf(String(s.patch))).filter(i => i >= 0);
   const fora = ordem.findIndex((n, i) => i && n < ordem[i - 1]);
   if (fora > 0) falha(`a ordem das etapas não é a do roteiro: «${codigos[ordem[fora]]}» vem na página depois de «${codigos[ordem[fora - 1]]}»`);
+  // o livro ilustrado de cada etapa: está em planos/pdf quando os planos da linha dela têm o seu
+  const pdf = n => fs.existsSync(path.join(planos, 'pdf', n + '.pdf'));
+  if (fs.existsSync(path.join(planos, 'pdf')))
+    for (const l of LINHAS) {
+      const s = etapas.find(s => l.cod && String(s.patch) === l.cod);
+      if (!s || toda(s, 'pronto') || grupos.some(q => q.s.id === s.id)) continue;
+      const tem = [...l.planos.matchAll(/\]\(([\w-]+)\.md\)/g)].some(m => m[1] !== 'oficios' && pdf(m[1]));
+      if (tem && s.livro !== 'entregue') falha(`o livro de «${s.nome}» está em planos/pdf, e a página não diz que ele foi entregue`);
+      if (!tem && s.livro) falha(`a página diz que o livro de «${s.nome}» foi entregue, e em planos/pdf não há nenhum`);
+    }
+});
+
+// ---------------------------------------------------------------- os atos do mapa: a etapa fica no ato em que o dono a aprovou
+confere('em que ato está cada etapa', () => {
+  // só os planos de fora do mapa sabem a ordem; o ato, esse, é do próprio mapa: a etapa que abre cada um está escrita aqui, e só se muda de propósito
+  const ABRE = { II: 'predios', III: 'calendario', IV: 'pesca', V: 'terra', VI: 'arena', VII: 'comercio', VIII: 'mundogrande' };
+  for (const a of M.atos)
+    if (ABRE[a.n] && a.etapas[0] && a.etapas[0].id !== ABRE[a.n]) falha(`o ato ${a.n} começa em «${a.etapas[0].nome}»; devia ser em «${ABRE[a.n]}»`);
+});
+
+// ---------------------------------------------------------------- o que mudou: é a primeira coisa que o dono lê quando volta
+confere('o que mudou', () => {
+  const L = M.mudou;
+  if (!L.length) return falha('a lista «mudou» está vazia: ponha nela o que esta atualização traz');
+  if (L.length > 10) falha(`a lista «mudou» tem ${L.length} entradas; guardam-se as últimas dez`);
+  L.forEach((m, i) => {
+    const q = Date.parse(m.quando),
+      quem = `a entrada de ${m.quando} em «mudou»`;
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(m.quando) || isNaN(q)) return falha(`${quem} não diz a hora assim: 2026-12-29T04:29:00Z`);
+    if (q > Date.now() + 5 * 60e3) falha(`${quem} está no futuro (hora UTC)`);
+    if (q > Date.parse(M.atualizado)) falha(`${quem} é depois de «atualizado» (${M.atualizado}): acerte a hora da página`);
+    if (i && !(q < Date.parse(L[i - 1].quando))) falha(`${quem} está fora de ordem: a mais nova fica em cima, e não há duas com a mesma hora`);
+    if (!Array.isArray(m.itens) || !m.itens.length) return falha(`${quem} não diz nada`);
+    for (const x of m.itens) {
+      const s = etapas.find(q => q.id === x.etapa);
+      if (!['pronto', 'comecou', 'novo'].includes(x.e)) falha(`«${x.t}», em «mudou», está com «${x.e}»; ali cabe pronto, comecou ou novo`);
+      if (!s && x.etapa !== 'entrada') falha(`«${x.t}», em «mudou», aponta para a etapa «${x.etapa}», que não existe`);
+      if ([...String(x.t)].length > 120) falha(`«${x.t}», em «mudou», tem ${[...x.t].length} letras; o máximo é 120`);
+      if (x.leva && !CARGAS.includes(x.leva)) falha(`em «mudou», a formiga leva «${x.leva}», que não está desenhado (há: ${CARGAS.join(', ')})`);
+      if (x.antes && !ha(`fotos/${x.antes}.webp`)) falha(`falta a imagem fotos/${x.antes}.webp, a que «${x.t}» tinha antes`);
+      if (x.antes && s && !toda(s, 'pronto')) falha(`«${x.t}», em «mudou», guarda a imagem de antes, e «${s.nome}» ainda não está toda pronta`);
+    }
+  });
+  const atraso = Date.parse(M.atualizado) - Date.parse(L[0].quando);
+  if (atraso > 864e5) falha(`a página foi atualizada em ${M.atualizado} e a entrada mais nova de «mudou» é de ${L[0].quando}: diga o que mudou`);
 });
 
 // ---------------------------------------------------------------- os ofícios e as condições
@@ -178,8 +283,27 @@ confere('os ofícios', () => {
   }
   for (const a of F) {
     if (!livro.some(l => certo(l.n) === certo(a.n))) falha(`a família «${a.n}» não está no oficios.md`);
-    if (!M.atos.some(q => q.n === a.ato)) falha(`a família «${a.n}» diz ato ${a.ato}, que não existe`);
   }
+  // cada ofício no seu lugar: se uma linha do roteiro o nomeia, a etapa dele é a dessa linha
+  const nomeia = (l, n) =>
+    new RegExp(`(?<![\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}]| de alto| de tesouros)`, 'u').test(l.o_que);
+  for (const a of F)
+    for (const [n, , id] of a.lista) {
+      const s = etapas.find(q => q.id === id),
+        dizem = LINHAS.filter(l => l.cod && nomeia(l, certo(n)));
+      if (id && !s) falha(`o ofício «${n}» entra na etapa «${id}», que não existe`);
+      else if (s && dizem.length && !dizem.some(l => l.cod === String(s.patch)))
+        falha(`o ofício «${n}» está em «${s.nome}», e o roteiro põe-no em «${dizem.map(l => l.nome).join('» ou «')}»`);
+      else if (!s && dizem.length) falha(`o ofício «${n}» está sem etapa, e o roteiro diz «${dizem[0].nome}»`);
+    }
+  // e o mesmo para as partes: um ofício nomeado numa parte está na etapa que o roteiro diz
+  const nomes = F.flatMap(a => a.lista.map(o => certo(o[0])));
+  for (const { s, p } of partes)
+    for (const n of nomes) {
+      const dizem = LINHAS.filter(l => l.cod && nomeia(l, n));
+      if (dizem.length && nomeia({ o_que: certo(p.n) }, n) && !dizem.some(l => l.cod === String(s.patch)))
+        falha(`a parte «${p.n}», de «${s.nome}», fala do ofício «${n}», que o roteiro põe em «${dizem.map(l => l.nome).join('» ou «')}»`);
+    }
   const conta = /\*\*(\d+) ofícios e (\d+) condições\*\*/.exec(sec),
     total = F.reduce((s, a) => s + a.lista.length, 0);
   if (conta && +conta[1] !== total) falha(`o oficios.md fala em ${conta[1]} ofícios, e a página tem ${total}`);
@@ -198,10 +322,13 @@ confere('as imagens', () => {
     if (!ha(`fotos/${n}.webp`)) falha(`falta a imagem fotos/${n}.webp, de ${quem}`);
     if (!IMAGENS.includes(arte.t)) falha(`a imagem de ${quem} está com o tipo «${arte.t}», que não existe`);
     if (!arte.a) falha(`a imagem de ${quem} está sem a descrição (a), que o leitor de tela lê`);
-    if (arte.foco && !/^\d{1,3}% \d{1,3}%$/.test(arte.foco)) falha(`o foco da imagem de ${quem} escreve-se assim: '50% 40%'`);
+    if (arte.foco && (!/^\d{1,3}% \d{1,3}%$/.test(arte.foco) || arte.foco.split(' ').some(q => parseFloat(q) > 100)))
+      falha(`o foco da imagem de ${quem} escreve-se assim, de 0 a 100: '50% 40%'`);
   };
   for (const s of etapas) {
     quer(s.arte, s.id, `«${s.nome}»`);
+    if (s.arte && s.arte.t === 'foto' && s.partes && !dela(s).some(p => p.e === 'pronto'))
+      falha(`«${s.nome}» mostra uma «fotografia do jogo», e nenhuma parte dela está pronta (arte.t: 'foto')`);
     if (s.arte && s.arte.t !== 'foto' && toda(s, 'pronto'))
       falha(`«${s.nome}» está pronta e ainda não mostra uma fotografia (arte.t: '${s.arte.t}')`);
   }
@@ -209,9 +336,19 @@ confere('as imagens', () => {
   for (const { g } of grupos) if (g.arte) quer(g.arte, null, `«${g.n}»`);
   for (const p of M.proxima.traz) if (p.arte) quer(p.arte, null, `«${p.n}», na próxima versão`);
   for (const p of M.abrir) if (p.arte) quer(p.arte, null, `«${p.n}», em «abrir»`);
+  for (const x of M.mudou.flatMap(m => m.itens || [])) if (x.antes) usa.set(x.antes, 'mudou');
   quer(M.horizonte.arte, null, `«${M.horizonte.nome}»`);
   if (M.horizonte.arte) doMapa.add(M.horizonte.arte.f);
   const lista = d => (ha(d) ? fs.readdirSync(path.join(aqui, d)).filter(f => /\.\w+$/.test(f)) : []);
+  // um WebP de verdade começa por RIFF…WEBP (outro formato com o nome trocado abre num aparelho e falta noutro)
+  const inteira = f => {
+    const b = fs.readFileSync(path.join(aqui, f));
+    if (b.length < 1024) falha(`${f} está vazia ou partida (${b.length} bytes)`);
+    else if (b.toString('latin1', 0, 4) !== 'RIFF' || b.toString('latin1', 8, 12) !== 'WEBP')
+      falha(`${f} tem o nome de .webp e não é uma imagem WebP`);
+    else if (b.readUInt32LE(4) + 8 > b.length) falha(`${f} está cortada a meio`);
+  };
+  for (const d of ['fotos', 'fotos/p', 'arte']) for (const f of lista(d)) if (/\.webp$/.test(f)) inteira(`${d}/${f}`);
   for (const f of lista('fotos')) {
     const tam = fs.statSync(path.join(aqui, 'fotos', f)).size;
     if (!/\.webp$/.test(f)) falha(`fotos/${f} não é .webp`);
@@ -243,6 +380,8 @@ confere('as mãos que trabalham', () => {
     else if (toda(s, 'pronto')) falha(`a mão «${m.n}» trabalha em «${s.nome}», que já está toda pronta`);
     else if (s.partes ? !dela(s).some(p => p.e === 'agora') : s.e !== 'agora')
       falha(`a mão «${m.n}» trabalha em «${s.nome}», e lá nada está como «agora»`);
+    const p = s && dela(s).find(p => certo(p.n) === certo(m.n));
+    if (p && p.e !== 'agora') falha(`a mão «${m.n}» trabalha numa parte que a página dá como «${p.e}»`);
   }
   for (const s of etapas)
     if ((s.partes ? dela(s).some(p => p.e === 'agora') : s.e === 'agora') && !M.maos.some(m => m.etapa === s.id))
@@ -284,6 +423,11 @@ confere('as datas', () => {
     diz = x => new Date(x).toISOString().slice(0, 16).replace('T', ' ');
   if (isNaN(agora)) return falha(`«atualizado» não é uma data: ${M.atualizado}`);
   if (agora > Date.now() + 5 * 60e3) falha(`«atualizado» está no futuro: ${diz(agora)} (hora UTC)`);
+  // os planos mudaram depois da página: talvez haja um fato novo que ela ainda não conta
+  const g = spawnSync('git', ['-C', planos, 'log', '-1', '--format=%ct', '--', '.', ':(exclude)roadmap'], { encoding: 'utf8' }),
+    planosDe = g.status === 0 && +g.stdout.trim() * 1000;
+  if (planosDe > agora + 36e5)
+    avisos.push(`os planos mudaram em ${diz(planosDe)} e a página é de ${diz(agora)} (UTC): veja se falta contar alguma coisa`);
   const datas = [['a versão no ar', M.no_ar.quando], ...M.historia.map(h => [`«${h.n}», na história`, h.q])];
   for (const [n, q] of datas) {
     const x = Date.parse(q);
@@ -314,9 +458,18 @@ const OFICINA = [
   [/\b[\w-]+\.(?:js|md|py|json|css|html|webp)\b/i, 'um nome de arquivo'],
 ];
 const CORREIO = /[\w.+-]+@[\w-]+\.\w+/;
+// o dono fala português do Brasil; estas são de Portugal
+const DE_PORTUGAL =
+  /(?<!\p{L})(?:ecrã|telemóvel|telemóveis|equipa|equipas|ficheiros?|rato do|utilizador(?:es)?|autocarro|comboio|facto|factos|planeamento|casa de banho|carregar? no botão|registo|registos|connosco|óptimo|acção|direcção|está a \p{L}+[aei]r|estão a \p{L}+[aei]r|estamos a \p{L}+[aei]r|a ser (?:feit|esculpid|refeit)\p{L}+|[aei]mos-lhe|\p{L}+-se-\p{L}+|\p{L}+ámos)(?!\p{L})/iu;
+const FRACAO =
+  /(?<!\p{L})(?:metade|um terço|dois terços|um quarto|três quartos|um quinto|quase tudo) d[oae]s? (?:jogo|caminho|mapa|trabalho|etapas|partes)/iu;
 const limpa = (t, onde) => {
   const c = CORREIO.exec(t);
   if (c) falha(`há um endereço de e-mail em ${onde}`);
+  if (/[<>]/.test(t)) falha(`há um sinal de código («<» ou «>») em ${onde}: «${t.slice(0, 60)}»`);
+  if (/\p{Extended_Pictographic}/u.test(t)) falha(`há um emoji em ${onde}: «${t.slice(0, 60)}»`);
+  const pt = DE_PORTUGAL.exec(t);
+  if (pt) falha(`português de Portugal em ${onde}: «${pt[0]}»`);
   for (const [r, n] of OFICINA) {
     const m = r.exec(t);
     if (m) return falha(`${n} à vista em ${onde}: «${m[0]}»`);
@@ -329,7 +482,7 @@ confere('as palavras', () => {
     if (typeof o === 'string') {
       if (/^\d{4}-\d\d-\d\d/.test(o)) return;
       limpa(o, onde);
-      if (/\d+ ?%/.test(o) || /\b\d+ (?:de|das|dos) \d+\b/.test(o))
+      if (/\d+ ?%/.test(o) || /\b\d+ (?:de|das|dos) \d+\b/.test(o) || FRACAO.test(o))
         falha(`um número de progresso escrito à mão em ${onde}: «${o.slice(0, 60)}» (a página conta sozinha)`);
     } else if (o && typeof o === 'object')
       for (const [k, v] of Object.entries(o))
@@ -374,7 +527,28 @@ confere('as palavras', () => {
   }
   for (const h of M.historia) cabe(h.d, 170, `a nota de «${h.n}», na história,`);
   for (const p of [...M.abrir, { n: 'no ar', link: M.no_ar.link }])
-    if (!/^https:\/\/[^\s]+$/.test(p.link || '')) falha(`o endereço de «${p.n}» não abre: ${p.link}`);
+    if (!/^https:\/\/claude\.ai\/artifact\/[\w-]+$/.test(p.link || '')) falha(`o endereço de «${p.n}» não é de uma página nossa: ${p.link}`);
+  // o primeiro de «abrir» é o jogo: o endereço e a versão são os que estão no ar
+  const jogo = M.abrir[0] || {};
+  if (jogo.link !== M.no_ar.link) falha(`«${jogo.n}», o primeiro de «abrir», não leva à versão que está no ar`);
+  if (!new RegExp(`(?<!\\d)${M.no_ar.versao}(?!\\d)`).test(jogo.d || ''))
+    falha(`«${jogo.n}», em «abrir», não fala da versão ${M.no_ar.versao}: «${jogo.d}»`);
+  const outros = M.abrir.map(p => p.link).filter((l, i, t) => t.indexOf(l) !== i);
+  if (outros.length) falha(`dois de «abrir» levam ao mesmo endereço: ${outros[0]}`);
+});
+// os números de «O tamanho do que já existe» vêm do conta.js, que os conta no jogo e deixa aqui o que contou
+confere('os números do jogo', () => {
+  if (!ha('contado.json')) return avisos.push('os números do jogo não foram contados: rode node conta.js');
+  const C = JSON.parse(le(path.join(aqui, 'contado.json')));
+  for (const n of M.numeros) {
+    if (!(n.n in C.numeros)) {
+      falha(`«${n.n}» não está entre os números que o conta.js conta`);
+      continue;
+    }
+    if (C.numeros[n.n] !== n.v) falha(`a página diz ${n.v} ${n.n}, e no jogo contam-se ${C.numeros[n.n]}`);
+  }
+  if (C.versao !== String(M.no_ar.versao))
+    avisos.push(`os números foram contados na versão ${C.versao}, e no ar está a ${M.no_ar.versao}: rode node conta.js`);
 });
 
 // ---------------------------------------------------------------- a página: os arquivos e o peso
@@ -416,6 +590,11 @@ confere('a página', () => {
   for (const f of pede) if (!ha(f)) falha(`a página pede ${f}, que não existe`);
   for (const f of ha('arte') ? fs.readdirSync(path.join(aqui, 'arte')) : [])
     if (!pede.has('arte/' + f)) falha(`arte/${f} sobra: nada na página o usa`);
+  // um erro de escrita num só arquivo deixa a página vazia
+  for (const f of js) {
+    const r = spawnSync(process.execPath, ['--check', path.join(aqui, f)], { encoding: 'utf8' });
+    if (r.status) falha(`o ${f} tem um erro de escrita: ${(/^\w*Error: .*/m.exec(r.stderr) || [''])[0]}`);
+  }
   for (const f of ['dados.js', ...js, ...css, 'index.html']) if (CORREIO.test(le(path.join(aqui, f)))) falha(`há um endereço de e-mail em ${f}`);
 });
 let peso = 0;
@@ -432,6 +611,7 @@ confere('o peso', () => {
 });
 
 // ---------------------------------------------------------------- o que se diz no fim
+for (const a of new Set(avisos)) console.log('· aviso: ' + a);
 if (falhas.length) {
   for (const f of [...new Set(falhas)]) console.log('• ' + f);
   console.log(falhas.length === 1 ? '\nUma falha. Não publique ainda.' : `\n${falhas.length} falhas. Não publique ainda.`);
