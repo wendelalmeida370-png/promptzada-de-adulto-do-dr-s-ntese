@@ -570,7 +570,7 @@
     if (!flame || !focus) return; mats(); foco = focus; tela(); relogio(rdt);
     const S = G.S; const L = G.Space.TILE, H = G.Space.HM; const t = performance.now() / 1000;
     // ---- fire: the burning tiles near the eye
-    let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = [], olho = R3.camera().position; hN = 0; const Fg = G.Fogo3D, exp = R3.renderer().toneMappingExposure; if (Fg) { Fg.comeca(); PU.uFk.value = Fg.claro(exp); glow.material.color.setHex(0xffd27a).multiplyScalar(PU.uFk.value); }
+    let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = [], olho = R3.camera().position; hN = 0; haloS = 0; const Fg = G.Fogo3D, exp = R3.renderer().toneMappingExposure; if (Fg) { Fg.comeca(); PU.uFk.value = Fg.claro(exp); glow.material.color.setHex(0xffd27a).multiplyScalar(PU.uFk.value); }
     const near2 = (X, Z) => (X - focus.X) ** 2 + (Z - focus.Z) ** 2, inB = R3.palco ? R3.palco.b : G.Possess && G.Possess.body && G.Possess.body() ? G.Possess.body().inside || 0 : 0; // (the building the body is in; or a scene's own eye, Realm.palco)
     const x0 = Math.floor(focus.X / L), y0 = Math.floor(focus.Z / L), R = 16;
     if (G.Nature && G.Nature.fireSet && G.Nature.fireSet.size) {
@@ -628,7 +628,7 @@
     // (the building the body is in has its flames first, and of them the ones the eye or the body has in sight: in a chamber with one candle the
     // lights all went to the braziers of the hall behind its wall, and the candle lit nothing — D-1197)
     const vez = q => { if (q[4] !== inB) return 1; const Lz = G.Luz3D; if (!Lz || !Lz.ve) return 6; const a = Lz.ve(inB, q[5], olho.x, olho.y, olho.z), c = Lz.ve(inB, q[5], focus.X, (focus.Y || olho.y - 1.4) + 1.4, focus.Z); return a === null && c === null ? 6 : 0.3 + 5.7 * Math.min(1, Math.max(a || 0, c || 0) * 2.5); };
-    const solto = q => { if (!q[4]) return inB ? 0 : 0.15; if (q[4] !== inB) return 0; /* (of what burns in the street, none seen from a room: a lamp hung on the wall's other face shone through it) */ const Lz = G.Luz3D, a = Lz && Lz.ve ? Lz.ve(inB, q[5], olho.x, olho.y, olho.z) : null, c = Lz && Lz.ve ? Lz.ve(inB, q[5], focus.X, (focus.Y || olho.y - 1.4) + 1.4, focus.Z) : null; return 1.2 * Math.min(1, Math.max(a || 0, c || 0) * 2.5); };
+    const solto = q => { if (!q[4]) return inB ? 0 : 0.15; if (q[4] !== inB) return 0; /* (of what burns in the street, none seen from a room) */ const Lz = G.Luz3D, a = Lz && Lz.ve ? Lz.ve(inB, q[5], olho.x, olho.y, olho.z) : null, c = Lz && Lz.ve ? Lz.ve(inB, q[5], focus.X, (focus.Y || olho.y - 1.4) + 1.4, focus.Z) : null; return 1.2 * Math.min(1, Math.max(a || 0, c || 0) * 2.5); };
     for (const fs of [G.People3D && G.People3D.flames, G.Things3D && G.Things3D.flames, G.Build3D && G.Build3D.flames]) if (fs) for (const q of fs) { haloS = solto(q);
       // (a light of an inside burns a flame of its own size — the source's chama, G.Luz3D.LAMPS: the lantern's candle, the lamp of the north,
       // the brazier's embers, the lamp on its stand —; any other, the size it is handed)

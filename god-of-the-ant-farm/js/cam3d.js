@@ -115,6 +115,32 @@
     if (!best) return null; if (talkS.id !== best.id) talkS = { id: best.id, s: G.People3D && G.People3D.look ? G.People3D.look(best).s : 1 };
     return { X: best.x * L, Y: G.W.groundH(best.x, best.y) * G.Space.HM + 1.6 * talkS.s, Z: best.y * L, id: best.id };
   }
+  // ------------------------------ the eye of the doorway (the wave B, B4 — D-1538; planos/interiores-3-onda-b.md §2.1) ------------------------------
+  // Who stopped in the doorway of a home, facing in, saw the body's back: the eye 3,4 m behind it, in a room of 3,2. There the eye comes to the shoulder — C3.SOL: 0,95 m behind
+  // the body, 0,60 m to the side the room is wider on, 1,50 m over the floor —, at the lens the game has out of doors, in half a second: the look one gives a room from its door,
+  // and the eye the houses were composed for (qa/casa-olho.js). It never turns: the yaw and the tilt stay the player's (rule 974). A step, a hand on the eye, an aim, a target, a talk give it
+  // back, and it does not come again until the body has left the doorway (as the talk's, talkOf). Only seen
+  C3.SOL = { tras: 0.95, lado: 0.6, alto: 1.5, perto: 0.5, vem: 0.5, vai: 0.35 };
+  const LARES = { hut: 1, house: 1, sobrado: 1, insula: 1, quarteirao: 1, barraco: 1 }, NFORA = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
+  let solK = 0, solE = null, solVeto = 0;
+  C3.soleira = () => (solK > 0 && solE ? { k: solK, b: solE.id, E: solE.E.slice(), lado: solE.lado } : null); // (how far it has come, 0 to 1; where it stands; +1 the wide side at the look's right)
+  // (the doorway the body is in — or null —: where the eye would stand; dentro: the body and the look both face in)
+  function soleiraOf(o, body) {
+    const p = o.p, e = p.entrance, n = e && NFORA[p.side || 'S']; if (!n || !LARES[o.b.type]) return null; const d = p.doors[e.door], w = d && p.walls[d.wall]; if (!w || (w.lv || 0) !== (o.lv || 0)) return null;
+    const x = body.X - o.X0 - e.x, z = body.Z - o.Z0 - e.z; if (Math.abs(x * n[0] + z * n[1]) > C3.SOL.perto || Math.abs(x * n[1] - z * n[0]) > (e.w || 1) / 2 + 0.1) return null;
+    const m = p.quadro && p.rooms[p.quadro.room] ? p.rooms[p.quadro.room] : roomAt(p, w.lv || 0, e.x - n[0] * 0.7, e.z - n[1] * 0.7, true), k = n[1] ? 0 : 1, c = k ? e.z : e.x; // (the look's right is (n1, −n0): along x for a door to the south or the north)
+    const s = k ? -n[0] : n[1], dir = m ? (s > 0 ? m.r[k + 2] - c : c - m.r[k]) : 1, esq = m ? (s > 0 ? c - m.r[k] : m.r[k + 2] - c) : 0, lado = p.quadro ? (p.quadro.espelho ? -1 : 1) : dir >= esq ? 1 : -1;
+    const Y = Math.max(body.Y, o.piso) + C3.SOL.alto, em = g => [body.X + n[0] * C3.SOL.tras + n[1] * g * lado, Y, body.Z + n[1] * C3.SOL.tras - n[0] * g * lado]; const olha = a => -Math.cos(a) * n[0] - Math.sin(a) * n[1];
+    for (const f of [1, 0.6, 0.25]) { const E = em(C3.SOL.lado * f); if (!solid(E[0], E[1], E[2], true)) return { id: o.b.id, E, lado, dentro: olha(C3.yaw) > 0.75 && olha(body.yaw === undefined ? C3.yaw : body.yaw) > 0.6 }; } return null; // (in a lane with a wall at the shoulder, less aside; asked of what stands there, not of the room's box, whose slack shrinks with the glide in: the eye came, and left by itself a second later)
+  }
+  // (and who stopped a step before it, the door open: not in the building yet to the eye — L-179 —, its home is opened to this eye alone, from the plan there is, never one made)
+  function limiar(body) {
+    const S = G.S, L = G.Space.TILE, c = Math.cos(C3.yaw), s = Math.sin(C3.yaw); if ((body.speed || 0) >= 0.3 || !S) return null;
+    for (const k of [0, 0.55]) { const x = (body.X + c * k) / L, z = (body.Z + s * k) / L; if (!W.inb(x, z)) continue; const b = S.buildings.get(S.occ[W.idx(x, z)]); if (!b || !b.built || !LARES[b.type] || !G.Interiors.has(b)) continue;
+      const p = G.Space.planMade(b), e = p && p.ok && p.entrance; if (!e) continue; const d = p.doors[e.door], w = d && p.walls[d.wall]; if (!w) continue; const st = G.Interiors.doorState(b, d.id); if (!st || (st.state !== 'aberta' && st.state !== 'arrombada')) return null;
+      return openTo({ b, p, lv: w.lv || 0 }, body, null); }
+    return null;
+  }
   // the arrival out of a photograph of the opening (js/passeio.js, D-1079): the body beside what it came to see, not before it — the eye m metres to its right, so that it
   // stands at a third of the picture and the throne is free beside its head —, until it takes a step or the player looks round; then the eye goes over to its own place, in LADO_S
   let lado = 0, ladoK = 0; C3.LADO_S = 2.2; C3.deLado = m => { lado = m; ladoK = m ? 1 : 0; };
@@ -263,7 +289,7 @@
   // (for the proofs and the verifier: the eye's highest at a point — the ceiling less the gap, and what is left of a glide in —, or
   // null with no building open to it)
   C3.ceilAt = (X, Z) => (eb ? ceilAt(eb, X, Z) - C3.CEIL_GAP + allowV : null);
-  C3.roomBox = () => (eb ? { box: eb.box, X0: eb.X0, Z0: eb.Z0, out: (X, Z) => outOfBox(eb, X, Z), allow: allowH, glide: allowV, kept: eb === kept } : null);
+  C3.roomBox = () => (eb ? { box: eb.box, X0: eb.X0, Z0: eb.Z0, out: (X, Z) => outOfBox(eb, X, Z), allow: solE ? Math.max(allowH, outOfBox(eb, solE.E[0], solE.E[2]) - C3.BEYOND) : allowH, glide: allowV, kept: eb === kept } : null); // (and as far out as the eye of the doorway stands, while it is there: no further)
   // what stops the eye: the ground (and the water's face), the bodies of buildings, walls — and, with the body indoors, only the
   // floor of its storey there (the fourth wall), or, in a cellar, the outside of its rooms. all: nothing open to the eye — what is
   // drawn before the cut (C3.solidAll: who is seen through a wall, the proofs of the eye)
@@ -528,7 +554,7 @@
   // eye under its ceiling a frame, then let it fly up 0,55 m a frame)
   // (lastOk: the eye of the frame before is this body's — after another body's, put in a room, the eye glided in from the last
   // building of the other body, metres away, for a minute: the photos of the house#3582)
-  function freshIn() { eb = null; kept = null; room = null; vistaOn = false; vistaK = 0; vistaMemo = null; allowH = allowV = 0; boxKey = ''; poCap = 2; lastOk = false; }
+  function freshIn() { eb = null; kept = null; room = null; vistaOn = false; vistaK = 0; vistaMemo = null; allowH = allowV = 0; boxKey = ''; poCap = 2; lastOk = false; solK = 0; solE = null; solVeto = 0; }
   let lastOk = false;
   G.worldHooks.push(() => { freshIn(); inK = 0; fade = 0; cuts = keeps = NONE; });
   // every frame: follow the body, keep clear of the world, place the camera
@@ -681,13 +707,19 @@
     const vp = vistaK > 0 && eb ? vistaPoseOf(eb, body) : null; if (vp && vp.none) vistaOn = false; // (no clear corner: no vista)
     if (vp && !vp.none) { for (let i = 0; i < 3; i++) aim[i] = G.lerp(aim[i], vp.A[i], vistaK);
       P.X = G.lerp(P.X, vp.E[0], vistaK); P.Y = G.lerp(P.Y, vp.E[1], vistaK); P.Z = G.lerp(P.Z, vp.E[2], vistaK); cam.position.set(P.X, P.Y, P.Z); cam.fov = G.lerp(fovNow, vp.fov, vistaK); cam.updateProjectionMatrix(); }
+    // (the eye of the doorway: the place and the lens of the shoulder; the look keeps its way, never turned)
+    { const o = talkK > 0.05 || vistaOn ? null : eb && eb !== kept ? eb : !eb ? limiar(body) : null, t = o ? soleiraOf(o, body) : null; if (t) t.o = eb ? null : o; if (!t) solVeto = 0; else if (t.id !== solVeto && solK > 0.25 && (clock - lookT < 0.2 || clock - zoomT < 0.2 || aiming || lockPt)) solVeto = t.id;
+      const vem = !!t && t.dentro && t.id !== solVeto && (body.speed || 0) < 0.3 && !aiming && !lockPt && clock - lookT > 0.3 && clock - zoomT > 0.3; if (vem) solE = t;
+      solK = G.clamp(solK + (vem ? rdt / C3.SOL.vem : -rdt / C3.SOL.vai), 0, 1); if (solK <= 0) solE = null;
+      if (solE) { const k = solK * solK * (3 - 2 * solK), v = [aim[0] - P.X, aim[1] - P.Y, aim[2] - P.Z], E = solE.E; P.X = G.lerp(P.X, E[0], k); P.Y = G.lerp(P.Y, E[1], k); P.Z = G.lerp(P.Z, E[2], k);
+        aim[0] = P.X + v[0]; aim[1] = P.Y + v[1]; aim[2] = P.Z + v[2]; cam.position.set(P.X, P.Y, P.Z); cam.fov = G.lerp(cam.fov, base, k); cam.updateProjectionMatrix(); } }
     // (the drink in the body's eyes: the look thrown about and the picture leaning a little — over the player's own eye, which it never
     // turns: G.EbrioCorpo, T2 D-837)
     const dk = G.EbrioCorpo ? G.EbrioCorpo.olho(rdt) : null; if (dk) { aim[0] += dk.x; aim[1] += dk.y; aim[2] += dk.z; }
     cam.lookAt(aim[0], aim[1], aim[2]);
     if (dk && dk.roll) cam.rotateZ(dk.roll);
     // (the cut of the fourth wall, and the body in a weave when the eye is at its head)
-    cuts = eb ? cutFor(eb, P, body, piv) : NONE; keeps = eb && eb !== kept ? keepFor(eb, body) : NONE;
+    cuts = eb ? cutFor(eb, P, body, piv) : NONE; if (!eb && solE && solE.o && solK > 0.3) cuts = cutFor(solE.o, P, body, piv); keeps = eb && eb !== kept ? keepFor(eb, body) : NONE;
     // (in its open portico, where the line to the eye crosses the lot whichever way one looks, the building just left is a building again to
     // the eye as soon as the eye is out of its walls and nothing of it would stop the boom: the front whole, and the eye never thrown in when it
     // closes. Without a portico it stays open while the eye is through it, as before: closed sooner, the front wall swept the eye in 1,9 m)
