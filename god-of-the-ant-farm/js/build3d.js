@@ -4365,7 +4365,7 @@ float m3scale(float p) {
       { const m = plan.rooms.find(q => q.id === d.rooms[0]); if (m) { const cx = (m.r[0] + m.r[2]) / 2 - (w.a[0] + w.b[0]) / 2, cz = (m.r[1] + m.r[3]) / 2 - (w.a[1] + w.b[1]) / 2; sg = cx * nx + cz * nz >= 0 ? 1 : -1; } }
       // (turning by +θ carries the free end along (uz, −ux): toward the room, or the other way — leafPose; the foot at the sill)
       const hole = plan.holes.find(h => h.door === d.id); const ps = leafPose(w, Object.assign({}, d, { sill: hole ? hole.sill || 0 : d.sill || 0 }), l, sg);
-      out.leaf.push({ id: d.id, lv: w.lv, at: [b.x * TLm + ps.hx, K0.y0 + ps.y, b.y * TLm + ps.hz], yaw: ps.yaw, swing: ps.swing, w: d.w, h: d.h, g: d.kind === 'grade' ? gradeGeo(d.w, d.h) : leafModel(d.w, d.h, K0, MVL, fine === false ? 1 : 0) || leafGeo(d.w, d.h, (K0.P && K0.P.door) || '#5a3b25', ferragemOf(K0.b)) });
+      out.leaf.push({ id: d.id, lv: w.lv, at: [b.x * TLm + ps.hx, K0.y0 + ps.y, b.y * TLm + ps.hz], yaw: ps.yaw, swing: ps.swing, abre: abreFolha(plan, b, d, w, ps), w: d.w, h: d.h, g: d.kind === 'grade' ? gradeGeo(d.w, d.h) : leafModel(d.w, d.h, K0, MVL, fine === false ? 1 : 0) || leafGeo(d.w, d.h, (K0.P && K0.P.door) || '#5a3b25', ferragemOf(K0.b)) });
       yield;
     }
     // the lids over the holes the stairs come up through, shut — hinged along the hole's edge at the stair's top (a grand
@@ -4597,7 +4597,8 @@ float m3scale(float p) {
   // (a shell the plan raised on a form's body — Interiors' family forma.*, D-093: the library —: its walls are the shell's, with
   // the plan's openings, which are the form's; the rest is the form's — its base and its treads, its porch and its columns, its
   // entablature, its roof —, and not the shell's footing, annexes, roof nor flights: what is seen is the form)
-  const bodyForm = b => { const F = b.ip && /^forma\./.test(b.ip.f || '') && G.Forma && G.Forma.of(b.type, styleOf(b), b.w); return F && F.body ? F : null; };
+  // (and one whose record says it, forma: 1, whatever the name of its plan's family — the taverns of the wave T, D-1532)
+  const bodyForm = b => { const F = b.ip && (b.ip.forma === 1 || /^forma\./.test(b.ip.f || '')) && G.Forma && G.Forma.of(b.type, styleOf(b), b.w); return F && F.body ? F : null; };
   // (a palace laid out from its form's risk — the bigger steps' palace of courts, D-106: forma-poder.js, and the plan of the
   // family forma.palacio by its risk, int-palacio.js —: no body; its shell the plan's wings round the court, with the plan's
   // openings; all else the form's — the podium and its flight, the cornices and the roofs, the columns, the dome, the court's
@@ -4896,6 +4897,20 @@ float m3scale(float p) {
     const m = S.rooms && d.rooms && S.rooms.find(q => q.id === d.rooms[0]);
     if (m) { const cx = (m.r[0] + m.r[2]) / 2 - (w.a[0] + w.b[0]) / 2, cz = (m.r[1] + m.r[3]) / 2 - (w.a[1] + w.b[1]) / 2; return cx * nx + cz * nz >= 0 ? 1 : -1; }
     return F.o[0] * nx + F.o[1] * nz > 0 ? -1 : 1;
+  }
+  // how far a leaf stands open: 83°; a home's street door goes on past the square, till it lies at the wall beside it or at the first thing it would touch — a piece, a flight, the place of
+  // who sits or sleeps there —: at 83° it hid a third of the room from who stood in the doorway (L-2904s). ps: leafPose's
+  const ABRE = 1.45, FECHA = 2.9;
+  function abreFolha(plan, b, d, w, ps) {
+    const e = plan.entrance; if (!LAR[b.type] || !e || plan.doors[e.door] !== d || d.kind === 'grade' || d.w > 1.5 || (plan.shell && plan.shell.kind === 'round')) return ABRE;
+    const lv = w.lv, tx = (w.b[0] - w.a[0]) / (Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1), tz = (w.b[1] - w.a[1]) / (Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1);
+    const R = plan.items.filter(i => (i.lv || 0) === lv && i.r && !i.piso && !i.sobre && (i.h || 0) > 0.08 && (i.y || 0) < d.h).map(i => i.r).concat((plan.stairs || []).filter(s => s.lv0 === lv && s.r).map(s => s.r)), pes = (plan.marks || []).filter(k => k.lv === lv).flatMap(k => k.pts || []);
+    const W = plan.walls.filter(q => q !== w && q.lv === lv && q.kind !== 'cerca' && (q.h === undefined || q.h > 0.4)).filter(q => { const l = Math.hypot(q.b[0] - q.a[0], q.b[1] - q.a[1]) || 1, o = Math.abs((q.a[0] - w.a[0]) * -tz + (q.a[1] - w.a[1]) * tx); return !(Math.abs((q.b[0] - q.a[0]) * tx + (q.b[1] - q.a[1]) * tz) / l > 0.98 && o < 0.1); }); // (not the wall it hangs in)
+    const longe = (q, x, z) => { const dx = q.b[0] - q.a[0], dz = q.b[1] - q.a[1], k = G.clamp(((x - q.a[0]) * dx + (z - q.a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); return Math.hypot(x - q.a[0] - dx * k, z - q.a[1] - dz * k) - (q.t || 0.2) / 2; };
+    let fim = ABRE; for (let a = ABRE + 0.05; a <= FECHA; a += 0.05) { const th = ps.yaw + ps.swing * a, ux = Math.cos(th), uz = -Math.sin(th);
+      for (let q = 0.12; q <= d.w + 0.01; q += 0.08) { const x = ps.hx + ux * q, z = ps.hz + uz * q; if (R.some(r => x > r[0] - 0.03 && x < r[2] + 0.03 && z > r[1] - 0.03 && z < r[3] + 0.03) || pes.some(m => Math.hypot(m.x - x, m.z - z) < 0.2) || W.some(k => longe(k, x, z) < 0.04)) return fim; }
+      fim = a; }
+    return fim;
   }
   // where a door's leaf hangs, shut: its hinge's foot (lot metres; y up from the plinth's top) and its turn — the inside's own
   // rule (Build3D.interior hangs it there too: the outside's copy and the inside's are one)
@@ -5567,7 +5582,7 @@ float m3scale(float p) {
     // baked again for that breath of a door — only for one that stands open; the eye sees through it while it is ajar, o.vao)
     o.open = new Set(); o.vao = new Set(); const passa = G.People3D && G.People3D.nasPortas ? G.People3D.nasPortas(b) : null;
     for (const l of o.leaves) {
-      const st = In.doorState(b, l.f.id), inner = !o.p.doors[l.f.id].outer; const open = !!st && (st.state === 'aberta' || (inner && !!passa && passa.has(l.f.id) && st.state !== 'arrombada')); const w = open ? l.f.swing * 1.45 : 0; if ((open && !(inner && (st.by === 'passagem' || st.state !== 'aberta'))) || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
+      const st = In.doorState(b, l.f.id), inner = !o.p.doors[l.f.id].outer; const open = !!st && (st.state === 'aberta' || (inner && !!passa && passa.has(l.f.id) && st.state !== 'arrombada')); const w = open ? l.f.swing * (l.f.abre || ABRE) : 0; if ((open && !(inner && (st.by === 'passagem' || st.state !== 'aberta'))) || (st && st.state === 'arrombada')) o.open.add(l.f.id); // (a door broken in lets the light through as an open one does)
       if (l.was !== undefined && open !== l.was && G.Audio && G.Audio.porta) G.Audio.porta(b, l.f.id, open ? 'abre' : 'fecha'); // (heard where the leaf is, in the echo of the ear's room: L-2352)
       l.was = open; const c0 = l.cur; l.cur += (w - l.cur) * k; l.m.rotation.y = l.f.yaw + l.cur; if (Math.abs(l.cur - c0) > 1e-3) moving = true;
       if (o.open.has(l.f.id) || Math.abs(l.cur) > 0.01) o.vao.add(l.f.id); // (what it lets the eye see, till it is quite shut)
