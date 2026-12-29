@@ -1,6 +1,7 @@
 // palco-bens: o que os seis palácios da exposição guardam — o dinheiro do povo e os bens da sua terra e do seu comércio no tesouro, as
 // armas no armazém (do metal que cada um forja) e a despensa de cada sede —, tudo pelo livro. Sem isto, quem visitava «A vitrine» via
 // estantes, cavaletes e cozinhas vazios: a decoração com causa só mostra o que há (A3; L-2699e).
+// E sem festa no dia da visita: a fotografia da abertura vira a sala viva, e nela não havia guirlandas.
 //   require('./palco-bens.js').dota(G, sim) — o palco.js, ao fazer o mundo
 //   node qa/visual/palco-bens.js            — só enche o worlds/vitrine.js que já existe, sem o fazer de novo: as mesmas pessoas, os mesmos
 //                                             prédios, a mesma hora; confere e grava apertado, com a sua linha no worlds/lista.js
@@ -29,6 +30,8 @@ const sedes = G => [...G.S.buildings.values()].filter(b => b.built && SEDE.inclu
 function dota(G, sim) {
   const D = G.Depot, dado = {}; const ate = (ref, k, n, of) => { const a = Math.min(n - D.get(ref, k), D.room(ref, k)); if (a <= 1e-6) return 0; const r = D.make(ref, k, a, { code: 'teste', of }); return r.ok ? a : 0; };
   sim(() => {
+    // (and no feast on the day of the visit: the opening's photographs were taken in halls without garlands, and the photograph one touches becomes the hall itself — L-2319am)
+    for (const s of G.S.settlements.values()) { s.feast = 0; s.festPlan = { day: G.S.day, key: null, done: true }; }
     const feitos = new Set(); for (const b of sedes(G)) {
       const p = povo(b), f = G.Fac.ofSet(b.set); if (!f) continue; const d = dado[b.id] = { p };
       if (!feitos.has(f.id)) { feitos.add(f.id); const T = POVO[p]; for (const k in T) if (k !== 'armas') d[k] = ate('f:' + f.id, k, T[k], k === 'tecido' ? PANO[f.civ] || 'la' : undefined);
@@ -42,7 +45,7 @@ function dota(G, sim) {
 function falta(G) {
   const L = []; if (G.Atmos.flush) G.Atmos.flush(); for (const b of sedes(G)) {
     const f = G.Fac.ofSet(b.set), w = G.Atmos.within(b); const nome = `${b.type} ${povo(b)} #${b.id}`;
-    if (!((f && f.stock.moedas) >= 100)) L.push(`${nome}: o tesouro sem dinheiro`); if (!(w.arsenal && w.arsenal.length)) L.push(`${nome}: nenhuma arma nos cavaletes`); if (!(G.Depot.get('h:' + b.id, 'food') >= 10)) L.push(`${nome}: a despensa vazia`);
+    if (!((f && f.stock.moedas) >= 100)) L.push(`${nome}: o tesouro sem dinheiro`); if (!(w.arsenal && w.arsenal.length)) L.push(`${nome}: nenhuma arma nos cavaletes`); if (!(G.Depot.get('h:' + b.id, 'food') >= 10)) L.push(`${nome}: a despensa vazia`); if (w.poder && w.poder.festa) L.push(`${nome}: guirlandas de festa, que a fotografia da abertura não tem`);
   } return L;
 }
 module.exports = { dota, falta };
