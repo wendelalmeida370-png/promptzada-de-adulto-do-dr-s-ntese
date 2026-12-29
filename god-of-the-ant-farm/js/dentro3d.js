@@ -200,15 +200,19 @@
     oratorio: it => [[0.8, 0, it.w - 0.2]],
   };
   // the tops and the niches of a piece drawn by a noble room, from its model's own anchors (apoioN: a top; nichoN: the floor of a niche, its height
-  // in it), where the room has put it (G.Sala3D.posta): a dressed piece stands some centimetres off the plan's box (D-1101)
+  // in it), where the room has put it (G.Sala3D.posta): a dressed piece stands some centimetres off the plan's box (D-1101). How high each board is, the drawn shape says, not the anchor
+  // (N.tabuas, T-2249); one that falls to the front is a 'ladeira', told apart (surfaces().ladeiras): nothing is laid straight on it — cai, how much it falls; pe, where a set made to its
+  // slope has its own origin: under the board's middle at the height its maker says, on the piece's own middle; giro, esc: the piece's turn and stretch against the plan's —
   function nobres(b, it) {
     const q = b && G.Sala3D && G.Sala3D.posta ? G.Sala3D.posta(b, it) : null; const M = q && G.Nobre3D.modelo((G.Sala3D.povoDe(b)), q.nome); if (!M) return null; const out = []; const c = Math.cos(q.ry), s = Math.sin(q.ry), C = Math.cos(it.ry || 0), Z = Math.sin(it.ry || 0);
-    const vira = Math.abs(Math.sin(q.ry - (it.ry || 0))) > 0.7; const A = M.anc || {}; const n0 = k => +/\d+$/.exec(k)[0];
+    const vira = Math.abs(Math.sin(q.ry - (it.ry || 0))) > 0.7; const A = M.anc || {}, T = (G.Nobre3D.tabuas && G.Nobre3D.tabuas(G.Sala3D.povoDe(b), q.nome)) || {}; const n0 = k => +/\d+$/.exec(k)[0];
+    const onde = (ax, az) => { const x = q.p[0] + ax * c + az * s - it.x, z = q.p[2] - ax * s + az * c - it.z; return [x * C - z * Z, x * Z + z * C]; };
     // (a maker may name one board twice — its top, and the niche over it —: the niche alone, that tells its height too; told twice, two hands lay their things in one place)
     const nichos = Object.keys(A).filter(z => /^nicho\d+$/.test(z)).map(z => A[z]), eNicho = a => nichos.some(n => Math.abs(a[1] - n[1]) < 0.04 && Math.abs(a[0] - n[0]) < (a[3] + n[3]) / 2 - 0.02 && Math.abs(a[2] - n[2]) < (a[4] + n[5]) / 2 - 0.02);
     for (const k of Object.keys(A).filter(z => /^(apoio|nicho)\d+$/.test(z) && !(z[0] === 'a' && eNicho(A[z]))).sort((a, z) => (a[0] < z[0] ? -1 : a[0] > z[0] ? 1 : n0(a) - n0(z)))) {
-      const a = A[k], nicho = k[0] === 'n'; const ax = a[0] * q.k[0], az = a[2] * q.k[2]; const x = q.p[0] + ax * c + az * s - it.x, z = q.p[2] - ax * s + az * c - it.z; const w = a[3] * q.k[0], d = (nicho ? a[5] : a[4]) * q.k[2];
-      out.push({ it, k: nicho ? 'prateleira' : 'tampo', i: out.length, x: x * C - z * Z, y: q.p[1] + a[1] * q.k[1], z: x * Z + z * C, w: vira ? d : w, d: vira ? w : d, lv: it.lv, alto: nicho ? a[4] * q.k[1] : 0, nobre: 1 }); }
+      const a = A[k], nicho = k[0] === 'n', r = T[k] || { y: a[1], cai: 0, w: a[3] }, P = onde(a[0] * q.k[0], a[2] * q.k[2]), w = r.w * q.k[0], d = (nicho ? a[5] : a[4]) * q.k[2];
+      const u = { it, k: nicho ? 'prateleira' : 'tampo', i: out.length, x: P[0], y: q.p[1] + r.y * q.k[1], z: P[1], w: vira ? d : w, d: vira ? w : d, lv: it.lv, alto: nicho ? (a[4] - Math.max(0, r.y - a[1])) * q.k[1] : 0, nobre: 1 }; if (r.w < a[3] - 0.004) u.boca = a[3] * q.k[0]; // (boca: the mouth of a hole wider than its level bottom)
+      if (r.cai) { const O = onde(a[0] * q.k[0], 0); Object.assign(u, { k: 'ladeira', cai: r.cai * q.k[1] / q.k[2], w, d, alto: a[4] * q.k[1], pe: [O[0], q.p[1] + a[1] * q.k[1], O[1]], giro: q.ry - (it.ry || 0), esc: q.k }); } out.push(u); }
     if (!out.length && TABLES[it.kind] && !TAMPA[it.kind]) { const B = M.box; out.push({ it, k: 'tampo', i: 0, x: 0, y: q.p[1] + B[4] * q.k[1], z: 0, w: it.w - 0.12, d: it.d - 0.12, lv: it.lv, alto: 0, nobre: 1 }); }
     return out;
   }
@@ -247,9 +251,9 @@
     return done;
   }
   function surfaces(p, look) {
-    const out = []; const b0 = look && look.id ? G.S.buildings.get(look.id) : null; const vest = b0 && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b0.id) ? b0 : null;
+    const out = [], lad = []; const b0 = look && look.id ? G.S.buildings.get(look.id) : null; const vest = b0 && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b0.id) ? b0 : null;
     for (const it of p.items) {
-      const l = lvOf(p, it.lv); if (!l) continue; const foot = l.y + (it.y || 0) + FLOOR_UP; const nb = vest && it.kind !== 'mesa-conselho' && nobres(vest, it); if (nb) { for (const s of nb) out.push(s); continue; } const mv = pickOf(it, look);
+      const l = lvOf(p, it.lv); if (!l) continue; const foot = l.y + (it.y || 0) + FLOOR_UP; const nb = vest && it.kind !== 'mesa-conselho' && nobres(vest, it); if (nb) { for (const s of nb) (s.cai ? lad : out).push(s); continue; } const mv = pickOf(it, look);
       const anc = mv ? G.Movel3D.anchorsOf(mv) : [];
       const tops = anc.filter(a => a.k === 'tampo' || a.k === 'prateleira'); let i = 0;
       for (const a of tops) out.push({ it, k: a.k, i: i++, x: a.x, y: foot + a.y, z: a.z, w: a.w, d: a.d, lv: it.lv });
@@ -258,10 +262,10 @@
       else if (!tops.length && !mv && FURN_TOP[it.kind]) { const f = furnTop(it, foot); if (f) out.push(f); }
     }
     // (the height clear over each: to the next surface over it on the same piece, or to what is over the room there)
-    for (const s of out) { const l = lvOf(p, s.lv); const P = frame(s.it)(s.x, s.z); let top = Math.min(ceilAt(p, l, P[0], P[1]), l.y + Math.max(l.h, 2.2));
-      for (const q of out) if (q.it === s.it && q !== s && q.y > s.y + 0.05 && Math.abs(q.x - s.x) < (q.w + s.w) / 2 && Math.abs(q.z - s.z) < (q.d + s.d) / 2) top = Math.min(top, q.y - 0.03);
+    const todas = lad.length ? out.concat(lad) : out; for (const s of todas) { const l = lvOf(p, s.lv); const P = frame(s.it)(s.x, s.z); let top = Math.min(ceilAt(p, l, P[0], P[1]), l.y + Math.max(l.h, 2.2));
+      for (const q of todas) if (q.it === s.it && q !== s && q.y > s.y + 0.05 && Math.abs(q.x - s.x) < (q.w + s.w) / 2 && Math.abs(q.z - s.z) < (q.d + s.d) / 2) top = Math.min(top, q.y - (q.cai || 0) * q.d / 2 - 0.03);
       s.room = s.alto ? Math.min(s.alto, top - s.y) : top - s.y; }
-    return out;
+    out.ladeiras = lad; return out;
   }
 
   // (for the checker: the surfaces of a building's pieces, as the things are put on them)

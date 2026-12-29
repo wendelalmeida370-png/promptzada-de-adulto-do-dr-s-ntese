@@ -73,14 +73,15 @@ def saco(b):
 
 # ------------------------------ the metals ------------------------------
 def barra_(l, e, l2, seed, det, puncao=0):
-    """A bar as the mould gave it: wider at the foot, its top sunk in the middle where it cooled last, rings of the cooling, pits, the mint's punch struck in it."""
+    """A bar as the mould gave it: wider at the foot, its top sunk in the middle where it cooled last (a shallow dish: a steeper one threw back the dark of
+    the shelf over it, a black stain on the gold), rings of the cooling, pits, the mint's punch struck in it."""
     dz = e * .35
     def afina(m): k = np.clip(m.V[:, 1] / e, 0, 1); m.V = m.V * np.stack([1 - k * dz * 2 / l, 0 * k + 1, 1 - k * dz * 2 / l2], 1); return m
     if not det: return afina(f.caixa(l, e, l2, .0036, faces='xXYzZ').t(0, e / 2, 0))
     def rel(fc, a, c):
         p = np.stack([a, c, 0 * a + seed + ord(fc) * .01], -1).astype(F32); furo = -.0016 * passo(.70, .80, t.ruido(p, .0050, seed, 2)); on = .0011 * (t.ruido(p, .013, seed + 2, 2) - .5)
         if fc != 'Y': return furo * .8 + on * 1.3 - .0006 * passo(.0012, 0, np.abs(c + e * .16 + .001 * np.sin(a * 50 + seed)))
-        q = (np.abs(a / (l * .47)) ** 3 + np.abs(c / (l2 * .43)) ** 3) ** (1 / 3); h = -.0042 * passo(1.0, .35, q) + .00020 * np.sin(q * 30 + 2 * t.ruido(p, .03, seed + 4, 2)) * passo(1.05, .7, q) + on + furo * passo(.95, .7, q)
+        q = (np.abs(a / (l * .47)) ** 3 + np.abs(c / (l2 * .43)) ** 3) ** (1 / 3); h = -.0026 * passo(1.05, .12, q) + .00020 * np.sin(q * 30 + 2 * t.ruido(p, .03, seed + 4, 2)) * passo(1.05, .7, q) + on + furo * passo(.95, .7, q)
         for i, x in enumerate(((-.23, .23), (-.24,), (.0,))[puncao]): X, Y = a - x * l, c + .0035 * math.sin(3 * i + seed); r = np.hypot(X / 1.15, Y); h = h - .0021 * passo(.0098, .0088, r) + .0017 * (estrela(X / 1.1, Y, .0075) if i % 2 == 0 else passo(.0012, .0006, np.abs(np.abs(X) - .0030)) * passo(.0066, .0058, np.abs(Y))) * passo(.0088, .0080, r)
         return h
     return afina(junta([q for q, fc in zip(faces_altas(l, e, l2, .0040, .0013 * FINO, rel), 'xXyYzZ') if fc != 'y']).t(0, e / 2, 0))

@@ -62,7 +62,7 @@
   const METAL = { bronze: [178, 128, 72], cobre: [178, 98, 58], ferro: [92, 90, 88] };
   function casa(ctx, K) { // (the rooms by what is done in them; the pieces of each, the surfaces of each)
     const { p, S } = ctx; const por = new Map(); for (const m of p.rooms) { const L = por.get(m.fn) || []; L.push(m); por.set(m.fn, L); }
-    const R = { salas: fn => por.get(fn) || NONE, pecas: (m, ks) => p.items.filter(it => it.room === m.id && (!ks || ks.includes(it.kind))), tops: (m, ks) => S.filter(s => s.it.room === m.id && (!ks || ks.includes(s.it.kind))) };
+    const R = { salas: fn => por.get(fn) || NONE, pecas: (m, ks) => p.items.filter(it => it.room === m.id && (!ks || ks.includes(it.kind))), tops: (m, ks) => S.filter(s => s.it.room === m.id && (!ks || ks.includes(s.it.kind))), ladeiras: (m, ks) => (S.ladeiras || NONE).filter(s => s.it.room === m.id && (!ks || ks.includes(s.it.kind))) };
     return R;
   }
   // (things onto the shelves of a room: each to the shelf nearest the height its kind is kept at that has room for it still; then each shelf set as a hand sets
@@ -167,6 +167,12 @@
   }
   // (one writing, open or closed, of a people's own stuff)
   const papel = (ctx, tipo, k, key, why, at, ry) => { const e = ESC(ctx.W.civ, tipo); return { k, key, why, at, ry: ry || 0, c: e.c ? { papel: e.c } : null, o: { arq: 1 } }; };
+  // (on a board that falls to the front, what lies there leans with it: a thing a along it and e up it from its middle, turned on it — or a set its people made to the slope, on its own foot)
+  function encosta(ctx, K, s, k, tag, why, a, e, giro) {
+    const M = D.medida(k); if (!M) return null; const th = Math.atan(s.cai), c = Math.cos(th), n = Math.sin(th), g = Math.cos(giro), h = Math.sin(giro), C = Math.cos(s.giro), Z = Math.sin(s.giro), fr = K.frame(s.it), o = { lv: s.lv, on: 'ladeira', it: s.it.id, key: `${s.it.id}/ladeira${s.i}/${tag}`, why, arq: 1 };
+    if (a === undefined) { const x = -M.o[0] * s.esc[0], z = -M.o[2] * s.esc[2], P = fr(s.pe[0] + x * C + z * Z, s.pe[2] - x * Z + z * C); return ctx.put(k, P[0], s.pe[1] - M.o[1] * s.esc[1], P[1], (s.it.ry || 0) + s.giro, Object.assign(o, { s: s.esc.slice() })); }
+    const z = -e * c, P = fr(s.x + a * C + z * Z, s.z - a * Z + z * C); return ctx.put(k, P[0], s.y + e * n, P[1], (s.it.ry || 0) + s.giro, Object.assign(o, { pre: [g, h * n, -h * c, 0, 0, c, n, 0, h, -g * n, g * c, 0, 0, 0, 0, 1] }));
+  }
   function salaGabinete(ctx, K, R, m) {
     const { b, W } = ctx, Q = W.poder, A = Q.arq; const est = R.tops(m, ['estante-arquivo']); let n = A.n; const why = `${A.nome}: o que os anos e os atos do povo deixaram escrito`;
     const doc = i => Object.assign(papel(ctx, A.tipos[A.tipos.length > 1 && K.hv(b, 900 + i) < 0.35 ? 1 : 0], null, 'doc' + i, why), {}); const tipoDe = i => A.tipos[A.tipos.length > 1 && K.hv(b, 900 + i) < 0.35 ? 1 : 0];
@@ -175,7 +181,13 @@
     // an empty hole)
     const chao = K.lvOf(ctx.p, m.lv).y, alt = s => Math.abs(s.y - chao - 1.2); const ord = est.slice().sort((a, z) => alt(a) - alt(z) || K.hv(b, 920 + a.i + a.it.k * 31) - K.hv(b, 920 + z.i + z.it.k * 31)); const grandes = [], pequenas = []; for (const s of ord) { const M = D.medida(tipoDe(0)); (M && s.w >= M.w + 0.03 && s.room >= M.h + 0.02 && s.d + 0.06 >= M.d ? grandes : pequenas).push(s); }
     let i = 0; const SO = 0.2; const soltos = Math.min(pequenas.length, Math.round((grandes.length ? Math.min(n * 0.45, 3) : n) / SO)); let postos = 0;
-    pequenas.forEach((s, j) => { if (postos >= soltos || (pequenas.length > soltos + 2 && K.hv(b, 930 + j) < 0.22)) return; const k = tipoDe(j) + '-1', M = D.medida(k); if (!M || M.w + 0.02 > s.w || M.h > s.room) return; const q = doc(200 + j); q.k = k; q.key = 'so' + j; q.n = Math.max(0, (s.d - M.d) / 2) + 0.005 + K.hv(b, 950 + j) * 0.03; /* (pushed in by a hand, its end at the mouth of the hole) */ K.pack(ctx, s.it, s, [q], { room: s.room - 0.005, from: Math.max(0, (s.w - M.w) / 2 - 0.03) }); postos++; }); n = Math.max(0, Math.round(n - postos * SO));
+    pequenas.forEach((s, j) => { if (postos >= soltos || (pequenas.length > soltos + 2 && K.hv(b, 930 + j) < 0.22)) return; const k = tipoDe(j) + '-1', M = D.medida(k); if (!M || M.w + 0.02 > (s.boca || s.w) || M.h > s.room) return; const q = doc(200 + j); q.k = k; q.key = 'so' + j; q.n = Math.max(0, (s.d - M.d) / 2) + 0.005 + K.hv(b, 950 + j) * 0.03; /* (pushed in by a hand, its end at the mouth of the hole) */ K.pack(ctx, s.it, s.boca ? Object.assign({}, s, { w: Math.max(s.w, M.w + 0.06) }) : s, [q], { room: s.room - 0.005, from: s.boca ? 0 : Math.max(0, (s.w - M.w) / 2 - 0.03) }); /* (in a round hole it rolls to the middle) */ postos++; }); n = Math.max(0, Math.round(n - postos * SO));
+    // (a shelf that falls to the front: on each board, those at the hand first, its people's own set of eight, made to the slope, or a few a hand left there one by one, against its lip —
+    // never a pile, that would slide)
+    const LAD = R.ladeiras(m, ['estante-arquivo']).sort((a, z) => alt(a) - alt(z) || K.hv(b, 960 + a.i + a.it.k * 31) - K.hv(b, 960 + z.i + z.it.k * 31)), deit = LAD.length ? fino(ctx, ESC(W.civ, A.tipos[0]).ladeira || '-', '') : '', M1 = D.medida(A.tipos[0] + '-1');
+    LAD.forEach((s, j) => { if (n < 0.1) return; if (deit && n >= 1.6 && K.hv(b, 980 + j) < 0.62) { encosta(ctx, K, s, deit, 'deitadas', why); n -= 1.6; return; } if (!M1) return;
+      const L = s.d / Math.cos(Math.atan(s.cai)), por = Math.max(1, Math.floor((s.w - 0.02) / (M1.w + 0.03))), filas = Math.max(1, Math.floor((L - 0.02) / (M1.d + 0.02))), folga = s.w / por - M1.w; let i1 = 0; // (two rows at most of what fits, a place left bare here and there)
+      for (let f = 0; f < filas && n > 0.1; f++) for (let c = 0; c < por && n > 0.1; c++) { const h = q => K.hv(b, 1000 + j * 40 + (f * por + c) * 4 + q); if (h(0) < (f ? 0.5 : 0.18)) continue; const e = -L / 2 + 0.012 + M1.d / 2 + f * (M1.d + 0.03) + h(1) * 0.012; encosta(ctx, K, s, A.tipos[0] + '-1', 'so' + i1++, why, (c + 0.5) * s.w / por - s.w / 2 + (h(2) - 0.5) * folga * 0.6, e, (h(3) - 0.5) * 0.22); n = Math.max(0, n - SO); } });
     const pilhas = []; const porVao = s => { const M = D.medida(tipoDe(i)); return M ? Math.max(1, Math.min(Math.floor((s.w - 0.02) / (M.w + 0.06)), Math.ceil(n / 3))) : 0; }; for (const s of grandes) { const L = []; for (let k = porVao(s); k > 0 && n > 0; k--, n--) { const q = doc(i); q.k = tipoDe(i); L.push(q); i++; } if (!L.length) break; const n0 = ctx.out.length; arruma(ctx, K, s, L); for (let k = n0; k < ctx.out.length; k++) pilhas.push([s, ctx.out[k]]); }
     for (const [s, t] of pilhas) { if (!n) break; const M = D.medida(t.k); if (t.y - s.y > 0.01 || s.room < M.h * 1.9 + 0.02) continue; ctx.put(t.k, t.x, t.y + M.h * 0.86, t.z, t.ry + (/^(rolos)/.test(t.k) ? Math.PI : 0) + (K.hv(b, 940 + i) - 0.5) * 0.3, { lv: t.lv, on: 'pilha', it: t.it, sobre: t.key, key: t.key + '/b', why: t.why, c: t.c, arq: 1 }); i++; n--; }
     if (!est.length) { const top = R.tops(m, ['arca', 'armario'])[0]; if (top && n) { const q = doc(0); q.k = fino(ctx, 'varas', tipoDe(0), 0.5, 'varas-conta'); q.at = [-top.w * 0.12, 0]; q.ry = 0.2; espalha(ctx, K, top, [q]); } }
