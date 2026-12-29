@@ -856,7 +856,7 @@ ${GXAIR}`;
   // (the eye inside: how far it opens — EYE.k over the light where it is, never past max; in a common house over the light of the room it looks at, up to casa, a fire weighing lume in it —, how fast going into the dark and out of it)
   // (and a little more over a page: what fills the view close by — the map of the realm under its lamps, G.Passeio — asks for it every frame it
   // is there, up to EYE.folha times; not asked, it is gone)
-  const EYE = Ce3.EYE = { k: 0.8, lo: 0.3, max: 2.0, casa: 3.0, lume: 0.35, sombra: 0.29, folha: 1.35, perto: 0, fora: 0, abre: 1, pede: 0, dark: 1.1, light: 2.6, cur: 1, t: -1, at: null };
+  const EYE = Ce3.EYE = { k: 0.8, lo: 0.3, max: 2.0, casa: 3.0, lume: 0.35, sombra: 0.29, clarao: 1.0, folha: 1.35, perto: 0, fora: 0, abre: 1, pede: 0, dark: 1.1, light: 2.6, cur: 1, t: -1, at: null };
   Ce3.sobreAFolha = () => { EYE.perto = 1; };
   // (and who has just come in at the door has it still closed: k = 1, not used to the place at all; 0, as used to it as one gets — asked every frame while it lasts, at the pace
   // of who asks. The photographs of the opening were taken by such an eye: js/passeio.js, L-2319v. x: and so many times wider than that eye, where the hall alive has less light
@@ -951,7 +951,7 @@ ${GXAIR}`;
       if (inn && inn.dentro > 0.5) { const lvl = Math.min(1, inn.ceu * G.Luz3D.SKY_GAIN + inn.rebate) * L.dayL + Math.min(1, inn.fogo * 0.35); want = G.clamp(EYE.k / Math.max(EYE.lo, lvl), 1, EYE.max); if (EYE.perto) want *= 1 + (EYE.folha - 1) * (want - 1) / (EYE.max - 1); } EYE.perto = 0;
       // (in a common house it opens to the room it looks at: from the bright doorway, or from past the wall that gives way behind the body, it stayed shut to the street, and at ten in the morning the house was darker than itself by night — L-2946h)
       camera.getWorldDirection(_ol); const pl = Math.hypot(_ol.x, _ol.z) || 1, vi = focus && G.Luz3D && G.Luz3D.olhada ? G.Luz3D.olhada(cp.x, cp.y, cp.z, _ol.x / pl, _ol.z / pl, focus) : null;
-      if (vi) { const lvl = Math.min(1, vi.ceu * G.Luz3D.SKY_GAIN + vi.rebate) * EYE.sombra * L.dayL + Math.min(1, vi.fogo * EYE.lume) * (1 - 0.75 * L.dayL), abre = G.clamp(EYE.k / Math.max(EYE.lo, lvl), 1, 1.1 + (EYE.casa - 1.1) * L.dayL); want = 1 + (abre - 1) * vi.k; } // (its share of the sky is a shade's: out in the street there is the sun over it, EYE.sombra. By night the eye is open already)
+      if (vi) { const lvl = Math.min(1, vi.ceu * G.Luz3D.SKY_GAIN + vi.rebate) * EYE.sombra * L.dayL + Math.min(1, vi.fogo * EYE.lume) * (1 - 0.75 * L.dayL), abre = G.clamp(EYE.k / Math.max(EYE.lo, lvl), 1, 1.1 + (EYE.casa - 1.1) * L.dayL); want = 1 + (abre * (1 - EYE.clarao * Math.max(0, vi.fogo - 0.3) * (1 - L.dayL)) - 1) * vi.k; } // (its share of the sky is a shade's: out in the street there is the sun over it, EYE.sombra. By night the eye is open already, and shuts a little before a great fire: clarao)
       const rdt = Math.max(0, Math.min(0.5, U.time.value - (EYE.t < 0 ? U.time.value : EYE.t))); EYE.t = U.time.value;
       const jump = EYE.at ? Math.hypot(cp.x - EYE.at[0], cp.y - EYE.at[1], cp.z - EYE.at[2]) : 1e9; EYE.at = [cp.x, cp.y, cp.z];
       EYE.cur = EYE.fora > 0 ? 1 + (want - 1) * (1 - EYE.fora) : jump > 6 ? want : EYE.cur + (want - EYE.cur) * (1 - Math.exp(-rdt * (want > EYE.cur ? EYE.dark : EYE.light)));
