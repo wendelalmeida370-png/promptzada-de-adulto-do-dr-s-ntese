@@ -49,7 +49,7 @@ resultado sai com menos —; (3) poucas frentes de cada vez, acabadas e entregue
 foi gasta em quarenta horas com vinte frentes abertas, e quase todas pararam a meio); (4) **as Tabuletas avulsas estão prontas** («eu tô jogando
 aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esforço vai para o jogo principal.
 
-## Onde estamos (28/12/2026, a versão 32 no ar)
+## Onde estamos (a versão 32.1)
 
 - **Pronto e no jogo:** a taverna (o piloto); as fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
   lugar, **a bolsa** — o dinheiro do corpo à vista —, **o linho do Egito e o algodão dos astecas**, **os postos de cada ofício**); os seis palácios e
@@ -61,14 +61,21 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   **a luz na gente** (a pele e o pelo deixam de ser plástico, a criança tem cara de criança); a escada das distâncias, a fila do quadro e o medidor da
   placa (o jogo sabe quanto custa cada parte do que mostra); **a medida** (um botão na vitrine que diz o que cabe em quem joga); a tela do corpo no
   celular, com sinais desenhados; a carga que pousa no ombro e não dentro da cabeça; a taverna que não fica sem cerveja.
-- **Nas mãos agora:** **a abertura do jogo** (seis salas do trono lado a lado, o dia a virar noite numa onda que atravessa os seis povos, e cada trono
-  é uma porta); **a moeda viva** (metal batido, em relevo de verdade, que se vira no dedo — de um lado o rosto de quem governa, do outro o que aquele
-  povo fez); os chapéus e as coroas por cima do cabelo; o palácio vivido das primeiras cidades; a decoração com causa dos palácios e dos templos; o
-  motor das casas do povo (a onda B, a primeira frente entregue: o que se vê da porta, as esteiras da noite, a escada que dá a volta); e o patch G: o
-  pai e a filha (a prova de que se faz gente bonita só com código), as mãos e os rostos em barro (feitos), o cavalo (a acabar).
-- **A seguir, com o pedido escrito:** as quatro frentes das casas (o que a casa sabe, as plantas, a luz, as peças); o templo egípcio por dentro, «do
-  branco ao escuro»; a cozinha, a guarda e o serviço dos palácios; a casa do chefe e o paço; o pano que cai; o assento de verdade; as fontes que
-  faltam (o óleo de peixe, o chifre, o sebo, o copal). As ondas de verdade do patch G esperam o «sim» do dono.
+- **O que a 32.1 trouxe:** **a abertura do jogo** (seis salas do trono lado a lado, o dia a virar noite numa onda que atravessa os seis povos, e cada
+  trono é uma porta: toca-se nele e a fotografia vira o lugar de verdade); **a moeda viva** (metal batido, em relevo de verdade, que se vira no dedo —
+  de um lado o rosto de quem governa, do outro o que aquele povo fez); o dinheiro que chega a todo povo que sabe o que é uma moeda; os chapéus, os
+  lenços e as coroas por cima do cabelo, com a trança inteira; a carga bem posta no ombro; o motor das casas do povo (o que se vê da porta é pensado
+  como um quadro, as esteiras da noite, a escada que dá a volta, o telhado que se abre para a câmara); a borda limpa do ouro; as paredes lisas sem
+  listras; o fogo da qualidade do celular com a cor do fogo da qualidade alta.
+- **Nas mãos agora:** o pai e a filha (os dois de corpo inteiro, vestidos, na mesma luz ao fogo e na rua; agora a pele, o olho, o cabelo, o gesto e o
+  sorriso, e depois a cena para o dono abrir no jogo); o cavalo (pronto em barro, vivo na página dele; a seguir o pelo, o potro e os hábitos, dentro do
+  jogo); o palácio vivido das primeiras cidades (nove salas armadas, lidas por dois críticos, a acabar); a decoração com causa dos palácios e dos
+  templos; as casas do povo — o que a casa sabe de quem mora nela (a B1, feita e a ser lida) e as plantas de cada povo (a B2) —; as fontes que faltam: o
+  óleo de peixe, o sebo, o chifre, o copal, e a expedição que procura o metal que falta (a Y). O retrato do dia, parte a parte, está no
+  `roadmap/dados.js` (a página do dono).
+- **A seguir, com o pedido escrito:** as duas frentes das casas que faltam abrir (a luz e o olho da porta, a B4; as peças, a B5); o templo egípcio por dentro, «do
+  branco ao escuro»; a cozinha, a guarda e o serviço dos palácios; a casa do chefe e o paço; o pano que cai; o assento de verdade; as cores do
+  pano (`as-cores.md`). As ondas de verdade do patch G esperam o «sim» do dono.
 - **Desenhado e à espera de vez:** a lei (a onda C, com o livro já nas mãos do dono), o porto (D, idem) e as oficinas (F). Por desenhar: o comércio
   (E), a fé e o saber (G), o espetáculo (H), os prédios sem interior (I).
 - **Depois:** G → N → o calendário → o 23.
