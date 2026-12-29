@@ -160,6 +160,16 @@ if (want('a10')) {
   ok('a10 o banquete pela mão da prova: a mesa posta só com ele; entre um e outro, a louça no aparador', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
+// (the brazier on its column: its light over the bowl's rim, not in it — L-2349b —, and live coals inside the bowl)
+if (want('a22')) {
+  const bad = []; let n = 0, menor = 9, maior = -9; deus(() => { S().day = Math.floor(S().day) + 0.92; }); const L3 = G.Luz3D, MV = G.Movel3D, acesa = At.lit; At.lit = () => true;
+  try { for (const b of pals()) { fresh(); const p = plan(b); for (const s of L3.sources(b, p)) { if (s.kind !== 'braseira' || s.luz !== 'brasa' && s.luz !== 'lampadario-brasa') continue; const it = p.items.find(q => q.id === s.id), l = p.levels.find(q => q.lv === it.lv); n++;
+    const boca = l.y + (it.y || 0) + it.h, luz = s.y - 0.06 + L3.lume(s, true), d = luz - boca; menor = Math.min(menor, d); maior = Math.max(maior, d); if (d < 0.18 || d > 0.27) bad.push(`${povo(b)}: a luz a ${(d * 100).toFixed(0)} cm da borda`); if (!(s.brasa > 0.08 && s.brasa < Math.min(it.w, it.d) / 2 - 0.05)) bad.push(`${povo(b)}: a brasa de ${s.brasa} m numa bacia de ${it.w}`); } } }
+  finally { At.lit = acesa; fresh(); }
+  if (!n) bad.push('nenhum braseiro de coluna na vitrine'); if (L3.lume({ alto: 0 }, true) !== 0.1 || L3.lume(null, false) !== 0.35) bad.push('a luz das outras chamas mudou de altura');
+  ok('a22 o braseiro de coluna: a luz por cima da borda da bacia, e brasas dentro dela', !bad.length, `${n} braseiro(s), a luz de ${(menor * 100).toFixed(0)} a ${(maior * 100).toFixed(0)} cm acima da borda${bad.length ? ' — ' + bad.slice(0, 4).join('; ') : ''}`);
+}
+
 if (want('a11')) {
   const bad = [], info = []; const L3 = G.Luz3D, t0 = S().time; const FORA = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 };
   for (const b of pals()) { const c = povo(b), p = plan(b); let inn = [...S().villagers.values()].filter(v => v.inside === b.id), hosp = null; if (!inn.length) { hosp = livres()[0]; hosp.inside = b.id; inn = [hosp]; } const era = inn.map(v => v.sleeping); S().time = 0.95; const nomes = {}; let longe = 0;

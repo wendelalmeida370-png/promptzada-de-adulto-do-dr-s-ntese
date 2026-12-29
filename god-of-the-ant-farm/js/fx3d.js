@@ -13,7 +13,7 @@
   const F3 = G.FX3D = { fires: 0, ships: 0, drops: 0, smoke: [] }; // (smoke: the roofs smoking this frame — [building, what burns, puffs a second], for the proofs)
   const SMK = [0, 0, 0];
   let THREE = null, R3 = null, scene = null, flame = null, glow = null, rain = null, rainP = null, hull = null, mast = null, sail = null, deck = null, streaks = null, rainL = null;
-  const MAXF = 220, MAXB = 24, MAXS = 40, NR = 1600;
+  const MAXF = 220, MAXB = 48, MAXS = 40, NR = 1600;
   const TAU = Math.PI * 2;
   const svis = new Map(); G.worldHooks.push(() => { svis.clear(); F3.smoke.length = 0; for (const pl of [PA, PG]) if (pl) pl.n = 0; emit.clear(); leafT = 0; ripN = 0; fpN = 0; steps.clear(); for (const f of falling.values()) R3.dropMesh(f.m); falling.clear(); atraso = 0; ritmo = 1; preso = null; lmOn = false; F3.lmSources = 0; if (R3 && R3.GX) R3.GX.gxLMB.value.w = 0; if (blob) blob.count = 0; });
   // ------------------------------ particles ------------------------------
@@ -335,8 +335,12 @@
   }
   // (its body of burning air, G.Fogo3D, where the quality has it: fewer steps the farther off it burns)
   function corpo(X, Y, Z, lt, seed) { if (!G.Fogo3D) return false; const c = R3.camera().position, d = Math.hypot(c.x - X, c.y - Y, c.z - Z); return G.Fogo3D.poe(X, Y, Z, lt, seed, G.clamp(1.15 - d / 34, 0.38, 1)); }
-  function leito(n, X, Y, Z, lt, seed, t) {
+  // (the coals alone: of a wide fire, and of a bowl with a small flame over them — L-2349b)
+  function brasas(X, Y, Z, lt, seed) {
     if (embN < MAXB) { M.a.makeRotationY(lt.ry); M.a.scale(M.v.set(lt.w, 1, lt.d)); M.a.setPosition(X, Y, Z); ember.setMatrixAt(embN, M.a); eBed[embN * 4] = lt.w; eBed[embN * 4 + 1] = lt.d; eBed[embN * 4 + 2] = lt.r > 0 ? 1 : 0; eBed[embN * 4 + 3] = G.hash(seed * 3 + 1); embN++; }
+  }
+  function leito(n, X, Y, Z, lt, seed, t) {
+    brasas(X, Y, Z, lt, seed);
     if (corpo(X, Y, Z, lt, seed)) { halo(X, Y + lt.alto * 0.35, Z, Math.max(lt.w, lt.d) + lt.alto * 1.5, 0.62, seed); return n; }
     const c = Math.cos(lt.ry), s = Math.sin(lt.ry), long = lt.w >= lt.d;
     for (let i = 0; i < lt.n && n < MAXF; i++) { const h0 = G.hash(seed * 31 + i * 7 + 3), h1 = G.hash(seed * 17 + i * 13 + 5); let x, z, m;
@@ -617,11 +621,12 @@
         // (a lamp hung apart from its stand — q[6].outra — is a place of its own: its glow there, never one in the air between the two: D-1095h)
         for (const B of q[6] ? (q[6].outra ? [q[6], q[6].outra] : [q[6]]) : [[q]]) { let hx = 0, hy = 0, hz = 0, m = 0; for (const w of B) { if (n >= MAXF) break; hy += w[1] + pavio(n, w[0], w[1], w[2], k, sd + m + (B === q[6] ? 0 : 7), t) * 0.45; hx += w[0]; hz += w[2]; n++; m++; } if (m) halo(hx / m, hy / m, hz / m, k * (2.6 + Math.min(m, 6) * 0.5), 0.5, ti); } }
       else { tongue(n, q[0], q[1], q[2], 0.26 * k, 0.55 * k * fl, G.hash(ti * 13 + 5), true); n++; F3.torches++;
+        if (ls && ls.brasa && !q[6]) brasas(q[0], q[1] + 0.034, q[2], { w: ls.brasa * 2, d: ls.brasa * 2, r: ls.brasa, ry: 0 }, 41 + ti); // (the noble bowls have their own, painted: q[6])
         halo(q[0], q[1] + 0.18 * k, q[2], 1.5 * k, 0.75, ti); }
       // (a flame of an inside — Build3D's: its building and its own key —: the strongest lights go first to the room the body is in)
       // (its real light the colour and the flicker of what burns in it — the decoration's lamp of each people, the torch of ocote, the
       // brazier: its source's, G.Luz3D.LAMPS (D-1012) —; a fire's, the hearth's)
-      if (q[4]) { const da = ls && ls.sala !== undefined ? q[4] + ':' + ls.sala : '', nobre = !!da && !!(G.Sala3D && G.Sala3D.vestida(q[4])); if (!da || !largos.has(da)) src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], q[0], q[1] + (nobre ? 0.1 : 0.35), q[2], Math.min(8, 9 * k), 14, ls ? ls.cor : k < 0.4 ? CANDLE : HEARTH, ls ? ls.tremor : k < 0.4 ? 0.06 : 0.12, q[4], 0, 0, 0, nobre ? da : '', nobre ? conta.get(da) : 0]);
+      if (q[4]) { const da = ls && ls.sala !== undefined ? q[4] + ':' + ls.sala : '', nobre = !!da && !!(G.Sala3D && G.Sala3D.vestida(q[4])); if (!da || !largos.has(da)) src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], q[0], q[1] + G.Luz3D.lume(ls, nobre), q[2], Math.min(8, 9 * k), 14, ls ? ls.cor : k < 0.4 ? CANDLE : HEARTH, ls ? ls.tremor : k < 0.4 ? 0.06 : 0.12, q[4], 0, 0, 0, nobre ? da : '', nobre ? conta.get(da) : 0]);
         const U = q[6] && q[6].outra; if (U && nobre && !largos.has(da)) { const c = i => U.reduce((x, w) => x + w[i], 0) / U.length; src.push([8 * k / (1 + near2(c(0), c(2)) / 40) * vez(q), q[5] + '~', c(0), c(1) + 0.1, c(2), Math.min(8, 9 * k), 14, ls.cor, ls.tremor, q[4], 0, 0, 0, da, conta.get(da)]); } ti++; } // (and its own light, of the same lamp)
       else src.push([8 * k / (1 + near2(q[0], q[2]) / 40), 't' + (ti++), q[0], q[1] + 0.35, q[2], Math.min(8, 9 * k), 16, TORCH, 0.12]);
       if (G.VR() < rdt * 1.6 * k) spawn(PG, { x: q[0], y: q[1] + 0.3 * k, z: q[2], vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.8, 1.6), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.5, 0.9), s0: 0.06, s1: 0.02, c: [1, 0.7, 0.3], a: 1, sh: 4, drag: 0.5, wob: 1 });
