@@ -24,9 +24,8 @@ varying vec3 vOd; varying vec3 vOs; varying vec3 vOq; varying vec3 vOn;
 `;
   const FRAG_PARS = `
 uniform sampler2D oTI; uniform sampler2D oTB; uniform mat3 oGiro[ 2 ]; uniform mat3 oV; uniform float oLid[ 24 ];
-uniform vec4 oR; uniform vec4 oI; uniform vec4 oQ; uniform vec3 oBranco; uniform vec3 oCanto; uniform vec2 oPuxa;
+uniform vec4 oR; uniform vec4 oI; uniform vec4 oQ; uniform vec3 oBranco; uniform vec3 oCanto;
 // oR: the globe's radius, the height of the cornea's foot, the cornea's radius, the height of its middle · oI: the iris' radius, the pupil's, the height of the iris, where the pupil's edge is in the figure
-// oPuxa: how far towards its light the game's own shadows are read (in the depth of the sun's picture, in metres): past the heads, whose shades the stage's fine picture throws — as the skin does
 // oQ: how much of the veins, of the amber, of the old man's ring, how far the light that rules is spread (its half angle)
 varying vec3 vOd; varying vec3 vOs; varying vec3 vOq; varying vec3 vOn;
 int oE; float oS1; vec3 oP; vec3 oN; vec3 oNb; vec3 oVi; vec3 oAlb; vec3 oIri; vec3 oNi; vec2 oU; float oMi; float oMc; float oUp; float oLo; float oCeu; vec3 oNvd; float oLarg; float oPup; float oMole; vec3 oFr; float oVala; float oGota; float oDentro = 0.0;
@@ -38,8 +37,6 @@ float oPalp( vec3 p, vec3 d, float m, out float pestana ) {
 	return smoothstep( - m, m, yu - q.y ) * smoothstep( - m, m, q.y - oCurva( 1, q.x ) + 0.25 ) * smoothstep( 0.5, 3.0, q.z );
 }
 float oPalp( vec3 p, vec3 d, float m ) { float e; float v = oPalp( p, d, m, e ); v = mix( v, 0.3 + 0.35 * v, smoothstep( 8.5, 13.0, abs( p.x ) ) ); return v * ( 1.0 - 0.52 * e ); }
-// (by a flame the white is still a white: the part of the orange that the skin round it leaves out of the light, the eye leaves too, or it stands yellow in a face of gold)
-vec3 oOuro( vec3 e ) { float y = dot( e, vec3( 0.2126, 0.7152, 0.0722 ) ); if ( y < 1e-5 ) return e; vec3 g = y * pow( max( e / y, vec3( 0.02 ) ), vec3( 0.60, 0.45, 0.62 ) ); g *= y / max( dot( g, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ); return mix( e, g, smoothstep( 1.15, 2.6, e.r / max( e.b, 1e-5 ) ) ); }
 // a light, on the matter of the eye. L: its way, of the view
 vec3 oDifusa( vec3 Lv, vec3 cor ) {
 	vec3 L = Lv * oV; float md = 0.30 + 5.0 * oQ.w;
@@ -132,23 +129,17 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 fogo, vec3 df, float dentro ) {
   // (the rest of the light: the sky and the ground over all of it, as the lids leave them; what the lids throw back, pink; the room's fire; and the mirror)
   const LUZ = `#include <lights_fragment_maps>
 	{
-		vec3 oCe = vec3( 0.0 ), oCh = vec3( 0.0 );
-		#if ( NUM_HEMI_LIGHTS > 0 )
-		oCe = hemisphereLights[ 0 ].skyColor * gxSK; oCh = max( hemisphereLights[ 0 ].groundColor, hemisphereLights[ 0 ].skyColor * vec3( 0.38, 0.33, 0.27 ) * gxIn ) * gxSK;
-		#endif
-		vec3 oFo = vec3( 0.0 ), oDf = vec3( 0.0, 1.0, 0.0 );
-		#ifndef GX_NOVOL
-		if ( gxIn > 0.004 ) { vec4 F = gxVS < 0.5 ? gxVolF[ 0 ] : gxVS < 1.5 ? gxVolF[ 1 ] : gxVolF[ 2 ]; oFo = F.rgb * F.w * gxV.g * gxV.g * gxIn; vec3 d = gxVD.xyz * 2.0 - 1.0; oDf = d / max( length( d ), 0.05 ); }
-		#endif
-		reflectedLight.directSpecular += oMundo( oCe + ambientLightColor, oCh + ambientLightColor, oFo, oDf, gxIn );
+		// (what the wet mirrors is what the skin is lit by: over the person and under her, and the flame that rules)
+		vec3 oDf = normalize( gpLuz.xyz - gxWP * gpLuz.w );
+		reflectedLight.directSpecular += oMundo( gpCeu( vec3( 0.0, 1.0, 0.0 ) ), gpCeu( vec3( 0.0, - 1.0, 0.0 ) ), gpFogo.rgb * 0.25, oDf, gxIn );
 	}`;
   const INDIRETA = `{
 		// (the sky's blue half taken off: a part of what reaches the white has crossed the flesh of the lids)
-		vec3 oI0 = oOuro( irradiance ), oIr = mix( oI0, dot( oI0, vec3( 0.30, 0.55, 0.15 ) ) * vec3( 1.07, 1.0, 0.90 ), 0.55 ); vec3 oB = oIr * vec3( 0.40, 0.22, 0.17 ) * ( 1.0 - oCeu ) * 0.6;
+		vec3 oI0 = irradiance, oIr = mix( oI0, dot( oI0, vec3( 0.30, 0.55, 0.15 ) ) * vec3( 1.07, 1.0, 0.90 ), 0.55 ); vec3 oB = oIr * vec3( 0.40, 0.22, 0.17 ) * ( 1.0 - oCeu ) * 0.6;
 		reflectedLight.indirectDiffuse += RECIPROCAL_PI * ( oIr * oCeu * mix( oAlb, oIri * 0.85, oMi ) + oB * mix( oAlb, oIri * 0.4, oMi ) );
 	}`;
   // (the second shadow asked from three places before the lids, straight ahead of the face — the brow's, the nose's, the hair's; the lids' own is oPalp's —, and what is between them is between them: asked point by point, a shade ended on the white in a step)
-  const RECEBE = GP.recebe.map(r => [r[0], r[1], r[2].replace('gpManda( gxWP, gxNW,', 'oManda( gxWP,')]), MANDA = `
+  const RECEBE = GP.recebe.map(r => [r[0], r[1], r[2].replace('gpTom * gpManda( gxWP, gxNW,', 'oManda( gxWP,')]), MANDA = `
 float oManda( vec3 p, vec3 L ) {
 	if ( gpK.x < 0.5 ) return 1.0;
 	vec3 f = normalize( ( vec4( oV[ 2 ], 0.0 ) * viewMatrix ).xyz ); float s[ 3 ];
@@ -164,9 +155,8 @@ float oManda( vec3 p, vec3 L ) {
       // (the lids lie over the bulge of the cornea, which the mesh of the skin does not know: in depth alone, the eye stands a millimetre behind where it is seen)
       ['v', '#include <project_vertex>', '#include <project_vertex>\n\t{ vec4 oz = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 + ( oQual < 1.5 ? oAtras : oQual > 5.5 ? - 0.0007 : - 0.0009 ) / length( mvPosition.xyz ) ), 1.0 ); gl_Position.z = oz.z / oz.w * gl_Position.w; }'],
       ['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra + FRAG_PARS + MANDA], ...RECEBE,
-      ['l', 'directionalLightShadow.shadowBias', 'directionalLightShadow.shadowBias - oPuxa.x'], ['l', 'pointLightShadow.shadowBias', 'pointLightShadow.shadowBias - oPuxa.y / ( pointLightShadow.shadowCameraFar - pointLightShadow.shadowCameraNear )'],
       ['l', 'gxIn = gxVolAt( gxWP, gxNW, gxV, gxVD, gxVS );', 'gxIn = gxVolAt( gxWP, gxNW, gxV, gxVD, gxVS ); oDentro = gxIn;'], ['f', '#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG], ['f', '#include <lights_fragment_maps>', LUZ],
-      ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'reflectedLight.directDiffuse += oDifusa( directLight.direction, oOuro( directLight.color ) ) * RECIPROCAL_PI;'],
+      ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'reflectedLight.directDiffuse += oDifusa( directLight.direction, directLight.color ) * RECIPROCAL_PI;'],
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'reflectedLight.directSpecular += oBrilho( directLight.direction, directLight.color );'],
       ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', INDIRETA],
     ]); }; m.customProgramCacheKey = () => 'gp:olho'; return m;
@@ -253,14 +243,14 @@ float oManda( vec3 p, vec3 L ) {
     faz(c) {
       const d = c.pac('olho:' + c.quem), pe = c.pac('pele:' + c.quem); if (!d || !pe) return null; const X = c.THREE, P = pe.olho, r = P.e.r * 1000, K = { ri: d.iris_r, rc: 7.9 }, f = PERFIL(r, K.rc, K.ri), v3 = a => new X.Vector3(...a);
       const U = { oTI: { value: GP.imagem(d.iris, { cor: true }) }, oTB: { value: GP.imagem(d.branca) }, oGiro: { value: [new X.Matrix3(), new X.Matrix3()] }, oCentro: { value: [v3(P.e.c), v3(P.d.c)] }, oAtras: { value: [0.0009, 0.0014, 0.0022][Math.min(c.nivel || 0, 2)] }, oV: { value: new X.Matrix3() }, oLid: { value: new Float32Array(24) },
-        oR: { value: new X.Vector4(r, f.z0, K.rc, f.zc) }, oI: { value: new X.Vector4(K.ri, 1.9, f.z0 - 0.35, d.pup) }, oQ: { value: new X.Vector4(d.veias, d.ambar, d.arco, 0.075) }, oBranco: { value: v3(d.branco) }, oCanto: { value: v3(d.canto) }, oPuxa: { value: new X.Vector2(0, 0.45) } };
+        oR: { value: new X.Vector4(r, f.z0, K.rc, f.zc) }, oI: { value: new X.Vector4(K.ri, 1.9, f.z0 - 0.35, d.pup) }, oQ: { value: new X.Vector4(d.veias, d.ambar, d.arco, 0.075) }, oBranco: { value: v3(d.branco) }, oCanto: { value: v3(d.canto) } };
       const o = new X.Mesh(forma(c, d, K), material(c, d, U)), m4 = new X.Matrix4(); o.name = 'olho'; o.userData.semSombra = true; o.onBeforeRender = (rr, sc, cam) => { U.oV.value.setFromMatrix4(m4.multiplyMatrices(cam.matrixWorldInverse, o.matrixWorld)); };
       c.olhos = { malha: o, U }; return o;
     },
     cada(c) {
       const S = c.olhos, d = c.pac('olho:' + c.quem); if (!S) return; palpebras(c, d, S); olha(c, d, S);
       // (the pupil by the light there is: a pin at noon, wide by a fire; less in the old)
-      const v = c.vida || {}, sol = c.G.Realm.sun ? c.G.Realm.sun.intensity : 1, luz = GP.dentro ? Math.min(1, sol) * 0.25 : Math.min(1, sol / 2); S.U.oI.value.y = v.pupila || (2.75 - 1.35 * Math.sqrt(luz)) * d.pupila; S.U.oQ.value.w = GP.dentro ? 0.15 : 0.075; const s = c.G.Realm.sun; S.U.oPuxa.value.x = s && s.shadow ? 0.45 / Math.max(1, s.shadow.camera.far - s.shadow.camera.near) : 0;
+      const v = c.vida || {}, sol = c.G.Realm.sun ? c.G.Realm.sun.intensity : 1, luz = GP.dentro ? Math.min(1, sol) * 0.25 : Math.min(1, sol / 2); S.U.oI.value.y = v.pupila || (2.75 - 1.35 * Math.sqrt(luz)) * d.pupila; S.U.oQ.value.w = GP.dentro ? 0.15 : 0.075;
     },
   });
 })();
