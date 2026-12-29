@@ -85,7 +85,7 @@ def manequim(quem):
 KN = ['h', 'grav', 'damp', 'est', 'comp', 'cis', 'dob', 'gap', 'mu', 'auto', 'muc', 'vmax', 'cinto_y', 'cinto_r', 'cinto_l', 'cinto_tilt', 'cinto_z', 'sela', 'cola', 'corda', 'chao', 'dens', 'colax']
 # larg: the whole width (the sleeves are its ends); corpo: half the width under the sleeves; manga: how deep the sleeve; cava: how far the underarm slants; desce: from the shoulder to the hem, before the cord takes its share
 PANO = dict(
-    pai=dict(semente=11, larg=1.25, corpo=.45, manga=.210, cava=.08, nesga=.065, desce=1.375, fenda=.200, meio=.114, dens=.33, dobra=1.5e-5, cinto=1.035, bojo=.085, corda=.0050, topo=1.55, frente=1.458, nuca=1.500, corte=((.064, .17, 2), (.027, .20, 1)), mescla=.036, bainha=1.6),
+    pai=dict(semente=11, larg=1.25, corpo=.45, manga=.210, cava=.08, nesga=.065, desce=1.375, fenda=.200, meio=.114, dens=.33, dobra=1.5e-5, cinto=1.035, bojo=.085, corda=.0050, topo=1.55, frente=1.458, nuca=1.500, corte=((.064, .17, 2), (.027, .20, 1)), mescla=.030, bainha=1.6),
     filha=dict(semente=23, larg=1.18, corpo=.43, manga=.200, cava=.08, nesga=.065, desce=1.575, fenda=.186, avante=.012, meio=.106, dens=.24, dobra=7e-6, cinto=1.135, bojo=.070, corda=.0045, topo=1.56, frente=1.447, nuca=1.499, corte=((.026, .186, 1), (.028, .186, 1)), bainha=1.6))
 # fenda: half the slit of the neck; meio: where its ends lie on the shoulder; frente, nuca: how low its edge may fall; franzido on the shoulder; dens: kg/m2; dobra: how stiff (N m); cinto: the height of the cord, bojo: how much cloth is drawn up over it, corda: how thick it is
 class Pano:
@@ -323,7 +323,7 @@ def trama(n, mm, r, torto=.16, grosso=.20, pelos=700, N=1024):
     pe = ndi.gaussian_filter(np.asarray(im), .6, mode='wrap'); H = ndi.gaussian_filter(H, .8, mode='wrap') + .16 * pe; T = T + 1.4 * pe
     alt = H * mm; gx = 1.3 * np.tanh(1 / 1.3 * (np.roll(alt, -1, 1) - np.roll(alt, 1, 1)) / (2 * n * mm / N)); gy = 1.3 * np.tanh(1 / 1.3 * (np.roll(alt, -1, 0) - np.roll(alt, 1, 0)) / (2 * n * mm / N)); return gx, gy, H, T
 def tramas(q):
-    r = np.random.default_rng(PANO[q]['semente'] + 40); n, mm, torto, grosso, pelos, mescla, vao = (64, 1.25, .22, .26, 1100, .42, .74) if q == 'pai' else (96, .85, .15, .17, 700, .20, .62); gx, gy, H, T = trama(n, mm, r, torto, grosso, pelos)
+    r = np.random.default_rng(PANO[q]['semente'] + 40); n, mm, torto, grosso, pelos, mescla, vao = (64, 1.25, .22, .26, 1100, .31, .74) if q == 'pai' else (96, .85, .15, .17, 700, .20, .62); gx, gy, H, T = trama(n, mm, r, torto, grosso, pelos)
     l = 1 / np.sqrt(1 + gx * gx + gy * gy); T = np.tanh(T / T.std() * .7); Hn = (H - H.min()) / (H.max() - H.min()); cav = vao + (1.17 - vao) * sst(.0, .85, Hn);   # (vao: how dark it is between two threads: pale wool well trodden closes over itself, and dark gaps in it are a sack's)
     tom = cav * (1 + .30 * mescla * T); tom = tom / tom.mean()
     d = dict(tramaMM=n * mm); fig = figura(np.stack([-gx * l * .5 + .5, -gy * l * .5 + .5, np.clip(tom * .5, 0, 1)], -1), 94)

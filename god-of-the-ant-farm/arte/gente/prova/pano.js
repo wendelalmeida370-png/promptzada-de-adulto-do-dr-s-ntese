@@ -59,6 +59,8 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 			inc += dd * ( 0.90 * exp( - ( st - 0.0009 ) * ( st - 0.0009 ) / 1.3e-6 ) - 0.30 * exp( - ( st + 0.0022 ) * ( st + 0.0022 ) / 2.2e-6 ) ) * vz * ( 1.0 - pt ); inc = mix( inc, ds * clamp( pu, - 0.8, 0.8 ) * 1.1, pt * vz );
 			float so = max( sulco * 0.55, pb * 0.75 ) * ( 1.0 - pt ); c *= 1.0 - so * mix( 0.12, 0.30, vz ); pnAO *= 1.0 - 0.4 * so; c = mix( c, pnLin * mix( 1.0, tom, 0.7 ), pt * mix( 0.15, 0.85, vz ) ); f2 = mix( f2, 1.0, pt * 0.8 );
 		}
+		// (where the two cloths meet, along the shoulder and down the top of the sleeve: a small furrow, and the yarn that goes over it from one to the other)
+		if ( ax > pnA.z && barra < 0.5 && rolo < 0.5 && cm.y < 0.006 ) { float sj = cm.y * 1000.0, su = ( fract( cm.x / 0.0062 ) - 0.5 ) * 6.2, sp = ( 1.0 - smoothstep( 0.35, 0.8, abs( su ) ) ) * ( 1.0 - smoothstep( 1.4, 2.1, sj ) ) * vz; inc.y -= 0.5 * sj * exp( - sj * sj / 3.4 ) * vz; pnAO *= 1.0 - 0.45 * exp( - sj * sj / 2.2 ) * ( 0.35 + 0.65 * vz ) * ( 1.0 - sp ); c = mix( c, pnLin * mix( 1.0, tom, 0.7 ), sp * 0.55 ); }
 		// (the edge that hands and years have rubbed: paler, its nap gone)
 		{ float gg = pnC.z * ( 1.0 - smoothstep( - 0.003, 0.008, d ) ) * ( 0.22 + 0.55 * pnR( s * 60.0 ) ) * step( - 0.0062, d ) * ( 1.0 - barra ); c = mix( c, pnPal * 1.05, clamp( gg, 0.0, 0.55 ) ); }
 		// (inside: the same cloth, and the light that comes in by the opening: a palm in, and it is gone. And what is turned in behind an edge is inside already)
