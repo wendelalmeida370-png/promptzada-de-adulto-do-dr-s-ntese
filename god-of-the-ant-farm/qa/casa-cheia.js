@@ -560,7 +560,8 @@ run('c15', () => {
   const LIM = K.HANDS_DAYS + 6;
   ok('c15b nenhuma casa de várias famílias fica com o dobro além da paciência e da vez', pior <= LIM, `casas-dia ${casasDia}, das quais ${dobroDia} de várias famílias com o dobro da lotação; a que mais durou assim: ${pior} dia(s)${piorQ ? ' (' + piorQ + ')' : ''} (o limite da prova: ${LIM}); casas dadas pelo povo: ${cedidas}; cabanas levantadas com as próprias mãos: ${maos}`);
   ok('c15c as duas estradas foram andadas onde o mundo precisou delas', !precisou || cedidas + maos >= 1, `${cedidas} casa(s) do povo dada(s) e ${maos} cabana(s) das mãos de famílias nos ${ANOS} anos; famílias-dia com uma estrada aberta: ${precisou}${precisou ? '' : ' — o mundo não precisou delas (nenhuma família acima das camas nem ao relento, sem o preço, com uma estrada aberta)'}${noFim ? `; e ${noFim} na virada do último dia, que o salto não vive` : ''}`);
-  const c = checa(); ok('c15d verificador e erros', c.ok, c.txt);
+  // (a hut whose family lost its last grown one on the very last day waits for the town's day, as on every day before — c15a —: that day is lived, and it is the builders', T-2738)
+  let c = checa(); if (/sem um crescido dela na cidade/.test(c.txt)) { sim(() => { for (const s of S.settlements.values()) K.day(s); }); c = checa(); } ok('c15d verificador e erros', c.ok, c.txt);
   const k = salva(); const c2 = checa(); ok('c15e save e load no fim', c2.ok, `${k} caracteres; ${c2.txt}`);
 });
 
@@ -604,6 +605,9 @@ const ficha = b => K.fullSays(b, nome, s => s).replace(/<[^>]+>/g, '');
 // in the house it owns, too many for it — its eldest children made eighteen and more (their age; a little one stays). n: how
 // many; dobro: the house at twice its beds (true), short of it (false), either. → { set, h, pais, g (the grown ones, the
 // eldest first), v (the one of them the town's day asks: the youngest), todos }
+// (the age by the hand, with the day they were born and parents old enough for it: with the age alone, one of six made eighteen had a child in the case, born
+// six years after its father, T-2738)
+function cresce(m, n) { m.age = n; m.born = S.day - n; for (const id of [m.mother, m.father]) { const q = P(id) || S.dead.get(id); if (!q || !(m.born - q.born < 16)) continue; if (P(id)) cresce(q, n + 16); else q.born = m.born - 16; } }
 function mocos(n, dobro) {
   abre(); const cands = [];
   for (const set of [...S.settlements.values()].filter(s => E.coinage(s.fac)).sort((a, c) => V.pop(c.id) - V.pop(a.id) || a.id - c.id)) {
@@ -631,7 +635,7 @@ function mocos(n, dobro) {
     }
   }
   if (!c) return null;
-  const g = c.kids.slice(0, n); g.forEach((m, k) => { m.age = 18.2 + (n - 1 - k) * 1.5; });
+  const g = c.kids.slice(0, n); g.forEach((m, k) => cresce(m, 18.2 + (n - 1 - k) * 1.5));
   c.F.h.poupa = null; c.F.h.res = c.L.length; VIVE.set = c.set;
   const e = K.queue(c.set).find(q => q[0].home === c.F.h.id && g.includes(q[0]));
   return { set: c.set, h: c.F.h, pais: [c.F.v, c.F.p], g, v: e ? e[0] : null, todos: c.L.length, como };
