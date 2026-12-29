@@ -277,7 +277,7 @@ lenda grega da origem do desenho [sabido como lenda; Plínio conta]. O poço sob
 
 ![Egito, da porta e da rua](onda-t/egito.webp)
 
-**Da rua.** De noite, um bloco de barro sem janela, e **a festa por cima dele, contra o céu**: um toldo de junco aceso por baixo, cabeças, mãos batendo palma. O parapeito é uma renda de tijolo, torta de propósito, cada fiada com o seu espaço, e a luz passa por ela em pontos. A porta tem moldura de cal com uma cornija de folhas pintadas, e é mais
+**Da rua.** De noite, um bloco de barro sem janela, e **a festa por cima dele, contra o céu**: um toldo de junco aceso por baixo, cabeças, mãos batendo palma. O parapeito é uma renda de tijolo, torta de propósito, cada fiada com o seu espaço, e a luz passa por ela em pontos. A porta tem moldura de cal e uma fila de folhas pintadas por cima, ocre, vermelho e fuligem, e é mais
 preta que a noite. Lá em cima, a harpa e as palmas; embaixo, nada. Ao meio-dia tudo está calado, cheira a massa azeda, e os jarros de ontem secam no parapeito de boca para baixo: conta-se de longe quanta gente bebeu.
 
 **Da porta.** *Perto:* o frio nos pés, um degrau para dentro, uma claridade azul que entra com você e morre no chão. À esquerda, cinco barrigas de jarro, cada uma com um risco de brilho molhado. *No meio:* uma lamparina só, numa venda baixa, e atrás dela quem serve. No limite da luz, **um pé e uma taça que se recolhem**. *Longe:* de
@@ -318,7 +318,7 @@ cerveja egípcia foi escavada e reconhecida até hoje** [sabido].
 
 *O nome mudou. «Casa do canto» era uma escola, e de menores: nada dela entra aqui. E não há prova de casa de bebida de pulque antes da conquista: **esta casa é invenção nossa sobre costumes provados**, e o livro diz isso.*
 
-**Da rua.** Um muro caiado de 1,30 m, com a barra vermelha no pé. O portão são **dois pilares grossos de alvenaria**, que abrem para baixo como o pé de um templo, com uma faixa de degraus e onda em duas alturas, uma verga pesada e um beiral de palha. Por cima do muro veem-se as cabeças girando e, no fundo, uma coisa redonda acesa por baixo. O tambor
+**Da rua.** Um muro caiado de 1,30 m, com a barra vermelha no pé. O portão são **dois pilares grossos de alvenaria**, que abrem para baixo como o pé de um templo, com uma faixa pintada de degraus; em cima, uma verga pesada, com ondas que quebram, e um beiral de palha. Por cima do muro veem-se as cabeças girando e, no fundo, uma coisa redonda acesa por baixo. O tambor
 sente-se no peito a quarenta metros. Ao meio-dia, o pátio vazio, o chão vermelho lustrado, e alguém que varre em volta das flores pintadas.
 
 **Da porta.** *Perto:* os dois pilares e, aos seus pés, a beirada de flores da roda. *No meio:* **uma falha na roda, do tamanho de uma pessoa, voltada para o portão.** *Longe:* o estrado, quem toca com a cara acesa pelo queixo, e o fogo entre os pés do tambor. Entre as pernas acesas dele, dois pares de joelhos que não dançam. Por cima, céu. O caminho não dobra: dobram
@@ -362,7 +362,7 @@ esquerda, uma janelinha com duas cabeças. Ouvem-se a concha na boca do jarro, o
 pelo L para dentro. O caminho dobra à esquerda, por uma passagem de um metro.
 
 **O balcão.** Em L, de alvenaria, com cinco jarros enterrados. A frente é um remendo de uns cento e cinquenta cacos assentados em cal: **as sobras das obras grandes da cidade, as mesmas pedras da sala do trono, quebradas.** E cada caco tem história: um pedaço de folha entalhada, meia roseta, um canto da moldura do palácio, uma canelura de coluna. Quem é pedreiro
-encosta o dedo numa e diz de onde veio. Cidade sem obra de pedra: caco de telha, tijolo e seixo do rio. O tampo tem um fundo liso onde todo mundo encosta o cotovelo. **Quem está de pé no balcão tem lugar**, como quem está sentado: come, conversa, joga conversa fora com quem serve.
+encosta o dedo numa e diz de onde veio. Cidade sem obra de pedra: caco de telha, tijolo e seixo do rio. O tampo tem um fundo liso onde todo mundo encosta o cotovelo. **Quem está de pé no balcão tem lugar**, como quem está sentado: come e joga conversa fora com quem serve.
 
 **Só ali.** *Comer e beber sem entrar:* você se encosta no vão, a tigela desliza pela pedra até a sua mão, o vinho vem com água quente do caldeirão. Quem chegou logo antes de você está ao seu lado, e é com quem você come. *E ficar na parede:* de manhã, quem serve pinta o que houve de noite. A sua briga, a sua sorte nos dados. Você volta dois dias
 depois e se acha, de costas, com a sua túnica. Nunca caído, nunca bêbado, sem nome.
@@ -725,8 +725,18 @@ simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres 
 | os bancos dos velhos, o degrau | asteca | 0,42 × 4,00 × 0,40, partido em dois de três; 1,10 × 0,30 × 0,22 | sentar 3 e 3 | — | 500; 60 | P |
 | camas, prateleiras, cubas, fornos, barris | os seis | largura e fundo na §13; as alturas de hoje | os de hoje | os de hoje | 400 a 1 200 | M |
 
-**As mãos que os fazem** são as mesmas oficinas dos palácios (`arte/nobre/`), com o desgaste escrito uma vez: quina comida, mancha de copo, fuligem que sobe, barriga lustrada de ombro. Um arquivo de oficina por povo: `arte/nobre/povos/<povo>_taverna.py`. As folhas do pintor (`planos/onda-t/folhas/`) são o modelo das obras-primas: a figura, o gasto e a causa dele; quem faz a peça parte delas, e não de
-memória.
+**As mãos que os fazem** são as mesmas oficinas dos palácios (`arte/nobre/`), com o desgaste escrito uma vez: quina comida, mancha de copo, fuligem que sobe, barriga lustrada de ombro. Um arquivo de oficina por povo: `arte/nobre/povos/<povo>_taverna.py`.
+
+**As seis folhas do pintor, para quem as põe na casa.** Dão a figura, o gasto e a causa dele: quem faz a peça parte delas, e não de memória. Onde a medida da folha não é a da casa, vale a da casa (§13).
+
+| Folha | O que cobre | Onde encosta | O que muda na casa |
+|---|---|---|---|
+| [`norte-bicho`](onda-t/folhas/norte-bicho.webp) | três faixas de 2,20 m, da popa (à esquerda) para a proa: a viga vista de dentro da sala | a cauda acaba no batente direito, a 2,50 m da ponta da popa | nada; o relevo tem 3 cm |
+| [`grecia-sombras`](onda-t/folhas/grecia-sombras.webp) | nove caras; 3,00 × 2,25 m | não vai inteira: cada cara é um decalque solto, no máximo três por parede | na folha as caras têm 0,24, o tamanho de gente; na parede, uma vez e meia. A sombra grande, a da árvore e o claro da lamparina não se pintam: são da luz do jogo |
+| [`egito-quinze`](onda-t/folhas/egito-quinze.webp) | a parede inteira, 5,08 × 4,24 m | o primeiro degrau a 0,54 m da beira esquerda; o chão da sala a 0,17 m da de baixo | nada |
+| [`astecas-faixa`](onda-t/folhas/astecas-faixa.webp); limpas, sem luz nem objeto pintado: [`astecas-faixa-muro`](onda-t/folhas/astecas-faixa-muro.webp) e [`astecas-faixa-chao`](onda-t/folhas/astecas-faixa-chao.webp) | a fila, 7,52 × 1,31 m; o chão, 5,72 × 4,18 m | a fila anda sempre para o tambor; no chão, o portão é embaixo | na folha a roda tem 3,80 m de lado a lado; na casa, 4,60: aumenta-se tudo 1,2 vez, e o anel gasto cai onde estão os pés |
+| [`roma-tira`](onda-t/folhas/roma-tira.webp) | a tira inteira, 2,05 × 0,50 m | a 1,20 m do chão; a primeira cena do lado da rua, a última do lado da mesa | nada: vai direto na parede |
+| [`primeiras-polvo`](onda-t/folhas/primeiras-polvo.webp) | um círculo, que ocupa 94 % da largura; do meio à beira é o caminho andado pelo barro, da boca às costas do banco | o meio é a boca do jarro; a porta fica embaixo, entre os dois braços gastos | a luz já vem pintada na folha: tira-se antes de pôr na parede, ou a luz da casa entra fraca por cima |
 
 ### 7.2 As superfícies
 
@@ -740,13 +750,13 @@ memória.
 | seixo branco e preto, com a onda | grego | 2048², com altura | seixo do rio, cal |
 | a parede da escada: as quinze pessoas, a faixa de cal, o tijolo | egípcio | 4096 × 2048 | terra, cal, fuligem; sem azul na casa pobre |
 | barro lustrado de ombro | egípcio, primeiras cidades | brilho, não cor | — |
-| o chão da roda: o beija-flor, a beirada de flores, o anel gasto; e a fila de gente (oito pessoas, 7,5 m) | asteca | 2048², mais o gasto por noites; 2048 × 384 | terra vermelha; cal; ocre; fuligem; o verde-azulado é barro branco tingido com folha |
+| o chão da roda: o beija-flor, a beirada de flores, o anel gasto; e a fila de gente (oito pessoas, 7,5 m) | asteca | 2048², mais o gasto por noites; 2048 × 384 | terra vermelha; cal; ocre; fuligem; o verde-azulado é barro branco tingido com a folha do anil, que o mundo só terá com as cores do pano ([`as-cores.md`](as-cores.md)): até lá, a mesma pintura em ocre |
 | a cinta do tambor (frente e costas) | asteca | 1024 × 256 | madeira entalhada |
 | o polvo do jarro e o do teto | primeiras cidades | 1024²; 2048² em volta do pescoço | terra, fuligem; azul só com cobre |
 | chão pisado e reboco | os seis | os da casca (já na placa, 0 MB) | a barra de cada povo é da frente B4 |
 
 **Nada é copiado:** o entalhe e a figura são nossos, na língua de cada povo. Nenhum sinal que se leia como letra, como cruz ou como sinal proibido. Lições já pagas nos estudos: gente de braços abertos em fila lê-se como cruzes, e gente igual em fila, como boneco de papel (os braços caem, as mãos se dão na altura do quadril, um joelho sobe, cada um é outro); cúpula lisa com bico não se lê
-como jarro (é jarro enterrado: ombro, pescoço, lábio virado, a tampa na vara); portão de dois paus e uma travessa lê-se como templo de outro povo (são pilares grossos, em talude); proa enrolada lê-se como caracol (ela segue a crista do casco e desce ao chão); contorno a carvão muito limpo lê-se como desenho de tela de celular (é riscado de mão, falha, borra); cinco pessoas iguais num banco
+como jarro (é jarro enterrado: ombro, pescoço, lábio virado, a tampa na vara); portão de dois paus e uma travessa lê-se como templo de outro povo (são pilares grossos, em talude); a onda do portão, com gancho de ângulo reto ou sozinha e de perto, lê-se como letra, ou pior (nos pilares, só degraus; na verga, um friso corrido, de crista aberta e redonda); proa enrolada lê-se como caracol (ela segue a crista do casco e desce ao chão); contorno a carvão muito limpo lê-se como desenho de tela de celular (é riscado de mão, falha, borra); cinco pessoas iguais num banco
 leem-se como fotografia de time (cada lugar tem a sua pose).
 
 ### 7.3 A luz: poucos pontos, e o escuro é uma regra
@@ -1003,7 +1013,7 @@ r18, B2 ─ T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e diz)
 | `js/soc-boatos.js` | o caderno | T1, passo 3 | — |
 | `js/incui.js`, `js/talk.js` | o balão com reticências, até 8 m, na mesma sala | T1, passo 3 | — |
 | `js/audio.js`, `js/audio-src.js` | `cochicho`, `madeira`; a casa de um cômodo só (946) | T1, passo 3; o som de cada povo, T3 a T6, uma função cada | B7, por abrir |
-| `js/life.js` | a linha dita | T1, passo 4 | — |
+| `js/life.js` | a linha dita; e o defeito que a §14 mostra: «defender Birka *do* Reino» (64, 100) | T1, passo 4 | — |
 | `js/embriaguez.js` | a dose da mistura | T2 | r18 |
 | `js/secrets.js` | o nome do esconderijo, por povo (110, 583) | T1, passo 3 | r18 |
 | `js/save.js`; o `SHAPE` do `js/villagers.js` | `d.par`, `b.vazios`, o caderno, `b.mural` | T1; T2, uma linha | — |
@@ -1190,6 +1200,7 @@ corda, estender o canudo, bater o compasso e dormir sentado entram pela fila de 
 - **Contar nos cinco mundos prontos** quantas tavernas do norte têm 23 m livres para o lado do sol das quatro (T-3381), e quantas portas das primeiras cidades caem num ladrilho só. As contas da porta (29 das 34 ao sul) são da primeira volta e não se refizeram.
 - **Medir da câmera de quem joga** as seis plantas novas (§11.1): os desenhos deste contrato usam o olho de quem está na soleira, a 1,60 m.
 - **O consumo de luz por ponto** (o §3.3 dá a conta sem subir o total de óleo) está feito no papel, com os números de hoje; quem o faz valer é a T1, contra o livro.
+- **A noite de Birka (§14) ficou como foi escrita,** palavra por palavra, antes desta revisão. Onde ela diz outra coisa, vale a §2: os sete furos não soltam fumaça (ela sai pelo vão da popa); acendem-se por quem está longe, e quem serve não fecha esses.
 - **De memória, a conferir antes do livro do dono:** a moça de Corinto e a tábua que leva o som (Plínio, livros XXXV e XVI), as tampinhas nos furos de remo do navio de Gokstad, a brasa debaixo do tambor, as paredes pintadas das casas de trabalhador no Egito, os bancos de calçada de Pompeia, o ramo verde na porta.
 - **Quatro das dez obras-primas não têm folha do pintor** (§7.1): o seixo grego, o tambor da roda, o balcão de cacos e o jarro dos cinco canudos. Os desenhos deste contrato mostram-nas em bruto.
 
@@ -1268,7 +1279,7 @@ de três lugares; em cada casa há um lugar de tocar, um de dançar e uma mesa d
 - *Chão:* pátio, céu aberto `0,6–7,4 × 2,45–7,4`; estrado, 0,45 m mais alto `2,7–7,4 × 0,6–2,45`; a cama e a venda `0,6–2,6 × 0,6–2,45`; varanda dos velhos `0,6–2,45 × 2,75–7,1`. *Vãos:* portão `4,25–5,25 × 7,35–7,72`.
 - *Peças:* mesinha `1,24–1,74 × 3,5–4`; mesinha do jogo `1,24–1,74 × 5,5–6`; banco, 6 `6,98–7,4 × 3–7`; tambor de pé `(4,75; 1,95) Ø 0,62`; tambor deitado `3,41–4,03 × 1,84–2,06`; venda baixa `0,62–1,55 × 2,05–2,42`; a cama, atrás da esteira `0,62–2,55 × 0,6–1,3`; degrau `4,2–5,3 × 2,45–2,75`.
 - *Lugares:* velhos, 0°: (1,49; 3,12); velhos, 180°: (1,49; 4,38); velhos, 270°: (2,12; 3,75); velhos, 90°: (0,9; 3,75); o jogo, 0°: (1,49; 5,12); o jogo, 180°: (1,49; 6,38); o jogo, 270°: (2,12; 5,75); o jogo, 90°: (0,9; 5,75); banco (sem mesa), 270°: (7,18; 3,35) (7,18; 4,02) (7,18; 4,7) (7,18; 5,37) (7,18; 6,05) (7,18; 6,7); quem toca (sem mesa), 0°: (4,75; 1,36) (3,72; 1,46); os dois, atrás do tambor (sem mesa), 0°: (6,15; 0,95) (6,85; 0,95); o velho ao lado do tambor (sem mesa), 270°: (5,55; 1,95).
-- *A roda no chão:* centro (4,75; 4,8), raio 1,8; 9 lugares a 1,45 do centro, o primeiro na falha.
+- *A roda no chão:* centro (4,75; 4,8), raio 1,8 até a beirada de flores e 2,3 com ela; 9 lugares a 1,45 do centro, o primeiro na falha.
 - *Luz:* (4,75; 1,95) (2,35; 4,7) (7,3; 4,7); *os dois:* (6,15; 0,95) (6,85; 0,95); *o lugar vago:* (4,75; 6,25).
 
 ![Astecas, a de 12 e a de 16](onda-t/maiores-astecas.webp)
