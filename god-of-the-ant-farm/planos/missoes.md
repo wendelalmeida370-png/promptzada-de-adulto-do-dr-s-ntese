@@ -187,6 +187,11 @@ aparência não decide nada); matar por dinheiro quem **não** está no quadro �
 4. **Dois leitores que não a escreveram:** um de roteiro, um que só joga. Se um deles adivinhar tudo na primeira cena, volta.
 5. **Dez mundos:** o mesmo episódio com dez elencos; em nenhum pode soar trocado.
 
+**De onde se tira a ideia:** do [`missoes-caderno.md`](missoes-caderno.md), oitenta e cinco sementes escritas por quatro autores e lidas por dois que não as
+escreveram, com doze já desenvolvidas; e da despensa dos fatos, o [`missoes-fatos.md`](missoes-fatos.md). O caderno não fecha nada: ideia nova entra nele.
+**As cinco obras pequenas que abrem mais histórias** (a Tabela 2 do caderno): a noite que espera por quem a vive, o jeito do deus, os dois avisos do corpo que
+ninguém escuta, quem rezou, e de quem era o que o céu atingiu.
+
 **As técnicas a estudar no contrato:** as cenas que esperam a sua condição (os «storylets», que o motor de histórias já tem), o diretor que
 dá o ritmo, a peneira que acha nos fatos do mundo os que já são meia história, semear e colher, a regra das três pistas, a consequência que
 demora, os personagens que voltam, a marcação de cena (quem fica onde, quem olha para quem, quando se cala).
