@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+# publica.py MESA — veste a cena «A gente nova» do jogo (js/gente-cena.js) com o que há na MESA (os pacotes) e nesta pasta (as partes do palco).
+#
+#   /…/venv/bin/python arte/gente/prova/publica.py /…/gente/prova/mesa2        (da pasta god-of-the-ant-farm; precisa de Pillow e numpy; meio minuto)
+#
+# Lê  MESA/*.js, só os do alto da pasta (window.__GP.pacote("nome", {…})), e as partes na ordem do prova.json — as outras que se registram (GP.parte) entram
+#     no fim, como no junta.sh. Nenhuma parte se muda: o que o jogo precisa diferente está nos GANCHOS, aqui em baixo, e no js/gente-cena.js.
+# Escreve  gente/cena.js (o palco, a luz e as partes, num arquivo só), gente/pc-*.js e gente/fone-*.js: os mesmos pacotes, apertados.
+#   pc    tudo; as imagens em WebP — a cor a 88 ou mais, o relevo e o resto a 90 ou mais, a melhor qualidade que caiba no teto
+#   fone  o nível da rua de perto (o nível 0 de cada malha não viaja), as imagens com metade do lado
+#   As malhas (já em 16 bits) vão em diferenças e deflate; quem as abre é o gente-cena.js, pela porta do palco (GP.abre).
+# Uma mesa nova: junta-se o ramo dela, roda-se este comando, e o que é novo está no jogo. Os manequins e o que está debaixo do pano não passam por aqui (NUNCA).
+import base64, io, json, os, re, shutil, subprocess, sys, time, zlib
+import numpy as np
+from PIL import Image
+
+AQUI = os.path.dirname(os.path.abspath(__file__)); JOGO = os.path.normpath(os.path.join(AQUI, '..', '..', '..')); FORA = os.path.join(JOGO, 'gente')
+MB = 1048576; TETO = {'pc': 18 * MB, 'fone': 7 * MB}; ARQUIVO = 8 * MB - 4096; ARQUIVOS = 10
+# (color, all the rest): the best pair that fits under the set's ceiling
+QUALIDADES = [(94, 96), (92, 95), (92, 93), (90, 92), (89, 91), (88, 90)]
+COR = re.compile(r'(^|\.)(cor|iris|branca|img|ceu|barra)(\.\d+)?$')  # (the pictures that are a color; what is not here is held to the quality of a relief)
+NUNCA = re.compile(r'manequim|antes-do-sob|corpo-nu')
+# what the game asks of two of the stage's own files: [file, the place, what goes there, why]. A place that is not found stops the command
+GANCHOS = [
+    ['luz.js', 'LADO = 512, FILA = 4,', 'LADO = 512, FILA = GP.leve ? 2 : 4,', 'the phone: four small lights in a sheet of 1024, not sixteen in one of 2048'],
+    ['palco.js', None, '  GP.monta = monta; GP.mede = mede; // (publica.py: the game puts the two together itself, js/gente-cena.js)\n', 'the stage builds a person, and counts what the two cost, inside its photograph; the game has no photograph to ask for'],
+]
+
+
+def le(f):
+    with open(f, encoding='utf8') as h: return h.read()
+
+
+def pacotes(mesa):  # (a name given twice: the last one is the one that stays, as in the page)
+    L = {}
+    for f in sorted(os.listdir(mesa)):
+        if not f.endswith('.js') or NUNCA.search(f): continue
+        t = le(os.path.join(mesa, f)); d = json.JSONDecoder(); i = 0
+        while True:
+            i = t.find('.pacote(', i)
+            if i < 0: break
+            nome, j = d.raw_decode(t, i + 8); j = re.compile(r'\s*,\s*').match(t, j).end(); dados, i = d.raw_decode(t, j)
+            if NUNCA.search(nome): continue
+            L[nome] = dados
+    return list(L.items())
+
+
+def partes():
+    P = json.loads(le(os.path.join(AQUI, 'prova.json')))['partes']; L = ['palco', 'luz'] + [p for p in P if os.path.exists(os.path.join(AQUI, p + '.js'))]
+    for f in sorted(os.listdir(AQUI)):
+        n = f[:-3]
+        if f.endswith('.js') and n not in L and n not in ('foto', 'barro') and 'GP.parte(' in le(os.path.join(AQUI, f)): L.append(n)
+    return L
+
+
+# ------------------------------ the meshes ------------------------------
+# a list of numbers in letters → '~' w c d n , letters: read as numbers of w bytes, c to a point; each less the one of the point before (d); each byte of each of the c in a row of
+# its own; deflate. The kind that comes out smallest is the one that travels
+def aperta(letras):
+    b = base64.b64decode(letras); n = len(b)
+    if n < 512: return letras
+    melhor = None; cru = np.frombuffer(b, np.uint8)
+    for w in (1, 2, 4):
+        for c in (1, 2, 3, 4):
+            if n % (w * c): continue
+            a = np.frombuffer(b, f'<u{w}').reshape(-1, c)
+            for d in (0, 1):
+                q = np.vstack([a[:1], a[1:] - a[:-1]]) if d else a
+                r = q.astype(f'<u{w}').view(np.uint8).reshape(-1, c, w).transpose(1, 2, 0).tobytes(); k = len(zlib.compress(r, 3))
+                if melhor is None or k < melhor[0]: melhor = (k, w, c, d, r)
+    _, w, c, d, r = melhor; z = zlib.compressobj(9, zlib.DEFLATED, -15, 9); z = z.compress(r) + z.flush()
+    s = f'~{w}{c}{d}{n:x},' + base64.b64encode(z).decode()
+    assert np.array_equal(abre(s), cru)
+    return s if len(s) < len(letras) * 0.97 else letras
+
+
+def abre(s):
+    w, c, d = int(s[1]), int(s[2]), int(s[3]); k = s.index(','); r = zlib.decompress(base64.b64decode(s[k + 1:]), -15)
+    a = np.frombuffer(r, np.uint8).reshape(c, w, -1).transpose(2, 0, 1).copy().view(f'<u{w}').reshape(-1, c)
+    return (np.cumsum(a, 0, dtype=f'<u{w}') if d else a).copy().view(np.uint8).reshape(-1)
+
+
+# ------------------------------ the pictures ------------------------------
+FEITAS = {}
+def imagem(url, nome, q, metade):
+    k = (hash(url), metade, q[0] if COR.search(nome) else q[1])
+    if k in FEITAS: return FEITAS[k]
+    b = base64.b64decode(url[url.index(',') + 1:]); im = Image.open(io.BytesIO(b)); fmt = im.format; im = im.convert('RGBA' if 'A' in im.getbands() else 'RGB')
+    if metade: im = im.resize((im.width // 2, im.height // 2), Image.Resampling.BOX)
+    o = io.BytesIO(); im.save(o, 'WEBP', quality=k[2], method=6, exact=True, alpha_quality=100); v = o.getvalue()
+    if not metade and fmt == 'WEBP' and len(b) <= len(v): v = b  # (it came small already: once more through the oven would only wear it)
+    FEITAS[k] = 'data:image/webp;base64,' + base64.b64encode(v).decode(); return FEITAS[k]
+
+
+# ------------------------------ a pack ------------------------------
+def niveis(v, k):  # is it a list of levels, the nearest first? (k 'i': each its own triangles; 'z': a picture with its smaller ones, made beforehand and tight already)
+    return isinstance(v, list) and len(v) > 1 and all(isinstance(x, dict) and k in x for x in v)
+
+
+def veste(v, nome, q, fone, corta):
+    if isinstance(v, str):
+        if v.startswith('data:image/'): return imagem(v, nome, q, fone)
+        return aperta(v) if len(v) > 700 and re.fullmatch(r'[A-Za-z0-9+/=]+', v) and not nome.endswith('.z') else v  # (z: tight already)
+    if isinstance(v, list):
+        if fone and niveis(v, 'i'): v = [{'$': 1}] + v[1:]  # (the nearest level stays at home: who asks for it finds the next one — gente-cena.js)
+        return [veste(x, f'{nome}.{i}', q, fone, corta) for i, x in enumerate(v)]
+    if isinstance(v, dict):
+        if 'largo' in v and niveis(v.get('niveis'), 'z'):  # (its first sizes stay at home: one for the phone, and as many as the ceiling asks)
+            N = v['niveis']; N = N[min(int(fone) + corta.get(nome, 0), len(N) - 1):]; v = {**v, 'niveis': N, 'largo': N[0]['w'], 'alto': N[0]['h']}
+        r = {k: veste(x, f'{nome}.{k}', q, fone, corta) for k, x in v.items()}
+        if fone and 'lado' in v and isinstance(v.get('f'), list): r['lado'] = v['lado'] // 2  # (a pile says how wide its pictures are)
+        return r
+    return v
+
+
+def piramides(v, nome, fone, corta, L):  # every picture that brings its own smaller sizes: (letters of its largest one that travels, name, how many are left under it)
+    if isinstance(v, dict):
+        if 'largo' in v and niveis(v.get('niveis'), 'z'): k = int(fone) + corta.get(nome, 0); N = v['niveis']; L.append((len(N[min(k, len(N) - 1)]['z']), nome, len(N) - 1 - k))
+        for k, x in v.items(): piramides(x, f'{nome}.{k}', fone, corta, L)
+    elif isinstance(v, list):
+        for i, x in enumerate(v): piramides(x, f'{nome}.{i}', fone, corta, L)
+    return L
+
+
+def conjunto(P, qual):
+    fone, corta, i = qual == 'fone', {}, 0
+    while True:
+        q = QUALIDADES[i]; L = [(n, f'window.__GP.pacote({json.dumps(n)}, {json.dumps(veste(d, n, q, fone, corta), ensure_ascii=False, separators=(",", ":"))}, {json.dumps(qual)});\n') for n, d in P]; t = sum(len(x) for _, x in L)
+        print(f'  {qual} a {q[0]} e {q[1]}: {t / MB:.2f} MB', flush=True)
+        if t <= TETO[qual] - 4096: break
+        if i < len(QUALIDADES) - 1: i += 1; continue
+        # (not even so: the largest size of the heaviest picture that brings smaller ones stays at home, and it is said)
+        Z = sorted((z for n, d in P for z in piramides(d, n, fone, corta, []) if z[2] > 0), reverse=True)
+        if not Z: sys.exit(f'FALHOU: o conjunto «{qual}» não cabe em {TETO[qual] // MB} MB nem com a menor qualidade')
+        corta[Z[0][1]] = corta.get(Z[0][1], 0) + 1; print(f'  ATENÇÃO ({qual}): para caber, {Z[0][1]} viaja sem o seu maior tamanho ({Z[0][0] / MB:.2f} MB)', flush=True)
+    # (the fewest files, none over the ceiling: the heaviest first, each where there is room)
+    A = []
+    for n, x in sorted(L, key=lambda e: -len(e[1])):
+        a = next((a for a in A if a[0] + len(x) <= ARQUIVO), None)
+        if a is None: A.append(a := [0, []])
+        a[0] += len(x); a[1].append(x)
+    return q, A
+
+
+def main():
+    if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]): sys.exit('uso: publica.py MESA')
+    t0 = time.time(); mesa = os.path.abspath(sys.argv[1]); N = partes(); T = {n: le(os.path.join(AQUI, n + '.js')) for n in N}; P = pacotes(mesa)
+    # (the forms made apart travel only if they say something the skin's own pack does not)
+    D = dict(P); P = [(n, d) for n, d in P if not (n.startswith('formas:') and 'pele:' + n[7:] in D and D['pele:' + n[7:]].get('formas') == d.get('formas') and D['pele:' + n[7:]].get('palpebra') == d.get('palpebra'))]
+    for f, onde, poe, _ in GANCHOS:
+        n = f[:-3]; t = T[n]
+        if onde is None: k = t.rindex('})();'); T[n] = t[:k] + poe + t[k:]; continue
+        if t.count(onde) != 1: sys.exit(f'FALHOU: o gancho do {f} não achou o seu lugar: {onde}')
+        T[n] = t.replace(onde, poe)
+    if not re.search(r'function monta\(quem\)', T['palco']): sys.exit('FALHOU: o palco.js já não tem monta(quem), que o jogo chama')
+    if os.path.isdir(FORA): shutil.rmtree(FORA)
+    os.makedirs(FORA); lista, relato = {}, []
+    for qual in ('pc', 'fone'):
+        q, A = conjunto(P, qual); lista[qual] = []
+        for i, (n, X) in enumerate(A):
+            f = f'{qual}-{i + 1}.js'; s = '// feito pelo arte/gente/prova/publica.py: não se escreve à mão\n' + ''.join(X)
+            with open(os.path.join(FORA, f), 'w', encoding='utf8') as h: h.write(s)
+            lista[qual].append([f, len(s.encode())])
+        relato.append(f'{qual}: {len(A)} arquivos, {sum(b for _, b in lista[qual]) / MB:.2f} MB (cor a {q[0]}, relevo a {q[1]}): ' + ', '.join(f'{f} {b / MB:.2f}' for f, b in lista[qual]))
+    selo = f'{zlib.crc32(repr(lista).encode() + "".join(T.values()).encode()):08x}'
+    s = ('// cena.js: o palco da gente nova, a luz dela e as partes, na ordem do prova.json — feito pelo arte/gente/prova/publica.py: não se escreve à mão.\n// ' + ' · '.join(N) + '\n'
+         + f'window.__GP.lista = {json.dumps(lista, separators=(",", ":"))}; window.__GP.selo = "{selo}";\n' + ''.join(f'// ================= {n}.js =================\n{T[n].rstrip()}\n' for n in N))
+    with open(os.path.join(FORA, 'cena.js'), 'w', encoding='utf8') as h: h.write(s)
+    F = os.listdir(FORA)
+    if len(F) > ARQUIVOS: sys.exit(f'FALHOU: {len(F)} arquivos, e a casa dá {ARQUIVOS}')
+    if shutil.which('node') and subprocess.run(['node', '--check', os.path.join(FORA, 'cena.js')]).returncode: sys.exit('FALHOU: o cena.js não se lê')
+    print('partes: ' + ', '.join(N)); print('\n'.join(relato)); print(f'cena.js: {len(s.encode()) / 1024:.0f} KB; {len(F)} arquivos em gente/, selo {selo}; {time.time() - t0:.0f} s')
+
+
+main()

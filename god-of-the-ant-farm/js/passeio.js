@@ -215,6 +215,8 @@
   G.linger('passeio', () => Pa.PASSO, visita, true);
   // (h: the hour of the clock; without it, the day's turned into the night and back)
   Pa.hora = function (h) { if (!Pa.vitrine()) return; G.S.time = (h >= 0 ? h : Pa.noite() ? Pa.sol(G.S.buildings.get(Pa.b), Pa.onde) : NOITE) / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
+  // (the hour lent to a scene of its own — js/gente-cena.js —, given back as it was, to the last figure: one hour in six, divided by twenty-four, falls a step beside: L-2894)
+  Pa.relogio = function (t) { if (!Pa.vitrine()) return; G.S.time = t; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
   const amanhece = (b, id) => { if (Pa.vitrine() && !Pa.noite()) Pa.hora(Pa.sol(b, id)); }; // (going to a place by day: its hour, behind the dark)
   const passo = d => { const L = Pa.lugares(G.S.buildings.get(Pa.b)); const i = L.findIndex(q => q.id === Pa.onde); Pa.vai(Pa.k, L[(i + d + L.length) % L.length].id); };
   G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; filme = null; chegou = null; vem = null; escuro = false; vistos.clear(); calado = vemT = 0; fina = false; { const r = root(); if (r) r.classList.remove('ps-chega', 'ps-vem'); } if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
@@ -489,7 +491,7 @@
     bar.addEventListener('mousedown', e => e.stopPropagation());
     bar.addEventListener('click', e => { const t = e.target.closest('[data-p],[data-l]'); if (!t) return; e.stopPropagation(); if (G.Audio) G.Audio.play('click');
       if (t.dataset.l) { Pa.vai(Pa.k, t.dataset.l); return; }
-      const p = t.dataset.p; if (p === 'dobra') { fina = !fina; sigBar = ''; desenha(); } else if (p === 'ant') Pa.vai(Pa.k - 1, 'fora'); else if (p === 'prox') Pa.vai(Pa.k + 1, 'fora'); else if (p === 'hora') Pa.hora(); else if (p === 'mapa') Pa.mapa(); else if (p === 'filme') Pa.filme(true); else if (p === 'medir') G.Medida.abre(); else if (p === 'fim') Pa.fim(); });
+      const p = t.dataset.p; if (p === 'dobra') { fina = !fina; sigBar = ''; desenha(); } else if (p === 'ant') Pa.vai(Pa.k - 1, 'fora'); else if (p === 'prox') Pa.vai(Pa.k + 1, 'fora'); else if (p === 'hora') Pa.hora(); else if (p === 'mapa') Pa.mapa(); else if (p === 'filme') Pa.filme(true); else if (p === 'medir') G.Medida.abre(); else if (p === 'gente') G.GenteCena.entra('passeio'); else if (p === 'fim') Pa.fim(); });
     card = document.createElement('div'); card.className = 'ps-card hidden'; r.appendChild(card);
     sheet = document.createElement('div'); sheet.className = 'ps-film hidden'; r.appendChild(sheet);
     leg = document.createElement('div'); leg.className = 'ps-leg hidden'; r.appendChild(leg);
@@ -518,7 +520,7 @@
     bar.classList.toggle('hidden', !vis); bar.classList.toggle('fina', fina); if (!vis) return; const N = Pa.nome(b), n = Pa.sedes().length;
     const k = a => (G.Input3D.device === 'touch' ? '' : `<kbd>${esc(G.Input3D.label(a))}</kbd>`);
     { const e = bar.querySelector('.ps-tit'), d = fina ? 'Abrir o passeio pelos palácios' : 'Recolher o passeio'; e.innerHTML = `<b>${esc(N.titulo)}</b><small>${esc(N.cidade)} · ${Pa.k + 1} de ${n}</small><i></i>`; e.title = d; e.setAttribute('aria-expanded', String(!fina)); } bar.querySelectorAll('.ps-b').forEach((e, i) => { e.innerHTML = i ? `›${k('passeioProx')}` : `‹${k('passeioAnt')}`; }); // (the key of each arrow on the arrow: beside the name they cut it short)
-    const c = bar.querySelector('.ps-chips'); c.innerHTML = Pa.lugares(b).map(q => `<button data-l="${q.id}" class="${q.id === Pa.onde ? 'on' : ''}">${q.nome}</button>${mp && q.id === Pa.onde ? `<button data-p="mapa" class="ps-mapa">Ver o mapa${k('passeioMapa')}</button>` : ''}`).join('');
+    const c = bar.querySelector('.ps-chips'); c.innerHTML = Pa.lugares(b).map(q => `<button data-l="${q.id}" class="${q.id === Pa.onde ? 'on' : ''}">${q.nome}</button>${mp && q.id === Pa.onde ? `<button data-p="mapa" class="ps-mapa">Ver o mapa${k('passeioMapa')}</button>` : ''}`).join('') + (Pa.vitrine() && povoDe(b) === 'grego' && G.GenteCena ? '<button data-p="gente">A gente nova</button>' : '');
     // (the places go by under the finger when they do not fit, the one one is at in sight; what is done stays at hand beside the name, never past the edge)
     const o = c.querySelector('.on'), u = c.querySelector('.ps-mapa') || o; if (o && c.clientWidth) { c.classList.toggle('mais', c.scrollWidth > c.clientWidth + 4); c.scrollLeft = (o.offsetLeft + u.offsetLeft + u.offsetWidth - c.clientWidth) / 2 - c.offsetLeft; }
     const ato = (p, i, t, d) => `<button data-p="${p}" title="${d}" aria-label="${d}">${i}${t ? `<span> ${t}</span>` : ''}</button>`, nt = Pa.noite();

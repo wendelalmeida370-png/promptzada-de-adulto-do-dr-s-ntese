@@ -273,6 +273,7 @@
       else if (m === 'new') UI.openSetup(true);
       else if (m === 'ready') G.Ready.open(G.Main.mode === 'game');
       else if (m === 'ready-go') { const k = b.dataset.k; if (G.Ready.fromGame) UI.confirm('Abrir este mundo pronto? O mundo atual será substituído.', () => G.Ready.load(k)); else G.Ready.load(k); }
+      else if (m === 'ready-gente') G.GenteCena.entra('menu');
       else if (m === 'setup-go') {
         const o = UI._setup; UI.closeModal();
         if (o.fromGame) UI.confirm('Criar um novo mundo? O mundo atual será substituído.', () => G.Main.newGame(o.opts));

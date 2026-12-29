@@ -1843,6 +1843,7 @@
     // (the eye: how far each one is from it picks the fine body or the lighter one — the camera, not the body it follows)
     const cam = R3.camera ? R3.camera() : null; seenAt[0] = cam ? cam.position.x : focus.X; seenAt[1] = cam ? cam.position.z : focus.Z; field(cam, q);
     { const sk = R3.LT && R3.LT.sky; if (sk) RIM.value = 0.2 * G.clamp((0.3 * sk[0] + 0.6 * sk[1] + 0.1 * sk[2]) / 1.2, 0.15, 1); }
+    if (P3.cena) { P3.cena(dt); return; } // (a scene of its own is before the eye: it says who is drawn, and the crowd of the world is not — js/gente-cena.js)
     const R = q.view * HOJE.inteiros; const R2 = R * R; const RC = q.view * HOJE.multidao, RC2 = RC * RC; // (full bodies near; the crowd out to here)
     const av = P3.avatar, fora = P3.fora; P3.fora = null; frameNo++; vt += dt;
     // the nearest people first, as many as the machine is told to carry

@@ -44,7 +44,7 @@
     // (the beasts live in the people's house, the rocks and the land beyond the edge in the ground's, the reflections and the fronts in others': their doors say whose they are — a
     // door that is not there wraps nothing, and what it puts in the scene is said to be another's: rule 858, L-2806)
     for (const [m, n, ...F] of DE) for (const f of F) embrulha(G[m], f, n); };
-  const DE = [['Ceu3D', 'ceu', 'init', 'light'], ['Agua3D', 'agua', 'light', 'frame'], ['Build3D', 'interior', 'init', 'insideTick'], ['Sala3D', 'sala', 'make', 'entra'], ['Fachada3D', 'sala', 'tick'], ['People3D', 'gente', 'init', 'update'], ['Feras3D', 'bichos', 'pecas', 'liga', 'desenha'],
+  const DE = [['Ceu3D', 'ceu', 'init', 'light'], ['Agua3D', 'agua', 'light', 'frame'], ['Build3D', 'interior', 'init', 'insideTick'], ['Sala3D', 'sala', 'make', 'entra'], ['Fachada3D', 'sala', 'tick'], ['People3D', 'gente', 'init', 'update'], ['GenteCena', 'gente', 'poe'], ['Feras3D', 'bichos', 'pecas', 'liga', 'desenha'],
     ['Things3D', 'coisas', 'init', 'update'], ['Combate3D', 'coisas', 'frame'], ['FX3D', 'fogo', 'init', 'update'], ['Dragon3D', 'bichos', 'init', 'update'], ['Geo3D', 'relevo', 'init', 'partInto'], ['Mata3D', 'arvores', 'init', 'update'], ['Grass3D', 'capim', 'init', 'update'], ['Fila', 'fila', 'quadro']];
   function embrulha(M, f, n) { if (!M || typeof M[f] !== 'function' || M[f].medido) return; const g = M[f]; M[f] = function () { Md.abre(n); try { return g.apply(this, arguments); } finally { Md.fecha(n); } }; M[f].medido = true; }
 

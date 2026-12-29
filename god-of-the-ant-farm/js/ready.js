@@ -38,7 +38,8 @@
       const m = Rd.meta[k]; const c = m.city;
       const facts = [m.exposicao ? 'exposição' : `ano ${m.day}`, `${m.pop} almas`, `${m.peoples} ${m.peoples === 1 ? 'povo' : 'povos'}`, `mapa ${m.N}×${m.N}`].join(' · ');
       const big = c ? `${esc(c.name)}, ${TI[c.tier].toLowerCase()} de ${c.pop}` : '';
-      return `<button class="rd-world" data-m="ready-go" data-k="${k}"><b>${esc(w.name)}</b><span>${esc(w.sub)}</span><em>${facts}${big ? '<br>a maior: ' + big : ''}${m.ww ? '<br>' + esc(m.ww) : ''}</em></button>`;
+      const card = `<button class="rd-world" data-m="ready-go" data-k="${k}"><b>${esc(w.name)}</b><span>${esc(w.sub)}</span><em>${facts}${big ? '<br>a maior: ' + big : ''}${m.ww ? '<br>' + esc(m.ww) : ''}</em></button>`;
+      return w.passeio && G.GenteCena ? `<div class="rd-par">${card}<button class="rd-world rd-linha" data-m="ready-gente"><b>A gente nova</b><span>Um pai e a filha, no salão do palácio grego: a primeira gente nova do jogo, para ver de perto.</span></button></div>` : card; // (js/gente-cena.js)
     }).join('');
     Rd.fromGame = !!fromGame;
     G.UI.openModal(`<h2>Mundos prontos</h2>

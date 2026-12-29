@@ -896,6 +896,8 @@
   // from the eye still stands in the sun: it is shown again for the sun's picture of the shadows — sombraInteira —, or the light came into the hall
   // through what covers its window)
   R3.portalCull = true; R3.culled = 0;
+  // (a scene of its own holds the eye with no body lived — js/gente-cena.js —: { b: the building it is in, or 0 }: it sees as a body there would; null: none)
+  R3.palco = null; const vivo = () => !!R3.palco || !G.Modes || !G.Modes.inc || G.Modes.inc();
   const PL = [], FORA = [], DENTRO = []; let sala = false, casa = null, escondidos = null, ordem = false, quadroN = 0, solQ = -9, solP = null; let _FR = null, _M4 = null, _BX = null, _V3 = null, _V4 = null;
   // fn(eye) → [object, …]: what of a module's things out there no opening of the eye's room shows (it asks R3.vista): hidden for this frame
   R3.fora = fn => { FORA.push(fn); };
@@ -905,7 +907,7 @@
   // (the insides open for this frame, the eye in its place: the openings of its room that are in the picture, each the pyramid from the eye through it. Only while
   // the body is lived: the eye that flies in from the god's view, or up from a death, goes through the walls)
   function olhaSala() {
-    PL.length = 0; sala = false; const c = camera.position; const P = R3.portalCull && (!G.Modes || !G.Modes.inc || G.Modes.inc()) && G.Build3D && G.Build3D.portals ? G.Build3D.portals(c.x, c.y, c.z) : null; if (!P) return; sala = true; casa = P.b;
+    PL.length = 0; sala = false; const c = camera.position; const P = R3.portalCull && vivo() && G.Build3D && G.Build3D.portals ? G.Build3D.portals(c.x, c.y, c.z) : null; if (!P) return; sala = true; casa = P.b;
     if (!_FR) { _FR = new THREE.Frustum(); _M4 = new THREE.Matrix4(); _BX = new THREE.Box3(); _V3 = new THREE.Vector3(); _V4 = new THREE.Vector3(); }
     camera.updateMatrixWorld(); _FR.setFromProjectionMatrix(_M4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const q of P) { _BX.makeEmpty(); for (const p of q) _BX.expandByPoint(_V3.set(p[0], p[1], p[2])); if (!_FR.intersectsBox(_BX.expandByScalar(0.1))) continue;
@@ -933,7 +935,7 @@
   R3.naCasa = b => sala && !!casa && casa.id === b.id;
   const cabe = m => { const b = m.geometry.boundingBox; return R3.vista(b.min.x - 1, b.min.y - 1, b.min.z - 1, b.max.x + 1, b.max.y + 1, b.max.z + 1); }; // (a metre round it: the wind, the waves)
   function portalCull() {
-    R3.culled = 0; const out = [], some = g => { if (g.visible) { g.visible = false; out.push(g); } }; if (R3.portalCull && (!G.Modes || !G.Modes.inc || G.Modes.inc())) for (const fn of DENTRO) for (const g of fn(camera)) some(g); if (!sala) return out.length ? out : null; const c = camera.position, S = C * G.Space.TILE, ex = Math.floor(c.x / S), ey = Math.floor(c.z / S);
+    R3.culled = 0; const out = [], some = g => { if (g.visible) { g.visible = false; out.push(g); } }; if (R3.portalCull && vivo()) for (const fn of DENTRO) for (const g of fn(camera)) some(g); if (!sala) return out.length ? out : null; const c = camera.position, S = C * G.Space.TILE, ex = Math.floor(c.x / S), ey = Math.floor(c.z / S);
     const kx0 = Math.min(ex, Math.floor(casa.x / C)), kx1 = Math.max(ex, Math.floor((casa.x + casa.w - 1) / C)), ky0 = Math.min(ey, Math.floor(casa.y / C)), ky1 = Math.max(ey, Math.floor((casa.y + casa.h - 1) / C));
     // (the chunks its lot stands on, whole. Of the others, each mesh by its own box — a building is drawn whole by the chunk of its corner, and a big one stands well past the chunk's edge)
     for (const ch of chunks.values()) { if (ch.cx >= kx0 && ch.cx <= kx1 && ch.cy >= ky0 && ch.cy <= ky1) continue;

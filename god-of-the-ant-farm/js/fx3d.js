@@ -535,7 +535,7 @@
     const S = G.S; const L = G.Space.TILE, H = G.Space.HM; const t = performance.now() / 1000;
     // ---- fire: the burning tiles near the eye
     let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = [], olho = R3.camera().position; hN = 0; const Fg = G.Fogo3D, exp = R3.renderer().toneMappingExposure; if (Fg) { Fg.comeca(); PU.uFk.value = Fg.claro(exp); glow.material.color.setHex(0xffd27a).multiplyScalar(PU.uFk.value); }
-    const near2 = (X, Z) => (X - focus.X) ** 2 + (Z - focus.Z) ** 2, inB = G.Possess && G.Possess.body && G.Possess.body() ? G.Possess.body().inside || 0 : 0; // (the building the body is in)
+    const near2 = (X, Z) => (X - focus.X) ** 2 + (Z - focus.Z) ** 2, inB = R3.palco ? R3.palco.b : G.Possess && G.Possess.body && G.Possess.body() ? G.Possess.body().inside || 0 : 0; // (the building the body is in; or a scene's own eye, Realm.palco)
     const x0 = Math.floor(focus.X / L), y0 = Math.floor(focus.Z / L), R = 16;
     if (G.Nature && G.Nature.fireSet && G.Nature.fireSet.size) {
       for (const i of G.Nature.fireSet) {
@@ -628,7 +628,7 @@
     stepBlobs();
     // ---- rain (or snow on the cold lands): round the eye, as much as the world's weather pours
     // (the weather's rain, or the rain of a cloud of the world passing over the body — the god's rain clouds are local)
-    const cam = R3.camera(); const wr = Math.max(S.weather ? S.weather.rain || 0 : 0, G.Nature && G.Nature.rainAt ? G.Nature.rainAt(focus.X / L, focus.Z / L) : 0);
+    const cam = R3.camera(); const wr = R3.palco ? 0 : Math.max(S.weather ? S.weather.rain || 0 : 0, G.Nature && G.Nature.rainAt ? G.Nature.rainAt(focus.X / L, focus.Z / L) : 0);
     const cold = G.Biome && G.Biome.cold ? G.Biome.cold(W.idx(G.clamp(focus.X / L, 0, G.N - 1), G.clamp(focus.Z / L, 0, G.N - 1))) : false;
     rain.material.opacity = cold ? G.clamp(wr * 1.4, 0, 0.75) : 0; rain.material.size = 0.16; rain.material.color.set(0xf4f8ff);
     streaks.material.opacity = cold ? 0 : G.clamp(wr * 0.9, 0, 0.5); rain.visible = cold; streaks.visible = !cold;
@@ -773,7 +773,7 @@
       spawn(PG, { x: X, y: W.hAt(X / L, Z / L) * H + G.vrr(0.4, 1.8), z: Z, vx: G.vrr(-0.3, 0.3), vy: G.vrr(-0.08, 0.08), vz: G.vrr(-0.3, 0.3), life: G.vrr(7, 12), s0: 0.34, s1: 0.34, c: [0.8, 1, 0.36], a: 1, sh: 3, wob: 0.8, fade: 2 }); }
     // (the rain clouds of the world are the sky's: ceu3d.js draws each where the world has it, as a cloud with its curtain of rain — 21d)
     // rain: drops striking the ground, rings on the water (snow falls soft: nothing)
-    const rain = Math.max(w.rain || 0, G.Nature && G.Nature.rainAt ? G.Nature.rainAt(focus.X / L, focus.Z / L) : 0);
+    const rain = R3.palco ? 0 : Math.max(w.rain || 0, G.Nature && G.Nature.rainAt ? G.Nature.rainAt(focus.X / L, focus.Z / L) : 0); // (no drop falls over a scene of its own: one lay on a forehead like a scratch — Realm.palco)
     if (rain > 0.15 && snowAt(fi) < 0.3) for (let k = every('rn', rain * 60, dt); k > 0; k--) { const X = focus.X + G.vrr(-14, 14), Z = focus.Z + G.vrr(-14, 14); const x = Math.floor(X / L), y = Math.floor(Z / L); if (!W.inb(x, y)) continue; const i = y * G.N + x;
       if (S.type[i] <= G.T.RIVER) ripple(X, (S.type[i] === G.T.RIVER ? S.wl[i] : G.SEA) * H + 0.06, Z, 0.8);
       else if (W.blocked(i)) continue; // (no drop strikes the ground under a building)

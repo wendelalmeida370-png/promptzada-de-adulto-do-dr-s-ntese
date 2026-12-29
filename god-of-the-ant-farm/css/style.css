@@ -1216,6 +1216,7 @@ body.skipping #dev-badge, body.skipping #dev-overlay { display: none; }
 .ready-modal .rd-world span { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .ready-modal .rd-world em { font-style: normal; font-size: 11.5px; color: var(--gold-2); line-height: 1.45; margin-top: 2px; }
 .ready-modal .rd-world:hover { background: rgba(245, 200, 107, .1); border-color: var(--gold-2); }
+.ready-modal .rd-par { display: flex; flex-direction: column; gap: 6px; } .ready-modal .rd-par .rd-world:first-child { flex: 1; } .ready-modal .rd-linha { min-height: 44px; border-color: rgba(245, 200, 107, .35); }
 @media (max-width: 640px) { .ready-modal .rd-worlds { grid-template-columns: 1fr; } }
 
 /* ================= Modo Encarnado (js/incui.js, js/modes.js) ================= */
@@ -2877,3 +2878,17 @@ moeda-viva > img { position: absolute; inset: 0; width: 100%; height: 100%; poin
 .rm-moeda summary { cursor: pointer; padding: 3px 0; font-size: 11.5px; font-weight: 800; color: var(--gold-2); } .rm-moeda .cv-palco { margin-top: 5px; }
 @media (min-width: 641px) { .bo-topo.vivo moeda-viva { --d: 220px; } .bo-topo.vivo .cv-diz b { font-size: 17.5px; } }
 @media (prefers-reduced-motion: reduce) { .cv-palco .cv-diz > span:nth-child(n), .cv-dica, moeda-viva > img.cv-vai { transition: none; } moeda-viva > canvas.cv-vem { animation: none; } }
+
+/* «A gente nova» (js/gente-cena.js): while it is open only the 3D picture and its own few things are seen — everything else of the page stays where it is, unseen and untouched */
+body.gc-on > :not(#gente-cena):not(#game3d) { opacity: 0 !important; pointer-events: none !important; }
+#gente-cena { position: fixed; inset: 0; z-index: 9000; overflow: hidden; touch-action: none; cursor: grab; transition: opacity .4s; --m: max(12px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); } #gente-cena:active { cursor: grabbing; } #gente-cena.gc-sai { opacity: 0; pointer-events: none; }
+.gc-cortina { position: absolute; inset: 0; background: #0a0704; opacity: 0; pointer-events: none; transition: opacity .9s; } .gc-fechada .gc-cortina { opacity: 1; pointer-events: auto; transition: opacity .25s; }
+.gc-foto { position: absolute; inset: 0; background: center / cover no-repeat; opacity: .42; } .gc-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10, 7, 4, .94) 8%, rgba(10, 7, 4, .25) 62%); }
+.gc-diz { position: absolute; left: 0; right: 0; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); padding: 0 24px; text-align: center; } .gc-diz b { display: block; font-family: 'Cinzel', serif; font-size: 24px; letter-spacing: .05em; color: #fbeed2; } .gc-diz span { display: block; min-height: 1.4em; margin: 8px 0 14px; font-size: 15px; line-height: 1.4; color: #e6d9bf; }
+.gc-fio { display: block; width: min(240px, 60vw); height: 3px; margin: 0 auto; border-radius: 2px; background: rgba(255, 236, 200, .18); overflow: hidden; } .gc-fio u { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(var(--fio, 0)); transition: transform .35s; }
+.gc-erro { display: none; margin-top: 4px; } .gc-falta .gc-erro { display: block; } .gc-falta .gc-fio { display: none; }
+.gc-botoes { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; gap: 8px; padding: 0 var(--m); } .gc-fechada .gc-botoes [data-g="lugar"], .gc-fechada .gc-botoes [data-g="antes"] { display: none; }
+#gente-cena button { min-height: 44px; min-width: 44px; padding: 0 15px; border: 1px solid rgba(255, 236, 200, .24); border-radius: 22px; background: rgba(16, 11, 7, .62); color: #fbeed2; font-size: 14.5px; font-weight: 700; white-space: nowrap; touch-action: manipulation; } #gente-cena button:hover { background: rgba(48, 34, 20, .8); } #gente-cena button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; } #gente-cena button[aria-pressed="true"] { border-color: var(--gold); }
+.gc-dica { position: absolute; left: 0; right: 0; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); margin: 0 auto; padding: 0 20px; max-width: 620px; text-align: center; font-size: 14.5px; line-height: 1.4; color: #fbeed2; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 14px rgba(0, 0, 0, .8); opacity: 0; transition: opacity .8s; pointer-events: none; } .gc-dica-on .gc-dica { opacity: 1; }
+@media (max-width: 380px) { #gente-cena button { padding: 0 11px; font-size: 14px; } .gc-botoes { gap: 6px; } }
+@media (max-height: 420px) { .gc-diz { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); } }
