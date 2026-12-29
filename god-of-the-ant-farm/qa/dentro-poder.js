@@ -211,6 +211,20 @@ if (want('a26')) {
   if (n < 20) bad.push(`só ${n} coisas de gente nas seis sedes`); ok('a26 onde a mão deixou é da casa e de quem é: nem a trouxa, nem o novelo, nem o brinquedo no mesmo lugar em dois povos', !bad.length, `${n} coisas de gente em seis palácios, ${igual} no mesmo lugar${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
 }
 
+// (the kitchens' fires where they burn: the bed of live coals over the coals the piece is carved with, the tongues born of it, no flame through a pot; and the piece's own coals painted dead, for the hours when nothing
+// burns — L-2349g)
+if (want('a27')) {
+  const L3 = G.Luz3D, MV = G.Movel3D, bad = [], info = []; const pts = g => { const A = g.attributes.position, I = g.index, S_ = new Set(); for (let i = 0; i < I.count; i++) S_.add(I.getX(i)); return [...S_].map(i => [A.getX(i), A.getY(i), A.getZ(i)]); }; const cx = g => { const P_ = pts(g), m = a => Math.min(...P_.map(q => q[a])), x = a => Math.max(...P_.map(q => q[a])); return { min: { x: m(0), y: m(1) }, max: { x: x(0), y: x(1) } }; }; // (a part's own points: the model's are shared by all of them)
+  for (const b of pals()) { const c = povo(b), p = plan(b), look = MV.look(b); const viva = MV.paint('brasa', look, 1).c; if (Math.max(...viva) > 130) bad.push(`${c}: a brasa do móvel pintada acesa (${viva})`); const nomes = [];
+    for (const it of p.items) { const m = p.rooms.find(q => q.id === it.room); if (!it.fire || L3.LEITO[it.kind] || !m || m.fn !== 'cozinha') continue; const mv = MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : ''), q = L3.boca(it, mv ? mv.name : ''); if (!q) { bad.push(`${c}: ${it.kind} sem lugar para o fogo`); continue; } nomes.push(it.kind);
+      const [x, y, z, w, d] = q.leito, cos = Math.cos(q.sobe || 0); if (Math.abs(x) + w / 2 > it.w / 2 + 0.01 || Math.abs(z) > it.d / 2 + 0.05) bad.push(`${c}: a cama de brasas de ${it.kind} fora da peça`);
+      for (const f of q.chamas) { if (Math.hypot(Math.max(0, Math.abs(f[0] - x) - w / 2), Math.max(0, Math.abs(f[2] - z) - d / 2)) > 0.06 || f[1] < y - 0.05 || f[1] > y + 0.13) bad.push(`${c}: a chama de ${it.kind} não nasce das brasas`); }
+      if (mv && G.Mesh3D.parts(mv.name).includes('brasa')) { const k = cx(G.Mesh3D.part(mv.name, 'brasa')); if (it.kind !== 'forno-barro' && (k.min.x < x - w / 2 - 0.02 || k.max.x > x + w / 2 + 0.02 || (cos > 0.7 && Math.abs((k.min.y + k.max.y) / 2 - y) > 0.05))) bad.push(`${c}: as brasas vivas de ${it.kind} não cobrem as do móvel`);
+        for (const pt of ['barro', 'bronze']) if (G.Mesh3D.parts(mv.name).includes(pt)) for (const a of pts(G.Mesh3D.part(mv.name, pt))) for (const f of q.chamas) if (Math.hypot(a[0] - f[0], a[2] - f[2]) < f[3] * 0.2 && a[1] > f[1] && a[1] < f[1] + f[3] - 0.04) bad.push(`${c}: a chama de ${it.kind} atravessa a panela`); } }
+    if (!nomes.length) bad.push(`${c}: nenhum fogo na cozinha`); info.push(`${c} ${nomes.join('+')}`); }
+  ok('a27 o fogo das cozinhas onde ele arde: a cama de brasas sobre as do móvel, a chama nascida dela, nenhuma através da panela; apagado, cinza', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + [...new Set(bad)].slice(0, 6).join('; ') : ''}`);
+}
+
 if (want('a11')) {
   const bad = [], info = []; const L3 = G.Luz3D, t0 = S().time; const FORA = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 };
   for (const b of pals()) { const c = povo(b), p = plan(b); let inn = [...S().villagers.values()].filter(v => v.inside === b.id), hosp = null; if (!inn.length) { hosp = livres()[0]; hosp.inside = b.id; inn = [hosp]; } const era = inn.map(v => v.sleeping); S().time = 0.95; const nomes = {}; let longe = 0;
@@ -224,7 +238,7 @@ if (want('a11')) {
     cantos(n.F, ''); const armas0 = poe(fac(b), { armas: 160 }), gu = livres().filter(v => v !== hosp).slice(0, 4), eraG = gu.map(v => [v.inside, v.role, v.sleeping]); for (const v of gu) { v.inside = b.id; v.role = 'guerreiro'; v.sleeping = false; } cantos(acesas(false).F, ', com as armas e os mantos nas paredes'); gu.forEach((v, k) => { [v.inside, v.role, v.sleeping] = eraG[k]; }); poe(fac(b), armas0);
     const z = acesas(true); if (z.lit) bad.push(`${c}: ${z.lit} acesas com todos dormindo`);
     // (the oil, the wax and the wood taken by the god's hand: no small light)
-    const refs = ['f:' + fac(b).id, 'h:' + b.id, 'b:' + b.id], keep = []; deus(() => { for (const r of refs) for (const k of ['azeite', 'oleo', 'cera', 'wood']) { const q = Dp.get(r, k); if (q > 0) { keep.push([r, k, q]); Dp.use(r, k, q, { code: 'prova' }); } } }); const s = acesas(false); if (s.lit) bad.push(`${c}: ${s.lit} acesas sem o que queimar`); deus(() => { for (const [r, k, q] of keep) Dp.make(r, k, q, { code: 'prova' }); });
+    const refs = ['f:' + fac(b).id, 'h:' + b.id, 'b:' + b.id], keep = []; deus(() => { for (const r of refs) for (const k of ['azeite', 'oleo', 'cera', 'sebo', 'wood']) { const q = Dp.get(r, k); if (q > 0) { keep.push([r, k, q]); Dp.use(r, k, q, { code: 'prova' }); } } }); const s = acesas(false); if (s.lit) bad.push(`${c}: ${s.lit} acesas sem o que queimar`); deus(() => { for (const [r, k, q] of keep) Dp.make(r, k, q, { code: 'prova' }); });
     inn.forEach((v, k) => { v.sleeping = era[k]; }); if (hosp) hosp.inside = 0; S().time = t0; fresh(); info.push(`${c} ${Object.keys(nomes).length} cômodos com luz, ${n.lit} chamas pequenas, o canto mais longe de uma numa sala simples a ${longe.toFixed(1)} m`); }
   ok('a11 a luz: nenhuma sala às escuras com alguém acordado, nenhuma acesa para ninguém, nem sem o que queimar', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
 }
