@@ -413,7 +413,7 @@ os patches 23 e 39 perguntam a ela; ninguém refaz a conta. *Um caso só volta a
 | **A manhã seguinte** | a casa fechada, a porta de quem mora ali aberta. Quem serve varre. No norte, a cinza e os furos abertos; na Grécia, a cal e os contornos amarelos; no Egito, os jarros de boca para baixo no parapeito; na casa da roda, o anel branco no chão varrido; em Roma, dez riscos de sol entre as tábuas e quem pinta a tira; nas primeiras cidades, o jarro virado no meio dos banquinhos |
 | **A festa** (`G.TavernaFesta`, com a sua causa) | a casa acende tudo o que tem e pendura o que é da época (só do que o povo tem). A roda, o chifre, o jarro repetem-se. A fartura vai à mesa pelo livro |
 | **O luto** (morreu alguém da casa nos últimos três dias) | ninguém toca. O lugar da pessoa fica vazio e a taça dela está posta, cheia (sai do livro, meia medida). As seis marcas do lugar vazio (§2.1) nascem na manhã seguinte |
-| **Morreu quem servia** | a casa não abre até haver outro. Na porta, a taça virada. Se o herdeiro tem menos de 18 anos, serve de dia; às luzes, serve um parente adulto; sem parente, a casa fecha quando escurece |
+| **Morreu quem servia** | a casa não abre até haver outro. Na porta, a taça virada. Se o herdeiro tem menos de 18 anos, quem serve é um parente adulto, e ele só ajuda de dia (água, lenha, vassoura); sem parente adulto, a casa fica fechada até alguém crescido tomar o ofício (a frente r18 já não o dá a quem tem menos de 18) |
 | **A guerra** | a taverna já é abrigo, com a tranca e os bancos na porta (`b.tranca`, `b.abrigo`, `js/taverna-contexto.js`). Nada disto muda: uma luz só, ninguém fala alto, e os sinais não tocam |
 | **A casa sem ninguém às três da tarde** | é a mesma ideia, à espera: o banco com o buraco, a parede branca com os contornos, a escada pintada, o anel, o balcão de cacos com o sol, o jarro no meio |
 | **Sem bebida** | o jarro virado, a venda com um pano. A comida, se houver. Quem veio vai embora mais cedo |
@@ -882,7 +882,7 @@ lado de quem chegou logo antes; *primeiras cidades*, o banquinho de quem acabou 
 - o lugar vago só está tomado quando não há outro (S4).
 
 **Os casos ruins do cenário:** salvar e carregar com o chifre no ar, com a corda descida, com as tábuas pela metade; quem segura o chifre morre; quem toca é preso; o corpo do jogador vai embora no meio da mistura, no meio do caminho com o velho; a mão do deus tira uma parede, mata quem serve, põe fogo na casa; a casa queima ou é tomada durante a noite (as marcas se perdem,
-e é justo: os nomes ficam no livro); entra o inimigo; acaba a cerveja; quem serve tem dezesseis anos e nenhum parente adulto; há uma pessoa só na sala; ninguém tem nada a dizer; não há naufrágio, nem porto, nem moeda; a casa não comprou luz; dois corpos encarnados na mesma noite, um depois do outro; a planta troca com alguém dormindo dentro (não troca: espera).
+e é justo: os nomes ficam no livro); entra o inimigo; acaba a cerveja; quem herda a casa tem dezesseis anos e nenhum parente adulto; há uma pessoa só na sala; ninguém tem nada a dizer; não há naufrágio, nem porto, nem moeda; a casa não comprou luz; dois corpos encarnados na mesma noite, um depois do outro; a planta troca com alguém dormindo dentro (não troca: espera).
 
 ---
 
@@ -1041,9 +1041,9 @@ Você é Signy, 21 anos, guerreira de Hedeby. Não conhece ninguém em Birka. Te
 **17h20.** O cerco levantou ontem. Na rua você cruza criança, criança, criança. A casa mais baixa é um telhado de lombo que desce até o chão, com sete buracos que soltam fumaça. A porta é baixa. Você se curva, põe a mão no batente — *«… e mais gente, em Mênfis»* — e alguém, lá dentro, bate duas vezes com o nó do dedo na madeira. Toc, toc. No fundo, à esquerda, duas
 costas se endireitam. Ninguém olha para você. O resto da sala continua falando alto.
 
-Quem serve é um menino de dezesseis, Snorri. A dona era Hilda; serviu ali dezoito anos e morreu ontem. Ele aponta com o queixo o lugar que sobra: o buraco no banco, em frente da porta.
+Quem serve é Sigrid. Até ontem era Hilda, que serviu ali dezoito anos. O filho de Sigrid, Snorri, dezesseis anos, descarrega a lenha e aponta com o queixo o lugar que sobra: o buraco no banco, em frente da porta.
 
-**17h31.** Escurece. A mãe do menino, Sigrid, levanta, manda ele para casa e fica na venda. O fogo já vai de uma ponta à outra.
+**17h31.** Escurece. Sigrid manda o menino para casa e fica na venda. O fogo já vai de uma ponta à outra.
 
 **18h10.** Entra Rollo, seu irmão. Toc, toc. Desta vez você está sentada, e vê quem bate: o homem da ponta, sem virar a cabeça. E vê as duas costas se separarem na proa. Então entende: da primeira vez foi por você.
 
@@ -1085,5 +1085,5 @@ pediu nada. Não há seta, nem marca no mapa.
 
 No dia seguinte você empurra a porta, e ninguém bate na madeira.
 
-**O que é do mundo:** as oito pessoas, os parentescos, as mortes, as frases, a notícia (sabida em Birka desde o dia 49, e a única que os dois da proa têm em comum), o outro Menkaure, vivo, a 75 m daquela mesa na hora em que o mundo foi guardado. **O que é nosso:** o fim do cerco, a ordem dos gestos, «era filho da minha irmã» (que sai de um parentesco verdadeiro), Helga chegando para o
+**O que é do mundo:** as oito pessoas, os parentescos, as mortes, as frases, a notícia (sabida em Birka desde o dia 49, e a única que os dois da proa têm em comum), o outro Menkaure, vivo, a 75 m daquela mesa na hora em que o mundo foi guardado. **O que é nosso:** Sigrid na venda (no mundo guardado o ofício caiu no filho, com dezesseis anos; a frente r18 não o dá mais a ninguém dessa idade), o fim do cerco, a ordem dos gestos, «era filho da minha irmã» (que sai de um parentesco verdadeiro), Helga chegando para o
 lado. **O que esta onda faz:** o sinal, a proa, o batente, o chifre, o lugar, o caderno. **O que fica para depois:** *dizer* ao velho o que você descobriu (Patch 23), e o que isso começa (Patch M). E um defeito que a noite mostra: a frase «defender Birka de Reino do Nilo Alto», dita em voz alta, tem de ser «*do* Reino» (`js/life.js` 64 e 100; a T1 corrige).
