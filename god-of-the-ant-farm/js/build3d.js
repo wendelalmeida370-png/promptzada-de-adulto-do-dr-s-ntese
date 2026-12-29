@@ -4002,8 +4002,8 @@ float m3scale(float p) {
       const k = it.places >= 2 || w > 1.2 ? 2 : 1; for (let q = 0; q < k; q++) F.box(k === 2 ? (q ? 1 : -1) * w / 4 : 0, 0.5, -d / 2 + 0.25, k === 2 ? w / 2 - 0.12 : w - 0.3, 0.08, 0.32, ILINEN, 'linen');
       F.box(0, 0.5, d * 0.16, w - 0.04, 0.03, d * 0.6, F.hv(1) < 0.5 ? IWOOL : [128, 92, 70], 'wool'); },
     'cama-casal'(F, it) { FURN.cama(F, it); },
-    esteira(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.03, d, ISTRAW, 'wicker'); F.log(-w / 2 + 0.08, 0.1, -d / 2 + 0.16, w / 2 - 0.08, 0.1, -d / 2 + 0.16, 0.07, IWOOL, 'wool'); },
-    'esteira-casal'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.04, d, ISTRAW, 'wicker'); for (const e of [-1, 1]) F.log(e * w / 4 - w / 5, 0.11, -d / 2 + 0.16, e * w / 4 + w / 5, 0.11, -d / 2 + 0.16, 0.07, IWOOL, 'wool');
+    esteira(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.03, d, ISTRAW, 'esteira'); F.log(-w / 2 + 0.08, 0.1, -d / 2 + 0.16, w / 2 - 0.08, 0.1, -d / 2 + 0.16, 0.07, IWOOL, 'wool'); },
+    'esteira-casal'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.04, d, ISTRAW, 'esteira'); for (const e of [-1, 1]) F.log(e * w / 4 - w / 5, 0.11, -d / 2 + 0.16, e * w / 4 + w / 5, 0.11, -d / 2 + 0.16, 0.07, IWOOL, 'wool');
       F.box(0, 0.04, d * 0.12, w - 0.06, 0.025, d * 0.55, F.hv(2) < 0.5 ? IWOOL : [128, 92, 70], 'wool'); },
     fogareiro(F, it, cx) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.05, h - 0.06, ICLAY, 'mud'); F.box(0, 0.08, w / 2 - 0.1, 0.18, 0.14, 0.1, [40, 32, 28]); F.cyl(0, h - 0.06, 0, w / 2 - 0.12, 0.05, ICARVAO); F.cyl(0.03, h - 0.03, 0, 0.12, 0.14, ...FERRO(cx)); },
     nicho(F, it) { const { w, d } = it; F.box(w * 0.18, 0, 0, w * 0.34, 0.12, d - 0.06, IWOOD, 'plankH'); }, // (its jar and bowl were drawn without cause: L-1880)
@@ -4033,7 +4033,7 @@ float m3scale(float p) {
     'banco-comer'(F, it) { FURN.banco(F, it); },
     // (the mat a household eats round, on the ground — D-196: the pot and the bowls on it are the house's own, with their cause — the
     // decoration, G.Dentro3D —, never drawn here: L-1880)
-    'esteira-comer'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.025, d, ISTRAW, 'wicker'); },
+    'esteira-comer'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.025, d, ISTRAW, 'esteira'); },
     banco(F, it) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.12), 0, 0, 0.05, h - 0.05, d - 0.04, IDARK, 'plankV'); F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH'); },
     arca(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.06, d, IWOOD, 'plankH'); F.box(0, h - 0.06, 0, w + 0.02, 0.06, d + 0.02, IDARK, 'plankH'); for (const e of [-1, 1]) F.box(e * w / 4, 0, 0, 0.04, h + 0.005, d + 0.025, IIRON, 'iron'); },
     // (a keeping piece shows how full it is when the world says — cx.fill, Interiors.state: its share of the store it holds —, the
@@ -4222,7 +4222,7 @@ float m3scale(float p) {
     'mesinha-banquete'(F, it) { const { w, d, h } = it; F.legs(w, d, h - 0.04, 0.025, IDARK); F.box(0, h - 0.04, 0, w, 0.04, d, IWOOD, 'plankH'); },
     'mesa-cavalete'(F, it) { const { w, d, h } = it; F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH'); for (const e of [-1, 1]) for (const s of [-1, 1]) F.log(e * (w / 2 - 0.4), 0, s * d * 0.42, e * (w / 2 - 0.4), h - 0.05, s * d * 0.12, 0.035, IDARK, 'bark'); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.4), h - 0.12, 0, 0.08, 0.07, d - 0.1, IDARK, 'beam'); },
     'cadeira-leao'(F, it) { const { w, d, h } = it; F.legs(w - 0.04, d - 0.04, 0.4, 0.035, IDARK); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.06), 0, d / 2 - 0.03, 0.09, 0.05, 0.12, IDARK, 'beam'); F.box(0, 0.4, 0, w - 0.04, 0.05, d - 0.04, ISTRAW, 'wicker'); F.box(0, 0.45, -d / 2 + 0.05, w - 0.06, h - 0.45, 0.05, IWOOD, 'plankV'); },
-    'esteira-banquete'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.015, d, ISTRAW, 'wicker'); F.box(0, h - 0.015, 0, w - 0.16, 0.015, d - 0.16, dim(ISTRAW, 0.8), 'wicker'); },
+    'esteira-banquete'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.015, d, ISTRAW, 'esteira'); F.box(0, h - 0.015, 0, w - 0.16, 0.015, d - 0.16, dim(ISTRAW, 0.8), 'esteira'); },
     braseirinho(F, it) { const { w, h } = it; for (let k = 0; k < 3; k++) { const a = k * TAU / 3; F.cyl(Math.cos(a) * w * 0.28, 0, Math.sin(a) * w * 0.28, 0.03, 0.08, ICLAY, 'mud'); } F.cyl(0, 0.06, 0, w * 0.34, 0.05, ICLAY, 'mud'); F.cyl(0, 0.11, 0, w * 0.46, h - 0.11, dim(ICLAY, 0.9), 'mud'); F.cyl(0, h - 0.004, 0, w * 0.38, 0.008, IASH); },
     'assento-junco'(F, it) { const { w, d, h } = it; F.box(0, 0, 0.03, w, 0.28, d - 0.06, ISTRAW, 'wicker'); F.box(0, 0.28, 0.03, w - 0.08, 0.03, d - 0.14, IRUG, 'wool'); F.box(0, 0, -d / 2 + 0.05, w, h, 0.09, dim(ISTRAW, 0.92), 'wicker'); F.box(0, h - 0.05, -d / 2 + 0.05, w + 0.02, 0.05, 0.11, IRUG, 'wool'); },
     biombo(F, it) { const { w, d, h } = it; for (let k = 0; k < 3; k++) F.box((k - 1) * w / 3, 0, (k - 1) * 0.015, w / 3 - 0.02, h, d * 0.5, k === 1 ? [150, 108, 60] : dim(IWOOD, 0.95), 'plankV'); F.box(0, h - 0.05, 0, w, 0.05, d * 0.8, dim(IGOLD, 0.85)); F.box(0, 0, 0, w, 0.06, d, IDARK, 'beam'); },
@@ -5643,6 +5643,7 @@ float m3scale(float p) {
       for (const c of o.sunk) if (ns < 4) { SUNKU.a.value[ns].set(c[0], c[1], c[2]); SUNKU.b.value[ns].set(c[3], c[4], c[5]); ns++; } }
     setCut(boxes); SUNKU.n.value = ns;
     if (G.Fachada3D) G.Fachada3D.tick(rdt, focus, made); // (the noble fronts near the eye: a slice of their work in a frame the insides made nothing in)
+    if (G.Sala3D && G.Sala3D.chama) G.Sala3D.chama(rdt, focus); // (and the art of the houses of this street, before a door of them opens)
     // (the light of the insides open: baked from their plans, the one the body is in first — G.Luz3D)
     if (G.Luz3D && G.Luz3D.frame) { const list = [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)) || dRect(a.b) - dRect(c.b));
       const pre = want.filter(w => !opened.has(w[1].id) && G.Space.planMade(w[1])).map(w => ({ b: w[1], p: w[2], open: null }));
