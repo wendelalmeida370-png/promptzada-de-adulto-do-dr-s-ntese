@@ -767,6 +767,24 @@ luz, nenhuma pele que fure.
 carga), de lado, de frente e de costas, contra o andar de hoje; e o cavalo tordilho em barro, parado, no passo, no trote e no galope,
 contra o de hoje. Os três juntos respondem às três queixas dele: «feios», «o andar deles tá esquisito», «os animais são bem porcos».
 
+**O que ainda falta nos dois, dito por um leitor que nunca os tinha visto (outro agente, sem saber de nada; 29/12/2026, com a cena já aprovada).** O dono disse sim ao
+caminho; antes de estes dois virarem o molde dos romanos, estas faltas são da onda 2 e da onda 3, por esta ordem. Leu a idade dele em 64 anos e a dela em 32 (as pretendidas),
+e «na rua» como pessoas de verdade; e viu:
+
+- **Ela, de frente (G3):** os olhos abertos demais, com a íris inteira à mostra e os dois apontando para lados um pouco diferentes; sem expressão, dá ar de boneca. A pálpebra
+  cobre a borda de cima da íris (§7) também na cara em repouso, e os dois olhos miram o mesmo ponto.
+- **Ele, de perfil (G3):** o nariz vira bico, a boca some para dentro e o olho desaparece numa prega; não parece o mesmo homem da foto de frente. O juiz da cabeça passa a olhar
+  o perfil e os três quartos, não só a frente.
+- **O pescoço dela** comprido e quase da largura do queixo, por cima de ombros enormes de pano; **a roupa** incha nos ombros como um saco e a gola fica solta (G2, G5). No ombro
+  esquerdo dele a prega nasce com um entalhe escuro (`arte/gente/pano.py`).
+- **O cabelo dela (G4):** um capacete liso, com a risca aberta como um corte e a borda dura junto da orelha.
+- **A pose (G6):** os dois retos, o braço livre caído, só as cabeças se movem; falta o peso numa perna, o ombro que cai, a mão que faz alguma coisa.
+- **A mão dele (G2):** dedos compridos e sem osso; o antebraço dela dobra como um toco no cotovelo.
+- **O chão da rua** parece de um jogo mais velho do que as pessoas: é do patch N.
+
+E uma da oficina nobre: a folha da porta de bronze atrás deles (figura «guarda» do `js/nobre-grego-3.js`) devolve o fogo em quadrados, porque o relevo foi apertado demais
+(L-2899n): refazer essa figura com mais qualidade.
+
 ## 11. Os riscos
 
 | O risco | O sinal | O que se faz |
