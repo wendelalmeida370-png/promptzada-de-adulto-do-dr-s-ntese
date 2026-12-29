@@ -19,6 +19,8 @@
   const nm = id => { const p = person(id); return p ? p.name : 'alguém'; };
   const trade = r => ((G.ROLE[r] || [r])[0] || r).toLowerCase();
   const trim = (s, n) => (s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s);
+  // a people in a sentence goes with its article («contra o Reino do Nilo Alto», «pela Casa de Amon»): the book keeps the bare name
+  const povo = nome => G.Fac.oa({ name: nome }) + ' ' + nome;
 
   // ============================== the living biography ==============================
   // entries are [day, code, ...args]; ids, names and short words only
@@ -60,14 +62,14 @@
       case 'couple': return `Uniu-se a ${nm(a)}.`;
       case 'child': { const k = person(a); return `Nasceu ${k && k.g === 'f' ? 'sua filha' : 'seu filho'}, ${nm(a)}.`; }
       case 'lost': { const p = person(a); return `Perdeu ${p ? REL[b](p) : 'alguém'}, ${nm(a)}.`; }
-      case 'war': return `Partiu para a guerra contra ${a}${b ? `, rumo a ${b}` : ''}.`;
-      case 'defend': return `Pegou em armas para defender ${a} de ${b}.`;
+      case 'war': return `Partiu para a guerra contra ${povo(a)}${b ? `, rumo a ${b}` : ''}.`;
+      case 'defend': return `Pegou em armas para defender ${a} d${povo(b)}.`;
       case 'kill': return `Derrubou seu primeiro inimigo, ${a}.`;
       case 'hero': return `Ganhou fama: já eram ${a} inimigos derrubados.`;
       case 'limb': return `Perdeu ${LIMB[a] || 'um membro'} em combate${b ? ' perto de ' + b : ''}.`;
       case 'wounded': return `Foi ferid${o} em combate${a ? ' perto de ' + a : ''} e sobreviveu.`;
-      case 'captive': return `Foi capturad${o} por ${a}.`;
-      case 'mustered': return `Atendeu ao chamado às armas${b ? ' n' + b.replace(/^(a|o) /, (m, x) => x + ' ') : a ? ' contra ' + a : ''}.`;
+      case 'captive': return `Foi capturad${o} ${a === '?' ? 'pelo inimigo' : 'pel' + povo(a)}.`;
+      case 'mustered': return `Atendeu ao chamado às armas${b ? ' n' + b.replace(/^(a|o) /, (m, x) => x + ' ') : a ? ' contra ' + povo(a) : ''}.`;
       case 'command': return `Recebeu o comando d${/^(a|o|os|as) /.test(a) ? a.replace(/^(a|o|os|as) /, (m, x) => x + ' ') : 'o exército ' + a}${b ? ', n' + b.replace(/^(a|o) /, (m, x) => x + ' ') : ''}.`;
       case 'battle': return `Lutou n${a.replace(/^(a|o) /, (m, x) => x + ' ')}${b ? ' — e ficou com o campo' : ' — e viu o seu lado recuar'}.`;
       case 'deserted': return `Desertou d${/^(a|o|os|as) /.test(a) ? a.replace(/^(a|o|os|as) /, (m, x) => x + ' ') : 'o exército'} numa noite sem comida e sem esperança.`;
@@ -76,13 +78,13 @@
       case 'sawLand': return `Voltou do mar jurando ter visto terra a ${a}${b ? ', longe de ' + b : ''}.`;
       case 'voyage': return `Partiu na expedição “${a}”${b ? ' — no comando' : ''}.`;
       case 'discovered': return `Pisou ${a}${b ? ', ' + b : ''}.`;
-      case 'contact': return `Esteve no primeiro encontro com ${a}${b ? ', ' + b : ''}.`;
+      case 'contact': return `Esteve no primeiro encontro com ${povo(a)}${b ? ', ' + b : ''}.`;
       case 'wrecked': return `Sobreviveu ao naufrágio d${a.replace(/^(a|o) /, (m, x) => x + ' ')}.`;
       case 'castaway': return `Viveu como náufrag${o} ${a}${b ? ' por ' + b : ''}.`;
       case 'seaHome': return `Voltou para casa depois ${a}.`;
       case 'colonist': return `Ajudou a fundar ${a}, do outro lado do mar.`;
       case 'mutiny': return `Esteve no motim a bordo d${a.replace(/^(a|o) /, (m, x) => x + ' ')}.`;
-      case 'ruler': return `Passou a governar ${a}.`;
+      case 'ruler': return `Passou a governar ${povo(a)}.`;
       case 'fest': return festPhrase(v, a, b, false) + '.';
       case 'story': return `Ouviu ${nm(a)} contar: “${b}”`;
       case 'told': return `Contou às crianças: “${a}”`;
@@ -96,13 +98,13 @@
   function firstPerson(v, e) {
     const [, code, a, b] = e; const o = oa(v);
     switch (code) {
-      case 'war': return `Parti para a guerra contra ${a}${b ? ', rumo a ' + b : ''}`;
-      case 'defend': return `Peguei em armas para defender ${a} de ${b}`;
+      case 'war': return `Parti para a guerra contra ${povo(a)}${b ? ', rumo a ' + b : ''}`;
+      case 'defend': return `Peguei em armas para defender ${a} d${povo(b)}`;
       case 'limb': return `Perdi ${LIMB1[a] || 'um pedaço de mim'} lutando${b ? ' perto de ' + b : ''}`;
       case 'wounded': return `Fui ferid${o} na batalha${a ? ' perto de ' + a : ''} e voltei para contar`;
       case 'kill': return `Derrubei meu primeiro inimigo, ${a}`;
       case 'hero': return `Derrubei ${a} inimigos, e cantaram meu nome`;
-      case 'captive': return `Fui capturad${o} por ${a}`;
+      case 'captive': return `Fui capturad${o} ${a === '?' ? 'pelo inimigo' : 'pel' + povo(a)}`;
       case 'battle': return `Eu estava n${a.replace(/^(a|o) /, (m, x) => x + ' ')}${b ? '. Ficamos com o campo, mas eu ainda ouço os gritos' : '. Corremos, e eu não tenho vergonha de dizer'}`;
       case 'veteran': return `Voltei d${a.replace(/^(a|o) /, (m, x) => x + ' ')} — nem todos voltaram`;
       case 'command': return `Comandei ${a}`;
@@ -111,7 +113,7 @@
       case 'sawLand': return `Eu vi terra a ${a}, depois de onde a gente lança as redes. Muitos riram de mim`;
       case 'voyage': return `Parti na expedição “${a}”${b ? ', no comando' : ''}`;
       case 'discovered': return `Pisei ${a} antes de qualquer um do meu povo`;
-      case 'contact': return `Eu estava lá quando encontramos ${a} pela primeira vez`;
+      case 'contact': return `Eu estava lá quando encontramos ${povo(a)} pela primeira vez`;
       case 'wrecked': return `Sobrevivi ao naufrágio d${a.replace(/^(a|o) /, (m, x) => x + ' ')}. O mar ficou com os outros`;
       case 'castaway': return `Fui náufrag${o} ${a}, e voltei`;
       case 'colonist': return `Ajudei a fundar ${a}, do outro lado do mar`;
@@ -119,7 +121,7 @@
       case 'arrived': return `Cheguei a ${a} sem nada`;
       case 'fest': return festPhrase(v, a, b, true);
       case 'lost': { const p = person(a); return p && b === 'partner' ? `Perdi ${REL.partner(p)}, ${p.name}` : null; }
-      case 'ruler': return `Governei ${a}`;
+      case 'ruler': return `Governei ${povo(a)}`;
       case 'note': return b || null;
     }
     return null;
