@@ -230,7 +230,8 @@
   const alto = d => mix(0, 0.19, suave(1.0, 3.2, d)); // (how far from above, by how far off)
   // where the eye is and where it looks: g round them, sent to pede metres and standing at d, e over them, f to whose face
   function mira(eu, g, pede, d, e, f) {
-    const y = mix(CABECA, 0.91, suave(1.0, 3.0, pede)), x = f * 0.26 * (1 - suave(0.9, 2.3, pede)), r = eu.vira, a = r + g, A = [eu.pe[0] + Math.cos(r) * x + Math.sin(r) * 0.02, eu.chao + y, eu.pe[2] - Math.sin(r) * x + Math.cos(r) * 0.02];
+    const y = mix(CABECA, window.innerWidth < window.innerHeight * 0.62 ? 0.80 : 0.91, suave(1.0, 3.0, pede)), // (on a screen that stands their feet are over the words and the buttons)
+      x = f * 0.26 * (1 - suave(0.9, 2.3, pede)), r = eu.vira, a = r + g, A = [eu.pe[0] + Math.cos(r) * x + Math.sin(r) * 0.02, eu.chao + y, eu.pe[2] - Math.sin(r) * x + Math.cos(r) * 0.02];
     return [[A[0] + Math.sin(a) * Math.cos(e) * d, Math.max(eu.chao + 0.22, A[1] + Math.sin(e) * d), A[2] + Math.cos(a) * Math.cos(e) * d], A];
   }
   // a picture of the scene as it lives
@@ -285,7 +286,7 @@
     if (eu.casa) { const some = () => G.Passeio.relogio(eu.hora), volta = () => { if (c === eu) G.Passeio.hora(LUGARES[eu.onde].hora); }; poe(window, 'pagehide', some); poe(window, 'visibilitychange', () => (document.hidden ? some() : volta())); }
   }
 
-  C.prova = { destrama, remete, deHoje, ate: g => mira(c, g, LONGE, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0] }; // (qa/visual/gente-cena.js asks them in Node)
+  C.prova = { destrama, remete, deHoje, outra: () => abre(c), ate: g => mira(c, g, LONGE, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0] }; // (qa/visual/gente-cena.js asks them in Node)
   // the address with #gente-nova goes straight there: as the game starts (after the opening's own birth, main.js), or with the game already open
   const chama = () => { if (location.hash === '#gente-nova') C.entra('link'); };
   window.addEventListener('jogo', chama); window.addEventListener('hashchange', chama);
