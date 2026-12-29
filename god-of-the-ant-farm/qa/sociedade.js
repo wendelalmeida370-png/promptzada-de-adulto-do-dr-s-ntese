@@ -135,7 +135,7 @@ if (on('so4')) {
   ok('so4 o-laco-sai', !L().find(fr, x.id), `depois do dia da cidade: ${L().find(fr, x.id) ? 'O LAÇO COM O MORTO FICOU' : 'o laço com o morto saiu'}`);
   // a murder of the world: the killer known, the kin keep it
   if (P2) {
-  const vic = [...S.villagers.values()].find(v => v.age >= 8 && v.mother && S.villagers.has(v.mother) && !v.captive && !v.aboard);
+  const vic = [...S.villagers.values()].find(v => v.age >= 18 && v.mother && S.villagers.has(v.mother) && !v.captive && !v.aboard);
   const k = adults().find(o => o !== vic && o.set === vic.set && !L().kin(o, vic) && o.id !== vic.mother); const mom = S.villagers.get(vic.mother);
   const c0 = (S.crimes || []).length;
   sim(() => { vic.lastBy = k.id; vic.hp = 1; G.Vg.damage(vic, 50, 'homicidio', false, k.id); });
@@ -194,7 +194,7 @@ if (on2('so7')) {
   // (a war, if the world has none at this hour: two peoples by the world's door)
   if (![...S.factions.values()].some(f => f.alive !== false && G.Fac.enemiesOf(f.id).length)) { const fs = [...S.factions.values()].filter(f => f.alive !== false && G.Fac.pop(f.id) > 10); if (fs.length >= 2) sim(() => G.Politics.declareWar(fs[0], fs[1], 'fronteira')); }
   for (const f of S.factions.values()) { const en = G.Fac.enemiesOf(f.id); if (!en.length) continue; const sol = [...S.villagers.values()].find(v => G.Fac.idOfV(v) === en[0].id && v.age >= 18 && !v.captive); const kinOf = v => [v.mother, v.father, v.partner, ...(v.kids || [])].map(id => S.villagers.get(id)).find(o => o && o.age >= 6);
-    const vic = [...S.villagers.values()].find(v => G.Fac.idOfV(v) === f.id && !v.captive && kinOf(v)); if (sol && vic) { pair = [sol, vic, kinOf(vic)]; break; } }
+    const vic = [...S.villagers.values()].find(v => G.Fac.idOfV(v) === f.id && v.age >= 18 && !v.captive && kinOf(v)); if (sol && vic) { pair = [sol, vic, kinOf(vic)]; break; } }
   if (!pair) ok('so7 a-guerra', false, 'nenhum povo em guerra no mundo pronto');
   else {
     const [sol, vic, mom] = pair;
@@ -416,7 +416,7 @@ if (on3('so19')) {
   const s0 = sat();
   sim(() => { for (const t of S.settlements.values()) if (t.fac === f.id) for (let k = 0; k < 4; k++) F.feito(ru, 'cruel', t.id); });
   const s1 = sat();
-  const povo = [...S.villagers.values()].filter(v => G.Fac.idOfV(v) === f.id && v.grp === 'povo' && v.age >= 16 && v !== ru && !v.captive).sort((a, b) => a.id - b.id);
+  const povo = [...S.villagers.values()].filter(v => G.Fac.idOfV(v) === f.id && v.grp === 'povo' && v.age >= 18 && v !== ru && !v.captive).sort((a, b) => a.id - b.id);
   sim(() => { for (const v of povo.slice(0, Math.ceil(povo.length / 3))) L().marca(v, 'matou', ru.id, 80, 0); });
   const s2 = sat();
   ok('so19 o-odio-de-quem-governa', s1.povo < s0.povo && s2.povo < s1.povo, `${f.name}: o que o povo espera ${s0.povo} → ${s1.povo} (as cidades dizem que ${ru.name} é cruel: estima ${Math.round(F.estimaPovo(ru, f.id))}) → ${s2.povo} (um terço com um morto pela mão del${ru.g === 'f' ? 'a' : 'e'})`);

@@ -27,7 +27,7 @@ const key = process.argv[2] || 'mundial';
   await page.evaluate(() => {
     const C = window.__C = {
       own: () => QA.check().filter(q => /cativo do próprio povo/.test(q.msg)),
-      adults: set => [...G.S.villagers.values()].filter(v => v.set === set.id && v.age >= 16 && !v.captive && !v.aboard && !v.wrecked && !v.jail && !(G.Expe && G.Expe.memberOf(v.id)) && !(G.S.avatar && G.S.avatar.id === v.id)),
+      adults: set => [...G.S.villagers.values()].filter(v => v.set === set.id && v.age >= 18 && !v.captive && !v.aboard && !v.wrecked && !v.jail && !(G.Expe && G.Expe.memberOf(v.id)) && !(G.S.avatar && G.S.avatar.id === v.id)),
       freeOf: caps => caps.filter(v => G.S.villagers.has(v.id) && !v.captive).length,
       line: (n, re) => (G.S.history.slice(-n).reverse().find(h => re.test(h.txt)) || {}).txt || '-',
       // a town of A held by B: its people B's by the town, three of them captives taken from A (B's garrison is none: the
