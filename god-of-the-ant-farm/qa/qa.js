@@ -3940,8 +3940,8 @@
       if (l.mask !== (s >= 0 ? s : 9)) out.push([2, `a luz de uma chama de dentro do prédio #${l.bid} com a máscara de outro volume (${l.mask} ≠ ${s})`]);
       if (l.vista >= 0 && L.vistaEm) { const v = L.vistaEm(l.vista), st = L.state(l.bid), f = st && (st.src || []).find(q => String(q.id) === String(l.key).slice(String(l.bid).length + 2)); if (v && f && v.ch && !v.ch.startsWith(`${f.x.toFixed(2)}/${f.z.toFixed(2)}/${f.lv}|`)) out.push([2, `a luz da chama ${l.key} do prédio #${l.bid} com a vista de outra (${v.ch})`]); } }
     // who stands in a noble hall is lit by its flames as its marble is, and nobody in a room that is not one (gxTeto, a slot each)
-    const T = G.Realm.GX && G.Realm.GX.gxTeto, Sa = G.Sala3D; if (T && Sa && Sa.vestida) for (const q of L.drawn) { const quer = Sa.vestida(q.id) ? 1 : 0, tem = [T.value.x, T.value.y, T.value.z][q.slot];
-      if (tem !== quer) out.push([3, `o prédio #${q.id}, ${quer ? 'com a sala nobre' : 'sem sala nobre'}, com o teto da luz das chamas ${tem ? 'ligado' : 'desligado'}: quem está nele é iluminado por outra medida que as paredes (L-2673)`]); }
+    const T = G.Realm.GX && G.Realm.GX.gxTeto, Sa = G.Sala3D; if (T && Sa && Sa.vestida) for (const q of L.drawn) { const nobre = Sa.vestida(q.id), lar = G.S.buildings.get(q.id), quer = nobre ? 1 : lar && L.TETO_CASA && Sa.MORADAS && Sa.MORADAS.has(lar.type) ? L.TETO_CASA : 0, tem = [T.value.x, T.value.y, T.value.z][q.slot];
+      if (tem !== quer) out.push([3, `o prédio #${q.id}, ${nobre ? 'com a sala nobre' : quer ? 'uma casa' : 'sem sala nobre'}, com o teto da luz das chamas em ${tem} (devia ser ${quer}): quem está nele é iluminado por outra medida que as paredes (L-2673, L-2946d)`]); }
     return out;
   };
   QA.more.push(function (add) { for (const [sev, msg] of QA.luz()) add('luz', sev, msg); });

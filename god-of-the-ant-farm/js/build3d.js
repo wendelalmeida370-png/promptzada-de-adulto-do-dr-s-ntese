@@ -3938,7 +3938,9 @@ float m3scale(float p) {
     // (a stair of wood — between the storeys, up to a floor on posts — is open, D-713: its two strings along the slope, a tread for
     // each step housed between them, the room seen under the treads, a rail with its posts on the side no wall stands along; the
     // rail stays under the floor above where a lid shuts the hole it comes up through)
-    const WD = (G.Movel3D && G.Movel3D.WOOD[K.st]) || [IWOOD, IDARK]; const S = 0.055, D = 0.26;
+    const WD0 = (G.Movel3D && G.Movel3D.WOOD[K.st]) || [IWOOD, IDARK], S = 0.055, D = 0.26;
+    // (a home's stair is one carpenter's, of the same boards from the foot to the head — the pine of the land, not the dark wood of a hall: beside the fire its strings were two strokes of ink, L-2946c)
+    const WD = LAR[K.b.type] ? [WD0[0], WD0[1].map((v, i) => Math.round(v + (WD0[0][i] - v) * 0.62))] : WD0;
     const nose = t => y0 + rise / n + rise * t / len; // (the line over the treads' upper corners)
     const along = dx ? [dx, 0, 0] : [0, 0, dz], across = dx ? [0, 0, 1] : [1, 0, 0];
     const clipY = (poly, yv, above) => { const o = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; const pin = above ? p[1] >= yv - 1e-6 : p[1] <= yv + 1e-6, qin = above ? q[1] >= yv - 1e-6 : q[1] <= yv + 1e-6; if (pin) o.push(p); if (pin !== qin) { const f = (yv - p[1]) / (q[1] - p[1]); o.push([p[0] + (q[0] - p[0]) * f, yv]); } } return o; };

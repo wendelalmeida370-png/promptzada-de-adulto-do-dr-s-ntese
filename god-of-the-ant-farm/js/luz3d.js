@@ -124,6 +124,8 @@
     'forno-barro': it => { const z = it.d / 2; return { leito: [0, 0.332, z - 0.22, 0.29, 0.26], chamas: [[-0.05, 0.345, z - 0.27, 0.22], [0.06, 0.34, z - 0.2, 0.15]], luz: [0, 0.52, z + 0.2], forca: 0.4 }; },
     'fogao-comal': it => { const x = 0.336 - it.w / 2, y = it.h - 0.18; return { leito: [x, y + 0.012, 0, 0.36, 0.36], r: 0.18, chamas: [1.35, 3.44, 5.53].map((a, i) => [x + Math.cos(a) * 0.12, y + 0.03, Math.sin(a) * 0.12, 0.1 - i * 0.012]), luz: [x, y + 0.2, it.d / 2 + 0.15], forca: 0.5 }; },
   }, BOCA_DE = { // (and by the model that draws the piece, where its people's has its own)
+    // (the brazier on its legs, a home's light where no wall has room for a torch: it burned in one small tongue at the middle of its height, over no coals at all — L-2946d)
+    braseiro: it => { const k = Math.min(it.w, it.d) / 0.6; return { leito: [0, 0.35, 0, 0.36 * k, 0.34 * k], r: 0.18 * k, chamas: [[0.52, 0.13], [2.62, 0.15], [4.71, 0.13]].map(([t, h]) => [Math.cos(t) * 0.1 * k, 0.355, Math.sin(t) * 0.1 * k, h]), luz: [0, it.h + 0.3, 0] }; },
     'lareira-classico': () => ({ leito: [0, 0.15, 0, 0.98, 0.35], chamas: [[-0.29, 0.24, 0, 0.32], [-0.05, 0.24, 0.02, 0.13], [0.09, 0.23, 0.07, 0.12], [0.24, 0.24, -0.01, 0.36]], luz: [0, 0.5, 0.5] }),
     'lareira-grego': () => ({ leito: [0, 0.53, 0, 1.16, 0.37], chamas: [[-0.17, 0.59, 0, 0.3], [0.07, 0.59, 0.02, 0.37], [0.23, 0.57, -0.03, 0.22]], luz: [0, 0.86, 0.5] }),
     'lareira-romano': () => ({ leito: [0, 0.902, 0, 1.12, 0.37], chamas: [[-0.34, 0.9, 0, 0.27], [-0.14, 0.9, 0.03, 0.33], [0.04, 0.9, -0.02, 0.2]], luz: [0, 1.2, 0.5] }),
