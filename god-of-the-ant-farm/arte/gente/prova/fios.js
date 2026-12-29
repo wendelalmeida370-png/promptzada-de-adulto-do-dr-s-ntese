@@ -93,7 +93,7 @@ fiCor = mix( fiEsc, fiAlvo * ( 0.85 + 0.25 * fiN ), fiAlvura );
 if ( fiDele ) { float so = 1.0 - smoothstep( 0.12, 0.80, texture2D( fiManto, vFU, 4.0 ).a ); fiCor = mix( fiCor, pow( fiCor, vec3( 0.74, 0.76, 0.80 ) ), so ); } // (a hair alone lets the light through: where they are few they are lighter than in the mass)
 fiRente = fiTipo > 2.5 ? 1.0 : 0.0; fiBrilho = fiTipo > 2.5 ? 0.35 : 1.0; if ( fiTipo > 1.5 && fiTipo < 2.5 ) { fiCor *= mix( 0.22, 0.6, vFF.z ); fiBrilho = 0.02; } // (a lash is darker than the hair of the head)
 // how much light comes to it: its place in the hair, and its place in its lock
-fiLuz = ( fiTipo > 2.5 ? 0.8 : fiTipo > 1.5 ? 0.45 : 1.0 ) * vFF.x * fiR.a * mix( 0.34, 1.0, smoothstep( 0.05, 0.85, fiA.r ) );
+fiLuz = ( fiTipo > 2.5 ? 0.8 : fiTipo > 1.5 ? 0.45 : 1.0 ) * vFF.x * fiR.a * mix( vFF.z > 0.0 && fiTipo < 1.5 ? 0.50 : 0.34, 1.0, smoothstep( 0.05, 0.85, fiA.r ) ); // (short white hair is not deep: less dark between the locks)
 diffuseColor = vec4( fiCor, fiCobre );
 `;
   const NORMAL = `
@@ -114,7 +114,7 @@ else fiTg = normalize( fiTg + b * k * ( vFG.y - 0.5 ) * 4.0 ); }
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'fiLuzes( directLight.direction, geometryViewDir, geometryNormal, directLight.color, reflectedLight.directDiffuse, reflectedLight.directSpecular );'],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', ''],
       // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands — under an open sky, blue and from above, brighter than between walls)
-      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; float ce = mix( 0.012, 0.026, smoothstep( 0.75, 1.15, ir.b / max( ir.r, 1e-4 ) ) ); reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( ce * fiG( 0.24, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
+      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; float ar = smoothstep( 0.75, 1.15, ir.b / max( ir.r, 1e-4 ) ), ce = mix( 0.012, 0.032, ar ); reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4 + 0.65 * ar, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( ce * fiG( 0.24, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
     ];
   }
   function material(c, U, fino) {
