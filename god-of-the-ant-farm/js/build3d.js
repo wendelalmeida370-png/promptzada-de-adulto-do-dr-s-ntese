@@ -5507,6 +5507,7 @@ float m3scale(float p) {
       for (const c of o.sunk) if (ns < 4) { SUNKU.a.value[ns].set(c[0], c[1], c[2]); SUNKU.b.value[ns].set(c[3], c[4], c[5]); ns++; } }
     setCut(boxes); SUNKU.n.value = ns;
     if (G.Fachada3D) G.Fachada3D.tick(rdt, focus, made); // (the noble fronts near the eye: a slice of their work in a frame the insides made nothing in)
+    if (G.Sala3D && G.Sala3D.chama) G.Sala3D.chama(rdt, focus); // (and the art of the houses of this street, before a door of them opens)
     // (the light of the insides open: baked from their plans, the one the body is in first — G.Luz3D)
     if (G.Luz3D && G.Luz3D.frame) { const list = [...opened.values()].sort((a, c) => (c.b.id === (inB && inB.id)) - (a.b.id === (inB && inB.id)) || dRect(a.b) - dRect(c.b));
       const pre = want.filter(w => !opened.has(w[1].id) && G.Space.planMade(w[1])).map(w => ({ b: w[1], p: w[2], open: null }));
