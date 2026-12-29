@@ -95,15 +95,15 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 `;
   // (it looks at the second shadow from a little off itself, the more the light skims it: its own triangles leave no scratch, and the folds' shade is the sky's, baked)
   const RECEBE = () => GP.recebe.map(([q, a, b]) => [q, a, b.replace('gpManda( gxWP, gxNW, directLight.direction )', 'mix( 1.0, gpManda( gxWP + gxNW * mix( 0.014, 0.003, smoothstep( 0.1, 0.8, dot( normal, directLight.direction ) ) ), gxNW, directLight.direction ), 1.0 - 0.45 * smoothstep( 0.3, 0.8, pnAO ) )')]);
-  // how it moves: the breath (the chest out and up by a few millimetres), and a small turn of the shoulders (whole above the breast, nothing at the cord; what hangs under the cord does not turn)
+  // how it moves: the breath (the skin's own, pele-malha.js: GP.GLSL.sopro), and a small turn of the shoulders (whole above the breast, nothing at the cord; what hangs under the cord does not turn)
   const GIRA = `
-vec3 pnQ = ( position - vec3( 0.0, 1.36, 0.06 ) ) / vec3( 0.20, 0.17, 0.16 ); transformed += vec3( 0.0, 0.35, 1.0 ) * pnSop * exp( - dot( pnQ, pnQ ) );
+transformed += gpSopro( position, pnCin ) * pnSop;
 float pnA0 = pnOmb * smoothstep( pnCin, pnCin + 0.24, position.y ) * ( 1.0 - gpPeso.z ); mat2 pnG = mat2( cos( pnA0 ), - sin( pnA0 ), sin( pnA0 ), cos( pnA0 ) ); transformed.xz = pnG * transformed.xz;
 `, MOVE = `
 vCu = uv; vCm = pnPt.xy; vBo = gpBo;
 ${GIRA}
 vGi = pnA0; vNormal = normalize( normalMatrix * vec3( pnG * objectNormal.xz, objectNormal.y ).xzy );
-`, GIRO = 'attribute vec3 gpPeso;\nuniform float pnSop;\nuniform float pnOmb;\nuniform float pnCin;\n';
+`, GIRO = 'attribute vec3 gpPeso;\nuniform float pnSop;\nuniform float pnOmb;\nuniform float pnCin;\n' + GP.GLSL.sopro;
   function material(c, d) {
     const X = c.THREE, k = COR[c.quem], v3 = a => ({ value: new X.Vector3(...a) }), v4 = (...a) => ({ value: new X.Vector4(...a) }), aFig = d.barra ? GP.imagem(d.barra, { cor: 1, repete: 1 }) : new X.DataTexture(new Uint8Array([90, 40, 30, 255]), 1, 1); if (!d.barra) aFig.needsUpdate = true;
     const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, side: X.DoubleSide }), fio = c.quem === 'pai' ? 0.00125 : 0.00085;
@@ -129,15 +129,19 @@ vGi = pnA0; vNormal = normalize( normalMatrix * vec3( pnG * objectNormal.xz, obj
     const o = new Float32Array(v.count); for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i), z = v.getZ(i), l = y > 1.62 ? null : 1; if (!l) continue; let m = 0.0016; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let e = -1; e < 2; e++) { const g = G.get(k(x + a * L, y + b * L, z + e * L)); if (g) for (let j = 0; j < g.length; j += 3) { const d = (g[j] - x) ** 2 + (g[j + 1] - y) ** 2 + (g[j + 2] - z) ** 2; if (d < m) m = d; } } const d = Math.sqrt(m) / 0.04; o[i] = (1 - d) * (1 - d); }
     return o;
   }
+  // one of the three nets of the pack, as a geometry
+  function malha(c, d, nivel) {
+    const X = c.THREE, k = d.niveis[Math.min(nivel || 0, d.niveis.length - 1)], n = k.nv, g = new X.BufferGeometry(), p = new Float32Array(n * 3), q = GP.abre(k.v, Uint16Array), uv = GP.abre(k.uv, Float32Array), b = GP.abre(k.b), bo = new Float32Array(n * 2), pt = new Float32Array(n * 2);
+    for (let j = 0; j < 3; j++) { const a = k.caixa[j], s = (k.caixa[j + 3] - a) / 65535; for (let i = 0; i < n; i++) p[i * 3 + j] = a + q[i * 3 + j] * s; }
+    // (the place on the pattern, from the place on the picture: the back is turned half round there)
+    for (let i = 0; i < n; i++) { const f = b[i] & 1, s = f ? -1 : 1; bo[i * 2] = b[i] >> 1; bo[i * 2 + 1] = f; pt[i * 2] = s * (uv[i * 2] * d.lados[0] - d.o[f * 2]) / d.S; pt[i * 2 + 1] = s * (uv[i * 2 + 1] * d.lados[1] - d.o[f * 2 + 1]) / d.S; }
+    const at = (nome, a, z, nz) => g.setAttribute(nome, new X.BufferAttribute(a, z, nz)); at('position', p, 3); at('normal', GP.abre(k.n, Int16Array), 3, true); at('uv', uv, 2); at('gpBo', bo, 2); at('pnPt', pt, 2); at('gpPeso', GP.abre(k.w), 3, true); g.setIndex(new X.BufferAttribute(GP.abre(k.i, Uint32Array), 1)); return g;
+  }
   GP.parte('pano', {
     ordem: 30,
     faz(c) {
-      const d = c.pac('pano:' + c.quem); if (!d) return null; const X = c.THREE, k = d.niveis[Math.min(c.nivel || 0, d.niveis.length - 1)], n = k.nv, g = new X.BufferGeometry(), p = new Float32Array(n * 3), q = GP.abre(k.v, Uint16Array), uv = GP.abre(k.uv, Float32Array), b = GP.abre(k.b), bo = new Float32Array(n * 2), pt = new Float32Array(n * 2);
-      for (let j = 0; j < 3; j++) { const a = k.caixa[j], s = (k.caixa[j + 3] - a) / 65535; for (let i = 0; i < n; i++) p[i * 3 + j] = a + q[i * 3 + j] * s; }
-      // (the place on the pattern, from the place on the picture: the back is turned half round there)
-      for (let i = 0; i < n; i++) { const f = b[i] & 1, s = f ? -1 : 1; bo[i * 2] = b[i] >> 1; bo[i * 2 + 1] = f; pt[i * 2] = s * (uv[i * 2] * d.lados[0] - d.o[f * 2]) / d.S; pt[i * 2 + 1] = s * (uv[i * 2 + 1] * d.lados[1] - d.o[f * 2 + 1]) / d.S; }
-      const at = (nome, a, z, nz) => g.setAttribute(nome, new X.BufferAttribute(a, z, nz)); at('position', p, 3); at('normal', GP.abre(k.n, Int16Array), 3, true); at('uv', uv, 2); at('gpBo', bo, 2); at('pnPt', pt, 2); at('gpPeso', GP.abre(k.w), 3, true); g.setIndex(new X.BufferAttribute(GP.abre(k.i, Uint32Array), 1));
-      const o = new X.Mesh(g, material(c, d)); o.name = 'pano'; if (!c.nivel) for (const m of c.grupo.children) if (/^(pele|bracos)$/.test(m.name)) m.geometry.setAttribute('gpLa', new X.BufferAttribute(encosto(m, p, g.index.array), 1));
+      const d = c.pac('pano:' + c.quem); if (!d) return null; const X = c.THREE, g = malha(c, d, c.nivel), p = g.attributes.position.array, o = new X.Mesh(g, material(c, d)); o.name = 'pano'; if (!c.nivel) o.userData.dobro = malha(c, d, 1);   // (dobro: the light double that throws its shade, pele-malha.js)
+      if (!c.nivel) for (const m of c.grupo.children) if (/^(pele|bracos)$/.test(m.name)) m.geometry.setAttribute('gpLa', new X.BufferAttribute(encosto(m, p, g.index.array), 1));
       const { pnSop, pnOmb, pnCin } = o.material.userData.U, G = { pnSop, pnOmb, pnCin };   // (its two shades turn and breathe with it)
       // (the shade it throws is thrown from seven millimetres inside: the light mesh is a little proud of the fine cloth here and there, and scratched itself with small dark triangles. Not the hem: what is turned in looks inwards,
       // and moved along its own way out it came up through the cloth — a black band an inch wide on the top of the shoulder)
@@ -146,6 +150,6 @@ vGi = pnA0; vNormal = normalize( normalMatrix * vec3( pnG * objectNormal.xz, obj
       const z = new X.MeshDepthMaterial({ depthPacking: X.RGBADepthPacking, side: X.DoubleSide }); z.onBeforeCompile = sh => { Object.assign(sh.uniforms, G); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GIRO).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GIRA).replace('#include <project_vertex>', '#include <project_vertex>\nif ( projectionMatrix[ 3 ][ 3 ] > 0.5 ) gl_Position.z += 0.15 * abs( projectionMatrix[ 2 ][ 2 ] );\n'); }; z.customProgramCacheKey = () => 'gp:pano-sol'; o.customDepthMaterial = z;
       return o;
     },
-    cada(c) { c.grupo.traverse(o => { if (o.name === 'pano') { const U = o.material.userData.U, v = c.vida || {}; U.pnSop.value = 0.0035 * (v.respira || 0); U.pnOmb.value = v.ombros || 0; } }); },
+    cada(c) { c.grupo.traverse(o => { if (o.name === 'pano') { const U = o.material.userData.U, v = c.vida || {}; U.pnSop.value = v.respira || 0; U.pnOmb.value = v.ombros || 0; } }); },
   });
 })();

@@ -28,6 +28,8 @@ varying vec3 vMp;
 varying vec4 vMe;
 varying vec4 vMr;
 varying vec3 vMd;
+uniform float mzSop;
+${GP.GLSL.sopro}
 vec3 mzVira( vec3 v, vec4 q ) { return v + 2.0 * cross( q.xyz, cross( q.xyz, v ) + q.w * v ); }
 void mzBase( vec3 d, vec3 a, float r, float h, out vec3 e, out vec3 f1, out vec3 f2 ) { e = normalize( d / r + a * dot( a, d ) * ( 1.0 / h - 1.0 / r ) ); f1 = normalize( cross( abs( e.y ) < 0.9 ? vec3( 0.0, 1.0, 0.0 ) : vec3( 1.0, 0.0, 0.0 ), e ) ); f2 = cross( e, f1 ); }
 `;
@@ -35,6 +37,8 @@ void mzBase( vec3 d, vec3 a, float r, float h, out vec3 e, out vec3 f1, out vec3
 	vMu = uv; vMq = mzQ; vMf = mzF; vMp = position; vMe = vec4( 0.0 ); vMr = vec4( 0.0 ); vMd = vec3( 0.0, 0.0, 1.0 );
 	#ifdef MZ_CABECA
 	if ( mzQ > 7.5 ) { int k = mzF.x > 0.0 ? 0 : 1; transformed = mzFuro[ k ] + mzVira( transformed - mzFuro[ k ], mzBal[ k ] ); }
+	#else
+	if ( mzQ > 12.5 ) transformed += gpSopro( position, 1.05 ) * mzSop;   // (the beads breathe with the skin they lie on)
 	#endif
 	if ( mzQ > 12.5 ) {
 		mat3 mv = mat3( modelViewMatrix ); float s = length( mv[ 0 ] ); vec3 a = mv * mzE.xyz / s, d = isOrthographic ? vec3( 0.0, 0.0, 1.0 ) : normalize( - ( modelViewMatrix * vec4( transformed, 1.0 ) ).xyz );
@@ -231,7 +235,7 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
     if (d.colo && nivel < 2) { const n = d.colo.length, b = k.length; for (const q of d.colo) for (const s of [0, 1]) { p.push(...q.slice(s * 3, s * 3 + 3)); u.push(s, 0); k.push(1); } for (let i = 0; i < n; i++) { const a = b + i * 2, e = b + (i + 1) % n * 2; I.push(a, a + 1, e, e, a + 1, e + 1); } }
     const g = new X.BufferGeometry(); g.setAttribute('position', new X.BufferAttribute(new Float32Array(p), 3)); g.setAttribute('uv', new X.BufferAttribute(new Float32Array(u), 2)); g.setAttribute('mzK', new X.BufferAttribute(new Float32Array(k), 1)); g.setIndex(I);
     const m = new X.MeshBasicMaterial({ map: GP.imagem(d.chao.img, {}), transparent: true, depthWrite: false, fog: false, toneMapped: false, side: X.DoubleSide, blending: X.CustomBlending, blendEquation: X.AddEquation, blendSrc: X.ZeroFactor, blendDst: X.SrcColorFactor, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
-    m.onBeforeCompile = sh => GP.remenda(sh, [['v', '#include <common>', '#include <common>\nattribute float mzK;\nvarying float vMk;\nvarying float vMl;\n'], ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvMk = mzK; vMl = uv.x;\n'], ['f', '#include <common>', '#include <common>\nvarying float vMk;\nvarying float vMl;\n'],
+    m.onBeforeCompile = sh => GP.remenda((sh.uniforms.mzSop = d.U.mzSop, sh), [['v', '#include <common>', '#include <common>\nattribute float mzK;\nvarying float vMk;\nvarying float vMl;\nuniform float mzSop;\n' + GP.GLSL.sopro], ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvMk = mzK; vMl = uv.x; if ( mzK > 0.5 ) transformed += gpSopro( position, 1.05 ) * mzSop;\n'], ['f', '#include <common>', '#include <common>\nvarying float vMk;\nvarying float vMl;\n'],
       ['f', '#include <map_fragment>', 'float mzS0 = texture2D( map, vMapUv ).r; if ( vMk > 0.5 ) { float a = abs( vMl * 2.0 - 1.0 ); mzS0 = 1.0 - 0.62 * exp( - a * a * 7.0 ) * smoothstep( 1.0, 0.6, a ); } diffuseColor.rgb = mix( vec3( 1.0 ), vec3( mzS0 ) * vec3( 1.0, 0.985, 0.97 ), 0.92 );\n']]);
     m.customProgramCacheKey = () => 'gp:miudezas-chao'; const o = new X.Mesh(g, m); o.name = 'miudezas-chao'; o.userData.semSombra = true; o.renderOrder = 2; o.castShadow = false; return o;
   }
@@ -241,9 +245,9 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
     faz(c) {
       const d = c.pac('miudezas:' + c.quem); if (!d) return null; const X = c.THREE, nv = c.nivel || 0, T = a => a[Math.min(nv, a.length - 1)], v3 = a => new X.Vector3(...a);
       d.t = { cor: GP.imagem(d.cor, { cor: 1, vira: 1 }), relevo: GP.imagem(d.relevo, { vira: 1 }), mat: GP.imagem(d.materia, { vira: 1 }) }; const B = barra(c, d), b = d.brincos || { e: { furo: [0, 0, 0] }, d: { furo: [0, 0, 0] } };
-      d.U = { mzCor: { value: d.t.cor }, mzMat: { value: d.t.mat }, mzHem: { value: Array.from({ length: 24 }, (_, i) => new X.Vector2(B.H[i * 2], B.H[i * 2 + 1])) }, mzHc: { value: new X.Vector4(...B.C) }, mzMundo3: { value: new X.Matrix3() }, mzVd: { value: VIDROS.map(([a, l]) => new X.Vector4(...a, l)) }, mzLeite: { value: v3(LEITE) }, mzGt: { value: new X.Vector4(...(d.gota || [0.0038, -0.0026, 0.0008, 0.0056])) }, mzBal: { value: [new X.Vector4(0, 0, 0, 1), new X.Vector4(0, 0, 0, 1)] }, mzFuro: { value: [v3(b.e.furo), v3(b.d.furo)] } };
-      const m = material(c, d, false), O = [], malha = (nome, L, mt) => { const o = new X.Mesh(soma(X, L), mt); o.name = nome; const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; o.userData.sombra = vira(s, 'gp:miudezas-sombra', d.U, mt !== m); O.push(o); return o; };
-      const corpo = [abre(T(d.malhas.pes))]; if (d.contas && nv < 2) corpo.push(contas(d.contas, nv)); malha('miudezas', corpo, m); if (d.malhas.anel && nv < 2) malha('miudezas-anel', [abre(T(d.malhas.anel))], m);
+      d.U = { mzSop: { value: 0 }, mzCor: { value: d.t.cor }, mzMat: { value: d.t.mat }, mzHem: { value: Array.from({ length: 24 }, (_, i) => new X.Vector2(B.H[i * 2], B.H[i * 2 + 1])) }, mzHc: { value: new X.Vector4(...B.C) }, mzMundo3: { value: new X.Matrix3() }, mzVd: { value: VIDROS.map(([a, l]) => new X.Vector4(...a, l)) }, mzLeite: { value: v3(LEITE) }, mzGt: { value: new X.Vector4(...(d.gota || [0.0038, -0.0026, 0.0008, 0.0056])) }, mzBal: { value: [new X.Vector4(0, 0, 0, 1), new X.Vector4(0, 0, 0, 1)] }, mzFuro: { value: [v3(b.e.furo), v3(b.d.furo)] } };
+      const m = material(c, d, false), O = [], malha = (nome, L, mt, leve) => { const o = new X.Mesh(soma(X, L), mt); o.name = nome; if (leve && !nv) o.userData.dobro = soma(X, leve); const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; o.userData.sombra = vira(s, 'gp:miudezas-sombra', d.U, mt !== m); O.push(o); return o; };
+      const corpo = [abre(T(d.malhas.pes))]; if (d.contas && nv < 2) corpo.push(contas(d.contas, nv)); malha('miudezas', corpo, m, nv ? null : [abre(d.malhas.pes[1])].concat(d.contas ? [contas(d.contas, 1)] : [])); if (d.malhas.anel && nv < 2) malha('miudezas-anel', [abre(T(d.malhas.anel))], m, nv ? null : [abre(d.malhas.anel[1])]);   // (the last of each: the light double that throws its shade, pele-malha.js)
       if (d.malhas.cabeca && nv < 2) {
         const L = [abre(T(d.malhas.cabeca))]; L[0].f.fill(0); for (const [k, s] of [['e', 1], ['d', -1]]) { const a = abre(T(d.malhas['brinco-' + k])); for (let i = 0; i < a.n; i++) a.f[i * 2] = s; const q = b[k], z = contas([[...q.meio, 0, 1, 0, q.raio[1], q.raio[0], 3, 0]], nv); for (let i = 0; i < z.n; i++) { z.f[i * 2] = s; if (!nv) z.q[i] = GOTA; } L.push(a, z); }   // (from the street the drop is a bead like the others)
         malha('miudezas-cabeca', L, material(c, d, true)).userData.rigida = true;
@@ -251,7 +255,7 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
       O.push(sombra(c, d, nv)); c.miudezas = { U: d.U, b: d.brincos }; return O;
     },
     cada(c) {
-      const K = c.miudezas; if (!K) return; const X = c.THREE; c.grupo.updateWorldMatrix(true, false); K.U.mzMundo3.value.setFromMatrix4(c.grupo.matrixWorld).transpose(); if (!K.b) return;
+      const K = c.miudezas; if (!K) return; const X = c.THREE; K.U.mzSop.value = (c.vida && c.vida.respira) || 0; c.grupo.updateWorldMatrix(true, false); K.U.mzMundo3.value.setFromMatrix4(c.grupo.matrixWorld).transpose(); if (!K.b) return;
       // the earrings: where the hole of each lobe has been in the last second, and what a drop of glass on a hook does with it — a pendulum of 17 mm, that forgets in half a second
       const E = new X.Euler(), Q = new X.Quaternion(), rad = Math.PI / 180, gira = v => Q.setFromEuler(E.set(-v[1] * rad, v[0] * rad, -v[2] * rad, 'YXZ')), eixo = new X.Vector3(0, 1.600, -0.012), solta = GP.vive && !GP.pose, cab = t => (solta ? GP.vive(c, t).cabeca : (c.vida && c.vida.cabeca) || [0, 0, 0]), H = 1 / 90, N = solta ? 72 : 0, P = []; const t = c.t || 0; for (let i = -1; i <= N + 1; i++) P.push(cab(t - (N - i) * H));
       for (const [j, k] of [[0, 'e'], [1, 'd']]) {

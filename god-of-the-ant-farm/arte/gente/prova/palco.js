@@ -52,6 +52,7 @@
   function mede(calc, luzes, olha) {
     const r3 = R3(), rr = r3.renderer(), gl = rr.getContext(), L = [], N = { [gl.SAMPLER_2D]: 1, [gl.SAMPLER_CUBE]: 1, [gl.SAMPLER_2D_ARRAY]: 1, [gl.SAMPLER_3D]: 1, [gl.SAMPLER_2D_SHADOW]: 1, [gl.SAMPLER_CUBE_SHADOW]: 1 };
     for (const c of Object.values(GP.grupos)) { let T = 0, D = 0; c.grupo.traverse(m => { if (!m.isMesh) return; const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; T += n; D += 1; const p = rr.properties.get([].concat(m.material)[0]).currentProgram; let im = 0; const nomes = []; if (p) for (let k = 0; k < gl.getProgramParameter(p.program, gl.ACTIVE_UNIFORMS); k++) { const u = gl.getActiveUniform(p.program, k); if (N[u.type]) { im += u.size; nomes.push(u.name.replace('[0]', '') + (u.size > 1 ? '×' + u.size : '')); } } L.push(`${c.quem} nível ${c.nivel}  ${m.name || '?'}: ${Math.round(n)} triângulos, ${im} imagens (${nomes.join(' ')})`); }); L.push(`${c.quem} nível ${c.nivel}  AO TODO ${Math.round(T)} triângulos, ${D} desenhos (e outros tantos na sombra)`); }
+    L.push(`na folha da sombra, os que se fotografam: ${Math.round((GP.luz && GP.luz.lanca) || 0)} triângulos, dezasseis vezes de perto, quatro de longe`);
     const px = new Uint8Array(4), t = q => { GP.raiz.visible = q; const V = []; for (let k = 0; k < 7; k++) { luzes(); olha(); const a = performance.now(); r3.frame(0.001, calc, 0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); V.push(performance.now() - a); } V.sort((a, b) => a - b); return V[3]; };
     const a = t(false), b = t(true), a2 = t(false), b2 = t(true); GP.raiz.visible = true; const i = rr.getContext().getExtension('WEBGL_debug_renderer_info'); L.push(`o quadro (a mediana de 7, duas vezes): sem eles ${a.toFixed(0)} e ${a2.toFixed(0)} ms, com eles ${b.toFixed(0)} e ${b2.toFixed(0)} ms — ${i ? gl.getParameter(i.UNMASKED_RENDERER_WEBGL) : ''}`); return L;
   }
@@ -71,6 +72,15 @@
     const X0 = b.x * TL + b.w * TL / 2, Z0 = b.y * TL + b.h * TL / 2, M = (p.side === 'E' || p.side === 'W' ? b.w : b.h) * TL, L = o.lugar || (b.type === 'palacio' ? [M * 0.1, M / 2 + 9] : [0, M / 2 + 3]), q = noQuadro(X0, 0, Z0, yaw)(L[0], L[1]); q[1] = g.Space.footAt(q[0] / TL, q[2] / TL); return { p: q, vira: yaw };
   }
 
+  // THE GROUND ONE SEES, under a point of the world: the soles stand on it, not on the storey the walls stand on (the mosaic of the Greek throne room lies 21 mm over that, and buried the shoes). The highest solid thing that faces up, from six
+  // centimetres over the ground they were told to three under it; null: none there
+  GP.chaoQueSeVe = function (x, y, z) {
+    const X = T(), rc = new X.Raycaster(new X.Vector3(x, y + 0.06, z), new X.Vector3(0, -1, 0), 0, 0.09), n = new X.Vector3(), c = new X.Box3(), p = new X.Vector3(); let alto = null; rc.layers.enableAll();
+    R3().scene().traverseVisible(o => { if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || !o.geometry.attributes.position || !o.geometry.boundingSphere && o.frustumCulled === false) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); c.copy(g.boundingBox).applyMatrix4(o.matrixWorld).expandByScalar(0.001);
+      if (!rc.ray.intersectBox(c, p) || c.max.y < y - 0.03) return; for (const h of rc.intersectObject(o, false)) { const m = [].concat(o.material)[h.face.materialIndex || 0] || {}; if (m.transparent || m.depthWrite === false || m.visible === false) continue; n.copy(h.face.normal).transformDirection(o.matrixWorld); if (n.y > 0.7 && (alto === null || h.point.y > alto)) alto = h.point.y; } });
+    return alto;
+  };
+
   // ------------------------------ a request ------------------------------
   // o = { arqs: [file URLs], fundo: 'cinza' | 'rua' | 'salao', povo, tipo, id, sala (of which building, and which of its rooms), hora, quem: ['pai', 'filha'], cams: [{ n, quem, grau, dist, fov, alto }], w, h, ss, q, t, manda, lugar: [x, z], gira, sem: [part names] }
   GP.foto = async function (o) { const deles = GP.U; GP.pedido = o; GP.erros = []; GP.preparaLuz(); try { return await fotografa(o); } finally { GP.apagaLuz(); GP.U = deles; } }; // (its own light, and nothing left of it: another version of these files may share the studio)
@@ -81,9 +91,12 @@
     if (o.q && o.q !== r3.q) r3.setQuality(o.q);
     const { p: lugar, vira } = await vai(o); GP.dentro = o.fundo === 'salao'; S.time = o.hora / 24; if (g.Atmos.flush) g.Atmos.flush();
     // the pair: side by side, or one alone in the middle
-    const sc = r3.scene(); if (GP.raiz) { sc.remove(GP.raiz); GP.raiz.traverse(m => { if (m.geometry) m.geometry.dispose(); }); } GP.raiz = new X.Group(); GP.raiz.name = 'gp:palco'; GP.grupos = {}; sc.add(GP.raiz); GP.raiz.position.set(...lugar); GP.raiz.rotation.y = vira + (o.gira || 0) * Math.PI / 180;
+    const sc = r3.scene(); if (GP.raiz) { sc.remove(GP.raiz); GP.raiz.traverse(m => { if (m.geometry) m.geometry.dispose(); if (m.userData.dobro) m.userData.dobro.dispose(); }); } GP.raiz = new X.Group(); GP.raiz.name = 'gp:palco'; GP.grupos = {}; sc.add(GP.raiz); GP.raiz.position.set(...lugar); GP.raiz.rotation.y = vira + (o.gira || 0) * Math.PI / 180;
     const quem = o.quem && o.quem.length ? o.quem : ['pai', 'filha']; for (const q of quem) { const m = monta(q); if (quem.length > 1) { m.position.x = LUGAR[q][0]; m.rotation.y = o.encara ? Math.sign(LUGAR[q][1]) * o.encara * Math.PI / 180 : LUGAR[q][1]; } GP.raiz.add(m); }
     if (GP.espera.length) { await Promise.all(GP.espera); GP.espera = []; }
+    // (the two stand on one ground: the mean of what is seen under each — they touch, and none may be lifted alone)
+    let pisa = ''; if (o.fundo !== 'cinza') { sc.updateMatrixWorld(true); GP.raiz.visible = false; const A = Object.values(GP.grupos).map(c => { const p = new X.Vector3().setFromMatrixPosition(c.grupo.matrixWorld); return GP.chaoQueSeVe(p.x, lugar[1], p.z); }); GP.raiz.visible = true; const B = A.filter(y => y !== null); if (B.length) GP.raiz.position.y = B.reduce((a, y) => a + y, 0) / B.length;
+      pisa = `o chão que se vê está ${B.map(y => ((y - lugar[1]) * 1000).toFixed(1)).join(' e ')} mm acima do que o lugar diz${B.length < A.length ? ' (debaixo de um deles não se achou nenhum)' : ''}`; }
     if (o.fundo === 'cinza') GP.raiz.add(ciclorama());
     sc.updateMatrixWorld(true); const cam = r3.camera(), camadas = cam.layers.mask, ren = g.Post3D && g.Post3D.render, cover = g.Ceu.cover, out = []; const calc = { X: lugar[0], Y: lugar[1], Z: lugar[2] };
     let custo = null; const luzes = () => sc.traverse(l => { if (l.isLight) l.layers.enable(CAMADA); });
@@ -108,7 +121,7 @@
         if (ren) g.Post3D.render = () => true; E.tam(320, 180); for (let j = 0; j < (i ? 2 : vizinhos.length ? 24 : 8); j++) { luzes(); olha(); r3.frame(0.033, calc, 4); } if (ren) g.Post3D.render = ren; const ss = o.ss || 1; E.tam(o.w * ss, o.h * ss);
         GP.raiz.updateMatrixWorld(true); const luz = GP.acende({ raiz: GP.raiz, corpos: Object.values(GP.grupos).map(c => c.grupo), olho, alvo, fov: c0.fov || 30, cinza: o.fundo === 'cinza', dentro: GP.dentro, manda: o.manda, nivel: o.nivel }); olha(); luzes(); r3.frame(0.001, calc, 0);
         let tela = r3.canvas(); if (ss > 1) { const k = document.createElement('canvas'); k.width = o.w; k.height = o.h; const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(tela, 0, 0, o.w, o.h); tela = k; }
-        const inf = r3.memory(); out.push({ n: c0.n, png: tela.toDataURL('image/png'), ms: Math.round(performance.now() - t0), tris: inf.tris, calls: inf.calls, chave: GP.chave, luz });
+        const inf = r3.memory(); out.push({ n: c0.n, png: tela.toDataURL('image/png'), ms: Math.round(performance.now() - t0), tris: inf.tris, calls: inf.calls, chave: GP.chave, luz: pisa ? luz.concat(pisa) : luz });
         if (o.mede && !i) custo = mede(calc, luzes, olha);
       } } finally { if (rosto) g.Anim3D.face = rosto; if (ocio) g.Anim3D.ocioAt = ocio; for (const v of seguros) v.held = null; for (const [v, f] of vizinhos) Object.assign(v, f); E.semGente = semG; }
     } finally { for (const m of velhos) if (m !== GP.barro) m.dispose(); cam.layers.mask = camadas; g.Ceu.cover = cover; if (chove) g.Nature.rainAt = chove; if (S.weather) S.weather.rain = molha; for (const [a, k] of bichos) a.held = k; if (ren) g.Post3D.render = ren; E.tam(320, 180); sc.remove(GP.raiz); }

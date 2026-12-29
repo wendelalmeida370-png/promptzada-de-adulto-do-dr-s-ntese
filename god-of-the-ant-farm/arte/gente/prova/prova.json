@@ -1,1 +1,4 @@
-{ "arqs": ["barro.js"] }
+{
+  "partes": ["pele-malha", "pele", "bracos", "vida", "fios", "pano", "miudezas", "olho"],
+  "arqs": ["barro.js"]
+}

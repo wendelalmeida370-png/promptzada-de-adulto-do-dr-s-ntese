@@ -11,6 +11,22 @@
 // E a parte «pele» em barro, com o relevo e um globo liso no lugar do olho enquanto ninguém traz o seu: é trocada pela da mão da pele.
 (function () {
   const GP = window.__GP, FORMAS = ['pisca1', 'pisca2', 'pisca3', 'olha_baixo', 'sorriso', 'respira'];
+  // THE BREATH, for all that lies on the breast — the wool, the string of beads —: the way a point of the skin goes when the breath is taken in (metres, c.vida.respira times), the very sum of formas.py (respira), and under the skin's edge the breast
+  // that swells, gone at the cord. With a breath of its own the wool stayed behind the shoulders, and the skin came through it
+  GP.GLSL.sopro = `
+vec3 gpSopro( vec3 p, float cinto ) {
+	vec3 q = ( p - vec3( 0.0, 1.7, 0.0 ) ) / 0.93; float a = abs( q.x ), f = smoothstep( - 0.055, 0.020, q.z ), o = 1.0 - smoothstep( - 0.196, - 0.140, q.y ), c = ( q.y + 0.178 + 0.02 * a ) / 0.013; c = exp( - c * c ) * smoothstep( 0.006, 0.024, a ) * f;
+	vec3 e = ( p - vec3( 0.0, 1.36, 0.06 ) ) / vec3( 0.20, 0.17, 0.16 );
+	return 0.00093 * smoothstep( cinto, cinto + 0.24, p.y ) * vec3( sign( q.x ) * 0.5 * o * smoothstep( 0.04, 0.13, a ), 1.9 * o * ( 0.55 + 0.45 * smoothstep( 0.02, 0.11, a ) ) + 0.4 * c, 2.3 * ( 1.0 - smoothstep( - 0.225, - 0.172, q.y ) ) * f + 0.9 * c + 1.2 * exp( - dot( e, e ) ) * smoothstep( 0.0, 0.06, 1.46 - p.y ) );
+}
+`;
+  // (the same, for who writes a form by points: gpSopro line by line)
+  const lisa = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  GP.sopro = function (p, cinto) {
+    const q = [p[0] / 0.93, (p[1] - 1.7) / 0.93, p[2] / 0.93], a = Math.abs(q[0]), f = lisa(-0.055, 0.020, q[2]), o = 1 - lisa(-0.196, -0.140, q[1]), c = Math.exp(-(((q[1] + 0.178 + 0.02 * a) / 0.013) ** 2)) * lisa(0.006, 0.024, a) * f,
+      e = Math.exp(-((p[0] / 0.20) ** 2 + ((p[1] - 1.36) / 0.17) ** 2 + ((p[2] - 0.06) / 0.16) ** 2)) * lisa(0, 0.06, 1.46 - p[1]), w = 0.00093 * lisa(cinto, cinto + 0.24, p[1]);
+    return [w * Math.sign(p[0]) * 0.5 * o * lisa(0.04, 0.13, a), w * (1.9 * o * (0.55 + 0.45 * lisa(0.02, 0.11, a)) + 0.4 * c), w * (2.3 * (1 - lisa(-0.225, -0.172, q[1])) * f + 0.9 * c + 1.2 * e)];
+  };
   GP.malhaDe = function (c, nome) {
     const d = c.pac(nome + ':' + c.quem); if (!d) return null; const X = c.THREE, n = d.nv, g = new X.BufferGeometry(), p = new Float32Array(n * 3), q = GP.abre(d.v, Uint16Array), nn = new Float32Array(n * 3), m = GP.abre(d.n, Int16Array), u = new Float32Array(n * 2), uq = GP.abre(d.uv, Uint16Array), t = new Float32Array(n * 4), tq = GP.abre(d.t, Int16Array);
     for (let k = 0; k < 3; k++) { const a = d.caixa[k], s = (d.caixa[k + 3] - a) / 65535; for (let i = 0; i < n; i++) { p[i * 3 + k] = a + q[i * 3 + k] * s; nn[i * 3 + k] = m[i * 3 + k] / 32767; } }
@@ -27,6 +43,12 @@
     const F = d.formas, L = [alvo('pisca1', F.pisca[0]), alvo('pisca2', F.pisca[1]), alvo('pisca3', F.pisca[2]), ...FORMAS.slice(3).map(f => alvo(f, F[f]))]; g.morphAttributes.position = L.map(a => a[0]); g.morphAttributes.normal = L.map(a => a[1]); g.morphTargetsRelative = true; return g;
   };
   GP.malhaDaPele = c => GP.malhaDe(c, 'pele');
+  // THE LIGHT DOUBLE: who is seen near throws her shade with the triangles of a farther level (the sheet of luz.js draws every mesh sixteen times over). The points are the same ones, with their forms: only the list of triangles changes. o.userData.dobro is what the sheet draws
+  // in the place of o's own geometry
+  GP.dobroDe = function (c, o, d, nivel = 1) {
+    const g = o.geometry, q = d && d.niveis && d.niveis[nivel]; if (c.nivel || !q || !q.i) return o; const X = c.THREE, h = new X.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(new X.BufferAttribute(GP.abre(q.i, Uint32Array), 1));
+    for (const k in g.morphAttributes) h.morphAttributes[k] = g.morphAttributes[k]; h.morphTargetsRelative = g.morphTargetsRelative; h.boundingBox = g.boundingBox; h.boundingSphere = g.boundingSphere; o.userData.dobro = h; return o;
+  };
   // the blink is three pictures on the way, for the lid goes round the globe and not through it: between two of them, a straight line
   GP.vidaDaPele = function (o, v) {
     if (!o.morphTargetInfluences) o.updateMorphTargets(); const w = o.morphTargetInfluences, D = o.morphTargetDictionary; if (!w || !D) return; v = v || {}; const baixo = Math.max(0, Math.min(1, -((v.olhar && v.olhar[1]) || 0) / 30)), k = Math.max(0, Math.min(1, v.pisca || 0)) * 3, q = i => Math.max(0, 1 - Math.abs(k - i));
@@ -47,7 +69,7 @@
       const g = GP.malhaDaPele(c); if (!g) return null; const X = c.THREE, d = c.pac('pele:' + c.quem);
       const m = new X.MeshStandardMaterial({ color: 0x9a958c, roughness: 0.85, metalness: 0, normalMap: GP.relevoDaPele(c) });
       m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U); GP.remenda(sh, [['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...GP.recebe]); }; m.customProgramCacheKey = () => 'gp:pele-barro';
-      const o = new X.Mesh(g, m); o.name = 'pele'; o.updateMorphTargets(); const S = [o];
+      const o = new X.Mesh(g, m); o.name = 'pele'; o.updateMorphTargets(); GP.dobroDe(c, o, d); const S = [o];
       if (!GP.partes.olho && d.olho) for (const k of ['e', 'd']) S.push(globo(c, d.olho[k]));
       return S;
     },
