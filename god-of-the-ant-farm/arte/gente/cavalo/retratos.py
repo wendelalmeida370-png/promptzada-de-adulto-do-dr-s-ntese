@@ -24,7 +24,7 @@ def resumo(pasta, W=2960, alto=1180, faixa=400):
 
 if __name__ == '__main__' and sys.argv[1] == 'resumo': resumo(sys.argv[2])
 elif __name__ == '__main__':
-    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; m = dict(np.load(r[0])); so = k['so'].split(',') if 'so' in k else [*FOTOS, 'folha']; dirs = int(k.get('dirs', 420)); t = time.time(); brilho = lampada.BRILHO
+    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; m = dict(np.load(r[0])); os.makedirs(r[1], exist_ok=True); so = k['so'].split(',') if 'so' in k else [*FOTOS, 'folha']; dirs = int(k.get('dirs', 420)); t = time.time(); brilho = lampada.BRILHO
     for n in so:
         if n not in FOTOS: continue
         q = {'nome': 'sela', **FOTOS[n]}; lampada.mira(q['nome'], q['giro'], q['alto'], q.pop('lamp', None)); perto = q.pop('perto', None); lampada.BRILHO = q.pop('brilho', brilho)
