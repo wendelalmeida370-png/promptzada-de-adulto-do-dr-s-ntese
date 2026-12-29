@@ -917,7 +917,7 @@
   // ---- the cloth: the hanging on the wall behind the musician, the rug on his stage (a people that weaves; a house rich now); the
   // rug — or the pelt — of a rich house on its floor
   function cloth(ctx) {
-    const { b, p, W, S } = ctx; const C = W.pano; if (!C) return;
+    const { b, p, W, S } = ctx; const C = W.pano; if (!C) return; const molde = k => (D.pano ? D.pano(k, W, C) : null); // (molde: the shape its people's loom gives it — casa-panos.js, D-1547)
     // (a seat of power's cloth is where its people live — the family's room, the bedroom, the hall of audience —, never over the dressed walls of
     // the throne's hall nor on a kitchen's floor: D-1104. A room the noble art dresses has its own cloths: a workshop's hanging went through the painted mat
     // of the Nile's family)
@@ -930,10 +930,10 @@
       const r = R.sort((a, c) => score(a) - score(c))[0];
       if (r) { const w = Math.min(1.25, r.s1 - r.s0 - 0.1); let s = (r.s0 + r.s1) / 2; if (at) s = G.clamp((at[0] - r.x) * r.tx + (at[1] - r.z) * r.tz, r.s0 + w / 2, r.s1 - w / 2);
         const m = COISA('tapecaria'); const fx = r.x + r.tx * s, fz = r.z + r.tz * s; const x = fx + r.nx * (m.d / 2 + 0.004), z = fz + r.nz * (m.d / 2 + 0.004);
-        if (ctx.wallFree(fx, fz, w, l.y + 0.64, l.y + 0.64 + m.h)) { ctx.wallTake(fx, fz, w, l.y + 0.64, l.y + 0.64 + m.h); ctx.put('tapecaria', x, l.y + 0.64, z, Math.atan2(r.nx, r.nz), { lv, on: 'parede', key: 'tapecaria', why: C.why, s: [w / m.w, 1, 1], pcor: C.cor }); } }
+        if (ctx.wallFree(fx, fz, w, l.y + 0.64, l.y + 0.64 + m.h)) { ctx.wallTake(fx, fz, w, l.y + 0.64, l.y + 0.64 + m.h); ctx.put('tapecaria', x, l.y + 0.64, z, Math.atan2(r.nx, r.nz), { lv, on: 'parede', key: 'tapecaria', why: C.why, s: [w / m.w, 1, 1], pcor: C.cor, molde: molde('tapecaria') }); } }
     }
     if (stage && W.weave && COISA('tapete')) { const top = S.find(s => s.it === stage && s.k === 'tampo'); const P = [stage.x, stage.z]; const y = top ? top.y : lvOf(p, stage.lv).y + (stage.y || 0) + FLOOR_UP + stage.h;
-      ctx.put('tapete', P[0], y, P[1], stage.ry || 0, { lv: stage.lv, on: 'tampo', it: stage.id, key: 'tapete-estrado', why: `o tapete do músico: ${C.why}`, s: [(stage.w - 0.16) / 1.6, 1, (stage.d - 0.16) / 1.0], pcor: C.cor }); }
+      ctx.put('tapete', P[0], y, P[1], stage.ry || 0, { lv: stage.lv, on: 'tampo', it: stage.id, key: 'tapete-estrado', why: `o tapete do músico: ${C.why}`, s: [(stage.w - 0.16) / 1.6, 1, (stage.d - 0.16) / 1.0], pcor: C.cor, molde: D.pano ? D.pano('tapete', W, { pele: 0 }) : null }); }
     // (a house's floor: where the family sits by the fire — the largest clear patch of the room with the fire, nearest its middle)
     if (C.tapete && b.type !== 'taverna' && ctx.near) {
       const fire = sala ? p.items.find(it => it.room === sala.id) : p.items.find(it => it.fire) || p.items[0]; if (!fire) return; const room = p.rooms.find(m => m.id === fire.room) || p.rooms[0]; if (!room) return;
@@ -947,7 +947,7 @@
           const C2 = G.Interiors.CELL; let ok = true; for (const [px, pz] of [[q[0] + 0.05, q[1] + 0.05], [q[2] - 0.05, q[1] + 0.05], [q[2] - 0.05, q[3] - 0.05], [q[0] + 0.05, q[3] - 0.05], [x, z]]) if (cellAt(p, fire.lv, px, pz) !== C2.FLOOR && cellAt(p, fire.lv, px, pz) !== C2.DOOR) ok = false; if (!ok) continue;
           bd = dd; best = { x, z, sc, turn }; }
         if (best) break; }
-      if (best) ctx.put('tapete', best.x, lvOf(p, fire.lv).y + FLOOR_UP + 0.001, best.z, best.turn ? HALF : 0, { lv: fire.lv, on: 'chao', key: 'tapete', why: C.why, s: [best.sc, 1, best.sc], pcor: C.cor, pele: C.pele });
+      if (best) ctx.put('tapete', best.x, lvOf(p, fire.lv).y + FLOOR_UP + 0.001, best.z, best.turn ? HALF : 0, { lv: fire.lv, on: 'chao', key: 'tapete', why: C.why, s: [best.sc, 1, best.sc], pcor: C.cor, pele: C.pele, molde: molde('tapete') });
     }
   }
   // ---- the cobwebs: in the top corners of the room where the fire is, of a building old and uncared for
@@ -1015,6 +1015,7 @@
   const PINTA = new Map(); D.pinta = (part, fn) => { PINTA.set(part, fn); };
   function paintOf(part, t, W, look) {
     const civ = W.civ, MV = G.Movel3D; const wood = (MV && MV.WOOD && (MV.WOOD[civ] || MV.WOOD.classico)) || [[122, 88, 58], [88, 62, 42]]; const clay = (MV && MV.CLAY && (MV.CLAY[civ] || MV.CLAY.classico)) || [176, 102, 66];
+    if (t.molde && D.panoTinta) { const q = D.panoTinta(part, t, W, look); if (q) return q; }
     const own = t.c && t.c[part]; const tone = 0.92 + G.hash(Math.imul(t.key.length + 7, 131) + t.x * 977 + t.z * 31) * 0.14;
     const mul = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
     // (the cloth: the people's own thread, its weave and as deep a dye as it takes — Movel3D)
@@ -1115,7 +1116,7 @@
     const fora = [];
     for (const t of pl.list) {
       if (deOutra(t.k)) { const M = COISA(t.k); if (!M) continue; const m = R3.mat(X0 + t.x, Y0 + t.y, Z0 + t.z, t.ry, t.s[0], t.s[1], t.s[2]); let e = Array.from(m.elements); if (t.pre) e = mul4(e, t.pre); e = mul4(e, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, M.o[0], M.o[1], M.o[2], 1]); let g = fora.find(q => q.k === t.k); if (!g) fora.push(g = { k: t.k, M, list: [] }); g.list.push(e); continue; }
-      const base = NAME(t.k); const name = base + (lod && G.MESH3D[base + '@1'] ? '@1' : ''); const parts = G.Mesh3D ? G.Mesh3D.parts(base) : [];
+      const base = NAME(t.molde || t.k); const name = base + (lod && G.MESH3D[base + '@1'] ? '@1' : ''); const parts = G.Mesh3D ? G.Mesh3D.parts(base) : [];
       const m = R3.mat(X0 + t.x, Y0 + t.y, Z0 + t.z, t.ry, t.s[0], t.s[1], t.s[2]); const e0 = Array.from(m.elements); const e = t.pre ? mul4(e0, t.pre) : e0; // (a die on its face: T7)
       for (const pt of parts) { if (!shows(pt, t)) continue; const pp = paintOf(pt, t, W, look); if (!pp) continue; const pat = P[pp[1]] || 0; const key = name + '/' + pt + '/' + pat;
         const lv = pt === 'nv' ? D.levelAt(base, t.st) : null;
@@ -1215,21 +1216,21 @@
     const centro = ponto(0, sobe(0, 0), 0, [0, 127, 0]), A = [], B = [], C = []; for (let i = 0; i < N; i++) { const [x, z] = aro(i), l = Math.hypot(x, z); A.push(ponto(x * 0.6, sobe(x * 0.6, z * 0.6), z * 0.6, [0, 127, 0])); B.push(ponto(x, sobe(x, z), z, [0, 127, 0])); C.push(ponto(x * 1.004, 0, z * 1.004, [Math.round(127 * x / l), 0, Math.round(127 * z / l)])); }
     for (let i = 0; i < N; i++) { const j = (i + 1) % N; idx.push(centro, A[j], A[i], A[i], A[j], B[i], B[i], A[j], B[j], B[i], B[j], C[i], C[i], B[j], C[j]); }
     const b64 = t => { const u = new Uint8Array(t.buffer); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, box = [9, 9, 9, -9, -9, -9]; pos.forEach((v, i) => { box[i % 3] = Math.min(box[i % 3], v); box[i % 3 + 3] = Math.max(box[i % 3 + 3], v); });
-    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), idx: b64(new Uint16Array(idx)), i32: false, parts: [[parte, 0, idx.length]], w, d, h: box[4], lod: 0, anc: [], kind: k, pousa: 'mesa', tecido: 1 }; // (tecido: made here, in no file of the library: the budget's proof, d8, measures it apart)
+    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), col: b64(new Uint8Array(pos.length).fill(255)), idx: b64(new Uint16Array(idx)), i32: false, parts: [[parte, 0, idx.length]], w, d, h: box[4], lod: 0, anc: [], kind: k, pousa: 'mesa', tecido: 1 }; // (tecido: made here, in no file of the library: the budget's proof, d8, measures it apart)
   };
   // (a thing woven here, by our own hand, of sheets: faz(m) lays them — m.pano: a grid of points f(u, v) → [x, y, z], both its faces, its normals its own; m.fita: a strip along a line, so wide —; → its mesh as a pack would bring it)
   D.tece = function (k, faz) {
-    const nome = 'deco-' + k; if (!G.MESH3D || G.MESH3D[nome] || typeof btoa !== 'function') return; const pos = [], nor = [], uv = [], por = new Map();
+    const nome = 'deco-' + k; if (!G.MESH3D || G.MESH3D[nome] || typeof btoa !== 'function') return; const pos = [], nor = [], uv = [], luz = [], por = new Map(); // (luz: the light each point gives itself — a fourth number of f, 0 to 1, the bottom of a fold —; without it a house drew every woven thing black: its material is lit by its points' colours, L-2959b)
     const pano = (parte, nu, nv, f, lados) => { // (lados: 2, both faces — a cloth —; 1, the one its corner turns to)
       const I = por.get(parte) || por.set(parte, []).get(parte), P = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) P.push(f(i / nu, j / nv)); const at = (i, j) => P[Math.max(0, Math.min(nv, j)) * (nu + 1) + Math.max(0, Math.min(nu, i))];
-      for (const s of lados === 1 ? [1] : [1, -1]) { const b = pos.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = at(i + 1, j), c = at(i - 1, j), d = at(i, j + 1), e = at(i, j - 1), U = [0, 1, 2].map(q => a[q] - c[q]), V = [0, 1, 2].map(q => e[q] - d[q]), n = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], l = Math.hypot(...n) || 1, p = at(i, j); pos.push(...p); nor.push(...n.map(q => Math.round(127 * s * q / l))); uv.push(p[0] + p[2], p[1]); }
+      for (const s of lados === 1 ? [1] : [1, -1]) { const b = pos.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = at(i + 1, j), c = at(i - 1, j), d = at(i, j + 1), e = at(i, j - 1), U = [0, 1, 2].map(q => a[q] - c[q]), V = [0, 1, 2].map(q => e[q] - d[q]), n = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], l = Math.hypot(...n) || 1, p = at(i, j), g = Math.round(255 * Math.pow(p[3] === undefined ? 1 : Math.max(0, Math.min(1, p[3])), 1 / 2.2)); pos.push(p[0], p[1], p[2]); luz.push(g, g, g); nor.push(...n.map(q => Math.round(127 * s * q / l))); if (Math.abs(n[1] / l) > 0.8) uv.push(p[0], p[2]); else uv.push(p[0] + p[2], p[1]); } // (its threads along its own sides, in metres: a cloth laid flat has them by the floor's two)
         for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = b + j * (nu + 1) + i, r = q + nu + 1; if (s > 0) I.push(q, r, q + 1, q + 1, r, r + 1); else I.push(q, q + 1, r, q + 1, r + 1, r); } }
     };
     const fita = (parte, L, w, n) => pano(parte, 1, L.length - 1, (u, v) => { const j = Math.round(v * (L.length - 1)), a = L[Math.max(0, j - 1)], c = L[Math.min(L.length - 1, j + 1)], d = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], N = n || [0, 0, 1], t = [d[1] * N[2] - d[2] * N[1], d[2] * N[0] - d[0] * N[2], d[0] * N[1] - d[1] * N[0]], l = Math.hypot(...t) || 1, e = (typeof w === 'function' ? w(v) : w) * (u - 0.5) / l; return [0, 1, 2].map(q => L[j][q] - t[q] * e); });
     const vara = (parte, a, b, r, lados) => pano(parte, lados || 7, 1, (u, v) => { const d = [0, 1, 2].map(q => b[q] - a[q]), l = Math.hypot(...d), e = d.map(q => q / l), x = Math.abs(e[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], s = [e[1] * x[2] - e[2] * x[1], e[2] * x[0] - e[0] * x[2], e[0] * x[1] - e[1] * x[0]], m = Math.hypot(...s), S = s.map(q => q / m), T = [e[1] * S[2] - e[2] * S[1], e[2] * S[0] - e[0] * S[2], e[0] * S[1] - e[1] * S[0]], g = -u * Math.PI * 2, R = typeof r === 'function' ? r(v) : r; return [0, 1, 2].map(q => a[q] + d[q] * v + (S[q] * Math.cos(g) + T[q] * Math.sin(g)) * R); }, 1);
     faz({ pano, fita, vara }); const idx = [], parts = []; for (const [p, I] of por) { parts.push([p, idx.length, I.length]); for (const q of I) idx.push(q); }
     const b64 = t => { const u = new Uint8Array(t.buffer); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, box = [9, 9, 9, -9, -9, -9]; pos.forEach((v, i) => { box[i % 3] = Math.min(box[i % 3], v); box[i % 3 + 3] = Math.max(box[i % 3 + 3], v); });
-    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), idx: b64(new Uint16Array(idx)), i32: false, parts, w: box[3] - box[0], d: box[5] - box[2], h: box[4], lod: 0, anc: [], kind: k, pousa: 'parede', tecido: 1 };
+    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), col: b64(new Uint8Array(luz)), idx: b64(new Uint16Array(idx)), i32: false, parts, w: box[3] - box[0], d: box[5] - box[2], h: box[4], lod: 0, anc: [], kind: k, pousa: 'parede', tecido: 1 };
   };
   // ---- the doubles (D-1107): a thing of a house of power has, beside the workshop's model, its double in the noble pack of the goods — the same
   // thing in the same box, sculpted and painted (js/nobre-bens*.js, arte/nobre/povos/bens.py). The workshop's says where it lies, and is what the plan,
