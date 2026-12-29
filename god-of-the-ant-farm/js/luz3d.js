@@ -86,7 +86,9 @@
     lampadario: { peca: 1, y: 0.02, forca: 0.55, raio: 8, cor: LAMP, tremor: 0.05, chama: 0.15, kind: 'lamparina' }, altar: { peca: 1, y: 0.1, forca: 0.4, raio: 7, cor: HEARTH, tremor: 0.09 },
     // (the stands that are not an oil lamp's: the candle of the north's post, the brazier on the column of the lake)
     'lampadario-vela': { y: 0.045, forca: 0.36, raio: 6, cor: CANDLE, tremor: 0.07, chama: 0.12, kind: 'vela' },
-    'lampadario-brasa': { y: -0.06, forca: 0.6, raio: 8, cor: [1, 0.52, 0.24], tremor: 0.1, chama: 0.3, kind: 'braseira' },
+    // (alto: how high over the foot of its flame its real light stands. In a bowl the flame begins under the rim: its light at the height of a lamp's was four fingers over the clay,
+    // and the bowl's own shade cut the room in two, the arms on the wall in the dark — L-2349b. brasa: the radius of the live coals in the bowl of the furniture's own)
+    'lampadario-brasa': { y: -0.06, alto: 0.34, brasa: 0.135, forca: 0.6, raio: 8, cor: [1, 0.52, 0.24], tremor: 0.1, chama: 0.3, kind: 'braseira' },
     // (the brazier of state of a throne hall, a basin of burning wood: D-1220)
     'braseiro-estado': { peca: 1, y: 0.02, forca: 1.0, raio: 10, cor: [1, 0.56, 0.27], tremor: 0.12, chama: 0.5, kind: 'braseira' },
     // (the decoration's: oleo — its light goes down as the oil does, D-749)
@@ -100,6 +102,8 @@
     braseira: { forca: 0.34, raio: 4, cor: [1, 0.44, 0.19], tremor: 0.05, chama: 0.2, kind: 'braseira' },
   };
   L.LAMPS = LAMPS;
+  // (how high over the foot of a flame its real light stands: its own kind's, or a lamp's — lower in a noble house, whose lamps stand by the walls)
+  L.lume = (s, nobre) => (s && s.alto) || (nobre ? 0.1 : 0.35);
   // (the wide fires — the brazier of state, the round hearth of the first cities, the long one of the north —: not a point but a bed of
   // embers with its tongues over it. r: its radius (a round one), or w and d its sides, as shares of the piece's; y: the embers' top, a share
   // of its height; n and alto: how many tongues and how tall (m); queda and real: how its real light falls and how strong it is — a wide
@@ -118,7 +122,7 @@
       const lp = LAMPS[it.kind]; if (!lp || !lp.peca || !lit) continue;
       // (the stand burns what its people burns in it — its oil, its candle, its embers —, or it is dark: L-2252; the altar's flame as before)
       const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp; const sobe = Number.isFinite(lm.y) ? lm.y : lp.y;
-      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + sobe, z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, sala: it.room, fire: 0, chama: lm.chama || 0, luz: q ? q.luz : it.kind, leito: leito(it, it.h + sobe) });
+      out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + sobe, z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, sala: it.room, fire: 0, chama: lm.chama || 0, alto: lm.alto || 0, brasa: lm.brasa || 0, luz: q ? q.luz : it.kind, leito: leito(it, it.h + sobe) });
     }
     // (the decoration's lamps and candles, P5: in the lot's frame, each with its cause; on the storey whose floor is under it — the flame
     // it is (kind, chama) and its light (luz) the G.Luz3D.LAMPS's, D-1012)
