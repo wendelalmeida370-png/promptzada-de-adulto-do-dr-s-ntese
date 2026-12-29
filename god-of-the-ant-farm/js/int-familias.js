@@ -196,6 +196,7 @@
     let side = null;
     if (H === 'anexo') { const aw = P.rr(0.95, 1.2); side = P.chance(0.5) ? 'esquerda' : 'direita'; if (side === 'esquerda') sh[0] += aw; else sh[2] -= aw; }
     let porch = 0; if (V === 'esteios') { porch = P.rr(1.15, 1.35); sh[3] -= porch; }
+    const comp = In.CASA.sobe(rec, H, V); if (comp) sh = In.CASA.casca(sh, floors > 1 ? [t, Math.min(t, floors > 2 ? 0.24 : 0.18)] : [t]); // (a house laid by the account of its door: int-casas.js)
     const two = floors >= 2; const h1 = tr.h1 || 2.3;
     const sunk = V === 'funda' ? -P.rr(0.6, 0.8) : 0, raised = V === 'esteios' ? P.rr(1.3, 1.55) : 0; const y0 = sunk || raised;
     // (a sunken floor: its walls stand 2 m over the ground outside, for a way in one walks through from the street)
@@ -244,13 +245,16 @@
     if (two) { top = upperShell(P, y0 + h0 + 0.2, h1, floors); lvT = floors - 1; }
     if (cellar) P.level(-1, -2.1, 1.9, 'porao', I); // (under a corner of the house: the inside chooses which)
     if (topK === 'jirau') loftShell(P, top, lvT);
-    if (topK === 'terraco' || topK === 'quarto') terraceShell(P, top, topK === 'quarto', lvT);
+    // (a house laid by the account of its door — int-casas.js —: the room on the roof stands off the side its ladder comes up by: the door's own, or, over a storey, the far one)
+    const naPorta = P.entrance.u < (I[0] + I[2]) / 2; const casa = comp ? { sub: comp, I, top, lvT, floors, q: !!(SV && SV.q), topo: topK && topK !== 'terreo' ? topK : null, adega: cellar, need } : null;
+    if (topK === 'terraco' || topK === 'quarto') terraceShell(P, top, topK === 'quarto', lvT, comp ? naPorta === (comp !== 'lanco') : undefined);
     // ---- the steps from the ground: up to the porch on stilts, down into the sunken floor (seen from the street) ----
     if (V === 'esteios') { const fv = round ? P.shell.cv + P.shell.rad : P.shell.r[3]; const e = P.entrance; const w = 0.95; P.stair('degraus', -1, 0, [e.u - w / 2, fv + 0.02, e.u + w / 2, fv + porch], 0, -1); }
     if (V === 'funda') { const e = P.entrance; const w = Math.max(0.9, e.w + 0.05); const v1 = I[3]; const r = [e.u - w / 2, v1 - 0.8, e.u + w / 2, v1]; P.stair('degraus', -1, 0, r, 0, -1); P.zones.push({ lv: 0, r: [r[0] - 0.1, r[1] - 0.25, r[2] + 0.1, r[3]] }); }
-    windows(P, round);
+    if (casa) In.CASA.janelas(P, casa); else windows(P, round);
     if (P.inside()) return; yield;
-    // ======== the inside: each attempt's own dice ========
+    // ======== the inside: the picture of the door first; where a house does not hold it, or a plan that has none, each attempt's own dice ========
+    if (casa && !P.attempt) { yield* In.CASA.compor(P, casa); return; }
     const rooms = {};
     if (round) { const ri = S.rad - t; rooms.lar = P.room(0, 'lar', [S.cu - ri, S.cv - ri, S.cu + ri, S.cv + ri], 0, [S.cu, S.cv, ri]); }
     else rooms.lar = P.room(0, 'lar', I);
@@ -449,12 +453,12 @@
   }
   // the roof made a terrace, as the shell has it: the parapet round it; maybe a room on it, roofed with reed — its walls and
   // its door are seen from the street
-  function terraceShell(P, I, withRoom, lvB) {
+  function terraceShell(P, I, withRoom, lvB, lado) { // (lado: the strip of open roof at the left, where the house says which)
     const S = P.shell; if (S.kind === 'round') { P.errs.push('terraço numa cabana redonda'); return; } const lvR = lvB + 1;
     const sh = S.r; const e = 0.14; const T = [sh[0] + e, sh[1] + e, sh[2] - e, sh[3] - e];
     P.level(lvR, S.eave + 0.25, 2.2, 'terraco', T);
     P.walls4(lvR, [sh[0] + 0.07, sh[1] + 0.07, sh[2] - 0.07, sh[3] - 0.07], 0.14, 0.9, 1, 'parapeito');
-    const left = P.chance(0.5); P.terr = { T, lvR, left, room: null };
+    const sorte = P.chance(0.5), left = lado === undefined ? sorte : lado; P.terr = { T, lvR, left, room: null };
     if (withRoom) {
       // (a room on the roof, its low walls and a roof of reed and palm: where the household sleeps in the cold months)
       const rw = Math.min(T[2] - T[0] - 0.95, P.rr(2.05, 2.35)), rd = Math.min(T[3] - T[1] - 1.0, P.rr(2.15, 2.4));

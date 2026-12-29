@@ -28,7 +28,12 @@
 //     (lv + 1), topo what is asked of its top (In.HOME.ladderAt),
 //     jir where the loft begins (In.jirauDe(depth)): the same jir
 //     and subida P.janelas was asked with; lugares, casais: how many
-//     sleep in this very room by night, where it is the only one.
+//     sleep in this very room by night, where it is the only one;
+//     receita(q, 0, sobe) a list of pieces of the recipe's own in
+//     place of the people's, in the same words (RECEITA below) — the
+//     tight hut's, the shack's: int-casas.js —, sobe the way up as
+//     the people's lists have it; parede the wall over its piece, as
+//     PAREDE has them, or 0: none.
 //     The first piece is the people's own, in the door's line; then
 //     the way up, then the others by the walls, each at the first
 //     place that takes it — its floor, its places of use, the ways
@@ -309,9 +314,10 @@
 
     quadro(povo, subida, o) {
       o = o || {}; const lv = o.lv || 0, room = o.room !== undefined ? o.room : (this.rooms.find(m => m.lv === lv) || {}).id, R = this.rooms[room]; if (!R || R.circ || !this.entrance) return null;
-      const q = this._conta(povo, subida, o, lv, R.r), faz = RECEITA[q.povo], vaos = this._vaos(q, lv, R.r), l = subidaDe(q), lados = l ? [l, l === 'E' ? 'D' : 'E'].concat(q.sub === 'jirau' ? ['M'] : []) : [''], era = this.umAnel, f0 = this._foto(); this.naoCabe = ''; this._longe = -1;
+      const q = this._conta(povo, subida, o, lv, R.r), sua = o.receita, faz = sua ? (q, n) => sua(q, n, sobe(q)) : RECEITA[q.povo], vaos = this._vaos(q, lv, R.r), l = subidaDe(q), lados = l ? [l, l === 'E' ? 'D' : 'E'].concat(q.sub === 'jirau' ? ['M'] : []) : [''], era = this.umAnel, f0 = this._foto(); this.naoCabe = ''; this._longe = -1;
       this.umAnel = q.flip ? 2 : 1; let melhor = null; // (the walk from the street, and the body's places, asked as of the plan made — walks, bodyFits —; 2: in the mirror)
-      for (let nivel = 0; nivel < (NIVEIS[q.povo] || 1); nivel++) for (const [vez, t] of TENTATIVAS.entries()) {
+      q.parede = o.parede;
+      for (let nivel = 0; nivel < (sua ? 1 : NIVEIS[q.povo] || 1); nivel++) for (const [vez, t] of TENTATIVAS.entries()) {
         q.justo = t.justo; const T = faz(q, nivel), mm = T.findIndex(p => p.mesa); if (mm < 0 ? t.mesa === 0 && (t.tudo || t.largo < 99) : false) continue; if (!t.tudo && t.justo && !T.some(p => p.op)) continue; // (the same try as one before it)
         if (!t.mesa && mm > 0) T.splice(T.findIndex(p => p.subida) + 1, 0, T.splice(mm, 1)[0]);
         // (by the side the door says, and — where from there the eye loses the people's piece or the sign, a window stands behind what goes up, or fewer than asked sleep in
@@ -403,7 +409,7 @@
         for (const [x, f, peso] of [[W - 0.08, 'W', 0.8], [0, 'E', 0.3]]) { for (const w of [1.0, 0.9, 0.8]) for (const y of seq(r3(D - w - 0.05), 0.5, -0.1)) if (tenta([x, y, 0.08, w, f], peso)) return m; if (m && m.n >= 0.4) return m; }
         return m;
       };
-      const [kp, C] = PAREDE[q.povo] ? PAREDE[q.povo](q, h) : ['', []]; let a = null;
+      const pq = q.parede === undefined ? PAREDE[q.povo] : q.parede, [kp, C] = pq ? pq(q, h) : ['', []]; let a = null;
       for (const c of C) { const L = livre(kp, c); if (!L) continue; const s = sinalDe(c), n = s ? s.n : 0; if (!a || n > a.n + 0.1) a = { c, L, s, n }; if (n >= 0.75) break; }
       if (!a) { const s = sinalDe(null); a = { c: null, s, n: s ? s.n : 0 }; }
       const parede = a.c ? pende(kp, a.c, a.L, kp === 'quadro-larario' ? { frente: h[4] === 'S' ? h[3] : h[2] } : null) : null, sinal = a.s ? pende('parede-oficio', a.s.c, a.s.L) : null;
