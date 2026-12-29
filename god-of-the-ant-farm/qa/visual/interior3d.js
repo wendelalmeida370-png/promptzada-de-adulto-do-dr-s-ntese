@@ -115,7 +115,8 @@ function placed(g, at, yaw, pitch) {
 
 // ------------------------------ the buildings ------------------------------
 // (a ruin keeps its old drawing: its plan's rubble is not drawn — Build3D.shellOf and the inside drawn round the body leave it)
-const list = [...S.buildings.values()].filter(b => b.built && b.type !== 'ruin' && In.has(b)).sort((a, b) => a.id - b.id);
+const TIPOS = process.env.TIPOS ? process.env.TIPOS.split(',') : null; // (TIPOS=banhos,house: only these buildings, for a quick look)
+const list = [...S.buildings.values()].filter(b => b.built && b.type !== 'ruin' && In.has(b) && (!TIPOS || TIPOS.includes(b.type))).sort((a, b) => a.id - b.id);
 // (a round hut: the hut of a people that builds them round, laid out in that family — the world's huts are square)
 const roundPlans = [];
 // (the record of a lot of the world, as a hut of a people that builds round huts: the plan of that family on it)
@@ -194,6 +195,10 @@ for (const [b, plan, own] of jobs) {
   if (!ex) { bad.out.push(`${tag}: sem lado de fora`); continue; }
   const cutAt = q => ex.cuts.some(c => q[0] > c[0] && q[0] < c[3] && q[1] > c[1] && q[1] < c[4] && q[2] > c[2] && q[2] < c[5]);
   const TX = tris([ex.solid], true); const TA = T3L.concat(TX), TA0 = T3.concat(TX);
+  // (looked up at from the room, the smoke's mouth is open: there the game puts the town's copy of the roof aside — the boca.cuts of B3's open inside, the same box —, and what one sees is the shaft and its cap, a part of the inside's own)
+  const bocas = out.boca && !out.boca.empty ? G.Luz3D.fumeiro(plan).map(m => [X0 + m.r[0], Y0 + m.y - 0.1, Z0 + m.r[1], X0 + m.r[2], Y0 + m.yc + 0.6, Z0 + m.r[3]]) : [], TB = bocas.length ? T3L.concat(tris([out.boca])) : null;
+  const naBoca = q => cutAt(q) || bocas.some(c => q[0] > c[0] && q[0] < c[3] && q[1] > c[1] && q[1] < c[4] && q[2] > c[2] && q[2] < c[5]);
+  const acima = O => { if (!bocas.some(c => O[0] > c[0] && O[0] < c[3] && O[2] > c[2] && O[2] < c[5])) return cast(TA, O, [0, 1, 0], 30, cutAt); const a = cast(TB, O, [0, 1, 0], 30), f = cast(TX, O, [0, 1, 0], 30, naBoca); return a && (!f || a.t <= f.t) ? a : f; };
   // (a court an upper storey covers — the plan's own: the shell opens it to the sky, the storey over it has floor there)
   const sh0 = plan.shell; const covered = sh0.court && plan.levels.some(l => l.lv > 0 && l.area && l.area[0] < sh0.court[2] && l.area[2] > sh0.court[0] && l.area[1] < sh0.court[3] && l.area[3] > sh0.court[1] && plan.grid.lv[l.lv] && (() => { const g = plan.grid.lv[l.lv], n2 = plan.grid.n, c2 = plan.grid.cs; for (let z = 0; z < n2; z++) for (let x = 0; x < n2; x++) { const px = (x + 0.5) * c2, pz = (z + 0.5) * c2; if (px > sh0.court[0] && px < sh0.court[2] && pz > sh0.court[1] && pz < sh0.court[3] && g[z * n2 + x] === CELL.FLOOR) return true; } return false; })());
   if (covered) found.push(`${tag} pátio coberto: a casca o abre ao céu (court), mas um piso de cima tem chão sobre ele`);
@@ -318,7 +323,7 @@ for (const [b, plan, own] of jobs) {
       if (covered && x > sh0.court[0] - 0.3 && x < sh0.court[2] + 0.3 && z > sh0.court[1] - 0.3 && z < sh0.court[3] + 0.3) continue; // (the plan's: counted apart)
       if (overs.length) continue; // (under a piece hung on the wall — a shelf, the pegs, the keys —: the piece, not the ceiling)
       // (as high as a temple of 8 tiles goes: the Roman's ceiling 15.6 m over its nave, under its ridge — at 14 m it was the sky)
-      nCeil++; const top = cast(TA, W3([x, fy + from, z]), [0, 1, 0], 30, cutAt);
+      nCeil++; const top = acima(W3([x, fy + from, z]));
       const need = low ? 0.1 : 1.75;
       if (!top || !top.front || top.t + from < need) bad.ceil.push(`${tag} piso ${l.lv} (${l.kind}) em ${x.toFixed(2)},${z.toFixed(2)}: ${top ? 'teto a ' + (top.t + 0.3).toFixed(2) + ' m' + (top.front ? '' : ' (avesso)') : 'céu aberto'}`);
     }

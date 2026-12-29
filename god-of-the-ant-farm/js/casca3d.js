@@ -74,6 +74,15 @@
     romano: { passo: 0.6, r: [0.045, 0.045], cor: [104, 80, 56], esquadria: 1, sobre: 'tábuas' }, grego: { passo: 0.46, r: [0.06, 0.042], cor: [110, 88, 66], sobre: 'canas e barro' }, egipcio: { passo: 0.62, r: [0.075, 0.07], cor: [136, 112, 82], sobre: 'talos de palmeira e esteira' },
     asteca: { passo: 0.21, r: [0.032, 0.028], cor: [72, 58, 48], sobre: 'varas' }, nordico: { passo: 0.7, r: [0.065, 0.06], cor: [86, 70, 55], sobre: 'casca de bétula, por baixo da turfa' }, classico: { passo: 0.5, r: [0.058, 0.046], cor: [116, 94, 70], sobre: 'juncos e barro' },
   };
+  // the frame of a door or a window, seen from the room (§5.4), as each people closes a hole in its wall: w how wide its sides, d how far they stand out of the wall, h how high its lintel, sobra how far this goes past them, all in metres; cor its colour — null, the
+  // wall's own: the lime the palm raised round the hole —; de, the stuff it is of; tinta: painted, and the years take the paint; gola: the small moulding over it, of who can. (the Roman's painted boards; the lintel with ears of the Greek's; the red ochre round
+  // a door of the Nile; the red the Aztec's line runs into; the north's timbers as the axe left them). In a shack, the poles at hand. Nothing of a frame goes further than 0.16 from its hole: what hangs on a wall begins there
+  C.MOLDURA = {
+    romano: { w: 0.085, d: 0.04, h: 0.1, sobra: 0.03, cor: [118, 62, 46], de: 'jamb', tinta: 1, gola: [0.035, 0.065] }, grego: { w: 0.072, d: 0.035, h: 0.1, sobra: 0.055, cor: [138, 98, 64], de: 'jamb', tinta: 1, gola: [0.03, 0.055] },
+    egipcio: { w: 0.105, d: 0.028, h: 0.15, sobra: 0, cor: [156, 86, 60], de: 'stucco', tinta: 1, gola: [0.05, 0.07] }, asteca: { w: 0.105, d: 0.022, h: 0.12, sobra: 0.05, cor: [146, 62, 48], de: 'stucco', tinta: 1 },
+    nordico: { w: 0.1, d: 0.055, h: 0.13, sobra: 0.055, cor: [92, 74, 58], de: 'jamb' }, classico: { w: 0.1, d: 0.03, h: 0.1, sobra: 0, cor: null },
+  };
+  C.VARA = [122, 98, 70]; // (a pole with its bark off, round a hole of a shack)
   C.TERRA = [150, 124, 97]; // (the earth of a floor: every people's own colour multiplies it — Build3D's FLOOR)
   const ALTO = st => { const z = C.PAREDE[st].zonas; return z[z.length - 1][2]; };
   C.cor = (st, trato) => (trato === 0 ? C.BARRACO : 0)[st in C.PAREDE ? st : 'classico'] ? C.BARRACO[st in C.PAREDE ? st : 'classico'][1] : ALTO(st in C.PAREDE ? st : 'classico');

@@ -413,8 +413,14 @@ float m3scale(float p) {
   // The box of a noble wall cut whole, the last ones — from uEyeF on —, weaves only what is near the eye: a bench along the far end of
   // it stands as it is, L-2635)
   const KEEP_N = 4;
+  // (and what stands out of a wall — the frame of a hole, its sill, the poles of a shack: the only planed wood, stucco and bark of an inside's shell — goes with its wall: the box of a wall ends 4 cm before its face, and a sill a hand deep hung in the air
+  // before the eye. M3SAI: the shell's own material, whose vPat says what a point is of)
   const EYEFRAG = `#ifdef M3EYE
-  for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) discard; }
+  vec3 eS = vec3(0.0);
+  #ifdef M3SAI
+  { float eP = floor(vPat + 0.5); if (eP == ${PAT.bark}.0 || eP == ${PAT.jamb}.0 || eP == ${PAT.jambX}.0 || eP == ${PAT.jambZ}.0 || eP == ${PAT.stucco}.0) eS = vec3(0.17, 0.0, 0.17); }
+  #endif
+  for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i] - eS, eb = uEyeB[i] + eS; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) discard; }
   #endif
   #ifdef M3FADE
   { float fD = distance(vPP, cameraPosition), fK = 1.0; for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; bool fN = i >= uEyeF; if (fN && fD > 2.4) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) { fK = smoothstep(1.0, 2.4, fD) * (fN ? 1.0 : 0.4); break; } }
@@ -464,7 +470,7 @@ float m3scale(float p) {
 `);
       if (G.Ground3D.hiU) Object.assign(sh.uniforms, G.Ground3D.hiU());
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN; uniform int uEyeF;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Casca3D ? G.Casca3D.glsl() : '', G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
-        .replace('#include <clipping_planes_fragment>', CUTFRAG + EYEFRAG + '#include <clipping_planes_fragment>').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        .replace('#include <clipping_planes_fragment>', CUTFRAG + '#define M3SAI\n' + EYEFRAG + '#include <clipping_planes_fragment>').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float pp = vPat > 8388607.0 ? vPat : floor(vPat + 0.5); // (over 2^23 a half added to an odd number rounds to the even one beside it: the anchor of a frieze stood 2 cm off — L-2940)
         #ifdef M3SPEC
         float m3shin = shininess; float hSpec = 1.0; // (the sheen's sharpness and strength: the high pictures' roughness sets them — P8)
@@ -3573,12 +3579,26 @@ float m3scale(float p) {
         K.quad(P(h0, ya, o), P(h1, ya, o), P(h1, ya, ob), P(h0, ya, ob), col, UP); K.quad(P(h0, yb, o), P(h1, yb, o), P(h1, yb, ob), P(h0, yb, ob), dim(col, 0.85), DOWN); }
       K.quad(P(0, H, -t / 2), P(L, H, -t / 2), P(L, H, t / 2), P(0, H, t / 2), col, UP);
     });
-    // (the frames round the openings, on the inside: jambs and a lintel of the people's wood; a door's threshold)
+    // (the frames round the openings, on the inside: a home's as its people makes them — molduras —; elsewhere, jambs and a lintel of the people's wood; a door's threshold; the sill of a home's window a hand deep, to put a thing on: §5.4)
+    const C0 = LAR[K.b.type] ? cascaOf(K) : null; if (C0) molduras(K, P, holes, sg, { L, H, t, ry, pat, col }, C0);
     if (sg) K.as('jamb', () => { const o = sg * (t / 2 + 0.02);
       for (const h of holes) { const h0 = h.at - h.w / 2, h1 = h.at + h.w / 2, ya = h.sill, yb = h.sill + h.h;
-        for (const e of [h0 - 0.04, h1 + 0.04]) { const c = P(e, ya, o); K.box(c[0], c[1], c[2], 0.08, yb - ya + 0.08, 0.04, IDARK, ry); }
-        if (yb + 0.08 < H) { const c = P(h.at, yb, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.16, 0.08, 0.04, IDARK, ry); }
-        if (ya <= 0.001) { const c = P(h.at, FLOOR_UP, 0); K.box(c[0], c[1], c[2], h1 - h0, 0.02, t, IDARK, ry); } else { const f = LAR[K.b.type] && cascaOf(K) ? 0.17 : 0.08, c = P(h.at, ya - 0.04, sg * (t / 2 - 0.02 + f / 2)); K.box(c[0], c[1], c[2], h1 - h0 + 0.12, 0.04, f, IWOOD, ry); } } }); // (a home's window has a sill to put a thing on, a hand deep: §5.4)
+        if (!C0) for (const e of [h0 - 0.04, h1 + 0.04]) { const c = P(e, ya, o); K.box(c[0], c[1], c[2], 0.08, yb - ya + 0.08, 0.04, IDARK, ry); }
+        if (!C0 && yb + 0.08 < H) { const c = P(h.at, yb, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.16, 0.08, 0.04, IDARK, ry); }
+        if (ya <= 0.001) { const c = P(h.at, FLOOR_UP, 0); K.box(c[0], c[1], c[2], h1 - h0, 0.02, t, IDARK, ry); } else { const cal = C0 && C0.trato && K.st !== 'nordico' && K.st !== 'romano', f = C0 && C0.trato ? 0.17 : 0.08, c = P(h.at, ya - 0.04, sg * (t / 2 - 0.02 + f / 2)); K.as(cal ? 'stucco' : 'jamb', () => K.box(c[0], c[1], c[2], h1 - h0 + 0.12, 0.04, f, cal ? col : IWOOD, ry)); } } });
+  }
+  // (the frame of each opening of a home's wall, on the side of the room — on both, of a wall between two, where it has the place —: G.Casca3D.MOLDURA)
+  function molduras(K, P, holes, sg, w, C0) {
+    const { L, H, t, ry, pat, col } = w, M = C0.trato ? G.Casca3D.MOLDURA[K.st] || G.Casca3D.MOLDURA.classico : null; if (!sg && !K.fine) return; const cor = !M || !M.cor ? col : M.tinta ? pinta(K, M.cor, M.de === 'stucco' ? col : null) : M.cor;
+    for (const h of holes) { const h0 = h.at - h.w / 2, h1 = h.at + h.w / 2, ya = h.sill, yb = h.sill + h.h; if (!sg && (!M || h0 < M.w + 0.03 || h1 > L - M.w - 0.03)) continue;
+      for (const sd of sg ? [sg] : [-1, 1]) {
+        if (!M) { const o = sd * (t / 2 + 0.01), v = k => K.hv(780 + Math.round(h.at * 9) + k), r = 0.03 + 0.008 * v(0); K.as('bark', () => { // (three poles, no two alike, the one across tied over the others)
+          for (const [s, k] of [[h0 - 0.035, 1], [h1 + 0.035, 2]]) K.log(P(s + (v(k) - 0.5) * 0.02, ya, o), P(s + (v(k + 2) - 0.5) * 0.03, Math.min(H, yb + 0.1), o), r, dim(G.Casca3D.VARA, 0.86 + 0.24 * v(k + 4)));
+          if (yb + 0.1 < H) K.log(P(h0 - 0.1 - 0.05 * v(5), yb + 0.03 + 0.02 * v(6), o + sd * 0.03), P(h1 + 0.1 + 0.05 * v(7), yb + 0.03 + 0.02 * v(8), o + sd * 0.03), r + 0.004, G.Casca3D.VARA); }); continue; }
+        const o = sd * (t / 2 + M.d / 2), ht = Math.min(M.h, H - yb); K.as(M.cor ? M.de : pat, () => {
+          for (const e of [h0 - M.w / 2, h1 + M.w / 2]) { const c = P(e, ya, o); K.box(c[0], c[1], c[2], M.w, yb - ya, M.d, cor, ry); }
+          if (ht < 0.03) return; const c = P(h.at, yb, o), lg = h1 - h0 + 2 * (M.w + M.sobra); K.box(c[0], c[1], c[2], lg, ht, M.d + (M.sobra ? 0.006 : 0), cor, ry);
+          if (M.gola && C0.trato > 1 && K.fine && yb + ht + M.gola[0] < H) { const q = P(h.at, yb + ht, sd * (t / 2 + M.gola[1] / 2)); K.box(q[0], q[1], q[2], lg + 0.05, M.gola[0], M.gola[1], dim(cor, 1.08), ry); } }); } }
   }
   // the rooms of the first cities have no sharp corner: their lime is put on by the palm, and the palm goes round (the houses' contract, §5.4: a radius of 0.30). Where two whole walls of a room meet, with nothing cut into either so near —
   // a door's frame, a window, a niche: rounder than what is left there, or not at all —, a quarter of a round from the floor to the walls' top
@@ -4646,7 +4666,7 @@ float m3scale(float p) {
   }
   // (the paint of a home's posts, frames, shutters and leaf: fresh where its street is kept, gone back to its grey wood where nobody cares for it, and thinner from the start where the family has little — G.Atmos.wear and .rich: D-1539)
   const PAU = [152, 138, 118], TINTA = [0, 0.14, 0.34, 0.56];
-  function pinta(K, col) { const C0 = K.b && LAR[K.b.type] ? cascaOf(K) : null; return C0 ? mixc(col, PAU, TINTA[C0.gasto] + (C0.trato === 1 ? 0.14 : 0)) : col; }
+  function pinta(K, col, sob) { const C0 = K.b && LAR[K.b.type] ? cascaOf(K) : null; return C0 ? mixc(col, sob || PAU, TINTA[C0.gasto] + (C0.trato === 1 ? 0.14 : 0)) : col; } // (sob: what shows under the paint where it goes — a wood's grey, a wall's lime)
   // (what nobody mends, on the worst of the streets and there in some houses only, by their id: a shutter gone, a board gone from a wall of planks, a prop against a side)
   const largada = (K, k) => { const C0 = LAR[K.b.type] && K.b.built ? cascaOf(K) : null; return !!C0 && C0.gasto >= 3 && C0.trato < 3 && K.hv(k) < 0.4; };
   // (the prop: a raking pole flat along a side without a street door, from its block on the ground to a pad of plank on the wall — the lot leaves a hand
