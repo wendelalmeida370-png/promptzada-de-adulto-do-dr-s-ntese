@@ -1,0 +1,64 @@
+// casca-povo: a casca de um prédio pela mão do seu povo (os interiores 3, a onda B, a frente B4 — D-1530 a D-1539): a parede, o chão batido e o teto por
+// baixo do G.Casca3D, postos pelo Build3D — em Node, sem placa (qa/visual/tres-node.js: a geometria que o jogo faz), num mundo pronto e nas casas das
+// provas (qa/casa-prova.js):
+//   c1 o código: tudo o que uma parede diz volta igual do número, exato num float de 32 bits, e nenhum cai no dos frisos, das portas nem das rodas
+//   c2 seis povos, seis paredes: entre dois quaisquer, a 0,40, 1,00, 1,50 ou 2,00 m do chão, uma cor que se distingue (ΔE de 12 ou mais) — «três dos
+//      seis eram a mesma sala, branco por cima de vermelho» (L-2904q) —, e a de quem nada tem também é de cada um
+//   c3 toda parede de dentro é da mão do seu povo, também a de barro, a da cabana redonda e a do barraco: nenhuma com a fotografia do reboco (o
+//      'caiado', a mesma mancha em toda parede), nem com as tábuas cor de laranja de uma largura só; o povo é o da casa, a bolsa a do G.Atmos.rich, e o
+//      chão de onde a barra se mede é o do andar (±4 cm)
+//   c4 o chão batido de uma casa é o da mesma mão, nunca a fotografia da terra com riscos
+//   c5 o que custa: a casca de uma casa até 6 mil triângulos (o contrato, §5.5), e a parede não gasta um com a barra
+//   c6 o texto do sombreador: chaves e parênteses fechados, cada pedaço em linha nova, os seis povos em cada tabela
+//   c7 a rua: a cal comida só na casa caiada de quem ninguém cuida (G.Atmos.wear) e nunca na rica; o tijolo que a obra levou (b.brick) à vista na
+//      casa que o pôde pagar, e nenhum tijolo onde a obra não o levou; o barraco, na rua, da mesma coisa que por dentro
+//   node qa/casca-povo.js [mundo]          (ONLY=c1,c2: só estes; segundos, e cerca de um minuto o c3)
+'use strict';
+const path = require('path'); const T = require(path.join(__dirname, 'visual', 'tres-node.js')); const { G, M } = T.load(); const MUNDO = process.argv[2] || 'cidade'; M.pronto(MUNDO);
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), want = k => !ONLY.length || ONLY.includes(k); const fails = []; const ok = (n, c, i) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | casca-povo ${n} | ${i}`); if (!c) fails.push(n); };
+const CA = G.Casca3D, B3 = G.Build3D, In = G.Interiors, Sp = G.Space, P = B3.PAT, UP = 0.012;
+const lab = c => { const f = v => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116), l = c.map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); const X = f((0.4124 * l[0] + 0.3576 * l[1] + 0.1805 * l[2]) / 0.9505), Y = f(0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]), Z = f((0.0193 * l[0] + 0.1192 * l[1] + 0.9505 * l[2]) / 1.089); return [116 * Y - 16, 500 * (X - Y), 200 * (Y - Z)]; };
+const dE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+
+if (want('c1')) { const mal = []; let n = 0; for (const st of CA.POVOS) for (let t = 0; t < 4; t++) for (let g = 0; g < 4; g++) for (const m of [0, 3, 7]) for (const h of [0, 1.9, 2.1, 2.5, 3.3, 5]) for (const y0 of [-1.3, 0, 0.512, 2.9, 7.99, 41.37]) { n++;
+    const q = CA.parede(st, { y0, h, trato: t, gasto: g, mao: m }), r = CA.le(q); if (Math.fround(q) !== q || q >= 16777216 || q < CA.BASE) mal.push('não é exato: ' + q); if (r.que !== 'parede' || r.povo !== st || r.trato !== t || r.gasto !== g || r.mao !== m || (h > 0) !== (r.h > 0) || (h > 0 && h < 5 && Math.abs(r.h - h) > 0.12)) mal.push(JSON.stringify([st, t, g, m, h, r]));
+    const d = ((r.y0 - y0) % 8 + 12) % 8 - 4; if (Math.abs(d) > 0.021) mal.push(`o chão a ${y0} volta ${r.y0}`); }
+  const te = CA.le(CA.teto('asteca', { ao: 1, trato: 2, gasto: 1, mao: 5 })), ch = CA.le(CA.chao({ gasto: 2, mao: 6 })); if (te.que !== 'teto' || te.povo !== 'asteca' || !te.ao || te.mao !== 5) mal.push('o teto'); if (ch.que !== 'chao' || ch.gasto !== 2 || ch.mao !== 6) mal.push('o chão'); if (CA.BASE < 8388608 + 4194304) mal.push('a base cai nos frisos'); ok('c1 o código de uma parede vai e volta', !mal.length, `${n} paredes${mal.length ? '; ' + mal.slice(0, 4).join('; ') : ''}`); }
+
+if (want('c2')) { const em = (st, y) => { const Z = CA.PAREDE[st].zonas; for (const z of Z) if (z[3] === undefined || y < z[3]) return z[2]; return Z[Z.length - 1][2]; }, H = [0.4, 1, 1.5, 2], mal = [], L = []; for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const a = CA.POVOS[i], b = CA.POVOS[j], d = Math.max(...H.map(y => dE(em(a, y), em(b, y)))), q = dE(CA.BARRACO[a][1], CA.BARRACO[b][1]); L.push(d); if (d < 12) mal.push(`${a} e ${b}: ${d.toFixed(1)}`); if (CA.BARRACO[a][0] === CA.BARRACO[b][0]) mal.push(`o barraco ${a} é o ${b}: ${q.toFixed(1)}`); }
+  ok('c2 seis povos, seis paredes', !mal.length, `15 pares, o mais parecido a ΔE ${Math.min(...L).toFixed(1)}${mal.length ? '; ' + mal.join('; ') : ''}`); }
+
+const NOBRE = { palacio: 1, paco: 1, grande_palacio: 1, palacio_colossal: 1, temple: 1, biblioteca: 1, banhos: 1, administracao: 1, coletoria: 1 }, CASA = { hut: 1, house: 1, sobrado: 1, barraco: 1, insula: 1 };
+if (want('c3') || want('c4') || want('c5')) {
+  const C = require(path.join(__dirname, 'casa-prova.js'))(G), alvo = [], por = {}; for (const b of G.S.buildings.values()) { if (!b.built || b.type === 'ruin' || NOBRE[b.type] || !In.has(b)) continue; const k = b.type + ':' + b.style; if ((por[k] = (por[k] || 0) + 1) > (CASA[b.type] ? 6 : 1)) continue; const p = Sp.planNow(b); if (p && p.ok && p.shell && p.shell.kind !== 'aberta') alvo.push([b, p]); }
+  for (const povo of CA.POVOS) for (const t of ['house', 'barraco']) { const b = C.lote({ povo, t, x: 8, y: 8, n: 1 }), p = C.planta({ povo, t, W: 3.4, D: 3.6, u: 1.1, dw: 0.95, sub: 'terreo', n: 1, casais: 1, lugares: 4 }, b); if (p && p.shell) alvo.push([b, p]); }
+  const m3 = [], m4 = [], m5 = [], cont = {}; let nT = 0, max = 0, qual = '', par = 0; const tipos = {};
+  for (const [b, p] of alvo) { const out = B3.interior(p, b, { fine: true }); if (!out) continue; const tag = `${b.type}#${b.id}(${b.style})`, st0 = b.style || 'classico', rico = b.type === 'barraco' ? 0 : 1 + G.clamp((G.Atmos.rich(b) | 0), 0, 2), y0 = Sp.plinth ? Sp.plinth(b).y0 : 0; tipos[b.type] = (tipos[b.type] || 0) + 1; nT++;
+    const mine = {}; for (const id in out.item) { const [lv, a, z] = out.item[id]; (mine[lv] = mine[lv] || []).push([a, z]); } let tri = 0; const vis = new Set();
+    for (const k in out.lv) { const g = out.lv[k], q = g.q || [], its = mine[k] || []; for (let i = 0; i < q.length; i += 3) { if (its.some(([a, z]) => i >= a && i < z)) continue; tri++; const ny = g.n[i * 3 + 1], pp = q[i];
+        if (Math.abs(ny) < 0.1 && (pp === P.caiado || pp === P.plankV)) { vis.add('a fotografia do reboco ou as tábuas de uma largura só'); continue; } if (ny > 0.9 && pp === P.terra) m4.push(tag); if (!CA.e(pp)) continue; const r = CA.le(pp); if (r.que !== 'parede') continue; par++;
+        cont[r.povo + r.trato] = (cont[r.povo + r.trato] || 0) + 1; if (r.trato !== rico && !(rico > 1 && r.trato === 1)) vis.add(`a bolsa ${r.trato}, e a casa é ${rico}`); if (r.povo !== st0 && !(st0 === 'nordico' && r.povo === 'classico') && r.povo !== 'nordico') vis.add('a parede de outro povo: ' + r.povo);
+        if (r.h && Math.abs(ny) < 0.1) { const l = p.levels.find(l => { const d = ((y0 + l.y + UP - r.y0) % 8 + 12) % 8 - 4; return Math.abs(d) < 0.05; }); if (!l) vis.add(`a barra medida de um chão que não há (${r.y0.toFixed(2)})`); } } }
+    if (vis.size) m3.push(`${tag}: ${[...vis].join(', ')}`); if (CASA[b.type] && b.type !== 'insula') { if (tri > max) { max = tri; qual = tag; } if (tri > 6000) m5.push(`${tag}: ${tri}`); } }
+  if (want('c3')) ok('c3 toda parede de dentro é da mão do seu povo', nT > 30 && par > 1000 && !m3.length, `${nT} prédios (${Object.entries(tipos).map(e => e.join(' ')).join(', ')}), ${par} triângulos de parede; ${Object.keys(cont).length} mãos${m3.length ? '; ' + m3.length + ': ' + m3.slice(0, 6).join('; ') : ''}`);
+  if (want('c4')) ok('c4 o chão batido é o da mesma mão', !m4.length, m4.length ? [...new Set(m4)].slice(0, 6).join(', ') : `nenhum dos ${nT} com a fotografia da terra`);
+  if (want('c5')) ok('c5 a casca de uma casa cabe no preço', !m5.length, `a mais cara, ${qual}: ${max} triângulos (teto 6000)${m5.length ? '; ' + m5.slice(0, 5).join('; ') : ''}`);
+}
+
+if (want('c6')) { const t = CA.glsl(), mal = [], sem = t.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n'); for (const [a, z] of ['{}', '()', '[]']) { let n = 0; for (const c of sem) { if (c === a) n++; else if (c === z) n--; if (n < 0) break; } if (n) mal.push(`${a}${z}: ${n}`); } if (!t.endsWith('\n')) mal.push('não acaba em linha nova'); if ((sem.match(/#if/g) || []).length !== (sem.match(/#endif/g) || []).length) mal.push('um #if sem #endif'); if (/#(endif|else)[^\n]*\S/.test(sem.replace(/#(endif|else)[ \t]*\n/g, '\n'))) mal.push('algo depois de um #endif'); if (/undefined|NaN/.test(t)) mal.push('undefined ou NaN'); { const b3 = require('fs').readFileSync(path.join(__dirname, '..', 'js', 'build3d.js'), 'utf8'); if (!/`if \(vPat > \$\{G\.Casca3D\.BASE - 1\}\.0\) \{/.test(b3) || !/pp > \$\{FRISOQ - 0\.5\} && pp < \$\{FRISOQ \+ DOORQ\}\.0/.test(b3)) mal.push('o código de uma parede lido como o de um friso (a parede sai preta)'); }
+  for (const m of sem.matchAll(/const (\w+) (CA_\w+)\[6\] = \w+\[6\]\((.*)\);/g)) { let n = 0, d = 0; for (const c of m[3]) { if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) n++; } if (n !== 5) mal.push(`${m[2]} com ${n + 1} povos`); } ok('c6 o texto do sombreador', !mal.length && t.length > 5000, `${t.length} letras${mal.length ? '; ' + mal.join('; ') : ''}`); }
+
+if (want('c7')) { const C = require(path.join(__dirname, 'casa-prova.js'))(G), mal = [], n = { cal: 0, tijolo: 0, casas: 0, barraco: 0 }, sim = f => { G.inSim++; try { return f(); } finally { G.inSim--; } }, BR = G.Eco.BRICK; let mais = 0;
+  const conta = o => { const q = o.solid.q || [], r = { cal: 0, tj: 0, ba: 0, tab: 0, n: q.length / 3 }; for (let i = 0; i < q.length; i += 3) { if (q[i] === P.brick) r.tj++; else if (CA.e(q[i])) { const e = CA.le(q[i]); if (e.que === 'fora') r.cal++; else if (e.que === 'parede' && !e.trato) r.ba++; } else if (q[i] === P.plankV) r.tab++; } return r; };
+  // (the world's own: the lime eaten where its street does not care, never in a rich house)
+  for (const b of [...G.S.buildings.values()].filter(b => b.built && { hut: 1, house: 1, sobrado: 1, insula: 1 }[b.type] && In.has(b)).slice(0, 160)) { const o = B3.outside(b, null, { fine: true }); if (!o || !o.solid) continue; n.casas++; const r = conta(o), w = G.Atmos.wear(b), g = Math.round((w ? w.grime : 0) * 3); if (r.cal) { n.cal++; if (w && g < 2) mal.push(`${b.type}#${b.id}: a cal comida, e a rua cuida (${g})`); if ((G.Atmos.rich(b) | 0) > 1) mal.push(`${b.type}#${b.id}: a cal comida numa casa rica`); } }
+  // (the houses of the proofs, by people and purse: with the brick the work took and without it)
+  // (nobody lives in a proof's lot, so its purse is said here by the hand: G.Atmos.rich answers of the lot being drawn, and is given back)
+  const rich0 = G.Atmos.rich; let bolsa = null; G.Atmos.rich = b => (bolsa && b === bolsa[0] ? bolsa[1] : rich0(b));
+  for (const povo of CA.POVOS) for (const riq of [0, 1, 2]) for (const com of [0, 1]) { const q = { povo, t: 'house', W: 3.4, D: 3.6, u: 1.1, dw: 0.95, sub: 'terreo', n: 1, casais: 1, lugares: 4, riq }, b = C.lote(q), p = C.planta(q, b); if (!p || !p.shell) continue; if (com && BR[povo]) b.brick = { k: BR[povo], n: 4, day: 1 }; bolsa = [b, riq];
+    const r = sim(() => conta(B3.outside(b, p, { fine: true }))), quer = !!(b.brick && riq >= 1); n.casas++; if (quer) { if (r.tj) { n.tijolo++; mais = Math.max(mais, r.tj); } else mal.push(`${povo} ${riq}: a obra levou tijolo, e não se vê`); } else if (r.tj) mal.push(`${povo} ${riq}${com ? ' com a obra de tijolo' : ''}: ${r.tj} triângulos de tijolo sem causa`); }
+  G.Atmos.rich = rich0;
+  for (const povo of CA.POVOS) { const q = { povo, t: 'barraco', W: 2.6, D: 2.4, u: 1, dw: 0.85, sub: 'terreo', n: 1, lugares: 2 }, b = C.lote(q), p = C.planta(q, b); if (!p || !p.shell) continue; const r = conta(B3.outside(b, p, { fine: true })); if (r.ba) n.barraco++; else mal.push(`o barraco ${povo}, da rua, sem a parede dele (${p.shell.mat})`); }
+  ok('c7 a rua', n.casas > 60 && !mal.length && n.tijolo === 8 && n.barraco === 6, `${n.casas} prédios; a cal comida em ${n.cal}; o tijolo à vista nas ${n.tijolo} casas que o levaram e o podiam pagar (até ${mais} triângulos) e em mais nenhuma; ${n.barraco} barracos do seu povo${mal.length ? '; ' + mal.length + ': ' + mal.slice(0, 6).join('; ') : ''}`); }
+
+console.log(fails.length ? `FALHOU: ${fails.length} (${fails.join(', ')})` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);

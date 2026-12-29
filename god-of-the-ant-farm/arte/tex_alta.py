@@ -36,7 +36,7 @@ FILE_MAX = 15e6     # (each file: the artifact's limit)
 MATS = [
     ('caiado', 1, ('ph', 'painted_plaster_wall'), 2.0, 2.0, dict(pats=['caiado', 'plaster', 'whitewash', 'stucco', 'frame'], con=0.9, chroma=0.3, flat=0.85, ao=0.6, nk=1.1, rk=1.0, rb=0.05, anti=1)),
     ('tabuado', 1, ('ph', 'wood_planks'), 1.5, 1.5, dict(pats=['tabuado'], con=1.0, chroma=0.35, flat=0.7, ao=0.8, nk=1.3, rk=0.9, rb=0.0)),
-    ('terra', 1, ('ph', 'clay_floor_001'), 2.0, 2.0, dict(pats=['terra'], con=1.0, chroma=0.3, flat=0.8, ao=0.7, nk=1.1, rk=1.0, rb=0.08, anti=1)),
+    # (the beaten earth of a house's floor is laid by js/casca3d.js in the shader, and nobody reads its photograph any more: 1.7 MB off the page — D-1537)
     ('lajota', 1, ('ph', 'terracotta_floor_tiles'), 2.7, 2.7, dict(pats=['lajota'], con=0.95, chroma=0.55, flat=0.85, ao=0.8, nk=1.3, rk=1.0, rb=0.0)),
     ('lajes', 1, ('ph', 'floor_tiles_04'), 2.6, 2.6, dict(pats=['lajes'], con=1.05, chroma=0.3, flat=0.8, ao=0.8, nk=1.3, rk=0.9, rb=0.0)),
     ('madeira', 1, ('ph', 'oak_veneer_01'), 1.83, 1.83, dict(pats=['jamb', 'jambX', 'jambZ', 'madeira', 'madeira2'], con=1.0, chroma=0.35, flat=0.6, ao=0.6, nk=1.0, rc=0.35, rk=1.0, rb=0.0)),
