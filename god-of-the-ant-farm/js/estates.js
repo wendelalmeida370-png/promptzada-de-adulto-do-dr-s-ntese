@@ -409,13 +409,13 @@
       // (the salt and the meat — or the fish — of the people: what is salted is what spoils, never the grain; the meat becomes
       // dried meat, the fish salted fish — 20h, D-445)
       const O = G.Origem; const MEAT = O ? O.MEAT : null; const meat = MEAT ? O.amount('b:' + b.id, 'food', MEAT) : (I.food || 0);
-      if ((I.carne_seca || 0) >= 4 || (I.bacalhau || 0) >= 4) return H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: ['carne_seca', 'bacalhau'] });
+      const SAI = ['carne_seca', 'bacalhau', 'oleo']; // (and the oil of the fat fish, off the brine: js/fontes.js, D-1181)
+      if ((I.carne_seca || 0) >= 4 || (I.bacalhau || 0) >= 4 || (I.oleo || 0) >= 2) return H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: G.Fontes.prateleira(b, SAI, 0.5) });
       if ((I.sal || 0) >= 1 && meat >= 4) return H.setTask(v, { type: 'estate', id: b.id, do: 'salt', pri: 1 });
       const need = (I.sal || 0) < 1 ? 'sal' : 'food';
       const store = need === 'food' && MEAT ? O.free('f:' + f.id, 'food', MEAT) : (f.stock[need] || 0);
       if (store >= (need === 'sal' ? 1 : 8)) return H.setTask(v, { type: 'fetch', id: b.id, k: need, n: need === 'sal' ? Math.min(3, Math.floor(f.stock.sal)) : 8, of: need === 'food' ? MEAT || undefined : undefined, pri: 1 });
-      if ((I.carne_seca || 0) > 0 || (I.bacalhau || 0) > 0) return H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: ['carne_seca', 'bacalhau'] });
-      return null;
+      const sobra = G.Fontes.prateleira(b, SAI, 0.5); return sobra.length ? H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: sobra }) : null;
     }
     return null;
   }
@@ -545,7 +545,7 @@
         if (D.free(ref, 'sal') < 1 || D.free(ref, 'food') < 4 || !part) return H.end(v);
         const out = part === 'peixe' ? 'bacalhau' : 'carne_seca';
         D.use(ref, 'sal', 1, { code: 'salga', by: v.id }); D.use(ref, 'food', 4, { code: 'salga', by: v.id, of: O ? part : undefined }); E.used(f, 'sal', 1); E.used(f, 'food', 4);
-        const r = D.make(ref, out, 2, { code: 'salga', by: v.id, part: true }); if (r.ok) { E.made(f, out, r.n); first(f, b, { out }); if (G.Urban) G.Urban.noteB(b, 'oficio', 1); }
+        const r = D.make(ref, out, 2, { code: 'salga', by: v.id, part: true }); if (r.ok) { E.made(f, out, r.n); G.Fontes.salga(b, v, f, out); first(f, b, { out }); if (G.Urban) G.Urban.noteB(b, 'oficio', 1); }
         return H.end(v);
       }
     }

@@ -29,7 +29,7 @@
     mel: { name: 'mel', title: 'Mel', price: 1.4, col: '#e8a82a', cat: 'animal', tier: 'comum', g: 'm', ed: 2, from: 'as colmeias' },
     cera: { name: 'cera', title: 'Cera', price: 1.1, col: '#f2d878', cat: 'animal', tier: 'comum', g: 'f', from: 'os favos' },
     seda: { name: 'seda', title: 'Seda', price: 6.5, col: '#f6eede', cat: 'animal', tier: 'luxo', g: 'f', from: 'o bicho-da-seda, que come folha de amoreira' },
-    oleo: { name: 'óleo', title: 'Óleo', price: 2.4, col: '#c8a04a', cat: 'mar', tier: 'fino', g: 'm', from: 'a gordura de baleias e focas' },
+    oleo: { name: 'óleo', title: 'Óleo', price: 2.4, col: '#c8a04a', cat: 'mar', tier: 'fino', g: 'm', from: 'a gordura de baleias e focas, e o fígado do peixe gordo' },
     queijo: { name: 'queijo', title: 'Queijo', price: 1.3, col: '#f2d06a', cat: 'animal', tier: 'comum', g: 'm', ed: 3, from: 'o leite do rebanho' },
     carne_seca: { name: 'carne-seca', title: 'Carne-seca', price: 1.2, col: '#8a3a2a', cat: 'animal', tier: 'comum', g: 'f', ed: 3, from: 'a carne salgada ao sol' },
     cacau: { name: 'cacau', title: 'Cacau', price: 4, col: '#c87a2a', cat: 'planta', tier: 'luxo', g: 'm', from: 'os cacaueiros da selva' },
@@ -39,6 +39,7 @@
     vinho: { name: 'vinho', title: 'Vinho', price: 2.6, col: '#7a1a3a', cat: 'planta', tier: 'fino', g: 'm', from: 'os vinhedos' },
     tamaras: { name: 'tâmaras', title: 'Tâmaras', price: 1.4, col: '#a8602a', cat: 'planta', tier: 'comum', g: 'f', pl: 1, ed: 2, from: 'as tamareiras dos oásis' },
     incenso: { name: 'incenso', title: 'Incenso', price: 4.5, col: '#e8dca0', cat: 'planta', tier: 'luxo', g: 'm', from: 'a resina do olíbano do deserto' },
+    copal: { name: 'copal', title: 'Copal', price: 2, col: '#e2c98a', cat: 'planta', tier: 'fino', g: 'm', from: 'as lágrimas das árvores da mata quente e do pinho' }, // (another tree, another land: js/fontes.js, D-1182)
     sal: { name: 'sal', title: 'Sal', price: 0.9, col: '#f4f4f0', cat: 'mar', tier: 'comum', g: 'm', from: 'as salinas' },
     bacalhau: { name: 'bacalhau', title: 'Bacalhau', price: 2.2, col: '#d8d0b8', cat: 'mar', tier: 'fino', g: 'm', ed: 3, from: 'os mares gelados' },
     atum: { name: 'atum', title: 'Atum', price: 1.8, col: '#3a5a8a', cat: 'mar', tier: 'comum', g: 'm', ed: 3, from: 'os mares quentes' },
@@ -214,8 +215,8 @@
       case 'bagas': for (let q = 0; q < 4; q++) { const g = at(q); blob(g[0], g[1] - 0.4, 0.9, 0.5, '#a07040'); for (let k = 0; k < 4; k++) blob(g[0] - 0.5 + (k % 2) * 0.7, g[1] - 0.8 - Math.floor(k / 2) * 0.3, 0.3, 0.3, k % 2 ? '#8a1a3a' : '#c8202a'); } return;
       case 'queijo': for (let q = 0; q < 3; q++) { const g = at(q); blob(g[0], g[1] - 0.7, 1.2, 0.6, '#f2d06a'); c.fillStyle = '#e8b84a'; c.fillRect(g[0] - 1.2, g[1] - 0.7, 2.4, 0.6); } return;
       case 'mel': case 'azeite': case 'vinho': for (let q = 0; q < 4; q++) { const g = at(q); G.Arch.kit().jar(c, g[0], g[1], 0.5, goods === 'mel' ? '#c8803a' : '#b8704a'); c.fillStyle = goods === 'mel' ? '#f2b23a' : goods === 'vinho' ? '#6a1a3a' : '#8a8a3a'; c.fillRect(g[0] - 0.4, g[1] - 2.5, 0.8, 0.4); } return;
-      case 'especiarias': case 'cafe': case 'cacau': case 'sal': case 'incenso': case 'tamaras': {
-        const cols = { especiarias: ['#c8402a', '#e8902a', '#e8c83a', '#6a8a3a'], cafe: ['#6a3a22', '#b82a2a', '#6a3a22', '#4a2a18'], cacau: ['#c8702a', '#e8a030', '#8a4a1a', '#c8702a'], sal: ['#f4f4f0', '#ffffff', '#e8e8e4', '#f4f4f0'], incenso: ['#f2e2a8', '#e8d090', '#f2e2a8', '#d8c890'], tamaras: ['#8a4a1a', '#a8602a', '#8a4a1a', '#7a3a10'] }[goods];
+      case 'especiarias': case 'cafe': case 'cacau': case 'sal': case 'incenso': case 'copal': case 'tamaras': {
+        const cols = { especiarias: ['#c8402a', '#e8902a', '#e8c83a', '#6a8a3a'], cafe: ['#6a3a22', '#b82a2a', '#6a3a22', '#4a2a18'], cacau: ['#c8702a', '#e8a030', '#8a4a1a', '#c8702a'], sal: ['#f4f4f0', '#ffffff', '#e8e8e4', '#f4f4f0'], incenso: ['#f2e2a8', '#e8d090', '#f2e2a8', '#d8c890'], copal: ['#e2c98a', '#f0e2b4', '#d8b468', '#e8d49a'], tamaras: ['#8a4a1a', '#a8602a', '#8a4a1a', '#7a3a10'] }[goods];
         for (let q = 0; q < 4; q++) { const g = at(q); c.fillStyle = '#c8b090'; c.fillRect(g[0] - 0.9, g[1] - 0.9, 1.8, 0.9); c.fillStyle = cols[q]; c.beginPath(); c.moveTo(g[0] - 0.8, g[1] - 0.9); c.lineTo(g[0], g[1] - 2); c.lineTo(g[0] + 0.8, g[1] - 0.9); c.fill(); }
         return;
       }
@@ -330,6 +331,7 @@
       case 'azeite': amphora(c, '#b8704a', '#6a7a2a'); return true;
       case 'vinho': amphora(c, '#a85a3a', '#6a1a2a'); return true;
       case 'tamaras': { c.strokeStyle = '#c89a4a'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(0, -14.4); c.lineTo(0, -12.8); c.stroke(); c.fillStyle = '#8a4a1a'; for (const [x, y] of [[-1.2, -12.2], [0, -12.6], [1.2, -12.2], [-0.6, -11.2], [0.6, -11.2], [0, -10.4]]) { c.beginPath(); c.ellipse(x, y, 0.5, 0.75, 0, 0, TAU); c.fill(); } return true; }
+      case 'copal': { sack(c, '#b89a68'); c.fillStyle = '#f0dca0'; for (const [x, y] of [[-0.8, -13.5], [0.3, -13.9], [0.9, -13.3]]) { c.beginPath(); c.ellipse(x, y, 0.45, 0.65, 0, 0, TAU); c.fill(); } return true; }
       case 'incenso': { sack(c, '#d8c8a0'); c.fillStyle = '#f2e2a8'; for (const [x, y] of [[-0.6, -13.6], [0.5, -13.8]]) { c.beginPath(); c.arc(x, y, 0.55, 0, TAU); c.fill(); } c.fillStyle = 'rgba(230,230,230,0.35)'; c.beginPath(); c.arc(0.4 + Math.sin(t * 2) * 0.4, -16 - (t % 1), 0.9, 0, TAU); c.fill(); return true; }
       case 'sal': { sack(c, '#e8e4dc'); c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-1.2, -13.2); c.lineTo(0, -14.6); c.lineTo(1.2, -13.2); c.fill(); return true; }
       case 'bacalhau': { c.save(); c.translate(0, -12); c.rotate(-0.25); c.fillStyle = '#d8d0b8'; c.beginPath(); c.moveTo(-4, 0); c.quadraticCurveTo(0, -2.2, 3.4, -0.4); c.lineTo(4.6, -1.4); c.lineTo(4.4, 0.8); c.lineTo(3.4, 0.4); c.quadraticCurveTo(0, 1.6, -4, 0); c.fill(); c.strokeStyle = 'rgba(120,100,70,0.5)'; c.lineWidth = 0.3; c.beginPath(); c.moveTo(-3, 0); c.lineTo(3, -0.2); c.stroke(); c.restore(); return true; }

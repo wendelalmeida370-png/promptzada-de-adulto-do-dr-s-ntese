@@ -184,20 +184,11 @@
   const STONE = { egipcio: 'sandstone', asteca: 'tezontle', nordico: 'rock' };
   const RENDER = { egipcio: 'mud', asteca: 'stucco', grego: 'whitewash' };
 
-  // how rich the house of a piece is now (D-660: the wealth that shows inside is today's): 0 poor, 1 middling, 2 rich — the
-  // step of its record for a dwelling (In.wealthRule('casa'), act-lar.js: the one the walls and the things read too, rule 941), the keeper's
-  // house for a tavern; a seat of rule rich; the others by the dearness of their ground. Only read
-  V.rico = function (b) {
-    const S = G.S; if (!S || !b) return 1;
-    const ofHouse = h => (!h ? 1 : h.ip ? h.ip.q | 0 : 0);
-    const def = G.BDEF && G.BDEF[b.type];
-    if (def && def.housing) return ofHouse(b);
-    if (G.Casa && G.Casa.isSeat && G.Casa.isSeat(b)) return 2;
-    if (b.type === 'taverna' && G.Taverna && G.Taverna.keeperOf) { const k = G.Taverna.keeperOf(b); return k && k.home ? ofHouse(S.buildings.get(k.home)) : 1; }
-    const set = S.settlements && S.settlements.get(b.set);
-    if (set && G.Urban && G.Urban.valueAt) { const v = G.Urban.valueAt(set, b.x + b.w / 2, b.y + b.h / 2); return v >= 80 ? 2 : v >= 40 ? 1 : 0; }
-    return 1;
-  };
+  // how rich the house of a piece is now (D-660: the wealth that shows inside is today's): 0 poor, 1 middling, 2 rich — the one account of it,
+  // the decoration's (G.Atmos.rich, D-741, D-1184): a dwelling by its own coins, a tavern by its keeper's, a seat rich, and a building
+  // nobody's purse keeps, middling. It used to weigh the ground of those by the town's portrait of the day, which no save keeps: their
+  // furniture was poor in a world just opened and changed as the portrait came back (L-2259). Only read
+  V.rico = b => (G.Atmos && G.Atmos.rich ? G.Atmos.rich(b) : 1);
   // the look of a building's furniture: its people, what it has of each material, how rich it is, its id — read from the
   // world, never written; its signature (sig) says when what the inside shows has changed
   V.look = function (b) {

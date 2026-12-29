@@ -159,6 +159,21 @@ def torno_leve(prof, n, arco=(0, TAU), quina=42, folga=.004, m=None):
     return junta(out)
 
 
+def torneado(prof, n, quina=72):
+    """The turned light piece, its flat rings laid flat in the picture — one frame for all their faces, no star of creases on a dish — and its steep walls
+    unrolled, each at its own girth; its corners sharp only where the profile turns more than quina."""
+    p = np.asarray(prof, float); d = np.diff(p, axis=0); g = nrm(d); a = np.linspace(0, TAU, n + 1); s = np.r_[0, np.cumsum(np.linalg.norm(d, axis=1))]; m = len(d); pl = np.where(np.abs(d[:, 1]) < .8 * np.abs(d[:, 0]), np.sign(d[:, 0]), 0); L = []; k = 0
+    vivo = lambda i: i in (0, m) or math.degrees(math.acos(np.clip(g[i - 1] @ g[i], -1, 1))) > quina; tg = lambda i, e: g[e] if vivo(i) else nrm(g[i - 1] + g[i])
+    while k < m:
+        j = k
+        while j + 1 < m and pl[j + 1] == pl[k]: j += 1
+        r = p[k:j + 2, 0].mean()
+        for e in range(k, j + 1):
+            q = p[e:e + 2]; ts = np.stack([tg(e, e), tg(e + 1, e)]); X = lambda R, Y: np.stack([np.outer(np.sin(a), R), np.broadcast_to(Y, (len(a), 2)), np.outer(np.cos(a), R)], -1); P = X(q[:, 0], q[:, 1]); uv = P[..., [0, 2]] + [k, 0] if pl[k] else np.stack(np.meshgrid(a * r, s[e:e + 2] + k, indexing='ij'), -1); G = grade(P, uv=uv); G.N = X(ts[:, 1], -ts[:, 0]).reshape(-1, 3); L.append(G)
+        k = j + 1
+    G = junta(*L); w = np.unique(np.round(np.concatenate([G.V / 1e-6, G.N * 1e4, G.uv * 1e6], 1)).astype(np.int64), axis=0, return_index=True, return_inverse=True); return limpa(Malha(G.V[w[1]], w[2].ravel()[G.F], None, G.uv[w[1]], G.N[w[1]]))
+
+
 def limpa(m, eps=1e-9):
     """Without its faces of no area (a pole of a turned shape)."""
     T = m.tri(); a = np.linalg.norm(np.cross(m.V[T[:, 1]] - m.V[T[:, 0]], m.V[T[:, 2]] - m.V[T[:, 0]]), axis=1); o = m.copia(); o.F = T[a > eps]; return enxuga(o)
@@ -216,6 +231,21 @@ def varre(sec, C, escala=None, up=None, giro=None, fecha=False, sec_fecha=True, 
         F = np.concatenate([m.tri(), np.stack([np.full(ns, n), j, i], 1), np.stack([np.full(ns, n + 1), l + i, l + j], 1)])
         m = Malha(np.concatenate([m.V, c]), F, {q2: np.concatenate([v, [v[0], v[-1]]]) for q2, v in m.A.items()}, np.concatenate([m.uv, m.uv[[0, -1]]]))
     return m
+
+
+def vara(sec, C, escala=None, up=None, giro=None, fecha=False, pontas=False):
+    """The light one of what varre sweeps — a rope, a handle, a ring —: its picture unrolled once round from an open seam. (varre sews its last side to its
+    first, and in the picture that side lies back over all the others: every side then wore the last one's relief — L-2345.) pontas: its two ends closed,
+    each in its own place of the picture."""
+    s = np.asarray(sec, float); C = np.asarray(C, float); k, n = len(C), len(s); P = varre(s, C, escala, up, giro, fecha, tampas=False).V.reshape(k, n, 3); P = np.concatenate([P, P[:, :1]], 1)
+    if fecha: P = np.concatenate([P, P[:1]])
+    passo_ = lambda e: np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=e), axis=2).mean(1 - e))]); m = [grade(P, vira=True, uv=np.stack(np.meshgrid(passo_(0), passo_(1), indexing='ij'), -1))]
+    if pontas and not fecha:
+        for a, z in ((0, 1), (-1, -2)):
+            R = P[a, :-1]; c = R.mean(0); t = nrm(c - P[z, :-1].mean(0)); x = nrm(R[0] - c); y = np.cross(t, x); i = np.arange(n); F = np.stack([np.full(n, n), i, (i + 1) % n], 1); V = np.concatenate([R, [c]])
+            if np.cross(R[0] - c, R[1] - c) @ t < 0: F = F[:, ::-1]
+            m.append(Malha(V, F, uv=np.stack([(V - c) @ x, (V - c) @ y], 1) - [1.0 + a, 1.0]))
+    return m[0] if len(m) == 1 else junta(*m)
 
 
 def _emenda(P, dv, ss, s, C, fecha, sec_fecha, tampas):

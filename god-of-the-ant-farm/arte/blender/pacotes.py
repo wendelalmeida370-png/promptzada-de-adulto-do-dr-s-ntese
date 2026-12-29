@@ -107,17 +107,17 @@ FAMILIA = {
     'casa': 'to sleep and to cook at home: the houses, and the rooms of whoever lives in a building (the seat, the inn); in the decoration, what a household hangs, rolls up and signs its house with',
     'mesa': 'what is served at a table and held in the hands: the dishes by their part of the food, the drinks in their cups (D-748)',
     'taverna': "the tavern's own: the bar and the brew, the hall's tables, the musician, its hearths, its nights, its door, its feast, its games",
+    'poder': "the seats of power: the treasury's coin and goods, the study's writings, the standards of the hall, what serves the rooms (the front A3, D-1100)",
 }
 CEDO = {'movel': ['comum', 'casa'], 'deco': ['comum']}  # (asked a few seconds after the page opens: every inside asks for them)
 # The types of building whose insides draw a family that is not early (D-1025): a world opened with a building of one of them asks for
 # the family's pack at once, in the background — before the body comes near one, so the first of them it walks into is drawn by its
 # models, never by the boxes. The front that makes a family says its types here, with the family (the proof p10 of
 # qa/visual/pacotes.js: every family a building of the ready worlds draws is early or has the building's type here)
+SEDES = ['paco', 'palacio', 'grande_palacio', 'palacio_colossal']   # (the seats of power: they cook on the tavern's hearths and drink from its cups; the stage of their banquet, the long fire of a northern hall — L-2905)
 # (the houses' decoration, D-1490: only where a household lives — the common pack keeps what a tavern shows too)
 MORADIAS = ['hut', 'house', 'sobrado', 'insula', 'quarteirao', 'barraco']
-# (the tavern's furniture, the palaces' too: the hearth and the rack of amphorae of their kitchen, the stage of their banquet, the
-# long fire of a northern hall — L-2905)
-TIPOS = {'movel': {'taverna': ['taverna', 'palacio', 'grande_palacio', 'palacio_colossal']}, 'deco': {'mesa': ['taverna'], 'taverna': ['taverna'], 'casa': MORADIAS}}
+TIPOS = {'movel': {'taverna': ['taverna'] + SEDES}, 'deco': {'mesa': ['taverna'] + SEDES, 'taverna': ['taverna'], 'casa': MORADIAS, 'poder': SEDES}}
 MOVEL = {
     # (the shell and the street)
     'folha': 'base', 'mesa-terreiro': 'base',
@@ -168,6 +168,10 @@ DECO = {
     'barquinho': 'casa', 'faixas': 'casa', 'pano-cru': 'casa', 'ramo-oliveira': 'casa', 'fita-la': 'casa', 'cipreste': 'casa', 'ramo-festa': 'casa', 'bula': 'casa',
     'taca-alta': 'casa', 'taca-funda': 'casa', 'taca-crianca': 'casa',
 }
+PODER = ('saco-selado', 'lingote', 'lingotes', 'lingote-boi', 'cofrinho', 'tigela-contas', 'presas', 'rolo-pano', 'tecidos', 'pele-rolo', 'plumas-feixe', 'pote-selado', 'rolos', 'rolos-1', 'rolo-aberto', 'tabuletas',
+         'tabuletas-1', 'tabuleta-aberta', 'livros', 'livros-1', 'livro-aberto', 'tabuas-barro', 'tabuas-barro-1', 'tabua-barro', 'varas-conta', 'nos-conta', 'tinteiro', 'estilete', 'selo', 'mastro', 'manto', 'trouxa',
+         'manta-dobrada', 'roupa-dobrada', 'brinquedo', 'vaso-flores', 'cebolas', 'pimentas', 'carne-tiras', 'tabua-corte', 'moedas-colunas', 'balanca', 'novelos', 'guirlanda-gomo', 'guirlanda-ramo', 'guirlanda-laco')
+DECO.update({k: 'poder' for k in PODER}); DECO.update({f'moedas-{f}-{t}': 'poder' for f in ('disco', 'anel', 'barra', 'fio', 'grao') for t in ('p', 'm', 'g')})
 def familia(lib, kind):
     """the family a kind's models are in (lib 'movel' or 'deco'), and whether a line of this module said it"""
     if lib == 'movel': return (MOVEL[kind], True) if kind in MOVEL else ('comum', False)
