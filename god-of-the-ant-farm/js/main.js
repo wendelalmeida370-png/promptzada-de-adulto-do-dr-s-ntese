@@ -551,7 +551,9 @@
     if (G.S && G.Skip && G.Skip.on) { G.Skip.frame(rdt); requestAnimationFrame(loop); return; }
     // the opening is before the eye (D-1079): the small world behind it is neither lived nor drawn — a phone left on the menu spends nothing on it —, and no place is
     // heard, there or under the photograph of a hall that is still being made ready
-    const Ab = G.Abertura; G.Audio.fundo(Ab && Ab.on() && (M.mode === 'menu' || Ab.cobre()) ? 0 : 1);
+    const Ab = G.Abertura, Gc = G.GenteCena, cena = !!Gc && Gc.on(); G.Audio.fundo(cena ? (Gc.soa() ? 1 : 0) : Ab && Ab.on() && (M.mode === 'menu' || Ab.cobre()) ? 0 : 1);
+    // (the new people's scene is before the eye — js/gente-cena.js, D-1438 —: the world behind it stands still, neither lived nor saved, and it draws its own frame)
+    if (cena) { G.tryRun('A gente nova', Gc.frame, rdt); requestAnimationFrame(loop); return; }
     if (M.mode === 'menu' && Ab && Ab.on()) { requestAnimationFrame(loop); return; }
     if (G.S) {
       const cam = G.Render.cam;

@@ -63,7 +63,7 @@ const igual = (a, b) => !!a && a.length === b.length && Buffer.compare(Buffer.fr
 { // m4: a página inteira cabe no artefato (256 MB por versão, 511 arquivos): a casa para antes
   let b = fs.statSync(path.join(ROOT, 'index.html')).size, q = 1; const p = {};
   const anda = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) anda(f); else { const s = fs.statSync(f).size; b += s; q++; const k = path.relative(ROOT, f).split(path.sep)[0]; p[k] = (p[k] || 0) + s; } } };
-  for (const d of ['js', 'worlds', 'css', 'capa']) anda(path.join(ROOT, d));
+  for (const d of ['js', 'worlds', 'css', 'capa', 'gente']) anda(path.join(ROOT, d));
   diz(b < 245e6 && q < 500, 'm4 a página cabe no artefato', `${(b / 1e6).toFixed(0)} MB de 245 (${Object.entries(p).map(([k, v]) => `${k} ${(v / 1e6).toFixed(0)}`).join(', ')}); ${q} arquivos de 500`);
 }
 console.log(mau ? `FALHOU: ${mau}` : 'PASSOU: a mala abre igual'); process.exit(mau ? 1 : 0);
