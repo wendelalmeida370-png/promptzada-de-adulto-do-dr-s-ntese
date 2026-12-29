@@ -265,6 +265,29 @@ def pesos(G):
     w[G.mortos] = 0; return np.clip(prega(G, u, w)[:, 0], 0, 1)
 
 
+# ---- the web between the thumb and the first finger is one sheet of skin in every gesture. Carried by the bones its points crowded into the pit of a thumb that closes, and the net had a dark notch there, in the
+# very hand that lies on his arm: so they go by their place on the sheet — how far along its edge, how far over the back of the hand (+) or the palm (-)
+DORSO = 4.                                                                       # how round the sheet's edge is (mm)
+
+
+def folha(C):
+    """The sheet in this gesture: its edge from the thumb to the finger (mm along it), a line 4 mm within, and the ways out through the edge, out through the back, and along."""
+    from scipy.ndimage import gaussian_filter1d as gau
+    T = C.teia(); x = np.linspace(0, 1, 121); L = np.stack([np.interp(x, np.linspace(0, 1, 21), T[:21, k]) for k in range(3)], 1); ao = nrm(np.gradient(L, axis=0)); w = L - T[21, :3]; w = nrm(w - ao * (w * ao).sum(1, keepdims=True)); v = np.cross(w, ao); v *= np.sign(v @ C.B.R[2])[:, None]
+    w, v = nrm(gau(w, 6, axis=0, mode='nearest')), nrm(gau(v, 6, axis=0, mode='nearest')); return np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))], L - DORSO * w, w, v, ao
+
+
+def desdobra(X, fl):
+    """Points to places on the sheet, and whether they are near it."""
+    s, O, w, v, ao = fl; a = X[:, None] - O[None]; l = np.linalg.norm(a, axis=2); i = (l + 2 * np.abs((a * ao).sum(-1))).argmin(1); q = a[np.arange(len(X)), i]; x, y, z = (q * w[i]).sum(1), (q * v[i]).sum(1), (q * ao[i]).sum(1)
+    d = np.where(x > 0, DORSO * np.abs(np.arctan2(y, x)), DORSO * math.pi / 2 + np.maximum(-x, 0)); return np.stack([s[i] + z * ((i == 0) | (i == len(s) - 1)), d * np.where(y < 0, -1, 1)], 1), (l.min(1) < 15) & (np.abs(z) < 6)
+
+
+def dobra(Q, fl, C):
+    """Places on the sheet to points of the skin."""
+    s, O, w, v, _ = fl; em = lambda A: np.stack([np.interp(Q[:, 0], s, A[:, k]) for k in range(3)], 1); o, W, V = em(O), nrm(em(w)), nrm(em(v)); d = np.abs(Q[:, 1]); a = np.minimum(d / DORSO, math.pi / 2)[:, None]; P = o - W * np.maximum(d - DORSO * math.pi / 2, 0)[:, None]; U = W * np.cos(a) + V * np.sin(a) * np.sign(Q[:, 1:]); r = C.raio(P, U, 25.); return P + U * r[:, None], (r > .2) & (r < 25)
+
+
 def leva(G, A, XA, C, S):
     """The net of the loom's arm (A) carried to a gesture (C): the fingers, the wrist, the forearm and the elbow hung again on the bones, that are clear in every gesture; the hand and the thumb's root taken there by the bones they
     lie on, as skin goes, and laid down."""
@@ -280,15 +303,22 @@ def leva(G, A, XA, C, S):
     for i in range(G.m): solto[M['ante', i]] = .6 if len(ANTEB) <= i < len(ANTEB) + len(COTOV) else .3 if i < len(ANTEB) else .2
     e = np.full(G.n, 40.)
     for i in range(len(ANTEB), len(ANTEB) + len(COTOV)): e[M['ante', i]] = .5
-    X = prega(G, X, e); return acomoda(G, C, X, T, solto, 8), S, T
+    # the web, between the thumb's own ring and the first finger's own row, that the bones give; the skin round it follows like a cloth; the two rings of the thumb that lie by it are the web's too on that side
+    fa = folha(Pele(A)); fc = folha(C.poe()); Q, perto = desdobra(XA, fa); lado = (6, 7, 8, 9, 10, 11, 0, 1); beira = [M['polegar', 6][j] for j in (7, 8, 9, 10, 11, 0)] + [M['polegar', 7][j] for j in (8, 9, 10, 11)]; pontas = M['polegar', 6][9:11], [M['mao', 2][0], M['mao', 2][-1]]
+    k = [i for i, d in zip(beira, C.d(X[beira])) if -8 < d < 12]; X[k] = C.pousa(X[k], 8)[0]; Z = X.copy(); Z[pontas[1]] = C.pousa(Z[pontas[1]], 8)[0]; (a0, a1), (b0, b1) = [[desdobra(Y_[p], f)[0][:, 0].mean() for p in pontas] for Y_, f in ((XA, fa), (Z, fc))]; Q[:, 0] = b0 + (Q[:, 0] - a0) * (b1 - b0) / (a1 - a0)
+    na = np.zeros(G.n, bool); na[[M['mao', r][j] for r in range(3, 7) for j in (0, 1, 2, 3, -1, -2, -3, -4)] + [M['polegar', r][j] for r in range(6) for j in lado]] = True; na[G.mortos] = False; na &= perto & (np.abs(Q[:, 1]) < 5.5) & (Q[:, 0] > min(b0, b1) - 2) & (Q[:, 0] < max(b0, b1) + 2); i = np.flatnonzero(na)
+    Q[:, 1] *= .55 + .45 * sst(3., 11., np.abs(Q[:, 1])); P, ok = dobra(Q[i], fc, C); fixo = i[ok]; X[fixo] = P[ok]; viz = G.viz(); um = ((viz @ na.astype(float)) > 0) & ~na; dois = ((viz @ (um | na).astype(float)) > 0) & ~na & ~um; mexe = np.isin(np.arange(G.n), ids) & ~np.isin(np.arange(G.n), M['mao', 1])
+    e[um & mexe] = .1; e[dois & mexe] = .6; e[i[~ok]] = 0; e[beira] = 2.; solto[fixo] = np.minimum(solto[fixo], .3); solto[[p for p in [M['mao', r][j] for r in (3, 4) for j in (0, -1)] + [M['polegar', r][j] for r in range(6) for j in (9, 10)] if na[p]]] = .08; solto[beira] = .3
+    X = prega(G, X, e); X[fixo] = P[ok]; return acomoda(G, C, X, T, solto, 8, beira + [M['polegar', r][j] for r in (4, 5) for j in lado]), S, T
 
 
-def acomoda(G, C, X, T, solto, voltas):
-    """Laid on the skin and evened there: each free point goes toward the middle of its neighbours without leaving the skin. A point of a finger that lies inside its neighbour's flesh stays there, hidden."""
+def acomoda(G, C, X, T, solto, voltas, soltos=()):
+    """Laid on the skin and evened there: each free point goes toward the middle of its neighbours without leaving the skin. A point of a finger that lies inside its neighbour's flesh stays there, hidden (`soltos`: the thumb's by the web, that never do)."""
     M = G.aneis; preso = np.zeros(G.n, bool)
     for f in range(5):
         for i in range(4 if f == 0 else 1, 14): preso[M['polegar' if f == 0 else 'dedo', *(() if f == 0 else (f,)), i]] = True
         preso[M['ponta', f]] = True
+    preso[list(soltos)] = False
     vivo = np.ones(G.n, bool); vivo[G.mortos] = False; W = liso(G); X = X.copy(); d = C.d(X); i = np.flatnonzero(vivo & np.where(preso, (d > -1.2) & (d < 12), np.abs(d) < 30)); X[i] = C.pousa(X[i], 8)[0]; m = vivo & (solto > 0)
     for it in range(voltas): N = ml.normais(X, T); D = (W @ X - X) * solto[:, None]; D -= N * (D * N).sum(1, keepdims=True); X[m] += D[m]; X[m] = C.pousa(X[m], 3)[0]
     # (a knot left in the deep crease of a closed thumb: its points go toward their neighbours until every triangle looks out)
@@ -551,6 +581,11 @@ def no_mundo(X, N, tan, lado):
     return X * ESP / 1000, N * ESP, tan * [-1, 1, 1, -1]
 
 
+def ceu_leve(ceu):
+    """The sky each place of the arms sees past the other hand and the mug, as a small grey picture: the shade in which two skins touch."""
+    a = ceu.astype(np.float16).astype(F32); n = a.shape[0] // 2; return ml.png(np.round(255 * np.clip(a.reshape(n, 2, n, 2).mean((1, 3)), 0, 1)).astype(np.uint8))
+
+
 def pacote(nome, V, U, N, tan, zw, niv, faixas, relevo, bracos_, extra=None):
     """In the head's own format (malha.pacote): the same reader opens it. bracos: which points are whose; faixas: at each level, where each arm's triangles begin and how many numbers they are."""
     lo, hi = V.min(0), V.max(0); b = ml.b64
@@ -678,7 +713,7 @@ def faz(pasta, quem=tuple(DE), guarda=None, caneca=None, px=1024, conta=print):
             for k, t_ in enumerate(niv[1:], 1): f = dono[t_]; m = ~esc[n][f].any(1); p = X[n][f[m]].mean(1); nn = nrm(N[f[m]].mean(1)); a, _, o = C.prumo(p, nn, 7.); conta('  o nível %d longe da pele (mm): p50 %.2f p95 %.2f p99 %.2f' % (k, *np.percentile(np.linalg.norm(a - p, axis=1)[o], [50, 95, 99])))
             v, nn, t = no_mundo(X[n][dono], N[dono], tan, lado); e = ESP if lado == 'd' else np.ones(3); im['lugar'] = (im['lugar'] * e - [0, 1700, 0]).astype(F32); im['normal'] = (im['normal'] * e).astype(F32); ims.append(im); cheios.append(ch); pts.append((v, nn, t)); L[lado] = linhas(G, C, X[n], lado, unhas, tocam.get(n)); relogio('%s: os assados' % n)
         im, qual = junta(ims, cheios); V, N, tan, U = [np.concatenate([a, b]) for a, b in ((pts[0][0], pts[1][0]), (pts[0][1], pts[1][1]), (pts[0][2], pts[1][2]), Us)]; nv = len(dono); I = [np.concatenate([t[:, ::-1], t + nv]) for t in niv]; faixas = [[[0, 3 * len(t)], [3 * len(t), 3 * len(t)]] for t in niv]
-        zw = im['zona'][np.clip((U[:, 1] * px).astype(int), 0, px - 1), np.clip((U[:, 0] * px).astype(int), 0, px - 1)]; quais = [dict(lado='de'[i], gesto=n, pontos=[i * nv, nv], juntas={k: L['de'[i]]['juntas'][k] for k in ('ombro', 'cotovelo', 'pulso')}) for i, n in enumerate(DE[q])]; ml.grava(os.path.join(pasta, 'bracos-%s.js' % q), pacote('bracos:' + q, V, U, N, tan, zw, I, faixas, im['relevo'], quais))
+        zw = im['zona'][np.clip((U[:, 1] * px).astype(int), 0, px - 1), np.clip((U[:, 0] * px).astype(int), 0, px - 1)]; quais = [dict(lado='de'[i], gesto=n, pontos=[i * nv, nv], juntas={k: L['de'[i]]['juntas'][k] for k in ('ombro', 'cotovelo', 'pulso')}) for i, n in enumerate(DE[q])]; ml.grava(os.path.join(pasta, 'bracos-%s.js' % q), pacote('bracos:' + q, V, U, N, tan, zw, I, faixas, im['relevo'], quais, dict(ceu=ceu_leve(im['ceu']))))
         L['unidade'] = 'metros, no quadro da pessoa (os olhos a 1,700); d o braço direito, e o esquerdo; os dedos do polegar (1) ao mindinho (5)'; ml.grava(os.path.join(pasta, 'linhas-braco-%s.json' % q), json.dumps(L, ensure_ascii=False).encode()); cheia = ('lugar', 'normal', 'relevo'); inteira = ('zona', 'dedo'); a = os.path.join(pasta, 'assado-braco-%s' % q)
         np.savez_compressed(a + '.tmp.npz', braco=qual, **{k: v if k in cheia + inteira else v.astype(np.float16) for k, v in im.items()}, v=(V * 1000 - [0, 1700, 0]).astype(F32), n=N.astype(F32), f=I[0].astype(np.int32), uv=U.astype(F32), t=tan.astype(F32)); os.replace(a + '.tmp.npz', a + '.npz'); relogio('%s: pronto, %s triângulos por nível' % (q, ', '.join(str(len(i)) for i in I)))
     if 'pai' in quem: faz_caneca(pasta, can, [(X['caneca'] * ESP, F[:, ::-1])], conta); relogio('a caneca')

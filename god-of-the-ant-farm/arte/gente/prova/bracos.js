@@ -1,11 +1,26 @@
-// bracos: as mãos do par e a caneca dele, que o bracos.py escreveu (bracos-<pessoa>.js, caneca.js). A parte «bracos» vem em barro, com o relevo, até a
-// mão da pele lhe dar matéria — a geometria e a figura são as mesmas portas da cabeça: GP.malhaDe(c, 'bracos') e GP.relevoDe(c, 'bracos') —; a
+// bracos: as mãos do par e a caneca dele, que o bracos.py escreveu (bracos-<pessoa>.js, caneca.js). A parte «bracos» vem em barro, com o relevo (e com uma
+// demão lisa do tom da pele, se a cabeça já vier pintada), até a mão da pele lhe dar matéria — a geometria e a figura são as mesmas portas da cabeça: GP.malhaDe(c, 'bracos') e GP.relevoDe(c, 'bracos') —; a
 // «caneca» vem pronta: barro cozido, engobe escuro por fora até onde a mão do oleiro o mergulhou, gasto no lábio por onde ele bebe. As duas estão no
 // quadro da pessoa, no gesto: a caneca não segue a mão sozinha — quem mexer o braço leva-a pelo pulso (linhas-braco-pai.json: d.toca).
 // A parte «ombros» não desenha nada: a cada quadro vira os braços (e a caneca) com o pano, pelo c.vida.ombros; vale para a malha de nome «bracos», seja de quem for a matéria.
 (function () {
   const GP = window.__GP;
   const sombra = [['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...GP.recebe];
+  // (a first coat, only so that a painted head does not stand on grey arms before the skin's hand comes: one tone a person — what pele.py says of the quiet skin, a breath more of sun —, turned a little by zone, in the light as skin takes it)
+  const TOM = { pai: [184, 142, 120], filha: [206, 167, 148] }, UM = [1, 1, 1], ZONA = { 8: [1.04, 0.95, 0.96], 9: [1.09, 1.07, 1.06], 10: [1.05, 0.95, 0.92], 12: [0.98, 0.84, 0.81], 13: [0.93, 0.97, 1.0] };
+  const pele = [sombra[0], ...(GP.acesaCom ? GP.acesaCom('directLight.color *= gpManda( gxWP, gxNW, directLight.direction );') : GP.recebe),
+    ['v', '#include <common>', '#include <common>\nattribute float gpLa;\nvarying float vgLa;\n'], ['v', '#include <begin_vertex>', '#include <begin_vertex>\nvgLa = gpLa;\n'], ['f', '#include <common>', '#include <common>\nvarying float vgLa;\n'],
+    // (in a hollow — between two fingers, under the other hand, in the mouth of a sleeve — the light has been through flesh: warm and dark, by the law of pele.js)
+    ['f', '#include <aomap_fragment>', `{
+	float a = 1.0 - 0.6 * vgLa;
+#ifdef USE_AOMAP
+	a *= texture2D( aoMap, vAoMapUv ).r;
+#endif
+	a = pow( a, 0.8 ); vec3 al = min( material.diffuseColor * vec3( 1.15, 1.0, 0.95 ), vec3( 0.9 ) );
+	vec3 cova = max( vec3( a ), ( ( a * ( 2.0404 * al - 0.3324 ) + ( - 4.7951 * al + 0.6417 ) ) * a + ( 2.7552 * al + 0.6903 ) ) * a );
+	reflectedLight.indirectDiffuse *= cova; reflectedLight.directDiffuse *= mix( vec3( 1.0 ), cova, 0.45 ); reflectedLight.indirectSpecular *= a;
+}
+`]];
   // the turn of the shoulders (c.vida.ombros: radians, toward the person's left) as the clothes take it (pano.js): nothing at the cord, whole a span above it. An arm goes with its sleeve down to the elbow, and from there on with its
   // own hand: the two hands that touch stay where they are, and so does the one that hangs; the one with the mug goes in one piece. Two forms, the first and the second step of a small turn, so that every pass that draws the arms
   // knows them — the shade's too.
@@ -32,8 +47,9 @@
   GP.parte('bracos', {
     ordem: 12,
     faz(c) {
-      const g = GP.malhaDe(c, 'bracos'); if (!g) return null; const X = c.THREE, m = new X.MeshStandardMaterial({ color: 0x9a958c, roughness: 0.85, metalness: 0, normalMap: GP.relevoDe(c, 'bracos') });
-      m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U); GP.remenda(sh, sombra); }; m.customProgramCacheKey = () => 'gp:pele-barro'; const o = new X.Mesh(g, m); o.name = 'bracos'; return o;
+      const g = GP.malhaDe(c, 'bracos'); if (!g) return null; const X = c.THREE, tom = c.pac('pelefig:' + c.quem) && TOM[c.quem], m = new X.MeshStandardMaterial({ color: 0x9a958c, roughness: 0.85, metalness: 0, normalMap: GP.relevoDe(c, 'bracos') });
+      if (tom) { const z = g.attributes.gpZona.array, C = new Float32Array(z.length * 3), t = new X.Color().setRGB(...tom.map(v => v / 255), X.SRGBColorSpace).toArray(); for (let i = 0; i < z.length; i++) for (let k = 0; k < 3; k++) C[i * 3 + k] = t[k] * (ZONA[z[i]] || UM)[k]; g.setAttribute('color', new X.BufferAttribute(C, 3)); m.vertexColors = true; m.color.set(0xffffff); m.roughness = 0.58; const ceu = c.pac('bracos:' + c.quem).ceu; if (ceu) m.aoMap = GP.imagem(ceu, { aniso: 8 }); }
+      m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U); GP.remenda(sh, tom ? pele : sombra); }; m.customProgramCacheKey = () => (tom ? 'gp:bracos-tom' : 'gp:pele-barro'); const o = new X.Mesh(g, m); o.name = 'bracos'; return o;
     },
   });
   GP.parte('caneca', {
