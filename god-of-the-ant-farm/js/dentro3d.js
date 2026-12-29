@@ -1053,8 +1053,8 @@
       case 'borda': return [CARTA[t.cmat] ? CARTA[t.cmat][1] : CARTA.madeira[1], t.cmat === 'barro' ? 'barro' : t.cmat === 'madeira' || t.cmat === 'cera' ? 'madeira' : 0];
       case 'mancha': return [mul(wood[0], 0.8), 'madeira']; // (a ring the wood drank: darker, never a drawn line)
       case 'ardosia': return [[56, 60, 62], 'slab'];
-      case 'tinta': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e']; return [G.hex2rgb(L[0]), 0]; }
-      case 'tinta2': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e', '#c9a24a']; return [G.hex2rgb(L[1] || '#c9a24a'), 0]; }
+      case 'tinta': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e']; return [own || G.hex2rgb(L[0]), 0]; }
+      case 'tinta2': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e', '#c9a24a']; return [own || G.hex2rgb(L[1] || '#c9a24a'), 0]; }
     }
     const pq = PINTA.get(part); if (pq) return pq(t, W, look);
     if (part.startsWith('x-')) return [[255, 255, 255], 0];
