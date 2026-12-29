@@ -73,10 +73,14 @@ def corpo(quem, assado, passo=.006):
     w = 1 / (d + 5e-4) ** 2; s = ((q[perto][:, None] - pts[i]) * fn[i]).sum(-1); s = (s * w).sum(1) / w.sum(1); B = np.full(len(q), .5, F32); r = np.where(d[:, 0] < .004, s, np.sign(s) * d[:, 0])
     longe = borda.query(pts[i[:, 0]], distance_upper_bound=.02)[0]; B[perto] = np.where(longe > np.maximum(.004, .35 * np.abs(r)), r, np.maximum(r, .003 + .5 * np.abs(r))); B = B.reshape(g.shape[:3]); T = D[:, j0:]; D[:, j0:] = np.where(g[..., 1] > 1.56, np.minimum(T, B), smin(T, B, .034))
     return np.ascontiguousarray(D), n.astype(np.int64), lo, passo
+def fontes(quem): return os.path.join(ONDE['pele'], f'assado-{quem}.npz'), os.path.join(ONDE['bracos'], '%s-bracos.npz' % ('um' if quem == 'pai' else 'dois'))
+def velho(arq, *de):
+    """Is it missing, or older than what it is made from? (a head made again, and the cloth kept the shade of the old one)"""
+    return not os.path.exists(arq) or os.path.getmtime(arq) < max(os.path.getmtime(f) for f in de)
 def manequim(quem):
     """The dummy, made once a folder: its grid, and its net for the shade and the pictures."""
-    arq = os.path.join(ONDE['pasta'], f'manequim-{quem}.npz'); pele = os.path.join(ONDE['pele'], f'assado-{quem}.npz')
-    if not os.path.exists(arq) or os.path.getmtime(arq) < os.path.getmtime(pele):
+    arq = os.path.join(ONDE['pasta'], f'manequim-{quem}.npz'); pele = fontes(quem)[0]
+    if velho(arq, pele):
         from skimage.measure import marching_cubes
         D, n, lo, p = corpo(quem, pele); v, f, _, _ = marching_cubes(D, 0.); np.savez(arq, D=D, n=n, lo=lo, p=p, v=(v * p + lo).astype(F32), f=f.astype(np.int32))
     return np.load(arq)
@@ -175,8 +179,8 @@ def aperta(v, f, cel):
 def figura_de(quem, corpo_=False):
     """What stands round the cloth, in a picture and in its sky: the sculpture's head, the arms, the mug, the feet (and, only for the shade it makes, the dummy)."""
     arq = os.path.join(ONDE['pasta'], f'gente-{quem}.npz')
-    if not os.path.exists(arq):
-        z = np.load(os.path.join(ONDE['pele'], f'assado-{quem}.npz')); a = np.load(os.path.join(ONDE['bracos'], '%s-bracos.npz' % ('um' if quem == 'pai' else 'dois'))); va, fa = aperta(a['v'].astype(float), a['f'], .0035); np.savez(arq, v=z['v'] / 1000 + [0, 1.7, 0], f=z['f'], va=va, fa=fa)
+    if velho(arq, *fontes(quem)):
+        z, a = map(np.load, fontes(quem)); va, fa = aperta(a['v'].astype(float), a['f'], .0035); np.savez(arq, v=z['v'] / 1000 + [0, 1.7, 0], f=z['f'], va=va, fa=fa)
     z = np.load(arq); o = [(z['v'], z['f'], [.50, .36, .28]), (z['va'], z['fa'], [.50, .36, .28])]; caneca = os.path.join(ONDE['bracos'], 'caneca-posta.npz')
     if quem == 'pai' and os.path.exists(caneca): c = np.load(caneca); o.append((c['v'].astype(float), c['f'], [.30, .22, .16]))
     c = manequim(quem); v, f = c['v'].astype(float), c['f']; o.append((v, f, [.30, .30, .31]) if corpo_ else (v, f[(v[f][..., 1] < .42).all(1)], [.36, .30, .26])); return o
@@ -510,7 +514,8 @@ if __name__ == '__main__':
         t = time.time(); arq = os.path.join(pasta, f'caimento-{q}.npz')
         if so == 'cai' or (so in ('', 'veste') and not os.path.exists(arq)): p = Cai(q, **k); x = p.inteira(sp, mais); np.savez(arq + '.novo.npz', x=x, sp=p.sp0, n=p.M['n'], est=p.est); os.replace(arq + '.novo.npz', arq)
         if so == 'cai': continue
-        z = np.load(arq); 
+        if velho(arq, *fontes(q)): print(f'{q}: a cabeça ou os braços foram refeitos depois de o pano cair. Se mudou o pescoço, o ombro ou um braço, apague {arq}, e ele cai outra vez', flush=True)
+        z = np.load(arq)
         if so in ('', 'veste'): Veste(q, z['x'], float(z['sp']), int(z['n']), **k).pacote(pasta)
         if so in ('', 'ver'): p = Pano(q, **k); p.M = p.corte(float(z['sp']), int(z['n'])); ver(p, z['x'], os.path.join(pasta, f'barro-{q}.jpg'), vistas=((0, 0), (45, 5), (-45, 5), (90, 0), (180, 0)), px=420, forma=1.24); ver(p, z['x'], os.path.join(pasta, f'barro-{q}-perto.jpg'), vistas=((0, 0), (50, 5), (-50, 5), (180, 0)), px=500, forma=1.35, alto=.95, centro=(0, 1.22, 0))
         if so in ('', 'conta'): conta(q, z['x'], float(z['sp']), int(z['n']), **k)
