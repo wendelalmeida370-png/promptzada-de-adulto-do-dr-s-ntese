@@ -804,7 +804,7 @@ def est_mesas(tam=TAM):
 # ------------------------------ the niches of the treasure, the great jar, the strong door, the small things ------------------------------
 def tesouro(b):
     """The treasure's: nine deep niches in the plaster, their lintels painted, the beam ends over them."""
-    b.cx('t-base', 1.60, .090, .50, .006, 'xXzZY', peso=.55); b.cx('t-muro', .100, 1.62, .42, .004, 'xXZ', peso=.62); b.cx('t-lado', .100, 1.62, .42, .004, 'xXZ', peso=.72); b.cx('t-fundo', 1.50, 1.62, .016, .002, 'zZ', peso=.38); b.cx('t-piso', 1.414, .030, .450, .004, 'yYZ', peso=.45); b.cx('t-lintel', 1.41, .095, .050, .004, 'yYzZ', peso=1.05); b.cx('t-viga', 1.60, .105, .48, .005, 'xXyzZ', peso=.85); b.cx('t-capa', 1.56, .085, .46, .012, 'xXzZY', peso=.7)
+    b.cx('t-base', 1.60, .090, .50, .006, 'xXzZY', peso=.55); b.cx('t-muro', .100, 1.62, .42, .004, 'xXZ', peso=.62); b.cx('t-lado', .100, 1.62, .42, .004, 'xXZ', peso=.72); b.cx('t-fundo', 1.50, 1.62, .016, .002, 'zZ', peso=.60); b.cx('t-piso', 1.414, .030, .450, .004, 'yYZ', peso=.45); b.cx('t-lintel', 1.41, .095, .050, .004, 'yYzZ', peso=1.05); b.cx('t-viga', 1.60, .105, .48, .005, 'xXyzZ', peso=.85); b.cx('t-capa', 1.56, .085, .46, .012, 'xXzZY', peso=.7)
     y = [.090, .660, 1.200]; h = [.445, .415, .385]; xs = (-.750, -.255, .255, .750); bx = (-.5025, 0, .5025); w = (.395, .410, .395)
     b.monta('estante-tesouro', ('t-base', M(0, .045)), ('t-lado', M(-.750, .900, .0), vira(M(.750, .900, 0))), ('t-muro', M(-.255, .900, .0), M(.255, .900, 0)), ('t-fundo', M(0, .900, -.186)), ('t-piso', M(0, y[1] - .015, .015), M(0, y[2] - .015, .015)), ('t-lintel', *[M(0, y[i] + h[i] + .0475 + .015, .212) for i in range(3)]), ('t-viga', M(0, 1.7625)), ('t-capa', M(0, 1.8575)), anc={'nicho%d' % (3 * j + i + 1): (bx[i], y[j], .0035, w[i], h[j], .363) for j in range(3) for i in range(3)})
 
@@ -878,11 +878,39 @@ def est_porta(tam=TAM):
     T.fecha(.55); entrega('est_porta', r, T)
 
 
+def d_vaga():
+    """The back of the nine niches: the deep blue, and along the top of each row, over whatever is set down, two lines of the sea."""
+    def fn(q):
+        x = np.linspace(-.02, 1.52, 220)
+        for y, h in ((.090, .445), (.660, .415), (1.200, .385)):
+            c = y + h - .090 - .062; [q.linha(np.stack([x, c + d + .011 * np.sin(x * TAU / .13)], 1), w, k) for d, w, k in ((0, .017, CREME), (-.026, .008, MARE))]
+    return Des(1.50, 1.62, fn, AZUL2, 96, ppm=min(PPM, 560))
+
+
+@feito
+def est_boi(tam=512):
+    """The treasure's keeper, on the wall over the chests: a bull's head of black hide dappled with cream, a rosette on its brow, its horns thick and
+    painted with burnished ochre (the colour of gold: no gold is spent). It is the porch's bull (classico_fora.py) in another coat, on its own small picture."""
+    import classico_fora as cf
+    from relevo import Folha, hexa, lin
+    s, e, x, y = .93, .52, .465, .385; F = Folha(s, s, tam / s, 2, em_x=False, W=tam, H=tam, seed=61); F.c[:] = lin(hexa('#1d1715')); cf.cabeca_boi(F, x, y, e, cores=dict(pelo='#1d1715', crina='#352a26', focinho='#a9705c', chifre='#d39a2e', astro=CREME), grosso=1.62)
+    man = [[(-.255, .33), (-.17, .375), (-.075, .345), (-.095, .285), (-.165, .235), (-.250, .245)], [(.020, .125), (.075, .165), (.110, .080), (.095, -.020), (.140, -.110), (.075, -.200), (.030, -.120), (.045, -.010)], [(-.180, -.130), (-.115, -.090), (-.060, -.180), (-.085, -.290), (-.140, -.330), (-.165, -.240)], [(.045, -.300), (.110, -.280), (.150, -.350), (.115, -.415), (.050, -.390)], [(.420, .115), (.500, .165), (.560, .120), (.500, .092)], [(-.300, .180), (-.380, .235), (-.440, .190), (-.360, .130)]]
+    m = F.mascara(lambda c, p: (c.save(), c.translate(x, y), c.scale(e, e), [c.drawPath(cf.via(cf.curva(q, 10, True), True), p) for q in man], c.restore())); cf.tinta_(F, m * (F.z > .0015), CREME, .97, gasto=.08)
+    m = F.mascara(lambda c, p: (c.save(), c.translate(x, y), c.scale(e, e), [c.drawPath(cf.fita(np.array(cf.curva([(k * .300, .262), (k * .322, .338), (k * .310, .410)], 8)), .026), p) for k in (1, -1)], c.restore())); cf.tinta_(F, m * (F.z > .0015), VERM, .95, gasto=.05)  # (a red band where each horn leaves the head)
+    m = (F.z > .0015).astype(np.float32); cf.acaba(F, .35, .25, 0); uv = (.6 / tam, .6 / tam, 1 - .6 / tam, 1 - .6 / tam); k = dict(frente=.024, atras=.010, r=.008, borda=.022); L = [visto_de_frente(cf.recorte(F, m, uv, voxel=v, tri=n, **k)) for v, n in ((.0075, 2300), (.013, 560))]
+    guarda('est_boi', {'est_boi': dict(t=cf.mapas(F, .008))}, {'cabeca-boi-malhado': dict(lods=L, anc=None)})
+
+
+def visto_de_frente(q):
+    """What hangs flat on a wall, without the faces that look at the wall."""
+    V, N, U, T = q; n = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); T = T[(n[:, 2] > -.35) | (V[T][:, :, 2].min(1) > .004)]; k = np.unique(T); m = np.zeros(len(V), int); m[k] = np.arange(len(k)); return V[k], N[k], U[k], m[T]
+
+
 @feito
 def est_tesouro(tam=TAM):
     r = assado('est_tesouro', lambda: assa((tesouro, pithos), tam)); T = Tinta(r); X, Y, Z = T.X, T.Y, T.Z; N = T.N; ax, ay, az = (np.abs(N[..., i]) for i in range(3))
     # the niches
-    T.cal(T.i('t-muro', 't-lado', 't-fundo', 't-piso', 't-capa')); T.gesso(T.i('t-base')); T.tin(T.i('t-fundo') * (N[..., 2] > .6), '#8e2f23', .60, .10, GESSO); D = d_pilastra(.100, 1.62); T.face(('t-muro', 't-lado'), D, '+Z'); D = Des(.42, 1.62, lambda q: (ondas(q, 0, .42, 0, .30, 2, (VERM, OCRE, CREME, AZUL)), cp.papiro(Mao(q, .0016), .21, .29, .95, 3, 8), cp.andorinha(Mao(q, .0016), .20, 1.42, .11, .2), orla(q, 0, .014, VERM, CREME, .005)), '#f1e4c6', 94, ppm=min(PPM, 560)); T.face('t-lado', D, '-X'); T.face('t-lintel', faixa(1.41, .095, 'meia', 9, CREME), 'Z'); T.tin(T.i('t-lintel') * (ay > .6), VERM, .5, .1)
+    T.cal(T.i('t-muro', 't-lado', 't-fundo', 't-piso', 't-capa')); T.gesso(T.i('t-base')); [T.tin(T.i(n) * m, AZUL2, .60, .10, '#4d7f98') for n, m in (('t-fundo', N[..., 2] > .6), ('t-muro', ax > .6), ('t-lado', N[..., 0] > .6))]; T.face('t-fundo', d_vaga(), '+Z'); D = d_pilastra(.100, 1.62); T.face(('t-muro', 't-lado'), D, '+Z'); D = Des(.42, 1.62, lambda q: (ondas(q, 0, .42, 0, .30, 2, (VERM, OCRE, CREME, AZUL)), cp.papiro(Mao(q, .0016), .21, .29, .95, 3, 8), cp.andorinha(Mao(q, .0016), .20, 1.42, .11, .2), orla(q, 0, .014, VERM, CREME, .005)), '#f1e4c6', 94, ppm=min(PPM, 560)); T.face('t-lado', D, '-X'); T.face('t-lintel', faixa(1.41, .095, 'meia', 9, CREME), 'Z'); T.tin(T.i('t-lintel') * (ay > .6), VERM, .5, .1)
     T.pau('t-viga', (1, 0, 0)); T.face('t-viga', faixa(1.60, .105, 'viga', 15, AZUL2), 'Z'); T.face('t-viga', faixa(.48, .105, 'viga', 4, AZUL2), 'X'); m = T.i('t-capa') * (ay < .6); T.tin(m * (Y < .020), VERM, .5, .1); T.tin(m * (np.abs(Y - .012) < .006), CREME, .5, .08); T.tin(T.i('t-base') * (ay < .6) * (Y < -.005), VERM, .5, .12)
     # the jar
     m = T.i('j-corpo'); D = d_jarro(); T.tin(T.i('j-corpo', 'j-asa', 'j-tampa', 'j-pega'), '#c07f55', .66, .08, '#e0b48c'); an = np.arctan2(X, Z); T.papel(D, (an / TAU % 1) * 1.8, Y, m * (Y < 1.44), .9, .75, 0)

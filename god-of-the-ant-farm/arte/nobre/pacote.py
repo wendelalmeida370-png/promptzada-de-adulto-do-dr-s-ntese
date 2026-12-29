@@ -21,7 +21,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 JS = os.path.join(ROOT, 'js')
 PARTE = 8 * 1024 * 1024    # (a file of the pack at most)
 TOTAL = 14 * 1024 * 1024   # (a people's pack at most — palace and temple: the contract's budget, D-1288)
-GRUPOS = {'corte': 6 * 1024 * 1024}  # (the pack's other groups and what each may weigh, apart from the first: 'corte', the lived palace's — the banquet, the treasury, the study —,
+GRUPOS = {'corte': int(6.5 * 1024 * 1024)}  # (the pack's other groups and what each may weigh, apart from the first: 'corte', the lived palace's — the banquet, the treasury, the study —,
 #                            come only when a room whose recipe says «grupo» is opened: js/nobre3d.js N.want(povo, g), D-1206)
 Q = dict(a=88, n=90, o=84)  # (the pictures' qualities: colour in WebP; relief and ORM in JPEG 4:4:4 — WebP's halved chroma smears both)
 CONTORNO = .25   # (what a far level may lose of its outline: the good ones lose under .08, the leaves about .2)

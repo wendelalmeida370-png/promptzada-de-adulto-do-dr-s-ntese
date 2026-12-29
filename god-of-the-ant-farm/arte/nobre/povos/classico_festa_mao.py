@@ -198,10 +198,10 @@ MAR = ('#2b5873', '#366882', '#477d93', '#6095a4', '#7eafb6', '#a0c6c3'); BRASA 
 mistura = lambda a, b, k: '#%02x%02x%02x' % tuple(int(round(float(q) * 255)) for q in srgb(lin_(a) * (1 - k) + lin_(b) * k))
 
 
-def polvo(T, F, x, y, k, corpo, claro, seed=2):
-    """The octopus of the great niche: its head like a pear, two eyes, eight arms that open and wind each its own way, the suckers along them."""
+def polvo(T, F, x, y, k, corpo, claro, seed=2, bracos=None):
+    """The octopus of the great niche: its head like a pear, two eyes, eight arms that open and wind each its own way, the suckers along them (bracos: the four of one side — five points, the turn of the curl, its radius, the arm's width)."""
     r = np.random.default_rng(seed); fora = mistura(corpo, '#120d0b', .55)
-    B = [((.10, .02), (.42, .12), (.80, .52), (1.18, .60), (1.42, .30), -1.25, .17, .115), ((.12, -.06), (.52, -.10), (.98, .06), (1.34, -.02), (1.50, -.30), 1.05, .15, .11), ((.10, -.14), (.36, -.34), (.80, -.36), (1.12, -.50), (1.02, -.72), -1.30, .14, .105), ((.05, -.18), (.14, -.46), (.42, -.66), (.62, -.70), (.70, -.52), 1.15, .125, .10)]
+    B = bracos or [((.10, .02), (.42, .12), (.80, .52), (1.18, .60), (1.42, .30), -1.25, .17, .115), ((.12, -.06), (.52, -.10), (.98, .06), (1.34, -.02), (1.50, -.30), 1.05, .15, .11), ((.10, -.14), (.36, -.34), (.80, -.36), (1.12, -.50), (1.02, -.72), -1.30, .14, .105), ((.05, -.18), (.14, -.46), (.42, -.66), (.62, -.70), (.70, -.52), 1.15, .125, .10)]
     bra = []
     for v in (0, 1):
         for j, (a, b, c, d, e, vo, R, w) in enumerate(B):
