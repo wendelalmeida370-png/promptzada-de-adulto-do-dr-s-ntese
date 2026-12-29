@@ -93,7 +93,8 @@
     'lamparina-sal': { forca: 0.3, raio: 4.5, cor: [1, 0.78, 0.5], tremor: 0.035, chama: 0.15, kind: 'lamparina', oleo: 1 },
     vela: { forca: 0.2, raio: 3.5, cor: CANDLE, tremor: 0.07, chama: 0.12, kind: 'vela' },
     lanterna: { forca: 0.15, raio: 3.5, cor: [1, 0.72, 0.42], tremor: 0.02, chama: 0.1, kind: 'vela' },
-    tocha: { forca: 0.55, raio: 6.5, cor: [1, 0.57, 0.27], tremor: 0.14, chama: 0.3, kind: 'tocha' },
+    // (queda and real: how the torch's real light falls and how strong it is, as a wide fire's — D-1187)
+    tocha: { forca: 0.62, raio: 8.5, cor: [1, 0.57, 0.27], tremor: 0.12, chama: 0.3, kind: 'tocha', queda: 1.25, real: 3 },
     braseira: { forca: 0.34, raio: 4, cor: [1, 0.44, 0.19], tremor: 0.05, chama: 0.2, kind: 'braseira' },
   };
   L.LAMPS = LAMPS;
@@ -121,7 +122,7 @@
     // it is (kind, chama) and its light (luz) the G.Luz3D.LAMPS's, D-1012)
     const D = G.Dentro3D && G.Dentro3D.fontes ? G.Dentro3D.fontes(b) : null;
     if (D) for (const f of D) { let lv = p.levels[0].lv, ly = -1e9; for (const l of p.levels) if (l.y <= f.y + 0.05 && l.y > ly) { ly = l.y; lv = l.lv; }
-      out.push({ x: f.x, y: f.y, z: f.z, lv, forca: f.forca, raio: f.raio || 5, cor: f.cor || LAMP, tremor: f.tremor || 0.05, why: f.why || 'decoracao', kind: f.kind || 'lamparina', id: f.id !== undefined ? f.id : 'd' + out.length, fire: 0, chama: f.chama || 0, luz: f.luz || f.kind || 'lamparina', modelo: f.modelo || '' }); }
+      out.push({ x: f.x, y: f.y, z: f.z, lv, forca: f.forca, raio: f.raio || 5, cor: f.cor || LAMP, tremor: f.tremor || 0.05, why: f.why || 'decoracao', kind: f.kind || 'lamparina', id: f.id !== undefined ? f.id : 'd' + out.length, fire: 0, chama: f.chama || 0, luz: f.luz || f.kind || 'lamparina', modelo: f.modelo || '', queda: (LAMPS[f.luz] || {}).queda || 0, real: (LAMPS[f.luz] || {}).real || 0 }); }
     return out;
   };
   // (what the volume depends on: the sources lit — each with all the bake reads of it: where it is, its strength, its reach, its colour and

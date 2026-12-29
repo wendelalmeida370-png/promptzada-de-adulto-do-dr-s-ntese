@@ -31,7 +31,7 @@
         if (st.kind === 'fogo' && d.calor > EPS) fire.set(op.at, 'fornada');
         else if (st.kind === 'mao' && st.kiln && op.st === 'on' && R.st[d.s - 1] && R.st[d.s - 1].kind === 'fogo' && ins.get(op.at) && ins.get(op.at).awake > 0 && fire.get(op.at) !== 'fornada') fire.set(op.at, 'forja');
       } else if (op.def === 'termas') { if (d.calor > EPS) fire.set(op.at, 'fornalha'); }
-      else if (op.def === 'taverna') { const b = s.buildings.get(op.at); if (b && op.st === 'on' && G.Taverna && G.Taverna.inHours(b)) fire.set(op.at, 'taverna'); }
+      else if (op.def === 'taverna') { const b = s.buildings.get(op.at); if (b && op.st === 'on' && G.Taverna && G.Taverna.inHours(b) && G.Depot.get('b:' + b.id, 'wood') > 0.02) fire.set(op.at, 'taverna'); } // (with the wood it bought: L-2428)
     }
     let nf = 0, nl = 0, na = 0;
     for (const b of s.buildings.values()) {

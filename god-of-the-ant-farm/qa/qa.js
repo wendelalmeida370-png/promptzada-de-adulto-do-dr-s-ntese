@@ -2122,7 +2122,7 @@
         if (st.kind === 'fogo' && d.calor > EPS) fire.set(op.at, 'fornada');
         else if (st.kind === 'mao' && st.kiln && op.st === 'on' && R.st[d.s - 1] && R.st[d.s - 1].kind === 'fogo' && ins.get(op.at) && ins.get(op.at).awake > 0 && fire.get(op.at) !== 'fornada') fire.set(op.at, 'forja');
       } else if (op.def === 'termas') { if (d.calor > EPS) fire.set(op.at, 'fornalha'); }
-      else if (op.def === 'taverna') { const b = s.buildings.get(op.at); if (b && op.st === 'on' && G.Taverna && G.Taverna.inHours(b)) fire.set(op.at, 'taverna'); }
+      else if (op.def === 'taverna') { const b = s.buildings.get(op.at); if (b && op.st === 'on' && G.Taverna && G.Taverna.inHours(b) && G.Depot.get('b:' + b.id, 'wood') > 0.02) fire.set(op.at, 'taverna'); } // (with the wood it bought: L-2428)
     }
     let nf = 0, nl = 0, na = 0;
     for (const b of s.buildings.values()) {
@@ -4769,6 +4769,7 @@
 //     sangra; o óleo escumado, só nas mãos, no máximo o de uma escuma; o da salga, só numa salga (S2);
 //   · o que uma taverna queima de noite é o que o seu povo acende (G.Atmos.LUZ): nenhuma cera na do lago, nenhum copal na do norte (S2);
 //   · o barril de um cais guarda uma conta finita, de zero ao que ele leva, e só o cais tem barril (S2);
+//   · a luz acesa numa taverna, e o fogo da lareira dela, são do que está na prateleira dela, não do armazém do povo (S3; L-2427, L-2428);
 //   · a árvore sangrada: um dia que já foi (S2); e a esquecida, mais velha do que o descanso dela, fora do livro na sangria seguinte (S4).
 (function () {
   if (!window.QA || !QA.more) return;
@@ -4777,13 +4778,16 @@
   QA.more.push(function (add, s) {
     const Fo = G.Fontes, At = G.Atmos, D = G.Depot; if (!Fo || !At || !At.LUZ) return;
     for (const b of s.buildings.values()) if (b.figado !== undefined) { if (b.type !== 'doca') add('fontes', 2, `${b.type} #${b.id} com um barril de fígados`); else if (!(Number.isFinite(b.figado) && b.figado >= 0 && b.figado <= Fo.BARRIL + 1e-6)) add('fontes', 2, `o barril do cais #${b.id} com ${b.figado}`); }
+    if (At.within && At.fire) for (const b of s.buildings.values()) { if (b.type !== 'taverna' || !b.built) continue; const n = k => D.get('b:' + b.id, k), l = At.within(b).luz;
+      if (l && l.acesa) for (const [q, k] of [['a lamparina', l.oleo], ['a vela', l.velaDe], ['a tocha', l.tocha ? 'wood' : null], ['o braseiro', l.braseira ? 'wood' : null]]) if (k && !(n(k) > 0)) add('fontes', 3, `a taverna #${b.id} com ${q} acesa e nada de ${k} na prateleira`);
+      if (At.fire(b) && !(n('wood') > 0)) add('fontes', 3, `a taverna #${b.id} com a lareira acesa sem lenha`); }
     for (const id in s.sangria || {}) { const d = s.sangria[id]; if (!Number.isFinite(d) || d > s.day) add('fontes', 2, `a árvore #${id} sangrada no dia ${d}`); }
     if (seenS !== s) { seenS = s; seenN = s.ledgerN || 0; } const L = D.ledger(), from = seenN; seenN = s.ledgerN || 0;
     const civ = ref => { const id = +String(ref).slice(2); const o = ref[0] === 'v' ? s.villagers.get(id) : s.buildings.get(id); const st = o && s.settlements.get(o.set), f = st && s.factions.get(st.fac); return f ? { f, o } : null; };
     for (const e of L) { if (e[0] <= from) continue; const k = e[5], code = e[8], to = String(e[4]);
       if (e[3] === '@mundo') {
         if (SO[k] && !VOLTA[code]) { if (SO[k][code] !== to[0]) { add('fontes', 2, `${k} feito do nada (código «${code}», para ${to})`); continue; }
-          const w = civ(to); if (k === 'copal' && w && !Fo.RESINA[w.f.civ]) add('fontes', 2, `copal sangrado por um povo que não o queima (${w.f.civ})`); if (code === 'abate' && w && w.o.type !== 'acougue') add('fontes', 2, `${k} do abate num ${w.o.type}`); }
+          const w = civ(to); if (k === 'copal' && w && !Fo.resinaDe(w.f)) add('fontes', 2, `copal sangrado por um povo que não o queima (${w.f.civ})`); if (code === 'abate' && w && w.o.type !== 'acougue') add('fontes', 2, `${k} do abate num ${w.o.type}`); }
         if (k === 'oleo' && code === 'escuma' && (to[0] !== 'v' || e[6] > Fo.ESCUMA + 1e-6)) add('fontes', 2, `${e[6]} de óleo escumado para ${to}`);
         if (k === 'oleo' && code === 'salga') { const w = civ(to); if (to[0] !== 'b' || (w && w.o.type !== 'salga')) add('fontes', 2, `óleo da salga em ${to}`); } }
       else if (e[4] === '@uso' && NOITE[code] && String(e[3])[0] === 'b') { const w = civ(e[3]); if (!w || w.o.type !== 'taverna') continue; const P = At.LUZ[w.o.style || w.f.civ] || At.LUZ.classico, n = NOITE[code];

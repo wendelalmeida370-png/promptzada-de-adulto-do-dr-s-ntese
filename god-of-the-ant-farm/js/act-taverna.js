@@ -927,8 +927,9 @@
     // (with the vat's beer to brew and too little grain on the shelf, the food bought is grain — what the store has of it, 20h)
     const grain = brews && OR() && OR().amount(ref, 'food', OR().CEREAL) < 4 && OR().free('f:' + f.id, 'food', OR().CEREAL) >= 1 ? OR().CEREAL : null;
     if (food < want - 1 && (f.stock.food || 0) >= 16 && !(TC() && TC().fome(b))) cands.push({ k: 'food', n: want - food, of: grain, ja: food < 3 ? 2 : 0 }); // (none in the people's hunger, D-817)
-    if (bw === 'pulque' && D.get(ref, 'aguamiel') < 4 && D.free('f:' + f.id, 'aguamiel') >= 1) cands.push({ k: 'aguamiel', n: 4 - D.get(ref, 'aguamiel') });
-    for (const k of [d.k, d.alt]) if (k && !BREW[k] && D.get(ref, k) < T.DOSE[k] * 4 && D.free('f:' + f.id, k) >= 1) { cands.push({ k, n: 2 }); break; }
+    const seca = !drinkOn(b); // (not a cup to pour: as bad a night as no food)
+    if (bw === 'pulque' && D.get(ref, 'aguamiel') < 4 && D.free('f:' + f.id, 'aguamiel') >= 1) cands.push({ k: 'aguamiel', n: 4 - D.get(ref, 'aguamiel'), ja: seca && D.get(ref, 'aguamiel') < 1 ? 2 : 0 });
+    for (const k of [d.k, d.alt]) if (k && !BREW[k] && D.get(ref, k) < T.DOSE[k] * 4 && D.free('f:' + f.id, k) >= 1) { cands.push({ k, n: 2, ja: seca ? 2 : 0 }); break; }
     // (and what the night burns, D-811: the wood of the fire — and of the torch of ocote, where that is the light —, and what its people puts in
     // its lamp, in its candle, on the embers of its brazier, the first of its custom that the store has: G.Atmos.queima, D-1180; bought
     // before the doors open, never leaving the counter in the evening for it)
@@ -938,8 +939,9 @@
       // (the best of the custom that there is, on the shelf or in the store: the tallow bought for the candle does not stand for the oil of the lamp)
       for (const [L, min] of [[Q.velas, VELA() * 2], [Q.oleos, T.OLEO * 2], [Q.resinas, T.RESINA * 2]]) { const k = L.find(q => D.get(ref, q) >= min || D.free('f:' + f.id, q) >= 1); if (k && D.get(ref, k) < min && !cands.some(c => c.k === k)) cands.push({ k, n: 1, ja: D.get(ref, k) < min / 2 - EPS ? 1 : 0 }); }
     }
-    // (ja: what tonight cannot do without — nothing to serve, no fire, no light — before what the larder is merely short of: one good a trip,
-    // few trips a morning, and the light stood last of the list, behind a larder that is short every day, L-2423)
+    // (ja: what tonight cannot do without — nothing to eat or to drink first, then no fire, no light — before what the larder is merely short
+    // of: one good a trip, few trips a morning, and the light stood last of the list, behind a larder that is short every day, L-2423; the
+    // drink of a dry shelf had fallen behind it in its turn, L-2426)
     cands.sort((p, q) => (q.ja || 0) - (p.ja || 0));
     // (and the stuff of the deck the house lacks — the pottery's clay of the Greek's, the apiary's wax of the Roman's: G.JogosCasa, the J front, D-931)
     if (!T.aberta(b) && G.JogosCasa) for (const c of G.JogosCasa.falta(b, f)) if (!cands.some(x => x.k === c.k)) cands.push(c);
@@ -1570,6 +1572,11 @@
     { n: 'resina', k: 'resinaK', t: 'resinaT', de: Q => Q.resinas, um: () => T.RESINA, s: 'RESINA_S', code: 'resina-queimada', antes: 'copal' },
   ];
   const dark = () => G.isNight() || (G.isEvening() && S_().time > 0.66);
+  // whether this shelf has of that light what the night would light with it — a rest of it is enough (n: 'vela', 'oleo', 'ocote', 'resina'; k: the
+  // good) —: what is drawn in a tavern asks the shelf, before the dark and after the doors too, never the store of the people (L-2427). Pure
+  T.acende = (b, n, k) => { const L = LUZES.find(q => q.n === n); return !!L && D.get('b:' + b.id, k) >= L.um() * T.RESTO - EPS; };
+  // the wood by the fire of the hearth: none, and nothing burns in it (G.Atmos.fire, L-2428). Pure
+  T.temLenha = b => D.get('b:' + b.id, 'wood') > 0.02;
   function burn(op, b) {
     const S = S_(); const d = op.data; const ref = 'b:' + b.id; if (S.clock < (d.luzT || 0)) return; const dt = d.luzT ? Math.min(T.QUEIMA * 2, S.clock - d.luzT + T.QUEIMA) : 0; d.luzT = r1(S.clock + T.QUEIMA);
     if (!T.aberta(b) || !(dt > 0)) return; const c = { op: op.id, by: 0, part: true, mine: true };
@@ -1588,7 +1595,7 @@
   // the dark, not counted (undefined: the 3D draws the one the store has, whole); in the dark, none on the shelf, none alight: 0 (a lamp drawn
   // burning by the store's oil burnt nothing in the ledger, L-2420) —, and of what; the wood by the fire
   T.luz = function (b) {
-    const op = b && T.dia(b); if (!op) return null; const d = op.data; const q = L => (d[L.t] ? r2(Math.min(1, (d[L.n] || 0) / L.um())) : d.escuro ? 0 : undefined), k = L => (d[L.t] ? d[L.k] || L.antes : undefined); const [V, O2, P, R] = LUZES;
+    const op = b && T.dia(b); if (!op) return null; const d = op.data; const k = L => (d[L.t] ? d[L.k] || L.antes : undefined), q = L => (d[L.t] ? r2(Math.min(1, Math.min(d[L.n] || 0, D.get('b:' + b.id, k(L))) / L.um())) : d.escuro ? 0 : undefined); // (never more than the shelf has: a god's hand puts it out at once) const [V, O2, P, R] = LUZES;
     return { vela: q(V), azeite: q(O2), ocote: q(P), resina: q(R), velaK: k(V), oleoK: k(O2), resinaK: k(R), lenha: r2(D.get('b:' + b.id, 'wood')) };
   };
 

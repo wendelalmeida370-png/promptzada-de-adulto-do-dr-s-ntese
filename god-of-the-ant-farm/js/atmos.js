@@ -86,7 +86,7 @@
     fornada: Object.freeze({ why: 'fornada', k: 1, txt: 'lenha ardendo no forno de uma fornada' }),
     forja: Object.freeze({ why: 'forja', k: 0.7, txt: 'a forja quente, o ferro na bigorna' }),
     fornalha: Object.freeze({ why: 'fornalha', k: 1, txt: 'a fornalha dos banhos acesa' }),
-    taverna: Object.freeze({ why: 'taverna', k: 1, txt: 'a taverna aberta' }),
+    taverna: Object.freeze({ why: 'taverna', k: 1, txt: 'a lenha da taverna aberta' }),
     cozinha: Object.freeze({ why: 'cozinha', k: 1, txt: 'alguém cozinhando a ceia' }),
     lareira: Object.freeze({ why: 'lareira', k: 0.5, txt: 'gente acordada junto ao fogo da casa' }),
   });
@@ -100,11 +100,13 @@
     if (!b || !b.built || b.type === 'ruin' || dark(b)) return null;
     if (b.type === 'campfire') return FIRE.fogueira;
     if (b.type === 'banhos') return G.Termas && G.Termas.quente(b) ? FIRE.fornalha : null;
-    if (b.type === 'taverna') return G.Taverna && G.Taverna.aberta(b) ? FIRE.taverna : null;
+    if (b.type === 'taverna') return G.Taverna && G.Taverna.aberta(b) && G.Taverna.temLenha(b) ? FIRE.taverna : null; // (open, and with the wood it bought: a hearth burnt all night on none, L-2428)
     const f = fires().get(b.id); if (f) return f;
     if (lodges(b)) { const e = census().ins.get(b.id); if (e) return e.cook ? FIRE.cozinha : e.hearth ? FIRE.lareira : null; }
     return null;
   };
+  // the lamp by a tavern's door: open, and with something burning in the house to light it by — its hearth's wood, else a light of its night
+  At.naPorta = function (b) { const T = G.Taverna; if (!b || !T || !T.aberta(b) || dark(b)) return false; if (T.temLenha(b)) return true; const L = T.luz(b); return !!L && (L.vela > 0 || L.azeite > 0 || L.ocote > 0); };
   // ------------------------------ the light behind the window ------------------------------
   // how many are awake inside; a window is lit — by night, the view's own measure of it — only with someone awake behind it
   At.awake = b => { const e = b && census().ins.get(b.id); return e ? e.awake : 0; };
@@ -380,7 +382,7 @@
       else if (k === 'fita' || k === 'pano') { if (!weave) continue; modelo = k === 'fita' ? 'bandeirolas' : 'pano-festa'; w = 'o pano de um povo que tece'; }
       else if (k === 'estandarte') { if (!weave && !couro) continue; modelo = 'estandarte-' + (FESTA_CIV[civ] ? civ : 'classico'); w = `as cores e o emblema do povo, em ${weave ? 'pano' : 'couro'}`; }
       else if (k === 'petalas') { modelo = 'petalas'; w = de === 'horta' ? 'as flores da horta' : 'as flores do mato'; }
-      else if (k === 'vela') { modelo = 'vela'; w = 'a cera que a festa gastou'; }
+      else if (k === 'vela') { modelo = 'vela'; w = `${de === 'sebo' ? 'o sebo' : 'a cera'} que a festa gastou`; }
       out.push(Object.freeze({ k, de, modelo, why: `${w} — a festa: ${fe.motivo || 'comemoração'}` }));
     }
     // (the platter: the people's, its parts those of the food the recipe spent — said by the recipe; all, where it does not say)
@@ -578,6 +580,9 @@
     const { civ, f, home, owned, ref, rico, barro, ok, LZ } = c; const D = G.Depot; const P = At.LUZ[civ] || At.LUZ.classico;
     const own = k => (D ? D.get(ref, k) : 0);
     const has = k => (home && own(k) >= 1 - EPS) || ((f && f.stock ? f.stock[k] || 0 : 0) >= 1 - EPS);
+    // (who buys its light burns its own: a tavern's lamps, its torch and its embers ask its shelf, at any hour — before the night's count begins and
+    // after it closes, the store of the people had lit the lamp nobody had filled, L-2427)
+    const T = b.type === 'taverna' && G.Taverna && G.Taverna.acende ? G.Taverna : null; const arde = (n, k) => (T ? T.acende(b, n, k) : has(k));
     // (the night burns them, D-749: what is left of the candle lit tonight and of the oil in the lamps — the building's own count, its use's
     // (the tavern's T.luz: P7's, the wax and the oil burnt by the book, the new candle of the morning lit only with wax in store) —; whole where
     // the world keeps no count. The candle burnt out and none new: no candle; the oil gone: the lamp out)
@@ -586,11 +591,11 @@
     const vela = cntV ? G.clamp(LZ.vela, 0, 1) : 1, azeite = cntA ? G.clamp(LZ.azeite, 0, 1) : 1; const Q = queimaDe(P, rico, owned);
     // (the oils of its lamp that there are, the first its custom burns; its candles — of tallow, or of wax, by its people and its purse —:
     // the candle of tonight was the store's when it was lit, and stands while there is some of it; uncounted, while there is what to make one)
-    const oils = Q.oleos.filter(has); const velaOk = Q.velas.length > 0; const velaDe = !velaOk ? null : cntV ? LZ.velaK || 'cera' : Q.velas.find(has) || null;
+    const oils = Q.oleos.filter(k => arde('oleo', k)); const velaOk = Q.velas.length > 0; const velaDe = !velaOk ? null : cntV ? LZ.velaK || 'cera' : Q.velas.find(k => arde('vela', k)) || null;
     const hasC = !!velaDe && (cntV ? vela > EPS : true); const hasO = !!P.k && (cntA ? azeite > EPS : oils.length > 0);
     // (the wood of the torch and of the brazier: the house's, the building's place by its fire (the tavern's), the people's store)
-    const wood = has('wood') || own('wood') >= 0.25;
-    const pine = !!P.tocha && (cntT ? LZ.ocote > EPS : wood);
+    const wood = T ? T.temLenha(b) : has('wood') || own('wood') >= 0.25;
+    const pine = !!P.tocha && (cntT ? LZ.ocote > EPS : T ? arde('ocote', 'wood') : wood);
     // (the brazier of clay, its embers of the wood: on a cold night in a household or a building whose use says whose it is — the Greek's,
     // the dawn of the cities' —, in a rich one the lake's, with the copal of the incense where there is)
     const cold = P.braseira === 'frio' && owned ? At.cold(b.x + b.w / 2, b.y + b.h / 2) : 0;
@@ -605,14 +610,14 @@
     const bronze = ok('bronze');
     const mat = P.mat && P.mat !== 'barro' ? P.mat : P.rico === 'bronze' && rico >= 2 && bronze ? 'bronze' : barro ? 'barro' : bronze ? 'bronze' : 'pedra';
     const oleo = !hasO ? null : (cntA && P.oleos.includes(LZ.oleoK) ? LZ.oleoK : oils[0]) || (cntA ? 'azeite' : P.oleos[0]); const sal = oleo && P.sal && has('sal') ? 1 : 0;
-    const comb = oils.concat(hasC && has(velaDe) && !oils.includes(velaDe) ? [velaDe] : [], pine || brasa ? ['wood'] : []);
+    const comb = oils.concat(hasC && (T || has(velaDe)) && !oils.includes(velaDe) ? [velaDe] : [], pine || brasa ? ['wood'] : []);
     // (the reasons in words say only what the within's signature carries — what burns and where it is kept, the candle's quarter and the
     // lamp's, which of them the night's count keeps (noite), lit or out —, so the drawing kept while the signature is the same never says
     // what was true when it was made: the count of who is awake is the field awake, not the words; L-2253)
-    const de = home && comb.some(k => own(k) >= 1) ? 'casa' : 'povo'; const where = de === 'casa' ? 'na casa' : 'no armazém do povo';
-    const resina = brasa && Q.resinas.length ? (cntR ? (LZ.resina > EPS ? LZ.resinaK || 'copal' : null) : Q.resinas.find(has) || null) : null, incenso = resina ? 1 : 0; const pk = oleo ? P.k : null;
+    const de = T || (home && comb.some(k => own(k) >= 1)) ? 'casa' : 'povo'; const where = T ? 'na prateleira da taverna' : de === 'casa' ? 'na casa' : 'no armazém do povo';
+    const resina = brasa && Q.resinas.length ? (cntR ? (LZ.resina > EPS ? LZ.resinaK || 'copal' : null) : Q.resinas.find(k => arde('resina', k)) || null) : null, incenso = resina ? 1 : 0; const pk = oleo ? P.k : null;
     const vq = Math.min(3, Math.floor((1 - vela) * 4)), oq = Math.ceil(azeite * 4);
-    const pineDe = !pine ? '' : has('wood') ? (home && own('wood') >= 1 ? 'casa' : 'povo') : 'fogo';
+    const pineDe = !pine ? '' : !T && has('wood') ? (home && own('wood') >= 1 ? 'casa' : 'povo') : 'fogo';
     const hornDe = !horn ? '' : home && own('chifre_boi') >= 1 ? 'casa' : 'povo';
     const nome = k => At.COMB_NOME[k] || k; const noite = LZ ? (cntV ? 'v' : '') + (cntA ? 'a' : '') + (cntT ? 't' : '') + (cntR ? 'r' : '') || '-' : '';
     // (the night's count of a building whose use keeps one — the tavern's —: the candle of a people that lights candles, the lamp of one that
