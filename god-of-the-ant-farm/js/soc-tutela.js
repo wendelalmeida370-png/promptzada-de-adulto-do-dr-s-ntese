@@ -86,6 +86,13 @@
     } else if (longe) G.Life.bio(c, 'note', `Foi viver com ${p.name}, ${p.g === 'f' ? 'a mãe' : 'o pai'}, em ${s.name}.`);
     return true;
   };
+  // (who raises the child lives in another town now — a captive let go went home, a move that left no time —: the child goes to them, on
+  // foot; false with no road there, and the child is one of the alone again)
+  function segue(c, t) {
+    const s = S_().settlements.get(t.set); if (!s || !G.W.reachesTown(c, s)) return false;
+    if (pronto(c)) { parte(c, s); if (G.Life) G.Life.bio(c, 'note', `Foi viver com ${t.name}, que ${c.g === 'f' ? 'a' : 'o'} cria, em ${s.name}.`); }
+    return true;
+  }
   // ------------------------------ the town's day (from the ties' day, soc-lacos.js) ------------------------------
   // the one raising a child gone: the child is an orphan again; and each orphan of the town to who loves it most and has room
   T.dayOf = function (set) {
@@ -103,6 +110,7 @@
       if (v.id === body) { if (T.orfao(v) && !T.de(v)) kids.push(v); continue; }
       const p = T.livre(v);
       if (p) { if (v.tutor || p.set !== v.set) T.volta(v, p); continue; }
+      const t = T.de(v); if (t && t.set !== v.set && !segue(v, t)) v.tutor = 0;
       if (!T.de(v)) kids.push(v);
     }
     if (!kids.length) return;
@@ -120,6 +128,8 @@
       for (const pid of c.age < 16 ? [c.mother, c.father, c.tutor] : [c.tutor]) { const p = alive(pid); if (!p) continue; ids.add(p.id); if (p.partner) ids.add(p.partner); }
       for (const id of ids) inc(id); // (each little one once in each house that has it)
     }
+    // (the smallest first: with few houses, the room is theirs before it is of who is almost grown — D-2141)
+    kids.sort((a, b) => a.age - b.age || a.id - b.id);
     for (const c of kids) {
       let best = null, bs = -Infinity; const sangue = adults.some(a => (load.get(a.id) || 0) < T.MAX && T.parente(c, a)); // (a relative before any friend)
       for (const a of adults) {
@@ -129,6 +139,9 @@
         const sc = (s ? s.afeto : 0) + (T.parente(c, a) ? 40 : 0) + (sib ? 50 : 0) + (a.partner ? 10 : 0) + (G.Indole ? G.Indole.ax(a, 'ama') / 10 : 5) - n * 6;
         if (sc > bs || (sc === bs && best && a.id < best.id)) { bs = sc; best = a; }
       }
+      // (every house full, and one of the age that lives with its parents still alone: the house that has the fewest takes one more, a
+      // relative's before the others — in a town the war left with few grown, no little one stays with nobody)
+      if (!best && c.age < 16) for (const a of adults) { const sc = -(load.get(a.id) || 0) + (T.parente(c, a) ? 0.5 : 0); if (sc > bs || (sc === bs && best && a.id < best.id)) { bs = sc; best = a; } }
       if (best && T.adota(best, c, 'cidade')) { inc(best.id); if (best.partner) inc(best.partner); }
     }
   };

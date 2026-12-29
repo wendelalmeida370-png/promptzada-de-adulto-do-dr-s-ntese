@@ -54,10 +54,10 @@ seguro('d1', () => {
   const levados = V().filter(v => v.captive && v.captive.home === T.id && v.captive.day === S().day).length;
   ok('d1 a-conquista', vivos === j0.length && !cat && na === vivos, `${T.name} (${j0.length} com menos de 18, ${a0} crescidos) cai: ${vivos} vivos, ${cat} cativos, ${na} na cidade; dos crescidos, ${levados} levados${ver()}`);
   // (a noite do mesmo dia, cada um na sua casa; a cidade sem ninguém crescido parte à meia-noite: a noite seguinte já é com quem os recebe)
-  const conta = () => { const d = jv(); return { d, rua: d.filter(v => v.sleeping && !v.inside).length, teto: d.filter(v => v.home).length, com: d.filter(comAdulto).length, cam: d.filter(v => v.task && v.task.type === 'migrate').length, cid: new Set(d.map(v => v.set)).size, fora: d.filter(v => v.set !== T.id).length }; };
+  const conta = () => { const d = jv(); return { d, rua: d.filter(v => v.sleeping && !v.inside).length, teto: d.filter(v => v.home).length, com: d.filter(comAdulto).length, so: d.filter(v => v.age < 16 && !comAdulto(v) && !(v.task && v.task.type === 'migrate')).length, cam: d.filter(v => v.task && v.task.type === 'migrate').length, cid: new Set(d.map(v => v.set)).size, fora: d.filter(v => v.set !== T.id).length }; };
   noite(); const n1 = conta(), r1 = regra().length; noite(); const n2 = conta();
-  ok('d1 a-noite-seguinte', n1.d.length === j0.length && !n1.rua && n1.teto === n1.d.length && !r1 && n2.d.length >= j0.length - 1 && !n2.d.some(v => v.captive) && !n2.rua && n2.com + n2.cam >= n2.d.length && !regra().length,
-    `na noite da queda: ${n1.d.length} vivos, ${n1.teto} com casa, ${n1.rua} dormindo na rua, ${n1.com} com alguém crescido; na noite seguinte: ${n2.d.length} vivos, ${n2.fora} noutra cidade, ${n2.teto} com casa, ${n2.rua} na rua, ${n2.com} com alguém crescido (${n2.cam} a caminho)${ver()}`);
+  ok('d1 a-noite-seguinte', n1.d.length === j0.length && !n1.rua && n1.teto === n1.d.length && !r1 && n2.d.length >= j0.length - 1 && !n2.d.some(v => v.captive) && !n2.rua && n2.teto + n2.cam >= n2.d.length && !n2.so && !regra().length,
+    `na noite da queda: ${n1.d.length} vivos, ${n1.teto} com casa, ${n1.rua} dormindo na rua, ${n1.com} com alguém crescido; na noite seguinte: ${n2.d.length} vivos, ${n2.fora} noutra cidade, ${n2.teto} com casa, ${n2.rua} na rua, ${n2.com} com alguém crescido (${n2.cam} a caminho); com menos de 16 e sem ninguém: ${n2.so}${ver()}`);
 });
 
 // ---------------- d2 a caça de cativos ----------------
@@ -82,10 +82,14 @@ seguro('d3', () => {
   const { A, E, T } = P, TA = cidades(A)[0]; fogo(A, E); crueis(A); const j0 = da(T).filter(J).map(v => v.id), bebes = da(T).filter(v => v.age < 2).length; const { b, L } = bando(A, E, T, 6, 'conquista'); const deles = new Set(L.map(v => v.id));
   god(() => { G.War.conquer(T, b); for (const v of da(T)) if (!J(v) && !v.captive && !deles.has(v.id)) G.War.enslave(v, E.id, T.id); for (const v of V()) if (v.captive && v.set === T.id) { v.set = TA.id; v.home = 0; } for (const id of deles) { const v = S().villagers.get(id); if (v) { v.set = TA.id; v.home = 0; } } });
   const acabou = !E.alive; const jv = () => j0.map(id => S().villagers.get(id)).filter(Boolean); const cat0 = jv().filter(v => v.captive).length;
-  god(() => G.Tutela.dayOf(T)); const foram = jv().filter(v => v.set !== T.id).length, ape = jv().filter(v => v.task && v.task.type === 'migrate').length; noite(); noite(); const d = jv(); const cheg = d.filter(v => v.set !== T.id && !(v.task && v.task.type === 'migrate') && G.dist(v.x, v.y, S().settlements.get(v.set).cx, S().settlements.get(v.set).cy) < 30).length;
-  const com = d.filter(comAdulto).length, notas = d.filter(v => nav(v).some(t => /não ficou ninguém crescido/.test(t))).length;
-  ok('d3 o-povo-que-acaba', acabou && !cat0 && foram === j0.length && notas === foram && !d.some(v => v.captive) && d.length >= j0.length - 1 - bebes && cheg >= Math.ceil(d.length * 0.8) && com >= Math.ceil(d.length * 0.7) && !regra().length,
-    `${E.name} acaba em ${T.name} (${j0.length} com menos de 18): ${cat0} cativos; no dia da cidade ${foram} partem, ${ape} a pé (${bebes} de colo); duas noites depois ${d.length} vivos, ${cheg} já em outra cidade, ${com} com alguém crescido; ${notas} vidas o contam${ver()}`);
+  // (primeiro acaba a corrida de quem fugiu dos soldados; e o dia da cidade que os recebe pergunta uma vez por dia: até quatro noites)
+  for (let k = 0; k < 30 && jv().some(v => v.set === T.id && v.task && v.task.pri >= 3); k++) M.viver(1);
+  god(() => G.Tutela.dayOf(T)); const foram = jv().filter(v => v.set !== T.id).length, ape = jv().filter(v => v.task && v.task.type === 'migrate').length;
+  noite(); let noites = 1; do { noite(); noites++; } while (noites < 4 && jv().some(v => v.age < 16 && !comAdulto(v)));
+  const d = jv(); const cheg = d.filter(v => v.set !== T.id && !(v.task && v.task.type === 'migrate') && G.dist(v.x, v.y, S().settlements.get(v.set).cx, S().settlements.get(v.set).cy) < 30).length;
+  const com = d.filter(comAdulto).length, so = d.filter(v => v.age < 16 && !comAdulto(v)).length, notas = d.filter(v => nav(v).some(t => /não ficou ninguém crescido/.test(t))).length;
+  ok('d3 o-povo-que-acaba', acabou && !cat0 && foram === j0.length && notas === foram && !d.some(v => v.captive) && d.length >= j0.length - 1 - bebes && cheg >= Math.ceil(d.length * 0.8) && !so && com >= Math.ceil(d.length * 0.6) && !regra().length,
+    `${E.name} acaba em ${T.name} (${j0.length} com menos de 18): ${cat0} cativos; no dia da cidade ${foram} partem, ${ape} a pé (${bebes} de colo); ${noites} noites depois ${d.length} vivos, ${cheg} já em outra cidade, ${com} com alguém crescido (com menos de 16 e sem ninguém: ${so}); ${notas} vidas o contam${ver()}`);
 });
 
 // ---------------- d4 o furto e o soco aos dezesseis ----------------
