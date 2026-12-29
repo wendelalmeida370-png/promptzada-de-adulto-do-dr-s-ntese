@@ -88,7 +88,7 @@
   function tela() { const d = direto() ? 1 : 0; if (PU.uDireto.value === d) return; PU.uDireto.value = d; for (const [m, f] of DE_LUZ) m.blendDst = d ? THREE.OneMinusSrcColorFactor : f; glow.material.opacity = d ? 0.4 : 0.5; if (haloPts) haloPts.renderOrder = d ? 3.5 : 5; } // (laid over a bright flame it turned it yellow: behind it, there)
   const NR2 = 60;
   function makePools() {
-    DE_LUZ.length = 0; PU = { uDireto: { value: 0 }, uFk: { value: 1 }, uScale: { value: 600 }, uFogC: { value: new THREE.Color() }, uFogN: { value: 100 }, uFogF: { value: 500 }, uLit: { value: 1 }, gxGr: R3.GX.gxGr, gxTn: R3.GX.gxTn }; // (gxGr, gxTn: the grade's and the curve's dials, shared with every material)
+    DE_LUZ.length = 0; PU = { uDireto: { value: 0 }, uNoite: { value: 0 }, uFk: { value: 1 }, uScale: { value: 600 }, uFogC: { value: new THREE.Color() }, uFogN: { value: 100 }, uFogF: { value: 500 }, uLit: { value: 1 }, gxGr: R3.GX.gxGr, gxTn: R3.GX.gxTn }; // (gxGr, gxTn: the grade's and the curve's dials, shared with every material)
     for (const add of [false, true]) {
       const P = pool(add), g = geoDe(P);
       const m = new THREE.ShaderMaterial({ uniforms: Object.assign({}, PU, { uAdd: { value: add ? 1 : 0 } }), vertexShader: PVERT, fragmentShader: PFRAG, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
@@ -227,7 +227,7 @@
     const sd = new THREE.InstancedBufferAttribute(fSeed = new Float32Array(MAXF), 1); sd.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aSeed', sd);
     flame = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, // (it adds its light and hides a little of what is behind it: seen by day, glowing by night)
-      uniforms: { uT: R3.U.time, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, uDireto: PU.uDireto, gxGr: PU.gxGr, gxTn: PU.gxTn },
+      uniforms: { uT: R3.U.time, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, uDireto: PU.uDireto, uNoite: PU.uNoite, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute float aSeed; uniform float uFogN; uniform float uFogF; varying vec2 vUv; varying float vSeed; varying float vFog;
         void main() { vUv = uv; vSeed = aSeed; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
           // (a wick's flame, its seed under nought: one card, upright, its face to the eye; the two others shut)
@@ -501,7 +501,7 @@
     haloPts.frustumCulled = false; haloPts.renderOrder = 5; scene.add(haloPts);
   }
   function stepHalos(nightK) {
-    if (!haloPts) return;
+    PU.uNoite.value = nightK; if (!haloPts) return; // (a flame laid on the finished picture asks how much of its glow is on the wall behind it: G.Fogo3D.CORPO)
     haloPts.material.uniforms.uK.value = (0.12 + 0.88 * nightK) * (direto() ? 0.65 : 0.45) / (G.Fogo3D ? G.Fogo3D.aMais() : 1); // (the post adds its own glow to it; and what the eye is open past its own is not the flame's)
     haloPts.geometry.setDrawRange(0, hN); haloPts.geometry.attributes.position.needsUpdate = true; haloPts.geometry.attributes.aH.needsUpdate = true;
   }
