@@ -22,6 +22,7 @@
     const at = (nome, b, k) => g.setAttribute(nome, new X.BufferAttribute(b, k, true)); g.setAttribute('position', new X.BufferAttribute(p, 3)); at('normal', GP.abre(d.n, Int8Array), 3); at('gpT', GP.abre(d.t, Int8Array), 3); at('uv', GP.abre(d.uv, Uint16Array), 2); at('gpF', GP.abre(d.f, Uint8Array), 4); at('gpG', GP.abre(d.g, Uint8Array), 4); g.setIndex(new X.BufferAttribute(GP.abre(d.i, Uint32Array), 1));
     return g;
   }
+  const afunda = (g, m) => { const p = g.attributes.position.array, n = g.attributes.normal; for (let i = 0; i < n.count; i++) { p[i * 3] -= n.getX(i) * m; p[i * 3 + 1] -= n.getY(i) * m; p[i * 3 + 2] -= n.getZ(i) * m; } return g; };
   // WHAT GROWS ON THE SKIN GOES WITH IT, in every form the skin has, by the same name: nothing of it is written in the pack, so that whoever makes the face move in another way need not make the hair again. S: the geometry of that skin; each point goes
   // as the four points of the skin beside it (d.segue.k, w; from d.segue.de on). A lash is stiff: it goes with its root and turns with its lid, round the globe (olhos: their middles) — more than the lid's edge walks, for the edge itself rolls under
   function segue(c, g, d, S, olhos) {
@@ -90,7 +91,7 @@ float fiQ = 0.10 + 0.13 * min( fiLod, 4.0 ); fiAlvura = 1.0 - smoothstep( vFF.z 
 if ( fiDele && vFF.z > 0.0 ) fiAlvura = saturate( ( fiN - 0.10 ) / 0.82 ); // (in the picture of one who has white hair the number says how white: between two strands it is a grey, not a third number)
 fiCor = mix( fiEsc, fiAlvo * ( 0.85 + 0.25 * fiN ), fiAlvura );
 if ( fiDele ) { float so = 1.0 - smoothstep( 0.12, 0.80, texture2D( fiManto, vFU, 4.0 ).a ); fiCor = mix( fiCor, pow( fiCor, vec3( 0.74, 0.76, 0.80 ) ), so ); } // (a hair alone lets the light through: where they are few they are lighter than in the mass)
-fiRente = fiTipo > 2.5 ? 1.0 : 0.0; fiBrilho = 1.0; if ( fiTipo > 1.5 && fiTipo < 2.5 ) { fiCor *= mix( 0.22, 0.6, vFF.z ); fiBrilho = 0.02; } // (a lash is darker than the hair of the head)
+fiRente = fiTipo > 2.5 ? 1.0 : 0.0; fiBrilho = fiTipo > 2.5 ? 0.35 : 1.0; if ( fiTipo > 1.5 && fiTipo < 2.5 ) { fiCor *= mix( 0.22, 0.6, vFF.z ); fiBrilho = 0.02; } // (a lash is darker than the hair of the head)
 // how much light comes to it: its place in the hair, and its place in its lock
 fiLuz = ( fiTipo > 2.5 ? 0.8 : fiTipo > 1.5 ? 0.45 : 1.0 ) * vFF.x * fiR.a * mix( 0.34, 1.0, smoothstep( 0.05, 0.85, fiA.r ) );
 diffuseColor = vec4( fiCor, fiCobre );
@@ -113,16 +114,16 @@ else fiTg = normalize( fiTg + b * k * ( vFG.y - 0.5 ) * 4.0 ); }
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'fiLuzes( directLight.direction, geometryViewDir, geometryNormal, directLight.color, reflectedLight.directDiffuse, reflectedLight.directSpecular );'],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', ''],
       // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands)
-      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.0, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( 0.015 * fiG( 0.30, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.7 ) ) * 0.085 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
+      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( 0.008 * fiG( 0.30, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
     ];
   }
   function material(c, U, fino) {
     const X = c.THREE, m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0, side: X.DoubleSide }); if (fino) { m.transparent = true; m.depthWrite = false; } else m.alphaToCoverage = true;
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, U, { fiFino: { value: fino ? 1 : 0 } }); GP.remenda(sh, remendos()); }; m.customProgramCacheKey = () => 'gp:fios'; return m;
   }
-  // (its shadow: the strands, not the ribbon — a cut that half a cover passes)
+  // (its shadow: as much of it as there is hair — where hair is thin, some of the points pass and some do not, always the same ones, and the light's own softness makes of them a thin shade)
   function sombra(c, U) {
-    const X = c.THREE, m = new X.MeshDepthMaterial({ depthPacking: X.RGBADepthPacking, side: X.DoubleSide }); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); GP.remenda(sh, [['v', '#include <common>', '#include <common>' + VERT_P], ['v', '#include <begin_vertex>', '#include <begin_vertex>' + VERT], ['f', '#include <common>', '#include <common>' + FURO], ['f', '#include <map_fragment>', 'if ( ( vFG.w > 0.5 ? texture2D( fiManto, vFU, 1.0 ).a : texture2D( fiAlbum, vFU, 1.0 ).a ) < 0.42 ) discard;\n']]); }; m.customProgramCacheKey = () => 'gp:fios-sombra'; return m;
+    const X = c.THREE, m = new X.MeshDepthMaterial({ depthPacking: X.RGBADepthPacking, side: X.DoubleSide }); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); GP.remenda(sh, [['v', '#include <common>', '#include <common>' + VERT_P], ['v', '#include <begin_vertex>', '#include <begin_vertex>' + VERT], ['f', '#include <common>', '#include <common>' + FURO], ['f', '#include <map_fragment>', 'if ( ( vFG.w > 0.5 ? texture2D( fiManto, vFU, 1.0 ).a : texture2D( fiAlbum, vFU, 1.0 ).a ) < 0.10 + 0.72 * fiHash( floor( vFU.x * 1024.0 ), floor( vFU.y * 512.0 ) ) ) discard;\n']]); }; m.customProgramCacheKey = () => 'gp:fios-sombra'; return m;
   }
 
   // the roots: what is seen of the scalp and of a shaven cheek between the hairs — each root a stroke, and the shadow of those still under the skin. A picture on the skin's own triangles, over them
@@ -139,7 +140,7 @@ diffuseColor.a = 1.0 - ( 1.0 - rzS ) * ( 1.0 - rzF ); diffuseColor.rgb = mix( fi
     ordem: 40,
     faz(c) {
       const d = c.pac('fios:' + c.quem), dp = c.pac('pele:' + c.quem); if (!d || !c.pac('fios:album')) return null; const X = c.THREE, olhos = dp && dp.olho && ['e', 'd'].map(k => dp.olho[k].c), daPele = GP.malhaDaPele && GP.malhaDaPele(c), U = { fiAlbum: { value: doAlbum(c) }, fiManto: { value: quadro(c, d.manto) }, fiRelevo: { value: d.relevo ? quadro(c, d.relevo) : liso(c) }, fiRaiz: cor(d.cor.raiz), fiPonta: cor(d.cor.ponta), fiAlvo: cor(d.cor.alvo) }, s = sombra(c, U), S = [], z = raizes(c, d, U, daPele); if (z) S.push(z);
-      for (const p of ['cabelo', 'rosto']) { const q = d[p] && d[p][Math.min(c.nivel, d[p].length - 1)]; if (!q) continue; const feita = q => segue(c, geometria(c, q), q, daPele, olhos), o = new X.Mesh(feita(q), material(c, U, p === 'rosto')); o.name = 'fios-' + p; if (p === 'rosto') o.renderOrder = 3; o.userData.sombra = s; o.customDepthMaterial = s; if (c.nivel !== 2 && d[p][2]) o.userData.dobro = feita(d[p][2]); S.push(o); }   // (dobro: the light double that throws its shade, pele-malha.js)
+      for (const p of ['cabelo', 'rosto']) { const q = d[p] && d[p][Math.min(c.nivel, d[p].length - 1)]; if (!q) continue; const feita = q => segue(c, geometria(c, q), q, daPele, olhos), o = new X.Mesh(feita(q), material(c, U, p === 'rosto')); o.name = 'fios-' + p; if (p === 'rosto') o.renderOrder = 3; o.userData.sombra = s; o.customDepthMaterial = s; if (c.nivel !== 2 && d[p][2]) o.userData.dobro = p === 'cabelo' ? afunda(feita(d[p][2]), 0.0025) : feita(d[p][2]); S.push(o); }   // (dobro: the light double that throws its shade, pele-malha.js; that of the mass stands a little inside it, or its few flat pieces would cut the round one here and there)
       const daMao = !c.nivel && d.braco && GP.malhaDe(c, 'bracos'); if (daMao) { const o = new X.Mesh(segue(c, geometria(c, d.braco), d.braco, daMao), material(c, U, true)); o.name = 'fios-braco'; o.renderOrder = 3; o.userData.semSombra = true; S.push(o); }
       return S;
     },
