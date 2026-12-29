@@ -481,7 +481,8 @@
     for (const o of want.concat(pre)) {
       const src = L.sources(o.b, o.p); const op = o.open ? [...o.open].sort((a, c) => a - c).join('.') : ''; const sig = L.sig(src, op);
       let e = kept.get(o.b.id); if (!e || e.p !== o.p) { e = { p: o.p, vol: null, sig: null, job: null, jsig: null, src, aberto: null, portas: '', vistas: new Map() }; kept.set(o.b.id, e); }
-      if (sig !== e.sig && sig !== e.jsig) { e.job = L.job(o.p, src, o.open); e.jsig = e.job ? sig : null; e.at = G.S.clock; }
+      if (sig === e.sig) { e.job = null; e.jsig = null; } // (the light went back to what is drawn before the other was baked — a door shut again, the evening after the noon: that one is dropped, or it would be drawn when it was done)
+      else if (sig !== e.jsig) { e.job = L.job(o.p, src, o.open); e.jsig = e.job ? sig : null; e.at = G.S.clock; }
       if (e.job && budget > 0) { const t0 = now(); if (e.job.step(budget)) { e.vol = e.job.vol; e.sig = e.jsig; e.src = e.job.src; e.aberto = e.job.open; e.portas = [...e.aberto].sort((a, c) => a - c).join('.'); e.job = null; e.jsig = null; e.dirty = true; } budget -= now() - t0; }
     }
     // (each building keeps its slot while it is open: a volume new to its slot is uploaded)

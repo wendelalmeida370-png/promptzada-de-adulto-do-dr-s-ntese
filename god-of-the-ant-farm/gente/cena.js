@@ -1,6 +1,6 @@
 // cena.js: o palco da gente nova, a luz dela e as partes, na ordem do prova.json — feito pelo arte/gente/prova/publica.py: não se escreve à mão.
 // palco · luz · pele-malha · pele · bracos · vida · fios · pano · miudezas · olho · cena
-window.__GP.lista = {"pc":[["pc-1.js",8384061],["pc-2.js",8381798],["pc-3.js",2081335]],"fone":[["fone-1.js",7250267]]}; window.__GP.selo = "124ba29f";
+window.__GP.lista = {"pc":[["pc-1.js",8384061],["pc-2.js",8381798],["pc-3.js",2081335]],"fone":[["fone-1.js",7250267]]}; window.__GP.selo = "ffafbd7a";
 // ================= palco.js ================= 3a5aee05459c
 // palco: o palco do protótipo «O pai e a filha» (planos/gente-e-bichos-contrato.md §10, portões 2 e 3) — duas pessoas dentro do motor do
 // jogo, com a luz, as sombras e a curva de tom dele, e, no fundo cinza, mais nada desenhado: uma foto custa segundos. Quem o chama é o
@@ -744,7 +744,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
     },
   });
 })();
-// ================= vida.js ================= a7ea6edfc4e7
+// ================= vida.js ================= ddeae823de15
 // vida: o corpo que se mexe. Escreve `c.vida` (a partir de c.t, pela partitura do cena.js) e leva a ela tudo o que as outras partes fizeram para a pessoa: as formas do rosto (formas.py), a cabeça no pescoço, o busto com os
 // ombros, o peso de um pé ao outro, os antebraços que se tocam, a caneca. Registra-se depois do pele-malha.js: as duas funções dele que tratam das formas passam a ser as daqui, que sabem de todas.
 //   c.vida = { pisca 0..1, olhar [graus para a esquerda dela, graus para cima] — em relação à cabeça —, converge (graus que cada olho entra), olha_a (metros até onde se olha),
@@ -844,8 +844,9 @@ vec3 gvPeso( float y ) { return vec3( gvTronco.x, 0.0, gvTronco.y ) * smoothstep
   const FIM = { pele: 'transformed = gvOmbro( transformed, position, gvW );\ntransformed = gpCabEixo + gpCabGira( transformed - gpCabEixo, gvW ) + gvPeso( mix( position.y, 1.66, gvW ) );', pano: 'transformed = gpCabEixo + gpCabGira( transformed - gpCabEixo, gvW ) + gvPeso( mix( position.y, 1.66, gvW ) );',
     braco: 'transformed += mix( mix( gvSopro( position, gvTronco.w ) * gvResp + gvPeso( position.y ), gvMaoE, gvMao.x ), gvMaoD, gvMao.y );', caneca: '{ vec2 q = transformed.xz - gvCaneca.xy; float c = cos( gvCaneca.z ), s = sin( gvCaneca.z ); transformed.xz = gvCaneca.xy + vec2( q.x * c + q.y * s, q.y * c - q.x * s ); }\ntransformed += gvCanecaVai;' };
   const NORMAL = { pele: 'gvOmbro( objectNormal, position, gvN )', pano: 'objectNormal', caneca: 'vec3( objectNormal.x * cos( gvCaneca.z ) + objectNormal.z * sin( gvCaneca.z ), objectNormal.y, objectNormal.z * cos( gvCaneca.z ) - objectNormal.x * sin( gvCaneca.z ) )' };
+  // (a matter two of them share is copied without what it carries: three.js writes all of that down as text, the pictures too, each made into a file and thrown away)
   function comCorpo(m, U, tipo) {
-    if (!m || m.isShaderMaterial || !m.isMaterial) return m; const selo = m.userData.gvCorpo; if (selo && (selo.U !== U || selo.tipo !== tipo)) { const a = m.userData.gvDe, b = m.clone(); b.onBeforeCompile = a.f; b.customProgramCacheKey = a.k; b.userData = { ...m.userData, gvCorpo: null }; m = b; } else if (selo) return m;
+    if (!m || m.isShaderMaterial || !m.isMaterial) return m; const selo = m.userData.gvCorpo; if (selo && (selo.U !== U || selo.tipo !== tipo)) { const dela = m.userData, a = dela.gvDe; m.userData = {}; const b = m.clone(); m.userData = dela; b.onBeforeCompile = a.f; b.customProgramCacheKey = a.k; b.userData = { ...dela, gvCorpo: null }; m = b; } else if (selo) return m;
     const f = m.onBeforeCompile, k = m.customProgramCacheKey; m.userData.gvDe = { f, k }; m.userData.gvCorpo = { U, tipo };
     m.onBeforeCompile = function (sh, r) {
       f.call(m, sh, r); Object.assign(sh.uniforms, U); let s = sh.vertexShader; const poe = (a, b) => { if (s.indexOf(a) < 0) { GP.erros.push('o corpo não achou o seu lugar: ' + a); return; } s = s.replace(a, () => b + '\n' + a); };
