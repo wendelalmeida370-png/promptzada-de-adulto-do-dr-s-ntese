@@ -64,7 +64,7 @@ const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.0
 {
   const show = f => cp.execFileSync('git', ['show', `${BASE}:god-of-the-ant-farm/js/${f}`], { cwd: ROOT, maxBuffer: 256 * 1048576, encoding: 'utf8' });
   let base = null; try { base = context(); for (const L of LIBS) for (const [f, s] of libFiles(show, L)) vm.runInContext(s, base, { filename: 'base:' + f }); } catch (e) { base = null; ok('p1 a base', false, `${BASE}: ${e.message.split('\n')[0]}`); }
-  const now = context(); vm.runInContext(fs.readFileSync(js('lib/three.min.js'), 'utf8'), now, { filename: 'three.min.js' }); vm.runInContext(fs.readFileSync(js('mesh3d.js'), 'utf8'), now, { filename: 'mesh3d.js' });
+  const now = context(); vm.runInContext(fs.readFileSync(js('lib/three.min.js'), 'utf8'), now, { filename: 'three.min.js' }); for (const f of ['mala.js', 'mesh3d.js']) vm.runInContext(fs.readFileSync(js(f), 'utf8'), now, { filename: f });
   for (const L of LIBS) for (const [f, s] of libFiles(f => fs.readFileSync(js(f), 'utf8'), L)) vm.runInContext(s, now, { filename: f });
   if (base) {
     const B = base.G.MESH3D, N = now.G.MESH3D, M3 = now.G.Mesh3D; const bad = [], lost = []; let n = 0, v2 = 0; const worst = { pos: 0, nor: 0, uv: 0 }; const at = { pos: '', nor: '', uv: '' };

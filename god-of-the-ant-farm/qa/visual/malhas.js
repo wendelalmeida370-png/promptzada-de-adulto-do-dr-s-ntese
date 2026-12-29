@@ -19,7 +19,7 @@ const ctx = { console, atob: s => Buffer.from(s, 'base64').toString('binary'), M
 ctx.window = ctx; ctx.self = ctx; ctx.G = {}; vm.createContext(ctx);
 const fails = [], info = [];
 try { vm.runInContext(fs.readFileSync(js('lib/three.min.js'), 'utf8'), ctx, { filename: 'three.min.js' }); } catch (e) { fails.push('three.min.js não carrega: ' + e.message); }
-for (const f of ['mesh3d.js', ...files]) { try { vm.runInContext(fs.readFileSync(js(f), 'utf8'), ctx, { filename: f }); } catch (e) { fails.push(`${f} não carrega: ${e.message}`); } }
+for (const f of ['mala.js', 'mesh3d.js', ...files]) { try { vm.runInContext(fs.readFileSync(js(f), 'utf8'), ctx, { filename: f }); } catch (e) { fails.push(`${f} não carrega: ${e.message}`); } }
 const M = ctx.G.Mesh3D; const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 let total = 0;
 for (const f of files) {

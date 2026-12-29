@@ -7,6 +7,7 @@
 # the floats of before (v 1), and every model made is decoded again here and set beside the shape's own numbers before it is written:
 # a point never more than a millimetre from where the shape put it, a normal never more than a degree — or nothing is written. The
 # game reads it in js/mesh3d.js (G.Mesh3D: the one reader of G.MESH3D).
+# It is written here in the clear; afterwards run «node qa/mala.js aperta», which packs the long fields (D-1288d).
 import base64, math, os, re
 import numpy as np
 

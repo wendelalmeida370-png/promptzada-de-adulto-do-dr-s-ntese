@@ -10,7 +10,7 @@
 //  provas) recebe o mesmo texto de sempre. Quem aperta é o node
 //  (qa/mala.js), nunca o jogo.
 //    G.Mala.abre(letras, n)   os n bytes, ou null se veio danificado
-//    G.Mala.bytes(s)          um campo de um pacote de formas (os bichos, os corpos: D-1288c): «~n~letras» veio
+//    G.Mala.bytes(s)          um campo de um pacote de formas (os bichos, os corpos, os móveis: D-1288c): «~n~letras» veio
 //                             apertado, sem o til veio em claro; danificado, um erro, e o módulo que o lê diz que não abriu
 //    G.Mala.texto(letras, n)  o texto (n: os seus bytes); danificado,
 //                             um texto que não é mundo nenhum, e quem
