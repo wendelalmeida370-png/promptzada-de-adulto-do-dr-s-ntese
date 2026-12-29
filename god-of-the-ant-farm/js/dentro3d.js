@@ -362,7 +362,7 @@
     const { b, p } = ctx; ctx.S = surfaces(p, ctx.look);
     const aos = D.builderOf(b) && D.builderOf(b).aos; if (aos) yield* aos(ctx, KIT); else { const fn = D.builderOf(b); if (fn) fn(ctx, KIT); }
     for (const q of ctx.W.oficios || NOFS) { const f2 = OFDRAW.get(q.oficio); if (f2) f2(ctx, KIT, q); }
-    if (aos) yield; cloth(ctx); lamps(ctx); webs(ctx);
+    if (aos) yield; cloth(ctx); lamps(ctx); bulas(ctx); webs(ctx);
   }
   const NOFS = Object.freeze([]);
 
@@ -784,6 +784,13 @@
     const de = k => ({ kind: k, why: k ? `${what(k)}: ${L.why}` : '', burn: k === 'vela' ? { vs: Math.min(3, Math.floor((1 - L.vela) * 4 + 1e-6)) } : { oil: L.azeite },
       oilC: k && k !== 'vela' ? { liquido: DRINK[L.oleo] || DRINK.azeite } : null, luzK: k === 'vela' ? 'vela' : L.luz });
     return Object.assign({ what, parede: de(both ? L.k : kind) }, de(kind));
+  }
+  // the charms of the children who grew up in a Roman house, each by its cord on a nail of the altar, from its two upper corners inward (G.CasaAssina.bulas says whose: L-2959t)
+  function bulas(ctx) {
+    const { b, p, W } = ctx, As = G.CasaAssina, m = COISA('bula'); if (!m || !As || !As.bulas || W.civ !== 'romano') return; const it = p.items.find(q => q.kind === 'quadro-larario' || q.kind === 'edicula'), l = it && lvOf(p, it.lv); if (!l) return;
+    const s = Math.sin(it.ry || 0), c = Math.cos(it.ry || 0), z = (it.kind === 'edicula' ? it.d + 0.014 : 0.036) - it.d / 2; // (before the niche's posts; before the painted sheet)
+    As.bulas(b).forEach((id, k) => { const u = (k % 2 ? 1 : -1) * (it.w / 2 - 0.05 - 0.09 * (k >> 1)), v = G.person ? G.person(id) : G.S.villagers.get(id);
+      ctx.put('bula', it.x + u * c + z * s, l.y + (it.y || 0) + it.h - 0.05 - 0.04 * (k >> 1) - m.h, it.z - u * s + z * c, it.ry || 0, { lv: it.lv, on: 'parede', key: 'bula/' + id, why: `a bula que ${(v && v.name) || 'uma criança da casa'} usou até crescer, no larário da casa em que cresceu` }); });
   }
   function lamps(ctx) {
     const { b, p, W, S } = ctx; const L = W.luz; if (!L) return; const A = G.Atmos;

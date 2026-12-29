@@ -98,6 +98,13 @@
 
   // ------------------------------ the marks of the children on the door post ------------------------------
   As.COLUNAS = 6; As.ATE = 14;
+  // the charms of a Roman house (the bulla: a round purse of leather a child wears till it is grown — never of gold here): one for every child who grew up in it, hung by the altar the day it put on a grown one's
+  // clothes, whoever left or died since. From what the house remembers of its children (G.Lar.riscos), the oldest first; none of who came grown, and none in a house let (L-2959t)
+  As.CRESCE = 16; As.BULAS = 4;
+  As.bulas = function (b) {
+    const L = G.Lar; if (!b || b.aluga || !L || !L.riscos) return NADA; const R = L.riscos(b), hoje = ano();
+    return Object.keys(R).filter(k => { const [veio, saiu, nas] = R[k]; return veio - nas < As.CRESCE && (saiu || hoje) - nas >= As.CRESCE; }).map(Number).sort((x, y) => R[x][2] - R[y][2] || x - y).slice(0, As.BULAS);
+  };
   // (on a family's own door, its children and the ones who went from it — of a father, a mother, a brother or a sister of it —; who is of no family of the house any more, on the first door alone. A child who had
   // left was marked on every door of the building, the neighbours' too: L-2959j. In a house let, none: D-1545)
   As.colunas = function (b, fam, rua) {

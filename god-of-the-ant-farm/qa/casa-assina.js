@@ -17,6 +17,8 @@
 //   a8 o pano de cada povo (js/casa-panos.js, D-1547): seis tapeçarias e seis tapetes, nenhum o desenho de outro; quase todo o fio sem tinta; dentro da caixa
 //      da peça da oficina; nas casas do mundo, cada pano o do povo da casa, com o fio que ele tece; sem a página que tece, o da oficina
 //   a9 as folhas pintadas: com três prédios grandes abertos, nenhuma largada à vista; fechados, vão-se (L-2959k)
+//   a11 as bulas do larário romano: uma por filho que chegou aos dezesseis naquela casa, dos dois cantos de cima para dentro, à frente da pintura e nunca por cima do Gênio; nenhuma por quem veio crescido, por quem
+//      saiu antes, por quem ainda é menino, nem na casa alugada (L-2959t)
 //   a10 os prédios de muitas portas (o mundo da mega, por último): quem saiu está na porta da sua família, e só nela; ida ela inteira, na primeira (L-2959j)
 // Mínimos: cada parte conta o que mediu e cai se mediu pouco — uma prova que não encontra o que provar não prova nada (T-2770).
 'use strict';
@@ -140,6 +142,15 @@ if (quer('a9')) { const mal = [], guarda0 = As.GUARDA, B3 = G.Build3D, isOpen0 =
   const abre = q => { abertas.add(q[1].id); return As.malhas({ b: q[1], p: q[2] }, [0, 0, 0]); }; let tres = []; try { for (let volta = 0; volta < 2; volta++) tres = [].concat(...P.slice(0, 3).map(abre)); const largadas = tres.filter(m => mortas.has(m.material.map)).length; if (largadas) mal.push(`${largadas} folhas largadas com o prédio aberto`);
     abertas.clear(); const outras = [].concat(...P.slice(3).map(abre)); const idas = tres.filter(m => mortas.has(m.material.map)).length; if (tres.length + outras.length > As.GUARDA && !idas) mal.push('fechados os prédios, as folhas deles ficam para sempre'); if (outras.some(m => mortas.has(m.material.map))) mal.push('largou as folhas de um prédio aberto');
     ok('a9 as folhas pintadas', !mal.length && tres.length > As.GUARDA, `${tres.length} folhas em três prédios abertos (guarda ${As.GUARDA} dos fechados), nenhuma largada à vista; fechados eles, ${idas} largadas${poucos(mal)}`); } finally { As.GUARDA = guarda0; B3.isOpen = isOpen0; THREE.Texture.prototype.dispose = TD; P.forEach((q, i) => { q[1].riscos = ris[i]; }); } }
+
+// ------------------------------ the charms of the Roman altar (L-2959t) ------------------------------
+if (quer('a11')) { if (!G.MESH3D['deco-bula']) for (const k of Object.keys(G.DECO.packs)) if ([].concat(G.DECO.of.bula || []).includes(k)) M.run(G.DECO.packs[k].f); const mal = [], D = G.Dentro3D, In = G.Interiors, H = casas().filter(b => Sa.povoDe(b) === 'romano' && !alugada(b)).map(b => [b, In.plan(b)]).filter(([, p]) => p && p.ok).map(([b, p]) => [b, p, p.items.find(it => it.kind === 'quadro-larario' || it.kind === 'edicula')]).filter(q => q[2]).slice(0, 24); let n = 0;
+  const hoje = L.ano(S.day), cresceu = [hoje - 20, 0, hoje - 20], saiuJa = [hoje - 25, hoje - 5, hoje - 27], veioGrande = [hoje - 3, 0, hoje - 33], menino = [hoje - 10, 0, hoje - 10], saiuCedo = [hoje - 25, hoje - 13, hoje - 25];
+  for (const [b, p, it] of H) { const R0 = b.riscos, A0 = b.aluga, v = [...S.villagers.values()].find(o => o.home === b.id) || { id: 1 }; b.riscos = { [v.id]: cresceu, 900001: saiuJa, 900002: veioGrande, 900003: menino, 900004: saiuCedo };
+    try { if (G.Atmos.flush) G.Atmos.flush(); const quem = As.bulas(b); if (j(quem) !== j([900001, v.id])) mal.push(`#${b.id}: ${j(quem)}`); const B = D.plan(b, p, true).list.filter(t => t.k === 'bula'), m = G.MESH3D['deco-bula'], l = p.levels.find(q => q.lv === it.lv); if (B.length !== 2) mal.push(`#${b.id}: ${B.length} bulas desenhadas`);
+      const s = Math.sin(it.ry || 0), c = Math.cos(it.ry || 0); for (const t of B) { n++; const dx = t.x - it.x, dz = t.z - it.z, u = dx * c - dz * s, z = dx * s + dz * c + it.d / 2, y = t.y - l.y - (it.y || 0); if (!(Math.abs(u) > it.w * 0.32 && Math.abs(u) < it.w / 2)) mal.push(`#${b.id}: a ${u.toFixed(2)} m do meio`); if (!(y > it.h * 0.5 && y + m.h < it.h + 0.01)) mal.push(`#${b.id}: a ${y.toFixed(2)} m do pé do altar`); if (!(z > 0.02 && z < it.d + 0.05)) mal.push(`#${b.id}: a ${z.toFixed(3)} m da parede`); if (!/bula/.test(t.why)) mal.push(`#${b.id}: sem porquê`); }
+      b.aluga = { d: S.day, pago: S.day, deve: 0, por: 1 }; if (As.bulas(b).length) mal.push(`#${b.id}: alugada, e com bulas`); b.aluga = A0; b.riscos = null; if (As.bulas(b).length) mal.push(`#${b.id}: sem lembrança, e com bulas`); } finally { b.riscos = R0; b.aluga = A0; if (G.Atmos.flush) G.Atmos.flush(); } }
+  ok('a11 as bulas do larário', !mal.length && H.length > 5 && n === H.length * 2, `${H.length} casas romanas com altar, ${n} bulas: a de quem cresceu ali e a de quem de lá saiu já grande${poucos([...new Set(mal)])}`); }
 
 // ------------------------------ the bad cases (last: the world is changed by them) ------------------------------
 if (quer('a3')) { const mal = [], mexidas = new Set(); let maosN = 0, casasM = 0;

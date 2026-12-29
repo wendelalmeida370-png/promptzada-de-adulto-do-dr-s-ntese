@@ -531,11 +531,12 @@ float m3scale(float p) {
           // over the world's colour, its relief by its normal, its sheen by its roughness; a piece of furniture by its own uv along its
           // grain, the relief by the frame of that uv; where it has no grid — the plaster, the earth, the clay — the repeat broken by a
           // second read, shifted, blended in; and over all a broad patch lighter or darker, rougher or smoother: the eye never finds
-          // the picture's edge)
+          // the picture's edge). A mat's reeds run along its own sides, as every woven thing's here above, never by the furniture's uv:
+          // a mat with a belly is a fan of faces, and its reeds were a star of yellow and black (L-2959s)
           int hk = m3hiOf(pp); bool hp = vM3hi > 0.5; if (hp && hk >= 0) hk = m3hiPiece(hk); vec4 hA, hS; m3hiInfo(hk, hA, hS);
           if (hk >= 0 && hA.w > 0.5 && dA.z <= 0.0) {
             bool hturn = !hp && ((pp > 29.5 && pp < 33.5 && (abs(pn.y) < 0.92 || mod(pp, 2.0) < 0.5)) || m3hiTurn(pp));
-            vec2 hm = hp ? vM3hu : puv; vec2 hu = (hturn ? hm.yx : hm) * hS.xy; vec2 hv = hm;
+            vec2 hm = hp && !(pp == 48.0 && vPA > -8.0 && rC <= 0.0) ? vM3hu : puv; vec2 hu = (hturn ? hm.yx : hm) * hS.xy; vec2 hv = hm;
             if (rC > 0.0 && !hp) { hv.x = (pn.x + pn.z) * rC * 0.16; float n = rC * (hturn ? hS.y : hS.x), u1 = rodaU(giro, n); if (n >= 0.75) gsg = 1.0; if (hturn) hu.y = u1; else hu.x = u1; }
             if (fY >= 0.0) hu.y = clamp((mod(vPP.y - fY + 0.5, 4.0) - 0.5) / fH, 0.004, 0.996);
             float lum, rgh; vec2 nxy, ch; m3hiRead(hA, hu, lum, nxy, rgh, ch);
