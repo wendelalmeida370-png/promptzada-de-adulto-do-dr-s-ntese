@@ -17,6 +17,7 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | antes do 23 | **O calendário** — o ano de quatro estações e a natureza viva (aprovado; três ondas) |
 | 23 | As Vidas (a memória, os laços, a aba de Relacionamentos, a voz, as animações, as missões; a memória do mundo e o livro das vidas) |
 | 24 | Os grupos e o conflito (os companheiros, as equipes, as tripulações, as tropas; o inimigo que age) |
+| depois do 24 | **M — As missões** (escritas à mão, com elenco do mundo; a régua é The Witcher 3; o pedido de 29/12/2026) |
 | 25 | A fundação dos ofícios e a Pesca de água doce |
 | 26 | Os barcos pequenos e a Pesca inteira |
 | 27 | O acabamento, o molde afinado, a cozinha e o taverneiro (o segundo ofício) |
@@ -111,6 +112,8 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - [`npcs-brainstorm.md`](npcs-brainstorm.md) — o brainstorm dos NPCs: a matriz de impacto e dificuldade, as falas
   contextuais, as animações e o teto delas, as missões geradas e os truques para chegarem perto das melhores.
 - [`patch23-as-vidas.md`](patch23-as-vidas.md) — o plano do Patch 23, com as ondas, as frentes, os números e as provas.
+- [`missoes.md`](missoes.md) — as missões (o patch M, depois do 24): o pedido do dono de 29/12/2026, com a régua do The Witcher 3; a missão
+  escrita à mão com elenco do mundo, as dez perguntas, a estrutura de um episódio, a oficina, as provas.
 - [`oficios.md`](oficios.md) — a visão dos ofícios: o molde das dez coisas, a progressão, a escada, a lista de todos os
   ofícios e condições, a ordem dos patches.
 - [`marcas.md`](marcas.md) — as marcas do mundo: o registro da memória que fica (a pintura, a inscrição, a estátua com o rosto,
@@ -200,6 +203,11 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
   as metas, os planos e milhares de falas escritas por nós (18/11/2026).
 - **Os NPCs mais imersivos possíveis:** vida própria, rotina que pode mudar ou durar a vida inteira, iniciativa (convidar, pedir,
   armar contra o corpo), reações espontâneas, milhares de falas, centenas de animações.
+- **A mira das pessoas é o teto** (29/12/2026): o comportamento mais realista da história dos videogames; quem joga tem a ilusão de que cada
+  pessoa carrega um cérebro de IA — na memória, nas falas, nas reações, nas interações, nas animações, nas emoções, na lógica e nas decisões —,
+  sem IA nenhuma rodando no jogo ([`patch23-as-vidas.md`](patch23-as-vidas.md) §0, com a prova do cérebro).
+- **A régua das missões é The Witcher 3** (29/12/2026): a qualidade e a estrutura dele são o mínimo a buscar, chegando o mais perto que der com
+  técnicas de roteiro e de missão; um patch só delas, o M, depois do 24 ([`missoes.md`](missoes.md)).
 - **O corpo pode entrar nas histórias:** quem tem laço com ele (ou ouviu a fama dele) pode pedir ajuda; a missão nasce do motor
   de histórias que já existe.
 - **A máxima de cada ofício e de cada condição:** «isso é tão divertido que poderia ser um jogo sozinho — eu jogaria só isso

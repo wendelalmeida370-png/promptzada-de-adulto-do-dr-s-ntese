@@ -27,7 +27,7 @@
 // A cada marco: mude os estados, a lista `maos`, a `proxima`, ponha a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T04:00:00Z',
+  atualizado: '2026-12-29T04:35:00Z',
 
   no_ar: {
     versao: '32', nome: 'O dinheiro tem rosto', quando: '2026-12-28T17:01:00Z',
@@ -69,14 +69,14 @@ window.MAPA = {
 
   // uma formiga por mão que trabalha neste momento; etapa: o id da etapa, ou 'entrada' (a porta do formigueiro, na superfície: a abertura do jogo)
   maos: [
-    { n: 'O palácio das primeiras cidades', leva: 'tijolo', d: 'As nove salas já estão montadas. Um diretor de arte e um engenheiro procuram defeito.', etapa: 'predios' },
+    { n: 'O palácio das primeiras cidades', leva: 'tijolo', d: 'As nove salas passaram pelo diretor de arte. Agora a parede das mil taças está sendo refeita, para ocupar a parede inteira.', etapa: 'predios' },
     { n: 'A decoração dos palácios', leva: 'folha', d: 'Guirlandas no dia de festa, o tesouro que se vê nas prateleiras, a comida pendurada na cozinha.', etapa: 'predios' },
     { n: 'O que a casa sabe', leva: 'chave', d: 'A casa passa a saber quem mora nela, quem nasceu ali e quem faz falta.', etapa: 'predios' },
     { n: 'As casas de cada povo', leva: 'torrao', d: 'A planta da casa romana, da grega, da egípcia, da asteca, da nórdica e das primeiras cidades.', etapa: 'predios' },
     { n: 'A luz que se compra', leva: 'lamparina', d: 'O óleo de peixe, o sebo, o chifre e o copal ganham cada um a sua fonte no mundo.', etapa: 'predios' },
     { n: 'A moeda viva', leva: 'moeda', d: 'O relevo e o brilho do metal, depois da leitura de um medalhista e de um engenheiro.', etapa: 'predios' },
     { n: 'A abertura do jogo', leva: 'ladrilho', d: 'Consertando o que o diretor de arte e o engenheiro acharam.', etapa: 'entrada' },
-    { n: 'O pai e a filha: o corpo', leva: 'barro', d: 'O corpo, os braços e os rostos, no barro. A luz, a roupa e os calçados já ficaram prontos.', etapa: 'gente' },
+    { n: 'O pai e a filha: o corpo', leva: 'barro', d: 'Os últimos acertos do corpo, dos braços e dos rostos, no barro.', etapa: 'gente' },
     { n: 'O cavalo', leva: 'feno', d: 'A crina, mecha por mecha, e os filmes do passo, do trote e do galope.', etapa: 'gente' },
   ],
 
@@ -131,7 +131,7 @@ window.MAPA = {
               { n: 'A luz que se compra', e: 'agora', d: 'Óleo de peixe, sebo, chifre e copal, cada um da sua fonte.' },
               { n: 'As cores do pano', e: 'seguir', d: 'O vermelho, o azul e a púrpura, cada cor com o seu campo ou o seu mar.' },
             ] },
-            { n: 'Os palácios e os templos', arte: { f: 'g-palacios', t: 'foto', a: 'A sala do banquete das primeiras cidades, com o polvo na parede' }, itens: [
+            { n: 'Os palácios e os templos', arte: { f: 'g-palacios', t: 'ensaio', a: 'A sala do banquete das primeiras cidades, com o polvo na parede' }, itens: [
               { n: 'Os seis palácios por fora', e: 'pronto' },
               { n: 'Os salões do trono e do conselho', e: 'pronto' },
               { n: 'O mapa de verdade na mesa do conselho', e: 'pronto', d: 'Mostra a sua cidade, casa por casa.' },
@@ -193,7 +193,7 @@ window.MAPA = {
               { n: 'Os chapéus e a carga no ombro', e: 'sai' }, { n: 'O pano que cai e balança', e: 'seguir', d: 'Já começado.' },
             ] },
             { n: 'O pai e a filha', seu_sim: true, itens: [
-              { n: 'O barro: rosto, mãos, corpo, roupa e luz', e: 'agora', d: 'A luz, a roupa, os calçados, os rostos e as mãos já estão feitos.' },
+              { n: 'O barro: rosto, mãos, corpo, roupa e luz', e: 'agora', d: 'A luz, a roupa e os calçados já estão prontos. Faltam os últimos acertos do corpo, dos braços e dos rostos.' },
               { n: 'A pele, o olho, o cabelo e o gesto', e: 'seguir' },
               { n: 'Os dois dentro do jogo', e: 'seguir', d: 'Você abre a cena e diz sim ou não.' },
             ] },
@@ -227,7 +227,7 @@ window.MAPA = {
     // ————————————————————————————————————————————————————————————————————————————————————————————— III
     {
       id: 'vidas', n: 'III', nome: 'O tempo e as vidas', lema: 'Cada pessoa vira uma história.',
-      porque: 'O ano muda o número que todos os sistemas usam, e quase todo ofício vive das pessoas: o mestre, o freguês, a multidão. Por isso os dois vêm primeiro.',
+      porque: 'As estações mudam a comida, o preço e o trabalho de todo mundo, e quase todo ofício vive das pessoas: o mestre, o freguês, a multidão. As missões fecham o ato, porque as melhores precisam de gente que lembra, mente e guarda segredo.',
       etapas: [
         { id: 'calendario', arte: { t: 'pintura', a: 'A primavera entre a neve e as flores' }, nome: 'O ano de quatro estações', patch: 'C', livro: 'entregue',
           frase: 'Primavera, verão, outono e inverno mudam a roça, o mar, os bichos e a vida de todo mundo.',
@@ -237,13 +237,18 @@ window.MAPA = {
             { n: 'A natureza viva', e: 'plano', d: 'As migrações, a hibernação, os ninhos e a câmera de documentário.' },
           ] },
         { id: 'asvidas', arte: { t: 'pintura', a: 'Ariadne segura o fio que atravessa o labirinto' }, nome: 'As Vidas', patch: '23', livro: 'entregue',
-          frase: 'As pessoas lembram do que você fez. Amam, guardam mágoa, pedem ajuda e mudam de vida.',
+          frase: 'A mira é o teto: as pessoas com o comportamento mais realista da história dos videogames. Tão bem feito que parece haver um cérebro de IA dentro de cada uma.',
           partes: [
-            { n: 'A memória e a aba de Relacionamentos', e: 'plano', d: 'No estilo do The Sims, com o porquê de cada sentimento.' },
-            { n: 'A voz', e: 'plano', d: 'Milhares de falas que sabem o que aconteceu.' },
-            { n: 'O corpo que fala', e: 'plano', d: 'Os gestos de quem conversa, briga e consola.' },
-            { n: 'Os pedidos que viram missão', e: 'plano' },
-            { n: 'A vida que muda', e: 'plano' },
+            { n: 'A memória', e: 'plano', d: 'O que você faz marca a pessoa, e o que é grande ela lembra pela vida inteira.' },
+            { n: 'Os laços e a aba de Relacionamentos', e: 'plano', d: 'No estilo do The Sims, com o porquê de cada sentimento.' },
+            { n: 'As falas', e: 'plano', d: 'Milhares. Cada uma sabe o que aconteceu, quem está ouvindo e o jeito de quem fala.' },
+            { n: 'As emoções', e: 'plano', d: 'Alegria, mágoa, medo e saudade têm causa, levam tempo para passar e aparecem no rosto e no andar.' },
+            { n: 'As reações', e: 'plano', d: 'O susto, o olhar torto, o choro no enterro: na hora certa, e cada um do seu jeito.' },
+            { n: 'As animações', e: 'plano', d: 'Centenas de gestos: o abraço de reencontro, o cochicho, o empurrão, o consolo.' },
+            { n: 'A lógica', e: 'plano', d: 'Cada um age pelo que sabe, e não pelo que o jogo sabe. Se foi enganado, erra.' },
+            { n: 'As decisões', e: 'plano', d: 'Cada um quer alguma coisa da vida, faz planos, muda de ideia e tem um porquê.' },
+            { n: 'As interações', e: 'plano', d: 'Eles também procuram você: convidam, pedem, cobram e fazem as pazes.' },
+            { n: 'A vida que muda', e: 'plano', d: 'O luto, a riqueza, a guerra e o amor mudam quem a pessoa é.' },
             { n: 'O livro das suas vidas', e: 'plano', d: 'Quinhentos anos depois, achar a marca que você deixou.' },
           ] },
         { id: 'grupos', arte: { t: 'pintura', a: 'Três companheiros erguem as canecas' }, nome: 'Os grupos e o conflito', patch: '24', livro: 'entregue',
@@ -251,6 +256,17 @@ window.MAPA = {
           partes: [
             { n: 'O grupo', e: 'plano', d: 'Companheiros, equipe, tripulação e tropa. Ninguém obedece no automático.' },
             { n: 'O inimigo que age', e: 'plano', d: 'A mentira, o segredo e a chantagem.' },
+          ] },
+        { id: 'missoes', arte: { t: 'pintura', a: 'O guerreiro de espada na mão, diante do dragão' }, nome: 'As missões', patch: 'M',
+          frase: 'A régua é The Witcher 3: missões com história, surpresa, escolha difícil e consequência. E todas nascem do que aconteceu de verdade no mundo.',
+          partes: [
+            { n: 'O motivo de verdade', e: 'plano', d: 'Quem pede tem nome, passado e razão. Nenhuma missão sai de um sorteio.' },
+            { n: 'O roteiro escrito à mão', e: 'plano', d: 'A história é escrita por nós, cena por cena. O mundo dá o elenco, o lugar e o porquê.' },
+            { n: 'A surpresa', e: 'plano', d: 'O que parecia ser não era. E as pistas estavam lá desde o começo.' },
+            { n: 'A investigação', e: 'plano', d: 'Pegadas, objetos e testemunhas, que às vezes mentem.' },
+            { n: 'A escolha sem lado certo', e: 'plano', d: 'Conversa, luta, moedas, esperteza ou silêncio. Cada caminho leva a um fim.' },
+            { n: 'A encenação', e: 'plano', d: 'A câmera de conversa, o rosto e os gestos de quem fala, sem parar o jogo.' },
+            { n: 'O eco', e: 'plano', d: 'Dias ou anos depois, alguém agradece, cobra ou se vinga.' },
           ] },
       ],
     },
@@ -461,6 +477,7 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T04:29:00Z', n: 'A régua subiu, a seu pedido', d: 'As pessoas mais realistas da história dos videogames, e as missões no nível do The Witcher 3, agora com uma etapa só delas.' },
     { q: '2026-12-28T23:19:00Z', n: 'O cavalo, vivo', d: 'A página do cavalo em barro andando, trotando e galopando.' },
     { q: '2026-12-28T17:01:00Z', n: 'Versão 32: o dinheiro tem rosto', d: 'A moeda com o rosto de quem governa, todo mundo entrando e saindo pela porta, a luz nova na pele da gente.' },
     { q: '2026-12-28T07:22:00Z', n: 'Versão 31: Roma, o Norte e os astecas', d: 'O palácio por dentro desses três povos, e o som de cada sala.' },
@@ -488,7 +505,7 @@ window.MAPA = {
     { n: 'Nada vem do nada', d: 'Toda coisa feita gasta um material que veio de algum lugar do mundo.' },
     { n: 'Tudo condiz com o lugar', d: 'A mesma mão, outra bolsa: palácio é palácio, casebre é casebre.' },
     { n: 'A taverna é o mínimo', d: 'Todo prédio tem de ser tão bom quanto ela, ou melhor.' },
-    { n: 'Nenhuma IA dentro do jogo', d: 'As pessoas pensam pelas regras do mundo, escritas por nós.' },
+    { n: 'Nenhuma IA dentro do jogo', d: 'O cérebro de cada pessoa é feito de regras, escritas por nós. A meta é que ninguém perceba.' },
     { n: 'O alvo é o PC', d: 'E o celular continua funcionando.' },
   ],
 };

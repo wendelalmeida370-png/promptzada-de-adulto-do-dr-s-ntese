@@ -874,13 +874,20 @@
     }
   }
   let entrou = false; // a etapa abriu-se por um toque nesta página: então Fechar é voltar ao lugar de antes
+  let fechando = false; // dois toques seguidos em Fechar não voltam duas páginas
   function fecha() {
+    if (fechando) return;
     if (!entrou) return G.vai('#mapa');
+    fechando = true;
     const eu = volta;
     history.back();
-    setTimeout(() => !aberta.hidden && volta === eu && fechaMesmo(), 400); // (se a moldura em que a página vive não deixar voltar)
+    setTimeout(() => {
+      fechando = false;
+      if (!aberta.hidden && volta === eu) fechaMesmo(); // (se a moldura em que a página vive não deixar voltar)
+    }, 400);
   }
   function fechaMesmo(paraOnde) {
+    fechando = false;
     if (aberta.hidden) return;
     aberta.hidden = true;
     document.documentElement.classList.remove('com-etapa');
