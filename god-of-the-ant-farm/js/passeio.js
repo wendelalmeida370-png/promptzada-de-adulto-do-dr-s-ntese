@@ -163,8 +163,9 @@
   const FOLGA = 8, FAZ = 9; let escuro = false;
   const vestindo = (b, id) => { if (id === 'terra' || arte(b, id) !== 'pronta') return false; const Fa = G.Fachada3D, Sa = G.Sala3D; if (id === 'fora' || id === 'templo') { const a = id === 'templo' ? Pa.templo(b) : b; return !!(a && Fa && Fa.pronta && !Fa.pronta(a)); } const p = G.Space.planNow(b); return !!(p && Sa && Sa.pronta && !Sa.pronta(b, p, id)); };
   const espera = (b, id) => { const LZ = G.Luz3D; if (arte(b, id) === 'vindo' || vestindo(b, id)) return true; const q = LZ && LZ.state && G.Possess.body() && G.Possess.body().inside === b.id ? LZ.state(b.id) : null; return !!(q && (!q.sig || q.jsig)); };
-  // (behind a photograph, which was taken of the whole hall, the furniture's packs and what of the insides is still being made are waited for too)
-  const inteiro = () => { const P = G.Movel3D && G.Movel3D.packs ? G.Movel3D.packs() : null; return !(P && (P.busy || P.queue.length)) && !(G.Build3D.emObra && G.Build3D.emObra()); };
+  // (behind a photograph, which was taken of the whole hall, the furniture's packs and what of the insides is still being made are waited for too; and the palace's front, whose
+  // lattice stands in the hall's windows — L-2319aj)
+  const inteiro = b => { const P = G.Movel3D && G.Movel3D.packs ? G.Movel3D.packs() : null, Fa = G.Fachada3D; return !(P && (P.busy || P.queue.length)) && !(G.Build3D.emObra && G.Build3D.emObra()) && !(Fa && Fa.pronta && !Fa.pronta(b)); };
   // (the longest it waits: for an art on its way, VEM; from when it came, FAZ more for the dressing — k times both behind a photograph, which one looks at)
   const prazo = (b, id, k) => { let t0 = -1, veio = -1; return () => { const t = G.Modes.t; if (t0 < 0 || t < t0) { t0 = t; veio = -1; } if (arte(b, id) === 'vindo') { veio = -1; return VEM * k; } if (veio < 0) veio = t - t0; return veio + FAZ * k; }; };
   // (the first sight of a place is of the place: until the body takes a step there, the screen says nothing of what the hands would take — no card
@@ -178,7 +179,7 @@
     if (filme && filme.um) solta(); const outro = Pa.on !== true || L[Pa.k] !== b || (o && o.titulo);
     // (the body beside what one looks at, not before it: the eye turned a little past it, and less tilted — the walls and the ceiling in the picture)
     const rua = id === 'fora' || id === 'templo' || id === 'terra'; at.olhar = at.yaw + (rua ? 0 : 0.15); at.tomba = rua ? 0.16 : 0.1; if (at.lado) { at.olhar = at.eixo; at.ombro = -at.lado; } // (out of a photograph: the eye on the hall's own axis, as the photograph was, and the body beside it)
-    at.antes = () => { amanhece(b, id); if (o && o.antes) o.antes(); }; at.espera = () => { const q = espera(b, id) || (!!o && !!o.direto && !inteiro()); escuro = q; return q; }; at.limite = prazo(b, id, o && o.direto ? 4 : 1); at.chega = () => { escuro = false; if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
+    at.antes = () => { amanhece(b, id); if (o && o.antes) o.antes(); }; at.espera = () => { const q = espera(b, id) || (!!o && !!o.direto && !inteiro(b)); escuro = q; return q; }; at.limite = prazo(b, id, o && o.direto ? 4 : 1); at.chega = () => { escuro = false; if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
     const M3 = G.Modes;
     if (M3.state === 'INC') { if (outro) titulo(b); if (!M3.switchTo(v, at)) { titulo(null); return false; } }
     else if (o && o.direto) { if (!M3.direto(v, at)) return false; } // (behind a photograph: no flight, no dark)
