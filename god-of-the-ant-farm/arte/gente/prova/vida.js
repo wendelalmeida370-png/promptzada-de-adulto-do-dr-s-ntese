@@ -273,7 +273,7 @@ ${[['gpNr', 0.45], ['gpNg', 0.7], ['gpNb', 0.9], ['gpNm', 0.6]].filter(q => tem(
   function recebe(c, v) {
     const k = c.visita, s = QUEM[c.quem].s, R = (GP.cena && GP.cena.repouso && GP.cena.repouso[c.quem]) || {}, V = R.visto || {}, p = c.olho.clone().applyMatrix4(c.grupo.matrixWorld.clone().invert()), T = [p.x, p.y, p.z], H0 = v.cabeca, [y, a] = graus(menos(T, olhoDe(H0, v.peso))), r = reparte(y, a, 9), H = [r.pescoco + r.ombros, r.alto, H0[2] * 0.6].map((x, i) => mix(H0[i], x, k.cabeca));
     const d = graus(desgira(menos(T, olhoDe(H, v.peso)), H)), n = Math.floor(k.t / 0.85), anda = i => (h(n, s + i) - 0.5) * 1.5, y0 = v.olhar[0] + H0[0] - H[0], p0 = v.olhar[1] + H0[1] - H[1]; // (while the head turns the eyes stay where they were; and on a face they go from one eye to the other)
-    v.cabeca = H; v.olhar = [macio(mix(y0, d[0] + anda(40), k.olhos), 20), Math.max(-30, Math.min(20, mix(p0, d[1] + anda(41), k.olhos)))]; v.olha_a = mix(v.olha_a, d[2], k.olhos); v.converge = Math.atan(0.031 / v.olha_a) / rad; for (const m of ['dentro', 'testa', 'olhos', 'mole']) if (V[m] !== undefined) v[m] = (v[m] || 0) + (V[m] - (R[m] || 0)) * k.cara;
+    v.cabeca = H; v.olhar = [macio(mix(y0, d[0] + anda(40), k.olhos), 20), Math.max(-30, Math.min(20, mix(p0, d[1] + anda(41), k.olhos)))]; v.olha_a = mix(v.olha_a, d[2], k.olhos); v.converge = Math.atan(0.031 / v.olha_a) / rad; for (const m of ['dentro', 'testa', 'olhos', 'mole']) if (V[m] !== undefined) v[m] = (v[m] || 0) + (V[m] - (R[m] || 0)) * k.cara; v.sorriso = Math.max(v.sorriso, (V.sorriso || 0) * k.cara);
   }
 
   // a pose asked for with the photograph («vida=» of the foto.js): the same laws, with some of the numbers held

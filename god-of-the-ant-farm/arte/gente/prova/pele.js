@@ -139,6 +139,8 @@ void gpDaLuz( vec3 p, vec3 L ) {
     const mt = new X.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0 }); mt.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U); GP.remenda(sh, [['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...GP.recebe]); }; mt.customProgramCacheKey = () => 'gp:pele-globo';
     const m = new X.Mesh(g, mt), a = new X.Vector3(...e.eixo), yaw = Math.atan2(a.x, a.z) + e.olhar[0] * Math.PI / 180, alto = Math.asin(a.y) + e.olhar[1] * Math.PI / 180; m.quaternion.setFromUnitVectors(new X.Vector3(0, 1, 0), new X.Vector3(Math.sin(yaw) * Math.cos(alto), Math.sin(alto), Math.cos(yaw) * Math.cos(alto))); m.position.set(...e.c); return m;
   };
+  // (the blood of a cheek, seen from near, is the life of it; a pace off, where the face is small, the eye gathers it in a stain. So a third of it goes, by how far the eye is)
+  const calma = c => { if (!c.olho) return 0; const m = c.grupo.matrixWorld.elements, d = Math.hypot(c.olho.x - m[12], c.olho.y - m[13] - 1.68, c.olho.z - m[14]), t = Math.max(0, Math.min(1, (d - 0.65) / 0.45)); return 0.26 * t * t * (3 - 2 * t); };
   GP.poroDaPele = GP.redeDaPele = null;
   GP.parte('pele', {
     ordem: 10,
@@ -148,7 +150,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
     },
     cada(c) {
       const v = c.vida || {}, u = c.uPele; c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); if (!u) return;
-      u.gpPv.value.x = v.rubor || 0; u.gpOlho.value.w = Math.max(0, Math.min(1, ((v.pisca || 0) - 0.55) / 0.35));
+      u.gpPv.value.x = (v.rubor || 0) - calma(c); u.gpOlho.value.w = Math.max(0, Math.min(1, ((v.pisca || 0) - 0.55) / 0.35));
     },
   });
 })();

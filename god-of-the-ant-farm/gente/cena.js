@@ -1,6 +1,6 @@
 // cena.js: o palco da gente nova, a luz dela e as partes, na ordem do prova.json — feito pelo arte/gente/prova/publica.py: não se escreve à mão.
 // palco · luz · pele-malha · pele · bracos · vida · fios · pano · miudezas · olho · cena
-window.__GP.lista = {"pc":[["pc-1.js",8382937],["pc-2.js",8382547],["pc-3.js",2081173]],"fone":[["fone-1.js",7248758]]}; window.__GP.selo = "fac80807";
+window.__GP.lista = {"pc":[["pc-1.js",8382657],["pc-2.js",8383602],["pc-3.js",2086307]],"fone":[["fone-1.js",7250639]]}; window.__GP.selo = "46c8b7a9";
 // ================= palco.js ================= 3a5aee05459c
 // palco: o palco do protótipo «O pai e a filha» (planos/gente-e-bichos-contrato.md §10, portões 2 e 3) — duas pessoas dentro do motor do
 // jogo, com a luz, as sombras e a curva de tom dele, e, no fundo cinza, mais nada desenhado: uma foto custa segundos. Quem o chama é o
@@ -137,7 +137,7 @@ window.__GP.lista = {"pc":[["pc-1.js",8382937],["pc-2.js",8382547],["pc-3.js",20
   }
   GP.monta = monta; GP.mede = mede; // (publica.py: the game puts the two together itself, js/gente-cena.js)
 })();
-// ================= luz.js ================= a226a71b9a17
+// ================= luz.js ================= 71224767cee9
 // luz: a luz da gente — como uma pessoa responde à luz do lugar, num arquivo só. A pele, o olho, o cabelo, a lã e o couro pegam-na inteira, e cada
 // matéria guarda só o que é dela (o sangue da pele, o molhado do olho, o pelo da lã). O lugar fica como o jogo o faz: nem um ponto de um palácio muda.
 //   GP.GLSL.sombra  o texto que entra no programa, logo depois de <lights_pars_begin>
@@ -163,7 +163,7 @@ window.__GP.lista = {"pc":[["pc-1.js",8382937],["pc-2.js",8382547],["pc-3.js",20
     altura: 26,          // the lowest a key comes, in degrees over the eyes (tried in clay from -14 to 32: at 8 the neck is as light as the chin and the cheek has no bone; at 24 both are there)
     chao: 0.33,          // what a flame at the feet weighs against one as high as the head; and the most a second flame gives, against the key: that is the rim of fire of who has it behind
     lado: 0.10,          // and the most it gives from before or from the side, where it would only fill the shade the key has made
-    cor: [0.80, 0.63],   // how much of a flame's colour the eye takes away: of its red, of its want of blue (so that a skin by the fire reads L 82, chroma 35, hue 69, as a painter lays it; with a third of both gone it read chroma 50, hue 62: orange)
+    cor: [0.65, 0.525],   // how much of a flame's colour the eye takes away: of its red, of its want of blue (half-way to the cloth's: with four fifths gone a face was whiter than the wall and the wool beside it, as if by another lamp; with a third gone it was orange)
     corPano: [0.50, 0.42], // the same, on what is not a face: a wool beside a marble that the fire gilds is gilded too, or it is a cut-out
     corSol: 0.45,        // and of the sun's, the more the lower it is: nothing of an afternoon's, half of a sunset's
     parede: [0.60, 0.06, 1.8], // in the shade the flame's own colour is gone whole (an eye used to it sees there the things'). What has a colour — a red wall — gives this much of that light once it fills this much of all that is seen (of a hall of pale columns, the red is no more), and this many times its own colour; the pale things give the rest
@@ -518,7 +518,7 @@ vec3 gpSopro( vec3 p, float cinto ) {
     cada(c) { c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); },
   });
 })();
-// ================= pele.js ================= 47354405becb
+// ================= pele.js ================= cbbe84d03f10
 // pele: a matéria da pele do protótipo — a parte «pele» do palco (palco.js), no lugar da de barro da pele-malha.js. As figuras são do
 // arte/gente/pele.py: a cor (o sangue debaixo da melanina), o relevo e a matéria de cada um (uma pilha de quatro, `pelefig:<pessoa>`) e o
 // grão, um só para todos (`peleporo`: os poros e a rede das linhas finas). Quatro imagens nossas ao todo, com a da segunda sombra. Os braços e as mãos têm a sua pilha
@@ -660,6 +660,8 @@ void gpDaLuz( vec3 p, vec3 L ) {
     const mt = new X.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0 }); mt.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U); GP.remenda(sh, [['f', '#include <lights_pars_begin>', '#include <lights_pars_begin>\n' + GP.GLSL.sombra], ...GP.recebe]); }; mt.customProgramCacheKey = () => 'gp:pele-globo';
     const m = new X.Mesh(g, mt), a = new X.Vector3(...e.eixo), yaw = Math.atan2(a.x, a.z) + e.olhar[0] * Math.PI / 180, alto = Math.asin(a.y) + e.olhar[1] * Math.PI / 180; m.quaternion.setFromUnitVectors(new X.Vector3(0, 1, 0), new X.Vector3(Math.sin(yaw) * Math.cos(alto), Math.sin(alto), Math.cos(yaw) * Math.cos(alto))); m.position.set(...e.c); return m;
   };
+  // (the blood of a cheek, seen from near, is the life of it; a pace off, where the face is small, the eye gathers it in a stain. So a third of it goes, by how far the eye is)
+  const calma = c => { if (!c.olho) return 0; const m = c.grupo.matrixWorld.elements, d = Math.hypot(c.olho.x - m[12], c.olho.y - m[13] - 1.68, c.olho.z - m[14]), t = Math.max(0, Math.min(1, (d - 0.65) / 0.45)); return 0.26 * t * t * (3 - 2 * t); };
   GP.poroDaPele = GP.redeDaPele = null;
   GP.parte('pele', {
     ordem: 10,
@@ -669,7 +671,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
     },
     cada(c) {
       const v = c.vida || {}, u = c.uPele; c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); if (!u) return;
-      u.gpPv.value.x = v.rubor || 0; u.gpOlho.value.w = Math.max(0, Math.min(1, ((v.pisca || 0) - 0.55) / 0.35));
+      u.gpPv.value.x = (v.rubor || 0) - calma(c); u.gpOlho.value.w = Math.max(0, Math.min(1, ((v.pisca || 0) - 0.55) / 0.35));
     },
   });
 })();
@@ -741,7 +743,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
     },
   });
 })();
-// ================= vida.js ================= 863f8097506c
+// ================= vida.js ================= a7ea6edfc4e7
 // vida: o corpo que se mexe. Escreve `c.vida` (a partir de c.t, pela partitura do cena.js) e leva a ela tudo o que as outras partes fizeram para a pessoa: as formas do rosto (formas.py), a cabeça no pescoço, o busto com os
 // ombros, o peso de um pé ao outro, os antebraços que se tocam, a caneca. Registra-se depois do pele-malha.js: as duas funções dele que tratam das formas passam a ser as daqui, que sabem de todas.
 //   c.vida = { pisca 0..1, olhar [graus para a esquerda dela, graus para cima] — em relação à cabeça —, converge (graus que cada olho entra), olha_a (metros até onde se olha),
@@ -1017,7 +1019,7 @@ ${[['gpNr', 0.45], ['gpNg', 0.7], ['gpNb', 0.9], ['gpNm', 0.6]].filter(q => tem(
   function recebe(c, v) {
     const k = c.visita, s = QUEM[c.quem].s, R = (GP.cena && GP.cena.repouso && GP.cena.repouso[c.quem]) || {}, V = R.visto || {}, p = c.olho.clone().applyMatrix4(c.grupo.matrixWorld.clone().invert()), T = [p.x, p.y, p.z], H0 = v.cabeca, [y, a] = graus(menos(T, olhoDe(H0, v.peso))), r = reparte(y, a, 9), H = [r.pescoco + r.ombros, r.alto, H0[2] * 0.6].map((x, i) => mix(H0[i], x, k.cabeca));
     const d = graus(desgira(menos(T, olhoDe(H, v.peso)), H)), n = Math.floor(k.t / 0.85), anda = i => (h(n, s + i) - 0.5) * 1.5, y0 = v.olhar[0] + H0[0] - H[0], p0 = v.olhar[1] + H0[1] - H[1]; // (while the head turns the eyes stay where they were; and on a face they go from one eye to the other)
-    v.cabeca = H; v.olhar = [macio(mix(y0, d[0] + anda(40), k.olhos), 20), Math.max(-30, Math.min(20, mix(p0, d[1] + anda(41), k.olhos)))]; v.olha_a = mix(v.olha_a, d[2], k.olhos); v.converge = Math.atan(0.031 / v.olha_a) / rad; for (const m of ['dentro', 'testa', 'olhos', 'mole']) if (V[m] !== undefined) v[m] = (v[m] || 0) + (V[m] - (R[m] || 0)) * k.cara;
+    v.cabeca = H; v.olhar = [macio(mix(y0, d[0] + anda(40), k.olhos), 20), Math.max(-30, Math.min(20, mix(p0, d[1] + anda(41), k.olhos)))]; v.olha_a = mix(v.olha_a, d[2], k.olhos); v.converge = Math.atan(0.031 / v.olha_a) / rad; for (const m of ['dentro', 'testa', 'olhos', 'mole']) if (V[m] !== undefined) v[m] = (v[m] || 0) + (V[m] - (R[m] || 0)) * k.cara; v.sorriso = Math.max(v.sorriso, (V.sorriso || 0) * k.cara);
   }
 
   // a pose asked for with the photograph («vida=» of the foto.js): the same laws, with some of the numbers held
@@ -1986,7 +1988,7 @@ float oManda( vec3 p, vec3 L ) {
     },
   });
 })();
-// ================= cena.js ================= a4c3bbf4baa1
+// ================= cena.js ================= cac8accc87cd
 // cena: o pai e a filha ao pé do fogo, dezasseis segundos que se fecham sobre si mesmos. É uma partitura: lê-se de cima para baixo e muda-se aqui; quem a toca é o vida.js (as leis do olhar, do sorriso e do fôlego são dele).
 //   Uma linha é [quem, quando (segundos), o quê, quanto, em quanto tempo (segundos), …]. O segundo zero vem depois do dezasseis: o que uma linha deixou fica até à linha seguinte da mesma coisa, dando a volta.
 //     olha       para onde: 'fogo', 'outro', 'caneca' ou [graus para a esquerda dela, graus para cima]; o número a seguir é a pressa: 1 como quem quer ver, 1,3 devagar, 1,6 sem querer
@@ -1998,15 +2000,15 @@ float oManda( vec3 p, vec3 L ) {
 //     tomba      graus: a cabeça inclina-se para o outro                         queixo    graus: o queixo para cima
 //     peso       milímetros: o peso passa para o pé esquerdo (menos: para o direito)            polegar   milímetros que o polegar dela anda no braço dele, para lá e para cá
 //     caneca     graus: até onde a caneca está rodada na mão, os dedos com ela (nove, não mais)                     pisca     1: um piscar de um terço de segundo (nunca os dois ao mesmo tempo)
-//   `repouso`: como cada um é quando não acontece nada (a boca não sorri em repouso: os dois cantos estão à altura do meio, que é a forma `paz` do formas.py, e o que puxa para um lado é só o gesto; a bondade está nos olhos e na testa. `visto`: o que muda num retrato em que olha para alguém). `fotos`: o segundo de cada retrato, pelo nome (foto.js: vida=segundo:encontro). `lugares`: para onde se olha, em metros, no quadro do par (os olhos a 1,700).
+//   `repouso`: como cada um é quando não acontece nada (a boca não sorri em repouso: os dois cantos estão à altura do meio, que é a forma `paz` do formas.py, e o que puxa para um lado é só o gesto; a bondade está nos olhos e na testa, e as pálpebras vão abertas: a meio da íris, pareciam cansados de quem os via. `visto`: o que muda quando olha para quem chega, e num retrato: um fio de sorriso). `fotos`: o segundo de cada retrato, pelo nome (foto.js: vida=segundo:encontro). `lugares`: para onde se olha, em metros, no quadro do par (os olhos a 1,700).
 (function () {
   const GP = window.__GP;
   GP.cena = {
     dura: 16,
     lugares: { fogo: [0.62, 1.40, 2.3] },
     repouso: {
-      pai: { dentro: 0, testa: 0.34, sorriso: 0, olhos: 0.48, folego: { ciclos: 3, fase: 0.34, alto: 0.80 }, visto: { dentro: 0.04, testa: 0.40, olhos: 0.54 } },
-      filha: { dentro: 0.08, testa: 0.15, sorriso: 0, olhos: 0.42, mole: -0.3, folego: { ciclos: 4, fase: 0.05, alto: 0.80 }, visto: { dentro: 0.04, testa: 0.22, olhos: 0.50, mole: -0.2 } },
+      pai: { dentro: 0, testa: 0.38, sorriso: 0, olhos: 0.50, mole: -0.2, folego: { ciclos: 3, fase: 0.34, alto: 0.80 }, visto: { dentro: 0, testa: 0.48, olhos: 0.74, mole: -0.4, sorriso: 0.11 } },
+      filha: { dentro: 0.04, testa: 0.22, sorriso: 0, olhos: 0.46, mole: -0.5, folego: { ciclos: 4, fase: 0.05, alto: 0.80 }, visto: { dentro: 0, testa: 0.40, olhos: 0.68, mole: -0.75, sorriso: 0.12 } },
     },
     linhas: [
       // the two are in the fire. He is somewhere else: his eyes leave it, down and aside, and his fingers turn the mug
@@ -2036,11 +2038,11 @@ float oManda( vec3 p, vec3 L ) {
       ['pai', 6.70, 'sorri', 0.25, 1.3, 2],
       ['pai', 6.80, 'testa', 0.50, 1.0],
       ['pai', 7.10, 'dentro', 0.32, 1.4],
-      ['pai', 7.10, 'mole', 0.35, 1.3],
+      ['pai', 7.10, 'mole', 0.15, 1.3],
       ['pai', 7.20, 'queixo', -3, 1.5],
       // tenderness: her head goes toward him, her lids soften, her thumb goes along his arm and comes back
       ['filha', 7.40, 'tomba', 4.6, 1.7],
-      ['filha', 7.60, 'mole', 0.7, 1.2],
+      ['filha', 7.60, 'mole', 0.35, 1.2],
       ['filha', 7.60, 'dentro', 0.45, 1.4],
       ['filha', 8.00, 'polegar', 10, 2.7],
       ['pai', 8.35, 'pisca', 1],
@@ -2054,18 +2056,18 @@ float oManda( vec3 p, vec3 L ) {
       ['pai', 10.70, 'queixo', 0, 1.6],
       ['pai', 11.75, 'peso', 0, 1.8],
       ['pai', 12.30, 'olha', 'fogo', 1.45],
-      ['pai', 12.35, 'testa', 0.34, 1.8],
-      ['pai', 12.45, 'mole', 0, 1.6],
+      ['pai', 12.35, 'testa', 0.38, 1.8],
+      ['pai', 12.45, 'mole', -0.2, 1.6],
       ['pai', 12.50, 'sorri', 0.10, 1.6, 2.6],
       ['pai', 12.70, 'dentro', 0, 2],
       // she stays on him a moment more, and goes last
       ['filha', 12.60, 'tomba', 0, 1.9],
-      ['filha', 12.90, 'mole', -0.3, 1.4],
+      ['filha', 12.90, 'mole', -0.5, 1.4],
       ['filha', 13.10, 'sorri', 0.13, 1.7, 2.3],
       ['filha', 13.32, 'pisca', 1],
       ['filha', 13.40, 'olha', 'fogo', 1.25],
       ['filha', 13.60, 'queixo', 0, 1.2],
-      ['filha', 13.60, 'dentro', 0.08, 2],
+      ['filha', 13.60, 'dentro', 0.04, 2],
       ['filha', 14.00, 'peso', 0, 1.7],
       ['pai', 14.20, 'sorri', 0, 1.7],
       ['pai', 14.60, 'pisca', 1],

@@ -23,7 +23,7 @@
     altura: 26,          // the lowest a key comes, in degrees over the eyes (tried in clay from -14 to 32: at 8 the neck is as light as the chin and the cheek has no bone; at 24 both are there)
     chao: 0.33,          // what a flame at the feet weighs against one as high as the head; and the most a second flame gives, against the key: that is the rim of fire of who has it behind
     lado: 0.10,          // and the most it gives from before or from the side, where it would only fill the shade the key has made
-    cor: [0.80, 0.63],   // how much of a flame's colour the eye takes away: of its red, of its want of blue (so that a skin by the fire reads L 82, chroma 35, hue 69, as a painter lays it; with a third of both gone it read chroma 50, hue 62: orange)
+    cor: [0.65, 0.525],   // how much of a flame's colour the eye takes away: of its red, of its want of blue (half-way to the cloth's: with four fifths gone a face was whiter than the wall and the wool beside it, as if by another lamp; with a third gone it was orange)
     corPano: [0.50, 0.42], // the same, on what is not a face: a wool beside a marble that the fire gilds is gilded too, or it is a cut-out
     corSol: 0.45,        // and of the sun's, the more the lower it is: nothing of an afternoon's, half of a sunset's
     parede: [0.60, 0.06, 1.8], // in the shade the flame's own colour is gone whole (an eye used to it sees there the things'). What has a colour — a red wall — gives this much of that light once it fills this much of all that is seen (of a hall of pale columns, the red is no more), and this many times its own colour; the pale things give the rest
