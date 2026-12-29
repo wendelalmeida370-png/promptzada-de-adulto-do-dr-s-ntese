@@ -10,7 +10,7 @@ da sua parte, em `planos/levantamentos/`: o **A** (o inventário dos 56 tipos, a
 pede a cada prédio — a lista dos postos), o **C** (o padrão da taverna como receita: §3 as fundações em detalhe, §4 os riscos) e o
 **D** (as referências históricas de cada prédio e povo). As sondas que mediram o A estão em `qa/sonda/` (só leem o jogo).
 
-**O padrão** (o dono, 24/11/2026): «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 — eu quero que ela seja o mínimo».
+**O padrão** (o dono, 24/11/2026): «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 — eu quero que ela seja o mínimo». **Desde 29/12/2026 a régua são os seis palácios** (D-1217b).
 As fundações não mudam o que se vê (a Fase 0) ou mudam o mundo uma vez só (a Fase 1); o que elas dão é a ferramenta para cada prédio
 chegar acima da taverna. **A taverna sai igual** de toda mudança no motor, e o mundo sem o corpo é o mesmo, a não ser onde a frente diz
 que muda e prova por quê.

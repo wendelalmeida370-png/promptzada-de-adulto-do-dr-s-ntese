@@ -3896,6 +3896,13 @@ for (const f of ['art.js', 'render.js', 'retrato3d.js']) cada(f, (c, k) => { if 
   if (html && !/window\.addEventListener\('jogo', \(\) => \{/.test((src['main.js'] || []).join('\n'))) fails.push('a página chega antes do jogo: o main.js não começa quando se diz «jogo» (regra 569)');
   for (const [f, L] of Object.entries(src)) if (f !== 'abertura.js' && Array.isArray(L)) L.forEach((l, k) => { if (l.length < 6000 && /window\.addEventListener\('load'/.test(semC(l))) fails.push(`a página chega antes do jogo: ${f}:${k + 1} espera a carga da janela, que pode já ter passado — o jogo começa em «jogo» (regra 569)`); }); }
 
+// 569b. "a página cabe" (D-1288b): o artefato aceita 256 MB e 511 arquivos por versão, e só se descobria na hora de publicar. A casa para em 245 MB e 500; um mundo pronto viaja apertado (js/mala.js): em claro pesa
+// mais de quatro vezes isso. Não coube? Aperta-se o que ainda viaja em claro (as formas dos pacotes), ou corta-se em outro lado: o teto não sobe
+{ const raiz = path.join(dir, '..'), W = path.join(raiz, 'worlds'); let b = 0, q = 1; const anda = d => { if (fs.existsSync(d)) for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) anda(f); else { b += fs.statSync(f).size; q++; } } };
+  for (const d of ['js', 'worlds', 'css', 'capa']) anda(path.join(raiz, d));
+  if (b > 245e6 || q > 500) fails.push(`a página cabe: ${(b / 1e6).toFixed(0)} MB em ${q} arquivos, e a casa para em 245 MB e 500 (regra 569b)`);
+  if (fs.existsSync(W)) for (const f of fs.readdirSync(W)) { if (!f.endsWith('.js') || f === 'lista.js') continue; const h = fs.openSync(path.join(W, f), 'r'), t = Buffer.alloc(900); fs.readSync(h, t, 0, 900, 0); fs.closeSync(h); if (!t.toString('utf8').includes('G.Mala.texto(')) fails.push(`a página cabe: worlds/${f} viaja em claro (node qa/mala.js aperta) (regra 569b)`); } }
+
 // === a bolsa do corpo (planos/interiores-3.md, frente B; D-1160 a D-1169) ===
 // 650. "a moeda de cada povo vem de uma porta": o nome do dinheiro e a figura dele são do G.Moeda (js/moeda.js; os nomes, na fala dos povos, o act-falas.js) — nenhuma outra
 // tela desenha a sua moeda nem escreve o nome dela, e os jogos das mesas perguntam a ela

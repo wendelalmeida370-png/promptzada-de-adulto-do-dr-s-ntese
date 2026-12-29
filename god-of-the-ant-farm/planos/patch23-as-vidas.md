@@ -227,7 +227,9 @@ máquina de estados que acaba como o mundo decide. O que falta é **um papel par
 1. **O pedido:** quando uma história chega ao ponto em que alguém que tem laço com o corpo (parente, amigo, devedor) — ou
    que ouviu a fama dele — precisaria de ajuda e não consegue sozinho, ela pode pedir. A personalidade pesa (o orgulhoso não
    pede); o pedido é um chamado ao corpo (`G.Possess.ask`), num momento escolhido (no túmulo, na taverna de noite), com a
-   câmera de conversa e as falas da 23b. Recusar é uma marca do laço.
+   câmera de conversa e as falas da 23b. Recusar é uma marca do laço. **E nem tudo se pede:** uma história começa em qualquer lugar
+   ([`missoes.md`](missoes.md) §3b, a ideia do dono de 29/12/2026) — muito se ouve de passagem, na taverna, no porto e no mercado: os boatos ditos em voz
+   alta por quem os sabe, e o corpo por perto.
 2. **O corpo na história:** o que o corpo faz vira fato da história; a história continua com ele como participante; o
    Diário de Vida mostra a missão escrita como relato, na voz de quem pediu, atualizado com o que ele descobre.
 3. **As pistas verdadeiras:** as pegadas, as testemunhas (que podem mentir, pela índole), as versões do boato, a coisa no

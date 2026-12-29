@@ -59,7 +59,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       return { str, meta, parts, viol, trip: trip && (trip.err || (trip.diff && trip.diff.length ? trip.diff.slice(0, 6) : 'ok')), dead: S.dead.size, hist: S.history.length, b: S.buildings.size, cem: [...S.buildings.values()].filter(b => b.type === 'cemetery').length, mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : 0 };
     }, key);
     const head = `'use strict';\n// Mundo pronto «${key}» — vivido pelo salto do próprio jogo (qa/prontos.js ${kind} ${seed}); ano ${r.meta.day}, ${r.meta.pop} habitantes.\n`;
-    fs.writeFileSync(path.join(OUT, key + '.js'), head + `G.Ready.got(${JSON.stringify(key)}, ${JSON.stringify(r.str)});\n`);
+    fs.writeFileSync(path.join(OUT, key + '.js'), head + require('./mala.js').linha(key, r.str));
     // the list the menu reads (each world's numbers, without its weight)
     const lf = path.join(OUT, 'lista.js'); let list = {};
     try { const t = fs.readFileSync(lf, 'utf8'); const m = t.match(/G\.Ready\.list\(([\s\S]*)\);\s*$/); if (m) list = JSON.parse(m[1]); } catch (e) { }

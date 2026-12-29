@@ -49,12 +49,12 @@ resultado sai com menos —; (3) poucas frentes de cada vez, acabadas e entregue
 foi gasta em quarenta horas com vinte frentes abertas, e quase todas pararam a meio); (4) **as Tabuletas avulsas estão prontas** («eu tô jogando
 aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esforço vai para o jogo principal.
 
-## Onde estamos (a versão 32.1)
+## Onde estamos (a versão 32.2)
 
 - **Pronto e no jogo:** a taverna (o piloto); as fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
   lugar, **a bolsa** — o dinheiro do corpo à vista —, **o linho do Egito e o algodão dos astecas**, **os postos de cada ofício**); os seis palácios e
   os templos vestidos (a vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; **o palácio vivido** — o banquete, o gabinete, o
-  tesouro, o aposento, a família, os hóspedes — do grego, do egípcio, do romano, do nórdico e do asteca; o som das salas; o mapa de verdade; o amor
+  tesouro, o aposento, a família, os hóspedes — dos seis povos; o som das salas; o mapa de verdade; o amor
   só de gente crescida.
 - **O que a versão 32 trouxe:** **a moeda de cada povo** (o dinheiro tem nome, peso e, onde se cunha, o rosto de quem governa; vê-se no pote da casa,
   no bolso e no diário); **o mundo pela porta** (ninguém aparece nem some dentro de uma casa: entra-se e sai-se a pé, e cada porta sabe de quem é);
@@ -67,10 +67,14 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   lenços e as coroas por cima do cabelo, com a trança inteira; a carga bem posta no ombro; o motor das casas do povo (o que se vê da porta é pensado
   como um quadro, as esteiras da noite, a escada que dá a volta, o telhado que se abre para a câmara); a borda limpa do ouro; as paredes lisas sem
   listras; o fogo da qualidade do celular com a cor do fogo da qualidade alta.
+- **O que a 32.2 trouxe:** **o palácio vivido das primeiras cidades**, o sexto e último (nove salas: o banquete com a parede inteira de taças e o polvo
+  na gruta, o gabinete dos papiros, o tesouro, o quarto dos golfinhos, a galeria da família com os lírios, os filhos, os hóspedes); **a página que chega
+  antes do jogo** (a primeira sala do trono aparece em um ou dois segundos, e o resto baixa por trás dela); a sombra fina de cada chama e a galeria
+  da família clara de dia nos seis povos.
 - **Nas mãos agora:** o pai e a filha (os dois de corpo inteiro, vestidos, na mesma luz ao fogo e na rua; agora a pele, o olho, o cabelo, o gesto e o
   sorriso, e depois a cena para o dono abrir no jogo); o cavalo (pronto em barro, vivo na página dele; a seguir o pelo, o potro e os hábitos, dentro do
-  jogo); o palácio vivido das primeiras cidades (nove salas armadas, lidas por dois críticos, a acabar); a decoração com causa dos palácios e dos
-  templos; as casas do povo — o que a casa sabe de quem mora nela (a B1, feita e a ser lida) e as plantas de cada povo (a B2) —; as fontes que faltam: o
+  jogo); a decoração com causa dos palácios e dos
+  templos; as casas do povo — o que a casa sabe de quem mora nela (a B1, lida e a ser acabada) e as plantas de cada povo (a B2) —; as fontes que faltam: o
   óleo de peixe, o sebo, o chifre, o copal, e a expedição que procura o metal que falta (a Y). O retrato do dia, parte a parte, está no
   `roadmap/dados.js` (a página do dono).
 - **A seguir, com o pedido escrito:** as duas frentes das casas que faltam abrir (a luz e o olho da porta, a B4; as peças, a B5); o templo egípcio por dentro, «do
@@ -269,7 +273,15 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - **Os interiores 2.0 antes de todo o roteiro** (**aprovado**, 23/11/2026): os interiores estavam inviáveis (caixas, sem luz,
   claustrofóbicos, gente atravessando as mesas, surgindo e sumindo); **a taverna é o piloto** e o padrão dela vira a referência dos
   outros 30 tipos; **a decoração tem causa, nunca sorteio — a regra magna** ([`interiores-2.md`](interiores-2.md)).
-- **Os interiores 3 — todas as edificações no padrão da taverna** (**aprovado**, 24/11/2026): depois do piloto, antes do calendário e do Patch 23; as fundações e nove ondas, o palácio primeiro; **a casa pronta para o ofício** — cada prédio já tem o lugar físico dos ofícios que vêm (a mesa do conselho, a cela de espera, as amarras do cais); **a taverna de hoje é o mínimo** de cada prédio; e, a pedido do dono, **o mercado de escravos e a casa de prazer** (onda E), com as regras de conteúdo do D-980 e do D-981 — nada explícito, só adultos (uma regra do mundo com a sua prova), a escravidão como foi e nunca um enfeite, cada pessoa escravizada com a sua causa no mundo, e o caminho da liberdade no centro ([`interiores-3.md`](interiores-3.md); o contrato das fundações em [`interiores-3-contrato.md`](interiores-3-contrato.md); os levantamentos inteiros em `levantamentos/`).
+- **Os interiores 3 — todas as edificações no padrão da taverna** (**aprovado**, 24/11/2026): depois do piloto, antes do calendário e do Patch 23; as fundações e nove ondas, o palácio primeiro; **a casa pronta para o ofício** — cada prédio já tem o lugar físico dos ofícios que vêm (a mesa do conselho, a cela de espera, as amarras do cais); **a régua são os seis palácios** (29/12/2026, D-1217b; antes era a taverna); e, a pedido do dono, **o mercado de escravos e a casa de prazer** (onda E), com as regras de conteúdo do D-980 e do D-981 — nada explícito, só adultos (uma regra do mundo com a sua prova), a escravidão como foi e nunca um enfeite, cada pessoa escravizada com a sua causa no mundo, e o caminho da liberdade no centro ([`interiores-3.md`](interiores-3.md); o contrato das fundações em [`interiores-3-contrato.md`](interiores-3-contrato.md); os levantamentos inteiros em `levantamentos/`).
+- **A taverna, outra vez** (pedido do dono, 29/12/2026): refeita do zero no padrão dos seis palácios, com a mesma mão e outra bolsa — seis casas,
+  uma de cada povo, com lugar para beber, cantar com o bardo, dançar, jogar, conhecer pessoas e ouvir. É a onda T dos interiores 3, logo depois
+  das casas do povo e antes da lei ([`interiores-3-onda-t.md`](interiores-3-onda-t.md)).
+- **Onde as histórias começam** (ideia do dono, 29/12/2026): em qualquer lugar. A taverna, o porto e o mercado se destacam pelo que ali se ouve; há também
+  o quadro da cidade, a batida na porta, a coisa achada, o que você já fez, a prece ouvida como deus ([`missoes.md`](missoes.md) §3b).
+- **Um cartaz, três verdades** (o exemplo do dono, 29/12/2026): a cabeça a prêmio, de um bandido, de quem se levantou contra a fome ou de um inimigo de quem
+  governa. Uma ideia entre centenas; o que fica dela é a riqueza, e uma ferramenta: a mesma porta, várias verdades, e quem escolhe é o que
+  aconteceu no mundo ([`missoes.md`](missoes.md) §3c).
 - **A vitrine — os salões do poder que se veem** (pedido do dono, 22/12/2026: «me surpreende… modelagem 3D absurda, das edificações, dos detalhes»): a frente visual da onda A dos interiores 3 — o material nobre (mármore, ouro, relevo gravado), a sala montada pela arte de cada povo, a planta do salão do trono, a fachada, os seis ateliês. O contrato, com a direção de arte de cada povo e a lista da crítica: [`vitrine.md`](vitrine.md).
 - **O dinheiro de cada povo** (**aprovado**, 25/11/2026): um valor só por baixo, o dinheiro de cada povo por cima — o denário e a dracma de prata **com o rosto de quem governa**, a prata pesada do nórdico e das primeiras cidades, o deben de cobre do egípcio, o grão de cacau e a manta de algodão do asteca —, cada um do seu material e da sua fonte (nada vem do nada); a frente W da Fase 1 dos interiores 3, e depois o lote com o rei de cada cunhagem, o colecionador, o falsificador e o cambista ([`moeda.md`](moeda.md)).
 - **A lista dos ofícios** (**aprovada**, 20/11/2026): 85 ofícios (com o carrasco, os seis do saber, o correio e o fiscal) e 13 condições, sem redundância — o que não aguentava horas

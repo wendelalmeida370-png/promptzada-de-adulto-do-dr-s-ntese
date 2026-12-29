@@ -53,7 +53,7 @@
   const LINHA = CAPA ? Math.max(...POVOS.map(p => CAPA.povos[p].trono[1])) : 1;
   function arma(e, i) {
     const p = POVOS[i], c = CAPA && CAPA.povos[p]; const janela = cria('span', 'ab-janela'), fixo = cria('span', 'ab-fixo', janela), q = cria('span', 'ab-quadro', fixo), olho = cria('span', 'ab-olho', q);
-    if (c) { fixo.style.backgroundImage = 'linear-gradient(180deg,' + c.cor.join(',') + ',#0a0704)'; q.style.setProperty('--ab-k', (LINHA / c.trono[1]).toFixed(4)); } e.insertBefore(janela, e.firstChild);
+    if (c) { fixo.style.backgroundImage = 'linear-gradient(180deg,' + c.cor.join(',') + ',#0a0704)'; e.style.setProperty('--ab-k', (LINHA / c.trono[1]).toFixed(4)); } e.insertBefore(janela, e.firstChild);
     const f = { e, i, p, janela, fixo, q, olho, noite: figura(olho), nome: e.querySelector('b'), lumes: [], anda: [], larga: null }; cria('i', 'ab-noite', olho);
     for (const par of [0, 1]) { const l = cria('i', 'ab-lume', olho); l.style.background = c ? lume(c.fogo, par) : 'none'; f.lumes.push(l); }
     f.luz = cria('span', 'ab-dia', olho); f.dia = figura(f.luz); const tom = cria('i', 'ab-tom', f.luz); if (c && c.veu) tom.style.backgroundImage = `url(${c.veu})`; cria('i', 'ab-frio', f.luz); figs[i] = f;
@@ -255,7 +255,7 @@
       // the hall is closed by then: it is said there all the same)
       if (!G.Realm.ready()) { falha(SEM_3D); return; }
       if (!G.Ready.entra('vitrine')) { const m = 'O mundo dos palácios veio danificado.'; if (vale()) falha(m); else Ab.diz(m, 9); return; } v.dentro = true;
-      const vai = G.Passeio.entra({ povo: v.povo, hora: v.hora, quieto, dedos: v.dedos, lente: Ab.lente, luz: Ab.luz, pronto: () => revela(v), falhou: () => falha('A arte deste palácio não chegou. ' + SEM_REDE) }); if (!vai) falha(G.Realm.failed ? SEM_3D : '');
+      const vai = G.Passeio.entra({ povo: v.povo, hora: v.hora, quieto, dedos: v.dedos, lente: Ab.lente, luz: Ab.luz, fogo: Ab.fogo(v), pronto: () => revela(v), falhou: () => falha('A arte deste palácio não chegou. ' + SEM_REDE) }); if (!vai) falha(G.Realm.failed ? SEM_3D : '');
     }), () => falha('O mundo dos palácios não chegou. ' + SEM_REDE));
   }
   // the live lens: what this screen shows of the 74° of the photograph, the push-in of the moment held where it is
@@ -268,6 +268,8 @@
     const v = Ab.vai, l = v && CAPA && CAPA.povos[v.povo].luz, m = l && l[v.dia ? 'dia' : 'noite']; if (!m) return 0;
     const a = innerWidth / innerHeight * 9 / 16, q = m[a < 1 ? 0 : 1], x = Math.min(a, 1 / a) * q.length, i = G.clamp(Math.floor(x), 1, q.length - 1); return q[i - 1] + (q[i] - q[i - 1]) * (x - i);
   };
+  // the second its fires were caught at, for the hall alive to begin with the very same flames; none told: −1
+  Ab.fogo = v => { const c = CAPA && CAPA.povos[v.povo].chama, t = c && c[v.dia ? 'dia' : 'noite']; return t >= 0 ? t : -1; };
   // the photograph gives way: → the seconds it takes to go
   function revela(v) {
     if (Ab.vai !== v || v.foi) return 0; v.foi = true; for (const t of v.t) clearTimeout(t); Ab.diz(''); raiz.classList.remove('volta'); raiz.classList.add('foi'); menu.classList.add('fade', 'hidden');

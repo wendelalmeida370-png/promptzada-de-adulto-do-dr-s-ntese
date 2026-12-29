@@ -148,7 +148,7 @@
   // ------------------------------ the doors ------------------------------
   // (pu: the shared uniforms of fx3d.js — the fog's, the grade's)
   Fg.init = function (three, realm, pu) { THREE = three; R3 = realm; M = new THREE.Matrix4(); malha = null; quer = false; Fg.n = 0;
-    U = { uN: { value: null }, uT: R3.U.time, uK: { value: 1 }, uPassos: { value: 24 }, uFogN: pu.uFogN, uFogF: pu.uFogF, uFogC: pu.uFogC, uDireto: pu.uDireto || { value: 0 }, uNoite: pu.uNoite || { value: 0 }, gxGr: pu.gxGr, gxTn: pu.gxTn }; };
+    U = { uN: { value: null }, uT: pu.uT || R3.U.time, uK: { value: 1 }, uPassos: { value: 24 }, uFogN: pu.uFogN, uFogF: pu.uFogF, uFogC: pu.uFogC, uDireto: pu.uDireto || { value: 0 }, uNoite: pu.uNoite || { value: 0 }, gxGr: pu.gxGr, gxTn: pu.gxTn }; };
   // (how many steps the eye takes through a fire, by the quality: none on the lightest)
   Fg.PASSOS = [0, 14, 28, 42];
   Fg.nivel = q => (!q || !q.lights ? 0 : q.lights >= 4 ? 3 : q.lights >= 3 ? 2 : 1);
