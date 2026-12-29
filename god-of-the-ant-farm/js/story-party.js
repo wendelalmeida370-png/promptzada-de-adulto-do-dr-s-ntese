@@ -253,6 +253,26 @@
     }
     return r;
   };
+  // the company keeps the road through a save, as the one who leads it does (stories.js, sagaJ, L-660): the people's tasks are not in the
+  // save, and the companion asleep by the leader's fire woke in the dark and walked home — Menkaure, at the camp of Sitamun's herd, L-2925
+  G.saveHooks = G.saveHooks || [];
+  G.saveHooks.push({
+    save(out) {
+      if (!G.S.saga) return; const act = new Set(G.S.saga.stories.filter(q => q.st === 'ativa').map(q => q.id)), r2 = x => Math.round(x * 100) / 100;
+      out.sagaP = []; for (const v of G.S.villagers.values()) { const t = v.task; if (t && t.type === 'party' && act.has(t.story)) out.sagaP.push([v.id, Object.assign({}, t), r2(v.x), r2(v.y), v.sleeping ? 1 : 0]); }
+    },
+    load(o) {
+      const S = G.S, body = o.avatar && Number.isFinite(o.avatar.id) ? o.avatar.id : 0;
+      for (const e of Array.isArray(o.sagaP) ? o.sagaP : []) {
+        if (!Array.isArray(e) || !e[1] || typeof e[1] !== 'object' || !Number.isFinite(e[2]) || !Number.isFinite(e[3])) continue;
+        const v = S.villagers.get(e[0]); if (!v || v.id === body || v.task || v.captive || v.jail || v.aboard || v.ug || v.held || v.air) continue;
+        // (only beside who leads, back on his road by the hook of the journeys, which comes first)
+        const L = S.villagers.get(e[1].lead), lt = L && L.task; if (!lt || lt.type !== 'saga' || lt.story !== e[1].story) continue;
+        const t = Object.assign({}, e[1]); G.Vg.setTask(v, t); if (v.task !== t) continue;
+        v.x = e[2]; v.y = e[3]; v.path = null; v.moving = false; v.sleeping = lt.st === 4 && !!e[4];
+      }
+    },
+  });
   // the panel and the future adventure mode see the company too
   const oldContext = St.context;
   St.context = function (id) {
