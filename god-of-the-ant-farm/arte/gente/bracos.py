@@ -444,10 +444,19 @@ def encosta(G, C, X, T, esc, voltas=5, conta=print):
         ac = np.clip(ac + 1.1 * s / w, -lim, lim); X = X0 + N0 * ac[:, None]
 
 
+def miudos(P, lado=9.):
+    """The same flats in small triangles, none longer than this: each cut across its longest side, again and again."""
+    while True:
+        l = np.linalg.norm(P - np.roll(P, -1, 1), axis=2); m = l.max(1) > lado
+        if not m.any(): return P
+        Q, k = P[m], l[m].argmax(1); r = np.arange(len(Q)); a, b, c = Q[r, k], Q[r, (k + 1) % 3], Q[r, (k + 2) % 3]; h = (a + b) / 2; P = np.concatenate([P[~m], np.stack([a, h, c], 1), np.stack([h, b, c], 1)])
+
+
 def perto_de(P, V, F, k=24):
-    """The nearest place of a mesh to each point, and how far (mm; negative inside, by the way out of the nearest triangle)."""
+    """The nearest place of a mesh to each point, and how far (mm; negative inside, by the way out of the nearest triangle). It is looked for among the nearest middles, so the long flats go in pieces first
+    (the wall of the mug is one flat from foot to lip: his hand was said to be five millimetres off it, and lay on it)."""
     from scipy.spatial import cKDTree
-    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; n = nrm(np.cross(b - a, c - a)); arv = cKDTree((a + b + c) / 3); _, j = arv.query(P, k=min(k, len(F))); m, r = len(P), j.shape[1]; p = np.repeat(P, r, 0); j = j.ravel(); A, B, C_ = a[j], b[j], c[j]
+    a, b, c = np.moveaxis(miudos(V[F]), 1, 0); n = nrm(np.cross(b - a, c - a)); arv = cKDTree((a + b + c) / 3); _, j = arv.query(P, k=min(k, len(a))); m, r = len(P), j.shape[1]; p = np.repeat(P, r, 0); j = j.ravel(); A, B, C_ = a[j], b[j], c[j]
     ab, ac, ap = B - A, C_ - A, p - A; d1, d2 = (ab * ap).sum(1), (ac * ap).sum(1); bp = p - B; d3, d4 = (ab * bp).sum(1), (ac * bp).sum(1); cp = p - C_; d5, d6 = (ab * cp).sum(1), (ac * cp).sum(1); va, vb, vc = d3 * d6 - d5 * d4, d5 * d2 - d1 * d6, d1 * d4 - d3 * d2
     e = lambda x: np.where(np.abs(x) < 1e-12, 1e-12, x); den = 1 / e(va + vb + vc); v, w = vb * den, vc * den
     for cond, vv, ww in (((vc <= 0) & (d1 >= 0) & (d3 <= 0), d1 / e(d1 - d3), 0 * v), ((vb <= 0) & (d2 >= 0) & (d6 <= 0), 0 * v, d2 / e(d2 - d6)), ((va <= 0) & (d4 - d3 >= 0) & (d5 - d6 >= 0), 1 - (d4 - d3) / e((d4 - d3) + (d5 - d6)), (d4 - d3) / e((d4 - d3) + (d5 - d6))), ((d1 <= 0) & (d2 <= 0), 0 * v, 0 * v), ((d3 >= 0) & (d4 <= d3), 0 * v + 1, 0 * v), ((d6 >= 0) & (d5 <= d6), 0 * v, 0 * v + 1)): v, w = np.where(cond, vv, v), np.where(cond, ww, w)
