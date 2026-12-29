@@ -114,7 +114,7 @@ else fiTg = normalize( fiTg + b * k * ( vFG.y - 0.5 ) * 4.0 ); }
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'fiLuzes( directLight.direction, geometryViewDir, geometryNormal, directLight.color, reflectedLight.directDiffuse, reflectedLight.directSpecular );'],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', ''],
       // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands)
-      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( 0.008 * fiG( 0.30, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
+      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( 0.013 * fiG( 0.24, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
     ];
   }
   function material(c, U, fino) {
