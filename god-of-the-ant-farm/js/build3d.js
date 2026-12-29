@@ -3550,12 +3550,13 @@ float m3scale(float p) {
     const nich = sg ? plan.items.filter(it => it.niche && it.lv === w.lv).map(it => { const s0 = (it.x - w.a[0]) * tx + (it.z - w.a[1]) * tz, o0 = (it.x - w.a[0]) * nx + (it.z - w.a[1]) * nz; return Math.abs(o0) <= t / 2 + 0.02 && s0 > -0.01 && s0 < L + 0.01 ? { at: s0, w: it.w, h: it.h, sill: it.y || 0, d: it.d } : null; }).filter(Boolean) : [];
     // (the face's spans: [from, to along it, foot, top] — round the openings, stretch by stretch between their edges: two over
     // each other — the two rows of windows of a hall a storey high, the paço's — with the wall between them, each one open)
-    const sp = [];
-    const gaps = holes.concat(nich).map(h => ({ h0: G.clamp(h.at - h.w / 2, 0, L), h1: G.clamp(h.at + h.w / 2, 0, L), ya: h.sill || 0, yb: (h.sill || 0) + h.h }));
+    const tiras = vs => { const sp = [];
+    const gaps = vs.map(h => ({ h0: G.clamp(h.at - h.w / 2, 0, L), h1: G.clamp(h.at + h.w / 2, 0, L), ya: h.sill || 0, yb: (h.sill || 0) + h.h }));
     const edges = [...new Set([0, L].concat(...gaps.map(q => [q.h0, q.h1])))].sort((p, q) => p - q);
     for (let i = 0; i + 1 < edges.length; i++) { const s0 = edges[i], s1 = edges[i + 1]; let y = 0;
       for (const q of gaps.filter(q2 => q2.h0 <= s0 && q2.h1 >= s1).sort((p, q2) => p.ya - q2.ya)) { if (q.ya > y) sp.push([s0, s1, y, Math.min(H, q.ya)]); y = Math.max(y, q.yb); }
       if (y < H) sp.push([s0, s1, y, H]); }
+    return sp; }, sp = tiras(holes.concat(nich));
     // (the bands of its room's faces — the dark line at the floor, the dado, the frieze —, a few millimetres before the face over
     // each span of it they cover: the frieze anchored at its foot, the picture stretched over its height)
     const bands = bandsOf(K, wm, H);
@@ -3571,6 +3572,10 @@ float m3scale(float p) {
       const o = sg * t / 2, out = [nx * sg, 0, nz * sg];
       for (const [s0, s1, ya, yb] of sp) { if (s1 - s0 <= 1e-3 || yb - ya <= 1e-3) continue; const ns = Math.max(1, Math.ceil((s1 - s0) / 1.0)); const ys = ya < 0.5 && yb > 0.6 ? [ya, 0.5, yb] : [ya, yb];
         for (let k = 0; k < ns; k++) { const a0 = s0 + (s1 - s0) * k / ns, a1 = s0 + (s1 - s0) * (k + 1) / ns; for (let q = 0; q + 1 < ys.length; q++) K.quad(P(a0, ys[q], o), P(a1, ys[q], o), P(a1, ys[q + 1], o), P(a0, ys[q + 1], o), col, out); } }
+      // (and in the masonry — its middle, or past it in a home, whose walls stand plumb: a great building's may lean —, seen by nobody, a face for the sun's picture of the shadows, as a terrace has: that picture draws only the faces turned from the sun, and of this wall it was the one in the room. Where a wall the sun grazes meets it, two hands of that wall took the
+      // light of the street through the corner, in coarse stripes — L-2909. To the outer face of the walls at its ends, up to the floor over it, and behind the niches)
+      const cima = plan.levels.find(q => q.lv === l.lv + 1), alto = cima && cima.y - l.y > H ? cima.y - l.y : H, fu = LAR[K.b.type] ? -sg * t * 0.25 : 0;
+      for (const [s0, s1, ya, yb] of tiras(holes.concat(nich.filter(q => (q.d || 0) > t / 2 + Math.abs(fu) - 0.01)))) if (s1 - s0 > 0.02 && yb - ya > 0.02) { const a = s0 < 1e-3 ? 0.02 - t / 2 : s0, c = s1 > L - 1e-3 ? L + t / 2 - 0.02 : s1, y1 = yb > H - 1e-3 ? alto : yb; K.quad(P(a, ya, fu), P(c, ya, fu), P(c, y1, fu), P(a, y1, fu), col, out); }
       // (the reveals: the opening's sides through the wall, its sill, its lintel — a door's threshold a board on the floor)
       for (const h of holes) {
         const h0 = G.clamp(h.at - h.w / 2, 0, L), h1 = G.clamp(h.at + h.w / 2, 0, L), ya = h.sill, yb = Math.min(H, h.sill + h.h);
