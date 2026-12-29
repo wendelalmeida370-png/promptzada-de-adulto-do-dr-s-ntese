@@ -35,10 +35,15 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T21:38:50Z',
+  atualizado: '2026-12-29T22:34:29Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T22:34:29Z', itens: [
+      { e: 'novo', t: 'A versão 33.1 está no ar: na mesa da casa há uma tigela para cada pessoa, posta na hora da ceia.', etapa: 'predios', leva: 'barro' },
+      { e: 'pronto', t: 'Quem está longe tem um pano por cima da tigela. Quem morreu deixa no lugar um pano sem cor.', etapa: 'predios', leva: 'pano' },
+      { e: 'pronto', t: 'As esteiras de dormir só ficam abertas com alguém deitado. De dia estão enroladas no canto.', etapa: 'predios', leva: 'feno' },
+    ] },
     { quando: '2026-12-29T21:38:50Z', itens: [
       { e: 'novo', t: 'A versão 33 está no ar: de dia a casa se enche de luz do dia, e à noite quem manda é o fogo.', etapa: 'predios', leva: 'lamparina' },
       { e: 'pronto', t: 'Quem trabalha com ferramenta tem o seu prego. Quem sai leva a dela, e fica a marca na parede.', etapa: 'predios', leva: 'corda' },
@@ -85,21 +90,16 @@ window.MAPA = {
       { e: 'novo', t: 'As missões podem começar em qualquer lugar, e não só na taverna, no porto e no mercado.', etapa: 'missoes', leva: 'folha' },
       { e: 'novo', t: 'O seu exemplo do bandido com a cabeça a prêmio entrou no plano: um cartaz, três verdades.', etapa: 'missoes', leva: 'chave' },
     ] },
-    { quando: '2026-12-29T08:57:00Z', itens: [
-      { e: 'novo', t: 'A taverna vai ser refeita no padrão dos palácios, a seu pedido. Ela ganhou uma etapa só dela.', etapa: 'taverna2', leva: 'chave' },
-      { e: 'novo', t: 'A lei mudou: a régua de todo prédio agora são os seis palácios.', etapa: 'predios', leva: 'ladrilho' },
-      { e: 'novo', t: 'Uma história também vai poder começar numa conversa ouvida na taverna, no porto ou no mercado.', etapa: 'missoes', leva: 'folha' },
-    ] },
   ],
 
   no_ar: {
-    versao: '33', nome: 'O prego vazio', quando: '2026-12-29T21:38:41Z',
+    versao: '33.1', nome: 'A mesa que espera', quando: '2026-12-29T22:34:22Z',
     link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
   },
 
   // o que já se pode abrir: as páginas do projeto
   abrir: [
-    { n: 'O jogo', d: 'A versão 33.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
+    { n: 'O jogo', d: 'A versão 33.1.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
     { n: 'Doze histórias de cordel', d: 'Os folhetos no barbante, para ler no celular.', link: 'https://claude.ai/artifact/2x7FhpWae7R8c8YfhuKadm', arte: { f: 'cordel', t: 'desenho', a: 'Três capas de folheto cortadas em madeira: uma mão com moedas, um homem que mente e um pote muito feio' } },
     { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
     { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
@@ -121,15 +121,15 @@ window.MAPA = {
   proxima: {
     versao: '34',
     traz: [
-      { n: 'O retrato de cada família', e: 'agora', arte: { f: 'g-casas', t: 'foto', a: 'Uma casa do Norte à noite, vista da porta: o fogo no meio e os postes entalhados' }, d: 'O sinal e o prego já estão na parede. Faltam a cama vazia de quem partiu e a tigela a mais.' },
+      { n: 'O retrato de cada família', e: 'agora', arte: { f: 'g-casas', t: 'foto', a: 'Uma casa do Norte à noite, vista da porta: o fogo no meio e os postes entalhados' }, d: 'O sinal, o prego e a mesa já estão prontos. Faltam a cama vazia de quem partiu e a esteira gasta.' },
       { n: 'O prédio de aluguel', e: 'desenhado', d: 'Muitas famílias uma por cima da outra, com a mesma escada e a mesma água.' },
-      { n: 'O dia inteiro da casa', e: 'desenhado', d: 'O pão de manhã, o fogo à noite, as esteiras que se abrem no chão.' },
+      { n: 'O dia inteiro da casa', e: 'desenhado', d: 'O pão de manhã, o fogo à noite, e cada um no seu canto a cada hora.' },
     ],
   },
 
   // uma formiga por mão que trabalha neste momento; etapa: o id da etapa, ou 'entrada' (a porta do formigueiro, na superfície: a abertura do jogo)
   maos: [
-    { n: 'O retrato de cada família', leva: 'corda', d: 'O prego de cada um já está na parede. Depois vêm a cama vazia de quem partiu e a tigela a mais.', etapa: 'predios' },
+    { n: 'O retrato de cada família', leva: 'corda', d: 'A mesa e o prego de cada um já estão prontos. Depois vêm a cama vazia de quem partiu e a esteira gasta.', etapa: 'predios' },
   ],
 
   atos: [
@@ -205,7 +205,7 @@ window.MAPA = {
               { n: 'A parede, a luz e a vista da porta', e: 'pronto' },
               { n: 'As coisas da casa', e: 'pronto', d: 'Do casebre à casa rica: a mesma mão, outra bolsa.' },
               { n: 'O prédio de aluguel', e: 'desenhado' },
-              { n: 'O retrato de cada família', e: 'agora', d: 'O sinal do ofício e o prego de cada um já estão na parede; o resto vem depois.' },
+              { n: 'O retrato de cada família', e: 'agora', d: 'O sinal do ofício, o prego de cada um e a mesa já estão prontos; o resto vem depois.' },
               { n: 'O dia inteiro da casa', e: 'desenhado' },
             ] },
             { n: 'A lei', arte: { f: 'g-lei', t: 'desenho', a: 'O sol atravessando as grades de uma cela do Egito' }, livro: 'entregue', itens: [
@@ -555,6 +555,7 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T22:34:22Z', n: 'Versão 33.1: a mesa que espera', d: 'Uma tigela por pessoa. E de dia o chão da casa fica livre.' },
     { q: '2026-12-29T21:38:41Z', n: 'Versão 33: o prego vazio', d: 'De dia entra o dia. Na parede fica a marca da ferramenta de quem saiu.' },
     { q: '2026-12-29T20:41:15Z', n: 'Versão 32.9: o sinal do ofício', d: 'A parede de cada casa diz de que se vive nela.' },
     { q: '2026-12-29T19:55:14Z', n: 'Versão 32.8: a esteira de junco', d: 'O junco trançado, a madeira à luz do fogo, a casa que abre pronta.' },
