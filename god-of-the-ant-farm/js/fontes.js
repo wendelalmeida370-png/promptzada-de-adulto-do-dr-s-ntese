@@ -4,7 +4,8 @@
 //  A lamp, a candle, a lantern and a brazier burn a thing of the world, and each has its beast, its fish or its tree (D-440, nada vem
 //  do nada). The olive's oil has its grove, the wax its hives, the wood its axe; these had none, and are here:
 //    · the TALLOW (sebo) and the OX'S HORN (chifre_boi): of the beast of the pen, by the butcher's knife, beside the meat and the hide
-//      (economy.js runSlaughter → F.abate; ledger 'abate'); they hang on the butcher's hooks and go to the store as the hide does;
+//      (economy.js runSlaughter → F.abate; ledger 'abate'); they hang on the butcher's hooks, never in the hide's place (F.GANCHO), as
+//      long as somebody wants them, and go to the store between two beasts; the rest goes with the guts;
 //    · the FISH OIL (oleo — the good the whale and the seal already gave): the livers and the guts of the fat fish go into the barrel
 //      on the quay as the boat unloads (fishers.js crates → F.barril), and give their oil by themselves, in the sun and the cold, as the
 //      north made it: no fire. A fisherman with nothing better to do than mend nets skims it ('escuma'); and the salting yard presses it
@@ -12,10 +13,13 @@
 //    · the COPAL (copal — a good of its own, D-1182: the incense of the world is the olibanum of the desert, another tree, another land):
 //      the tears of the bled bark of a tree of the hot woods, or of the resinous pine, taken by a gatherer of a people that burns it
 //      ('resina'), the tree left to heal F.DESCANSO days.
-//  Each people makes only what it burns (G.Atmos.LUZ, the one table of the light of each people), and only as much as it burns (F.quer):
-//  a store full, or a better light in it, and nobody skims nor bleeds. So the fields, the boats and the hunt go on as they were.
+//  Each people makes only what it burns (G.Atmos.LUZ, the one table of the light of each people — and what the taverns of a town it has
+//  taken burn, by their own builders' custom), and only as much as it burns (F.quer): a store full, or a better light in it, and nobody
+//  skims, bleeds nor keeps the fat of a beast. So the fields, the boats, the hunt and the butcher's day go on as they were.
 //
 //  FOR WHO COMES NEXT — the trades plug in here without touching this file:
+//    · whoever needs one of these goods for another thing than the light (the soap, the comb, the ointment): F.pede(name, (f, k) => how much
+//      of k his people should have in store) — pure —, and it is made for him too, the light's share and his;
 //    · a beast that gives more, or another beast: a line of F.ABATE (kind → what it leaves). The butcher of the trades to come (the
 //      tallow rendered in his cauldron, the horn soaked and pressed) calls F.abate(b, kind, v, f) at the contact of his own gesture;
 //    · a fish: its line of F.GORDO (the oil in one fish landed). The fisher's own play calls F.escuma(v, b) at the contact, and reads
@@ -35,7 +39,10 @@
   // what a beast of the pen leaves on the hooks besides its hide: the fat of the ox, the sheep and the goat is hard, a tallow that keeps
   // and burns; the pig's is the lard that goes with its meat, the turkey has none; the horn, of the ox alone (a pair, a unit)
   F.ABATE = fz({ vaca: { sebo: 2, chifre_boi: 1 }, ovelha: { sebo: 1 }, cabra: { sebo: 1 } });
-  F.GANCHOS = fz(['couro', 'sebo', 'chifre_boi']); F.CHEIO = 12; // (as many of the fat and of the horns as the hooks hold)
+  F.GANCHOS = fz(['couro', 'sebo', 'chifre_boi']);
+  // the hooks hold ten in all, and four of them are the hide's — two oxen's, what the butcher carries at a time —: of the fat and of the horns, what
+  // is over that (what two oxen give). With no place of its own, the hide of the next beast was lost behind the tallow nobody fetched (L-2429)
+  F.GANCHO = fz({ sebo: 4, chifre_boi: 2 });
   // the oil in one fish landed: of the liver (the cod, lean of flesh), or of the whole guts (the herring and its kin). A fish that is not
   // here is lean: its oil is not worth a barrel
   F.GORDO = fz({ bacalhau: 0.07, arenque: 0.06, sardinha: 0.05, atum: 0.05, salmao: 0.05, enguia: 0.08, esturjao: 0.06 });
@@ -57,13 +64,19 @@
   // A fuel its custom puts after another is wanted only while that other lacks: the oil of the fish at Rome is the light of who has no
   // olive. Two, and two more for each tavern: a night burns a quarter of an oil, a tenth of a candle. Pure)
   F.PORTA = 2;
-  const listas = f => { const L = G.Atmos && G.Atmos.LUZ, P = L && (L[f.civ] || L.classico); return P ? [P.k ? P.oleos : [], P.velas || [], P.velasRico || [], P.resinas || []] : []; };
-  F.meta = f => { let n = 1; for (const s of G.Fac.settlementsOf(f.id)) n += E.byType(s.id, 'taverna').length; return Math.min(12, F.PORTA * n); };
+  // (and by the custom of the taverns it has standing: a tavern burns the light of who built it, and the one of a town taken stood dark, its
+  // barrel on the quay idle, because the new banner lights no lamp of oil: L-2420b; the horn, of who hangs the lantern)
+  const custo = P => [P.k ? P.oleos : [], P.velas || [], P.velasRico || [], P.resinas || [], P.lanterna ? ['chifre_boi'] : []];
+  const tavernas = f => { const o = []; for (const s of G.Fac.settlementsOf(f.id)) for (const b of E.byType(s.id, 'taverna')) o.push(b); return o; };
+  const listas = function (f, tv) { const L = G.Atmos && G.Atmos.LUZ; if (!L) return []; const o = custo(L[f.civ] || L.classico), v = new Set([f.civ]); for (const b of tv) if (b.style && L[b.style] && !v.has(b.style)) { v.add(b.style); o.push(...custo(L[b.style])); } return o; };
+  F.meta = (f, tv) => Math.min(12, F.PORTA * (1 + (tv || tavernas(f)).length));
+  // who asks for a good besides the light: name → (f, k) => how much his people should have (the doors of the trades to come). Pure
+  const PEDIDOS = new Map(); F.pede = (nome, fn) => { PEDIDOS.set(nome, fn); };
   F.quer = function (f, k) {
-    if (!f || f.alive === false || !f.stock) return 0; let quer = false;
-    for (const L of listas(f)) { const i = L.indexOf(k); if (i >= 0 && !L.slice(0, i).some(q => (f.stock[q] || 0) >= F.PORTA)) { quer = true; break; } }
-    if (!quer) return 0;
-    return Math.max(0, F.meta(f) - (f.stock[k] || 0));
+    if (!f || f.alive === false || !f.stock) return 0; const tv = tavernas(f); let n = 0;
+    for (const L of listas(f, tv)) { const i = L.indexOf(k); if (i >= 0 && !L.slice(0, i).some(q => (f.stock[q] || 0) >= F.PORTA)) { n = F.meta(f, tv); break; } }
+    for (const fn of PEDIDOS.values()) n += Math.max(0, +fn(f, k) || 0);
+    return n > 0 ? Math.max(0, n - (f.stock[k] || 0)) : 0;
   };
 
   // the goods of a shelf, the most first (the keys of a haul: one good a trip); a rest too small for the arms waits for more, and what the
@@ -75,13 +88,16 @@
   const onde = f => { const c = G.Fac.capitalOf(f.id); return c ? c.name : f.name; };
 
   // ============================== the beast of the pen ==============================
+  // what the hooks would still take of the fat or of the horn: none where nobody wants more of it, nor in the hide's place
+  F.cabe = (b, f, k) => { const n = D.get('b:' + b.id, k); return f && F.quer(f, k) - n > EPS ? Math.max(0, F.GANCHO[k] - n) : 0; };
   F.abate = function (b, kind, v, f) {
     const L = F.ABATE[kind]; if (!L || !b) return 0; let t = 0;
-    // (hooks full of it — a store with no room for more —: it goes with the guts)
-    for (const k in L) { const n = Math.min(L[k], F.CHEIO - D.get('b:' + b.id, k)); if (!(n > EPS)) continue; const r = D.make('b:' + b.id, k, n, { code: 'abate', by: v ? v.id : 0, part: true }); if (r.ok) { t += r.n; if (f) E.made(f, k, r.n); } }
+    for (const k in L) { const n = Math.min(L[k], F.cabe(b, f, k)); if (!(n > EPS)) continue; /* (the rest goes with the guts) */ const r = D.make('b:' + b.id, k, n, { code: 'abate', by: v ? v.id : 0, part: true }); if (r.ok) { t += r.n; if (f) E.made(f, k, r.n); } }
     return t;
   };
   F.ganchos = b => F.prateleira(b, F.GANCHOS);
+  // what the butcher carries before the next beast: the hides, two oxen's, as ever; the fat and the horns when their hooks are full
+  F.cheio = b => { const L = F.ganchos(b).filter(k => D.free('b:' + b.id, k) >= (F.GANCHO[k] || 3) - EPS); return L.length ? L : null; };
 
   // ============================== the fat fish ==============================
   // a boat unloads: the livers and the guts to the barrel of its quay, where the people burns the oil (b.figado, in units of the oil in it:
@@ -137,7 +153,7 @@
   // (S.sangria: { tree's id: the day it was bled } — with what it needs to heal, forgotten after; S.semResina: { town's id: the day nobody
   // found a tree }: the same search is not made again before the next day. Both go with the save)
   const sang = () => G.S.sangria || (G.S.sangria = {}), sem = () => G.S.semResina || (G.S.semResina = {});
-  F.resinaDe = f => (f && F.RESINA[f.civ]) || null;
+  F.resinaDe = f => { if (!f) return null; if (F.RESINA[f.civ]) return F.RESINA[f.civ]; for (const b of tavernas(f)) if (F.RESINA[b.style]) return F.RESINA[b.style]; return null; }; // (its own, or the one the town it has taken bled)
   F.descansa = t => { const d = G.S.sangria && G.S.sangria[t.id]; return d !== undefined && G.S.day - d < F.DESCANSO; };
   const boa = (t, R) => !!t && R.de.includes(t.kind) && t.stage === 'grow' && t.size >= 0.8 && !F.descansa(t);
   // (round the heart of the town, not round one's feet: a gatherer found far off would say there is none for the whole town)

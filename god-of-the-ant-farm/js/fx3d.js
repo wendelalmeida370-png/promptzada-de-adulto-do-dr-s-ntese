@@ -260,9 +260,22 @@
           c = mix(vec3(0.05, 0.13, 0.75), c, ouro) * uFk; a *= 0.5 + 0.5 * ouro; c = mix(c, uFogC, vFog * 0.6);
           gl_FragColor = vec4(c * a, a * (0.35 + 0.5 * m * ouro));
         }
+        // (the flame of a torch of resinous wood — a handful of splinters burning at once, D-1187 —: wide and licking, its heart a pale gold that nothing is
+        // seen through, its body orange to the edge: read against the pale wall it lights, where a thin tongue was a thread of the wall's own colour, L-2425b)
+        void facho() {
+          float s = -vSeed - 3.0, x = vUv.x - 0.5, y = vUv.y, t = uT * 2.1 + s * 31.0;
+          float n = fn(vec2(x * 5.0 + s * 7.0, y * 2.8 - t)) * 0.55 + fn(vec2(x * 11.0 - s * 3.0, y * 6.0 - t * 1.8)) * 0.45;
+          float sw = (fn(vec2(s * 37.0, uT * 0.9)) - 0.5) * 0.5 * y * y + (fn(vec2(s * 91.0 + y * 2.2 - uT * 2.6, s * 13.0)) - 0.5) * 0.34 * y * (1.15 - y);
+          float hw = 0.35 * pow(smoothstep(-0.10, 0.26, y), 0.7) * pow(max(1.0 - smoothstep(0.18, 1.02, y), 0.0), 1.05) + 0.022 * (1.0 - y);
+          float e = abs(x - sw) / max(hw, 1e-3) + (n - 0.5) * (0.25 + 1.7 * y); float a = 1.0 - smoothstep(0.78, 1.0, e); if (a < 0.01) discard;
+          float m = max(1.0 - e * e, 0.0), h = clamp(m * (1.12 - 0.78 * y) + (n - 0.5) * 0.4, 0.0, 1.0);
+          vec3 c = mix(vec3(0.52, 0.045, 0.003), vec3(0.95, 0.17, 0.010), smoothstep(0.02, 0.34, h));
+          c = mix(c, vec3(1.0, 0.50, 0.10), smoothstep(0.46, 0.92, h)) * (0.95 + 1.15 * h * h) * uFk; c = mix(c, uFogC, vFog * 0.6);
+          gl_FragColor = vec4(c * a, a * (0.90 + 0.10 * m));
+        }
         ${CORPO}
         void main() {
-          if (vSeed < 0.0) { pavio();
+          if (vSeed < 0.0) { if (vSeed < -2.5) facho(); else pavio();
           ${FIM}
             return; }
           float x = vUv.x - 0.5, y = vUv.y, t = uT * 2.4 + vSeed * 31.0;
@@ -294,6 +307,11 @@
   function pavio(n, X, Y, Z, k, seed, t) {
     const s = G.hash(seed * 11 + 3), q = (t * 0.11 + s * 9) % 1, tr = q < 0.05 ? Math.sin(q * 20 * Math.PI) * Math.sin(q * 260) * 0.16 : 0; const h = 0.5 * k * (1 + Math.sin(t * 1.7 + s * 40) * 0.045 + Math.sin(t * 5.9 + s * 90) * 0.02 + tr);
     M.a.makeScale(0.2 * k, h, 0.2 * k); M.a.setPosition(X, Y, Z); flame.setMatrixAt(n, M.a); fSeed[n] = -1 - s * 0.999; glow.setMatrixAt(n, M.z); return h;
+  }
+  // (the flame of a torch — D-1187 —: twice as wide as a wick's and taller, its foot down among the splinters; the same card to the eye, its seed under -3)
+  function facho(n, X, Y, Z, k, seed, t) {
+    const s = G.hash(seed * 17 + 5), h = 0.78 * k * (1 + Math.sin(t * 6.3 + s * 40) * 0.07 + Math.sin(t * 13.7 + s * 90) * 0.05);
+    M.a.makeScale(0.46 * k, h, 0.46 * k); M.a.setPosition(X, Y - 0.07 * k, Z); flame.setMatrixAt(n, M.a); fSeed[n] = -3 - s * 0.999; glow.setMatrixAt(n, M.z); return h;
   }
   // (a wide fire — a basin of burning wood, a hearth one walks round: G.Luz3D.LEITO, D-1247 —: its bed of embers, coals of the size of a fist
   // glowing between them, breathing, dark and ashen on their backs, and its tongues over it, each where its seed says, tall at the heart)
@@ -610,6 +628,13 @@
       if (lt) { const Y = q[1] + (so.fire ? 0.3 : 0.06) + lt.y; n = leito(n, q[0], Y, q[2], lt, +so.id || 1, t); F3.torches++; ti++;
         src.push([8 * lt.alto / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], q[0], Y + lt.alto * 0.5, q[2], lt.real, 18, so.cor, so.tremor, q[4], 0, lt.queda, G.clamp(lt.r || Math.min(lt.w, lt.d) * 0.4, 0.12, 0.5)]); // (and how wide it is: the shade it throws, ceu3d.js)
         if (G.VR() < rdt * 2.2 * lt.alto) { const a = G.vrr(0, TAU), r = Math.min(lt.w, lt.d) * 0.4 * G.VR(); spawn(PG, { x: q[0] + Math.cos(a) * r, y: Y + lt.alto * 0.4, z: q[2] + Math.sin(a) * r, vx: G.vrr(-0.2, 0.2), vy: G.vrr(0.9, 1.9), vz: G.vrr(-0.2, 0.2), life: G.vrr(0.6, 1.3), s0: 0.05, s1: 0.015, c: [1, 0.66, 0.26], a: 1, sh: 4, drag: 0.5, wob: 1 }); }
+        continue; }
+      // (a torch on a wall — the ocote of the lake, D-1187 —: its own flame, the resin's thread of black smoke, and a light that falls slowly, as a wide fire's: close by
+      // it burnt the wall white and left the table two steps off in the dark, L-2425b)
+      if (ls && ls.kind === 'tocha') { const h = facho(n, q[0], q[1], q[2], k, G.hash(Math.round(q[0] * 8) * 7 + Math.round(q[2] * 8) * 131) * 1e4 | 0, t); n++; F3.torches++; halo(q[0], q[1] + h * 0.4, q[2], 2.2 * k, 0.4, ti++);
+        src.push([8 * k / (1 + near2(q[0], q[2]) / 40) * vez(q), q[5], q[0], q[1] + 0.12, q[2], ls.real || 3, 16, ls.cor, ls.tremor, q[4], 0, ls.queda || 0, 0.05]);
+        if (G.VR() < rdt * 2.4) spawn(PA, { x: q[0], y: q[1] + h, z: q[2], vx: G.vrr(-0.03, 0.03), vy: G.vrr(0.35, 0.6), vz: G.vrr(-0.03, 0.03), life: G.vrr(1.2, 2.2), s0: 0.05, s1: 0.34, c: [0.1, 0.09, 0.085], a: 0.16, drag: 0.3, fade: 1 });
+        if (G.VR() < rdt * 1.1) spawn(PG, { x: q[0], y: q[1] + h * 0.7, z: q[2], vx: G.vrr(-0.15, 0.15), vy: G.vrr(0.5, 1.1), vz: G.vrr(-0.15, 0.15), life: G.vrr(0.4, 0.8), s0: 0.025, s1: 0.01, c: [1, 0.7, 0.3], a: 1, sh: 4, drag: 0.5, wob: 1 });
         continue; }
       // (an oil lamp's, a candle's: the drop of light of a wick, one on every wick its model has — q[6], D-1303 —, and one soft glow round
       // them; any other, a tongue)

@@ -140,18 +140,20 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 
 Uma tabela só diz a luz de cada povo (`G.Atmos.LUZ`), e uma porta só diz o que um prédio queima (`G.Atmos.queima(b)`, por ordem de
 gosto: o primeiro que houver). Dela leem a taverna que compra e queima, a lamparina e a vela que se desenham, e o quanto o povo faz de
-cada coisa (`G.Fontes.quer`: duas de cada, e mais duas por taverna; a pior só na falta da melhor).
+cada coisa (`G.Fontes.quer`: duas de cada, e mais duas por taverna; a pior só na falta da melhor; e o que queima a taverna de uma
+cidade tomada, que é a luz de quem a construiu). Quem precisar de um destes bens para outra coisa — o sabão, o pente, o unguento — di-lo
+no `G.Fontes.pede`, e passa a fazer-se também para ele. A taverna queima só o que está na prateleira dela: a lareira, a lenha que comprou.
 
 | Combustível | A fonte | Quem o faz | Quem o queima, em quê |
 |---|---|---|---|
 | `azeite` | a azeitona do olival | a prensa (`prensa`) | a lamparina do grego, do romano, do egípcio (com sal, menos fumaça) e das primeiras cidades; a pedra-sabão do norte só na falta do óleo e do sebo |
 | `oleo` | o fígado e as tripas do peixe gordo, no barril do cais; o peixe gordo debaixo do sal; a foca, a morsa, a baleia | o pescador (`escuma`, 1 por vez, 9 s), o salgador (`salga`, até 0,5 por 4 peixes), o caçador (`caca`) | **a pedra-sabão do nórdico**; as lamparinas dos outros na falta do azeite |
-| `sebo` | o boi, a ovelha, a cabra | o açougueiro (`abate`) | **a vela da casa comum**, romana e nórdica; a lamparina do nórdico, do egípcio e das primeiras cidades sem óleo |
+| `sebo` | o boi, a ovelha, a cabra | o açougueiro (`abate`; só enquanto o povo o quer, e até 4 dos 10 ganchos: o couro tem o lugar dele) | **a vela da casa comum**, romana e nórdica; a lamparina do nórdico, do egípcio e das primeiras cidades sem óleo |
 | `cera` | a colmeia | o apicultor | a vela da **casa rica** romana e nórdica, e a dos lampadários do norte |
 | `wood` | a árvore | o lenhador | o fogo de todos; **a tocha de ocote do asteca** (`ocote`, na taverna) |
 | `copal` | a casca sangrada da árvore da mata e do pinho | o coletor asteca (`resina`) | as brasas do braseiro da casa rica, da taverna rica e do lampadário **do asteca** |
 | `incenso` | o olíbano do deserto | o campo (`estates.js`) | o asteca que o comprou, sem copal; os templos |
-| `chifre_boi` | o boi | o açougueiro (`abate`) | não arde: é a janela da **lanterna do romano** rico (o do rinoceronte, `chifre`, é um luxo, e não serve) |
+| `chifre_boi` | o boi | o açougueiro (`abate`; só para quem tem a lanterna, até 2 ganchos) | não arde: é a janela da **lanterna do romano** rico (o do rinoceronte, `chifre`, é um luxo, e não serve) |
 
 Quem não tem o que queimar fica às escuras, e a sala diz por quê (`luz.why`).
 

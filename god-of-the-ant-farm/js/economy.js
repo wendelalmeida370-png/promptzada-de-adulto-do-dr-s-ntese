@@ -654,8 +654,7 @@
   }
   function butcherTask(v, b, f, H) {
     const S = G.S;
-    const hooks = G.Fontes.ganchos(b); // (what hangs on its hooks, the most first: the hide, the tallow, the horn — js/fontes.js)
-    if (hooks.length && inv(b)[hooks[0]] >= 3) return H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: hooks });
+    const cheio = G.Fontes.cheio(b); if (cheio) return H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: cheio }); // (the hides of two beasts; the tallow and the horn with their hooks full — js/fontes.js)
     // a beast from a pen with more than the breeding stock — the oldest first
     let pick = null, pen = null;
     for (const p of S.buildings.values()) {
@@ -667,7 +666,7 @@
       const a = adults.sort((x, y) => y.age - x.age)[0];
       if (!pick || G.dist2(p.x, p.y, b.x, b.y) < G.dist2(pen.x, pen.y, b.x, b.y)) { pick = a; pen = p; }
     }
-    if (!pick) return hooks.length ? H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: hooks }) : null;
+    const hooks = pick ? null : G.Fontes.ganchos(b); if (!pick) return hooks.length ? H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: hooks }) : null; // (no beast to kill: what hangs there, the most first)
     return H.setTask(v, { type: 'slaughter', id: b.id, pen: pen.id, a: pick.id, pri: 1 });
   }
   function merchantTask(v, b, f, H) {

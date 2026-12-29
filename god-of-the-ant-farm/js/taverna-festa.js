@@ -180,7 +180,7 @@
   }
   // the decorations: what the people has, each spent by the ledger where it is a good — the flowers gathered, a garland and the petals
   // (of its gardens, or of the flora of a land that is not of snow), the bunting and the drapes of its cloth, its banners — of the cloth
-  // on a pole of the house's wood, or a board of the wood —, the candles of the house's wax (the kinds the drawing knows, T7: D-880)
+  // on a pole of the house's wood, or a board of the wood —, the candles of what its people makes them, of the house's wax or tallow (G.Atmos.queima, T-2323; the kinds the drawing knows, T7: D-880)
   function decorate(b, k) {
     const S = S_(); const fid = fidOf(b); const out = []; const ref = 'b:' + b.id, st = 'f:' + fid;
     const use = (from, g, n) => D.use(from, g, n, { code: 'enfeites', by: k.id }).ok;
@@ -192,7 +192,7 @@
     const pole = D.free(ref, 'wood') >= TF.MADEIRA - EPS ? ref : D.free(st, 'wood') >= TF.MADEIRA + 2 - EPS ? st : null;
     if (pole && D.free(st, 'tecido') >= TF.PANO - EPS && use(st, 'tecido', TF.PANO) && use(pole, 'wood', TF.MADEIRA)) out.push({ k: 'estandarte', de: 'pano' });
     else if (pole && use(pole, 'wood', TF.MADEIRA)) out.push({ k: 'estandarte', de: 'madeira' });
-    if (D.free(ref, 'cera') >= TF.LUZ * 2 - EPS && use(ref, 'cera', TF.LUZ)) out.push({ k: 'vela', de: 'cera' });
+    const vela = (G.Atmos ? G.Atmos.queima(b).velas : []).find(q => D.free(ref, q) >= TF.LUZ * 2 - EPS); if (vela && use(ref, vela, TF.LUZ)) out.push({ k: 'vela', de: vela });
     return out;
   }
   // the bards: the town's own who play — the índole's ext and abe, the sociable (T.muse) —, grown, free tonight (not minding the little

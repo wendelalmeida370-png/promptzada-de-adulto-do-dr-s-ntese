@@ -57,8 +57,8 @@ function abate(v, b, kind) { const a = god(() => G.Animals.spawn(kind, b.x + b.w
 if (on('f1')) {
   open(); const bad = [], say = []; const f = fac('romano'), set = cap(f), b = casa(set, 'acougue'), v = b && one(set);
   if (!v) bad.push('nenhum açougue'); else {
-    const got = kind => { const n0 = led.length; works(v, 'acougueiro', b); if (!abate(v, b, kind)) bad.push(`o ${kind} não foi abatido`); live(20, null, () => !v.carry); return ['couro', 'sebo', 'chifre_boi'].map(k => nasce(n0, k, 'abate')); };
-    const boi = got('vaca'), ov = got('ovelha'), porco = got('porco'); say.push(`do boi ${boi[0]} couro, ${boi[1]} sebo, ${boi[2]} chifre; da ovelha ${ov.join(', ')}; do porco ${porco.join(', ')}`);
+    const got = kind => { const n0 = led.length; for (const k of ['sebo', 'chifre_boi']) { clear('b:' + b.id, k); clear(FF(f), k); } works(v, 'acougueiro', b); if (!abate(v, b, kind)) bad.push(`o ${kind} não foi abatido`); live(20, null, () => !v.carry); return ['couro', 'sebo', 'chifre_boi'].map(k => nasce(n0, k, 'abate')); };
+    const porco = got('porco'), ov = got('ovelha'), boi = got('vaca'); say.push(`do boi ${boi[0]} couro, ${boi[1]} sebo, ${boi[2]} chifre; da ovelha ${ov.join(', ')}; do porco ${porco.join(', ')}`);
     if (!(boi[1] > 0 && boi[2] > 0 && ov[1] > 0 && ov[2] === 0 && porco[1] === 0 && porco[2] === 0)) bad.push('o que cada bicho deixa');
     // (and to the store: the hooks emptied, a good a trip)
     const a0 = ['couro', 'sebo', 'chifre_boi'].map(k => (E.GOODS[k] ? has(FF(f), k) : 0)); const trips = [];
@@ -66,7 +66,13 @@ if (on('f1')) {
     const a1 = ['couro', 'sebo', 'chifre_boi'].map(k => (E.GOODS[k] ? r2(has(FF(f), k)) : 0)); say.push(`no armazém: couro ${a0[0]} → ${a1[0]}, sebo ${a0[1]} → ${a1[1]}, chifre ${a0[2]} → ${a1[2]} em ${trips.length} idas (${trips.join(', ')})`);
     if (!(a1[1] > a0[1] && a1[2] > a0[2])) bad.push('o açougueiro não os levou ao armazém');
     // (the store full of tallow: the butcher is not sent to haul for ever what does not fit, and the hooks do not grow without end)
-    if (G.Fontes) { give(FF(f), 'sebo', 1e4); for (let k = 0; k < 20; k++) god(() => Fo.abate(b, 'vaca', v, f)); const g = Fo.ganchos(b), n = has('b:' + b.id, 'sebo'); say.push(`com o armazém cheio de sebo: ${n} nos ganchos, e o que se leva é ${g.join(', ') || 'nada'}`); if (g.includes('sebo') || n > Fo.CHEIO) bad.push('o sebo que não cabe'); }
+    // (twenty beasts in a row, asked and hauled by the game's own door: no hide is lost, with the store full of tallow or of horn or of neither; the fat nobody wants is
+    // not kept; and the trips for the hide are as many as ever, a few more for the rest: L-2429)
+    if (G.Fontes) { const ref = 'b:' + b.id, idas = kind => cheio => { for (const k of ['couro', 'sebo', 'chifre_boi']) { clear(ref, k); clear(FF(f), k); if (cheio.includes(k)) give(FF(f), k, 1e6); } let couro = 0, n = 0;
+        for (let i = 0; i < 20; i++) { god(() => { const r = D.make(ref, 'couro', 2, { code: 'teste', by: v.id, part: true }); if (r.ok) couro += r.n; Fo.abate(b, kind, v, f); }); for (let j = 0; j < 4; j++) { G.Vg.endTask(v); well(v); if (v.carry) clear('v:' + v.id, v.carry.k); god(() => E.jobTask(v, H)); const t = v.task; if (!t || t.type !== 'haul') break; const k = t.keys.find(q => D.free(ref, q) > 1e-6); n++; god(() => D.move(ref, FF(f), k, Math.min(D.free(ref, k), G.Vg.cap(v) + 2), { code: 'recolher', by: v.id, part: true })); } }
+        return { couro, n, resto: D.list(ref) }; };
+      works(v, 'acougueiro', b); S().time = 0.3; const cur = [...S().buildings.values()].find(q => q.type === 'curral' && q.built && V.facOfSet(q.set) === f.id); if (!cur) bad.push('nenhum curral'); else god(() => { for (let i = 0; i < 9; i++) G.Animals.spawn('vaca', cur.x + 1, cur.y + 1, { state: 'pen', pen: cur.id, grown: 1 }); E.penDirty(); }); // (a next beast always waiting: he goes to the store only with his hooks full)
+      for (const [kind, cheio] of [['vaca', []], ['vaca', ['sebo']], ['vaca', ['chifre_boi']], ['ovelha', ['sebo']]]) { const r = idas(kind)(cheio); say.push(`vinte (${kind}), o armazém ${cheio.length ? 'cheio de ' + cheio : 'vazio'}: ${r.couro} couros em ${r.n} idas, nos ganchos ${JSON.stringify(r.resto)}`); if (r.couro < 40 - 1e-6) bad.push('o couro perdido atrás do sebo'); if (r.n > 12) bad.push('idas a mais'); if (cheio.some(k => r.resto[k] > 0)) bad.push('guarda-se o que ninguém quer'); } }
   }
   FIM('f1 o abate: o sebo e o chifre do boi, o sebo da ovelha, pelo livro, até ao armazém', bad, say.join('; '));
 }
@@ -127,6 +133,10 @@ if (on('f5')) {
     if (q('asteca') !== 'copal' || q('nordico') !== 'azeite+oleo+sebo+cera' || /cera|copal/.test(q('egipcio')) || /copal/.test(q('romano'))) bad.push('o que cada povo quer sem nada');
     give(FF(fac('romano')), 'azeite', 3); give(FF(fac('nordico')), 'oleo', 3); say.push(`o romano com azeite: ${q('romano')}; o nórdico com óleo: ${q('nordico')}`); if (/oleo/.test(q('romano')) || /azeite/.test(q('nordico')) || !/sebo/.test(q('nordico'))) bad.push('o pior só na falta do melhor');
     const f = fac('nordico'), m = Fo.meta(f); give(FF(f), 'oleo', 40); if (Fo.quer(f, 'oleo') !== 0) bad.push('com óleo de sobra ainda se quer'); say.push(`a meta do nórdico: ${m}`);
+    // (a town taken: its tavern burns by the custom of who built it, and that is wanted too — and bled for —: L-2420b; and who needs a good for another thing says it at the door)
+    { const A = fac('asteca'), N = fac('nordico'), ta = casa(cap(A), 'taverna', G.Escala.n0('taverna')), tn = casa(cap(N), 'taverna', G.Escala.n0('taverna')); for (const k of goods) { clear(FF(A), k); clear(FF(N), k); } const s0 = ta.style, s1 = tn.style; ta.style = 'nordico'; tn.style = 'asteca'; const a = q('asteca'), n = q('nordico'), r = !!Fo.resinaDe(N); ta.style = s0; tn.style = s1;
+      say.push(`o asteca com uma taverna do norte: ${a}; o nórdico com uma do lago: ${n}${r ? ', e sangra o copal' : ''}`); if (!/oleo/.test(a) || !/sebo/.test(a) || !/copal/.test(n) || !r || Fo.resinaDe(N)) bad.push('a taverna da cidade tomada'); if (Fo.quer(fac('egipcio'), 'chifre_boi') || !(Fo.quer(fac('romano'), 'chifre_boi') > 0)) bad.push('o chifre de quem não tem a lanterna');
+      const E0 = fac('egipcio'); give(FF(E0), 'azeite', 3); const antes = Fo.quer(E0, 'sebo'); let pede = 5; Fo.pede('teste', (g, k) => (g === E0 && k === 'sebo' ? pede : 0)); const com = Fo.quer(E0, 'sebo'); pede = 0; say.push(`o egípcio com azeite quer ${antes} de sebo; com quem lho peça para outra coisa, ${com}`); if (antes !== 0 || com !== 5) bad.push('a porta de quem pede'); }
     if (Object.values(At.LUZ).some(P => [P.oleos, P.velas, P.velasRico, P.resinas].some(L => (L || []).some(k => !E.GOODS[k])))) bad.push('uma luz que queima o que não é um bem do mundo');
   }
   FIM('f5 cada povo quer só o que arde na sua luz', bad, say.join('; '));
@@ -225,17 +235,26 @@ if (on('f11')) {
         // (what last night left, less than a whole lamp of it, and nobody went to the store: it is put in the lamp, and burns down; a drop of it is not, L-2424)
         const resto = n => { for (const k of goods) clear(ref, k); give(ref, 'oleo', n); d.oleoT = undefined; d.oleoK = undefined; d.oleo = 0; S().time = 0.76; const n5 = led.length; live(T.QUEIMA * 1.6); return [T.luz(b) ? T.luz(b).azeite : null, r2(led.slice(n5).filter(e => e.from === ref && e.c === 'lamparina').reduce((t, e) => t + e.n, 0) * 100) / 100]; };
         const R1 = resto(0.19), R2 = resto(0.02); say.push(`o resto da véspera, 0,19 de óleo: a lamparina a ${R1[0]}, queimado ${R1[1]}; uma gota, 0,02: ${R2[0]}, queimado ${R2[1]}`); if (!(R1[0] > 0.3 && R1[0] < 0.77 && R1[1] > 0) || R2[0] !== 0 || R2[1]) bad.push('o resto da véspera'); } else say.push('a taverna já fechou'); }
+    // (a whole evening looked at twice a second, the store of the people full and the shelf emptied at every instant: no lamp, no candle and no hearth is drawn burning,
+    // from before the doors open to after they shut; and with the wood by it, the hearth burns: L-2427, L-2428)
+    open(); { const f = fac('nordico'), set = cap(f), b = casa(set, 'taverna', G.Escala.n0('taverna')), ref = 'b:' + b.id; let k = T.keeperOf(b); if (!k) { k = one(set); works(k, 'taverneiro', b); } for (const g of goods) { clear(FF(f), g); give(FF(f), g, 6); } give(FF(f), 'food', 60, 'trigo'); give(FF(f), 'wood', 60); if (E.coinage(f.id)) give(E.coinRef(k), 'moedas', 200);
+      let abriu = 0, luz = 0, fogo = 0, porta = 0, olhos = 0; S().time = 0.52; live(G.DAY_LEN * 0.42, j => { well(k); if (k.role !== 'taverneiro' || k.job !== b.id) { k.role = 'taverneiro'; k.job = b.id; } for (const g of goods) if (D.get(ref, g) > 0) clear(ref, g); if (D.get(ref, 'wood') > 0) clear(ref, 'wood'); if (D.get(ref, 'food') < 3) give(ref, 'food', 4, 'trigo'); if (j % 5) return;
+          if (At.flush) At.flush(); olhos++; const w = At.within(b).luz; if (T.aberta(b)) abriu++; if (w && w.acesa && (w.oleo || w.cera)) luz++; if (At.fire(b)) fogo++; if (At.naPorta(b)) porta++; });
+      say.push(`a noite inteira com o armazém cheio e a prateleira vazia: ${olhos} olhadas, ${abriu} com a casa aberta, ${luz} com luz, ${fogo} com fogo, ${porta} com a lâmpada da porta`); if (!abriu || luz || fogo || porta) bad.push('uma luz do armazém, ou um fogo sem lenha'); }
+    open(); { const r = noite('nordico', true); if (r && r.b) { const b = r.b; S().time = 0.7; give('b:' + b.id, 'wood', 2); if (At.flush) At.flush(); const f1 = T.aberta(b) && !!At.fire(b); clear('b:' + b.id, 'wood'); if (At.flush) At.flush(); const f2 = !!At.fire(b); say.push(`a lareira com a lenha comprada: ${f1 ? 'acesa' : 'APAGADA'}; sem ela: ${f2 ? 'ACESA' : 'apagada'}`); if (!f1 || f2) bad.push('a lareira e a lenha'); } }
   }
   FIM('f11 os casos ruins', bad, say.join('; '));
 }
 if (on('f12')) {
   open(); const bad = [], say = []; const f = fac('nordico'), set = cap(f), b = casa(set, 'taverna', G.Escala.n0('taverna')); let k = b && T.keeperOf(b); if (b && !k) { k = one(set); works(k, 'taverneiro', b); }
   if (!b || !k) bad.push('nenhuma taverna'); else {
-    const ref = 'b:' + b.id, LZ = ['oleo', 'azeite', 'sebo', 'cera']; S().time = 0.3; if (E.coinage(f.id)) give(E.coinRef(k), 'moedas', 200);
+    const ref = 'b:' + b.id, LZ = ['oleo', 'azeite', 'sebo', 'cera']; S().time = 0.3; clear(FF(f), 'mel'); give(FF(f), 'mel', 40); if (E.coinage(f.id)) give(E.coinRef(k), 'moedas', 200);
     // (the whole order of a morning: each trip arrived by the god's hand, the next one asked of the game)
     const manha = shelf => { for (const g of Object.keys(D.list(ref))) clear(ref, g); for (const g of goods) { clear(FF(f), g); give(FF(f), g, 4); } give(FF(f), 'food', 60, 'trigo'); give(FF(f), 'wood', 60); for (const g in shelf) give(ref, g, shelf[g], g === 'food' ? 'trigo' : undefined);
       const L = []; for (let i = 0; i < 8; i++) { if (k.carry) clear('v:' + k.id, k.carry.k); G.Vg.endTask(k); well(k); god(() => T.task(k, b, f, H)); const t = k.task; if (!t || t.type !== 'abastecer') break; L.push(t.k); god(() => D.move(FF(f), ref, t.k, t.n, { code: 'teste', part: true })); } G.Vg.endTask(k); return L; };
-    const curta = manha({ food: 4, wood: 2, mel: 0.2 }), nua = manha({ food: 0.5, wood: 2 }), acesa = manha({ food: 4, wood: 2, oleo: 0.3, sebo: 0.3, cera: 0.3 });
+    // (food and nothing to drink: the drink first of all — the people's own that there is —, L-2426)
+    const seca = manha({ food: 4 }); say.push(`com comida e nada que beber: ${seca.join(', ') || 'nada'}`); if (seca[0] !== 'mel') bad.push('sem nada que beber, o hidromel não foi a primeira compra');
+    const curta = manha({ food: 4, wood: 2, mel: 0.2 }), nua = manha({ food: 0.5, wood: 2 }), acesa = manha({ food: 4, wood: 2, mel: 0.2, oleo: 0.3, sebo: 0.3, cera: 0.3 });
     say.push(`a despensa curta e a lamparina vazia: ${curta.join(', ') || 'nada'}; sem nada que servir: ${nua.join(', ') || 'nada'}; com a luz na prateleira: ${acesa.join(', ') || 'nada'}`);
     if (!LZ.includes(curta[0])) bad.push('a luz depois da despensa'); if (nua[0] !== 'food') bad.push('sem nada que servir, a comida não foi a primeira'); if (acesa[0] !== 'food') bad.push('com a luz na prateleira, a despensa não foi a primeira');
     if (T.aberta(b)) bad.push('a taverna já aberta de manhã');

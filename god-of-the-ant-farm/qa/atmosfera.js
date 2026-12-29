@@ -64,7 +64,7 @@ function cause(b) {
   if (!b.built || b.type === 'ruin' || (G.Fest && G.Fest.darkB(b))) return null;
   if (b.type === 'campfire') return 'fogueira';
   if (b.type === 'banhos') return opsAt(b, 'termas').some(o => o.data.calor > EPS) ? 'fornalha' : null;
-  if (b.type === 'taverna') return opsAt(b, 'taverna').some(o => o.st === 'on') && G.Taverna.inHours(b) ? 'taverna' : null;
+  if (b.type === 'taverna') return opsAt(b, 'taverna').some(o => o.st === 'on') && G.Taverna.inHours(b) && G.Depot.get('b:' + b.id, 'wood') > 0.02 ? 'taverna' : null; // (with the wood it bought: L-2428)
   let forge = false;
   for (const op of opsAt(b, 'oficio')) { const [s, p] = stageOf(op); if (!s) continue; if (s.kind === 'fogo' && op.data.calor > EPS) return 'fornada'; if (s.kind === 'mao' && s.kiln && op.st === 'on' && p && p.kind === 'fogo' && awakeIn(b).length) forge = true; }
   if (forge) return 'forja';
