@@ -102,6 +102,13 @@
 
   // (all of a frame made and nothing painted: the picture stays as it was. The measure's too, for less than a second — the screen's own pace, which a picture that takes too long hides)
   let calada = false; R3.cala = on => { calada = !!on; };
+  // (how light the next picture is, of 255, read once it is painted and before it leaves the card, on a small copy of it. The card is waited for: it is asked behind a photograph
+  // — js/passeio.js, naFoto —, never in play)
+  let querLuz = null, copia = null; R3.clareza = f => { querLuz = f; };
+  function claridade() {
+    const w = 64, h = 36; if (!copia) { const c = document.createElement('canvas'); c.width = w; c.height = h; copia = c.getContext('2d', { willReadFrequently: true }); } copia.drawImage(renderer.domElement, 0, 0, w, h);
+    const d = copia.getImageData(0, 0, w, h).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] * 0.2126 + d[i + 1] * 0.7152 + d[i + 2] * 0.0722; return s / (w * h);
+  }
 
   let THREE = null, renderer = null, scene = null, camera = null, canvas = null;
   let skyU = null; // (the sky's uniforms — G.Ceu3D's —: what reflects the sky reads them)
@@ -305,6 +312,7 @@
     resize();
     G.Build3D && G.Build3D.init && G.Build3D.init(THREE, R3);
     G.Build3D && G.Build3D.dress && G.Build3D.dress(MAT.solid); // (the solid material learns the patterns of the walls and roofs)
+    MAT.plantB = G.Build3D && G.Build3D.plantMat ? G.Build3D.plantMat(MAT.plant) : MAT.plant; // (the plants on the buildings: in the town's cut too — L-2904t)
     G.Build3D && G.Build3D.dress && G.Build3D.dress(MAT.inner); // (and the inside's: the cut is the town's only — M3CUT)
     G.Build3D && G.Build3D.dress && G.Build3D.dress(MAT.innerF); // (the furniture's: the same, its own defines)
     if (G.Build3D && G.Build3D.dress) for (const m of [MAT.innerHi, MAT.innerFHi]) { G.Build3D.dress(m); const ob = m.onBeforeCompile;
@@ -336,7 +344,7 @@
     for (const m of [MAT.inner, MAT.innerHi, MAT.innerF, MAT.innerFHi]) if (m && hiQ) m.defines.M3HI = 1;
     G.Ground3D.hiWant && G.Ground3D.hiWant(hiQ ? R3.q : null);
     if (MAT.solid) { MAT.solid.defines.M3CUT = 1; MAT.solid.defines.GX_NOVOL = 1; } // (the town's solid gives way where an inside is drawn: Build3D.cuts; and its outer faces are the open air's, never lit as the room behind them — G.Luz3D)
-    for (const m of [MAT.land, MAT.solid, MAT.flora, MAT.plant, MAT.inner, MAT.innerHi, MAT.innerF, MAT.innerFHi]) if (m) m.needsUpdate = true;
+    for (const m of [MAT.land, MAT.solid, MAT.flora, MAT.plant, MAT.plantB, MAT.inner, MAT.innerHi, MAT.innerF, MAT.innerFHi]) if (m) m.needsUpdate = true;
     G.Build3D && G.Build3D.insideClear && G.Build3D.made && G.Build3D.made() && G.Build3D.insideClear(); // (the insides made again in the material of the quality)
     G.Ground3D.quality();
     G.Agua3D.quality(q); // (the water's ways by the quality: its cheap one, the clouds and the scene in its face — 21c)
@@ -690,7 +698,7 @@
       // (the near grass is the field of blades round the eye (Grass3D) where the machine carries it; the tufts otherwise)
       if (q.grass && !q.field) addMesh(grp, G.Arvore3D.grassGeo(x0, y0, C, C), MAT.plant, { recv: true });
     } else if (part === 'geo') { if (G.Geo3D) G.Geo3D.partInto(grp, x0, y0, C); // (21b)
-    } else if (G.Build3D) { const bg = G.Build3D.nearGeo(x0, y0, C); addMesh(grp, bg.solid, MAT.solid, { cast: true, recv: true }); if (bg.glass) addMesh(grp, bg.glass, G.Build3D.glassMat()); addMesh(grp, bg.plants, MAT.plant, { recv: true }); addMesh(grp, bg.water, MAT.water, { order: 2 }); }
+    } else if (G.Build3D) { const bg = G.Build3D.nearGeo(x0, y0, C); addMesh(grp, bg.solid, MAT.solid, { cast: true, recv: true }); if (bg.glass) addMesh(grp, bg.glass, G.Build3D.glassMat()); addMesh(grp, bg.plants, MAT.plantB, { recv: true }); addMesh(grp, bg.water, MAT.water, { order: 2 }); }
     for (const m of grp.children) if (m.geometry && !m.geometry.boundingBox) m.geometry.computeBoundingBox(); // (the box each is asked by, from inside a room: portalCull)
     disposeGroup(ch.parts[part]); ch.parts[part] = grp; ch.near.add(grp);
   }
@@ -858,6 +866,7 @@
     // (with the eye in a room, the town only where it is seen through the room's openings: the rest is not drawn this frame — D-708)
     const hid = portalCull(); escondidos = hid; quadroN++; if (ordem !== sala) { ordem = sala; renderer.setOpaqueSort(sala ? dentroPrimeiro : null); }
     if (!calada && !(G.Post3D && G.Post3D.render(scene, camera))) renderer.render(scene, camera); // (the post-processing, where the quality has it)
+    if (querLuz && !calada) { const f = querLuz; querLuz = null; f(claridade()); }
     escondidos = null; if (hid) for (const g of hid) g.visible = true;
     G.Medidor.termina(); R3.info = renderer.info;
     if (rdt > 0) R3.fps = R3.fps ? R3.fps * 0.95 + (1 / rdt) * 0.05 : 1 / rdt;

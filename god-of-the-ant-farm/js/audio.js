@@ -4,7 +4,7 @@
 // ============================================================
 (function (G) {
   const A = G.Audio = {};
-  let ac = null, master, sfx, amb, mus, rev, revIn, noise, longo, ambLP, ambIn, roomIn;
+  let ac = null, master, sfx, amb, mus, rev, revIn, noise, longo, ambLP, ambIn, roomIn, lugar;
   const last = {};
   A.sfxOn = true; A.musicOn = true; A.ambOn = true;
   try { const s = JSON.parse(localStorage.getItem('gotaf-audio') || '{}'); if (s.sfx === false) A.sfxOn = false; if (s.music === false) A.musicOn = false; if (s.amb === false) A.ambOn = false; } catch (e) { }
@@ -19,10 +19,11 @@
     sfx = ac.createGain(); sfx.gain.value = A.sfxOn ? 0.9 : 0; sfx.connect(master);
     // (P9: the place's sounds go two ways — the world out there, which a roof over the ear muffles (ambLP), and the room the ear is
     // in (ambIn), clean and into the room's own echo (roomIn): the walls make the difference, D-786)
-    amb = ac.createGain(); amb.gain.value = A.ambOn ? A.GANHO.lugar : 0; ambLP = ac.createBiquadFilter(); ambLP.type = 'lowpass'; ambLP.frequency.value = 18000; ambLP.Q.value = 0.5; amb.connect(ambLP); ambLP.connect(master);
-    ambIn = ac.createGain(); ambIn.gain.value = A.ambOn ? A.GANHO.lugar : 0; ambIn.connect(master);
+    lugar = ac.createGain(); lugar.gain.value = fundo; lugar.connect(master); // (all that is the place's, and its music: A.fundo)
+    amb = ac.createGain(); amb.gain.value = A.ambOn ? A.GANHO.lugar : 0; ambLP = ac.createBiquadFilter(); ambLP.type = 'lowpass'; ambLP.frequency.value = 18000; ambLP.Q.value = 0.5; amb.connect(ambLP); ambLP.connect(lugar);
+    ambIn = ac.createGain(); ambIn.gain.value = A.ambOn ? A.GANHO.lugar : 0; ambIn.connect(lugar);
     roomIn = ac.createGain(); roomIn.gain.value = 1;
-    mus = ac.createGain(); mus.gain.value = A.musicOn ? 0.3 : 0; mus.connect(master);
+    mus = ac.createGain(); mus.gain.value = A.musicOn ? 0.3 : 0; mus.connect(lugar);
     // reverb
     rev = ac.createConvolver();
     const len = ac.sampleRate * 2.6, ir = ac.createBuffer(2, len, ac.sampleRate);
@@ -34,6 +35,11 @@
     longo = longNoise();
     startAmbience();
   };
+  // the place one hears, up (1) or down (0): down in the menu and under the photograph of a hall whose world is still on its way (js/abertura.js, D-1079) — the beds of
+  // the world left went on, the last thing heard, for as long as the menu stayed — and up as the picture becomes the place. What the hand touches goes on sounding.
+  // Asked by the frame (main.js), from what is on the screen
+  let fundo = 1;
+  A.fundo = k => { if (k === fundo) return; fundo = k; if (lugar) { lugar.gain.cancelScheduledValues(ac.currentTime); lugar.gain.setTargetAtTime(k, ac.currentTime, k ? 0.7 : 0.18); } };
   A.setSfx = on => { A.sfxOn = on; if (sfx) sfx.gain.setTargetAtTime(on ? 0.9 : 0, ac.currentTime, 0.05); A.save(); };
   // (the world's own music bows to a musician heard in the room: the tune of the place is the one playing there, D-785)
   let duck = 1;
@@ -592,6 +598,10 @@
       osc('sine', 210, t + 0.02, 0.09, 0.05 * v, sfx, 140); },
     'moeda-sai': (t, v, o) => { const n = Math.max(1, Math.min(3, (o.n | 0) || 1)); for (let k = 0; k < n; k++) { const at = t + k * 0.08, f = 2349 - k * 160; osc('sine', f, at, 0.13, 0.03 * v, sfx, f * 0.94); nz(at, 0.006, 0.03 * v, 'bandpass', 3600, 3); }
       nz(t + 0.05 + n * 0.06, 0.09, 0.035 * v, 'bandpass', 520, 1.4); osc('sine', 165, t + 0.05 + n * 0.06, 0.09, 0.05 * v, sfx, 105); },
+    // the coin turned over in the fingers (js/cunho-vivo.js, D-1075): the nail on its edge, the ring of struck silver — partials out of tune with one another, each beating as the
+    // piece spins —, and the palm it falls in; the bean ticks, the mantle rustles (mat: metal, grao, pano)
+    'moeda-vira': (t, v, o) => { const m = o.mat || 'metal'; if (m === 'pano') { nz(t, 0.16, 0.085 * v, 'bandpass', 900, 0.8, sfx, 420, 0.04); nz(t + 0.5, 0.07, 0.085 * v, 'lowpass', 500); return; } if (m === 'grao') { tick(t, 0.95 * v, 'madeira', 1.5); tick(t + 0.5, 0.55 * v, 'madeira', 1.2); return; }
+      nz(t, 0.004, 0.05 * v, 'bandpass', 6200, 3); for (const [f, a, d] of [[3140, 1, 0.62], [4870, 0.55, 0.44], [7210, 0.3, 0.3], [9380, 0.14, 0.2]]) for (const k of [1, 1.0045]) osc('sine', f * k, t, d, 0.016 * a * v, sfx, f * k * 0.9985); osc('sine', 190, t + 0.5, 0.06, 0.035 * v, sfx, 130); },
     // the fanfare of a game won: the brass up the major chord — sol, dó, mi — to the held chord, the drum under it, the lyre's run and the
     // coins' shimmer over it
     'vitoria-fanfarra': (t, v) => { const f0 = 261.63; for (const [r, at] of [[0.75, 0], [1, 0.12], [1.25, 0.24]]) metal(f0 * 2 * r, t + at, 0.1, 0.05 * v);
@@ -622,7 +632,7 @@
     // under the clatter of the tablets and the dice it goes with, the fanfare and the applause the loudest, none of them nor all of a win together clipping)
     pouso: 1.4, suspense: 1.2, 'rodada-ganha': 1, 'rodada-perdida': 1, 'rodada-empate': 1.2, 'gloria-tique': 3.3, 'moeda-bolsa': 1.3, 'vitoria-fanfarra': 0.6, aplauso: 2.1, 'derrota-suave': 0.9, cravou: 1.1, 'dado-voa': 3, tensao: 0.85, 'dado-conta': 3.5,
     // (the coins of every day: under the feast's own, one hears them and goes on — D-1164)
-    'moeda-entra': 1.1, 'moeda-sai': 1.2 };
+    'moeda-entra': 1.1, 'moeda-sai': 1.2, 'moeda-vira': 1.2 };
   for (const k in UI_GAIN) { const f0 = UI[k]; UI[k] = (t, v, o) => f0(t, v * UI_GAIN[k], o); }
   A.UI = Object.freeze(Object.keys(UI));
   A.tocouUi = []; // (what the screen rang — kept while A.gravar is on: the proofs')
@@ -697,7 +707,7 @@
   // a sound of the world at a place (a blow, a splash, a horn): heard by the ear of now — the distance, the side, the walls
   // (a place under a roof is the building's inside); important: heard from afar and from any height
   A.at = function (x, y, name, important, vol) {
-    if (!ac || !G.Render || A.mute || !A.hear) return;
+    if (!ac || !G.Render || A.mute || !fundo || !A.hear) return;
     let ear = A.ouvido || earNow || A.ear(); if (!ear) return; // (the frame's ear: a battle rings many blows a step)
     if (important) ear = Object.assign({}, ear, { k: 1 });
     const W = G.W; const bid = W.inb(Math.floor(x), Math.floor(y)) ? G.S.occ[W.idx(Math.floor(x), Math.floor(y))] : 0;
@@ -927,7 +937,7 @@
   // in it, and a room whose echo is still there takes it back; the one that is silent is out of the way. L-2356)
   const CALADO = 1.4; // (seconds for a slot let go to be forty decibels down)
   function roomTick(t, c) {
-    if (!room) { const mk = () => { const cv = ac.createConvolver(), g = ac.createGain(); g.gain.value = 0; cv.connect(g); g.connect(master); return { cv, g, sig: '', t0: -9, on: false }; }; room = { slots: [mk(), mk(), mk()], cur: null, sig: '', E: null }; }
+    if (!room) { const mk = () => { const cv = ac.createConvolver(), g = ac.createGain(); g.gain.value = 0; cv.connect(g); g.connect(lugar); return { cv, g, sig: '', t0: -9, on: false }; }; room = { slots: [mk(), mk(), mk()], cur: null, sig: '', E: null }; }
     const E = c && c.sala && c.sala.eco, L = room.E; let sig = E ? E.sig : '';
     // (someone who comes in makes the same room a hair shorter: it is made again only when one would hear it, a twelfth)
     if (E && L && E.dim && L.dim && !E.aberto && room.cur && E.b === L.b && E.sala === L.sala && Math.abs(E.rt / L.rt - 1) < 0.08) sig = room.sig;

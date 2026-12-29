@@ -57,9 +57,9 @@
   Sv.has = function () { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
   Sv.info = function () {
     try {
-      const s = localStorage.getItem(KEY); if (!s) return null;
-      const i = localStorage.getItem(INFO); if (i) { const o = JSON.parse(i); return { day: o.day, pop: o.pop, era: o.era, when: o.when }; }
-      if (s.startsWith('gz1:')) return null;
+      const s = localStorage.getItem(KEY); if (!s) return null; let i = null; try { i = JSON.parse(localStorage.getItem(INFO)); } catch (e) { i = null; }
+      if (i && i.day >= 0 && i.pop >= 0) return { day: i.day, pop: i.pop, era: i.era, when: i.when };
+      if (s.startsWith('gz1:')) return {}; // (its note gone or broken: a world all the same, and its door opens — L-2319ae)
       const o = JSON.parse(s); return { day: o.day, pop: o.villagers.length, era: o.era, when: o.savedAt }; // (a save from before the note)
     } catch (e) { return null; }
   };
@@ -127,7 +127,9 @@
     const now = Date.now(); if (!silent || !(now - (Sv.failT || 0) < 600000)) { Sv.failT = now; G.UI && G.UI.notice(silent ? 'O salvamento automático falhou (armazenamento do navegador cheio?). O último mundo salvo é mais antigo.' : 'Não foi possível salvar (armazenamento cheio?).', 'skull'); }
   }
   Sv.save = function (silent) {
-    if (!G.S) return false;
+    // (a world only visited — a throne of the opening, D-1079 — is not written over the one left yesterday by itself: the exhibition took its place at the
+    // first touch, L-2319b. Asked for, it is saved, and is the player's world from then on)
+    if (!G.S || (silent && G.Main && G.Main.visita)) return false; if (G.Main) G.Main.visita = false;
     let str; try { str = Sv.serialize(); } catch (e) { failed(e, silent); return false; }
     const zip = str.length >= BIG && canZip();
     const info = JSON.stringify({ day: G.S.day, pop: G.S.villagers.size, era: G.S.era, when: Date.now(), zip: zip ? 1 : 0 });

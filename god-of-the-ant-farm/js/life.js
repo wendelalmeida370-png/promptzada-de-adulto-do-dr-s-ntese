@@ -44,7 +44,7 @@
   const FEST = { win: ['Venceu', 'Venci', 0], bearer: ['Carregou as coisas sagradas', 'Carreguei as coisas sagradas', 1], victim: ['Foi escolhid{o} para morrer', null, 1], athlete: ['Competiu', 'Competi', 1], gladiator: ['Lutou na arena', 'Lutei na arena', 1], actor: ['Atuou', 'Atuei', 1], leader: ['Conduziu', 'Conduzi', 0], chained: ['Desfilou acorrentad{o}', 'Desfilei acorrentad{o}', 1] };
   const em = s => s.replace(/^(os|as|o|a) /, (m, a) => 'n' + a + ' ');
   const festPhrase = (v, a, b, first) => { const F = FEST[b] || ['Participou', 'Participei', 1]; const verb = F[first ? 1 : 0]; if (!verb) return null; return `${verb.replace('{o}', oa(v))} ${F[2] ? em(a) : a}`; };
-  const PULLED = { fome: 'a fome chamou', guerra: 'a guerra chamou', obra: 'a obra grande chamou' };
+  const PULLED = { fome: 'a fome chamou', guerra: 'a guerra chamou', obra: 'a obra grande chamou', mina: 'a mina do dinheiro chamou' };
   // one line of a life, in the third person
   L.bioLine = function (v, e) {
     const [d, code, a, b, c] = e; const o = oa(v);

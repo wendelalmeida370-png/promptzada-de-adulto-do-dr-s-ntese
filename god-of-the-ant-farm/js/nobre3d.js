@@ -82,6 +82,9 @@
   // (how a people's art stands, for who waits for it behind a title: 'sem' — none made, or none drawn at this quality: nothing to wait for —,
   // 'pronta', 'vindo' — on its way —, 'falhou' — a file of it did not come. Asking asks for it, as N.want. With g, a group's)
   N.estado = function (povo, g) { if (!N.on() || !N.FEITOS.includes(tag(povo, g))) return 'sem'; if (N.want(povo, g)) return 'pronta'; for (const [, q] of files) if (q.povo === povo && q.g === (g || '') && !q.ok && q.dito) return 'falhou'; return 'vindo'; };
+  // (a hand that asks anew — a second touch on a throne whose hall did not come, js/passeio.js Pa.chama —: what failed is forgotten, and the next question is a first
+  // one. The net back, the throne stayed shut half a minute and more: nothing was asked for within N.RETRY, and what was on its way still counted as failed — L-2319r)
+  N.torna = function (povo) { for (const [f, q] of files) if (q.povo === povo && !q.ok) { if (q.busy) q.dito = 0; else files.delete(f); } };
   // (every file of the people in, its pictures on the card at the size of the quality, the material's shader made: nothing left that would
   // stop a frame. Until then the inside is drawn as before)
   const PRONTO = new Map(); // (povo, or povo/group → the quality it is ready at)
@@ -104,6 +107,7 @@
   // a third of the memory less, two of the sixteen pictures a shader may read less (D-1192). Decoded and scaled off the main thread where the
   // browser can; one step of the card's work a frame: an upload, or the joining of a set's three)
   const TEX = new Map(); let abertos = 0;
+  N.BEIRA = 16; // (how far an edge of the gold is followed each way, in points: BEIRA)
   N.LADO = [0, 512, 1024, 2048]; // (the longest side by the quality; a set of the first rank — heroi: the throne, the floor's emblem — one step more)
   N.lado = (D, nivel) => { const cap = N.LADO[nivel === undefined ? N.nivel() : nivel] || 512; return Math.min(Math.max(D.w, D.h), D.heroi ? cap * 2 : cap); };
   const chave = (povo, set) => povo + ':' + set + ':' + N.nivel();
@@ -167,6 +171,51 @@
   // nobody stopping for it, and what they were made of is kept until something is seen in both: a relief is never nought, nor — NADA — the metal
   // beside a colour. A card that will not be read is believed)
   N.VEZES = 4; const NADA = '0.004';
+  // (a point is gold or paint, never half (T-2412): so an edge of the gold is a stair, and from a step away it was seen as one — L-2638b. As the set
+  // goes to the card, once: a point on such an edge follows it both ways to the ends of its step, sees where the line goes there, and gives its
+  // other side the share the true line leaves it — of the colour, of the relief, of the polish and of the metal alike. perda: that share. A set the
+  // browser made smaller is soft already, and an edge that runs straight along the points stays as it is)
+  const BEIRA = `
+float ouro(ivec2 p) { ivec2 z = textureSize(tO, 0); vec4 q = texelFetch(tO, (p % z + z) % z, 0); return min(q.b, clamp(q.a * 2.008 - 1.008, 0.0, 1.0)); }
+float perda(ivec2 p) {
+	if (uTem.z < 0.5 || uTem.w < 16.9) return 0.0;
+	bool v = ouro(p) > 0.5; float L = 0.0; int so = 0;
+	for (int i = 0; i < 4; i++) {
+		ivec2 D = i == 0 ? ivec2(1, 0) : i == 1 ? ivec2(-1, 0) : i == 2 ? ivec2(0, 1) : ivec2(0, -1), T = D.yx;
+		if ((ouro(p + D) > 0.5) == v) continue;
+		so++; vec2 k = vec2(${N.BEIRA + 1}.0), e = vec2(0.0);
+		for (int l = 0; l < 2; l++) for (int j = 1; j <= ${N.BEIRA}; j++) {
+			ivec2 q = p + (l == 0 ? -T : T) * j; bool a = (ouro(q) > 0.5) == v, b = (ouro(q + D) > 0.5) == v;
+			if (a && !b) continue;
+			k[l] = float(j); e[l] = !a && !b ? 1.0 : a && b ? -1.0 : 0.0; break; }
+		float n = k.x + k.y - 1.0, t = (k.x - 0.5) / n;
+		if (e.x * e.y < 0.0) L += max(0.0, 0.5 * e.x * (1.0 - 2.0 * t));
+		else if (e.x * e.y > 0.0) { // (a boss: rounded, its size kept — a bar of three points or less is a bar)
+			bool lado = e.x > 0.0, fina = false; ivec2 o = lado ? p : p + D, V = lado ? -D : D; for (int j = 1; j < 4; j++) if ((ouro(o + V * j) > 0.5) != (lado ? v : !v)) fina = true;
+			if (!fina) L += max(0.0, e.x * (0.5 * abs(1.0 - 2.0 * t) - 0.18)); }
+		else L += max(0.0, 0.5 * e.x * max(0.0, 1.0 - 2.0 * t) + 0.5 * e.y * max(0.0, 2.0 * t - 1.0));
+	}
+	return so == 4 ? 0.5 : min(L, 1.0); // (a point alone is dust: half of what is round it)
+}
+vec4 outro(sampler2D tX, ivec2 p) {
+	bool v = ouro(p) > 0.5; ivec2 z = textureSize(tX, 0); vec4 s = vec4(0.0); float c = 0.0;
+	for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { ivec2 q = p + ivec2(x, y); if ((ouro(q) > 0.5) == v) continue; float w = x == 0 || y == 0 ? 1.0 : 0.5; s += w * texelFetch(tX, (q % z + z) % z, 0); c += w; }
+	return c > 0.0 ? s / c : texelFetch(tX, p, 0);
+}
+`;
+  // (and the colour's own squares: in a flat ground each square of the picture is a hair off its neighbour, and a blue lit by a lamp showed them from two
+  // steps. Every point takes the mean of eight round it that are nearly as it is — five numbers in two hundred and fifty-five: a vein of the marble, a thread
+  // of the cloth is not —, and what is left goes to its eight bits with a grain. L-2638b)
+  const MACIA = `
+float dado(vec2 q) { return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715)))) - 0.5; }
+vec3 macia(ivec2 p, vec3 c) {
+	ivec2 z = textureSize(tA, 0); vec3 r = sqrt(c), s = r; float w = 1.0, g = dado(gl_FragCoord.xy + 3.0) * 6.2832;
+	for (int k = 0; k < 8; k++) {
+		float a = float(k) * 2.39996 + g, l = sqrt((float(k) + 0.5) / 8.0) * uTem.w * 0.76; ivec2 q = p + ivec2(round(vec2(cos(a), sin(a)) * l));
+		vec3 o = sqrt(texelFetch(tA, (q % z + z) % z, 0).rgb) - r; float m = exp(-dot(o, o) * 2600.0); s += (r + o) * m; w += m; }
+	s = max(s / w + (dado(gl_FragCoord.xy) + dado(gl_FragCoord.yx + 31.0)) / 255.0, 0.0); return s * s;
+}
+`;
   function confere(ren, t, done) {
     const gl = ren.getContext ? ren.getContext() : null; if (gl) gl.flush(); if (!gl || !ren.readRenderTargetPixelsAsync) return done(true);
     const le = async rt => { const w = Math.min(16, rt.width), h = Math.min(16, rt.height), q = new Uint8Array(4 * w * h); const lida = ren.readRenderTargetPixelsAsync(rt, (rt.width - w) >> 1, (rt.height - h) >> 1, w, h, q); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); await lida; return q.some(x => x > 0); }; // (the buffer left as it was, or whoever reads a picture meanwhile writes into ours)
@@ -174,12 +223,12 @@
   }
   let JUNTA = null;
   function junta(ren, t) {
-    if (!JUNTA) { const pars = 'uniform sampler2D tA; uniform sampler2D tN; uniform sampler2D tO; uniform vec4 uTem;\n'; const u = { tA: { value: null }, tN: { value: null }, tO: { value: null }, uTem: { value: new THREE.Vector4() } };
-      JUNTA = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); cor = vec4(uTem.x > 0.5 ? texelFetch(tA, p, 0).rgb : vec3(0.8), max(uTem.z > 0.5 ? min(texelFetch(tO, p, 0).b, clamp(texelFetch(tO, p, 0).a * 2.008 - 1.008, 0.0, 1.0)) : 0.0, ' + NADA + ')); }', u),
-        n: passe(pars + 'float dado(vec2 q) { return fract(52.9829189 * fract(dot(q, vec2(0.06711056, 0.00583715)))) - 0.5; }\nvoid main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 n = uTem.y > 0.5 ? normalize(texelFetch(tN, p, 0).xyz * 2.0 - 1.0) : vec3(0.0, 0.0, 1.0); vec3 o = uTem.z > 0.5 ? texelFetch(tO, p, 0).rgb : vec3(1.0, 0.7, 0.0);' + LISA + ' cor = vec4(n.xy * 0.5 + 0.5, o.rg); }', u) }; }
+    if (!JUNTA) { const pars = 'uniform sampler2D tA; uniform sampler2D tN; uniform sampler2D tO; uniform vec4 uTem;\n' + BEIRA + MACIA; const u = { tA: { value: null }, tN: { value: null }, tO: { value: null }, uTem: { value: new THREE.Vector4() } };
+      JUNTA = { u, a: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 c = uTem.x > 0.5 ? macia(p, texelFetch(tA, p, 0).rgb) : vec3(0.8); float m = uTem.z > 0.5 ? ouro(p) : 0.0, L = perda(p); if (L > 0.0) { if (uTem.x > 0.5) c = mix(c, outro(tA, p).rgb, L); m = mix(m, 1.0 - m, L); } cor = vec4(c, max(m, ' + NADA + ')); }', u),
+        n: passe(pars + 'void main() { ivec2 p = ivec2(gl_FragCoord.xy); vec3 n = uTem.y > 0.5 ? normalize(texelFetch(tN, p, 0).xyz * 2.0 - 1.0) : vec3(0.0, 0.0, 1.0); vec3 o = uTem.z > 0.5 ? texelFetch(tO, p, 0).rgb : vec3(1.0, 0.7, 0.0);' + LISA + ' float L = perda(p); if (L > 0.0) { if (uTem.y > 0.5) n.xy = mix(n.xy, outro(tN, p).xy * 2.0 - 1.0, L); o.rg = mix(o.rg, outro(tO, p).rg, L); } cor = vec4(n.xy * 0.5 + 0.5, o.rg); }', u) }; }
     const X = t.tx; JUNTA.u.tA.value = X.a || null; JUNTA.u.tN.value = X.n || null; JUNTA.u.tO.value = X.o || null; JUNTA.u.uTem.value.set(X.a ? 1 : 0, X.n ? 1 : 0, X.o ? 1 : 0, 17 * t.w / t.D.w);
     const alvo = srgb => new THREE.WebGLRenderTarget(t.w, t.h, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: Math.max(4, R3.Q().aniso || 1), colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace });
-    t.ra = t.ra || alvo(true); t.rn = t.rn || alvo(false); pinta(ren, JUNTA.a, t.ra); pinta(ren, JUNTA.n, t.rn); t.vezes = (t.vezes | 0) + 1; t.st = 'confere';
+    t.ra = t.ra || alvo(true); t.rn = t.rn || alvo(false); if (!t.metade) { pinta(ren, JUNTA.a, t.ra); t.metade = 1; return; } pinta(ren, JUNTA.n, t.rn); t.metade = 0; /* one of the two a frame */ t.vezes = (t.vezes | 0) + 1; t.st = 'confere';
     confere(ren, t, bom => { if (t.st !== 'confere') return; if (!bom && t.vezes < N.VEZES) { t.st = 'sobe'; return; } if (!bom) falha(t.povo, t.set, 'sai vazia da placa — o salão fica como antes'); // (given back meanwhile; joined again)
       for (const k in X) X[k].dispose(); t.tx = null; t.src = {}; t.a = t.ra.texture; t.n = t.rn.texture; t.st = bom ? 'pronto' : 'erro'; });
   }
@@ -451,10 +500,16 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   // is: all in the open and in a hall with no flame, a third where the flames burn — and in any room, by the flames' light there: a bedchamber
   // by its candle has its colours —; eased by the clock of what is seen)
   const salao = new Map(); let nite = 1, niteT = 0;
+  // (behind the shoulders, in a room, the eye stands past the wall it cuts — out of the hall it looks into, whose gold went grey, L-2319l: the
+  // head of the body it stands behind is asked too, and the better lit of the two places tells)
+  function olhos() {
+    const e = R3.camera().position, B = G.Avatar && G.Avatar.pos ? G.Avatar.pos() : null; if (!B) return [e]; const c = { x: B.X, y: (B.Y + 1.6) * R3.scene().scale.y, z: B.Z };
+    return Math.hypot(e.x - c.x, e.y - c.y, e.z - c.z) > 6 ? [e] : [e, c];
+  }
   N.noite = function () {
-    const t = now(); let want = 1; if (R3 && G.Luz3D && G.Luz3D.at) { const e = R3.camera().position, q = G.Luz3D.at(e.x, e.y, e.z); if (q && q.dentro > 0.5) want = 1 - 0.67 * G.smooth(0.004, 0.03, q.fogo); }
-    if (R3 && salao.size) { const e = R3.camera().position; for (const [id, q] of [...salao]) { if (VIDA - q.t > 1000) { salao.delete(id); continue; }
-      if (e.x < q.c.lo[0] || e.x > q.c.hi[0] || e.y < q.c.lo[1] || e.y > q.c.hi[1] || e.z < q.c.lo[2] || e.z > q.c.hi[2]) continue; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; let f = 0;
+    const t = now(), E = R3 ? olhos() : []; let want = 1; if (G.Luz3D && G.Luz3D.at) for (const e of E) { const q = G.Luz3D.at(e.x, e.y, e.z); if (q && q.dentro > 0.5) want = Math.min(want, 1 - 0.67 * G.smooth(0.004, 0.03, q.fogo)); }
+    if (R3 && salao.size) { for (const [id, q] of [...salao]) { if (VIDA - q.t > 1000) { salao.delete(id); continue; }
+      if (!E.some(e => e.x >= q.c.lo[0] && e.x <= q.c.hi[0] && e.y >= q.c.lo[1] && e.y <= q.c.hi[1] && e.z >= q.c.lo[2] && e.z <= q.c.hi[2])) continue; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; let f = 0;
       // (the flames of the hall itself, not the kitchen's behind the wall)
       if (v && v.src) { const b = q.o.b, TL = G.Space.TILE; for (const s of v.src) { const x = b.x * TL + s.x, z = b.y * TL + s.z; if (x > q.c.lo[0] && x < q.c.hi[0] && z > q.c.lo[2] && z < q.c.hi[2]) f += s.forca; } } want = Math.min(want, 1 - 0.67 * G.smooth(0.05, 0.8, f)); } }
     const dt = Math.min(0.5, (t - niteT) / 1000); niteT = t; nite += (want - nite) * (1 - Math.exp(-dt * 3)); return nite;

@@ -63,6 +63,7 @@
     asked.set(k, 0); queue.push(k); pump(); return V.ready(lib, fam);
   };
   V.want = fam => V.pacote('movel', fam); // (the furniture's packs; the decoration's: G.Dentro3D.want)
+  V.torna = () => { for (const [k, t] of asked) if (t > 0) asked.delete(k); }; // (a hand asks anew: what failed may be asked for at once — N.torna, nobre3d.js)
   // (a pack's own file, as it runs: its models are in — G.PACOTES says so —, and every look is another now)
   V.got = function (lib, fam) { asked.delete(lib + ':' + fam); GEN++; };
   // how a pack's file is brought in: a script tag in the page's head (done(ok) when it ran or failed) — never a fetch: the game opens

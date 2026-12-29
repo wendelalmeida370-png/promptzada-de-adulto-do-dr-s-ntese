@@ -703,7 +703,7 @@
     UI.openModal(`<h2>Tem certeza?</h2><p>${esc(text)}</p><div class="mbtns"><button data-m="close">Cancelar</button><button class="primary" data-m="yes">Confirmar</button></div>`, 'small');
   };
   UI.openPause = function () {
-    UI.openModal(`<h2>Pausa divina</h2><p class="muted">O mundo é salvo automaticamente.</p>
+    UI.openModal(`<h2>Pausa divina</h2><p class="muted">${G.Main.visita ? 'Você está só visitando: o seu mundo continua salvo. Este só fica no lugar dele se você salvar.' : 'O mundo é salvo automaticamente.'}</p>
       <div class="mlist"><button class="primary" data-m="resume">Continuar</button><button data-m="save">${ICON.save} Salvar agora</button><button data-m="load">Carregar último save</button><button data-m="new">Novo mundo</button><button data-m="ready">Mundos prontos</button><button data-m="help">Como jogar</button><button data-m="dev">Modo desenvolvedor <kbd>F2</kbd></button><button data-m="mainmenu">Menu principal</button></div>
       <div class="keys"><span><kbd>Espaço</kbd> pausar</span><span><kbd>1</kbd>–<kbd>8</kbd> poderes</span><span><kbd>Tab</kbd> aba de poderes</span><span><kbd>R</kbd> reinos</span><span><kbd>X</kbd> guerras</span><span><kbd>L</kbd> livro do mundo</span><span><kbd>WASD</kbd> mover</span><span><kbd>F</kbd> seguir</span><span><kbd>H</kbd> crônica</span><span><kbd>C</kbd> modo cinema</span><span><kbd>P</kbd> modo foto</span><span><kbd>+</kbd>/<kbd>−</kbd> velocidade</span></div>`, 'small');
   };

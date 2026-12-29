@@ -25,6 +25,14 @@
 //      mercador deixa em paz porque já faz o bem, e de quem ele é cobiçado), à unidade com o livro
 //  d19 o nome em toda a parte: a carta da casa, a da cidade e a do bairro, a mesa do cobrador, a pérola vendida, o ladrão preso e a casa rica
 //      tomada, em cada povo com dinheiro — sempre pelo nome dele, nunca «N moedas»
+//  d20 a mina do dinheiro que se espera é a primeira obra (L-2415c): com um palácio na fila a pedir toda a pedra do povo, as quatro que ela
+//      ainda pede são dela no armazém e nas mãos do construtor, e os construtores levam-nas a ela primeiro; a mina de outro metal, e a de quem
+//      já tem dinheiro, não guardam nada; a cidade com as obras no teto e outra mina a meio começa a de prata assim que a espera — não com
+//      alguém sem casa, com fome, ou com o dinheiro já feito —; e, sem pedra no armazém, um construtor quebra as quatro e leva-as da rocha à mina
+//  d21 um veio que dá não é lote (L-2415d): nem de um prédio, nem de um degrau maior, nem do campo de uma obra grande; a mina não se abre no chão
+//      onde vivem feras havendo outro veio (L-2415e); e a primeira mão da mina do dinheiro desce mesmo onde não sobra ninguém (L-2415f)
+//  d22 o teto do dinheiro (L-2415g): com o material no armazém e casa nenhuma onde o fazer, a cidade começa a oficina (quem pesa ou conta, o
+//      armazém) antes de qualquer obra, com a vez e a pedra que eram da mina; vivido, até três anos: a oficina em pé e o primeiro lote batido
 //  d10 nada do nada: num mundo de dez anos, toda moeda que nasceu nasceu do material, e a soma das moedas do mundo fecha com o livro
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, extra: ['js/feicao.js'] });
 const D = G.Depot, E = G.Eco, V = G.Village, Di = G.Dinheiro;
@@ -128,7 +136,7 @@ parte('d5', () => {
   ok('d5 os mineiros repartidos', vs.length === 4 && farto === '2/0/2' && /^(2\/1\/1|1\/2\/1|1\/1\/2)$/.test(falta) && ouro === '2/0/2', `quatro mineiros, as minas de ouro/cobre/prata: com 66 de cobre no armazém ${farto}; com nada no armazém ${falta}; todos no ouro ${ouro}`);
 });
 
-const veio = (c, kind, d0, d1, amt) => { const S = c.S; for (let r = d0; r < d1; r++) for (let a = 0; a < 40; a++) { const x = Math.round(c.set.cx + Math.cos(a) * r), y = Math.round(c.set.cy + Math.sin(a) * r), i = y * G.N + x; if (!G.W.inb(x, y) || !G.W.walkable(i) || S.occ[i] || S.road[i] || S.objAt[i] || S.ores.some(o => G.dist(o.x, o.y, x, y) < 2) || !G.W.townReaches(c.set, x, y)) continue; const o = { id: S.nextId++, x, y, kind, amt: amt || 80, max: amt || 80, mine: 0 }; S.ores.push(o); return o; } return null; };
+const veio = (c, kind, d0, d1, amt, ve) => { const S = c.S; for (let r = d0; r < d1; r++) for (let a = 0; a < 40; a++) { const x = Math.round(c.set.cx + Math.cos(a) * r), y = Math.round(c.set.cy + Math.sin(a) * r), i = y * G.N + x; if (!G.W.inb(x, y) || !G.W.walkable(i) || S.occ[i] || S.road[i] || S.objAt[i] || S.ores.some(o => G.dist(o.x, o.y, x, y) < 2) || !G.W.townReaches(c.set, x, y) || (ve && !ve(x + 0.5, y + 0.5))) continue; const o = { id: S.nextId++, x, y, kind, amt: amt || 80, max: amt || 80, mine: 0 }; S.ores.push(o); return o; } return null; };
 parte('d12', () => {
   const c = povo('romano', 11), S = c.S; S.ores.length = 0; G.Civ.learn(c.f, 'bronze', 'prova'); poe(c, 'moedas', 0); poe(c, 'prata', 0); poe(c, 'ouro', 60); delete c.f.din; const o = [veio(c, 'ouro', 5, 7), veio(c, 'cobre', 7, 9), veio(c, 'estanho', 9, 11), veio(c, 'prata', 11, 15)]; const ord = (f, n) => { const L = []; G.inSim++; const feitas = []; for (let i = 0; i < n; i++) { const w = []; E.plan(c.set, f, { siteTypes: {} }, w, 30); if (!w.includes('mina')) break; const at = E.findSite(c.set, 'mina'); if (!at) break; const q = S.ores.find(q => q.x === at[0] && q.y === at[1]); L.push(q.kind); const b = { id: S.nextId++, type: 'mina', set: c.set.id, built: true, ore: q.id, x: q.x, y: q.y, w: 1, h: 1, hp: 1 }; S.buildings.set(b.id, b); q.mine = b.id; feitas.push(b); } for (const b of feitas) { S.buildings.delete(b.id); const q = S.ores.find(q => q.mine === b.id); if (q) q.mine = 0; } G.inSim--; return L; };
   const sem = ord(c.f, 4); G.inSim++; D.make(c.F, 'prata', 2, { code: 'prova' }); Di.faz(c.f, c.b, c.v.id); G.inSim--; const com = ord(c.f, 4); const i0 = o[0].y * G.N + o[0].x; S.occ[i0] = 1; const tampa = ord(c.f, 1); S.occ[i0] = 0;
@@ -137,6 +145,104 @@ parte('d12', () => {
     const c = povo(civ, 17); const k = Di.do(c.f).k; c.S.ores.length = 0; poe(c, 'moedas', 0); for (const q of ['prata', 'cobre']) poe(c, q, 0); delete c.f.din; const tem = [veio(c, 'ouro', 5, 8), veio(c, k, 8, 13)].every(Boolean); const y0 = c.S.day; linhas.length = 0; let anos = 0; const LIM = +process.env.ANOS || 16; for (; anos < LIM && !(c.f.din && c.f.din.n[k] > 0); anos += 2) M.saltar(2);
     const L = linhas.filter(e => e[5] === k && e[3][0] === '@' && e[8] !== 'prova'), q = bad(); ok(`d12 ${civ} sozinho`, tem && !!c.f.din && c.f.din.n[k] > 0 && L.length > 0 && !q.length && M.limpo(), `${c.f.din ? `${G.Moeda.quanto(D.get(c.F, 'moedas'), c.f)} no tesouro, o primeiro lote no ano ${r2(c.f.din.d - y0)}` : `em ${anos} anos, nada: ${Di.frase(c.f)}`}; ${k} tirado do chão: ${r2(L.reduce((s, e) => s + e[6], 0))}; gente ${G.Fac.pop(c.f.id)}${q.length ? ' — ' + q[0].msg : ''}`);
   }
+});
+
+parte('d20', () => {
+  // (a great work with its turn, a house and the mine of a vein the builders walk to, each still asking for stone, the timber in; the planner's
+  // own works out of the way)
+  let chao = null;
+  const cena = (kind, tem) => {
+    for (const semente of chao ? [chao] : [17, 29, 37, 61, 83]) { const c = arma(semente, kind, tem); if (c) { chao = semente; return c; } } return null;
+  };
+  const arma = (semente, kind, tem) => {
+    const c = povo('grego', semente), S = c.S, f = c.f, set = c.set; S.ores.length = 0; for (const k of ['prata', 'cobre', 'moedas']) poe(c, k, 0); delete f.din; if (tem) Di.prova(f).n.prata = 6; G.inSim++;
+    for (const b of [...S.buildings.values()]) if (b.set === set.id && !b.built) V.removeBuilding(b);
+    const gw = V.handFound(set, 'palacio', 'palacio', { R: 40 }), casa = V.handFound(set, 'house', G.Escala.n0('house'), { R: 20 }), gente = [...S.villagers.values()].filter(v => v.set === set.id && v.age >= 18 && v.age < 50).slice(0, 2), o = veio(c, kind, 5, 20, 80, (x, y) => gente.every(v => G.W.canWalk(v.x, v.y, x, y, true))); if (!gw || !casa || !o) { G.inSim--; return null; } const mina = V.addBuilding('mina', o.x, o.y, set.id, false); E.onPlaced(mina);
+    set.vez = 1; set.gw = gw.id; for (const b of [gw, casa, mina]) for (const k in b.need) if (k !== 'stone' && b.need[k] > 0) { D.make(c.F, k, b.need[k], { code: 'prova' }); D.move(c.F, 'o:' + b.id, k, b.need[k], { code: 'prova' }); } G.inSim--;
+    return Object.assign(c, { o, gw, casa, mina, gente, livre: n => { poe(c, 'stone', n); return [gw, casa, mina].map(b => V.stoneFor(b)).join('/'); } });
+  };
+  const c = cena('prata'), pede = c ? [c.gw, c.casa, c.mina].map(b => b.need.stone) : [0, 0, 0]; const tres = c && c.livre(3), dez = c && c.livre(10); if (c) poe(c, 'stone', 0); const maos = c && [c.gw, c.mina].map(b => V.handStone(b, 5)).join('/'), sobra = c && (poe(c, 'stone', 9), V.stoneSpare(c.f.id));
+  const cobre = cena('cobre'), semMina = cobre && cobre.livre(10), rico = cena('prata', true), jaTem = rico && rico.livre(10);
+  ok('d20 a pedra guardada', !!c && pede[0] > 20 && pede[1] > 0 && pede[2] === 4 && tres === '0/0/3' && dez === '6/6/10' && maos === '1/5' && sobra === 0 && semMina === '10/10/10' && jaTem === '10/10/10', `à espera de pedra: ${pede.join(', ')} (a obra grande, a casa, a mina de prata); com 3 no armazém cada uma pode levar ${tres}; com 10, ${dez}; cinco nas mãos do construtor, o armazém vazio: ${maos} (a obra, a mina); para as ruas, de 9: ${sobra}; mina de cobre: ${semMina}; quem já tem dinheiro: ${jaTem}`);
+  // (lived: five of stone in the store and two builders — what each work gets, by the ledger, until the mine has its own)
+  const d = cena('prata'); if (!d) return ok('d20 vivida', false, 'sem chão para a cena'); const S = d.S; poe(d, 'stone', 5); linhas.length = 0; S.time = 0.32; let t = 0;
+  for (; t < 160 && d.mina.need.stone > 0; t++) { for (const v of d.gente) { v.role = 'construtor'; v.job = 0; v.hunger = 10; v.energy = 90; v.sleeping = false; } d.set.vez = 1; d.set.gw = d.gw.id; if (S.time > 0.6) S.time = 0.32; M.viver(0.5); }
+  const foi = b => r2(linhas.filter(e => e[5] === 'stone' && e[4] === 'o:' + b.id).reduce((s, e) => s + e[6], 0)), q = bad();
+  ok('d20 vivida', !(d.mina.need.stone > 0) && foi(d.mina) === 4 && !q.length && M.limpo(), `com 5 de pedra no armazém e dois construtores: a mina de prata recebeu ${foi(d.mina)} em ${r2(t / 2)} s; o palácio, ${foi(d.gw)}; a mina está ${d.mina.built ? 'pronta' : 'a ' + Math.round(d.mina.progress * 100) + '%'}${q.length ? ' ' + JSON.stringify(q[0]) : ''}`);
+  // (the planner's look at a town at its ceiling of works, a tin mine half dug among them: the silver mine is begun all the same — with
+  // everyone housed and fed, and only while the people waits for its money)
+  const e = povo('grego', 17), { f, set } = e, seca = () => { for (const k of ['prata', 'moedas']) poe(e, k, 0); delete f.din; }; e.S.ores.length = 0; seca(); M.saltar(5); seca(); f.stock.food = 400; f.stock.wood = 200; G.inSim++;
+  const teto = V.addBuilding('hut', ...V.findSite(set, 'hut'), set.id, true), povoado = [...e.S.villagers.values()].filter(v => v.set === set.id && v.age >= 16); for (const v of povoado) v.home = teto.id;
+  const estanho = veio(e, 'estanho', 6, 20), meia = estanho && V.addBuilding('mina', estanho.x, estanho.y, set.id, false); if (meia) E.onPlaced(meia); for (let i = 0; i < 9; i++) V.handFound(set, 'house', G.Escala.n0('house'), { R: 30 });
+  const prata = veio(e, 'prata', 6, 20), obras = () => [...e.S.buildings.values()].filter(b => b.set === set.id && !b.built && b.type !== 'ruin').length, antes = obras();
+  const olha = (faz, desfaz) => { faz(); V.planNow(set); desfaz(); return !!(prata && prata.mine); };
+  const semCasa = olha(() => { povoado[0].home = 0; }, () => { povoado[0].home = teto.id; }), fome = olha(() => { f.stock.food = 1; }, () => { f.stock.food = 400; }), comDinheiro = olha(() => { Di.prova(f).n.prata = 6; }, () => { delete f.din; }), ja = olha(() => { }, () => { }), depois = obras(); V.planNow(set); const vez = set.vez || 0; G.inSim--;
+  const diz = b => (b ? 'começou' : 'espera'); ok('d20 a mina começa já', V.pop(set.id) >= 14 && !!meia && antes >= 9 && ja && depois === antes + 1 && vez === 1 && !semCasa && !fome && !comDinheiro, `${V.pop(set.id)} de gente, ${antes} obras abertas${meia ? ' e uma mina de estanho entre elas' : ''}: com alguém sem casa a de prata ${diz(semCasa)}; com fome, ${diz(fome)}; com o dinheiro já feito, ${diz(comDinheiro)}; com todos com casa e pão, ${ja ? 'começou, com a vez' : 'NÃO começou'}`);
+  // (lived, the store empty of stone, every work of that town waiting for nothing else, rock about it and its streets still to lay — the idle
+  // builders' work, never finished —, and nobody else sent to the rock: one of its builders breaks the four, and they go straight to the mine)
+  const m = ja && e.S.buildings.get(prata.mine); if (!m) return; const dois = povoado.filter(v => v.age < 50 && v !== e.v).slice(0, 2), SS = e.S; let pedras = 0; G.inSim++;
+  for (const b of SS.buildings.values()) if (b.set === set.id && !b.built && b.type !== 'ruin') for (const k in b.need) if (k !== 'stone' && b.need[k] > 0) { D.make(e.F, k, b.need[k], { code: 'prova' }); D.move(e.F, 'o:' + b.id, k, b.need[k], { code: 'prova' }); } poe(e, 'stone', 0);
+  for (let r = 6; r <= 18 && pedras < 8; r++) for (let k = 0; k < r * 8 && pedras < 8; k++) { const a = k / (r * 8) * 6.283, x = Math.round(set.cx + Math.cos(a) * r), y = Math.round(set.cy + Math.sin(a) * r), i = y * G.N + x; if (!G.W.inb(x, y) || !G.W.walkable(i) || SS.occ[i] || SS.road[i] || SS.objAt[i] || SS.treeAt[i] || SS.ores.some(o => o.x === x && o.y === y) || !G.W.townReaches(set, x, y)) continue; if (G.Nature.addRock(x + 0.5, y + 0.5, 40)) pedras++; } G.inSim--;
+  const rochas = [...SS.rocks.values()].filter(r => r.stone >= 1 && G.dist(r.x, r.y, set.cx, set.cy) < 22).length; linhas.length = 0; SS.time = 0.32; paz(SS); G.inSim++; for (const i of G.City.streetPlan(set)) SS.road[i] = 0; G.inSim--; for (const v of dois) { v.sleeping = false; if (v.task) G.Vg.endTask(v); } let s = 0; const faz = {};
+  for (; s < 240 && m.need.stone > 0; s++) { for (const v of dois) { v.role = 'construtor'; v.job = 0; v.hunger = 10; v.energy = 90; v.sleeping = false; const q = v.task ? v.task.type : 'nada'; faz[q] = (faz[q] || 0) + 1; } f.stock.food = 400; set.vez = 1; if (f.targets) f.targets.stone = 0; if (SS.time > 0.6) SS.time = 0.32; M.viver(0.5); }
+  const armazem = r2(linhas.filter(x => x[5] === 'stone' && x[3] === e.F).reduce((n, x) => n + x[6], 0)), dela = r2(linhas.filter(x => x[5] === 'stone' && x[4] === 'o:' + m.id).reduce((n, x) => n + x[6], 0)), quem = [...new Set(linhas.filter(x => x[5] === 'stone' && x[4] === 'o:' + m.id).map(x => SS.villagers.get(+x[3].slice(2))))].map(v => (v ? `${v.name}, ${v.role}` : '?')), mal = bad();
+  ok('d20 a pedra que falta quebra-se', rochas >= 4 && dela === 4 && !(m.need.stone > 0) && armazem === 0 && !mal.length && M.limpo(), `armazém sem pedra, ${rochas} rochas à volta, ${obras()} obras à espera só de pedra: a mina de prata recebeu ${dela} em ${r2(s / 2)} s (${quem.join('; ') || 'ninguém'}), ${armazem} do armazém; dois construtores, por olhares: ${Object.entries(faz).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, n]) => k + ' ' + n).join(', ')}${mal.length ? ' ' + JSON.stringify(mal[0]) : ''}`);
+});
+
+parte('d21', () => {
+  // (the lots a town would take now for each thing it builds: a vein put under one of them, and the search asked again and again)
+  const c = povo('romano', 23), { S, f, set } = c; S.ores.length = 0; G.inSim++; const diz = []; let mal = 0, pede = 0;
+  const lote = (t, n) => { set._noSite = {}; return V.findSite(set, t, undefined, n); }, sobre = (o, p, w) => o.x >= p[0] && o.x < p[0] + w && o.y >= p[1] && o.y < p[1] + w;
+  for (const [t, n] of [['house'], ['farm'], ['storehouse'], ['temple'], ['temple', G.Escala.steps('temple').map(q => q.n).find(q => q > G.BDEF.temple.w)]]) {
+    const w = n || G.BDEF[t].w; S.ores.length = 0; const p = lote(t, n); if (!p) { mal++; diz.push(`${t} ${w}: sem lote`); continue; }
+    const o = { id: S.nextId++, x: p[0] + ((w - 1) >> 1), y: p[1] + ((w - 1) >> 1), kind: 'prata', amt: 80, max: 80, mine: 0 }; S.ores.push(o); let em = 0, nada = 0; for (let k = 0; k < 8; k++) { const q = lote(t, n); pede++; if (!q) nada++; else if (sobre(o, q, w)) em++; } if (em || nada) mal++; diz.push(`${t} de ${w} ${em} de 8${nada ? ` (${nada} sem lote)` : ''}`);
+  }
+  // (and the field a capital keeps for its great work; a vein with nothing more to give bars no lot)
+  let campo = null; S.ores.length = 0; for (let y = 4; y < G.N - 12 && !campo; y++) for (let x = 4; x < G.N - 12; x++) if (V.resFits(set, 'maravilha', x, y, 6)) { campo = [x, y]; break; }
+  const oc = campo && { id: S.nextId++, x: campo[0] + 2, y: campo[1] + 3, kind: 'prata', amt: 80, max: 80, mine: 0 }; if (oc) S.ores.push(oc); const guarda = campo && V.resFits(set, 'maravilha', campo[0], campo[1], 6); if (oc) oc.amt = 0; const gasto = campo && V.resFits(set, 'maravilha', campo[0], campo[1], 6); G.inSim--;
+  ok('d21 um veio não é lote', !mal && !!campo && guarda === false && gasto === true, `em ${pede} buscas, lotes em cima do veio de prata: ${diz.join('; ')}; o campo de uma obra grande com o veio dentro ${guarda ? 'escolhe-se' : 'não se escolhe'}, e com ele esgotado ${gasto ? 'escolhe-se' : 'não'}`);
+  // (two veins, the nearer on ground where crocodiles live: the mine is begun on the other. A lion gone by, whose own ground is elsewhere, moves
+  // nothing; a deer nobody dreads, neither; and with beasts on both, the money is worth the fear: the one with fewer)
+  const d = povo('grego', 17), Sd = d.S; Sd.ores.length = 0; for (const k of ['prata', 'moedas']) poe(d, k, 0); delete d.f.din; const a = veio(d, 'prata', 6, 14), z = a && veio(d, 'prata', 8, 22, 80, (x, y) => G.dist(x, y, a.x + 0.5, a.y + 0.5) > 11 && G.dist(x, y, d.set.cx, d.set.cy) < G.dist(a.x, a.y, d.set.cx, d.set.cy) + 5);
+  const bicho = (kind, o, r, hx, hy) => { const q = G.Animals.spawn(kind, o.x + 0.5 + r, o.y + 0.5, { age: G.Animals.DEF[kind].life * 0.5, grown: 1, hunger: 0 }); q.hx = hx === undefined ? q.x : hx; q.hy = hy === undefined ? q.y : hy; return q; }, fora = L => { for (const q of L) G.Animals.remove(q); }, rio = (o, n) => Array.from({ length: n }, (_, i) => bicho('croc', o, i - 1));
+  G.inSim++; const qual = L => { const o = z && E.cashVein(d.set, d.f); fora(L || []); return o === a ? 'o mais perto' : o === z ? 'o outro' : 'nenhum'; };
+  const R = z ? [qual(), qual(rio(a, 3)), qual([bicho('lion', a, 1, a.x + 40, a.y + 40)]), qual([bicho('deer', a, 1), bicho('deer', a, 2)]), qual([...rio(a, 3), bicho('lion', z, 1)]), qual([bicho('croc', a, 1), ...rio(z, 3)])] : []; G.inSim--;
+  ok('d21 o chão das feras', R.join() === 'o mais perto,o outro,o mais perto,o mais perto,o outro,o mais perto', z ? `dois veios de prata, um ${r2(G.dist(z.x, z.y, d.set.cx, d.set.cy) - G.dist(a.x, a.y, d.set.cx, d.set.cy))} casas mais longe; sem feras abre-se ${R[0]}; com três crocodilos a viver no mais perto, ${R[1]}; com um leão que só ali passa, ${R[2]}; com dois veados, ${R[3]}; três crocodilos no mais perto e um leão no outro, ${R[4]}; um no mais perto e três no outro, ${R[5]}` : 'sem chão para os dois veios');
+  // (a town whose nets ask for every hand it has, no woodcutter nor forager to spare: the mine of the awaited money calls one of them, and one
+  // only; a hungry town, or one whose people has its money, sends him back to his own trade)
+  const h = povo('romano', 29), fh = h.f, sh = h.set; h.S.ores.length = 0; for (const k of ['prata', 'moedas']) poe(h, k, 0); delete fh.din; const vh = veio(h, 'prata', 5, 16); G.inSim++; const mh = vh && V.addBuilding('mina', vh.x, vh.y, sh.id, true); if (mh) E.onPlaced(mh); h.S.clock += 2;
+  const dem = E.demand; let maos = 0; E.demand = (s, f, A) => ({ mineiro: maos, pescador: A }); const gente = [...h.S.villagers.values()].filter(v => v.set === sh.id && v.age >= 16 && v.age < 62); for (const v of gente) { v.role = null; v.job = 0; }
+  const n = r => gente.filter(v => v.role === r).length, reparte = (quer, comida, tem) => { maos = quer; fh.stock.food = comida; if (tem) Di.prova(fh).n.prata = 6; else delete fh.din; const l = V.tradeLog.length; for (let i = 0; i < 6; i++) V.forceUpdate(); return { m: n('mineiro'), p: n('pescador'), L: V.tradeLog.slice(l).map(e => `${e.from || 'sem ofício'} → ${e.to} (${e.why})`).join(', ') }; };
+  const antes = reparte(0, 400), espera = reparte(2, 400), quem = gente.find(v => v.role === 'mineiro'), faminta = reparte(2, 3), outra = reparte(2, 400), rica = reparte(2, 400, true); E.demand = dem; G.inSim--;
+  const chama = 'pescador → mineiro (mina)', volta = 'mineiro → pescador (volta)';
+  ok('d21 a primeira mão', !!mh && antes.p >= 6 && antes.m === 0 && espera.m === 1 && espera.L === chama && faminta.m === 0 && faminta.L === volta && outra.L === chama && rica.m === 0 && rica.L === volta && !!quem && !quem.roleBack, `${gente.length} adultos, ${antes.p} nas redes e nenhum a sobrar; com a mina de prata do povo que espera o seu dinheiro: ${espera.L || 'ninguém'}; com fome: ${faminta.L || 'ninguém'}; outra vez com pão: ${outra.L || 'ninguém'}; com o dinheiro já feito: ${rica.L || 'ninguém'}`);
+});
+
+parte('d22', () => {
+  // (a town of a score: eight houses, a temple and a half-dug silver mine under way, its works at their ceiling; everyone housed and fed)
+  const casas = ['coletoria', 'forja', 'workshop', 'mercado', 'storehouse'];
+  const c = povo('romano', 17), { S, f, set } = c; S.ores.length = 0; const seca = () => { for (const q of ['prata', 'cobre', 'cacau', 'moedas']) poe(c, q, 0); delete f.din; }; seca(); M.saltar(5); seca(); G.inSim++;
+  const semTeto = () => { for (const b of [...S.buildings.values()]) if (b.set === set.id && (casas.includes(b.type) || !b.built)) V.removeBuilding(b); }; semTeto(); const pao = () => { f.stock.food = 400; f.stock.wood = 60; f.stock.stone = 30; }; pao();
+  const lar = V.addBuilding('hut', ...V.findSite(set, 'hut'), set.id, true), abriga = () => { for (const v of S.villagers.values()) if (v.set === set.id) v.home = lar.id; }; abriga();
+  let mina, templo; const obras = () => { semTeto(); S.ores.length = 0; const o = veio(c, 'prata', 6, 20); mina = o && V.addBuilding('mina', o.x, o.y, set.id, false); if (mina) E.onPlaced(mina); for (let i = 0; i < 8; i++) V.handFound(set, 'house', G.Escala.n0('house'), { R: 30 }); templo = V.handFound(set, 'temple', G.Escala.n0('temple'), { R: 30 }); }; obras();
+  const abertas = () => [...S.buildings.values()].filter(b => b.set === set.id && !b.built && b.type !== 'ruin'), n0 = abertas().length;
+  // (what the planner's look begins: read, and taken away again unless it stays)
+  const olha = fica => { pao(); const L0 = new Set(S.buildings.keys()); V.planNow(set); const L = [...S.buildings.values()].filter(b => !L0.has(b.id)); if (!fica) for (const b of L) V.removeBuilding(b); return L; }, diz = L => L.map(b => b.type).join(', ') || 'nada';
+  const pop = V.pop(set.id), sem = diz(olha()); poe(c, 'prata', 8); poe(c, 'moedas', 5); const outros = Di.frase(f); poe(c, 'moedas', 0); const frase = Di.frase(f), alguem = [...S.villagers.values()].find(v => v.set === set.id && v.age >= 18); alguem.home = 0; const semCasa = diz(olha()); abriga();
+  f.civ = 'egipcio'; poe(c, 'prata', 0); poe(c, 'cobre', 8); const eg = diz(olha()), fe = Di.frase(f); f.civ = 'romano'; poe(c, 'cobre', 0); poe(c, 'prata', 8);
+  const R = olha(true), of = R[0]; V.planNow(set); pao(); const v1 = set.vez || 0, quem = !!of && V.cashWork(set.id) === of, falta = of ? of.need.stone || 0 : 0, guarda = of && [of, templo, mina].map(b => V.stoneFor(b)).join('/'), pri = of ? [of, templo, mina].map(b => V.workPri(b)) : [];
+  // (its silver gone, the mine has the turn back; the workshop up, or the money made, nobody has it)
+  poe(c, 'prata', 0); const volta = V.cashWork(set.id) === mina; poe(c, 'prata', 8); let pronta = 1, casa = null, rica = '', dela = 1; if (of) { V.completeBuilding(of); pronta = V.cashWork(set.id); casa = Di.casa(f); V.removeBuilding(of); Di.prova(f).n.prata = 6; rica = diz(olha()); dela = V.cashWork(set.id); delete f.din; }
+  ok('d22 o teto do dinheiro', pop >= 14 && n0 >= 10 && sem === 'nada' && semCasa === 'nada' && diz(R) === 'workshop' && eg === 'storehouse' && v1 === 1 && quem && falta >= 8 && guarda === `30/${30 - falta}/${30 - falta}` && pri[0] < -V.GREAT_PRI && !pri[1] && !pri[2] && volta && !pronta && !!casa && casa.type === 'workshop' && rica === 'nada' && !dela && /já tem prata, mas não há oficina nem forja/.test(frase) && /de outros povos, mas ainda não a sua, porque não há oficina/.test(outros) && /já tem cobre, mas não há armazém nem mercado/.test(fe),
+    `${pop} de gente, ${n0} obras abertas e uma mina de prata entre elas; sem prata começa ${sem}; com oito de prata e casa nenhuma onde a bater, ${diz(R)}${v1 ? ', com a vez' : ''}; com alguém sem casa, ${semCasa}; o Egito com oito de cobre, ${eg}; a oficina pede ${falta} de pedra, e de 30 ela, o templo e a mina podem levar ${guarda}; sem a prata a vez ${volta ? 'volta à mina' : 'NÃO volta'}; com a oficina em pé, ${pronta ? 'alguém a tem' : 'ninguém a tem'}; com o dinheiro já feito começa ${rica}; «${frase}»`);
+  // (lived by the leap, the store empty of stone and rock about the town; no pottery: a wait for bricks is another matter, D-075. Three years at the
+  // most, a year being one day of work: fifty-two loads by hand, and the batch is made in a morning. The one builder of a town of seventeen, on
+  // the tree joined to the trunk, had the roof up on the second evening)
+  casas.push('olaria'); obras(); seca(); poe(c, 'prata', 8); pao(); f.stock.stone = 0; let pedras = 0;
+  for (let r = 6; r <= 18 && pedras < 8; r++) for (let k = 0; k < r * 8 && pedras < 8; k++) { const a = k / (r * 8) * 6.283, x = Math.round(set.cx + Math.cos(a) * r), y = Math.round(set.cy + Math.sin(a) * r), i = y * G.N + x; if (!G.W.inb(x, y) || !G.W.walkable(i) || S.occ[i] || S.road[i] || S.objAt[i] || S.treeAt[i] || S.ores.some(o => o.x === x && o.y === y) || !G.W.townReaches(set, x, y)) continue; if (G.Nature.addRock(x + 0.5, y + 0.5, 40)) pedras++; } G.inSim--;
+  linhas.length = 0; let ano = 0, passos = 0; for (; ano < 3 && !f.din; ano++) M.saltar(1, () => { if (!f.din) passos++; paz(S); f.stock.food = Math.max(f.stock.food, 200); });
+  const L = linhas.filter(x => x[5] === 'moedas' && x[8] === 'cunhagem').reduce((n, x) => n + x[6], 0), oc = [...S.buildings.values()].find(b => b.type === 'workshop'), q = bad();
+  ok('d22 vivido', !!f.din && f.din.n.prata === L && L >= 6 && !!oc && oc.built && !q.length && M.limpo(), `armazém sem pedra e ${pedras} rochas à volta: ${oc ? 'a oficina ' + (oc.built ? 'em pé' : 'a ' + Math.round(oc.progress * 100) + ' %') : 'nenhuma oficina'}, ${f.din ? `o primeiro lote ao fim de ${r2(passos / 200)} anos, ${L} denários` : `nenhum denário em ${ano} anos`}${q.length ? ' ' + JSON.stringify(q[0]) : ''}`);
 });
 
 parte('d13', () => {

@@ -211,10 +211,13 @@ for (const a of ACTS) a.harvested = HARV.filter(h => h.def === a.def && h.act ==
 const ANIM = A.ANIM; const ANIMACTS = new Set(Object.values(ANIM).map(g => g.act));
 const fail = { a: [], b: [] }, gap = { c: [], d: [], e: [], e2: [] };
 // (a) the gesture of every offer — in the code and gathered — and of every step is one of G.Act.ANIM; an act a step shows
-// by name is one some gesture of G.Act.ANIM shows
+// by name is one some gesture of G.Act.ANIM shows, or one of the acts that live outside the activities' gestures — the
+// tavern's night: the dance, the toast, who is put out… —, and then it answers for itself: a pose in the 3D, and its line in
+// the table of the sounds, G.Audio.ATO, a sound or a silence said (T-2436)
+const byName = new Set(), soundOf = k => { const L = G.Audio && G.Audio.ATO && G.Audio.ATO[k]; return typeof L === 'function' || !!(L && (L.s || L.por)); };
 for (const a of ACTS) for (const o of a.offersInCode.concat(a.harvested)) if (!o.anim || !ANIM[o.anim]) fail.a.push(`a oferta ${a.def}.${o.act || a.act} usa o gesto «${o.anim || '(nenhum)'}», que não está em G.Act.ANIM`);
 for (const h of HARV) if (!ACTS.some(a => a.def === h.def && a.act === h.act)) fail.a.push(`a oferta colhida ${h.def}.${h.act} não tem ato na definição`);
-for (const st of STEPS) { for (const k of st.f.anims) if (!ANIM[k]) fail.a.push(`o passo «${st.type}» (${st.file}) usa o gesto «${k}», que não está em G.Act.ANIM`); for (const k of st.f.acts) if (!ANIMACTS.has(k)) fail.a.push(`o passo «${st.type}» (${st.file}) mostra o ato «${k}», que nenhum gesto de G.Act.ANIM tem`); }
+for (const st of STEPS) { for (const k of st.f.anims) if (!ANIM[k]) fail.a.push(`o passo «${st.type}» (${st.file}) usa o gesto «${k}», que não está em G.Act.ANIM`); for (const k of st.f.acts) if (!ANIMACTS.has(k)) { const p = poseOf(k), som = soundOf(k), f = [p.ok ? '' : 'pose no 3D', som ? '' : 'linha na tabela dos sons (G.Audio.ATO)'].filter(Boolean); if (f.length) fail.a.push(`o passo «${st.type}» (${st.file}) mostra o ato «${k}», que nenhum gesto de G.Act.ANIM tem, e sem ${f.join(' nem ')}`); else byName.add(k); } }
 // (b) every act of G.Act.ANIM has a pose in the 3D: for the world's people (and, held while walking, walking), and for the
 // body (the state Interact.GEST gives it is one the 3D has)
 const POSES = {};
@@ -242,6 +245,8 @@ for (const st of STEPS) for (const k of st.f.anims) use(k, `passo ${st.type}`);
     const vp = /I\.add\(\{\s*id:\s*'peixe'/.exec(is);
     if (vp) { const b = bodyAt(is, vp.index); if (through(is, b)) for (const m of b.matchAll(/G\.Pesca\.(?:castDur|gesture)\([^)]*?'(\w+)'\)/g)) if (ways.has(m[1])) use(ways.get(m[1]), 'verbo peixe (o lance das mãos: G.Pesca.castDur)'); }
   } }
+// (a step that shows an act by its own name — v.act = 'danca' — plays the gesture that has it, when one gesture alone has it: T-2436)
+{ const by = new Map(); for (const k of Object.keys(ANIM)) { const a = ANIM[k].act; if (a) by.set(a, by.has(a) ? '' : k); } for (const st of STEPS) for (const a of st.f.acts) { const k = by.get(a); if (k) use(k, `passo ${st.type}`); } }
 for (const k of Object.keys(ANIM)) if (!USED.has(k)) gap.c.push(k);
 // (d) the acts of a definition with no offer and no step of the world's people (a step that writes the same in the ledger, or
 // plays the same gesture, is the same act done by someone of the world)

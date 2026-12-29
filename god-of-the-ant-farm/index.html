@@ -4,10 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>God of the Ant Farm</title>
+  <meta name="claude:search" content="Jogo de simulação em 3D: um mundo inteiro de povos antigos que nascem, trabalham, constroem, namoram e brigam sozinhos. Quem joga olha de cima, como um deus, ou desce ao corpo de qualquer pessoa e vive a vida dela. Abre com seis salas do trono, e cada trono é uma porta para o palácio de um povo: romanos, gregos, egípcios, astecas, nórdicos e as primeiras cidades.">
   <meta name="description" content="Um pequeno ecossistema vivo numa ilha. Observe, ajude — ou lembre-os de quem é o deus deles.">
+  <!-- (where one hall is seen at a time, each opening begins with the people that comes after the last one's: that hall's picture is asked for here, as soon as it is known whose) -->
+  <script>
+    (function (P, m, k, l) {
+      try { if (m('(max-aspect-ratio: 1/1)')) k = (P.indexOf(localStorage.getItem('gotaf-abertura')) + 1) % P.length; } catch (e) { k = 0; }
+      if (!k) return; l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp'; l.setAttribute('fetchpriority', 'high'); l.onload = function () { l.dataset.v = 1; };
+      l.href = 'capa/' + (m('(max-width: 599.98px), (max-height: 599.98px)') ? 'alta/' : 'larga/') + P[k] + '-noite.webp'; document.head.appendChild(l);
+    })(['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico'], function (q) { return matchMedia(q).matches; }, 0, document.createElement('link'));
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <!-- the first hall of the opening (js/abertura.js asks for the others), before the game's own files. It stands here, and as a picture, because the browser asks for what comes after
+       a picture with less haste: without it the three hundred files went first, and the opening's other pictures after them all (L-2319ah) -->
+  <picture id="ab-primeira" hidden><source media="(max-width: 599.98px), (max-height: 599.98px)" srcset="capa/alta/grego-noite.webp"><img src="capa/larga/grego-noite.webp" fetchpriority="high" alt=""></picture>
   <canvas id="game"></canvas>
 
   <!-- ================= HUD ================= -->
@@ -84,25 +96,39 @@
     <div class="skip">clique para pular</div>
   </div>
 
-  <!-- ================= MAIN MENU ================= -->
+  <!-- ================= A ABERTURA (js/abertura.js, D-1079) ================= -->
+  <!-- the name of the game and its three sentences are the owner's: they are written here, and nowhere else -->
   <div id="menu">
-    <div class="menu-inner">
-      <div class="crest"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="11" fill="currentColor"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M32 6v9M32 49v9M6 32h9M49 32h9M13.6 13.6l6.4 6.4M44 44l6.4 6.4M13.6 50.4l6.4-6.4M44 20l6.4-6.4"/></g></svg></div>
-      <h1>GOD OF THE<br><span>ANT FARM</span></h1>
-      <p class="subtitle">Watch them live. Help them prosper. Or remind them who their god is.</p>
-      <div class="menu-btns">
-        <button id="btn-new" class="primary">NEW WORLD</button>
-        <button id="btn-continue">CONTINUE<small id="continue-info"></small></button>
-        <button id="btn-ready">MUNDOS PRONTOS<small>cidades, guerra mundial, mil anos</small></button>
-        <button id="btn-howto">HOW TO PLAY</button>
-      </div>
-      <p class="foot">Ilhas, continentes e arquipélagos gerados proceduralmente · vários povos, reinos e guerras · tudo salvo no seu navegador</p>
+    <h1><span>GOD OF THE </span><span>ANT FARM</span></h1>
+    <p class="ab-frase">Watch them live. Help them prosper. Or remind them who their god is.</p>
+    <nav class="ab-menu" aria-label="Menu principal">
+      <button id="btn-new" class="ab-luz"><span>Novo mundo</span></button>
+      <button id="btn-continue"><span>Continuar</span><small id="continue-info"></small></button>
+      <button id="btn-ready"><span>Mundos prontos</span></button>
+      <button id="btn-howto"><span>Como se joga</span></button>
+    </nav>
+  </div>
+  <!-- (right after #menu: whoever hides the menu hides the halls too, css/style.css) -->
+  <div id="abertura" role="group" aria-label="Seis tronos: cada um é a porta de um palácio">
+    <div class="ab-salas">
+      <button class="ab-sala" data-povo="grego" aria-label="Entrar no palácio grego"><b>Gregos</b></button>
+      <button class="ab-sala" data-povo="egipcio" aria-label="Entrar no palácio egípcio"><b>Egípcios</b></button>
+      <button class="ab-sala" data-povo="romano" aria-label="Entrar no palácio romano"><b>Romanos</b></button>
+      <button class="ab-sala" data-povo="asteca" aria-label="Entrar no palácio asteca"><b>Astecas</b></button>
+      <button class="ab-sala" data-povo="nordico" aria-label="Entrar no salão nórdico"><b>Nórdicos</b></button>
+      <button class="ab-sala" data-povo="classico" aria-label="Entrar no palácio das primeiras cidades"><b>Primeiras cidades</b></button>
     </div>
   </div>
+  <script src="js/capa.js"></script>
+  <script src="js/abertura.js"></script>
 
   <!-- ================= MODAL ================= -->
   <div id="modal-bg" class="hidden"><div id="modal" class="panel"></div></div>
 
+  <!-- the game's own files, thirty-five megabytes, in their order. They wait in here, where nobody reads them, for the few lines after them to call them. On its own the page calls them
+       at once, and its load waits for them, as ever. Inside another page (the owner plays it there), whoever holds the frame shows nothing before the load: so the load is the page's own,
+       with the first hall in it, and the game comes behind the picture (L-2319ba) -->
+  <template id="ab-jogo">
   <script src="js/util.js"></script>
   <script src="js/civs.js"></script>
   <script src="js/world.js"></script>
@@ -189,6 +215,7 @@
   <script src="js/dinheiro.js"></script>
   <script src="js/moeda.js"></script>
   <script src="js/cunho.js"></script>
+  <script src="js/cunho-vivo.js"></script>
   <script src="js/bolsa.js"></script>
   <script src="js/act-compras.js"></script>
   <script src="js/act-pesca.js"></script>
@@ -306,6 +333,7 @@
   <script src="js/cinema.js"></script>
   <script src="js/photo.js"></script>
   <script src="js/timeskip.js"></script>
+  <script src="js/mala.js"></script>
   <script src="js/ready.js"></script>
   <script src="js/main.js"></script>
   <script src="js/devmode.js"></script>
@@ -379,6 +407,7 @@
   <script src="js/sala-classico.js"></script>
   <script src="js/sala-classico-fora.js"></script>
   <script src="js/sala-classico-templo.js"></script>
+  <script src="js/sala-classico-corte.js"></script>
   <!-- 22: os canais do rosto — a palavra entre a animação (22c) e o corpo (22a); puro -->
   <script src="js/rosto.js"></script>
   <script src="js/bodymesh.js"></script>
@@ -499,5 +528,13 @@
   <!-- the tour of the palaces: the bar that steps from one to the next, the place one stands to see each room from, the film (D-1241) -->
   <script src="js/passeio.js"></script>
   <script src="js/medida.js"></script>
+  </template>
+  <script>
+    (function (L, dentro, pagina, jogo) {
+      function sobe() { if (pagina && jogo) dispatchEvent(new Event('jogo')); } // (js/main.js begins the game on this: the page and all its files are there)
+      function vem() { L.forEach(function (f, i) { var e = document.createElement('script'); e.src = f; e.async = false; if (i === L.length - 1) e.onload = e.onerror = function () { jogo = 1; sobe(); }; document.body.appendChild(e); }); }
+      addEventListener('load', function () { pagina = 1; if (dentro) setTimeout(vem, 250); else sobe(); }); if (!dentro) vem(); // (a breath: the hall is painted, and whoever holds the frame hears that the page is there, before three hundred files want the thread)
+    })([].map.call(document.getElementById('ab-jogo').content.querySelectorAll('script'), function (s) { return s.getAttribute('src'); }), window.parent !== window, 0, 0);
+  </script>
 </body>
 </html>

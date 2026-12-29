@@ -481,11 +481,12 @@
   }
   // windows: by how much the people opens to the street; never in a party wall, never into the annex
   const WORLD = { S: { frente: 4, fundo: 1, direita: 2, esquerda: 8 }, N: { frente: 1, fundo: 4, direita: 8, esquerda: 2 }, E: { frente: 2, fundo: 8, direita: 1, esquerda: 4 }, W: { frente: 8, fundo: 2, direita: 4, esquerda: 1 } };
+  // (a wall no window opens in: a party wall, the side an annex leans against — asked by P.janelas too, int-quadro.js)
+  const cega = (P, k) => !!(P.rec.pw & WORLD[P.rec.s][k]) || !!(P.annex.length && ((k === 'esquerda' && P.shell.r[0] > 0.6) || (k === 'direita' && P.shell.r[2] < P.L - 0.6)));
   function windows(P, round) {
-    if (round || !P.outer) return; const rec = P.rec; const tr = P.tr;
+    if (round || !P.outer) return; const tr = P.tr;
     for (const O of P.outers || [P.outer]) for (const k of ['frente', 'fundo', 'esquerda', 'direita']) {
-      const id = O && O[k]; if (id === undefined || (rec.pw & WORLD[rec.s][k])) continue;
-      if (P.annex.length && ((k === 'esquerda' && P.shell.r[0] > 0.6) || (k === 'direita' && P.shell.r[2] < P.L - 0.6))) continue;
+      const id = O && O[k]; if (id === undefined || cega(P, k)) continue;
       const len = P.wlen(id); const n = Math.max(0, Math.floor(len / 2.4 + tr.win * (k === 'frente' ? 1.2 : 0.8) - 0.3 + P.rnd() * 0.6));
       for (let q = 0; q < n; q++) {
         const at = len * (q + 0.5) / n + P.rr(-0.2, 0.2); const ww = tr.win < 0.35 ? 0.45 : P.rr(0.55, 0.8); const sill = tr.win < 0.35 ? 1.55 : P.rr(0.85, 1.05);
@@ -747,7 +748,7 @@
   const roofFits = rec => { if (!LISTS[rec.t]) return true; const tr = In.TRAD[rec.c] || In.TRAD.classico || {}; const top = topOf((rec.f || '').split('.')[1] || '');
     return top === 'jirau' ? pitched(rec, tr) : top === 'terraco' || top === 'quarto' ? !pitched(rec, tr) : true; };
   // (what the other recipes — the block round a court, the buildings of work — lay out with)
-  In.HOME = { ladderAt, sideLadders, loft, porao, terrace, windows, roofOf, pitched, wet, flatOK, cellarOK, touches, roomHolding, ptInR, parseV, NUM, TOPN, rowOf, roofFits };
+  In.HOME = { ladderAt, sideLadders, loft, porao, terrace, windows, cega, roofOf, pitched, wet, flatOK, cellarOK, touches, roomHolding, ptInR, parseV, NUM, TOPN, rowOf, roofFits };
 
   // ------------------------------ the inn: the tavern's bigger steps (taverna 3, hospedaria 4; D-106, D-720) ------------------------------
   // The taverna of 12 m and the hospedaria of 16 are laid out by the tavern's own grammar (int-trabalho.js, «the tavern»: the

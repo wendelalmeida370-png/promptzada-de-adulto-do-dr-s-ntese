@@ -187,6 +187,65 @@ segunda faixa, com cabeças de touro e escudos de oito, 5,9–7,2; os discos de 
 veios e luz por dentro), `ondas-fresco`, `quadros` (o chão: dezesseis padrões), `teto-espiral`. **Murais:** `lirios` (7,0 × 3,8), `procissao` (7,0 × 3,8),
 `polvo` (1,8 × 1,8), `golfinhos` (3,6 × 1,8), `palmeira` (3,0 × 3,6).
 
+**As salas vividas — a festa, «a sala das mil taças»** (o grupo «corte»: `js/nobre-classico-corte.js`; a oficina, `arte/nobre/povos/classico_festa.py`,
+com a bancada em `classico_festa_mao.py` e a parede em `classico_festa_tacas.py`). Tudo desenhado **vazio**: o que há em cada coisa é do mundo, pelas
+âncoras. Medidas em metros, largura × altura × fundo; a frente olha para +z, o pé em y = 0. Âncoras: `apoio` = um tampo [x, y, z, largura, fundo];
+`nicho` = um vão [x, y do chão dele, z, largura, altura, fundo]; `fila` = uma prateleira inteira [x, y, z, largura, fundo]; `assento`.
+
+| peça | medida | âncoras | onde |
+|---|---|---|---|
+| ● `parede-tacas` | 2,40 × 2,91 × 0,35 | `nicho1` a `nicho16` (de baixo para cima, da esquerda para a direita; as seis fileiras de baixo), `fila1` a `fila3` (y 0,10 · 0,45 · 0,77; 2,245 de largura) e `fila4` a `fila6` (y 1,07 · 1,355 · 1,625; 1,2225 de largura, com o meio em x = −0,511) | o herói: a peça da planta, encostada à parede do fundo, vista da outra sala pelo vão largo. Dez fileiras; o `nicho12` [0,65; 1,07; 0,045; 0,60; 0,60; 0,18] é a gruta do polvo: fica livre |
+| `asa-tacas`, `asa-tacas-b` | 0,65 (de meio a meio de coluna) × 2,91 × 0,12 | — | um vão da mesma parede, raso, com as taças em relevo: põem-se à vez, quantos couberem de cada lado da peça |
+| `pilar-tacas` · `canto-tacas` | 0,11 × 2,80 × 0,12 · 0,19 × 2,91 × 0,11 | — | a coluna entre dois vãos (o pé assenta a 0,10) · a pilastra da murta, no canto da sala |
+| `mesa-banquete` | 0,99 × 0,50 × 0,69 | `apoio1` [0; 0,493; 0; 0,62; 0,42] | no meio de quatro banquinhos |
+| `banquinho` + `banquinho-almofada` | 0,37 × 0,45 × 0,40 | `assento` a 0,427; com a almofada, a 0,470 | a almofada, na mesma origem, **só com** `S.tem('la')` |
+| `aparador-tacas` | 1,40 × 1,07 × 0,45 (o tampo a 0,78) | `apoio1` [0; 0,78; 0,085; 0,42; 0,34], `nicho1` e `nicho2` [∓0,43; 0,653; 0,065; 0,18; 0,30; 0,18] | os dois nichos são os poços do tampo: uma jarra em cada um, metida até ao bojo |
+| `estrado-musico` | 1,60 × 0,70 × 1,20 (o estrado, 0,25) | `assento` [0; 0,677; -0,36], `apoio1` [0; 0,25; 0,20; 1,30; 0,60] | o canto do músico; o banquinho dele é da peça |
+| `cadeira` · `banco` | 0,50 × 0,90 × 0,51 · 1,10 × 0,45 × 0,36 | `assento` a 0,443 · `assento` e `apoio1` a 0,45 | o resto da casa |
+| `esteira-comer` | 0,83 × 0,03 × 0,83 | `apoio1` [0; 0,021; 0; 0,72; 0,72] | no chão, onde se come |
+| `tear` + `tear-pano` | 1,32 × 1,60 × 0,80 | — | o pano, os fios e os pesos, na mesma origem, **só com** `S.tem('la')`; sem lã, o tear fica armado e nu |
+| `taca` · `copinho` · `pilha-copinhos` | 0,23 × 0,18 × 0,17 · ⌀ 0,09 × 0,07 · ⌀ 0,09 × 0,12 | — | a taça do polvo; o copinho molhado de vermelho; cinco deles, um dentro do outro (fileiras 1 a 5) |
+| `jarra` · `rhyton` · `prato` | 0,17 × 0,30 × 0,21 · 0,21 × 0,24 × 0,21 · ⌀ 0,26 × 0,04 | — | a jarra dos juncos, com o bico para +z; a cabeça de touro (ouro: só com `S.precioso`); o prato da roseta |
+
+**A parede inteira.** A peça da planta fica onde a planta a pôs; de cada lado dela, até ao canto ou até à moldura de uma porta, vão os vãos rasos que couberem, uma coluna entre dois e a
+pilastra no canto (`muralha`, na receita). O passo é 0,65 m, de meio a meio de coluna; a cornija de todas fica a 2,912, e é ela que leva o friso da sala. As quatro peças novas têm o z 0 na
+face da parede e a mesma pintura. **Nada se estica: uma parede mais larga leva mais vãos.** A `parede-tacas` e o `aparador-tacas` guardam 6,5 cm entre as costas e o reboco, para as faixas e as lajes da sala passarem por trás.
+
+**A parede vestida.** Mesmo vazia a parede está cheia: em cada fundo há quatro taças pintadas por vão (seis no grande), e outras atrás delas, no escuro. O que se põe à frente é pouco e do mundo.
+As medidas que cabem (contadas nas caixas das peças, do meio de cada vão; x em metros):
+
+| fileira | o vão livre | nos dois vãos de 0,5725 | no vão grande, de 0,945 |
+|---|---|---|---|
+| 1 | 0,264 debaixo da beira (0,30 atrás dela) × 0,253 de fundo | três jarras, em −0,19 · 0 · 0,19, atrás da beira | quatro, em ±0,12 e ±0,36: jarras e cabeças de touro à vez |
+| 2 | 0,234 (0,27) × 0,253 | duas cabeças de touro, em ±0,143 | quatro, em ±0,12 e ±0,36 |
+| 3 | 0,214 (0,25) × 0,183 | duas taças do polvo, em ±0,14, as asas de viés (ry ±0,4) | três, em −0,30 · 0 · 0,30 |
+| 4 | 0,199 (0,235) × 0,183 | duas taças, ou quatro copinhos a cada 0,143 | a gruta |
+| 5 | 0,184 (0,22) × 0,183 | quatro `pilha-copinhos`, a cada 0,143, com uma falha | a gruta |
+| 6 | 0,174 (0,21) × 0,183 | quatro copinhos, a cada 0,143, em duas linhas (z +0,03 e −0,04 do meio do nicho) | a gruta |
+
+As fileiras 7 a 10 não têm âncora: estão acima da mão e são só pintura e relevo. Cada coisa foge até 4 mm do seu lugar e vira-se como calhar; um pouco menos do que cabe, e nenhuma igual à vizinha.
+
+**O palácio vivido, o Estado e o aposento** (`arte/nobre/povos/classico_estado.py` → `js/nobre-classico-corte-3.js`, o grupo «corte»; largura × fundo × altura; a origem no chão, no meio, a frente
+para +z). Toda peça vai **vazia**: o que há nela é do mundo, pelas âncoras. O que se deita numa cama é um modelo à parte (`-roupa`), na mesma origem, e só com `S.tem('la')`; sem ela, a cama
+mostra o seu lastro de junco trançado. Nada se estica, a não ser onde diz «cortada». O fundo das três que são abertas (`estante-arquivo`, `estante-tesouro`, `oratorio`) fica a 7 cm das suas costas: as faixas e as lajes da parede, que saem até 7, passam por trás (a planta deixa ainda meio centímetro).
+
+| peça | medida | âncoras | onde |
+|---|---|---|---|
+| ● `estante-arquivo` + `tabletes-prateleira` | 1,60 × 0,47 × 2,10 | `nicho1` a `nicho9` (três fileiras de três, de baixo para cima, da esquerda para a direita; y é o lábio da tábua inclinada), `apoio1`, `apoio2` (o alto) | o herói do gabinete; as tabuinhas põem-se em (x do nicho, y do nicho, z 0 da peça): a inclinação já é delas. **As tábuas caem 26,4° para a frente** (17 cm em 34,5): o que se deitasse direito no chão do nicho ficava 8 cm enterrado no meio dele — ali só entra uma `tabletes-prateleira` por nicho |
+| ● `cofre` | 0,70 × 0,64 × 0,68 | — | o herói do tesouro: o polvo que dorme na tampa selada; nada se põe em cima dele |
+| `estante-tesouro` | 1,60 × 0,50 × 1,90 | `nicho1` a `nicho9` (0,40 × 0,38 a 0,44 × 0,36) | o tesouro; o fundo e os lados de cada nicho são de azul-escuro, com duas ondas claras: o ouro lê-se contra eles |
+| ● `cabeca-boi-malhado` | 0,76 × 0,10 × 0,90 (o relevo sai 9,5 cm da parede) | — | a cabeça do touro do tesouro, preta de malhas brancas, os chifres grossos de ocre brunido (nenhum ouro se gasta nela); a origem no pé, ao meio, as costas na parede. A de 1,37 m (`cabeca-boi`) é a dos salões |
+| `folha-tesouro` | 0,90 × 0,08 × 2,60, uma face só, a dobradiça em x = 0 | `argola` | a porta forte, pelo `K.porta(vão, 'folha-tesouro')` |
+| `pithos` | 0,54 × 0,54 × 1,61 | — | em nenhuma planta de hoje: o canto do tesouro ou o da cozinha |
+| `mesa-gabinete`, `mesa-mapa`, `mesa-escriba` | 1,60 × 0,80 × 0,76 · 1,80 × 1,20 × 0,85 · 1,00 × 0,60 × 0,75 (a tigela de água sobe a 0,80) | `apoio1` a `apoio3` · `apoio1` (1,70 × 1,10, liso: a folha do mapa) · `apoio1`, `apoio2` (a tábua de baixo) | o gabinete, o conselho |
+| ● `cama-casal` + `cama-casal-roupa` | 1,40 × 1,95 × 0,55 (os postes; 0,58 nas almofadas) | `apoio1` | a cabeceira para −z; o aposento, os hóspedes |
+| `cama` + `cama-roupa` ou `cama-roupa-2` | 0,90 × 1,95 × 0,50 (0,56 nas almofadas) | `apoio1` | as duas cobertas à vez, pelo id do lugar |
+| `berco` + `berco-roupa` | 0,53 × 0,87 × 0,48 | — | a proa para +z |
+| `banco-cama` + `banco-cama-roupa` ou `-roupa-2` | 0,70 × 0,85 × 0,42 (um lugar; 0,82 na almofada do encosto) | `apoio1` | **repetido** de 0,70 em 0,70, encostado à parede de −z; a almofada azul e a ocre à vez |
+| `oratorio` | 0,90 × 0,45 × 1,49 | `apoio1` (a laje diante do degrau), `apoio2`, `apoio3` (os lados) | o aposento |
+| `armario`, `arca`, `mesa-casa` | 1,11 × 0,51 × 1,77 · 0,90 × 0,53 × 0,55 · 1,25 × 1,00 × 0,75 | `apoio1` | os quartos; a mesa tem o metro de fundo da planta (o catálogo diz 1,10) e os seus dois bancos; a de 1,30 × 2,80 do jantar do maior palácio são três em fila, nunca uma esticada |
+| `tabletes`, `lingote`, `sinete` | 0,39 × 0,17 · 0,42 × 0,26 · 0,13 × 0,08 | — | para a decoração com causa: as tabuinhas na sua bandeja, a pele de cobre (deitada; num nicho da `estante-tesouro`, com 0,395 ou 0,41 livres, só com `k` [0,92, 1, 0,92]), o selo na sua corda |
+
 ## 6. As outras salas (depois do salão, com as mesmas peças)
 
 - **O conselho:** a mesa gigante é a heroína: o tampo com desenho, os pés esculpidos; as cadeiras altas; na ponta, atrás do governante, o painel
@@ -332,3 +391,28 @@ nenhum sinal que tenha outro sentido fora do jogo.
 
 **A luz.** Cada quarto tem o seu herói debaixo de uma luz da planta (`int-poder.js`): a do gabinete ao lado da árvore, a do tesouro ao lado do cofre (no grande
 palácio, na parede da frente: atrás não há lugar). Uma madeira clara lê-se à luz de uma vela; o carvalho escuro do salão, não — num quarto, `cor` acima de 1.
+
+### 6.5 O palácio vivido das primeiras cidades — «a casa à beira-mar», dentro de casa (o grupo «corte», 6,30 de 6,5 MB)
+
+As peças, com as medidas e as âncoras, estão no §5 (a festa; o Estado e o aposento). Aqui, como as salas se armam (`js/sala-classico-corte.js`; D-1095i,
+D-1095j, D-1095m, D-1095p). Toda sala tem 4,60 m de alto (num jogo antigo, as de cima têm 2,70: as alturas da receita seguem o teto): a orla de discos (`discos`) debaixo do teto, o teto de tábuas
+pintadas com vigas de pontas vermelhas, creme e ocre. **Em cada parede manda uma faixa; as outras são finas.** A fita azul, branca e vermelha (`moldura`) é do trono e do conselho.
+
+| Sala | O herói, da porta | Da parede, de baixo para cima | O chão |
+|---|---|---|---|
+| banquete | a parede das taças, inteira, com a candeia de barro diante da gruta | lajes de gesso até 0,80 e um `degrau`; **as aves** (`perdizes`, 0,58 de alto: 0,95–1,53); um `degrau` de 8 cm; as colinas (`ondas-fresco`) até 2,92; a `espiral` à altura da cornija das taças (2,92–3,22); reboco entre dois fios vermelhos | `ondas-chao` (quadros de 0,60, inteiros) |
+| banquete, a segunda sala | as aves, à volta das mesas, com a candeia por cima delas | como a primeira, com as aves a 0,72 de alto (0,95–1,67) | `ondas-chao` |
+| gabinete | o prado (`jardim`) e a cadeira dos grifos | a barra e a `espiral`; o `jardim`, 3,8 m, a toda a volta | gesso, com a `borda-piso` |
+| tesouro | os dois `cofre` sob a `cabeca-boi-malhado`, num campo claro com a sua moldura, entre duas janelas ou onde não haja nenhuma | `cones` (o ziguezague no pé, os losangos por cima) até às janelas; `espiral` 0,19; reboco frio; os escudos (com couro). Uma candeia no meio, acesa com o lampadário | `rede`, em tom frio |
+| aposento | os `golfinhos` na parede mais larga (até 4,25 m, sempre 2 por 1) | lajes até 0,80 e a `espiral`; reboco até 3,44; `degrau`; o céu; na parede livre seguinte, um pé de lírios (0,92 de largo). Na janela à cabeceira, o pano (`K.cortina`) | `mar-chao` |
+| o de vestir | a `palmeira` (até 1,73 × 2,08, inteira) | como o aposento | `mar-chao` |
+| família, jantar | o pavilhão: colunas vermelhas esguias, meio metidas na parede, sob a `viga` | lajes até 0,55 e um `degrau`; `ondas-azul` até às colunas, no mesmo tom a toda a volta | `rede` |
+| filhos | as três camas debaixo do mar | `mar-chao` até 1,10 (a altura de uma criança), o pé dele a 0,11 para que a linha das ondas não corte nenhuma estrela, e um `degrau`; o céu das colinas (`ondas-fresco`), com andorinhas uma vez e meia maiores do que no prado, umas altas e outras baixas; o vermelho da tarde ao alto | gesso; o jogo das pedras e, ao pé de uma cama, a ave de rodas |
+| hóspedes | o porto (`porto`, 0,50 de alto: a cena inteira tem 3,91 m) na parede mais larga | reboco quente até 1,30; `degrau` de 8 cm; o porto (1,38–1,88); `degrau`; colinas, céu e duas ou três andorinhas; panos na janela à cabeceira | `rede` |
+
+**As faixas de figuras não se cortam:** as `perdizes` começam e acabam nos vagos entre duas aves (`AVES`, em metros das duas figuras seguidas), e nenhuma ave fica a menos de um palmo de um canto; o `porto`
+mostra em cada pedaço de parede uma cena inteira. Uma andorinha é a sua silhueta com um dedo de reboco à volta (`CORPO`), nunca o quadrado em que foi pintada. **As molduras** das portas (0,28) e das janelas
+(0,18) contam as rosas: um número inteiro de cada lado, um quadrado com uma só em cada canto (`K.moldura`, `inteiras: 20`); onde não cabe uma rosa (menos de 12 cm até ao canto), a faixa das ondas pequenas. Os países pintados (`ondas-*`, `jardim`) correm seguidos à volta dos cantos;
+o canto em que não fecham é o que fica atrás de quem entra. **As portas** (`SINAL`): uma figura por porta, cortada de uma pintura da casa, na medida dela; por dentro, a que dá
+para o pátio ou para um corredor leva os `discos` (`FORA`); o grifo (`folha-dentro`) só no gabinete, a `folha-tesouro` só no tesouro. **Um quadro não se pendura atrás de um móvel alto** (`vagas`). **A noite:** a candeia da festa e a do tesouro
+ardem com o lampadário mais perto delas (`outra`); o do tesouro e o dos hóspedes, encostados a uma parede, não fazem sombra; o quarto das crianças não tem lampadário na planta e vive da luz das janelas.

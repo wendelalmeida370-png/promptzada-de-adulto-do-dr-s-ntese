@@ -104,12 +104,16 @@
   }
   function runsOf(p, lv, y0, y1, look) {
     const C = G.Interiors.CELL; const out = []; const l = lvOf(p, lv); if (!l) return out;
+    // (what is before a wall, a span off its face. A cell is a quarter metre: before a wall whose face falls early in its own, a span off is the wall's cell still, and the whole
+    // wall was taken for one with no room to it, nothing ever hung there — in a small house, three walls of four. In a house with a picture, D-1493, it is asked half a cell
+    // farther then; the others wait for whoever dresses them again: L-2904m)
+    const diante = (x, z, nx, nz) => { const c = cellAt(p, lv, x, z); return c === C.WALL && p.quadro ? cellAt(p, lv, x + nx * 0.15, z + nz * 0.15) : c; };
     for (const w of p.walls) {
       if (w.lv !== lv || w.kind === 'colunata' || w.kind === 'ruina' || (w.h || 0) < y1 + 0.05) continue;
       const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]); if (len < 0.6) continue; const tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len;
       for (const sg of [1, -1]) {
         const nx = -tz * sg, nz = tx * sg; const mx = (w.a[0] + w.b[0]) / 2 + nx * (w.t / 2 + 0.15), mz = (w.a[1] + w.b[1]) / 2 + nz * (w.t / 2 + 0.15);
-        const c = cellAt(p, lv, mx, mz); if (c !== C.FLOOR && c !== C.SOLID && c !== C.LOW) continue;
+        const c = diante(mx, mz, nx, nz); if (c !== C.FLOOR && c !== C.SOLID && c !== C.LOW) continue;
         const fx = w.a[0] + nx * w.t / 2, fz = w.a[1] + nz * w.t / 2; const cut = [];
         for (const h of p.holes) { if (h.wall !== w.id) continue; const hy0 = h.sill || 0, hy1 = hy0 + h.h; if (h.door < 0 && (hy1 < y0 - 0.05 || hy0 > y1 + 0.05)) continue; cut.push([h.at - h.w / 2 - 0.14, h.at + h.w / 2 + 0.14]); }
         const near = (r, gap) => { // (a rectangle against this face: its stretch along it)
@@ -124,7 +128,7 @@
         for (const [a, c2] of cut) { const nf = []; for (const [s0, s1] of free) { if (c2 <= s0 || a >= s1) { nf.push([s0, s1]); continue; } if (a > s0) nf.push([s0, a]); if (c2 < s1) nf.push([c2, s1]); } free = nf; }
         for (const [s0, s1] of free) if (s1 - s0 > 0.2) {
           // (the face over the storey's floor all along: no wall standing in front of it — the corner of another room)
-          let ok = true; for (let s = s0; s <= s1 && ok; s += 0.25) { const c2 = cellAt(p, lv, fx + tx * s + nx * 0.14, fz + tz * s + nz * 0.14); if (c2 === C.WALL || c2 === C.OUT || c2 === C.VOID) ok = false; }
+          let ok = true; for (let s = s0; s <= s1 && ok; s += 0.25) { const c2 = diante(fx + tx * s + nx * 0.14, fz + tz * s + nz * 0.14, nx, nz); if (c2 === C.WALL || c2 === C.OUT || c2 === C.VOID) ok = false; }
           if (ok) out.push({ x: fx, z: fz, tx, tz, nx, nz, s0, s1, wall: w.id, outer: !!w.outer });
         }
       }
@@ -730,7 +734,7 @@
       const lv0 = p.entryLv || 0; const l0 = lvOf(p, lv0);
       if (b.type !== 'taverna' && !put && l0 && MESH('suporte')) {
         const by0 = p.items.find(it => it.lv === lv0 && (it.kind === 'banco-comer' || CORE.includes(it.kind))) || p.items.find(it => it.lv === lv0 && it.fire);
-        const sm = MESH('suporte'), lm = MESH(kind); const q = by0 ? wallSpots(ctx, lv0, 1, () => true, [by0], 1.45, sm.h + lm.h)[0] || ringSpots(ctx, lv0, 1, [by0], 1.45, sm.h + lm.h)[0] : null;
+        const sm = MESH('suporte'), lm = MESH(kind); const q = by0 ? umaLuz(ctx, lv0, by0, 1.45, sm.h + lm.h) : null;
         if (q) { const ry = Math.atan2(q.r.nx, q.r.nz); const y = l0.y + 1.45; const o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
           ctx.put('suporte', q.x + q.r.nx * o, y, q.z + q.r.nz * o, ry, { lv: lv0, on: 'parede', key: 'parede-luz/0', why: `o suporte de ${what(kind)} junto de onde a família come: ${L.why}` });
           ctx.put(kind, q.x + q.r.nx * (o + 0.012), y + sm.h, q.z + q.r.nz * (o + 0.012), ry, Object.assign({ lv: lv0, on: 'parede', key: `parede-luz/0/${kind}`, why, lit, lmat: L.mat, luz: luzK, c: oilC }, burn)); }
@@ -764,7 +768,7 @@
     // wall by it, the brazier of clay on the floor by it)
     let core = null; for (const k of b.type === 'taverna' ? Object.keys(TABLES) : CORE.concat('banco-comer')) { core = p.items.find(it => it.lv === lv && it.kind === k); if (core) break; }
     const by = core || p.items.find(it => it.lv === lv && it.fire) || null;
-    if (pine && by && b.type !== 'taverna') { const m = MESH(pine.k); const q = wallSpots(ctx, lv, 1, () => true, [by], OCOTE_Y, m.h)[0] || ringSpots(ctx, lv, 1, [by], OCOTE_Y, m.h)[0];
+    if (pine && by && b.type !== 'taverna') { const m = MESH(pine.k); const q = umaLuz(ctx, lv, by, OCOTE_Y, m.h);
       if (q) onWall(ctx, pine.k, q, lv, l.y + OCOTE_Y, { key: `${pine.k}/${by.id}`, why: `${pine.why} — ${L.why}`, lit, lmat: L.mat, luz: 'tocha' }); }
     if (L.braseira && by && ctx.near && MESH('braseira')) near(ctx, by, [{ k: 'braseira', key: 'braseira', why: `${L.braseira.why} — ${L.why}`, o: { lit, lmat: 'barro', luz: 'braseira' } }]);
     // (the lantern of horn hung by the door, inside: the one to go out with at night — on a peg of the wall a few steps from the door)
@@ -783,11 +787,21 @@
     for (const sd of [-1, 1]) for (const [j, na] of (n > r + 0.03 ? [-n, n] : [0]).entries()) { const P = frame(it)(sd * a, na); ctx.put(q.k, P[0], s.y, P[1], (it.ry || 0) - sd * Math.PI / 2, Object.assign({ lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/conselho/${(sd < 0 ? 0 : 1) + 2 * j}`, why, lit, lmat: q.mat, luz: q.luz, c: q.c, conselho: 1 }, q.burn || {})); }
   }
   const OCOTE_Y = 1.3; // (the holder of the ocote on the wall: its foot over the floor — the flame a little over the heads)
+  // (the one light of a household on a wall, by where it eats or by its fire. In a house whose picture the door shows — plan.quadro, D-1493 — it hangs where that
+  // picture has it: not on the wall of the door, behind who comes in, nor within a forearm of the trade's sign, while any other wall takes it. The only light of
+  // the night was behind the door in 34 of 114 houses of the lake: L-2904i)
+  function umaLuz(ctx, lv, by, y0, h) {
+    const p = ctx.p, Q = p.quadro; let q = null;
+    if (Q) { const n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[p.side || 'S'], s = p.items.find(it => it.id === Q.sinal), e = 0.4;
+      q = wallSpots(ctx, lv, 1, c => c.r.nx * n[0] + c.r.nz * n[1] > -0.5 && !(s && c.x > s.r[0] - e && c.x < s.r[2] + e && c.z > s.r[1] - e && c.z < s.r[3] + e), [by], y0, h)[0]; }
+    return q || wallSpots(ctx, lv, 1, () => true, [by], y0, h)[0] || ringSpots(ctx, lv, 1, [by], y0, h)[0];
+  }
   // (n points on the walls of a storey for a light — a hand over the heads, clear of what is on the wall between y0 and y0 + h —: the first
-  // nearest the pieces near (the tables, the place of the family), the others as far from each other as the walls allow; inside: which count)
+  // nearest the pieces near (the tables, the place of the family), the others as far from each other as the walls allow; inside: which count —
+  // of { x, z, r: the stretch of wall it is on, whose nx, nz look into the room })
   function wallSpots(ctx, lv, n, inside, near0, y0, h) {
     const { b, p } = ctx; const l = lvOf(p, lv); const cand = [];
-    for (const r of runs(p, lv, 1.3, 1.85, ctx.look)) for (let s = r.s0 + 0.15; s <= r.s1 - 0.15 + EPS; s += 0.25) { const x = r.x + r.tx * s, z = r.z + r.tz * s; if (!inside({ x, z })) continue; cand.push({ r, x, z, d: near0.length ? Math.min(...near0.map(t => Math.hypot(t.x - x, t.z - z))) : 0 }); }
+    for (const r of runs(p, lv, 1.3, 1.85, ctx.look)) for (let s = r.s0 + 0.15; s <= r.s1 - 0.15 + EPS; s += 0.25) { const x = r.x + r.tx * s, z = r.z + r.tz * s; if (!inside({ x, z, r })) continue; cand.push({ r, x, z, d: near0.length ? Math.min(...near0.map(t => Math.hypot(t.x - x, t.z - z))) : 0 }); }
     const got = []; cand.sort((a, c) => a.d - c.d || hv(b, Math.round(a.x * 40 + a.z * 7)) - hv(b, Math.round(c.x * 40 + c.z * 7)));
     for (let i = cand.length - 1; i >= 0; i--) if (!ctx.wallFree(cand[i].x, cand[i].z, 0.22, l.y + y0 - 0.03, l.y + y0 + h)) cand.splice(i, 1);
     while (got.length < n && cand.length) { let best = null, bs = -1; for (const q of cand) { const s = got.length ? Math.min(...got.map(g => Math.hypot(g.x - q.x, g.z - q.z))) : 1e9 - q.d; if (got.length && s < 2.4) continue; if (s > bs) { bs = s; best = q; } } if (!best) break; got.push(best); }

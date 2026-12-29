@@ -165,13 +165,13 @@ def faz_grifos():
 
 
 # ------------------------------ the bull's head, face to face; the shield; the disc ------------------------------
-def cabeca_boi(F, x, y, e, ouro=False):
-    """The bull seen from before: the long face, the broad brow with its star, wide eyes, the ears, the horns' great crescent, a ring in the muzzle."""
-    D = lambda q: F.mascara(lambda c, p: (c.save(), c.translate(x, y), c.scale(e, e), q(c, p), c.restore())); esp = lambda P: np.vstack([P, np.array(P)[::-1] * [-1, 1]]); met = 1 if ouro else None; cor = dict(pelo='#7a2f22', chifre=C['creme'], focinho='#4a2a20', astro=C['creme'], olho=C['preto']) if not ouro else dict(pelo=C['ouro'], chifre=C['ouro'], focinho='#a8762c', astro=C['ouro'], olho=C['preto'])
+def cabeca_boi(F, x, y, e, ouro=False, cores=None, grosso=1.):
+    """The bull seen from before: the long face, the broad brow with its star, wide eyes, the ears, the horns' great crescent, a ring in the muzzle. cores: other paints for its parts; grosso: how much thicker its horns."""
+    D = lambda q: F.mascara(lambda c, p: (c.save(), c.translate(x, y), c.scale(e, e), q(c, p), c.restore())); esp = lambda P: np.vstack([P, np.array(P)[::-1] * [-1, 1]]); met = 1 if ouro else None; cor = dict(pelo='#7a2f22', chifre=C['creme'], focinho='#4a2a20', astro=C['creme'], olho=C['preto']) if not ouro else dict(pelo=C['ouro'], chifre=C['ouro'], focinho='#a8762c', astro=C['ouro'], olho=C['preto']); cor.update(cores or {})
     def pinta(m, c, asp=None):
         if ouro: F.pinta(m, c, 1, .36, 1)
         else: tinta_(F, m, c, .96, gasto=.2)
-    m = D(lambda c, p: [c.drawPath(fita(np.array(curva([(s * .15, .30), (s * .42, .36), (s * .66, .52), (s * .68, .80), (s * .54, .98)], 12)), [.075, .078, .066, .044, .008]), p) for s in (1, -1)]); F.poe(m, .050 * e, 'redondo', .06 * e, 'max'); pinta(m, cor['chifre'])
+    m = D(lambda c, p: [c.drawPath(fita(np.array(curva([(s * .15, .30), (s * .42, .36), (s * .66, .52), (s * .68, .80), (s * .54, .98)], 12)), list(np.array([.075, .078, .066, .044, .008]) * grosso)), p) for s in (1, -1)]); F.poe(m, .050 * e * grosso ** .5, 'redondo', .06 * e, 'max'); pinta(m, cor['chifre'])
     m = D(lambda c, p: [c.drawPath(via(curva([(s * .20, .20), (s * .34, .28), (s * .56, .20), (s * .60, .08), (s * .42, .08), (s * .24, .10)], 8, True), True), p) for s in (1, -1)]); F.poe(m, .036 * e, 'cova', .06 * e, 'max'); pinta(m, cor['pelo'])
     rosto = esp(curva([(.0, .42), (.16, .40), (.27, .30), (.28, .12), (.21, -.08), (.165, -.30), (.205, -.44), (.19, -.60), (.10, -.68), (0, -.70)], 10)); m = D(lambda c, p: c.drawPath(via(rosto, True), p)); F.poe(m, .095 * e, 'redondo', .20 * e, 'max'); pinta(m, cor['pelo'])
     m = D(lambda c, p: mo.oval(c, p, 0, -.55, .20, .135)); F.poe(m, .030 * e, 'redondo', .10 * e, 'soma'); pinta(m, cor['focinho']); n = D(lambda c, p: [mo.oval(c, p, s * .105, -.53, .042, .030, s * .5) for s in (1, -1)]); F.cava(n, .030 * e, 'redondo', .03 * e); tinta_(F, n, C['preto'], .8, gasto=0); m = D(lambda c, p: c.drawPath(fita([(-.12, -.635), (0, -.625), (.12, -.635)], .012), p)); F.cava(m, .016 * e)
@@ -181,7 +181,7 @@ def cabeca_boi(F, x, y, e, ouro=False):
     olho = lambda s, k: via(curva([(s * (.200 - .070 * k), .062), (s * .190, .062 + .044 * k), (s * (.205 + .050 * k), .072), (s * .205, .066 - .034 * k)], 8, True), True)
     m = D(lambda c, p: [c.drawPath(olho(s, 1.0), p) for s in (1, -1)]); F.poe(m, .020 * e, 'redondo', .03 * e, 'soma'); pinta(m, '#e6cfa4' if not ouro else C['ouro']); m = D(lambda c, p: [c.drawPath(olho(s, .78), p) for s in (1, -1)]); F.pinta(m, '#17110e', .97, .30, 0)
     m = D(lambda c, p: [c.drawPath(fita(np.array(curva([(s * .115, .035), (s * .20, .012), (s * .262, .045)], 8)), .012), p) for s in (1, -1)]); F.poe(m, .010 * e, 'redondo', .010 * e, 'soma')
-    m = D(lambda c, p: mo.roseta(c, p, 0, .235, .082, 8, 0, None)); F.poe(m, .022 * e, 'redondo', .02 * e, 'soma'); pinta(m, cor['astro']); m = D(lambda c, p: [c.drawPath(mo.via(mo.espiral(-.195 + .078 * i, .372 + .022 * (1 - abs(i - 2.5) / 2.5), .040, .007, 1.2 + (i > 2) * 1.0, 1.35 * (1 if i < 3 else -1), 30)), mo.traca(p, .019)) for i in range(6)]); F.poe(m, .022 * e, 'redondo', .010 * e, 'soma'); pinta(m, cor['pelo'] if ouro else '#3a1a14')
+    m = D(lambda c, p: mo.roseta(c, p, 0, .235, .082, 8, 0, None)); F.poe(m, .022 * e, 'redondo', .02 * e, 'soma'); pinta(m, cor['astro']); m = D(lambda c, p: [c.drawPath(mo.via(mo.espiral(-.195 + .078 * i, .372 + .022 * (1 - abs(i - 2.5) / 2.5), .040, .007, 1.2 + (i > 2) * 1.0, 1.35 * (1 if i < 3 else -1), 30)), mo.traca(p, .019)) for i in range(6)]); F.poe(m, .022 * e, 'redondo', .010 * e, 'soma'); pinta(m, cor['pelo'] if ouro else cor.get('crina', '#3a1a14'))
 
 
 def boi():

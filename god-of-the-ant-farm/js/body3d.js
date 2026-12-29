@@ -712,8 +712,10 @@ float b3aba() {
       for (const name in D.meshes) {
         malha(name, geometryOf(D.meshes[name]), /_2$/.test(name) ? matL : mat);
       }
-      // (each mesh in its levels of detail — name, name_1, name_2 —, the lightest it has standing in for the ones it lacks)
-      for (const name in MESH) if (!/_\d$/.test(name)) { const a = [name], l = [0]; for (let k = 1; k < 3; k++) { const ok = !!MESH[name + '_' + k]; a.push(ok ? name + '_' + k : a[k - 1]); l.push(ok ? k : l[k - 1]); } LVL[name] = a; LVN[name] = l; }
+      // (each mesh in its levels of detail — name, name_1, name_2 —, the lightest it has standing in for the ones it lacks. The lightest short hair was thinned until two windows opened
+      // in it, a third of the skull: who wears it keeps the one of a few steps off, L-2836)
+      for (const name in MESH) if (!/_\d$/.test(name)) { const a = [name], l = [0]; for (let k = 1; k < 3; k++) { const ok = !!MESH[name + '_' + k] && !(k === 2 && name === 'curto'); a.push(ok ? name + '_' + k : a[k - 1]); l.push(ok ? k : l[k - 1]); } LVL[name] = a; LVN[name] = l; }
+      if (G.Chapeu3D) for (const k in MESH) if (/^nemes/.test(k)) { G.Chapeu3D.pousa(peca(k)); MESH[k].geo.attributes.position.needsUpdate = true; }
       for (const k in MESH) if (/^trancas/.test(k)) assenta(MESH[k]);
       bind(); shapes();
       B3.ready = true; return true;
@@ -722,36 +724,39 @@ float b3aba() {
   let camada = 0; // (the portrait's layer, once it was asked for: B3.layer)
   function malha(name, o, material) {
     const m = new THREE.Mesh(o.g, material); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.customDepthMaterial = depth; m.matrixAutoUpdate = false; m.visible = false; if (camada) m.layers.enable(camada);
-    scene.add(m); MESH[name] = { mesh: m, geo: o.g, rows: o.rows, ra: o.ra, n: 0, tris: o.tris, pos: o.pos, zone: o.zone, mo: o.mo, aperto: o.aperto, src: o.src || null, de: o.de || null };
+    scene.add(m); MESH[name] = { mesh: m, geo: o.g, rows: o.rows, ra: o.ra, n: 0, tris: o.tris, pos: o.pos, zone: o.zone, mo: o.mo, aperto: o.aperto, de: o.de || null };
   }
   // ------------------------------ the hat on the hair (js/chapeu3d.js; L-2836, D-1440) ------------------------------
   // What a hat and a hair worn together ask, made the first time somebody wears the two in this level and kept: which mesh is the hat's — a ring has one of its own for each
-  // hair, a twin of the modelled one that shares its points' shapes —, its place among the numbers of the hair's points (0: none), and whether there is no hair at all. It
-  // takes some milliseconds: one near pair a frame, or two of a few steps off, or four of far away; until its turn comes, some frames, a pair is drawn as it was modelled
-  const POSTO = {}, ESPACO = {}; let novos = 0; const SEM = { malha: null, vaga: 0, raspa: false };
+  // hair, a twin of the modelled one that moves as a ring does —, its place among the numbers of the hair's points (0: none), whether there is no hair at all, and the level the two
+  // are drawn in: the lightest hair has too few points to lie under a ring — pressed there, its long faces cut through the skull —, so who wears one, and there are few, keeps
+  // the hair of a few steps off. It takes some milliseconds: one near pair a frame, or two of a few steps off, or four of far away; until its turn comes, some frames, a pair is
+  // drawn as it was modelled
+  const POSTO = {}, ESPACO = {}; let novos = 0; const SEM = { malha: null, vaga: 0, raspa: false, nivel: -1 };
   const peca = name => { const M = MESH[name]; return { pos: M.pos, idx: M.geo.index.array, zone: M.zone, nor: M.geo.attributes.normal.array }; };
   const guardado = (o, k, f) => (o[k] === undefined ? (o[k] = f()) : o[k]);
   function posto(hat, hair, lv) {
     const a = POSTO[hat] || (POSTO[hat] = {}), b = a[hair || ''] || (a[hair || ''] = []); if (b[lv]) return b[lv];
-    const C = G.Chapeu3D, A = C && C.ASSENTO[hat], nm = LVL[hat] ? LVL[hat][lv] : hat; if (!A || !MESH[nm]) return (b[lv] = { malha: nm, vaga: 0, raspa: false });
-    if (A.raspa) return (b[lv] = { malha: nm, vaga: 0, raspa: true });
-    if (novos >= 4) return { malha: nm, vaga: 0, raspa: false }; novos += 4 >> lv;
+    const C = G.Chapeu3D, A = C && C.ASSENTO[hat], nm = LVL[hat] ? LVL[hat][lv] : hat, feito = (malha, vaga, raspa) => ({ malha, vaga, raspa, nivel: lv }); if (!A || !MESH[nm]) return (b[lv] = feito(nm, 0, false));
+    if (A.raspa) return (b[lv] = feito(nm, 0, true));
+    const lc = A.anel && lv > 1 ? 1 : hair && LVN[hair] ? LVN[hair][lv] : lv; if (lc !== lv) { const r = posto(hat, hair, lc); if (b[lc]) b[lv] = r; return r; } // (and a hair with no lighter mesh keeps one number a hat in its points: the hat is of its level too)
+    if (novos >= 4) return feito(nm, 0, false); novos += 4 >> lv;
     const cab = hair && LVL[hair] ? LVL[hair][lv] : null, corpo = LVL.corpoM[lv], pele = guardado(ESPACO, corpo, () => C.pele(peca(corpo))); let malhaDe = nm, R = null, sala;
     if (A.anel) {
-      R = C.anel(hat, peca('corpoM'), cab ? peca(hair) : null, lv ? peca(corpo) : null); const o = C.poe(hat, peca(nm), R, peca('corpoM')); malhaDe = nm + '~' + (hair || '') + (lv ? '~' + lv : ''); if (!MESH[malhaDe]) gemea(malhaDe, nm, o); sala = cab ? C.sala(o, pele) : null;
-    } else sala = guardado(ESPACO, nm, () => C.sala(peca(nm), pele, A.junta));
-    const ap = cab && MESH[cab].aperto; if (ap) { const B = C.aperta(peca(cab), sala, A.junta ? null : pele, R), t = ap[A.vaga >> 2], k = A.vaga & 3; for (let i = 0; i < B.length; i++) t.array[i * 4 + k] = B[i]; t.needsUpdate = true; }
-    return (b[lv] = { malha: malhaDe, vaga: ap ? A.vaga + 1 : 0, raspa: false });
+      R = C.anel(hat, peca(corpo), cab ? peca(cab) : null, lv); const o = C.poe(hat, peca(nm), R, lv); malhaDe = nm + '~' + (hair || '') + (lv ? '~' + lv : ''); if (!MESH[malhaDe]) gemea(malhaDe, nm, o); sala = cab ? C.sala(o, pele) : null;
+    } else sala = guardado(ESPACO, nm, () => C.sala(peca(nm), pele, A.junta, A.solto));
+    const ap = cab && MESH[cab].aperto; if (ap) { const B = C.aperta(peca(cab), sala, A.junta ? null : pele, R, lv), t = ap[A.vaga >> 2], k = A.vaga & 3; for (let i = 0; i < B.length; i++) t.array[i * 4 + k] = B[i]; t.needsUpdate = true; }
+    return (b[lv] = feito(malhaDe, ap ? A.vaga + 1 : 0, false));
   }
-  // (a hat of its own for a hair: the points of o, each with the bones and the shade of the point of the modelled one it came from; and it moves with a face as the point of the skin under it: its shapes are the skin's)
+  // (a hat of its own for a hair: the points of o, each with the bones and the shade of the point of the modelled one it came from; and it moves with a face as its place round the ring does: B3._morph.aro)
   function gemea(name, src, o) {
     const S = MESH[src], at = S.geo.attributes, n = o.n, g = new THREE.InstancedBufferGeometry(), junta = (a, k) => { const q = new a.array.constructor(n * k); for (let i = 0; i < n; i++) for (let c = 0; c < k; c++) q[i * k + c] = a.array[o.de[i] * k + c]; return q; };
-    const PM = MESH.corpoM.mo, mo = new Float32Array(n * 2), nor = new Int8Array(n * 3); for (let i = 0; i < n; i++) { const l = Math.hypot(o.nor[i * 3], o.nor[i * 3 + 1], o.nor[i * 3 + 2]) || 1; for (let c = 0; c < 3; c++) nor[i * 3 + c] = Math.round(o.nor[i * 3 + c] / l * 127); }
-    for (let i = 0; i < n; i++) { mo[i * 2] = PM[0]; mo[i * 2 + 1] = PM[o.sob[i] * 2 + 1]; }
+    const aro = B3._morph ? B3._morph.aro : -1, mo = new Float32Array(n * 2), nor = new Int8Array(n * 3); for (let i = 0; i < n; i++) { const l = Math.hypot(o.nor[i * 3], o.nor[i * 3 + 1], o.nor[i * 3 + 2]) || 1; for (let c = 0; c < 3; c++) nor[i * 3 + c] = Math.round(o.nor[i * 3 + c] / l * 127); }
+    for (let i = 0; i < n; i++) { mo[i * 2] = aro; mo[i * 2 + 1] = o.sob[i]; }
     g.setAttribute('position', new THREE.BufferAttribute(o.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true)); g.setAttribute('aBone', new THREE.BufferAttribute(junta(at.aBone, 4), 4, false)); g.setAttribute('aWt', new THREE.BufferAttribute(junta(at.aWt, 4), 4, true));
     g.setAttribute('aZone', new THREE.BufferAttribute(o.zone, 1, false)); g.setAttribute('aAO', new THREE.BufferAttribute(junta(at.aAO, 1), 1, true)); g.setAttribute('aMorph', new THREE.BufferAttribute(mo, 2)); g.setIndex(new THREE.BufferAttribute(o.idx, 1));
     const rows = new Float32Array(MAXR), ra = new THREE.InstancedBufferAttribute(rows, 1); ra.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aRow', ra); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-    malha(name, { g, rows, ra, tris: o.idx.length / 3, pos: o.pos, zone: o.zone, mo, src: 'corpoM', de: o.sob }, S.mesh.material);
+    malha(name, { g, rows, ra, tris: o.idx.length / 3, pos: o.pos, zone: o.zone, mo, de: o.sob }, S.mesh.material);
   }
   // (for the proofs: what is drawn of a hat and a hair worn together, and where the hat presses a point of the hair to, as the shader does)
   B3.posto = (hat, hair, lv) => { novos = 0; return posto(hat, hair, lv | 0); };
@@ -865,7 +870,7 @@ float b3aba() {
     const Fe = G.Feicao; if (!Fe || !Fe.ALVOS) return;
     const t0 = performance.now(), NT = Fe.NT; const hdr = [], runs = [], turns = [], rk = []; let off = 0;
     const eyes = D.face ? D.face.eyes : [[0.0371, 1.7036, 0.089], [-0.0371, 1.7036, 0.089]], jaw = D.face ? D.face.jaw : [0, 1.657, -0.004];
-    const CH = G.Chapeu3D; let PELE = null; const AX = new Float64Array(6); const names = Object.keys(MESH); const HB = names.length * NT; // (the headers first, then the runs)
+    const CH = G.Chapeu3D; let PELE = null; const AX = new Float64Array(6); const names = Object.keys(MESH); const HB = (names.length + (CH ? 1 : 0)) * NT; // (the headers first, then the runs)
     // (what is worn — the hair, a beard, a hat, the clothes — takes the shape of the body where it sits: each of its points moves as
     // the nearest point of the skin moves (the man's and the woman's near bodies), so a skirt goes out with a fat belly as far as the
     // belly goes, and a hat sits on a wider skull — the field at the cloth's own place fades sooner than the skin's. A stump is not
@@ -920,6 +925,12 @@ float b3aba() {
       }
       for (let i = 0; i < n; i++) M.mo[i * 2] = base; M.geo.attributes.aMorph.needsUpdate = true;
     }
+    // (and what a ring round the head does — the crown, the laurel, the band of feathers —, for its twins, js/chapeu3d.js: the skin under it moves each place by some millimetres of its
+    // own, and a crown is no soft wax: what the whole round does is taken together, raised, leaned, longer or wider, and never bent, L-2836)
+    let aro = -1;
+    if (CH) { aro = hdr.length / 4; const n = CH.AROS, NI = []; for (let j = 0; j < n; j++) { const q = CH.aoRedor(j); NI.push(nearest(q[0], q[1], q[2])); }
+      for (let k = 0; k < NT; k++) { const T = Fe.ALVOS[k], d = new Float32Array(n * 3); let big = 0; if (RN && !/^coto|^dobra$/.test(T.name) && T.box[0][1] < 1.8 && T.box[1][1] > 1.74) { const RD = refD(k); for (let i = 0; i < n * 3; i++) big = Math.max(big, Math.abs(d[i] = RD[NI[(i / 3) | 0] * 3 + i % 3])); }
+        if (big < 2e-5) { hdr.push(-1, 0, 0, 0); continue; } CH.firme(d); hdr.push(off, 0, n, 0); runs.push(d); turns.push([new Float32Array(n * 2), 0]); rk.push(T.kind !== 'corpo' ? 'rosto' : 'corpo'); off += n; } }
     // (22a wave 2, D-642: the runs in half floats — half the memory on the card; the headers, whole numbers past what a half keeps,
     // in a small table of full floats. The CPU's sum reads the very halves the card reads; err is what a half loses)
     const rows = Math.max(1, Math.ceil(off / MW)), hrows = Math.max(1, Math.ceil(HB / MW)), DU = THREE.DataUtils;
@@ -932,22 +943,22 @@ float b3aba() {
       const [tn, st] = turns[q], H = NQ >> 1, h16 = bitsOf(st > 0 ? (Math.round(tn[i * 2] / st) + H) * NQ + Math.round(tn[i * 2 + 1] / st) + H : H * NQ + H); half[j + 3] = h16; buf[j + 3] = DU.fromHalfFloat(h16); j += 4; } });
     const tx = (data, h, type) => { const t = new THREE.DataTexture(data, MW, h, THREE.RGBAFormat, type); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };
     mtex = tx(half, rows, THREE.HalfFloatType); const htex = tx(hbuf, hrows, THREE.FloatType);
-    B3.U2.value = mtex; B3.U3.value = htex; B3._morph = { buf, half, hdr: Float32Array.from(hdr), names, NT, err, errs };
+    B3.U2.value = mtex; B3.U3.value = htex; B3._morph = { buf, half, hdr: Float32Array.from(hdr), names, NT, err, errs, aro };
     PIV = Fe.ALVOS.map((T, k) => [eyes[0], eyes[1], jaw].map(c => Array.from(Fe.at(k, c[0], c[1], c[2]))));
     B3.MORPH = { texels: off + HB, bytes: half.byteLength + hbuf.byteLength, full: (off + HB) * 16, ms: performance.now() - t0, err, errs };
   }
   // (for the tests and the verifier: the displacement of every point of a mesh for the weights w — the shader's own sum, on the CPU)
   B3.morphOf = function (name, w) {
-    const Mo = B3._morph, M = MESH[name]; if (!Mo || !M) return null; const n = M.mo.length / 2, out = new Float32Array(n * 3), base = M.mo[0];
-    if (M.de) { const d = B3.morphOf(M.src, w); for (let i = 0; i < n * 3; i++) out[i] = d[M.de[(i / 3) | 0] * 3 + i % 3]; return out; } // (a twin moves as the points it came from)
+    const Mo = B3._morph, M = MESH[name]; if (!Mo || !M) return null; const n = M.mo.length / 2, out = new Float32Array((M.de ? G.Chapeu3D.AROS : n) * 3), base = M.mo[0];
     for (let k = 0; k < Mo.NT; k++) { const wk = w[k]; if (!wk) continue; const h = (base + k) * 4; const o = Mo.hdr[h]; if (o < 0) continue; const f = Mo.hdr[h + 1], c = Mo.hdr[h + 2];
       for (let i = 0; i < c; i++) { const j = (o + i) * 4; out[(f + i) * 3] += wk * Mo.buf[j]; out[(f + i) * 3 + 1] += wk * Mo.buf[j + 1]; out[(f + i) * 3 + 2] += wk * Mo.buf[j + 2]; } }
+    if (M.de) { const q = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) q[i] = out[M.de[(i / 3) | 0] * 3 + i % 3]; return q; } // (a twin's points: as their places round the ring)
     return out;
   };
 
   // (and the normal of every point of a mesh for the weights w, as the shader makes it)
   B3.normalOf = function (name, w) {
-    const Mo = B3._morph, M = MESH[name]; if (!M) return null; const n = M.mo.length / 2, N = M.geo.attributes.normal.array, out = new Float32Array(n * 3), t = new Float32Array((M.src ? MESH[M.src] : M).mo.length), base = M.mo[0], AX = new Float64Array(6), H = NQ >> 1;
+    const Mo = B3._morph, M = MESH[name]; if (!M) return null; const n = M.mo.length / 2, N = M.geo.attributes.normal.array, out = new Float32Array(n * 3), t = new Float32Array((M.de ? G.Chapeu3D.AROS : n) * 2), base = M.mo[0], AX = new Float64Array(6), H = NQ >> 1;
     if (Mo && w) for (let k = 0; k < Mo.NT; k++) { const wk = w[k]; if (!wk) continue; const h = (base + k) * 4, o = Mo.hdr[h], s = Mo.hdr[h + 3]; if (o < 0 || !(s > 0)) continue; const f = Mo.hdr[h + 1], c = Mo.hdr[h + 2];
       for (let i = 0; i < c; i++) { const q = codeOf(Mo.half[(o + i) * 4 + 3]), a = Math.floor(q / NQ); t[(f + i) * 2] += wk * s * (a - H); t[(f + i) * 2 + 1] += wk * s * (q - a * NQ - H); } }
     for (let i = 0; i < n; i++) { let a = N[i * 3], b = N[i * 3 + 1], c = N[i * 3 + 2]; const l = Math.hypot(a, b, c) || 1; a /= l; b /= l; c /= l; axes(a, b, c, AX); const j = M.de ? M.de[i] : i, u = t[j * 2], v = t[j * 2 + 1];
@@ -1014,7 +1025,7 @@ float b3aba() {
     const bd = u.body && MESH[u.body] ? u.body : L.fem ? 'corpoF' : 'corpoM';
     AT[row][7] = useL(MESH[bd] ? bd : 'corpoM', lv, row);
     const ps = u.hatM ? posto(u.hatM, u.hairM, lv) : SEM; buf[p + 24 * 4 + 3] = ps.vaga; // (the hat's place among the numbers of the hair: texel 24.w)
-    if (u.hairM && !ps.raspa) useL(u.hairM, lv, row); if (u.beard) useL(u.beard, lv, row); if (u.skirt) useL(u.skirt, lv, row); if (u.cloakM) useL(u.cloakM, lv, row); if (u.hatM) use(ps.malha, row); if (u.topM) useL(u.topM, lv, row);
+    if (u.hairM && !ps.raspa) useL(u.hairM, ps.nivel < 0 ? lv : ps.nivel, row); if (u.beard) useL(u.beard, lv, row); if (u.skirt) useL(u.skirt, lv, row); if (u.cloakM) useL(u.cloakM, lv, row); if (u.hatM) use(ps.malha, row); if (u.topM) useL(u.topM, lv, row);
     if (row + 1 > B3.rows) B3.rows = row + 1;
   };
   // the face as the drawing turns it (22a, D-553, D-556): the channels of G.Rosto when the animation writes them (pose.face, 22c —

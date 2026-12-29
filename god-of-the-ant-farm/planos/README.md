@@ -17,6 +17,7 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | antes do 23 | **O calendário** — o ano de quatro estações e a natureza viva (aprovado; três ondas) |
 | 23 | As Vidas (a memória, os laços, a aba de Relacionamentos, a voz, as animações, as missões; a memória do mundo e o livro das vidas) |
 | 24 | Os grupos e o conflito (os companheiros, as equipes, as tripulações, as tropas; o inimigo que age) |
+| depois do 24 | **M — As missões** (escritas à mão, com elenco do mundo; a régua é The Witcher 3; o pedido de 29/12/2026) |
 | 25 | A fundação dos ofícios e a Pesca de água doce |
 | 26 | Os barcos pequenos e a Pesca inteira |
 | 27 | O acabamento, o molde afinado, a cozinha e o taverneiro (o segundo ofício) |
@@ -25,6 +26,16 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | 33 a 36 | A arena e a guerra, a sombra e a lei (o juiz), o porto e o navio por dentro, a viagem e a batalha no mar |
 | 37 a 40 | O comércio, a fé, o saber e o passado, a arte, o poder |
 | 41 e 42 | **O mundo grande** (quando o PC novo chegar) e **a montanha** de dias |
+
+## O mapa do jogo, a página do dono (pedido de 29/12/2026)
+
+«Eu queria ver o projeto todo. Onde a gente está, qual o caminho. Aí a gente vai sempre atualizando esse roadmap, conforme for avançando. É só para
+me manter atualizado, informado, para não ficar perdido. Acho que é importante para estruturar o projeto.»
+
+A página é um formigueiro cortado ao meio: as etapas do jogo em camadas de terra, do que já está no ar até o que ainda vem, com uma formiga por mão
+que trabalha agora. Mora em `roadmap/`; os fatos dela estão num arquivo só, `roadmap/dados.js`, e nada mais se escreve à mão. **A cada marco** — uma
+versão no ar, uma etapa ou uma parte que começa ou acaba, uma mão que entrega, uma ideia nova do dono — muda-se o `dados.js`, roda-se
+`node planos/roadmap/confere.js` (a página contra o `roteiro.md` e o `oficios.md`) e atualiza-se a página do dono. O passo a passo: `roadmap/LEIA.md`.
 
 ## A ordem do dono em vigor (28/12/2026)
 
@@ -38,26 +49,37 @@ resultado sai com menos —; (3) poucas frentes de cada vez, acabadas e entregue
 foi gasta em quarenta horas com vinte frentes abertas, e quase todas pararam a meio); (4) **as Tabuletas avulsas estão prontas** («eu tô jogando
 aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esforço vai para o jogo principal.
 
-## Onde estamos (28/12/2026, a versão 32 no ar)
+## Onde estamos (a versão 32.2)
 
 - **Pronto e no jogo:** a taverna (o piloto); as fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
   lugar, **a bolsa** — o dinheiro do corpo à vista —, **o linho do Egito e o algodão dos astecas**, **os postos de cada ofício**); os seis palácios e
   os templos vestidos (a vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; **o palácio vivido** — o banquete, o gabinete, o
-  tesouro, o aposento, a família, os hóspedes — do grego, do egípcio, do romano, do nórdico e do asteca; o som das salas; o mapa de verdade; o amor
+  tesouro, o aposento, a família, os hóspedes — dos seis povos; o som das salas; o mapa de verdade; o amor
   só de gente crescida.
 - **O que a versão 32 trouxe:** **a moeda de cada povo** (o dinheiro tem nome, peso e, onde se cunha, o rosto de quem governa; vê-se no pote da casa,
   no bolso e no diário); **o mundo pela porta** (ninguém aparece nem some dentro de uma casa: entra-se e sai-se a pé, e cada porta sabe de quem é);
   **a luz na gente** (a pele e o pelo deixam de ser plástico, a criança tem cara de criança); a escada das distâncias, a fila do quadro e o medidor da
   placa (o jogo sabe quanto custa cada parte do que mostra); **a medida** (um botão na vitrine que diz o que cabe em quem joga); a tela do corpo no
   celular, com sinais desenhados; a carga que pousa no ombro e não dentro da cabeça; a taverna que não fica sem cerveja.
-- **Nas mãos agora:** **a abertura do jogo** (seis salas do trono lado a lado, o dia a virar noite numa onda que atravessa os seis povos, e cada trono
-  é uma porta); **a moeda viva** (metal batido, em relevo de verdade, que se vira no dedo — de um lado o rosto de quem governa, do outro o que aquele
-  povo fez); os chapéus e as coroas por cima do cabelo; o palácio vivido das primeiras cidades; a decoração com causa dos palácios e dos templos; o
-  motor das casas do povo (a onda B, a primeira frente entregue: o que se vê da porta, as esteiras da noite, a escada que dá a volta); e o patch G: o
-  pai e a filha (a prova de que se faz gente bonita só com código), as mãos e os rostos em barro (feitos), o cavalo (a acabar).
-- **A seguir, com o pedido escrito:** as quatro frentes das casas (o que a casa sabe, as plantas, a luz, as peças); o templo egípcio por dentro, «do
-  branco ao escuro»; a cozinha, a guarda e o serviço dos palácios; a casa do chefe e o paço; o pano que cai; o assento de verdade; as fontes que
-  faltam (o óleo de peixe, o chifre, o sebo, o copal). As ondas de verdade do patch G esperam o «sim» do dono.
+- **O que a 32.1 trouxe:** **a abertura do jogo** (seis salas do trono lado a lado, o dia a virar noite numa onda que atravessa os seis povos, e cada
+  trono é uma porta: toca-se nele e a fotografia vira o lugar de verdade); **a moeda viva** (metal batido, em relevo de verdade, que se vira no dedo —
+  de um lado o rosto de quem governa, do outro o que aquele povo fez); o dinheiro que chega a todo povo que sabe o que é uma moeda; os chapéus, os
+  lenços e as coroas por cima do cabelo, com a trança inteira; a carga bem posta no ombro; o motor das casas do povo (o que se vê da porta é pensado
+  como um quadro, as esteiras da noite, a escada que dá a volta, o telhado que se abre para a câmara); a borda limpa do ouro; as paredes lisas sem
+  listras; o fogo da qualidade do celular com a cor do fogo da qualidade alta.
+- **O que a 32.2 trouxe:** **o palácio vivido das primeiras cidades**, o sexto e último (nove salas: o banquete com a parede inteira de taças e o polvo
+  na gruta, o gabinete dos papiros, o tesouro, o quarto dos golfinhos, a galeria da família com os lírios, os filhos, os hóspedes); **a página que chega
+  antes do jogo** (a primeira sala do trono aparece em um ou dois segundos, e o resto baixa por trás dela); a sombra fina de cada chama e a galeria
+  da família clara de dia nos seis povos.
+- **Nas mãos agora:** o pai e a filha (os dois de corpo inteiro, vestidos, na mesma luz ao fogo e na rua; agora a pele, o olho, o cabelo, o gesto e o
+  sorriso, e depois a cena para o dono abrir no jogo); o cavalo (pronto em barro, vivo na página dele; a seguir o pelo, o potro e os hábitos, dentro do
+  jogo); a decoração com causa dos palácios e dos
+  templos; as casas do povo — o que a casa sabe de quem mora nela (a B1, lida e a ser acabada) e as plantas de cada povo (a B2) —; as fontes que faltam: o
+  óleo de peixe, o sebo, o chifre, o copal, e a expedição que procura o metal que falta (a Y). O retrato do dia, parte a parte, está no
+  `roadmap/dados.js` (a página do dono).
+- **A seguir, com o pedido escrito:** as duas frentes das casas que faltam abrir (a luz e o olho da porta, a B4; as peças, a B5); o templo egípcio por dentro, «do
+  branco ao escuro»; a cozinha, a guarda e o serviço dos palácios; a casa do chefe e o paço; o pano que cai; o assento de verdade; as cores do
+  pano (`as-cores.md`). As ondas de verdade do patch G esperam o «sim» do dono.
 - **Desenhado e à espera de vez:** a lei (a onda C, com o livro já nas mãos do dono), o porto (D, idem) e as oficinas (F). Por desenhar: o comércio
   (E), a fé e o saber (G), o espetáculo (H), os prédios sem interior (I).
 - **Depois:** G → N → o calendário → o 23.
@@ -73,6 +95,8 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - [`gente-e-bichos.md`](gente-e-bichos.md) (o contrato da equipe: [`gente-e-bichos-contrato.md`](gente-e-bichos-contrato.md)) — a gente e os bichos sublimes (o
   patch G): o pedido do dono de 23/12/2026, o rework completo das pessoas e dos animais (a arte e a animação) sobre a genética que já existe;
   entra logo depois dos palácios, antes da natureza. O primeiro passo é o protótipo «O pai e a filha».
+- [`as-cores.md`](as-cores.md) — as cores do pano: a garança, o pastel, o açafrão, a cochonilha, a púrpura, cada uma com o seu campo, o seu bicho ou o seu mar (a frente Y2; vem antes
+  das roupas dos povos do patch G, porque sem fonte não há vermelho).
 - [`natureza-sublime.md`](natureza-sublime.md) (o contrato da equipe: [`natureza-sublime-contrato.md`](natureza-sublime-contrato.md)) — a natureza sublime: o pedido do dono de 23/12/2026 e o desenho de cada parte (um vento só
   para o mundo, o mar que nasce do vento, a tempestade, a praia, a mata, as cavernas, o fogo que o vento leva).
 - [`mapa.md`](mapa.md) — o mapa de verdade: o pedido do dono de 23/12/2026 (o mapa do conselho mostra a cidade como ela é, casa por casa, e
@@ -99,6 +123,8 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - [`npcs-brainstorm.md`](npcs-brainstorm.md) — o brainstorm dos NPCs: a matriz de impacto e dificuldade, as falas
   contextuais, as animações e o teto delas, as missões geradas e os truques para chegarem perto das melhores.
 - [`patch23-as-vidas.md`](patch23-as-vidas.md) — o plano do Patch 23, com as ondas, as frentes, os números e as provas.
+- [`missoes.md`](missoes.md) — as missões (o patch M, depois do 24): o pedido do dono de 29/12/2026, com a régua do The Witcher 3; a missão
+  escrita à mão com elenco do mundo, as dez perguntas, a estrutura de um episódio, a oficina, as provas.
 - [`oficios.md`](oficios.md) — a visão dos ofícios: o molde das dez coisas, a progressão, a escada, a lista de todos os
   ofícios e condições, a ordem dos patches.
 - [`marcas.md`](marcas.md) — as marcas do mundo: o registro da memória que fica (a pintura, a inscrição, a estátua com o rosto,
@@ -188,6 +214,11 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
   as metas, os planos e milhares de falas escritas por nós (18/11/2026).
 - **Os NPCs mais imersivos possíveis:** vida própria, rotina que pode mudar ou durar a vida inteira, iniciativa (convidar, pedir,
   armar contra o corpo), reações espontâneas, milhares de falas, centenas de animações.
+- **A mira das pessoas é o teto** (29/12/2026): o comportamento mais realista da história dos videogames; quem joga tem a ilusão de que cada
+  pessoa carrega um cérebro de IA — na memória, nas falas, nas reações, nas interações, nas animações, nas emoções, na lógica e nas decisões —,
+  sem IA nenhuma rodando no jogo ([`patch23-as-vidas.md`](patch23-as-vidas.md) §0, com a prova do cérebro).
+- **A régua das missões é The Witcher 3** (29/12/2026): a qualidade e a estrutura dele são o mínimo a buscar, chegando o mais perto que der com
+  técnicas de roteiro e de missão; um patch só delas, o M, depois do 24 ([`missoes.md`](missoes.md)).
 - **O corpo pode entrar nas histórias:** quem tem laço com ele (ou ouviu a fama dele) pode pedir ajuda; a missão nasce do motor
   de histórias que já existe.
 - **A máxima de cada ofício e de cada condição:** «isso é tão divertido que poderia ser um jogo sozinho — eu jogaria só isso
@@ -242,7 +273,15 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - **Os interiores 2.0 antes de todo o roteiro** (**aprovado**, 23/11/2026): os interiores estavam inviáveis (caixas, sem luz,
   claustrofóbicos, gente atravessando as mesas, surgindo e sumindo); **a taverna é o piloto** e o padrão dela vira a referência dos
   outros 30 tipos; **a decoração tem causa, nunca sorteio — a regra magna** ([`interiores-2.md`](interiores-2.md)).
-- **Os interiores 3 — todas as edificações no padrão da taverna** (**aprovado**, 24/11/2026): depois do piloto, antes do calendário e do Patch 23; as fundações e nove ondas, o palácio primeiro; **a casa pronta para o ofício** — cada prédio já tem o lugar físico dos ofícios que vêm (a mesa do conselho, a cela de espera, as amarras do cais); **a taverna de hoje é o mínimo** de cada prédio; e, a pedido do dono, **o mercado de escravos e a casa de prazer** (onda E), com as regras de conteúdo do D-980 e do D-981 — nada explícito, só adultos (uma regra do mundo com a sua prova), a escravidão como foi e nunca um enfeite, cada pessoa escravizada com a sua causa no mundo, e o caminho da liberdade no centro ([`interiores-3.md`](interiores-3.md); o contrato das fundações em [`interiores-3-contrato.md`](interiores-3-contrato.md); os levantamentos inteiros em `levantamentos/`).
+- **Os interiores 3 — todas as edificações no padrão da taverna** (**aprovado**, 24/11/2026): depois do piloto, antes do calendário e do Patch 23; as fundações e nove ondas, o palácio primeiro; **a casa pronta para o ofício** — cada prédio já tem o lugar físico dos ofícios que vêm (a mesa do conselho, a cela de espera, as amarras do cais); **a régua são os seis palácios** (29/12/2026, D-1217b; antes era a taverna); e, a pedido do dono, **o mercado de escravos e a casa de prazer** (onda E), com as regras de conteúdo do D-980 e do D-981 — nada explícito, só adultos (uma regra do mundo com a sua prova), a escravidão como foi e nunca um enfeite, cada pessoa escravizada com a sua causa no mundo, e o caminho da liberdade no centro ([`interiores-3.md`](interiores-3.md); o contrato das fundações em [`interiores-3-contrato.md`](interiores-3-contrato.md); os levantamentos inteiros em `levantamentos/`).
+- **A taverna, outra vez** (pedido do dono, 29/12/2026): refeita do zero no padrão dos seis palácios, com a mesma mão e outra bolsa — seis casas,
+  uma de cada povo, com lugar para beber, cantar com o bardo, dançar, jogar, conhecer pessoas e ouvir. É a onda T dos interiores 3, logo depois
+  das casas do povo e antes da lei ([`interiores-3-onda-t.md`](interiores-3-onda-t.md)).
+- **Onde as histórias começam** (ideia do dono, 29/12/2026): em qualquer lugar. A taverna, o porto e o mercado se destacam pelo que ali se ouve; há também
+  o quadro da cidade, a batida na porta, a coisa achada, o que você já fez, a prece ouvida como deus ([`missoes.md`](missoes.md) §3b).
+- **Um cartaz, três verdades** (o exemplo do dono, 29/12/2026): a cabeça a prêmio, de um bandido, de quem se levantou contra a fome ou de um inimigo de quem
+  governa. Uma ideia entre centenas; o que fica dela é a riqueza, e uma ferramenta: a mesma porta, várias verdades, e quem escolhe é o que
+  aconteceu no mundo ([`missoes.md`](missoes.md) §3c).
 - **A vitrine — os salões do poder que se veem** (pedido do dono, 22/12/2026: «me surpreende… modelagem 3D absurda, das edificações, dos detalhes»): a frente visual da onda A dos interiores 3 — o material nobre (mármore, ouro, relevo gravado), a sala montada pela arte de cada povo, a planta do salão do trono, a fachada, os seis ateliês. O contrato, com a direção de arte de cada povo e a lista da crítica: [`vitrine.md`](vitrine.md).
 - **O dinheiro de cada povo** (**aprovado**, 25/11/2026): um valor só por baixo, o dinheiro de cada povo por cima — o denário e a dracma de prata **com o rosto de quem governa**, a prata pesada do nórdico e das primeiras cidades, o deben de cobre do egípcio, o grão de cacau e a manta de algodão do asteca —, cada um do seu material e da sua fonte (nada vem do nada); a frente W da Fase 1 dos interiores 3, e depois o lote com o rei de cada cunhagem, o colecionador, o falsificador e o cambista ([`moeda.md`](moeda.md)).
 - **A lista dos ofícios** (**aprovada**, 20/11/2026): 85 ofícios (com o carrasco, os seis do saber, o correio e o fiscal) e 13 condições, sem redundância — o que não aguentava horas

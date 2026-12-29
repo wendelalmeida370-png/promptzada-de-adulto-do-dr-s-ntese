@@ -94,7 +94,8 @@
     // (the cards and the menu are the mouse's: a click there is not a look-around)
     for (const el of [card, menu]) el.addEventListener('mousedown', e => e.stopPropagation());
   };
-  IU.show = function (on) { if (!root) return; hud.classList.toggle('hidden', !on); if (on) { hintT = 14; if (G.Input3D.touch) IU.touchOn(); } if (!on) { label.classList.add('hidden'); } };
+  // (semTeclas: who brings the body there says itself what the hands do — js/passeio.js, D-1079)
+  IU.show = function (on, semTeclas) { if (!root) return; hud.classList.toggle('hidden', !on); if (on) { hintT = semTeclas ? 0 : 14; if (G.Input3D.touch) IU.touchOn(); } if (!on) { label.classList.add('hidden'); } };
   IU.touchOn = () => { if (root) hud.querySelector('.ih-touch').classList.remove('hidden'); };
   // (the thumb's knob where the thumb is, to the ring's edge; past the ring — the sprint — the ring glows)
   let stickSeen = false; // (the player's, not a world's: who has pushed the ring once knows where it is)
@@ -822,7 +823,8 @@
         <button data-m="resume" class="big">Continuar</button>
         <button data-m="god" class="big gold">Voltar ao Modo Deus</button>
         ${G.Passeio && G.Passeio.sedes().length ? `<button data-m="passeio">${G.Passeio.on ? 'Fechar o passeio' : 'Passeio pelos palácios'}</button><button data-m="filme">Filme dos palácios</button>` : ''}
-        <button data-m="save">Salvar o jogo</button></div>
+        <button data-m="save">Salvar o jogo</button><button data-m="inicio">Menu principal</button></div>
+        ${G.Main.visita ? '<div class="im-note">Você está só visitando: o seu mundo continua salvo. Este só fica no lugar dele se você salvar.</div>' : ''}
         <div class="im-row"><label><input type="checkbox" data-h="tela" ${hudOff ? '' : 'checked'}> Mostrar a tela — nome, lugar, hora, avisos <kbd>${esc(G.Input3D.label('tela'))}</kbd></label></div>
         <div class="im-note">Enquanto você vive esta vida, o mundo segue no mesmo relógio — só que no passo de uma pessoa (o tempo corre a ${String(G.Space.TIME).replace(".", ",")}× da velocidade normal do Modo Deus).</div>`;
     } else if (tab === 'controles') {
@@ -861,6 +863,7 @@
     else if (m === 'god') { G.Modes.menu(false); G.Modes.leave('deus'); }
     else if (m === 'passeio') { G.Modes.menu(false); if (G.Passeio.on) G.Passeio.fim(); else G.Passeio.comeca(); }
     else if (m === 'filme') { G.Modes.menu(false); G.Passeio.filme(true); }
+    else if (m === 'inicio') { G.Save.save(true); IU.menu(false); G.Main.toMenu(); } // (the opening again: who came by one of its thrones never saw the god's view)
     else if (m === 'save') { G.Save.save(); IU.toast('Jogo salvo — no corpo de ' + (G.Possess.body() || {}).name + '.'); }
     else if (m === 'bind') { b.textContent = b.dataset.pad ? 'Aperte um botão do controle…' : 'Aperte uma tecla ou um botão do mouse…'; G.Input3D.listen(b.dataset.a, () => renderMenu()); }
     else if (m === 'resetkeys') { G.Input3D.resetBinds(); renderMenu(); }
