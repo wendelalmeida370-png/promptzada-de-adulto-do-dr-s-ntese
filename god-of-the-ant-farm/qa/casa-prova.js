@@ -1,10 +1,10 @@
-// casa-prova: the small house of the proofs (the interiors 3, wave B: B0) — a recipe that raises four walls of the size asked, with the
-// door where it is asked and the way up asked, composes the picture seen from the door (P.quadro, D-1493) and opens its mats of the
-// night (P.noite, D-1491). No building of the game is of this family: it is what the proofs, the stage and the drawings make houses
+// casa-prova: the small house of the proofs (the interiors 3, wave B: B0) — a recipe that raises the four walls of a people's house (its stuff, its
+// thickness, its height and its roof: In.TRAD), as big inside as asked, with the door where it is asked and the way up asked, opens its windows where the
+// picture wants them (P.janelas, D-1499), composes the picture seen from the door (P.quadro, D-1493) and opens its mats of the night (P.noite, D-1491). No building of the game is of this family: it is what the proofs, the stage and the drawings make houses
 // with. Loaded by them after the game: const C = require('./casa-prova.js')(G); C.planta({ povo, W, D, u, dw, sub, casais, lugares }) → the plan
 'use strict';
 module.exports = function (G) {
-  const In = G.Interiors; const FAM = 'prova-casa';
+  const In = G.Interiors; const FAM = 'prova-casa', r2 = x => Math.round(x * 100) / 100;
   // (a stacked house round a turning stair — the ínsula's storeys, §11 I0 and I1 —: q.andares of them, the stair in the same box from the street
   // to the last one, a couple's mat and two of one on each. q.x, q.y: the box's corner from the left and from the street)
   function pilha(P) {
@@ -19,15 +19,19 @@ module.exports = function (G) {
   }
   function receita(P) {
     if (P.rec.pv.sub === 'volta') { pilha(P); return; }
-    const q = P.rec.pv, L = P.L, t = 0.2, h0 = q.h0 || 2.7; const w = q.W + 2 * t, d = q.D + 2 * t; const u0 = (L - w) / 2, v1 = L - 0.1; const sh = [u0, v1 - d, u0 + w, v1], I = [sh[0] + t, sh[1] + t, sh[2] - t, sh[3] - t];
-    const jir = q.sub === 'jirau', dois = q.sub === 'lanco', tel = q.sub === 'telhado'; const eave = h0 + (dois ? 2.5 : 0);
-    P.shell = { kind: 'rect', r: sh, t, mat: 'taipa', base: 'pedra', floors: dois ? 2 : 1, eave }; const kind = tel ? 'plano' : 'telha';
-    const rise = tel ? 0 : Math.min(2.6, d * 0.42); P.roof = { kind, along: 'u', h: rise, over: tel ? 0 : 0.42 }; P.roofGeo = { kind, along: 'u', eave, rise, R: sh };
-    P.level(0, 0, h0, 'piso', I); P.entryLv = 0; const c = t / 2, ring = lv => P.walls4(lv, [sh[0] + c, sh[1] + c, sh[2] - c, sh[3] - c], t, lv ? 2.3 : h0, 1, 'parede'); P.outer = ring(0);
-    if (dois) { P.level(1, h0 + 0.2, 2.3, 'andar', I); ring(1); }
+    // (the walls, the heights and the roof are the people's own — In.TRAD, a hut's thinner walls —, as the houses' recipe raises them; the wall thinner still only where
+    // the lot would not hold the room asked. In one same room of mud 2.70 m high with no window, as these houses were, the trunk stopped short of the beam and nothing hung was
+    // ever in a window's way: they proved a house the game does not have — L-2904e)
+    const q = P.rec.pv, L = P.L, tr = In.TRAD[P.rec.c] || {}, hut = P.rec.t === 'hut', t = r2(Math.min((hut ? tr.hutT : tr.t) || 0.2, (L - 0.2 - Math.max(q.W, q.D)) / 2)), h0 = q.h0 || tr.h0 || 2.7, h1 = tr.h1 || 2.3; const w = q.W + 2 * t, d = q.D + 2 * t; const u0 = (L - w) / 2, v1 = L - 0.1; const sh = [u0, v1 - d, u0 + w, v1], I = [sh[0] + t, sh[1] + t, sh[2] - t, sh[3] - t];
+    const jir = q.sub === 'jirau', dois = q.sub === 'lanco', tel = q.sub === 'telhado'; const eave = h0 + (dois ? 0.2 + h1 : 0), mat = hut && tr.hutT < tr.t ? (tr.mat === 'tabua' ? 'tabua' : 'pau-a-pique') : tr.mat || 'taipa';
+    P.shell = { kind: 'rect', r: sh, t, mat, base: 'pedra', floors: dois ? 2 : 1, eave }; const kind = tel ? 'plano' : (hut || (jir && tr.roof === 'plano')) && tr.hutRoof ? tr.hutRoof : tr.roof || 'duas-aguas';
+    const rise = kind === 'plano' ? 0 : Math.min(4.6, d * (tr.roofK && !hut ? tr.roofK : (kind === 'turfa' ? 0.76 : kind === 'palha' ? 1.05 : 0.8) * 0.82)); P.roof = { kind, along: 'u', h: r2(rise), over: kind === 'plano' ? 0 : 0.42 }; P.roofGeo = { kind, along: 'u', eave, rise, R: sh };
+    P.level(0, 0, h0, 'piso', I); P.entryLv = 0; const c = t / 2, ring = lv => P.walls4(lv, [sh[0] + c, sh[1] + c, sh[2] - c, sh[3] - c], t, lv ? h1 : h0, 1, 'parede'); P.outer = ring(0);
+    if (dois) { P.level(1, h0 + 0.2, h1, 'andar', I); const O = ring(1); for (const k of ['frente', 'fundo']) P.window(O[k], P.wlen(O[k]) / 2, 0.6, 0.9, 0.95); }
     const T = [sh[0] + 0.14, sh[1] + 0.14, sh[2] - 0.14, sh[3] - 0.14]; if (tel) { P.level(1, eave + 0.25, 2.2, 'terraco', T); P.walls4(1, [sh[0] + 0.07, sh[1] + 0.07, sh[2] - 0.07, sh[3] - 0.07], 0.14, 0.9, 1, 'parapeito'); }
     const jd = In.jirauDe(q.D), area = [I[0], I[1], I[2], I[3] - jd]; if (jir) P.level(1, eave - 0.25, 1.2, 'jirau', area);
     const f = P.outer.frente; const door = P.door(f, P.atOf(f, [I[0] + q.u, sh[3] - c]), q.dw, 2.0, -1, 'rua', 1, 'porta', 0); P.entrance = { door, u: I[0] + q.u, v: sh[3], w: q.dw, lv: 0 };
+    if (q.jan !== 0) P.janelas(P.rec.c, q.sub, { jir: jd }); // (as any recipe of a house with a picture asks its windows; q.jan 0: none)
     if (P.inside()) return;
     const lar = P.room(0, 'lar', I); let cima = null;
     if (dois) cima = P.room(1, 'quarto', I); if (tel) cima = P.room(1, 'terraco', T, 1);
@@ -36,11 +40,9 @@ module.exports = function (G) {
       P.headOK = (lv, r, k) => { if (lv !== 1) return true; const h = [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]]].map(p => P.headAt(1, p[0], p[1])); return In.ITEMS[k].low ? Math.max(...h) >= 0.9 && Math.min(...h) >= 0.3 : Math.min(...h) >= In.ITEMS[k].h + 0.15; };
       rail = P.wall(1, [I[2], area[3]], [I[0], area[3]], 0.06, 0.9, 0, 'guarda-corpo');
     }
-    const Q = P.quadro(P.rec.c, q.sub, { lv: 0, room: lar, lv1: 1, jir: jd }); if (!Q) { P.errs.push('sem composição: não cabe ' + P.naoCabe); return; }
+    const Q = P.quadro(P.rec.c, q.sub, { lv: 0, room: lar, lv1: 1, jir: jd, casais: q.casais || 0, lugares: q.sub === 'terreo' ? q.lugares : 0 }); if (!Q) { P.errs.push('sem composição: não cabe ' + P.naoCabe); return; }
     if (jir) { const s = P.stairs[P.stairs.length - 1]; P.hole(rail, P.atOf(rail, [(s.r[0] + s.r[2]) / 2, area[3]]), 0.72, 0.9, 0, 'vao'); }
-    let n = q.lugares === undefined ? 6 : q.lugares, cs = q.casais || 0; const por = it => (it.kind === 'esteira-casal' ? 2 : 1);
-    if (cima !== null) { const L1 = P.noite(1, cima, { casais: cs, lugares: n }); for (const it of L1) { n -= por(it); if (por(it) === 2) cs--; } }
-    if (n > 0) P.noite(0, lar, { casais: cs, lugares: n });
+    P.noites((cima !== null ? [[1, cima]] : []).concat([[0, lar]]), { casais: q.casais || 0, lugares: q.lugares });
   }
   if (!In.FAMS[FAM]) In.addFamilies([{ id: FAM, H: 'prova', V: 'casa', S: FAM, name: 'A casa das provas', can: () => 'só das provas', build: receita }]);
   let id = 700000; const POVOS = ['romano', 'grego', 'egipcio', 'asteca', 'nordico', 'classico'];
@@ -58,8 +60,10 @@ module.exports = function (G) {
       const sl = W.slope(x - 1, y - 1, n + 2, n + 2); if (sl <= (q.slope || 0.6) && (!best || sl < best.sl)) best = { sl, x, y }; }
     if (!best) return null; const { x, y } = best;
     for (let j = -1; j <= n; j++) for (let i = -1; i <= n; i++) { const k = (y + j) * N + x + i; const t = S.trees.get(S.treeAt[k]); if (t) sim(() => G.Nature.removeTree(t)); const b = S.bushes.get(S.objAt[k]); if (b) sim(() => G.Nature.removeBush(b)); const r = S.rocks.get(S.objAt[k]); if (r) sim(() => G.Nature.removeRock(r)); }
-    const b = sim(() => G.Village.addBuilding(q.t || 'house', x, y, set.id, true)); if (!b) return null; if (q.povo) b.style = q.povo; b.ip = reg(q, b); W.touchWalk(); return b;
+    const b = sim(() => G.Village.addBuilding(q.t || 'house', x, y, set.id, true)); return b && veste(b, q);
   }
+  // (a small building that already stands made a house of the proofs: its lot, its people and its side of the street stay)
+  const veste = (b, q) => { if (q.povo) b.style = q.povo; b.ip = reg(q, b); G.W.touchWalk(); return b; };
   // ---- the streets of a town: ten neighbours of its small houses with people in them, the ten nearest of each home, and what they have (the coins of the
   // book and what the cloth and the pots at home are worth a head): the richest ten and the poorest of each people — [{ povo, casas: [ids], tem, rica }]
   function ruas(o) {
@@ -71,5 +75,5 @@ module.exports = function (G) {
       G1.sort((a, c) => c.tem - a.tem || a.casas[0] - c.casas[0]); if (!G1.length) continue; out.push(Object.assign({ rica: 1 }, G1[0])); const pobre = G1.slice().reverse().find(q => !q.casas.some(i => G1[0].casas.includes(i))); if (pobre) out.push(Object.assign({ rica: 0 }, pobre)); }
     return out;
   }
-  return { FAM, POVOS, lote, reg, planta, ergue, ruas, sim };
+  return { FAM, POVOS, lote, reg, planta, ergue, veste, ruas, sim };
 };
