@@ -29,7 +29,7 @@
     for (const v of S.villagers.values()) { if (!v.home || !v.role) continue; let l = rolesMap.get(v.home); if (!l) rolesMap.set(v.home, l = []); if (!l.includes(v.role)) l.push(v.role); }
     return rolesMap;
   };
-  let THREE = null, R3 = null, SH = null, glass = null, PM = null, IDM = null, PEG = null, PLANK = null;
+  let THREE = null, R3 = null, SH = null, glass = null, PM = null, IDM = null, PEG = null, PLANK = null, QUINA = null;
   const TAU = Math.PI * 2;
   B3.init = function (three, realm) {
     // (the window of the Antiquity is an opening — no glass, D-652, D-704 —: from out, what is seen in it is the dark of the room
@@ -47,6 +47,9 @@
     { const bx = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); bx.translate(0, 0.5, 0); const p = bx.attributes.position.array, nn = bx.attributes.normal.array; const P = [], Nn = [];
       for (let k = 0; k < p.length; k += 9) { if (nn[k + 1] < -0.5) continue; for (let q = 0; q < 9; q++) { P.push(p[k + q]); Nn.push(nn[k + q]); } }
       PLANK = new THREE.BufferGeometry(); PLANK.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); PLANK.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); bx.dispose(); }
+    // (a room's corner gone round: a quarter of a hollow round, of radius one and height one, from the foot of one wall — along X — to the other's — along Z —, its face to the room)
+    { const n = 7, P = [], Nn = [], q = k => { const a = Math.PI / 2 * k / n; return [1 - Math.sin(a), 1 - Math.cos(a), Math.sin(a), Math.cos(a)]; }; for (let k = 0; k < n; k++) { const u = q(k), v = q(k + 1); for (const [e, y] of [[u, 0], [u, 1], [v, 1], [u, 0], [v, 1], [v, 0]]) { P.push(e[0], y, e[1]); Nn.push(e[2], 0, e[3]); } }
+      QUINA = new THREE.BufferGeometry(); QUINA.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); QUINA.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3)); }
     glass.onBeforeCompile = sh => {
       // (each opening carries how dark its house is — aDark: 0 its lamp lit at night, 1 nobody awake behind it; B3.night keeps it)
       sh.vertexShader = 'attribute float aDark; varying float vDark; varying vec3 vGW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vDark = aDark;')
@@ -3575,7 +3578,22 @@ float m3scale(float p) {
       for (const h of holes) { const h0 = h.at - h.w / 2, h1 = h.at + h.w / 2, ya = h.sill, yb = h.sill + h.h;
         for (const e of [h0 - 0.04, h1 + 0.04]) { const c = P(e, ya, o); K.box(c[0], c[1], c[2], 0.08, yb - ya + 0.08, 0.04, IDARK, ry); }
         if (yb + 0.08 < H) { const c = P(h.at, yb, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.16, 0.08, 0.04, IDARK, ry); }
-        if (ya <= 0.001) { const c = P(h.at, FLOOR_UP, 0); K.box(c[0], c[1], c[2], h1 - h0, 0.02, t, IDARK, ry); } else { const c = P(h.at, ya - 0.04, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.12, 0.04, 0.08, IWOOD, ry); } } });
+        if (ya <= 0.001) { const c = P(h.at, FLOOR_UP, 0); K.box(c[0], c[1], c[2], h1 - h0, 0.02, t, IDARK, ry); } else { const f = LAR[K.b.type] && cascaOf(K) ? 0.17 : 0.08, c = P(h.at, ya - 0.04, sg * (t / 2 - 0.02 + f / 2)); K.box(c[0], c[1], c[2], h1 - h0 + 0.12, 0.04, f, IWOOD, ry); } } }); // (a home's window has a sill to put a thing on, a hand deep: §5.4)
+  }
+  // the rooms of the first cities have no sharp corner: their lime is put on by the palm, and the palm goes round (the houses' contract, §5.4: a radius of 0.30). Where two whole walls of a room meet, with nothing cut into either so near —
+  // a door's frame, a window, a niche: rounder than what is left there, or not at all —, a quarter of a round from the floor to the walls' top
+  function quinas(K, plan, l) {
+    if (K.st !== 'classico' || !K.fine || plan.shell.kind !== 'rect' || l.kind === 'jirau' || l.kind === 'terraco' || l.kind === 'porao') return; const C0 = cascaOf(K); if (!C0 || !C0.trato) return;
+    const W = plan.walls.filter(w => w.lv === l.lv && w.kind !== 'borda' && w.kind !== 'guarda-corpo' && w.h > 1.9);
+    for (const m of plan.rooms) { if (m.lv !== l.lv || m.open || m.circ) continue;
+      for (const [i, j, ry] of [[0, 1, 0], [2, 1, -Math.PI / 2], [2, 3, Math.PI], [0, 3, Math.PI / 2]]) { const c = [m.r[i], m.r[j]], s = [i ? -1 : 1, j === 3 ? -1 : 1]; let r = 0.3, H = 9, mat = null;
+        for (const a of [0, 1]) { const o = 1 - a, w = W.find(q => Math.abs(q.a[o] - q.b[o]) < 0.01 && Math.abs(q.a[o] + s[o] * q.t / 2 - c[o]) < 0.025 && Math.min(q.a[a], q.b[a]) < Math.min(c[a], c[a] + s[a] * 0.4) + 0.12 && Math.max(q.a[a], q.b[a]) > Math.max(c[a], c[a] + s[a] * 0.4) - 0.12); if (!w || Math.abs(w.b[a] - w.a[a]) < 2) { r = 0; break; }
+          const d = Math.sign(w.b[a] - w.a[a]), cortes = plan.holes.filter(h => h.wall === w.id).map(h => [w.a[a] + d * h.at, h.w / 2]);
+          for (const [u, e] of cortes) r = Math.min(r, Math.abs(u - c[a]) - e - 0.1);
+          // (a niche is a cut as well; what hangs on the wall — the family's cloth, the tools of the trade — comes nearer: the round may reach it a finger deep, no more)
+          for (const it of plan.items) if (it.niche && it.lv === l.lv) { const fora = Math.abs((o ? it.z : it.x) - w.a[o]), e = Math.max(0, Math.abs((o ? it.x : it.z) - c[a]) - it.w / 2); if (fora < w.t / 2 + 0.2) r = Math.min(r, fora <= w.t / 2 + 0.02 ? e - 0.1 : e + 0.012 + Math.sqrt(0.024 * e)); }
+          H = Math.min(H, w.h); mat = w.mat || plan.shell.mat; }
+        if (r < 0.14) continue; const [pat, col] = innerMat(K, mat, l.y, H); if (!G.Casca3D.e(pat)) continue; K.as(pat, () => K.g.put(QUINA, R3.mat(K.x0 + c[0], K.y0 + l.y, K.z0 + c[1], ry, r, H, r), K.c(col))); } }
   }
   // a wall under a storey (sobre: the storeys over its own): the joists stand on it and the boards are a hand over their feet, so it goes on between
   // the joists up to the boards, a hair behind its face. Ended at the joists' feet, it left a strip of 7 cm open all round the room, and the street
@@ -4365,6 +4383,7 @@ float m3scale(float p) {
         if (CP) closedFloor(K, plan, l, CP); else inFloor(K, plan, l, under(l)); yield;
         const sobre = levels.filter(q => under(q) === l);
         if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) { inWall(K, plan, w, l); wallUp(K, plan, w, l, sobre); yield; }
+        if (!CP) quinas(K, plan, l);
         if (round && l.lv === levels[0].lv) inRing(K, plan, l);
         for (const s of plan.stairs) if ((s.kind === 'degraus' ? s.lv1 : s.lv0) === l.lv && !outSteps.has(s) && inCP(l.lv, s.r)) { inStair(K, plan, s); yield; }
         for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) { if (o.guardas) { const gr = R3.Geo(), Kr = kit(gr, b, undefined, undefined, fine); gr.ao = null; gr.ao3 = g.ao3; wellRail(Kr, plan, s, l); if (!gr.empty) out.guarda.push({ id: s.id, lv: l.lv, g: gr }); } else wellRail(K, plan, s, l); yield; }
@@ -5508,7 +5527,7 @@ float m3scale(float p) {
       if (q.ct && X > q.ct[0] && X < q.ct[2] && Z > q.ct[1] && Z < q.ct[3]) continue; return true; }
     return false;
   };
-  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); if (G.Casca3D) G.Casca3D.lumes([], []); obras.clear(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !(R3 && R3.on)) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
+  B3.insideClear = function () { for (const o of opened.values()) dropOpen(o); opened = new Map(); if (G.Casca3D) { G.Casca3D.lumes([], []); lumeQuem = 0; } obras.clear(); CUTU.n.value = 0; SUNKU.n.value = 0; EYEU.n.value = 0; KEEPU.n.value = 0; B3.flames.length = 0; placeMemo.clear(); if (G.Fachada3D && !(R3 && R3.on)) G.Fachada3D.clear(); }; // (the noble fronts with the near pictures: gone with the god's view)
   // ------------------------------ the work on the insides, a few milliseconds of it a frame (D-1071) ------------------------------
   // (a shell, a furniture: each a work in steps — a generator —, kept by its building until it is done: a palace's shell and furniture in one
   // go each held a frame for a twentieth of a second and more, on a good machine)
@@ -5522,16 +5541,17 @@ float m3scale(float p) {
   B3.emObra = () => obras.size > 0 || [...opened.values()].some(o => o.itemsDue || (G.Dentro3D && G.Dentro3D.emObra && G.Dentro3D.emObra(o))); // (is there work on an inside still to do: for who waits to look — a photo, a proof)
   // (what the fires of a house did to it, in the world's metres — G.Casca3D.lumes —: the soot over each hearth of its plan, burning now or not, up to what closes its room; and the earth worn from the street's door to the one its people cook at, along the way they walk — In.pathIn)
   B3.lumeDe = function (b, p) {
-    const CA = G.Casca3D, In = G.Interiors, sh = p.shell, fogos = [], vias = []; if (!CA || !sh || sh.kind === 'aberta') return { fogos, vias }; const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = G.Space.plinth(b).y0;
+    const CA = G.Casca3D, In = G.Interiors, sh = p.shell, fogos = [], vias = []; if (!CA || !sh || sh.kind === 'aberta') return { fogos, vias }; const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = G.Space.plinth(b).y0, w = b.built ? wornBy(b) : null, anos = w ? Math.min(1, 0.64 + 0.12 * w.ageLv) : 0.8; // (by its years: a first winter already smokes a wall, a house of many is black over its fire)
     for (const it of p.items) { const F = CA.FUMO[it.kind], m = p.rooms[it.room], l = p.levels.find(q => q.lv === it.lv); if (!F || !m || m.open || !l) continue; const cima = p.levels.some(q => q.lv === it.lv + 1 && (q.kind === 'andar' || q.kind === 'terraco')) || !sh.roof || sh.roof.kind === 'plano';
-      fogos.push([X0 + it.x, Y0 + l.y + (it.y || 0) + F[2], Z0 + it.z, Y0 + (cima ? l.y + l.h + 0.04 : sh.eave + sh.roof.h + 0.1), F[0], F[1]]);
+      fogos.push([X0 + it.x, Y0 + l.y + (it.y || 0) + F[2], Z0 + it.z, Y0 + (cima ? l.y + l.h + 0.04 : sh.eave + sh.roof.h + 0.1), F[0] * anos, F[1]]);
       if (vias.length || it.lv !== (p.entryLv || 0)) continue; const s = (it.spots || [])[0], w = s && In.pathIn(b, { b, lv: it.lv, x: s.x, z: s.z, y: 0, ry: 0, use: '', item: null, it: null, q: -1 });
       if (w) for (let i = 1; i < w.pts.length; i++) { const u = w.pts[i - 1], v = w.pts[i]; if (u[2] === it.lv && v[2] === it.lv) vias.push([X0 + u[0], Z0 + u[1], X0 + v[0], Z0 + v[1]]); } }
     return { fogos, vias };
   };
+  let lumeQuem = 0, lumeMuitos = false, lumeN = 0; // (whose they are now: said again when another inside opens or one closes — or, with more of them than the shader takes, as the body goes)
   function lumesAgora(X, Z) {
-    const F = [], V = []; for (const o of opened.values()) { if (!o.lume) continue; F.push(...o.lume.fogos); V.push(...o.lume.vias); }
-    const d = q => Math.hypot(q[0] - X, q[2] - Z), e = q => Math.hypot((q[0] + q[2]) / 2 - X, (q[1] + q[3]) / 2 - Z); if (F.length > G.Casca3D.LUMES) F.sort((a, c) => d(a) - d(c)); if (V.length > G.Casca3D.VIAS) V.sort((a, c) => e(a) - e(c)); G.Casca3D.lumes(F, V);
+    let h = 1; for (const o of opened.values()) if (o.lume) h = (h * 31 + (o.lume.n || (o.lume.n = ++lumeN))) % 1000003; if (h === lumeQuem && !lumeMuitos) return; lumeQuem = h; const F = [], V = []; for (const o of opened.values()) { if (!o.lume) continue; F.push(...o.lume.fogos); V.push(...o.lume.vias); }
+    const d = q => Math.hypot(q[0] - X, q[2] - Z), e = q => Math.hypot((q[0] + q[2]) / 2 - X, (q[1] + q[3]) / 2 - Z); if (F.length > G.Casca3D.LUMES) F.sort((a, c) => d(a) - d(c)); if (V.length > G.Casca3D.VIAS) V.sort((a, c) => e(a) - e(c)); lumeMuitos = F.length > G.Casca3D.LUMES || V.length > G.Casca3D.VIAS; G.Casca3D.lumes(F, V);
   }
   // (the smoke's mouth of an inside, a frame: with the eye under it — in the room, at its door, or past a wall it cut to see the body in it — the hole is a hole: the town's copy of the roof gives way there, the shaft and its
   // cap stand, and the sky's light comes down through the smoke, cold over the orange of the flame. From the street, the roof the street has)

@@ -203,7 +203,7 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
     } else { vec3 t = cTabua(p.x, mao); float id = t.x, jn = min(t.y, t.z - t.y); vec2 w = cVeio(t.y, p.y, id); alb = ${v3([132, 106, 80])} * w.x * (0.8 + 0.36 * cH(vec2(id, 3.0))) * (1.0 - 0.4 * w.y) * (1.0 - 0.68 * cJunta(jn, 0.0035, max(fwidth(p.x), 0.0006))); }
     alb *= fum * base / ${v3([168, 134, 96])}; alb *= mix(vec3(1.0), CA_FULIGEM, cFuligem(wp, pn, p)); return;
   }
-  bool nua = hk < 0.5, deitada = abs(pn.y) > 0.92; float H = nua ? 2.6 : ${f(H0)} + ${f(HP)} * hk, y = mod(wp.y - f0 + 0.5, 8.0) - 0.5, s = dot(wp, pt); vec2 p = vec2(s, deitada ? wp.z : wp.y - f0) + vec2(mao * 13.7, 0.0); float yz = nua || deitada ? 7.0 : y;
+  bool nua = hk < 0.5, deitada = abs(pn.y) > 0.92; float H = nua ? 2.6 : ${f(H0)} + ${f(HP)} * hk, y = mod(wp.y - f0 + 0.5, 8.0) - 0.5, s = pv == 5 && trato > 0.5 ? (abs(pn.x) > abs(pn.z) ? wp.z : wp.x) : dot(wp, pt); vec2 p = vec2(s, deitada ? wp.z : wp.y - f0) + vec2(mao * 13.7, 0.0); float yz = nua || deitada ? 7.0 : y;
   vec3 sombra = base / (trato < 0.5 ? CA_B[pv] : CA_C2[pv]);
   if (trato < 0.5) { cBarraco(pv, p, nua ? 2.0 : y, H, mao, gasto, alb, rel); rel *= perto; }
   else if (pv == 4) {
