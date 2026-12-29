@@ -20,6 +20,7 @@ ap.add_argument('--larga', type=int, default=1920); ap.add_argument('--alta', ty
 ap.add_argument('--mb', type=float, default=2.95); ap.add_argument('--mb-alta', type=float, default=1.45)
 ap.add_argument('--q', type=int, default=0); ap.add_argument('--q-alta', type=int, default=0); ap.add_argument('--ver'); ap.add_argument('--so-dados', action='store_true')
 A = ap.parse_args(); SAI = os.path.join(A.jogo, 'capa'); DADOS = os.path.join(A.jogo, 'js', 'capa.js')
+med = json.load(open(os.path.join(A.pasta, 'fotos.json'), encoding='utf8'))['povos']  # (arte/capa/medidas.js)
 
 
 def abre(povo, hora):
@@ -55,13 +56,22 @@ def veu(povo):
     d, n = (np.asarray(abre(povo, h).resize((960, 540), Image.BOX)).astype(np.float32) for h in ('dia', 'noite')); w, h = GRADE
     # (how bright the brightest thing round each point is, but for the smallest: a candle's flame may lose its colour, a hearth's may not)
     hi = Image.fromarray(d.max(2).astype('uint8')).filter(ImageFilter.BoxBlur(1.5)).resize((480, 270), Image.BOX).filter(ImageFilter.MaxFilter(9)); cabe = np.clip(1 - np.asarray(hi.resize(GRADE, Image.BOX)).astype(np.float32) / 246, 0, 1)
+    # (and what is bright and wide — a brazier's fire, the sky in a window, the sun on a column — has to come back whole: a flame opened to its white and veiled again was a
+    # quarter dimmer than the photograph's, and leapt when the hall alive took its place, L-2319ak. No gain over it, nor so near that the smoothing or the grid's stretch bring one)
+    vivo = Image.fromarray(d.max(2).astype('uint8')).filter(ImageFilter.BoxBlur(1)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(9)); vivo = Image.fromarray(np.asarray(vivo).reshape(h, 540 // h, w, 960 // w).max((1, 3)))
+    vivo = np.asarray(vivo.filter(ImageFilter.MaxFilter(5))).astype(np.float32); cabe = np.where(vivo >= 236, np.minimum(cabe, np.clip(1 - vivo / 250, 0, 1)), cabe)
     y = (np.arange(h)[:, None] + .5) / h; cai = np.interp(y, [0, .35, .68, 1], [1.25, 1, .72, .72]); t = TETO.get(povo, 0); alvo = meio(n, t) * MAIS; lo, hi = 0, 1.2
     if t: cai = cai * np.interp(y, [0, t - .05, t + .05, 1], [.15, .15, 1, 1])
     for _ in range(12):
         k = (lo + hi) / 2; a = np.round(suaviza(np.minimum(np.repeat(1 - 1 / (1 + k * cai), w, 1), cabe)) * 255) / 255
         if meio(abre_luz(d, estica(a, 960, 540)), t) < alvo: lo = k
         else: hi = k
-    print(f'{povo}: o dia {meio(d):.0f} -> {meio(abre_luz(d, estica(a, 960, 540))):.0f} (a noite {meio(n):.0f}), o véu de {a.min():.2f} a {a.max():.2f}'); return a
+    g = estica(a, 960, 540); volta = abre_luz(d, g).clip(0, 255) * (1 - g[..., None]); Y, X = np.mgrid[0:540, 0:960] + .5; L = np.array([.2126, .7152, .0722], np.float32); fogo = []
+    for fx, fy, r, k in med[povo]['fogo']:
+        if k != 'c': m = np.hypot(X - fx * 960, Y - fy * 540) < r * 540; fogo.append(float((volta[m] @ L).mean() / (d[m] @ L).mean()))
+    pior = min(fogo, default=1)
+    if pior < .98: sys.exit(f'FALHOU: {povo}: debaixo do véu um fogo do dia volta a {pior * 100:.0f} % da luz que tem na fotografia')
+    print(f'{povo}: o dia {meio(d):.0f} -> {meio(abre_luz(d, g)):.0f} (a noite {meio(n):.0f}), o véu de {a.min():.2f} a {a.max():.2f}; os fogos voltam a {pior * 100:.0f} %'); return a
 VEUS = {}
 def revela(corte, povo, hora):  # (the cut of a photograph; a day's, developed: the tall cut takes the middle of the same veil)
     im = corte(abre(povo, hora))
@@ -115,7 +125,6 @@ def luz(povo, hora):
     return [[round(float(l[:, 160 - 10 * k:160 + 10 * k].mean()), 1) for k in range(1, 17)], [round(float(l[90 - 10 * k:90 + 10 * k].mean()), 1) for k in range(1, 10)]]
 
 
-med = json.load(open(os.path.join(A.pasta, 'fotos.json'), encoding='utf8'))['povos']
 velho = {}
 if A.so_dados and os.path.exists(DADOS): velho = json.loads(open(DADOS, encoding='utf8').read().split('.CAPA = ', 1)[1].rsplit(';', 1)[0])
 tam = {'larga': velho.get('larga'), 'alta': velho.get('alta')} if A.so_dados else {'larga': corta('larga', larga, int(A.mb * 1e6), A.q), 'alta': corta('alta', alta, int(A.mb_alta * 1e6), A.q_alta)}

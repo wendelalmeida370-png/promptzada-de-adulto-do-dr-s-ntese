@@ -502,7 +502,7 @@
   }
   function stepHalos(nightK) {
     if (!haloPts) return;
-    haloPts.material.uniforms.uK.value = (0.12 + 0.88 * nightK) * (direto() ? 0.65 : 0.45); // (the post adds its own glow to it)
+    haloPts.material.uniforms.uK.value = (0.12 + 0.88 * nightK) * (direto() ? 0.65 : 0.45) / (G.Fogo3D ? G.Fogo3D.aMais() : 1); // (the post adds its own glow to it; and what the eye is open past its own is not the flame's)
     haloPts.geometry.setDrawRange(0, hN); haloPts.geometry.attributes.position.needsUpdate = true; haloPts.geometry.attributes.aH.needsUpdate = true;
   }
   // ------------------------------ the shade under the feet ------------------------------

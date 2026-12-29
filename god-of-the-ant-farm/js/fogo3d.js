@@ -166,5 +166,8 @@
     if (Fg.n) { malha.instanceMatrix.needsUpdate = true; malha.geometry.attributes.aA.needsUpdate = true; malha.geometry.attributes.aS.needsUpdate = true; }
   };
   // (a flame as bright as the eye sees it: held against the opening of the eye at night, or it burns to white)
-  Fg.claro = exp => 1 / Math.pow(Math.max(0.7, exp || 1), 0.88);
+  // (and what the eye is held open past its own — a hall alive taking the light its photograph had, G.Ceu3D.recem — makes up for light the hall has not got, and a flame
+  // has all of its own: taken off whole. The Norse and the Egyptian fires leapt by a sixth as the photograph gave way to them — L-2319ak)
+  Fg.aMais = () => (G.Ceu3D && G.Ceu3D.EYE && G.Ceu3D.EYE.abre) || 1;
+  Fg.claro = exp => { const a = Fg.aMais(); return 1 / (a * Math.pow(Math.max(0.7, (exp || 1) / a), 0.88)); };
 })(window.G);
