@@ -55,7 +55,7 @@
     grego: { nome: 'escuro, ocre e cal', zonas: [['escuro', 1, [92, 76, 68], 0.8], ['ocre', 1, [201, 166, 116], 1.72], ['cal', 0, [218, 211, 195]]], fio: [0.8, 0.018, [222, 212, 190]], fumo: [[128, 108, 86], 0.4], onda: 1.1 },
     egipcio: { nome: 'cal, a linha de ocre e o barro', zonas: [['cal', 0, [207, 195, 170], 1.12], ['barro', 2, [172, 146, 116]]], fio: [1.12, 0.07, [186, 128, 68]], fumo: [[112, 92, 72], 0.4], onda: 1.5 },
     asteca: { nome: 'adobe, a linha vermelha e a cal velha', zonas: [['adobe', 2, [150, 118, 92], 1.34], ['cal velha', 0, [204, 190, 165]]], fio: [1.34, 0.085, [148, 62, 48]], fumo: [[58, 48, 40], 0.85], onda: 1.5 },
-    nordico: { nome: 'tábua de pé, escura de fumaça', zonas: [['tábua', 3, [118, 98, 78]]], fio: null, fumo: [[52, 45, 40], 0.9], onda: 1 },
+    nordico: { nome: 'tábua de pé, escura de fumaça', zonas: [['tábua', 3, [115, 104, 91]]], fio: null, fumo: [[52, 45, 40], 0.9], onda: 1 },
     classico: { nome: 'cal, posta com a mão', zonas: [['cal', 0, [217, 209, 191]]], fio: null, fumo: [[134, 116, 96], 0.45], onda: 2.6 },
   };
   // (who has nothing: what lies at hand. Canes and mud of the Nile, bundles of reeds of the first cities, the Aztec town's canes tied with fibre,
@@ -104,6 +104,8 @@ float cAlto(vec2 p, float amp) { return cN(p * vec2(1.2, 1.6) + 31.0) * 0.011 * 
 float cFenda(float s, float d, float mao) { float k = floor(s / 2.7), len = 0.3 + 0.7 * cH(vec2(k, 8.0 + mao)); if (cH(vec2(k, 5.0 + mao)) < 0.45 || d > len || d < 0.0) return 0.0;
   float x = s - (k + 0.2 + 0.6 * cH(vec2(k, 3.0 + mao))) * 2.7 - (cN(vec2(d * 4.0, k * 7.0)) - 0.5) * 0.12 - (cN(vec2(d * 21.0, k)) - 0.5) * 0.02;
   float w = 0.0022 * (1.0 - d / len), a = fwidth(s); return (1.0 - smoothstep(w, w + max(a, 0.0015), abs(x))) * min(1.0, w / max(a, 0.001)); }
+// a joint thinner than a point of the picture is a faint line, never a row of dashes: as much of it as covers the point (d: how far from it, la: half its width, fw: how much wall a point covers)
+float cJunta(float d, float la, float fw) { return clamp((la - d) / fw + 0.5, 0.0, 1.0) * min(1.0, 2.0 * la / fw + 0.12); }
 // boards standing side by side, no two of a width: in a bay of 1.2 m five of them, cut by the hand of the house. x: this one's number, y: how far
 // into it, z: its width
 vec3 cTabua(float s, float mao) { float k = floor(s / 1.2), g = s - k * 1.2, t = 0.0; float w[5]; for (int i = 0; i < 5; i++) { w[i] = 0.55 + cH(vec2(k * 5.0 + float(i), 2.0 + mao)); t += w[i]; }
@@ -175,7 +177,7 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
       float v = p.x / 0.44 + (cN(vec2(p.y * 0.6, 3.0)) - 0.5) * 0.3, k = floor(v), g = v - k, w = p.y / 1.7 + cH(vec2(k, 2.0)), kk = floor(w), id = k * 7.0 + kk, tt = cH(vec2(id, 4.0)), nit = 1.0 - smoothstep(3.0, 8.0, dist);
       float l = step(0.8, cH(vec2(floor(p.y * 9.0 + tt * 9.0 + g * 2.0), floor(p.x * 58.0) + id))) * nit; alb = mix(${v3([178, 156, 128])}, ${v3([132, 98, 72])}, clamp(tt * 0.75 + 0.5 * (cN(p * vec2(2.0, 5.0)) - 0.3), 0.0, 1.0)) * (1.0 - 0.38 * l) * (0.82 + 0.3 * cN(p * vec2(3.0, 40.0)));
       alb *= (0.4 + 0.6 * smoothstep(0.0, 0.1, g)) * (0.6 + 0.4 * smoothstep(0.0, 0.012, min(fract(w), 1.0 - fract(w)))); rel = vec2(-(1.0 - smoothstep(0.0, 0.14, g)) * 0.7 + (cN(p * vec2(9.0, 3.0)) - 0.5) * 0.25, 0.0) * perto; if (hk > 7.5 || agua) rel = rel.yx;
-    } else { vec3 t = cTabua(p.x, mao); float id = t.x, jn = min(t.y, t.z - t.y); vec2 w = cVeio(t.y, p.y, id); alb = ${v3([132, 106, 80])} * w.x * (0.8 + 0.36 * cH(vec2(id, 3.0))) * (1.0 - 0.4 * w.y) * (0.35 + 0.65 * smoothstep(0.002, 0.009, jn)); }
+    } else { vec3 t = cTabua(p.x, mao); float id = t.x, jn = min(t.y, t.z - t.y); vec2 w = cVeio(t.y, p.y, id); alb = ${v3([132, 106, 80])} * w.x * (0.8 + 0.36 * cH(vec2(id, 3.0))) * (1.0 - 0.4 * w.y) * (1.0 - 0.68 * cJunta(jn, 0.0035, max(fwidth(p.x), 0.0006))); }
     alb *= fum * base / ${v3([168, 134, 96])}; return;
   }
   bool nua = hk < 0.5, deitada = abs(pn.y) > 0.92; float H = nua ? 2.6 : ${f(H0)} + ${f(HP)} * hk, y = mod(wp.y - f0 + 0.5, 8.0) - 0.5, s = dot(wp, pt); vec2 p = vec2(s, deitada ? wp.z : wp.y - f0) + vec2(mao * 13.7, 0.0); float yz = nua || deitada ? 7.0 : y;
@@ -183,13 +185,13 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
   if (trato < 0.5) { cBarraco(pv, p, nua ? 2.0 : y, H, mao, gasto, alb, rel); rel *= perto; }
   else if (pv == 4) {
     // (the north: boards of old oak standing, no two of a width, gone grey; rubbed pale where a shoulder passes; black under the smoke)
-    vec3 t = cTabua(p.x, mao); float id = t.x, jn = min(t.y, t.z - t.y); vec2 w = cVeio(t.y, p.y, id); float ap = cH(vec2(id + step(t.z * 0.5, t.y), 12.0)), j = mix(1.0, smoothstep(0.0012, 0.004 + 0.004 * ap, jn), 0.45 + 0.55 * ap);
-    alb = CA_C2[4] * w.x * (0.76 + 0.44 * cH(vec2(id, 3.0))) * mix(vec3(1.07, 1.0, 0.9), vec3(0.9, 0.96, 1.04), cH(vec2(id, 7.0))) * (1.0 - 0.45 * w.y);
+    vec3 t = cTabua(p.x, mao); float id = t.x, jn = min(t.y, t.z - t.y); vec2 w = cVeio(t.y, p.y, id); float ap = cH(vec2(id + step(t.z * 0.5, t.y), 12.0)), fw = max(fwidth(p.x), 0.0006), j = 1.0 - (0.5 + 0.5 * ap) * cJunta(jn, 0.0018 + 0.0024 * ap, fw), lj = 1.0 - smoothstep(0.004, 0.016, fw);
+    alb = CA_C2[4] * w.x * (0.76 + 0.44 * cH(vec2(id, 3.0))) * mix(vec3(1.05, 1.0, 0.93), vec3(0.93, 0.98, 1.05), cH(vec2(id, 7.0))) * (1.0 - 0.45 * w.y);
     alb *= 1.0 + 0.16 * exp(-pow((y - 1.25) / 0.3, 2.0)) * (0.4 + cN(p * vec2(1.1, 2.0)));
     // (the band the better house carves at the height of the eyes: two strands that cross, cut into the wood; red and ochre where it was paid)
     if (trato > 1.5 && !nua) { float yb = y - 1.56, u = s * 6.28318 / 0.42, a = abs(yb - sin(u) * 0.036), b = abs(yb + sin(u) * 0.036), cx = cos(u); float na = smoothstep(0.013, 0.008, a), nb = smoothstep(0.013, 0.008, b), bo = smoothstep(0.004, 0.0, abs(abs(yb) - 0.07)), dentro = step(abs(yb), 0.07);
       vec3 ca = trato > 2.5 ? ${v3([134, 54, 42])} : alb * 0.55, cb = trato > 2.5 ? ${v3([180, 134, 66])} : alb * 0.62; alb = mix(alb, alb * 0.72, dentro * 0.5); alb = mix(alb, cx > 0.0 ? cb : ca, cx > 0.0 ? nb : na); alb = mix(alb, cx > 0.0 ? ca : cb, cx > 0.0 ? na : nb); alb = mix(alb, alb * 0.4, bo * dentro); }
-    alb = mix(${v3([34, 30, 24])}, alb, j); rel = vec2(((t.y - t.z * 0.5) / t.z) * 0.1 - (1.0 - smoothstep(0.0, 0.012, t.y)) * 0.5 + (1.0 - smoothstep(0.0, 0.012, t.z - t.y)) * 0.5, (cN(vec2(p.x * 9.0, p.y * 6.0 + id)) - 0.5) * 0.12) * perto;
+    alb = mix(${v3([34, 30, 24])}, alb, j); rel = vec2(((t.y - t.z * 0.5) / t.z) * 0.1 + lj * 0.5 * (smoothstep(0.0, 0.012, t.y) - smoothstep(0.0, 0.012, t.z - t.y)), (cN(vec2(p.x * 9.0, p.y * 6.0 + id)) - 0.5) * 0.12) * perto;
   } else {
     float pobre = trato < 1.5 ? 1.0 : 0.0, aa = max(0.0025, fwidth(wp.y) * 0.75);
     float n = cN(p * 0.7 + 3.0), r = cRisco(p), g = cN(p * 27.0), onda = ((cN(vec2(p.x * 0.9, 7.0)) - 0.5) * 0.05 + (cN(vec2(p.x * 5.0, 11.0)) - 0.5) * 0.013) * (0.45 + 0.55 * pobre);
@@ -199,7 +201,7 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
     alb = cor * (0.94 + 0.09 * n + (0.05 + 0.09 * tinta) * (r - 0.5) + 0.045 * (g - 0.5));
     float fino = smoothstep(0.58, 0.86, cN(p * vec2(1.9, 2.7) + 41.0)); alb = mix(alb, alb * vec3(0.86, 0.79, 0.69), fino * (0.14 + 0.26 * pobre) * (1.0 - tinta) * (1.0 - barro));
     if (barro > 0.01) { vec2 k = vec2(p.x * 0.8 + p.y * 0.6, p.y * 0.8 - p.x * 0.6), k2 = vec2(p.x * 0.5 - p.y * 0.87, p.y * 0.5 + p.x * 0.87); alb *= 1.0 + barro * ((0.24 * smoothstep(0.88, 0.97, cN(k * vec2(24.0, 170.0))) + 0.2 * smoothstep(0.9, 0.97, cN(k2 * vec2(21.0, 160.0) + 7.0))) * (1.0 - smoothstep(2.5, 6.0, dist)) - 0.14 * (1.0 - n)); }
-    if (tinta > 0.01) { float seco = smoothstep(0.3, 0.8, cN(p * vec2(1.5, 4.2) + 51.0)) * smoothstep(0.45, 0.85, cN(vec2(p.x * 2.2, p.y * 88.0) + 13.0)); alb = mix(alb, mix(alb * 1.35, CA_CAL * 0.8, 0.45), (seco * (0.16 + 0.24 * pobre) + 0.05 * pobre + 0.03 * gasto) * tinta); }
+    if (tinta > 0.01) { float seco = smoothstep(0.3, 0.8, cN(p * vec2(1.5, 4.2) + 51.0)) * smoothstep(0.45, 0.85, cN(vec2(p.x * 2.2, p.y * 88.0) + 13.0)); alb = mix(alb, mix(alb * 1.35, CA_CAL * 0.8, 0.45), (seco * (0.1 + 0.15 * pobre) * (1.0 - smoothstep(2.0, 6.0, dist)) + 0.05 * pobre + 0.03 * gasto) * tinta); }
     // (rubbed: where a stool leans, where a shoulder passes, and only along the stretches of a wall somebody uses)
     float usa = smoothstep(0.42, 0.75, cN(vec2(p.x * 0.8, 71.0))) * (0.45 + 0.28 * gasto), roc = (exp(-pow((y - 0.56) / 0.13, 2.0)) + exp(-pow((y - 1.3) / 0.15, 2.0))) * usa * (0.4 + 0.6 * cN(p * vec2(3.0, 9.0)));
     if (!nua) { alb = mix(alb, mix(alb * vec3(0.88, 0.82, 0.74), CA_CAL * 0.72, tinta), clamp(roc, 0.0, 1.0) * mix(0.55, 0.38, tinta)); }
