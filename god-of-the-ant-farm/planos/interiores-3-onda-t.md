@@ -200,7 +200,7 @@ são as palavras: na proa, uma andorinha entra na boca dele, em cima do banco do
 O focinho e a ponta do rabo brilham de tanto passar a mão; a beira de baixo, em cima da porta, foi comida pelas testas de quem não se curvou.
 *(A folha entalhada, em tamanho grande: [`folhas/norte-bicho.webp`](onda-t/folhas/norte-bicho.webp).)*
 
-**O casco.** Meio navio: 6,64 m de comprido, 3,90 de largo, 3,86 de alto. Doze tábuas de cada lado, seis costelas, a quilha. **Atravessa a casa, ao longo da rua**: com a proa ao fundo, a rua só veria um rabo de telhado, e de dentro seria a sala do trono do
+**O casco.** Meio navio: 6,64 m de comprido, 3,90 de largo, 3,92 de alto. Doze tábuas de cada lado, sete costelas, a quilha. A borda, que é a viga do bicho, passa a 1,91 m do chão em cima da porta e desce até 0,90 na proa. **Atravessa a casa, ao longo da rua**: com a proa ao fundo, a rua só veria um rabo de telhado, e de dentro seria a sala do trono do
 norte outra vez. Uma tábua é mais clara: foi trocada no inverno passado.
 
 **Só ali.** *O chifre.* Uma vez por noite ele sai do prego e atravessa a chama, de mão em mão. Não se pousa. Quem recebe diz **uma linha verdadeira da própria vida**, ou bebe por um morto, ou bebe calado, e estende para quem está na frente. O jogo só oferece
@@ -257,7 +257,7 @@ aceso, da largura de uma pessoa, e nele **um contorno a carvão, do peito para c
 vinho e escolhe: três partes de água para uma, duas, ou uma. É a noite de todo mundo na sua mão. Depois serve, um por um: em cinco minutos quem não conhecia ninguém pôs um copo na mão de cada pessoa da casa. *(c) Deixar a sombra.* Quem serve pega um carvão do fogo, você fica
 parado entre a chama e a parede, e ela risca. O risco fica quando você viaja, e fica quando o corpo em que você vivia morre. *(d) Dançar com a própria sombra:* a flauta dupla toca na beira da varanda, e o chão de dançar é bem na frente da parede.
 
-**O segredo.** Os dois se encostam na borda do poço, um de cada lado do sulco da corda, a mão na pedra, e falam baixo por cima da boca dele. São a gente mais vista da casa: a parede mostra os dois do tamanho de portas. Ninguém ouve. **A parede mostra quem; o poço diz o quê.** O terceiro está dentro da cozinha,
+**O segredo.** Os dois se encostam na borda do poço, um de cada lado do sulco da corda, a mão na pedra, e falam baixo por cima da boca dele. São as duas pessoas mais vistas da casa: a parede mostra os dois do tamanho de portas. Ninguém ouve. **A parede mostra quem; o poço diz o quê.** O terceiro está dentro da cozinha,
 debruçado na outra metade do poço, com uma parede no meio e o melhor pretexto do mundo: falta água. A roldana cobre as palavras; para ouvir é preciso segurar o balde parado, e o braço aguenta oito segundos.
 
 **A surpresa.** De fora é um poço encostado na parede. Só quem entra na cozinha vê que a parede é uma ponte, e escuta o pátio inteiro sair do chão. E, de dia, o que a noite esconde: ela passa cal na parede toda primavera e contorna os riscos. Dentro de cada um ficou a cal velha,
@@ -392,13 +392,13 @@ pintura do freguês de ontem e o truque da janelinha são nossos [inventado].
 **Da rua.** Um muro baixo de tijolo de barro, da altura do peito, com uma faixa pintada de ondas; e atrás dele, saindo do chão, **o ombro de um jarro do tamanho de uma casa**: largo, riscado de preto, com o pescoço e a beirada virada, e uma tampa de junco erguida numa vara. A boca solta claridade e um cheiro de cevada. **De tampa
 erguida, a casa está aberta; tampada, está fechada.** É a placa dela, e ninguém escreveu nada. Uma porta em arco corta o muro e desce.
 
-**Da porta.** Cinco degraus para baixo, pela garganta. *Perto:* as costas de um banquinho vazio: o seu. *No meio:* um jarro da altura da mesa, com um polvo pintado, **cinco canudos compridos em leque**, uma lâmpada pendurada, cinco caras a menos de um metro umas das outras. *Longe:* a parede que dá a volta inteira, com um banco de tijolo no pé, e, bem na
+**Da porta.** Cinco degraus para baixo, pela garganta. *Perto:* as costas de um banquinho vazio: o seu. *No meio:* um jarro da altura da mesa, com um polvo pintado, **cinco canudos compridos em leque**, uma lâmpada pendurada, quatro caras a menos de um metro umas das outras — e um canudo sem ninguém. *Longe:* a parede que dá a volta inteira, com um banco de tijolo no pé, e, bem na
 frente da porta, debaixo do pescoço, quem toca a lira. Não há canto onde o olho descanse: ele roda e volta ao jarro.
 
 **A surpresa.** Levantar a cabeça. No pescoço da casa mora outro polvo, enorme, de olho aberto, e oito braços descem pela parede até as costas de quem está sentado. São preto-azulados, com as ventosas claras e a ponta enrolada, e não têm uma linha de outra cor. Quem entrou já estava debaixo da mão dele. **Dois dos braços estão quase apagados** de tanta costa que roçou ali:
 um em cada ponta do banco. *(O polvo inteiro, visto de baixo: [`folhas/primeiras-polvo.webp`](onda-t/folhas/primeiras-polvo.webp).)*
 
-**Só ali.** *Beber do mesmo jarro que cinco desconhecidos*, sem ter para onde olhar a não ser para eles. Quem se levanta passa o canudo, ainda molhado, a quem esperava há mais tempo no banco: está apresentado. *A lira debaixo do pescoço:* o barro faz a voz crescer, e quem canta ali enche a casa sem força. *A dança do anel:* entre o jarro e o banco há um corredor
+**Só ali.** *Beber do mesmo jarro que quatro desconhecidos*, sem ter para onde olhar a não ser para eles. Quem se levanta passa o canudo, ainda molhado, a quem esperava há mais tempo no banco: está apresentado. *A lira debaixo do pescoço:* o barro faz a voz crescer, e quem canta ali enche a casa sem força. *A dança do anel:* entre o jarro e o banco há um corredor
 redondo, e a roda gira nele, devagar, com quem bebe no meio. *O tabuleiro no banco:* um pedaço do banco é liso, com as casas do jogo apertadas no barro antes de secar.
 
 ![Os dois, numa ponta do banco, debaixo do braço gasto](onda-t/primeiras-dois.webp)
@@ -408,7 +408,7 @@ ouve até a respiração. Os dois braços mais gastos do polvo marcam os dois lu
 
 **O que o mundo escreve.** Junto da venda, que é um pedaço mais alto do próprio banco, uma cortina de fios com fichas de barro: um fio por pessoa que vem, uma ficha por noite, uma ficha escura para cada dívida. Numa cidade de trinta almas estão todos ali. Você acha o fio de quem procurava; na quarta noite, o seu. O de quem morreu tem um nó na ponta.
 
-**A cor.** Âmbar escuro, com a borda preta: a lâmpada no meio, e a casa some em volta. Não há fumaça: ela sai pela boca. **Com 5:** quatro no jarro e o banquinho vazio, quem toca. **Com 12:** cinco no jarro, três no banco, dois numa ponta, um que dorme na outra, a lira. **Vazia:** o jarro de boca para baixo no meio de um círculo de banquinhos, e uma roda de sol que sobe devagar pela parede, de braço em braço do polvo, e se apaga às três.
+**A cor.** Âmbar escuro, com a borda preta: a lâmpada no meio, e a casa some em volta. Não há fumaça: ela sai pela boca. **Com 5:** quatro no jarro e o banquinho vazio, quem toca. **Com 12:** quatro no jarro, quatro no banco, dois numa ponta, um que dorme na outra, a lira; e o banquinho continua à sua espera. **Vazia:** o jarro de boca para baixo no meio de um círculo de banquinhos, e uma roda de sol que sobe devagar pela parede, de braço em braço do polvo, e se apaga às três.
 
 **A história.** Beber de canudo do mesmo jarro está nos selos, de duas a quatro pessoas [sabido; cinco é nosso]; a cervejeira dona da casa [sabido]; a taverna de Lagash, de uns 4.700 anos, com pátio, bancos, forno e um lugar de esfriar [sabido]; a lira com caixa de madeira e o tabuleiro de vinte casas, daquela época [sabido]; o polvo pintado no jarro, do Egeu [sabido]; a lei
 de uns 3.750 anos atrás que mandava a dona entregar os conspiradores que se juntassem na casa dela [sabido]; o cochicho que corre numa parede redonda [sabido: é física]. A casa em forma de jarro é nossa [inventado].
@@ -417,7 +417,7 @@ de uns 3.750 anos atrás que mandava a dona entregar os conspiradores que se jun
 
 ### 2.8 As maiores: a mesma ideia, com mais ar
 
-De cada quatro tavernas de pé, três são de 8 m; das outras, quase todas são de 12, e só uma em cada quarenta tem 16 (§6.1). A de 12 e a de 16 não são a pequena esticada: **a coisa da casa se repete, e entre as duas nasce um lugar novo.** Em todas há quem toca, onde dançar e a mesa do jogo.
+Das 46 tavernas de pé nos mundos prontos, 36 são de 8 m, nove de 12 e uma só de 16 (§6.1). A de 12 e a de 16 não são a pequena esticada: **a coisa da casa se repete, e entre as duas nasce um lugar novo.** Em todas há quem toca, onde dançar e a mesa do jogo.
 
 | | 12 m | 16 m |
 |---|---|---|
@@ -651,7 +651,7 @@ A luz da porta cai na rua e tem um banco dentro dela; a fumaça sai por onde a c
 **O sinal de que ali se bebe, sem letra nenhuma, é a própria casa:** os sete olhos do norte, a oliveira acesa por baixo, a festa no telhado, o tambor aceso atrás do portão, a caixa de luz, a tampa na boca do jarro. O escudo pendurado com a caneca, de hoje (`innSign`), sai destas seis; de dia, um **ramo verde** amarrado na porta diz que há bebida nova
 (costume conhecido em Roma [de memória, a conferir]; nas outras é nosso) e só está ali se há bebida no livro.
 
-**E na rua, entre as vizinhas.** A taverna não é o único prédio bonito da rua, nem o mais alto. Vista a vinte metros, entre duas casas da onda B, ela tem de ser reconhecida **pelo contorno** (o navio, o muro com a árvore, a gente no telhado, o portão grosso, a abertura larga, o jarro que sai do chão) e **por uma única mancha de luz**. A fotografia que se julga
+**E na rua, entre as vizinhas.** A taverna não é o único prédio bonito da rua, nem o mais alto. Vista a vinte metros, entre duas casas da onda B, ela tem de ser reconhecida **pelo contorno** (o navio, o muro com a árvore, as cabeças no telhado, o portão grosso, a abertura larga, o jarro que sai do chão) e **por uma única mancha de luz**. A fotografia que se julga
 é essa, da rua inteira, em cada povo; não a casa sozinha num descampado.
 
 ### 6.4 De onde o motor lê cada coisa
@@ -679,7 +679,7 @@ simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres 
 | Peça | Povo | L × F × A | Lugares | Âncoras | Triângulos (perto) | Onde vive |
 |---|---|---|---|---|---|---|
 | `tv-casco` (doze tábuas de cada lado, costelas, quilha, o corte da popa) | norte | 6,64 × 3,90 × 3,92 | — | 7 furos com tampinha | 22 a 30 mil; 6 mil ao longe e no celular | P |
-| ★ `tv-bicho` (a viga da borda, entalhada) | norte | 6,60 × 0,14 × 0,24; relevo de 3 cm | `encostar` 1, no batente | 40 talhos na cauda | 6 000 + um quadro 4096 × 256 | P + quadro |
+| ★ `tv-bicho` (a viga da borda, entalhada; a 1,91 m do chão na porta, a 0,90 na proa) | norte | 6,60 × 0,14 × 0,24; relevo de 3 cm | `encostar` 1, no batente | 40 talhos na cauda | 6 000 + um quadro 4096 × 256 | P + quadro |
 | `tv-fogo-navio`, em dois trechos (tipo `fogo-comprido`) | norte | 1,42 e 1,24 × 0,68 × 0,30 | aquecer 1 em cada | panela na corrente; as pedras da beira servem de mesa | 1 200 cada | M |
 | `tv-banco-quilha`, em dois | norte | 1,64 e 1,72 × 0,34 × 0,44 | sentar 3 e 3 (um deles `tocar`) | — | 700 cada | M |
 | `tv-banco-ca`, `tv-banco-proa` | norte | 1,00 × 0,28; 0,32 × 1,00 | sentar 2 e 2 | uma taça | 500 cada | M |
@@ -715,7 +715,14 @@ simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres 
 | `tv-banquinho` | primeiras cidades, grego | Ø 0,36 × 0,42 | sentar 1 | — | 500 | M |
 | `tv-tampa-da-casa` (junco, com a vara) | primeiras cidades | Ø 1,72 | — | — | 600 | M |
 | `tv-fio-de-fichas` | primeiras cidades | 1,60 × 1,40 | — | até 40 fios de 12 | 4 000 | P |
-| mesas, bancos, prateleira, cuba e barril de cada povo | os seis | os tamanhos de hoje | os de hoje | os de hoje | 400 a 1 200 | M |
+| `mesa-patio`, a do jogo | grego | Ø 0,60 × 0,72 | (é a mesa) | o tabuleiro ou os dados; 3 taças | 700 | M |
+| `mesa-comum`, com o banco de três ao lado | romano | 0,75 × 1,60 × 0,74; 0,34 × 1,60 × 0,44 | sentar 3 | 6; a lamparina | 900; 500 | M |
+| as mesas baixas e a do jogo, em cima | egípcio | 0,60 × 0,60 × 0,30 | senta-se no chão, em esteira | 4 | 500 cada | M |
+| `tv-venda-baixa` (tipo `balcao`) | egípcio, asteca | 0,45 × 1,80 × 0,60; 0,93 × 0,37 × 0,60 | vender, comprar | 4; a lamparina de quem serve | 900 | M |
+| os bancos dos dois: o do cano, o da janelinha | egípcio, romano | 0,46 × 2,20 × 0,40; 1,25 × 0,40 × 0,44 | sentar 2 | — | 400 | P |
+| o banco de fora e o banco em L | romano | 1,70 × 0,33 × 0,44; em L, 0,42 de fundo | sentar 3; 3 + 2 | — | 300; 700 | P |
+| os bancos dos velhos, o degrau | asteca | 0,42 × 4,00 × 0,40, partido em dois de três; 1,10 × 0,30 × 0,22 | sentar 3 e 3 | — | 500; 60 | P |
+| camas, prateleiras, cubas, fornos, barris | os seis | largura e fundo na §13; as alturas de hoje | os de hoje | os de hoje | 400 a 1 200 | M |
 
 **As mãos que os fazem** são as mesmas oficinas dos palácios (`arte/nobre/`), com o desgaste escrito uma vez: quina comida, mancha de copo, fuligem que sobe, barriga lustrada de ombro. Um arquivo de oficina por povo: `arte/nobre/povos/<povo>_taverna.py`. As folhas do pintor (`planos/onda-t/folhas/`) são o modelo das obras-primas: a figura, o gasto e a causa dele; quem faz a peça parte delas, e não de
 memória.
@@ -737,8 +744,8 @@ memória.
 | o polvo do jarro e o do teto | primeiras cidades | 1024²; 2048² em volta do pescoço | terra, fuligem; azul só com cobre |
 | chão pisado e reboco | os seis | os da casca (já na placa, 0 MB) | a barra de cada povo é da frente B4 |
 
-**Nada é copiado:** o entalhe e a figura são nossos, na língua de cada povo. Nenhum sinal que se leia como letra, como cruz ou como sinal proibido. Lições já pagas nos estudos: gente de braços abertos em fila lê-se como cruzes, e gente igual em fila, como boneco de papel (os braços caem, as mãos se dão na altura do quadril, um joelho sobe, cada um é outro); cúpula lisa com bico lê-se
-como seio (é jarro enterrado: ombro, pescoço, lábio virado, a tampa na vara); portão de dois paus e uma travessa lê-se como templo de outro povo (são pilares grossos, em talude); proa enrolada lê-se como caracol (ela segue a crista do casco e desce ao chão); contorno a carvão muito limpo lê-se como desenho de tela de celular (é riscado de mão, falha, borra); cinco pessoas iguais num banco
+**Nada é copiado:** o entalhe e a figura são nossos, na língua de cada povo. Nenhum sinal que se leia como letra, como cruz ou como sinal proibido. Lições já pagas nos estudos: gente de braços abertos em fila lê-se como cruzes, e gente igual em fila, como boneco de papel (os braços caem, as mãos se dão na altura do quadril, um joelho sobe, cada um é outro); cúpula lisa com bico não se lê
+como jarro (é jarro enterrado: ombro, pescoço, lábio virado, a tampa na vara); portão de dois paus e uma travessa lê-se como templo de outro povo (são pilares grossos, em talude); proa enrolada lê-se como caracol (ela segue a crista do casco e desce ao chão); contorno a carvão muito limpo lê-se como desenho de tela de celular (é riscado de mão, falha, borra); cinco pessoas iguais num banco
 leem-se como fotografia de time (cada lugar tem a sua pose).
 
 ### 7.3 A luz: poucos pontos, e o escuro é uma regra
@@ -770,7 +777,7 @@ fogo comprido acende por inteiro, de ponta a ponta, e a proa ficaria clara: no n
 | **Norte** | nenhum sol nos furos depois das duas: a luz é a do céu, azul, e a do fogo | sete manchas de sol na parede da popa, das três às cinco e meia |
 | **Grécia** | o alto da parede branca até as duas; depois, a claridade do céu, por igual | a sombra do telhado sobe a parede: 0,46 m às 13h12, 1,75 às três, 3,0 às cinco |
 | **Egito** | embaixo, igual; em cima, **sol até ele se pôr**: o terraço está acima da rua | o mesmo, e as pessoas pintadas do alto da escada acesas até as quatro e meia |
-| **Astecas** | o tambor no sol até a uma e meia; depois, o céu | o tambor até as duas, a gente pintada às três |
+| **Astecas** | o tambor no sol até a uma e meia; depois, o céu | o tambor até as duas, as pessoas pintadas às três |
 | **Roma** | o balcão no sol até as duas; às cinco, o céu dourado na laje | o balcão no sol, de chapa, até ele se pôr |
 | **Primeiras cidades** | uma roda de sol, de 1,60 m, que entra pela boca e sobe pela parede até as três: a boca está acima dos telhados baixos | o mesmo |
 
@@ -788,7 +795,7 @@ Uma casa que não é uma caixa pede que a planta diga coisas que hoje o motor su
 |---|---|---|---|
 | **`P.teto(u, v)`** | a altura do teto naquele ponto | a grade do chão (menos de 1,80 m é `LOWROOF`: `js/interiors.js` 1795), o volume de luz (`js/luz3d.js`), a câmera (`js/space.js` 707, `js/cam3d.js`) | o casco são **três coisas com nome**: as paredes, da borda ao chão, que são peças e tapam; o teto, que é esta função; e o desenho, que é só desenho. Uma peça de 6,64 × 3,90 encheria a grade de `SOLID`, a luz de preto e a câmera de parede |
 | **`P.pousos`** | `[[u, v, y]]`: onde uma taça pousa | `js/dentro3d.js` 193 (`TABLES`), 470, 541; `js/atmos.js` 408 (`jogosOf`, que hoje só conhece o que começa por «mesa») | a pedra do fogo, a borda do poço, o tampo do balcão e o jarro são mesas e não se chamam mesa: hoje quem bebe ali não tem copo desenhado |
-| **`P.abrigo`** | `{ salas, porta, cabe }`: onde a gente se esconde, por onde se arromba, quanta gente cabe | `js/taverna-contexto.js` 83–88, 205–222, 340–350 | na guerra e na tempestade. `b.portaHp` passa a ser do povo: vara menos que tábua, tábua menos que folha; as dez tábuas de Roma são a porta |
+| **`P.abrigo`** | `{ salas, porta, cabe }`: onde as pessoas se escondem, por onde se arromba, quanta gente cabe | `js/taverna-contexto.js` 83–88, 205–222, 340–350 | na guerra e na tempestade. `b.portaHp` passa a ser do povo: vara menos que tábua, tábua menos que folha; as dez tábuas de Roma são a porta |
 | **`P.par`, `P.ouvido`** (ou `P.testemunha`) | §4.4 | `T.entende`, `T.segredoDe` | — |
 | **`In.LUGAR`** | `{ sentar, comer, reclinar, encostar }`: o que é um lugar de taverna | os sete arquivos que hoje escrevem a lista cada um por si: `SEAT_USES` (`js/act-taverna.js` 229), `groupsOf`, `TC.cabe`, `SIT`, os postos (`js/int-postos.js` 257–266) | em Roma se come de pé, e isso conta |
 
@@ -799,7 +806,7 @@ variante (`tipo:povo:tamanho:variante`, sendo a variante o espelho, o lugar e a 
 
 | | A cama da casa | O sinal | O que é só dela |
 |---|---|---|---|
-| **Norte** | lenha; madeira que range com o vento | `knock`, que já existe (`js/audio.js` 268), duas vezes, na madeira | os bancos no compasso; pés no convés; o estalo da madeira esfriando |
+| **Norte** | lenha; madeira que range com o vento | `knock`, que já existe (`js/audio.js` 268), na madeira: hoje são três batidas, aqui são duas | os bancos no compasso; pés no convés; o estalo da madeira esfriando |
 | **Grécia** | um pingo a cada 4 a 9 s, com eco | nenhum: a sua sombra | a corda, a ânfora que sobe; a flauta dupla |
 | **Egito** | embaixo, abafado; em cima, aberto | a palma que falta | os pés no teto, ouvidos de baixo |
 | **Astecas** | o vaso que verte; grilos | o tambor pula uma batida | o tambor que afina com o ocote |
@@ -850,7 +857,7 @@ A taverna tem uma vida inteira que funciona e que tem as suas provas: a noite e 
 | onde a taça pousa | `TABLES`, `js/dentro3d.js` 193, 470, 541; `jogosOf`, `js/atmos.js` 408 | `P.pousos` (§7.4): a pedra do fogo, a borda do poço, o balcão, o jarro, o joelho de quem não tem mesa |
 | `vender` e `comprar` na mesma peça, de tipo `balcao` ou `balcao-alvenaria` | `bizSpot`, `js/interiors.js` 2377; `js/dentro3d.js` 367, 782 | uma em cada casa. **Continua um comprador por vez**; os outros são servidos onde estão. Em Roma, os quatro `encostar` são assentos em pé, em dois grupos de dois |
 | chão livre a até 1,6 m de cada lugar, para quem serve | `standBy`, `js/interiors.js` 2829 | conferido nas plantas (§13) |
-| um lugar de `tocar`, e chão para 4 a 8 dançarem em volta | `toDance`, `js/act-taverna.js` 1681; `js/taverna-festa.js` 282 | **um** em cada casa e em cada tamanho (na da roda, um tambor de pé e um deitado, do mesmo lugar de música). E **a dança passa a ter lugar na planta**: marcas `dancar` (a tábua entre os fogos, a roda, a fila do terraço, a calçada, a frente da parede branca, o anel em volta do jarro). Onde a planta tem marcas, `toDance` as usa |
+| um lugar de `tocar`, e chão para 4 a 8 dançarem em volta | `toDance`, `js/act-taverna.js` 1688; `js/taverna-festa.js` 282 | **um** em cada casa e em cada tamanho (na da roda, um tambor de pé e um deitado, do mesmo lugar de música). E **a dança passa a ter lugar na planta**: marcas `dancar` (a tábua entre os fogos, a roda, a fila do terraço, a calçada, a frente da parede branca, o anel em volta do jarro). Onde a planta tem marcas, `toDance` as usa |
 | `cozinhar` com fogo; `mexer` na cuba; `guardar` | `js/taverna-oficios.js` 467, 674; `js/int-moveis.js` 150 | em cada casa: o fogo, a cuba, a prateleira e os jarros |
 | `deitar`: o primeiro é de quem serve | `js/int-postos.js` 257–266 | sempre no chão da casa. **Nas de 8 m sai o quarto de cima** (no Egito vira terraço): 34 das 46 têm uma pessoa só morando [C §4]; família maior dorme em casa própria, como hoje, ou a casa nasce de 12 m. A cama de quem serve **é posta no escuro**, atrás da venda, nunca no quadro da porta |
 | salas com os nomes `salao`, `terreiro`, `galeria`, `cozinha`, `aposento`, `quarto`, `adega` | `js/int-postos.js` 261 | os mesmos. **Entra um nome só: `terraco`** (Egito). A calçada romana, o pátio grego e o da casa da roda são `terreiro` |
@@ -984,7 +991,7 @@ r18, B2 ─ T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e diz)
 | `js/int-trabalho.js` | uma linha: a família `taberna.salao` pergunta primeiro à casa do povo (610) | T1; T7 (`estalagem.andar`, em `js/int-familias.js`) | — |
 | `js/int-postos.js` | os usos novos (§8); `terraco` | T1 `encostar` e `passar`; T2 os outros | — |
 | `js/luz3d.js` | `LEITO` lê a planta (106); o casco não tapa pelo retângulo (224); a caixa da sala com `P.teto` | T1, passo 1, **antes de a B4 abrir ou depois de ela fechar** | B4, por abrir |
-| `js/space.js`, `js/cam3d.js` | a altura do teto no ponto (707) | T1, passo 1, uma linha em cada | B4, por abrir |
+| `js/space.js`, `js/cam3d.js` | a altura do teto no ponto (707) | T1, passo 1, uma linha em cada | o `cam3d.js` é da B4, por abrir; o outro, de ninguém |
 | `js/dentro3d.js` | `P.pousos` (193, 470, 541); `tavern` e `lamps` se calam onde a planta tem `P.luz` (355, 773, 815); as sombras e a luz que anda | T1; T2 | A3, no acabamento; depois a B6 |
 | `js/atmos.js` | `jogosOf` pelos pousos (408) | T1, uma linha | — |
 | `js/taverna-contexto.js` | `P.abrigo` (83–88, 205–222, 340–350) | T1 | r18, se mexer |
@@ -1028,7 +1035,7 @@ r18, B2 ─ T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e diz)
 | `T.assunto(v, o)` | leitura pura: o que os dois têm em comum, e de que lado devem sentar | idem |
 | `T.segredoDe(a, c)`, `T.entende(b, corpo, par)`, `d.par` | por que cochicham; o que o corpo entende; o relógio dos dois | idem |
 | `d.sinal = { t, de, por, porque }` | quem fez o sinal, por quem, e o motivo; no máximo três por noite | idem |
-| `b.vazios = [[id, nome, noites, dia]]` | os doze últimos da casa que morreram | idem, onde hoje se apagam (`remember`, 1790) |
+| `b.vazios = [[id, nome, noites, dia]]` | os doze últimos da casa que morreram | idem, onde hoje se apagam (`remember`, 1797) |
 | `G.Boatos.caderno(v)` | doze linhas do que se viu e ouviu, com quem, onde, quando e a idade da notícia | `js/soc-boatos.js` |
 | `G.Life.dito(v, o)` | as linhas verdadeiras de uma vida, para dizer em voz alta, a que mais toca `o` primeiro | `js/life.js` |
 
@@ -1084,7 +1091,7 @@ chegou logo antes; *primeiras cidades*, o banquinho de quem acabou de sair.
 *Uma casa não passa por estar certa. Passa por isto, com a fotografia de cada linha ao lado do estudo deste contrato. Quem julga não é quem fez.*
 
 1. **Na rua, a 20 metros, entre duas casas da onda B**, de dia e quando escurece: quem nunca jogou aponta a taverna em três segundos, e diz de que povo é.
-2. **Da porta, em cinza e do tamanho de um selo:** a primeira coisa que o olho acha é a da casa (o bicho e as caras; o contorno; a gente pintada; a roda; o balcão; o jarro). Duas casas postas lado a lado não se confundem.
+2. **Da porta, em cinza e do tamanho de um selo:** a primeira coisa que o olho acha é a da casa (o bicho e as caras; o contorno; as pessoas pintadas; a roda; o balcão; o jarro). Duas casas postas lado a lado não se confundem.
 3. **A obra-prima, a um passo:** é a folha do pintor, tem o seu desgaste, e a causa dele se adivinha sem ninguém dizer. **Se for lisa, igual de ponta a ponta ou limpa, volta para a oficina.**
 4. **Um passo para dentro:** a surpresa que só se tem andando.
 5. **Os dois, do seu lugar e do ouvido da casa:** duas fotografias. A luz no rosto deles é a do quadro do §7.3, e entre o seu lugar e o deles não se entende nada.
@@ -1283,7 +1290,7 @@ de três lugares; em cada casa há um lugar de tocar, um de dançar e uma mesa d
 - *Chão:* a sala, 1 m abaixo da rua `(4; 3,65) Ø 6,2`. *Vãos:* a garganta: 5 degraus `3,5–4,5 × 6,05–7,72`.
 - *Peças:* o jarro grande `(4; 3,65) Ø 0,86`; banquinho `(4; 4,81) Ø 0,36 · (5; 4,23) Ø 0,36 · (5; 3,07) Ø 0,36 · (3; 3,07) Ø 0,36 · (3; 4,23) Ø 0,36`; o banco da lira, debaixo do pescoço `3,7–4,3 × 2,2–2,65`; a venda, um pedaço alto do banco `arco em (4; 3,65), raio 2,53–3,07, 26°–66°`; banco de barro em volta `arco em (4; 3,65), raio 2,53–3,07, 68°–173° · arco em (4; 3,65), raio 2,53–3,07, 187°–336°`; o tabuleiro, no próprio banco `arco em (4; 3,65), raio 2,53–3,07, 174°–186°`.
 - *Lugares:* jarro, 180°: **(4; 4,81)**; jarro, 240°: (5; 4,23); jarro, 300°: (5; 3,07); jarro, 60°: (3; 3,07); jarro, 120°: (3; 4,23); quem toca (sem mesa), 0°: (4; 2,45); os dois (sem mesa), 116°: (1,66; 4,79); os dois (sem mesa), 130°: (2,01; 5,32); banco (sem mesa), 298°: (6,33; 2,41); banco (sem mesa), 284°: (6,56; 3,01); banco (sem mesa), 270°: (6,64; 3,65); banco (sem mesa), 256°: (6,56; 4,29); banco (sem mesa), 322°: (5,63; 1,57); o jogo, 255°: (4,8; 1,03); o jogo, 105°: (3,2; 1,03).
-- *A roda no chão:* centro (4; 3,65), raio 1,9; 
+- *A roda no chão:* centro (4; 3,65), raio 1,9.
 - *Luz:* (4; 3,65) (1,1; 3,1); *os dois:* (1,66; 4,79) (2,01; 5,32); *o ouvido:* (6,33; 2,41).
 
 ![Primeiras cidades, a de 12 e a de 16](onda-t/maiores-primeiras.webp)
