@@ -133,9 +133,9 @@
     const dTo = U.districtAt(hp.x + 0.5, hp.y + 0.5), dFrom = U.districtAt(hr.x + 0.5, hr.y + 0.5);
     const at = d => (d ? ' n' + U.theName(d).replace(/^(a|o|as|os) /, (m, x) => x + ' ') : '');
     const a = r.l.find(v => v.age >= 18) || r.l[0], q = p.l.find(v => v.age >= 18) || p.l[0];
-    note(set, a, `comprou uma casa${at(dTo)} e se mudou com a família`);
+    note(set, a, `comprou uma casa${at(dTo)} e se mudou com a família`, r.l);
     bio(a, `Comprou uma casa${at(dTo)}, em terra mais cara, e se mudou com a família.`, `Juntei o bastante para comprar uma casa${at(dTo)}`);
-    note(set, q, `vendeu a casa${at(dTo)} e foi morar${rents ? ' de aluguel' : ''}${at(dFrom) || ' na borda'}, com dinheiro no bolso`);
+    note(set, q, `vendeu a casa${at(dTo)} e foi morar${rents ? ' de aluguel' : ''}${at(dFrom) || ' na borda'}, com dinheiro no bolso`, p.l);
     bio(q, `Vendeu a casa${at(dTo)} e foi morar${rents ? ' de aluguel' : ''}${at(dFrom) || ' mais longe do centro'}, com dinheiro no bolso.`, `Vendi a nossa casa${at(dTo)} — o centro tinha ficado caro demais para nós`);
   }
   // (the shacks themselves go up in daylight: once a day in each town, when the homeless are awake)
@@ -164,13 +164,13 @@
       let to = null; for (const [id, n] of space) if (n >= l.length) { to = id; break; }
       // (the family's things go with it to the house with room: the shack's coins and goods, in the ledger — all of them, on
       // the floor where the furniture is full: the shack left behind would give them to the people, D-059)
-      if (to) { const by = (l.find(v => v.age >= 16) || l[0]).id; for (const [k, n] of Object.entries(G.Depot.list('h:' + b.id))) if (n > 1e-6) G.Depot.move('h:' + b.id, 'h:' + to, k, n, { code: 'mudança', by, part: true, floor: true }); for (const v of l) { v.home = to; v.hhType = S.buildings.get(to).type; } space.set(to, space.get(to) - l.length); if (S.day - (b.born || 0) >= 3) { note(set, l[0], `deixou o barraco e foi morar numa casa de verdade`); for (const v of l) if (v.age >= 16) bio(v, 'Deixou o barraco e foi morar numa casa de verdade.', 'Morei num barraco de tábuas até conseguir uma casa de verdade'); } continue; }
+      if (to) { const by = (l.find(v => v.age >= 16) || l[0]).id; for (const [k, n] of Object.entries(G.Depot.list('h:' + b.id))) if (n > 1e-6) G.Depot.move('h:' + b.id, 'h:' + to, k, n, { code: 'mudança', by, part: true, floor: true }); for (const v of l) { v.home = to; v.hhType = S.buildings.get(to).type; } space.set(to, space.get(to) - l.length); if (S.day - (b.born || 0) >= 3) { note(set, l[0], `deixou o barraco e foi morar numa casa de verdade`, l); for (const v of l) if (v.age >= 16) bio(v, 'Deixou o barraco e foi morar numa casa de verdade.', 'Morei num barraco de tábuas até conseguir uma casa de verdade'); } continue; }
       const coin = b.coin || 0;
       // (the walls of a hut are the people's wood, paid at the treasury: through the ledger; no wood in the store, no hut. The
       // walls up, the plan is told at once, as when a work is done — the record stayed a shack's until the next turn of the
       // day, and the hut had the shack's plan and room the rest of that day, L-350)
       const f = G.Fac.get(G.Village.facOfSet(set.id)); const wood = G.BDEF.hut.cost.wood || 10;
-      if (coin >= 12 && l.some(v => v.age >= 18) && f && G.Depot.free('f:' + f.id, 'wood') >= wood && G.Depot.move('h:' + b.id, 'f:' + f.id, 'moedas', 8, { code: 'obra-casa', by: l[0].id }).ok) { G.Depot.use('f:' + f.id, 'wood', wood, { code: 'obra-casa', by: l[0].id }); b.type = 'hut'; b.hp = b.maxHp = G.BDEF.hut.hp; b.dono = (l.find(v => v.age >= 18) || l[0]).id; b.custo = 8; W.touchWalk(); G.Interiors && G.Interiors.complete(b); note(set, l[0], 'juntou dinheiro e trocou o barraco por uma cabana de paredes firmes'); bio(l[0], 'Juntou dinheiro e trocou o barraco por uma cabana de paredes firmes.', 'Juntei o dinheiro pouco a pouco e troquei o barraco por uma cabana de paredes firmes'); }
+      if (coin >= 12 && l.some(v => v.age >= 18) && f && G.Depot.free('f:' + f.id, 'wood') >= wood && G.Depot.move('h:' + b.id, 'f:' + f.id, 'moedas', 8, { code: 'obra-casa', by: l[0].id }).ok) { G.Depot.use('f:' + f.id, 'wood', wood, { code: 'obra-casa', by: l[0].id }); b.type = 'hut'; b.hp = b.maxHp = G.BDEF.hut.hp; b.dono = (l.find(v => v.age >= 18) || l[0]).id; b.custo = 8; W.touchWalk(); G.Interiors && G.Interiors.complete(b); note(set, l[0], 'juntou dinheiro e trocou o barraco por uma cabana de paredes firmes', l); bio(l[0], 'Juntou dinheiro e trocou o barraco por uma cabana de paredes firmes.', 'Juntei o dinheiro pouco a pouco e troquei o barraco por uma cabana de paredes firmes'); }
     }
   }
   // the street is full: whoever has slept there two nights raises a shack (one or two a day, on the cheapest ground at the edge)
@@ -239,8 +239,8 @@
   }
   // the moments of a life that change its standing go into the person's story
   const bio = (v, third, first) => G.Life && G.Life.bio(v, 'note', third, first);
-  function note(set, v, what) {
-    const S = G.S; (v.moves || (v.moves = [])).push([S.day, what]); if (v.moves.length > 6) v.moves.shift();
+  function note(set, v, what, fam) { // (fam: everybody who moved)
+    const S = G.S; G.Casa.moved(v, what, null, fam);
     if ((set.tier || 0) >= 3 && G.R() < 0.35 && !(set.urb && set.urb.moveNews >= S.day - 3)) { (set.urb || (set.urb = { d: [], names: [] })).moveNews = S.day; log(`Em ${set.name}, ${v.name} ${what}.`, 'city', v.x, v.y); }
   }
   const E = G.Eco; const oldRun = E.run, oldText = E.taskText;

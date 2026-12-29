@@ -515,7 +515,7 @@
   // ground — the town's portrait of the day, derived and never saved — changed with a save (L-2258). A wave whose building shows the
   // wealth of a house says which by the rule dono of its use (G.Atmos.withinRule), as the tavern says its keeper's.
   // The same thresholds as the furniture's (G.Movel3D.rico)
-  const ofHouse = h => (!h ? 1 : h.elite ? 2 : (h.coin || 0) >= 150 ? 2 : (h.coin || 0) >= 40 ? 1 : 0);
+  const ofHouse = h => (!h ? 1 : h.ip ? h.ip.q | 0 : 0); // (the step of its record — In.wealthRule('casa'), act-lar.js —, and nothing else: rule 941)
   At.rich = function (b) {
     const S = G.S; if (!S || !b) return 1;
     if (housing(b)) return ofHouse(b);
@@ -658,7 +658,7 @@
     // (L-2258): middling)
     const owned = home || !!firstOf(b, 'dono');
     why.riqueza = !owned ? 'riqueza de ninguém: nem casa nem dono (o valor da terra não é a bolsa de ninguém)'
-      : rico === 2 ? 'rica agora (as moedas da casa, a bandeira da casa mercante, a sede)' : rico === 1 ? 'remediada agora' : 'pobre agora';
+      : (rico === 2 ? 'rica agora' : rico === 1 ? 'remediada agora' : 'pobre agora') + (home ? ' (os sinais de vida boa que duram nela: moedas, couro, louça, pano, a casa própria; ou a bandeira, a sede)' : '');
     const rules = RULES.get(usoOf(b)) || NONE; const cf = firstOf(b, 'conta');
     // ---- the drink of its book: each whole unit a vessel on the shelf (the amphora pours ten cups, the jar four); a broken one, open
     const bebida = []; const I = b.inv || NOINV;

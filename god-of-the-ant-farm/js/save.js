@@ -57,9 +57,9 @@
   Sv.has = function () { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } };
   Sv.info = function () {
     try {
-      const s = localStorage.getItem(KEY); if (!s) return null;
-      const i = localStorage.getItem(INFO); if (i) { const o = JSON.parse(i); return { day: o.day, pop: o.pop, era: o.era, when: o.when }; }
-      if (s.startsWith('gz1:')) return null;
+      const s = localStorage.getItem(KEY); if (!s) return null; let i = null; try { i = JSON.parse(localStorage.getItem(INFO)); } catch (e) { i = null; }
+      if (i && i.day >= 0 && i.pop >= 0) return { day: i.day, pop: i.pop, era: i.era, when: i.when };
+      if (s.startsWith('gz1:')) return {}; // (its note gone or broken: a world all the same, and its door opens — L-2319ae)
       const o = JSON.parse(s); return { day: o.day, pop: o.villagers.length, era: o.era, when: o.savedAt }; // (a save from before the note)
     } catch (e) { return null; }
   };
@@ -191,6 +191,7 @@
     for (const a of o.bushes) { const k = { id: a[0], x: a[1], y: a[2], berries: a[3], grow: a[4], v: a[5], burnt: a[6], max: 5, claim: 0 }; S.bushes.set(k.id, k); S.objAt[W.idx(k.x, k.y)] = k.id; }
     for (const b of o.buildings) {
       if (!b || !G.BDEF[b.type]) { console.warn('save: prédio de tipo desconhecido deixado de fora', b && b.type); continue; }
+      if (G.Casa && G.Casa.limpa) G.Casa.limpa(b); // (what a house knows of itself, D-1500: a ruined record dropped)
       S.buildings.set(b.id, b);
       for (let ty = b.y; ty < b.y + b.h; ty++) for (let tx = b.x; tx < b.x + b.w; tx++) S.occ[ty * N + tx] = b.id;
     }

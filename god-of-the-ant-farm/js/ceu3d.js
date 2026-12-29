@@ -855,9 +855,13 @@ ${GXAIR}`;
   // (the eye inside: how far it opens — EYE.k over the light where it is, never past max —, how fast going into the dark and out of it)
   // (and a little more over a page: what fills the view close by — the map of the realm under its lamps, G.Passeio — asks for it every frame it
   // is there, up to EYE.folha times; not asked, it is gone)
-  const EYE = Ce3.EYE = { k: 0.8, lo: 0.3, max: 2.0, folha: 1.35, perto: 0, dark: 1.1, light: 2.6, cur: 1, t: -1, at: null };
+  const EYE = Ce3.EYE = { k: 0.8, lo: 0.3, max: 2.0, folha: 1.35, perto: 0, fora: 0, abre: 1, pede: 0, dark: 1.1, light: 2.6, cur: 1, t: -1, at: null };
   Ce3.sobreAFolha = () => { EYE.perto = 1; };
-  G.worldHooks.push(() => { EYE.cur = 1; EYE.t = -1; EYE.at = null; EYE.perto = 0; });
+  // (and who has just come in at the door has it still closed: k = 1, not used to the place at all; 0, as used to it as one gets — asked every frame while it lasts, at the pace
+  // of who asks. The photographs of the opening were taken by such an eye: js/passeio.js, L-2319v. x: and so many times wider than that eye, where the hall alive has less light
+  // than its photograph — not asked any more, it goes back to its own by itself, in some four seconds)
+  Ce3.recem = (k, x) => { EYE.fora = k; if (x) { EYE.abre = x; EYE.pede = 1; } };
+  G.worldHooks.push(() => { EYE.cur = 1; EYE.t = -1; EYE.at = null; EYE.perto = EYE.fora = EYE.pede = 0; EYE.abre = 1; });
   // the light of the frame: G.Ceu's light of the hour given to the lights, the dome and the air; the sun's picture of the
   // shadows over the ground round the focus. Gives the light (G.Ceu.L) — the water and the others read it
   Ce3.light = function (focus) {
@@ -946,9 +950,9 @@ ${GXAIR}`;
       if (inn && inn.dentro > 0.5) { const lvl = Math.min(1, inn.ceu * G.Luz3D.SKY_GAIN + inn.rebate) * L.dayL + Math.min(1, inn.fogo * 0.35); want = G.clamp(EYE.k / Math.max(EYE.lo, lvl), 1, EYE.max); if (EYE.perto) want *= 1 + (EYE.folha - 1) * (want - 1) / (EYE.max - 1); } EYE.perto = 0;
       const rdt = Math.max(0, Math.min(0.5, U.time.value - (EYE.t < 0 ? U.time.value : EYE.t))); EYE.t = U.time.value;
       const jump = EYE.at ? Math.hypot(cp.x - EYE.at[0], cp.y - EYE.at[1], cp.z - EYE.at[2]) : 1e9; EYE.at = [cp.x, cp.y, cp.z];
-      EYE.cur = jump > 6 ? want : EYE.cur + (want - EYE.cur) * (1 - Math.exp(-rdt * (want > EYE.cur ? EYE.dark : EYE.light)));
-      L.expEye = EYE.cur; }
-    renderer.toneMappingExposure = Math.min(2.9, L.exp * L.expPlace * L.expEye);
+      EYE.cur = EYE.fora > 0 ? 1 + (want - 1) * (1 - EYE.fora) : jump > 6 ? want : EYE.cur + (want - EYE.cur) * (1 - Math.exp(-rdt * (want > EYE.cur ? EYE.dark : EYE.light)));
+      if (!EYE.pede) EYE.abre = 1 + (EYE.abre - 1) * Math.exp(-rdt * 0.9); EYE.fora = EYE.pede = 0; L.expEye = EYE.cur * EYE.abre; }
+    renderer.toneMappingExposure = Math.min(2.9 * G.clamp(EYE.abre, 1, 1.12), L.exp * L.expPlace * L.expEye); // (a little past the ceiling while a hall takes its photograph's light: Ce3.recem)
     G.Build3D && G.Build3D.night(G.clamp((night - 0.25) * 1.6, 0, 1)); // (the windows light up as the dark comes)
     // the dome and the stars go with the eye; the key light's picture of the shadows over the ground round the body
     skyMesh.position.copy(camera.position); stars.position.copy(camera.position);

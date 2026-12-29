@@ -74,6 +74,8 @@ não planeja.
 
 ## 5. As missões geradas (o quão perto das melhores do gênero)
 
+(O plano que nasceu daqui, com a régua que o dono pôs em 29/12/2026: [`missoes.md`](missoes.md).)
+
 - **O teto, de 0 a 10** (as secundárias do The Witcher 3 = 10; as «vá buscar» automáticas = 2–3): o texto e a encenação polida
   ≈ 5–6; a sensação de história real com peso ≈ 7–8; a reatividade e a memória (a sua família, os seus inimigos de verdade, o
   mundo que lembra) — aqui passa.

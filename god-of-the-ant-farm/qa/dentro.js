@@ -122,12 +122,12 @@ if (want('d4')) {
   const S0 = S(); let info = '', good = false;
   const h = houses(400).find(b => At.within(b).weave && b.inv && plan(b).items.some(it => it.kind === 'arca'));
   if (h) {
-    const coin0 = h.coin, el0 = h.elite; h.coin = 200; fresh();
+    const q0 = h.ip.q; h.ip.q = 2; fresh(); // (the step of its record: the wealth a house shows, D-1502)
     const cloth = () => count(h, ['pano-dobrado', 'tapete', 'tapecaria']);
     const a = cloth(); const f = G.Fac.ofSet(h.set); const L = f.eco.last || (f.eco.last = {}); const v0 = L.veste; const st0 = f.stock.tecido || 0; const ti0 = (h.inv && h.inv.tecido) || 0;
     L.veste = { tear: 0, bicho: 0, pano: 0, seda: 0 }; f.stock.tecido = 0; if (h.inv) h.inv.tecido = 0; fresh(); const c = cloth(); const W = At.within(h);
-    L.veste = v0; f.stock.tecido = st0; if (h.inv) h.inv.tecido = ti0; h.coin = coin0; h.elite = el0; fresh();
-    info = `${h.type}#${h.id} ${h.style} rica (200 moedas): com o tear ${a} pano(s); sem tear nem pano no armazém ${c} (o povo tece: ${W.weave})`;
+    L.veste = v0; f.stock.tecido = st0; if (h.inv) h.inv.tecido = ti0; h.ip.q = q0; fresh();
+    info = `${h.type}#${h.id} ${h.style} rica (degrau 2): com o tear ${a} pano(s); sem tear nem pano no armazém ${c} (o povo tece: ${W.weave})`;
     good = a > 0 && c === 0 && !W.weave;
   }
   ok('d4 o povo sem tear: o pano dobrado e o tapete só onde o povo tece', good, info);
@@ -527,13 +527,13 @@ if (want('d17')) {
     const sal = L3.LAMPS['lamparina-sal'].cor; check('o sal no óleo do Nilo', a.sal === 1 && a.luz === 'lamparina-sal' && (!a.acesa || fa.some(s => JSON.stringify(s.cor) === JSON.stringify(sal))) && !c.sal && c.luz !== 'lamparina-sal' && fc.every(s => JSON.stringify(s.cor) !== JSON.stringify(sal)) && At.within(b).luz.sal === (s0 >= 1 || h0 >= 1 ? 1 : 0) && (!a.acesa || va !== vc),
       `com sal no armazém: ${a.luz}${a.acesa ? ` (${fa.length} chama(s) da cor clara)` : ''}; sem o sal (a mão do deus): ${c.luz}${a.acesa ? `, o volume ${va !== vc ? 'assado de novo' : 'O MESMO'} (L-2256)` : ''}; o sal de volta: ${At.within(b).luz.luz}`); } }
   // (4) the candle of the north, the rich house's: a poor one with wax has none, the same rich has it
-  { const b = (by.nordico || []).find(q => At.within(q).luz && At.rich(q) < 2); if (b) { const f = G.Fac.ofSet(b.set); const w0 = Dp.get('f:' + f.id, 'cera'); if (w0 < 1) inSim(() => Dp.make('f:' + f.id, 'cera', 2, { code: 'prova' })); const c0 = b.coin; fresh();
-    const a = At.within(b).luz; b.coin = 400; fresh(); const r = At.within(b).luz; const L = lights(b); b.coin = c0; if (w0 < 1) inSim(() => Dp.use('f:' + f.id, 'cera', 2, { code: 'prova' })); fresh();
-    check('a vela do nórdico, da casa rica', !!a && !a.cera && !!r && r.cera && !L.some(t => t.k === 'lamparina' || t.k === 'lamparina-pires' || t.k === 'lamparina-pe'), `pobre (${c0 | 0} moedas), com cera no armazém: ${a && a.cera ? 'vela' : 'sem vela'}; rica: ${r && r.cera ? 'vela' : 'sem vela'}, ${L.map(t => t.k).join(', ')}`); } }
+  { const b = (by.nordico || []).find(q => At.within(q).luz && At.rich(q) < 2); if (b) { const f = G.Fac.ofSet(b.set); const w0 = Dp.get('f:' + f.id, 'cera'); if (w0 < 1) inSim(() => Dp.make('f:' + f.id, 'cera', 2, { code: 'prova' })); const c0 = b.ip.q; fresh();
+    const a = At.within(b).luz; b.ip.q = 2; fresh(); const r = At.within(b).luz; const L = lights(b); b.ip.q = c0; if (w0 < 1) inSim(() => Dp.use('f:' + f.id, 'cera', 2, { code: 'prova' })); fresh();
+    check('a vela do nórdico, da casa rica', !!a && !a.cera && !!r && r.cera && !L.some(t => t.k === 'lamparina' || t.k === 'lamparina-pires' || t.k === 'lamparina-pe'), `pobre (degrau ${c0 | 0}), com cera no armazém: ${a && a.cera ? 'vela' : 'sem vela'}; rica: ${r && r.cera ? 'vela' : 'sem vela'}, ${L.map(t => t.k).join(', ')}`); } }
   // (5) the Roman's rich house: its lamp of bronze where the people has had it; the lantern of horn by the door where the people has horn
-  { const b = (by.romano || []).find(q => At.within(q).luz && At.within(q).luz.oleo); if (b) { const f = G.Fac.ofSet(b.set); const c0 = b.coin; const k0 = Dp.get('f:' + f.id, 'chifre'); b.coin = 400;
+  { const b = (by.romano || []).find(q => At.within(q).luz && At.within(q).luz.oleo); if (b) { const f = G.Fac.ofSet(b.set); const c0 = b.ip.q; const k0 = Dp.get('f:' + f.id, 'chifre'); b.ip.q = 2;
     if (k0 < 1) inSim(() => Dp.make('f:' + f.id, 'chifre', 1, { code: 'prova' })); fresh(); const W = At.within(b); const L = lights(b); const qa1 = QA.dentro([b]).filter(q => q[0] <= 3 || /lanterna/.test(q[1]));
-    if (k0 < 1) inSim(() => Dp.use('f:' + f.id, 'chifre', 1, { code: 'prova' })); b.coin = c0; fresh(); const W2 = At.within(b);
+    if (k0 < 1) inSim(() => Dp.use('f:' + f.id, 'chifre', 1, { code: 'prova' })); b.ip.q = c0; fresh(); const W2 = At.within(b);
     const bronze = G.Origem.matOK(f.id, 'bronze', f.tech ? f.tech.known : null); const ln = L.find(t => t.k === 'lanterna');
     check('a casa rica romana: o bronze e a lanterna de chifre', (!bronze || W.luz.mat === 'bronze') && !!W.luz.lanterna && !!ln && ln.on === 'parede' && !W2.luz.lanterna && !qa1.length,
       `rica: a lamparina de ${W.luz.mat} (o povo ${bronze ? 'teve' : 'não teve'} o bronze), ${L.filter(t => t.k === 'lanterna').length} lanterna(s) de chifre junto da porta${ln ? ` (${ln.lmat}, ${ln.lit ? 'acesa' : 'apagada'})` : ''}; sem o chifre e pobre: ${W2.luz.lanterna ? 'lanterna' : 'nenhuma'}${qa1.length ? '; ' + qa1.map(q => q[1]).join(' | ') : ''}`); } }

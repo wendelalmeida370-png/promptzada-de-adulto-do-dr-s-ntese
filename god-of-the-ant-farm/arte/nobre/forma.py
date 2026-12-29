@@ -198,20 +198,33 @@ def quadros(C, up=None, fecha=False):
     return T, N, np.cross(T, N)
 
 
-def varre(sec, C, escala=None, up=None, giro=None, fecha=False, sec_fecha=True, relevo=None, A=None, tampas=True):
+def varre(sec, C, escala=None, up=None, giro=None, fecha=False, sec_fecha=True, relevo=None, A=None, tampas=True, emenda=False):
     """A section sec [(n, b)] (counter-clockwise seen against the way: its outside outward) swept along the path C: a stem, a
-    volute's band, a moulding. escala a number (or (sn, sb)) a point of the path; giro an angle; relevo(u, v) metres outward."""
+    volute's band, a moulding. escala a number (or (sn, sb)) a point of the path; giro an angle; relevo(u, v) metres outward.
+    emenda (for a light one): where the section closes, and the path, the first point is said again — the strip that closes them has then a place of its
+    own in the picture; without it that strip reads the whole picture backwards, and the oven lays it over all the others (L-2689)."""
     C = np.asarray(C, float); s = np.asarray(sec, float); T, N, B = quadros(C, up, fecha); k = len(C); e = np.ones((k, 2)) if escala is None else np.broadcast_to(np.asarray(escala, float).reshape(k, -1), (k, 2))
     if giro is not None: g = np.broadcast_to(np.asarray(giro, float), (k,)); N, B = N * np.cos(g)[:, None] + B * np.sin(g)[:, None], B * np.cos(g)[:, None] - N * np.sin(g)[:, None]
     q = s[None] * e[:, None]; dv = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]); ss = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(s, axis=0), axis=1))]); U, V = np.meshgrid(dv, ss, indexing='ij')
     if relevo is not None:
         t = nrm(np.roll(s, -1, 0) - np.roll(s, 1, 0)) if sec_fecha else nrm(np.gradient(s, axis=0)); o = np.stack([t[:, 1], -t[:, 0]], 1); q = q + o[None] * np.asarray(relevo(U, V))[..., None]
-    P = C[:, None] + N[:, None] * q[..., :1] + B[:, None] * q[..., 1:]; m = grade(P, fecha_u=fecha, fecha_v=sec_fecha, vira=True, uv=np.stack([U, V], -1), A={k2: np.broadcast_to(v if np.ndim(v) != 1 or len(v) != k else np.asarray(v)[:, None], U.shape).ravel() for k2, v in (A or {}).items()})
+    P = C[:, None] + N[:, None] * q[..., :1] + B[:, None] * q[..., 1:]
+    if emenda: return _emenda(P, dv, ss, s, C, fecha, sec_fecha, tampas)
+    m = grade(P, fecha_u=fecha, fecha_v=sec_fecha, vira=True, uv=np.stack([U, V], -1), A={k2: np.broadcast_to(v if np.ndim(v) != 1 or len(v) != k else np.asarray(v)[:, None], U.shape).ravel() for k2, v in (A or {}).items()})
     if tampas and sec_fecha and not fecha:
         c = [P[0].mean(0), P[-1].mean(0)]; n = len(m.V); ns = len(s); i = np.arange(ns); j = (i + 1) % ns; l = (k - 1) * ns
         F = np.concatenate([m.tri(), np.stack([np.full(ns, n), j, i], 1), np.stack([np.full(ns, n + 1), l + i, l + j], 1)])
         m = Malha(np.concatenate([m.V, c]), F, {q2: np.concatenate([v, [v[0], v[-1]]]) for q2, v in m.A.items()}, np.concatenate([m.uv, m.uv[[0, -1]]]))
     return m
+
+
+def _emenda(P, dv, ss, s, C, fecha, sec_fecha, tampas):
+    """The swept light one whose closing strips have their own uv (varre)."""
+    if sec_fecha: P = np.concatenate([P, P[:, :1]], 1); ss = np.r_[ss, ss[-1] + np.linalg.norm(s[0] - s[-1])]
+    if fecha: P = np.concatenate([P, P[:1]]); dv = np.r_[dv, dv[-1] + np.linalg.norm(C[0] - C[-1])]
+    k, n = P.shape[:2]; m = grade(P, vira=True, uv=np.stack(np.meshgrid(dv, ss, indexing='ij'), -1))
+    if not (tampas and sec_fecha and not fecha): return m
+    i = np.arange(n - 1); c = len(m.V); l = (k - 1) * n; return Malha(np.concatenate([m.V, [P[0, :-1].mean(0), P[-1, :-1].mean(0)]]), np.concatenate([m.tri(), np.stack([np.full(n - 1, c), i + 1, i], 1), np.stack([np.full(n - 1, c + 1), l + i, l + i + 1], 1)]), None, np.concatenate([m.uv, m.uv[[0, l]]]))
 
 
 def redonda(n, r=1.0, r2=None): a = np.arange(n) * TAU / n; return np.stack([np.cos(a) * r, np.sin(a) * (r2 or r)], 1)
@@ -497,7 +510,7 @@ def recorte(H, D, w, h, esp, quinas=60, miolo=26, passo_=.0016, verso=True, masc
     from skimage import measure; from scipy.spatial import Delaunay
     n, m = H.shape; k = max(1, int(round(passo_ / (w / m)))); X, Y = np.meshgrid((np.arange(0, m, k) + .5) / m * w - w / 2, h - (np.arange(0, n, k) + .5) / n * h, indexing='ij'); at = lambda I, P: le_img(I, P[:, 0] + w / 2, P[:, 1], w, h, False); hh, dd = H[::k, ::k].T, D[::k, ::k].T
     # (the outermost ring of points lies on the middle plane, in both faces: the round of the rim is so steep there that they stood a centimetre apart, and the rim showed the colours of the inside, L-2590)
-    bo = np.sqrt(np.clip(1 - (1 - np.clip(dd / (esp * .5), 0, 1)) ** 2, 0, 1)); zz = esp / 2 * bo + hh * bo; P = np.stack([X, Y, np.where(dd > k * w / m, zz, 0)], -1); g = grade(P, vira=True, A={q: v[::k, ::k].T.ravel() for q, v in (mascaras or {}).items()}); q = dd.ravel() > -passo_ * .2; g.F = g.F[q[g.F].all(1)]; frente = enxuga(g); tras = frente.move(np.diag([1.0, 1, -1, 1])) if verso else None; alta = junta([frente] + ([tras] if verso else []))
+    bo = np.sqrt(np.clip(1 - (1 - np.clip(dd / (esp * .5), 0, 1)) ** 2, 0, 1)); zz = esp / 2 * bo + hh * bo; P = np.stack([X, Y, np.where(dd > k * w / m * 1.05, zz, 0)], -1); g = grade(P, vira=True, A={q: v[::k, ::k].T.ravel() for q, v in (mascaras or {}).items()}); q = dd.ravel() > -passo_ * .2; g.F = g.F[q[g.F].all(1)]; frente = enxuga(g); tras = frente.move(np.diag([1.0, 1, -1, 1])) if verso else None; alta = junta([frente] + ([tras] if verso else []))
     out = []; cs = [c for c in measure.find_contours(np.pad(D, 1, constant_values=-1), 0) if len(c) > 24]; L = sum(len(c) for c in cs); pts, seg = [], []
     for c in cs: c = np.stack([(c[:, 1] - .5) / m * w - w / 2, h - (c[:, 0] - .5) / n * h], 1); a = measure.approximate_polygon(c, min(.0013, w * .0045)); nn = max(6, int(quinas * len(c) / L)); a = reparte(c, nn + 1) if len(a) > nn * 1.3 else a; seg.append((sum(map(len, pts)), len(a) - 1)); pts.append(a[:-1])
     bor = np.concatenate(pts); gx, gy = np.meshgrid(np.linspace(-w / 2, w / 2, miolo), np.linspace(0, h, max(3, int(miolo * h / w)))); q = np.stack([gx.ravel(), gy.ravel()], 1); q = q[at(D, q) > w / miolo * .42]; bor, seg, T = _costura(seg, pts, q); P = np.concatenate([bor, q]); T = T[at(D, P[T].mean(1)) > 0]; a, b = P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]; cr = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]; T, cr = T[np.abs(cr) > 1e-8], cr[np.abs(cr) > 1e-8]; T = np.where((cr < 0)[:, None], T[:, ::-1], T)
@@ -627,10 +640,11 @@ def _limpo():
 
 def para_bl(m, nome='m', M=None, solda=False, cores=None, liso=True):
     """A Malha into Blender. solda: the points alike in place made one, the uv kept by corner."""
-    bpy = bl(); V, F = m.V, m.F
+    bpy = bl(); V, F, F0 = m.V, m.F, m.F
     if solda: V, F, _ = solda_lugar(m)
+    if solda and F.shape[1] == 3: ok = (F != np.roll(F, 1, 1)).all(1); F, F0 = F[ok], F0[ok]     # (a face whose points became one: Blender's decimator went round it for ever, L-2691)
     me = bpy.data.meshes.new(nome); k = F.shape[1]; me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel()); me.loops.add(F.size); me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, k, dtype=np.int32)); me.update(calc_edges=True)
-    if m.uv is not None: L = me.uv_layers.new(name='uv'); L.data.foreach_set('uv', m.uv[m.F.ravel()].astype(np.float32).ravel())
+    if m.uv is not None: L = me.uv_layers.new(name='uv'); L.data.foreach_set('uv', m.uv[F0.ravel()].astype(np.float32).ravel())
     if liso: me.polygons.foreach_set('use_smooth', np.ones(len(F), bool))
     for n, c in (cores or {}).items(): a = me.attributes.new(n, 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.concatenate([c, np.ones((len(c), 1))], 1).astype(np.float32).ravel())
     if m.N is not None: me.normals_split_custom_set(m.N[m.F.ravel()].astype(np.float32))
@@ -740,7 +754,7 @@ class Peca:
     def de_longe(self, m):
         """The far one laid by hand, its points some of the light one's (the same uv, in metres): the packing gives them the same place in the
         picture — a long moulding keeps its drawing from afar, where a decimation crushes it."""
-        from scipy.spatial import cKDTree; m = m if m.N is not None else fecha_normais(m, 38); d, i = cKDTree(self.leve.uv).query(m.uv); assert d.max() < 1e-6, self.nome; self._longe = (m, i); return self
+        from scipy.spatial import cKDTree; m = m if m.N is not None else fecha_normais(m, 38); i = cKDTree(np.c_[self.leve.uv, self.leve.V * 1e-5]).query(np.c_[m.uv, m.V * 1e-5])[1]; assert np.abs(self.leve.uv[i] - m.uv).max() < 1e-6, self.nome; self._longe = (m, i); return self   # (the two faces of a board have the same metres and two places in the picture: the nearer point is its own, L-2690)
 
 
 def ilhas(uv, F):

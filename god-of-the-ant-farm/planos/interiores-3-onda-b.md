@@ -8,7 +8,8 @@ T-2720 a T-2799.*
 A onda B é a cabana, a casa, o sobrado, a ínsula, o quarteirão e o barraco: **nove de cada dez prédios em que o jogador vai entrar na
 vida** (200 moradias na metrópole pronta, 376 na megalópole [P §1.1]). A casa rica é da onda A; daqui recebe só o retrato da família.
 
-**O pedido do dono:** «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 … eu quero que ela seja o mínimo»; «quero
+**O pedido do dono:** «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 … eu quero que ela seja o mínimo» (desde 29/12/2026 a régua são os seis
+palácios: D-1217b); «quero
 detalhes»; «lembrando sempre da regra do nada vem do nada, e fazendo tudo com muita qualidade, dando suporte e infraestrutura para os
 próximos ofícios»; «Me surpreende. Eu quero uma coisa linda.»
 

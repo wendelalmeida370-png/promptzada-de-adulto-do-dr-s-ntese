@@ -746,7 +746,9 @@ const fairPrice = c => Math.max(12, r2(c)); // (what the trade pays: at least th
       const free = (v, hl, hs) => v.age >= 30 && v.home && v.home !== hl.id && v.home !== hs.id && !v.captive && !v.jail && !v.aboard && !taken.has(v.id);
       const all = () => [...S.villagers.values()].sort((x, y) => x.id - y.id);
       // (1) the owner kin of neither family: the family that sold rents the house
-      const a = part((hl, hs, city) => all().find(v => v.set === city.id && free(v, hl, hs) && ![...residents(hl), ...residents(hs)].some(o => kinOf(o, v))));
+      // (of the town, or else of another: Birka of today has nobody of thirty who is of neither family's blood and lives in a third house, T-2735)
+      const fora = (hl, hs, city) => all().filter(v => free(v, hl, hs) && ![...residents(hl), ...residents(hs)].some(o => kinOf(o, v))).sort((x, y) => (y.set === city.id) - (x.set === city.id) || x.id - y.id)[0];
+      const a = part(fora);
       // (2) the owner kin of the family that sells — a father, a mother, a brother who lives elsewhere —: it lives there for nothing
       const k = part((hl, hs) => all().find(v => free(v, hl, hs) && residents(hs).some(o => kinOf(o, v)) && !residents(hl).some(o => kinOf(o, v))));
       fine19 = !!a.fine && a.rents && !a.kin && (k.none || (!!k.fine && k.kin));
@@ -885,7 +887,9 @@ const fairPrice = c => Math.max(12, r2(c)); // (what the trade pays: at least th
     const home0 = head.home, c0 = coins(ref(head));
     const what = () => { const w = K.waiting(head); return w ? `mandou levantar ${G.Village.buildName(w).toLowerCase().replace(/ \(obra\)$/, '')} #${w.id}` : head.home !== home0 ? `mudou para a casa #${head.home}` : ''; };
     const took = G.Possess.take(body);
-    K.day(t18); const withBody = what(); const kept = !withBody && body.home === home0 && Math.abs(coins(ref(head)) - c0) < 0.01;
+    // (the rent of the day is owed, not decided: a family that pays one pays it with the god's body in it too — «as moedas da casa mexidas», T-2734)
+    const L18 = S.ledgerN; K.day(t18); const renda = book(e => e[0] > L18 && e[3] === ref(head) && e[5] === 'moedas' && e[8] === 'aluguel').reduce((t, e) => t + e[6], 0);
+    const withBody = what(); const kept = !withBody && body.home === home0 && Math.abs(coins(ref(head)) + renda - c0) < 0.01;
     if (took.ok) G.Possess.release('deus');
     // (the god's view back: the same day decides for the family — the case would show nothing if it did not)
     K.day(t18); const without = what();

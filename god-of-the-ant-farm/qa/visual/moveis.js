@@ -106,8 +106,8 @@ for (const W of WORLDS) {
     const RICH = [['mesa-redonda', 0.9, 0.9, 0.74], ['mesa-taverna', 1.6, 0.8, 0.74]];
     const richOf = c => RICH.find(([kd, w, d, hh]) => { const p = MV.pick(kd, c, w, d, hh, 'rico'); return !!p && /~rico/.test(p.name); });
     const b = ts.find(t => richOf(MV.look(t).civ) && G.Taverna.keeperOf(t)) || ts.find(t => G.Taverna.keeperOf(t)); if (b) {
-      const k = G.Taverna.keeperOf(b), h = S.buildings.get(k.home); const coin0 = h ? h.coin : 0;
-      if (h) h.coin = 500; const rich = MV.look(b); if (h) h.coin = 0; const poor = MV.look(b); if (h) h.coin = coin0;
+      const k = G.Taverna.keeperOf(b), h0 = S.buildings.get(k.home), h = h0 && h0.ip ? h0 : null, q0 = h ? h.ip.q : 0; // (the step of the keeper's house, by the record: D-1502)
+      if (h) h.ip.q = 2; const rich = MV.look(b); if (h) h.ip.q = 0; const poor = MV.look(b); if (h) h.ip.q = q0;
       if (h && (rich.rico !== 2 || poor.rico !== 0)) bad.m5.push(`${TIPO}#${b.id}: a riqueza do taverneiro não chega à taverna (${rich.rico}, ${poor.rico})`);
       const civR = richOf(rich.civ) ? rich.civ : 'romano'; const [kd, w, d, hh] = richOf(civR);
       const pr = MV.pick(kd, civR, w, d, hh, 'rico'), pp = MV.pick(kd, civR, w, d, hh, '');

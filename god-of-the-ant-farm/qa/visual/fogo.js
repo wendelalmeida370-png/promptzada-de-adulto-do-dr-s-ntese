@@ -4,6 +4,8 @@
 //       quadro é um corpo, no lugar e do tamanho do leito; no máximo MAX; um quadro sem pedido não tem nenhum; não toma mais que uma fatia de cada quadro
 //   f3  a claridade: como o olho a vê, a mesma do meio-dia à meia-noite (a chama vezes a abertura do olho varia menos de 20 %)
 //   f4  o fx3d: um leito, com o corpo, não desenha línguas; sem ele, desenha todas; a fogueira também
+//   f5  o relógio dos fogos (js/fx3d.js, prende): o da vista; atrás de uma fotografia, parado no segundo dela; largado, parte do repouso, nunca para trás nem
+//       mais depressa do que a vista, e ao fim de ACORDA segundos anda com ela (L-2319am)
 //   node qa/visual/fogo.js [PASTA_DO_JOGO]
 'use strict';
 const path = require('path'), fs = require('fs'); const JOGO = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')); const F0 = require('./fidelidade-lib.js'); const { G, THREE } = F0.load(); let ruins = 0; const ok = (c, m) => { if (!c) { ruins++; console.log('  FALHOU ' + m); } return c; };
@@ -23,7 +25,14 @@ let Fg, C; parte('f2', 'as portas', () => { Fg = novo(); C = cena(); Fg.init(THR
   Fg.comeca(); let n = 0; while (n < 200 && Fg.poe(0, 0, 0, LEITO, 1)) n++; ok(n === Fg.MAX, `${n} fogos, o máximo é ${Fg.MAX}`); Fg.comeca(); Fg.fecha(1); ok(m.count === 0, 'um quadro sem pedido tem fogo'); Q = { lights: 0 }; Fg.comeca(); ok(!Fg.poe(0, 0, 0, LEITO, 1), 'a qualidade baixa desenha o corpo'); Q = { lights: 3 };
   ok(!/G\.(R|rr|ri|pick|chance)\(/.test(fs.readFileSync(path.join(JOGO, 'js', 'fogo3d.js'), 'utf8')), 'tira do acaso do mundo'); return `pronto em ${k} quadros, o pior ${pior.toFixed(0)} ms`; });
 
-parte('f3', 'a claridade como o olho a vê', () => { const q = [0.8, 1, 1.4, 2, 2.9].map(e => Fg.claro(e) * e); const mn = Math.min(...q), mx = Math.max(...q); ok(mx / mn < 1.2, `de ${mn.toFixed(2)} a ${mx.toFixed(2)}`); return q.map(z => z.toFixed(2)).join(' '); });
+parte('f3', 'a claridade como o olho a vê', () => { const q = [0.8, 1, 1.4, 2, 2.9].map(e => Fg.claro(e) * e); const mn = Math.min(...q), mx = Math.max(...q); ok(mx / mn < 1.2, `de ${mn.toFixed(2)} a ${mx.toFixed(2)}`);
+  // (what the eye is held open past its own, to give a hall its photograph's light, is not the flame's: L-2319ak)
+  const C0 = G.Ceu3D, ab = [0.83, 1.4, 1.97]; for (const a of ab) { G.Ceu3D = { EYE: { abre: a } }; const k = Fg.claro(1.2 * a) * 1.2 * a; G.Ceu3D = C0; ok(Math.abs(k / (Fg.claro(1.2) * 1.2) - 1) < 1e-9, `o olho aberto ${a} vezes mais do que o seu muda a chama ${k}`); } return q.map(z => z.toFixed(2)).join(' '); });
 
 parte('f4', 'o fx3d com o corpo e sem ele', () => { const t = fs.readFileSync(path.join(JOGO, 'js', 'fx3d.js'), 'utf8').replace(/\r/g, ''); ok(/if \(corpo\(X, Y, Z, lt, seed\)\) \{ halo\([^;]+; return n; \}/.test(t), 'um leito com o corpo ainda desenha as línguas'); ok(/const inteiro = corpo\(X, gY - 0\.08, Z, FOGUEIRA, b\.id\);\s*for \(let k = 0; k < 4 && n < MAXF && !inteiro; k\+\+\)/.test(t), 'a fogueira com o corpo ainda desenha as línguas'); ok(/Fg\.comeca\(\); PU\.uFk\.value = Fg\.claro\(exp\);/.test(t) && /Fg\.fecha\(exp\);/.test(t), 'o quadro não abre ou não fecha o corpo de fogo'); return 'as línguas só sem o corpo'; });
+parte('f5', 'o relógio dos fogos', () => { const t = fs.readFileSync(path.join(JOGO, 'js', 'fx3d.js'), 'utf8').replace(/\r/g, ''), b = /const ACORDA = F3\.ACORDA[\s\S]+?F3\.doFogo = [^\n]+/.exec(t); if (!ok(b, 'o fx3d.js não tem o relógio dos fogos')) return 'nenhum';
+  const F3 = {}, R3 = { U: { time: v(50) } }, anda = new Function('F3', 'R3', b[0] + '\nreturn relogio;')(F3, R3), dt = 1 / 60, passo = () => { const a = F3.doFogo(); R3.U.time.value += dt; anda(dt); return F3.doFogo() - a; };
+  for (let k = 0; k < 20; k++) passo(); ok(Math.abs(F3.doFogo() - R3.U.time.value) < 1e-9, 'sem ninguém pedir, não é o da vista'); let parado = 0; for (let k = 0; k < 40; k++) { F3.prende(22.31); passo(); parado = Math.max(parado, Math.abs(F3.doFogo() - 22.31)); } ok(parado < 1e-9, `atrás da fotografia, afasta-se ${parado} s do segundo dela`);
+  const P = []; for (let k = 0; k < 200; k++) P.push(passo() / dt); ok(P[0] < 0.03, `larga a ${P[0].toFixed(2)} da velocidade da vista: um salto`); ok(P.every((p, k) => p >= 0 && p < 1 + 1e-6 && (!k || p >= P[k - 1] - 1e-9)), 'anda para trás, ou mais depressa do que a vista'); const meio = P.findIndex(p => p > 0.999) * dt; ok(Math.abs(meio - F3.ACORDA) < 0.05, `anda com a vista ao fim de ${meio.toFixed(2)} s`);
+  ok((t.match(/uT: PU\.uT\b/g) || []).length === 3 && !/uT: R3\.U\.time/.test(t) && /uT: pu\.uT/.test(fs.readFileSync(path.join(JOGO, 'js', 'fogo3d.js'), 'utf8')), 'uma chama, uma brasa ou um véu do fogo anda por outro relógio'); return `parado aos 22.31 s, e do repouso ao passo da vista em ${meio.toFixed(2)} s`; });
 console.log(ruins ? 'FALHOU: ' + ruins : 'PASSOU'); process.exit(ruins ? 1 : 0);
