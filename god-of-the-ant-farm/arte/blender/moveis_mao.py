@@ -41,6 +41,20 @@ def sujo(M):
                 if d < 1: s = 1 - d; a *= 1 - k * s * s * (3 - 2 * s)
             q.C[i] = max(0.05, q.C[i] * a)
 
+CASAS = ('moveis_lar', 'moveis_guarda', 'moveis_morada', 'moveis_povo')  # (the modules drawn by this hand)
+def cabe(M, w, d):
+    """what the hand left a finger outside its rectangle on the plan (a rubbed corner, a handle, a stick) brought back into it, side by side, the anchors
+    with it; a piece within it is not touched. Nothing goes under the floor"""
+    P = [p for q in M.parts.values() for p in q.P]
+    if not P: return
+    k = {}
+    for a, m in ((0, w / 2), (2, d / 2)): lo, hi = min(p[a] for p in P), max(p[a] for p in P); k[a] = (m / -lo if lo < -m - 0.0005 else 1.0, m / hi if hi > m + 0.0005 else 1.0)
+    baixo = min(p[1] for p in P) < 0
+    if min(min(v) for v in k.values()) >= 1.0 and not baixo: return
+    f = lambda v, a: v * k[a][0 if v < 0 else 1]
+    for q in M.parts.values(): q.P = [(f(p[0], 0), max(0.0, p[1]), f(p[2], 2)) for p in q.P]
+    for a in M.anc: a['x'], a['z'] = round(f(a['x'], 0), 3), round(f(a['z'], 2), 3)
+
 # ------------------------------ the block smoothed by hand ------------------------------
 def bloco_mole(M, part, lo, hi, r=0.04, n=(3, 2, 3), amp=0.006, seed=0, faces='xXYzZ', arco=2, f=1.0):
     """a block of clay from lo to hi, its edges rounded r wide, its faces going in and out amp: n cells over each side besides the round of the edges

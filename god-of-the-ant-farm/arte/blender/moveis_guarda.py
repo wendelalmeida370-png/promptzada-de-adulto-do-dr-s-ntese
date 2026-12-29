@@ -52,7 +52,7 @@ def jarros(style):
     def pitoi(M, w, d, h):
         # (the Greek's: the pithos, sunk a hand in its bed of stones, ropes of clay round its shoulder, a slab for a lid; the water jar with three handles; a little one, mended)
         x0 = -w / 2; k = w / 0.90; P = [(0.0, 0.10), (0.05, 0.135), (0.22, 0.205), (0.42, 0.232), (0.56, 0.205), (0.655, 0.142), (0.68, 0.135), (0.715, 0.165), (0.735, 0.160)]; X, Z = x0 + 0.245 * k, 0.0
-        vaso(M, 'barro', P, X, Z, seg=16, oval=0.98, gira=0.3)
+        vaso(M, 'barro', P, X, Z, seg=15, oval=0.98, gira=0.3)
         for y in (0.36, 0.53): r = raio_em(P)(y); tubo(M, 'barro', [(X + math.cos(TAU * i / 12) * r, y, Z + math.sin(TAU * i / 12) * r * 0.98) for i in range(12)], 0.012, seg=4, closed=True, chao=None)
         M.at(X + 0.015, 0.735, Z, rx=0.03, rz=-0.03); torno(M, 'barro', [(0.0, 0.168), (0.006, 0.174), (0.020, 0.160), (0.022, 0.05), (0.05, 0.034), (0.052, 0.0001)], seg=14, cap0=False, cap1=False, sharp=50); M.pop()
         for i in range(4 if M.lod == 0 else 0): a = 0.5 + math.pi * 0.85 * i / 3; seixo(M, 'pedra', (X + math.cos(a) * 0.17, 0.022, Z + math.sin(a) * 0.17), (0.062, 0.042, 0.05), seed=110 + i, seg=6, nv=3, bruto=0.14)
@@ -60,7 +60,7 @@ def jarros(style):
         q = [(0.0, 0.055), (0.012, 0.068), (0.03, 0.05), (0.13, 0.118), (0.25, 0.138), (0.33, 0.105), (0.375, 0.05), (0.46, 0.045), (0.485, 0.068), (0.49, 0.062)]; X2, Z2 = w / 2 - 0.29 * k, -0.075; vaso(M, 'barro', q, X2, Z2, seg=12, dentro='madeira2', fundo=0.03); faixa(M, 'pintura', q, 0.262, 0.30, X2, Z2, seg=12, fora=0.002)
         for s in (-1, 1): asa(M, 'barro', [(X2 + s * 0.125, 0.275, Z2), (X2 + s * 0.172, 0.29, Z2), (X2 + s * 0.128, 0.215, Z2)], 0.011, n=5)
         asa(M, 'barro', [(X2 + 0.03, 0.455, Z2 + 0.035), (X2 + 0.06, 0.46, Z2 + 0.09), (X2 + 0.062, 0.31, Z2 + 0.105)], 0.011, n=5)
-        t = [(0.0, 0.06), (0.02, 0.075), (0.10, 0.108), (0.17, 0.10), (0.22, 0.066), (0.24, 0.076), (0.245, 0.07)]; X3, Z3 = w / 2 - 0.125, 0.115; vaso(M, 'barro', t, X3, Z3, seg=12, oval=0.95, torta=0.008, dentro='madeira2', fundo=0.03); pez(M, X3, Z3, raio_em(t), 0.05, 0.19, 1.2, 4); concha_pau(M, X3, Z3, 0.24, 2.5)
+        t = [(0.0, 0.06), (0.02, 0.075), (0.10, 0.108), (0.17, 0.10), (0.22, 0.066), (0.24, 0.076), (0.245, 0.07)]; X3, Z3 = w / 2 - 0.125, 0.115; vaso(M, 'barro', t, X3, Z3, seg=11, oval=0.95, torta=0.008, dentro='madeira2', fundo=0.03); pez(M, X3, Z3, raio_em(t), 0.05, 0.19, 1.2, 4); concha_pau(M, X3, Z3, 0.24, 2.5)
         for x, y, z in ((X, 0.73, Z), (X2, 0.48, Z2), (X3, 0.24, Z3)): M.anchor('boca', x, y, z, 0.12, 0.12)
         M.anchor('tampo', X + 0.09, 0.757, Z, 0.1, 0.2)
     def zires(M, w, d, h):
@@ -79,22 +79,24 @@ def jarros(style):
     def ollas(M, w, d, h):
         # (the Aztec's: round-bellied ollas, each in its ring of twisted reed, the biggest under a dish turned over, a red band and its thin line; a small one sits on the big one's neighbour)
         x0 = -w / 2; k = w / 0.90
-        A = [(0.0, 0.05), (0.03, 0.12), (0.13, 0.205), (0.24, 0.222), (0.35, 0.18), (0.41, 0.125), (0.44, 0.118), (0.485, 0.152), (0.49, 0.145)]; X, Z = x0 + 0.24 * k, -0.01; vaso(M, 'barro', A, X, Z, 0.035, seg=16, oval=0.98); aro_palha(M, X, Z, 0.125, 0.05)
-        faixa(M, 'pintura', A, 0.255, 0.315, X, Z, seg=16, fora=0.002, base=0.035); faixa(M, 'pintura', A, 0.345, 0.357, X, Z, seg=16, fora=0.002, base=0.035)
-        torno(M, 'barro', [(0.0, 0.158), (0.012, 0.165), (0.05, 0.09), (0.062, 0.045), (0.075, 0.05), (0.075, 0.0001)], seg=14, x=X + 0.006, z=Z, y=0.523, cap0=False, cap1=False)
-        B = [(0.0, 0.045), (0.025, 0.095), (0.11, 0.165), (0.20, 0.172), (0.28, 0.13), (0.315, 0.10), (0.35, 0.122), (0.354, 0.116)]; X2, Z2 = w / 2 - 0.235 * k, -0.055; vaso(M, 'barro', B, X2, Z2, 0.03, seg=14, oval=0.97, gira=0.8, torta=0.01); aro_palha(M, X2, Z2, 0.10, 0.045); pez(M, X2, Z2, raio_em([(y + 0.03, r) for y, r in B]), 0.12, 0.30, 1.35, 1)
-        C = [(0.0, 0.04), (0.03, 0.08), (0.09, 0.112), (0.15, 0.10), (0.185, 0.068), (0.205, 0.082), (0.208, 0.076)]; vaso(M, 'barro', C, X2, Z2, 0.375, seg=11, dentro='madeira2', fundo=0.03); faixa(M, 'pintura', C, 0.10, 0.13, X2, Z2, seg=11, fora=0.002, base=0.375)
+        A = [(0.0, 0.05), (0.03, 0.12), (0.13, 0.205), (0.24, 0.222), (0.35, 0.18), (0.41, 0.125), (0.44, 0.118), (0.485, 0.152), (0.49, 0.145)]; X, Z = x0 + 0.24 * k, -0.01; vaso(M, 'barro', A, X, Z, 0.035, seg=14, oval=0.98); aro_palha(M, X, Z, 0.125, 0.05)
+        faixa(M, 'pintura', A, 0.255, 0.315, X, Z, seg=14, fora=0.002, base=0.035); faixa(M, 'pintura', A, 0.345, 0.357, X, Z, seg=14, fora=0.002, base=0.035)
+        torno(M, 'barro', [(0.0, 0.158), (0.012, 0.165), (0.05, 0.09), (0.062, 0.045), (0.075, 0.05), (0.075, 0.0001)], seg=12, x=X + 0.006, z=Z, y=0.523, cap0=False, cap1=False)
+        B = [(0.0, 0.045), (0.025, 0.095), (0.11, 0.165), (0.20, 0.172), (0.28, 0.13), (0.315, 0.10), (0.35, 0.122), (0.354, 0.116)]; X2, Z2 = w / 2 - 0.235 * k, -0.055; vaso(M, 'barro', B, X2, Z2, 0.03, seg=13, oval=0.97, gira=0.8, torta=0.01); aro_palha(M, X2, Z2, 0.10, 0.045); pez(M, X2, Z2, raio_em([(y + 0.03, r) for y, r in B]), 0.12, 0.30, 1.35, 1)
+        C = [(0.0, 0.04), (0.03, 0.08), (0.09, 0.112), (0.15, 0.10), (0.185, 0.068), (0.205, 0.082), (0.208, 0.076)]; vaso(M, 'barro', C, X2, Z2, 0.375, seg=10, dentro='madeira2', fundo=0.03); faixa(M, 'pintura', C, 0.10, 0.13, X2, Z2, seg=10, fora=0.002, base=0.375)
         D = [(0.0, 0.035), (0.02, 0.07), (0.07, 0.098), (0.12, 0.085), (0.148, 0.062), (0.168, 0.075), (0.17, 0.07)]; X3, Z3 = 0.075 * k, 0.15; vaso(M, 'barro', D, X3, Z3, 0.018, seg=11, dentro='madeira2', fundo=0.03); concha_pau(M, X3, Z3, 0.186, 0.9)
         for x, y, z in ((X, 0.52, Z), (X2, 0.58, Z2), (X3, 0.186, Z3)): M.anchor('boca', x, y, z, 0.12, 0.12)
         M.anchor('tampo', X, 0.6, Z, 0.09, 0.09)
     def barricas(M, w, d, h):
         # (the northerner's: a cask of split staves bound with withies, a tub half its height with a board on it, a pail on its cord; birch, ash and willow, and no iron)
         x0 = -w / 2; k = w / 0.90; H = 0.70; f = lambda y: 0.192 + 0.024 * math.sin(math.pi * y / H); X, Z = x0 + 0.225 * k, -0.01; M.at(X, 0, Z); aduelas(M, 'madeira', H, f, n=12, t=0.02, rings=4, part_dentro='madeira2'); fundo_tabuas(M, 'madeira', 0.175, H - 0.02, n=3)
-        for y in (0.10, 0.155, 0.52, 0.575): r = f(y) + 0.005; tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, y, math.sin(TAU * i / 12) * r) for i in range(12)], 0.011, seg=4, closed=True, chao=None)
+        for y in (0.10, 0.155, 0.52, 0.575) if M.lod == 0 else (): r = f(y) + 0.005; tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, y, math.sin(TAU * i / 12) * r) for i in range(12)], 0.011, seg=4, closed=True, chao=None)
         M.pop(); H2 = 0.37; g = lambda y: 0.188 - 0.05 * y; X2, Z2 = w / 2 - 0.235 * k, -0.03; M.at(X2, 0, Z2, ry=0.4); aduelas(M, 'madeira2', H2, g, n=12, t=0.018, rings=3, part_dentro='madeira2', aberto=False, chime=0.03)
-        for y in (0.07, 0.26): r = g(y) + 0.005; tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, y, math.sin(TAU * i / 12) * r) for i in range(12)], 0.011, seg=4, closed=True, chao=None)
+        for y in (0.07, 0.26) if M.lod == 0 else (): r = g(y) + 0.005; tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, y, math.sin(TAU * i / 12) * r) for i in range(12)], 0.011, seg=4, closed=True, chao=None)
         M.pop(); prancha(M, 'madeira', (X2 - 0.20, H2 + 0.026, Z2 - 0.055), (X2 + 0.185, H2 + 0.024, Z2 - 0.045), 0.15, 0.022, seed=9, viva=0.014, n=4); prancha(M, 'madeira', (X2 - 0.185, H2 + 0.024, Z2 + 0.10), (X2 + 0.2, H2 + 0.03, Z2 + 0.095), 0.135, 0.022, seed=10, viva=0.012, n=4)
-        X3, Z3 = 0.03 * k, 0.135; H3 = 0.20; e = lambda y: 0.078 + 0.09 * y; M.at(X3, 0, Z3); aduelas(M, 'madeira', H3, e, n=10, t=0.013, rings=2, part_dentro='madeira2', aberto=True); r = e(0.13) + 0.004; tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, 0.13, math.sin(TAU * i / 12) * r) for i in range(12)], 0.009, seg=4, closed=True, chao=None); corda(M, [(-0.094, 0.185, 0), (-0.075, 0.28, 0.01), (0.0, 0.315, 0.02), (0.075, 0.28, 0.01), (0.094, 0.185, 0)], 0.008, n=8); M.pop()
+        X3, Z3 = 0.03 * k, 0.135; H3 = 0.20; e = lambda y: 0.078 + 0.09 * y; M.at(X3, 0, Z3); aduelas(M, 'madeira', H3, e, n=10, t=0.013, rings=2, part_dentro='madeira2', aberto=True); r = e(0.13) + 0.004
+        if M.lod == 0: tubo(M, 'palha', [(math.cos(TAU * i / 12) * r, 0.13, math.sin(TAU * i / 12) * r) for i in range(12)], 0.009, seg=4, closed=True, chao=None)
+        corda(M, [(-0.094, 0.185, 0), (-0.075, 0.28, 0.01), (0.0, 0.315, 0.02), (0.075, 0.28, 0.01), (0.094, 0.185, 0)], 0.008, n=8); M.pop()
         for x, y, z in ((X, H, Z), (X2, H2 + 0.03, Z2), (X3, H3, Z3)): M.anchor('boca', x, y, z, 0.14, 0.14)
         M.anchor('tampo', X, H - 0.018, Z, 0.24, 0.24); M.anchor('tampo', X2, H2 + 0.03, Z2, 0.26, 0.2)
     def potes(M, w, d, h):
@@ -237,7 +239,7 @@ def cesto_pendurado(style):
         for s in (-1, 1): galho(M, 'madeira2', (s * (w / 2 - 0.09), h - 0.10, -d / 2 + 0.004), (s * (w / 2 - 0.09), h - 0.05, z + 0.03), 0.014, seed=17 + s, n=3, torto=0.004, seg=5, chao=None)
         for x, y, r, a, fx in ((-0.175, 0.045, 0.125, 0.17, (2,)), (0.17, 0.11, 0.105, 0.13, ())):
             cesta(M, x, z, r, a, y=y, seg=11, voltas=4, boca=1.10, faixa_em=fx)
-            for t in (0.5, 2.6, 4.7): corda(M, [(x + math.cos(t) * r * 1.08, y + a, z + math.sin(t) * r * 1.08), (x + math.cos(t) * r * 0.4, (y + a + h - 0.06) / 2 + 0.02, z + math.sin(t) * r * 0.4), (x, h - 0.05, z)], 0.0055, n=4)
+            for t in (0.5, 2.6, 4.7) if M.lod == 0 else (0.5,): corda(M, [(x + math.cos(t) * r * 1.08, y + a, z + math.sin(t) * r * 1.08), (x + math.cos(t) * r * 0.4, (y + a + h - 0.06) / 2 + 0.02, z + math.sin(t) * r * 0.4), (x, h - 0.05, z)], 0.0055, n=4)
             no(M, x, h - 0.045, z, 0.02); M.anchor('cesto', x, y + 0.07, z, r * 1.6, r * 1.6)
     return {'vara': vara}[style]
 

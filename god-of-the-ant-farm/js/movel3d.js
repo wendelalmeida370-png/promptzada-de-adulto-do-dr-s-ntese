@@ -262,7 +262,8 @@
   // every people with a model of every kind the file has (its own or the one it borrows)
   // (the near level of a piece ≤ 1,500 triangles, a hero's ≤ 3,000; the middle one ≤ 45 % of it — or ≤ 260, a small piece's: D-715)
   V.BUDGET = { peca: 1500, heroi: 3000, meio: 0.45, meioMin: 260 };
-  V.HERO = { 'balcao-alvenaria': 1, lareira: 1, 'fogo-comprido': 1, pipas: 1, cama: 1, 'cama-casal': 1, lar: 1 };
+  // (of a house, D-1542: the loom, the bed that is an altar)
+  V.HERO = { 'balcao-alvenaria': 1, lareira: 1, 'fogo-comprido': 1, pipas: 1, cama: 1, 'cama-casal': 1, lar: 1, tear: 1, 'cama-altar': 1 };
   V.check = function () {
     const bad = []; const M = G.MESH3D || {}; const I = index();
     for (const kind in I) for (const tag in I[kind]) for (const e of I[kind][tag]) {

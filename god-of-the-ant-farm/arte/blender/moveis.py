@@ -32,6 +32,7 @@ def srgb(x):
 def build(spec, lod):
     """one model: its builder run at a level of detail, its light baked, its parts' points joined where they are the same"""
     M = F.Modelo(spec['nome'], lod); spec['fn'](M, spec['w'], spec['d'], spec['h'])
+    if spec['fn'].__module__ in MA.CASAS: MA.cabe(M, spec['w'], spec['d'])  # (only what the hand of the houses drew: a piece of before is the one of before)
     F.bake_ao(M, rays=20 if lod == 0 else 12); MA.sujo(M)
     return M
 

@@ -46,7 +46,7 @@ def fogao(style):
         # (the fire's place: a lip of tiles on edge on three sides, the ash, the embers)
         fx, fz = x0 + 0.29, z0 + 0.27; q = 0.2
         for a, b, c, e in ((fx - q, fz - q, fx + q, fz - q + 0.035), (fx - q, fz - q + 0.035, fx - q + 0.035, fz + q), (fx + q - 0.035, fz - q + 0.035, fx + q, fz + q)): pedra(M, 'barro', (a, 0.81, b), (c, 0.872, e), seed=40, jit=0.004, ch=0.008)
-        cinza(M, fx - q + 0.03, fx + q - 0.03, fz - q + 0.03, fz + q, 0.81, seed=5, h=0.028, n=5); mancha(M, 'barro', fx + 0.02, fz + 0.03, 0.33, 0.8115, 0.8, rz=0.25, seed=2)
+        cinza(M, fx - q + 0.03, fx + q - 0.03, fz - q + 0.03, fz + q, 0.81, seed=5, h=0.028, n=5); mancha(M, 'barro', fx + 0.02, fz + 0.03, 0.27, 0.8115, 0.8, rz=0.22, seed=2)
         for x, z in ((fx - 0.115, fz + 0.08), (fx + 0.115, fz + 0.08), (fx, fz - 0.12)): chifre(M, 'barro', x, z, 0.815, 0.1, 0.02, (fx, fz))
         fuma(M, fx, 0.86, z0, 0.34, 0.72, 1.5); fuma(M, fx, 0.84, fz, 0.24, 0.4); fuma(M, ax, 0.1, z0 + 0.1, 0.42, 0.55)
         M.anchor('fogo', fx, 0.835, fz, 0.24, 0.24); M.anchor('tampo', x1 - 0.34, 0.812, 0.02, 0.5, 0.4); M.anchor('tampo', fx, 0.905, fz, 0.2, 0.2)

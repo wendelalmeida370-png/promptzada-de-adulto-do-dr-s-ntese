@@ -125,6 +125,8 @@ MOVEL = {
     # the jars that keep)
     'banquinho': 'comum', 'banco': 'comum', 'cadeira': 'comum', 'mesa': 'comum', 'arca': 'comum', 'lampadario': 'comum', 'chamine': 'comum',
     'balcao': 'comum', 'barril': 'comum', 'pipas': 'comum', 'talha': 'comum', 'jarros': 'comum',
+    # (the fires that go anywhere: the drum of clay, the baker's oven, the few stones of who has only a floor — D-1542)
+    'braseiro': 'comum', 'forno': 'comum', 'fogo-chao': 'comum',
     # (to sleep and to cook at home)
     'cama': 'casa', 'cama-casal': 'casa', 'esteira': 'casa', 'esteira-casal': 'casa', 'lar': 'casa', 'fogao': 'casa',
     # (the houses of ordinary people — the wave B, D-1490; their boxes and places in js/int-moveis.js, by the same names: the fires, where

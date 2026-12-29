@@ -22,14 +22,14 @@ def risco(M, part, pts, r, z=None): tubo(M, part, pts, r, seg=4, chao=None, caps
 def pintura_larario(M, w, h, z, y0=0.0):
     """the serpents at the altar below, the Genius between the two who dance above, the garland over them: flat, of three earths"""
     k = w / 1.0; Y = lambda y: y0 + y * h
-    for s in (-1, 1): risco(M, 'pintura', [(s * (0.44 - 0.33 * u) * k, Y(0.10 + 0.035 * math.sin(u * 13) + 0.10 * max(0, u - 0.8) / 0.2), z) for u in [i / 10 for i in range(11)]], 0.013); chapa(M, 'madeira2', elipse(s * 0.10 * k, Y(0.225), 0.022, 0.016, 7), z + 0.002)
+    for s in (-1, 1): risco(M, 'pintura', [(s * (0.44 - 0.33 * u) * k, Y(0.10 + 0.035 * math.sin(u * 13) + 0.10 * max(0, u - 0.8) / 0.2), z) for u in ([i / 10 for i in range(11)] if M.lod == 0 else (0, 0.15, 0.4, 0.65, 1))], 0.013); chapa(M, 'madeira2', elipse(s * 0.10 * k, Y(0.225), 0.022, 0.016, 7), z + 0.002)
     chapa(M, 'madeira2', [(-0.045, Y(0.05)), (0.045, Y(0.05)), (0.036, Y(0.20)), (0.05, Y(0.215)), (-0.05, Y(0.215)), (-0.036, Y(0.20))], z); chapa(M, 'pintura', elipse(0, Y(0.235), 0.026, 0.028, 7), z + 0.001)
-    for s in (-1, 1): risco(M, 'pintura', [(s * 0.47 * k * (1 - u), Y(0.93 - 0.075 * math.sin(math.pi * u)), z) for u in [i / 6 for i in range(7)]], 0.011)
+    for s in (-1, 1): risco(M, 'pintura', [(s * 0.47 * k * (1 - u), Y(0.93 - 0.075 * math.sin(math.pi * u)), z) for u in ([i / 6 for i in range(7)] if M.lod == 0 else (0, 0.5, 1))], 0.011)
     # (the Genius in his toga; the two Lares, their tunics out as they turn)
     chapa(M, 'pano', [(-0.055, Y(0.33)), (0.055, Y(0.33)), (0.062, Y(0.50)), (0.045, Y(0.64)), (0.018, Y(0.68)), (-0.018, Y(0.68)), (-0.05, Y(0.63)), (-0.066, Y(0.50))], z + 0.001); chapa(M, 'madeira', elipse(0, Y(0.725), 0.026, 0.034, 8), z + 0.002); chapa(M, 'madeira2', elipse(0, Y(0.745), 0.030, 0.024, 7, 0, math.pi), z + 0.003)
     for s in (-1, 1):
         x = s * 0.27 * k; chapa(M, 'pintura', [(x - 0.035, Y(0.63)), (x + 0.035, Y(0.63)), (x + 0.03, Y(0.52)), (x + 0.075, Y(0.41)), (x - 0.075, Y(0.41)), (x - 0.03, Y(0.52))], z); chapa(M, 'madeira', elipse(x, Y(0.685), 0.022, 0.03, 8), z + 0.001)
-        for t in (-1, 1): risco(M, 'madeira', [(x + t * 0.02, Y(0.41), z), (x + t * 0.035, Y(0.355), z), (x + t * 0.03, Y(0.32), z)], 0.008)
+        for t in (-1, 1) if M.lod == 0 else (): risco(M, 'madeira', [(x + t * 0.02, Y(0.41), z), (x + t * 0.035, Y(0.355), z), (x + t * 0.03, Y(0.32), z)], 0.008)
         risco(M, 'madeira', [(x + s * 0.03, Y(0.62), z), (x + s * 0.09, Y(0.68), z), (x + s * 0.085, Y(0.79), z)], 0.008)
 
 def quadro_larario(style):
@@ -40,7 +40,10 @@ def quadro_larario(style):
         pintura_larario(M, w - 0.16, h - 0.17, z + 0.002, y0 + 0.02); prancha(M, 'madeira', (-0.46 * w / 1.1, 0.072, zb + 0.055), (0.46 * w / 1.1, 0.070, zb + 0.056), d - 0.012, 0.024, seed=505, viva=0.005, n=5, lados=(0, 1))
         for s in (-1, 1): tabua(M, 'madeira2', (s * 0.36 - 0.02, 0.002, zb), (s * 0.36 + 0.02, 0.05, zb + 0.07), ch=0.008, grain='y', seed=506 + s)
         M.anchor('tampo', 0, 0.074, zb + 0.06, 0.8, 0.1)
-        for k in range(6): x = -0.40 + 0.16 * k; cilindro_h(M, x, h - 0.022, zb + 0.028, 0.02); M.anchor('gancho', x, h - 0.03, zb + 0.045, 0.06, 0.04)
+        for k in range(6):
+            x = -0.40 + 0.16 * k
+            if M.lod == 0: cilindro_h(M, x, h - 0.022, zb + 0.028, 0.02)
+            M.anchor('gancho', x, h - 0.03, zb + 0.045, 0.06, 0.04)
     return {'pintado': pintado}[style]
 
 def cilindro_h(M, x, y, z, L, r=0.005): tubo(M, 'madeira2', [(x, y, z), (x, y + 0.004, z + L)], r, seg=5, chao=None)
@@ -56,7 +59,10 @@ def edicula(style):
         for s in (-1, 1): M.at(0, h - 0.028, 0, rz=-s * math.atan((h - 0.028 - yt - 0.075) / (w / 2 - 0.02))); L = math.hypot(w / 2 - 0.02, h - 0.103 - yt); tabua(M, 'madeira', (0 if s > 0 else -L, -0.02, zb), (L if s > 0 else 0, 0.018, zf), ch=0.005, grain='x', seed=515 + s); M.pop()
         P = [(-w / 2 + 0.05, yt + 0.05), (w / 2 - 0.05, yt + 0.05), (0, h - 0.05)]; chapa(M, 'madeira2', P, zf - 0.03); chapa(M, 'pintura', elipse(0, yt + 0.105, 0.042, 0.042, 12), zf - 0.028)
         M.anchor('tampo', 0, 0.056, zf - 0.07, 0.8, 0.12)
-        for k in range(6): x = -0.40 + 0.16 * k; cilindro_h(M, x, yt + 0.012, zf - 0.006, 0.014); M.anchor('gancho', x, yt + 0.006, zf + 0.002, 0.06, 0.04)
+        for k in range(6):
+            x = -0.40 + 0.16 * k
+            if M.lod == 0: cilindro_h(M, x, yt + 0.012, zf - 0.006, 0.014)
+            M.anchor('gancho', x, yt + 0.006, zf + 0.002, 0.06, 0.04)
     return {'madeira': de_madeira}[style]
 
 # ------------------------------ the rail of the cups ------------------------------
@@ -92,6 +98,7 @@ def cama_altar(style):
         for y0, y1, q in ((0.565, 0.585, 'pintura'), (0.045, 0.058, 'madeira2')): caixa(M, q, (X0, y0, z - 0.004), (X1, y1, z), ch=0.0)
         bes(M, (X0 + X1) / 2, 0.062, 0.50, z)
         for s in (-1, 1):
+            if M.lod: break
             x = (X0 + X1) / 2 + s * 0.36; risco(M, 'pintura', [(x + 0.02 * math.sin(u * 5), 0.08 + 0.42 * u, z) for u in [i / 6 for i in range(7)]], 0.006)
             for i in range(5): u = 0.25 + 0.16 * i; t = 1 if i % 2 else -1; chapa(M, 'pintura', elipse(x + t * 0.038, 0.08 + 0.42 * u, 0.030, 0.013, 7), z + 0.001)
         trama(M, 'palha', xa + 0.09, xb - 0.04, zb + 0.08, zb + 0.44, h - 0.034, esp=0.010, nu=10, nv=4, ondas=9, amp=0.003, seed=7); M.anchor('tampo', xa + 0.3, h - 0.02, zf - 0.12, 0.3, 0.16)
@@ -213,12 +220,12 @@ def parapeito(style):
 def poco(style):
     def de_pedra(M, w, d, h):
         # (a ring of stones bedded in clay, its lip worn by the cords into four grooves; two boards over half of it, the pail and its cord on them)
-        R = min(w, d) / 2 - 0.012; n = 10 if M.lod == 0 else 7; ri = R - 0.13; H = h - 0.10; torno(M, 'reboco', [(0.0, R - 0.022), (H * 0.5, R - 0.030), (H, R - 0.026)], seg=n * 2 if M.lod == 0 else n, cap0=False, cap1=False, sharp=89)
+        R = min(w, d) / 2 - 0.012; n = 9 if M.lod == 0 else 7; ri = R - 0.13; H = h - 0.10; torno(M, 'reboco', [(0.0, R - 0.022), (H * 0.5, R - 0.030), (H, R - 0.026)], seg=n * 2 if M.lod == 0 else n, cap0=False, cap1=False, sharp=89)
         for j in range(3 if M.lod == 0 else 1):
             for i in range(n):
                 if M.lod: break
                 a = TAU * (i + 0.5 * (j % 2)) / n + 0.05 * math.sin(i * 2.3 + j * 4.1); y = H * (j + 0.5) / 3; q = 0.92 + 0.05 * ((i * 7 + j * 3) % 4); M.at(math.sin(a) * (R - 0.052), y, math.cos(a) * (R - 0.052), a); seixo(M, 'pedra', (0, 0, 0), (0.128 * q, H / 6 * 1.10, 0.054), seed=640 + i + 20 * j, seg=7, nv=3, bruto=0.07, chao=False); M.pop()
-        torno(M, 'pedra', [(H - 0.004, R - 0.02), (H + 0.012, R + 0.0), (h - 0.035, R + 0.002), (h - 0.02, R - 0.018), (h - 0.022, ri + 0.018), (h - 0.045, ri), (0.10, ri - 0.004)], seg=18 if M.lod == 0 else 10, cap0=False, cap1=False, sharp=60); torno(M, 'liquido', [(0.22, ri), (0.221, 0.0001)], seg=14, cap0=False, cap1=False); fuma(M, 0, 0.2, 0, 0.42, 0.7, 1.2)
+        torno(M, 'pedra', [(H - 0.004, R - 0.02), (H + 0.012, R + 0.0), (h - 0.035, R + 0.002), (h - 0.02, R - 0.018), (h - 0.022, ri + 0.018), (h - 0.045, ri), (0.10, ri - 0.004)], seg=16 if M.lod == 0 else 10, cap0=False, cap1=False, sharp=60); torno(M, 'liquido', [(0.22, ri), (0.221, 0.0001)], seg=14, cap0=False, cap1=False); fuma(M, 0, 0.2, 0, 0.42, 0.7, 1.2)
         prancha(M, 'madeira', (-R + 0.02, h - 0.002, -R * 0.62), (R - 0.03, h, -R * 0.60), 0.15, 0.024, seed=661, viva=0.010, n=5); prancha(M, 'madeira', (-R + 0.04, h - 0.001, -R * 0.62 + 0.155), (R - 0.01, h, -R * 0.62 + 0.155), 0.13, 0.024, seed=662, viva=0.012, n=5)
         for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)): M.anchor('corda', a * (R - 0.06), h, b * (R - 0.06), 0.1, 0.1)
         for k in range(2): aro_palha(M, 0.13 + 0.01 * k, -R * 0.55, 0.075 - 0.012 * k, 0.016, h + 0.0 - 0.016 * (1 - k) - 0.0)
