@@ -49,12 +49,12 @@ resultado sai com menos —; (3) poucas frentes de cada vez, acabadas e entregue
 foi gasta em quarenta horas com vinte frentes abertas, e quase todas pararam a meio); (4) **as Tabuletas avulsas estão prontas** («eu tô jogando
 aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esforço vai para o jogo principal.
 
-## Onde estamos (a versão 32.1)
+## Onde estamos (a versão 32.2)
 
 - **Pronto e no jogo:** a taverna (o piloto); as fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
   lugar, **a bolsa** — o dinheiro do corpo à vista —, **o linho do Egito e o algodão dos astecas**, **os postos de cada ofício**); os seis palácios e
   os templos vestidos (a vitrine), com a luz nova, o passeio, a noite, a primeira vista e o ▶ Filme; **o palácio vivido** — o banquete, o gabinete, o
-  tesouro, o aposento, a família, os hóspedes — do grego, do egípcio, do romano, do nórdico e do asteca; o som das salas; o mapa de verdade; o amor
+  tesouro, o aposento, a família, os hóspedes — dos seis povos; o som das salas; o mapa de verdade; o amor
   só de gente crescida.
 - **O que a versão 32 trouxe:** **a moeda de cada povo** (o dinheiro tem nome, peso e, onde se cunha, o rosto de quem governa; vê-se no pote da casa,
   no bolso e no diário); **o mundo pela porta** (ninguém aparece nem some dentro de uma casa: entra-se e sai-se a pé, e cada porta sabe de quem é);
@@ -67,10 +67,14 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   lenços e as coroas por cima do cabelo, com a trança inteira; a carga bem posta no ombro; o motor das casas do povo (o que se vê da porta é pensado
   como um quadro, as esteiras da noite, a escada que dá a volta, o telhado que se abre para a câmara); a borda limpa do ouro; as paredes lisas sem
   listras; o fogo da qualidade do celular com a cor do fogo da qualidade alta.
+- **O que a 32.2 trouxe:** **o palácio vivido das primeiras cidades**, o sexto e último (nove salas: o banquete com a parede inteira de taças e o polvo
+  na gruta, o gabinete dos papiros, o tesouro, o quarto dos golfinhos, a galeria da família com os lírios, os filhos, os hóspedes); **a página que chega
+  antes do jogo** (a primeira sala do trono aparece em um ou dois segundos, e o resto baixa por trás dela); a sombra fina de cada chama e a galeria
+  da família clara de dia nos seis povos.
 - **Nas mãos agora:** o pai e a filha (os dois de corpo inteiro, vestidos, na mesma luz ao fogo e na rua; agora a pele, o olho, o cabelo, o gesto e o
   sorriso, e depois a cena para o dono abrir no jogo); o cavalo (pronto em barro, vivo na página dele; a seguir o pelo, o potro e os hábitos, dentro do
-  jogo); o palácio vivido das primeiras cidades (nove salas armadas, lidas por dois críticos, a acabar); a decoração com causa dos palácios e dos
-  templos; as casas do povo — o que a casa sabe de quem mora nela (a B1, feita e a ser lida) e as plantas de cada povo (a B2) —; as fontes que faltam: o
+  jogo); a decoração com causa dos palácios e dos
+  templos; as casas do povo — o que a casa sabe de quem mora nela (a B1, lida e a ser acabada) e as plantas de cada povo (a B2) —; as fontes que faltam: o
   óleo de peixe, o sebo, o chifre, o copal, e a expedição que procura o metal que falta (a Y). O retrato do dia, parte a parte, está no
   `roadmap/dados.js` (a página do dono).
 - **A seguir, com o pedido escrito:** as duas frentes das casas que faltam abrir (a luz e o olho da porta, a B4; as peças, a B5); o templo egípcio por dentro, «do
