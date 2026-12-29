@@ -15,7 +15,7 @@
   let THREE = null, R3 = null, scene = null, flame = null, glow = null, rain = null, rainP = null, hull = null, mast = null, sail = null, deck = null, streaks = null, rainL = null;
   const MAXF = 220, MAXB = 24, MAXS = 40, NR = 1600;
   const TAU = Math.PI * 2;
-  const svis = new Map(); G.worldHooks.push(() => { svis.clear(); F3.smoke.length = 0; for (const pl of [PA, PG]) if (pl) pl.n = 0; emit.clear(); leafT = 0; ripN = 0; fpN = 0; steps.clear(); for (const f of falling.values()) R3.dropMesh(f.m); falling.clear(); lmOn = false; F3.lmSources = 0; if (R3 && R3.GX) R3.GX.gxLMB.value.w = 0; if (blob) blob.count = 0; });
+  const svis = new Map(); G.worldHooks.push(() => { svis.clear(); F3.smoke.length = 0; for (const pl of [PA, PG]) if (pl) pl.n = 0; emit.clear(); leafT = 0; ripN = 0; fpN = 0; steps.clear(); for (const f of falling.values()) R3.dropMesh(f.m); falling.clear(); atraso = 0; ritmo = 1; preso = null; lmOn = false; F3.lmSources = 0; if (R3 && R3.GX) R3.GX.gxLMB.value.w = 0; if (blob) blob.count = 0; });
   // ------------------------------ particles ------------------------------
   // (two pools of soft points: smoke, dust, leaves, chips, splashes, drawn over what is behind them; sparks and
   // fireflies, glowing. Each point: where, how fast, how long it lives, its size from birth to death, its colour, its
@@ -86,9 +86,19 @@
   const direto = () => !(G.Post3D && G.Post3D.on), DE_LUZ = []; // (DE_LUZ: each material of light, and how the card sums it where the post comes after)
   const deLuz = m => { DE_LUZ.push([m, m.blendDst]); return m; };
   function tela() { const d = direto() ? 1 : 0; if (PU.uDireto.value === d) return; PU.uDireto.value = d; for (const [m, f] of DE_LUZ) m.blendDst = d ? THREE.OneMinusSrcColorFactor : f; glow.material.opacity = d ? 0.4 : 0.5; if (haloPts) haloPts.renderOrder = d ? 3.5 : 5; } // (laid over a bright flame it turned it yellow: behind it, there)
+  // the clock of the fires: the view's own (U.time), but behind the photograph of a hall — the opening's, js/passeio.js — it is held at the second the photograph was taken at. A
+  // flame is a drawing of its second and of its seed alone: so the hall alive waits with the very tongues of its picture, and as the picture goes they set out from rest, in
+  // ACORDA seconds: it is the photograph that begins to burn. Another flame used to be there, a third shorter or taller, and one saw it change (L-2319am)
+  const ACORDA = F3.ACORDA = 1.2; let atraso = 0, ritmo = 1, preso = null;
+  F3.prende = t => { preso = t; }; // (asked for at each frame of the wait)
+  function relogio(rdt) {
+    if (preso !== null) { atraso = preso - R3.U.time.value; ritmo = 0; preso = null; return; }
+    if (ritmo < 1) { const r = Math.min(1, ritmo + rdt / ACORDA); atraso -= rdt * (1 - (ritmo + r) / 2); ritmo = r; }
+  }
+  F3.doFogo = () => R3.U.time.value + atraso; // (what second it is for them)
   const NR2 = 60;
   function makePools() {
-    DE_LUZ.length = 0; PU = { uDireto: { value: 0 }, uNoite: { value: 0 }, uFk: { value: 1 }, uScale: { value: 600 }, uFogC: { value: new THREE.Color() }, uFogN: { value: 100 }, uFogF: { value: 500 }, uLit: { value: 1 }, gxGr: R3.GX.gxGr, gxTn: R3.GX.gxTn }; // (gxGr, gxTn: the grade's and the curve's dials, shared with every material)
+    DE_LUZ.length = 0; PU = { uT: { get value() { return F3.doFogo(); } }, uDireto: { value: 0 }, uNoite: { value: 0 }, uFk: { value: 1 }, uScale: { value: 600 }, uFogC: { value: new THREE.Color() }, uFogN: { value: 100 }, uFogF: { value: 500 }, uLit: { value: 1 }, gxGr: R3.GX.gxGr, gxTn: R3.GX.gxTn }; // (gxGr, gxTn: the grade's and the curve's dials, shared with every material)
     for (const add of [false, true]) {
       const P = pool(add), g = geoDe(P);
       const m = new THREE.ShaderMaterial({ uniforms: Object.assign({}, PU, { uAdd: { value: add ? 1 : 0 } }), vertexShader: PVERT, fragmentShader: PFRAG, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending });
@@ -227,7 +237,7 @@
     const sd = new THREE.InstancedBufferAttribute(fSeed = new Float32Array(MAXF), 1); sd.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aSeed', sd);
     flame = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, // (it adds its light and hides a little of what is behind it: seen by day, glowing by night)
-      uniforms: { uT: R3.U.time, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, uDireto: PU.uDireto, uNoite: PU.uNoite, gxGr: PU.gxGr, gxTn: PU.gxTn },
+      uniforms: { uT: PU.uT, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, uDireto: PU.uDireto, uNoite: PU.uNoite, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute float aSeed; uniform float uFogN; uniform float uFogF; varying vec2 vUv; varying float vSeed; varying float vFog;
         void main() { vUv = uv; vSeed = aSeed; vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
           // (a wick's flame, its seed under nought: one card, upright, its face to the eye; the two others shut)
@@ -297,7 +307,7 @@
     // (the cells of the coals: the nearest and the next, for the gap between two)
     const cells = `float eh(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 23758.5453); }
         vec3 coal(vec2 p) { vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0, id = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 q = vec2(float(x), float(y)); float h = eh(i + q); vec2 c = q + 0.5 + 0.36 * vec2(sin(h * 41.0), cos(h * 53.0)) - f; float d = dot(c, c); if (d < a) { b = a; a = d; id = h; } else if (d < b) b = d; } return vec3(sqrt(a), sqrt(b) - sqrt(a), id); }`;
-    ember = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uT: R3.U.time, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, gxGr: PU.gxGr, gxTn: PU.gxTn },
+    ember = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { uT: PU.uT, uFk: PU.uFk, uFogN: PU.uFogN, uFogF: PU.uFogF, uFogC: PU.uFogC, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute vec4 aBed; uniform float uFogN; uniform float uFogF; varying vec2 vP; varying vec2 vE; varying float vS; varying float vRound; varying float vFog;
         ${cells}
         void main() { vE = uv * 2.0; vP = uv * aBed.xy; vRound = aBed.z; vS = aBed.w; float r = aBed.z > 0.5 ? length(vE) : max(abs(vE.x), abs(vE.y)); vec3 k = coal(vP * 13.0 + vS * 17.0);
@@ -487,7 +497,7 @@
   function makeHalos() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(hP, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aH', new THREE.BufferAttribute(hA, 4).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
     haloPts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-      uniforms: { uDireto: PU.uDireto, uScale: PU.uScale, uFogN: PU.uFogN, uFogF: PU.uFogF, uT: R3.U.time, uK: { value: 1 }, uCol: { value: new THREE.Color(1, 0.5, 0.2) }, gxGr: PU.gxGr, gxTn: PU.gxTn },
+      uniforms: { uDireto: PU.uDireto, uScale: PU.uScale, uFogN: PU.uFogN, uFogF: PU.uFogF, uT: PU.uT, uK: { value: 1 }, uCol: { value: new THREE.Color(1, 0.5, 0.2) }, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute vec4 aH; uniform float uScale; uniform float uFogN; uniform float uFogF; uniform float uT; uniform float uK; varying float vI;
         void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
           gl_PointSize = min(aH.x / max(0.4, -mv.z), ${VEU}) * uScale;
@@ -530,7 +540,7 @@
   // (ship sizes, metres: [length, beam, mast])
   const SHIP = { pesca: [5, 1.8, 4], canoa: [4, 1.1, 0], jangada: [3.5, 2.4, 2], explorador: [11, 3.2, 9], mercante: [13, 3.8, 10], guerra: [15, 4, 12], transporte: [13, 4, 10] };
   F3.update = function (rdt, focus) {
-    if (!flame || !focus) return; mats(); foco = focus; tela();
+    if (!flame || !focus) return; mats(); foco = focus; tela(); relogio(rdt);
     const S = G.S; const L = G.Space.TILE, H = G.Space.HM; const t = performance.now() / 1000;
     // ---- fire: the burning tiles near the eye
     let n = 0, best = 0, bx = 0, by = 0, bz = 0, bi = -1; const src = [], olho = R3.camera().position; hN = 0; const Fg = G.Fogo3D, exp = R3.renderer().toneMappingExposure; if (Fg) { Fg.comeca(); PU.uFk.value = Fg.claro(exp); glow.material.color.setHex(0xffd27a).multiplyScalar(PU.uFk.value); }
