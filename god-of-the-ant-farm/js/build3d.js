@@ -3575,7 +3575,9 @@ float m3scale(float p) {
       // (and in the masonry — its middle, or past it in a home, whose walls stand plumb: a great building's may lean —, seen by nobody, a face for the sun's picture of the shadows, as a terrace has: that picture draws only the faces turned from the sun, and of this wall it was the one in the room. Where a wall the sun grazes meets it, two hands of that wall took the
       // light of the street through the corner, in coarse stripes — L-2909. To the outer face of the walls at its ends, up to the floor over it, and behind the niches)
       const cima = plan.levels.find(q => q.lv === l.lv + 1), alto = cima && cima.y - l.y > H ? cima.y - l.y : H, fu = LAR[K.b.type] ? -sg * t * 0.25 : 0;
-      for (const [s0, s1, ya, yb] of tiras(holes.concat(nich.filter(q => (q.d || 0) > t / 2 + Math.abs(fu) - 0.01)))) if (s1 - s0 > 0.02 && yb - ya > 0.02) { const a = s0 < 1e-3 ? 0.02 - t / 2 : s0, c = s1 > L - 1e-3 ? L + t / 2 - 0.02 : s1, y1 = yb > H - 1e-3 ? alto : yb; K.quad(P(a, ya, fu), P(c, ya, fu), P(c, y1, fu), P(a, y1, fu), col, out); }
+      for (const [s0, s1, ya, yb] of tiras(holes.concat(nich.filter(q => (q.d || 0) > t / 2 + Math.abs(fu) - 0.01)))) if (s1 - s0 > 0.04 && yb - ya > 0.04) { const pe = ya < 1e-3, te = yb > H - 1e-3, r = pe && te ? 0.015 : -0.03;
+        // (its edge a finger short of an opening, or it drew a dotted thread down the reveal; what is over or under the opening laps the sides)
+        const a = s0 < 1e-3 ? 0.02 - t / 2 : s0 + r, c = s1 > L - 1e-3 ? L + t / 2 - 0.02 : s1 - r, y0 = pe ? ya : ya + 0.015, y1 = te ? alto : yb - 0.015; K.quad(P(a, y0, fu), P(c, y0, fu), P(c, y1, fu), P(a, y1, fu), col, out); }
       // (the reveals: the opening's sides through the wall, its sill, its lintel — a door's threshold a board on the floor)
       for (const h of holes) {
         const h0 = G.clamp(h.at - h.w / 2, 0, L), h1 = G.clamp(h.at + h.w / 2, 0, L), ya = h.sill, yb = Math.min(H, h.sill + h.h);
@@ -3609,9 +3611,10 @@ float m3scale(float p) {
         if (!M) { const o = sd * (t / 2 + 0.01), v = k => K.hv(780 + Math.round(h.at * 9) + k), r = 0.03 + 0.008 * v(0); K.as('bark', () => { // (three poles, no two alike, the one across tied over the others)
           for (const [s, k] of [[h0 - 0.035, 1], [h1 + 0.035, 2]]) K.log(P(s + (v(k) - 0.5) * 0.02, ya, o), P(s + (v(k + 2) - 0.5) * 0.03, Math.min(H, yb + 0.1), o), r, dim(G.Casca3D.VARA, 0.86 + 0.24 * v(k + 4)));
           if (yb + 0.1 < H) K.log(P(h0 - 0.1 - 0.05 * v(5), yb + 0.03 + 0.02 * v(6), o + sd * 0.03), P(h1 + 0.1 + 0.05 * v(7), yb + 0.03 + 0.02 * v(8), o + sd * 0.03), r + 0.004, G.Casca3D.VARA); }); continue; }
-        const o = sd * (t / 2 + M.d / 2), ht = Math.min(M.h, H - yb); K.as(M.cor ? M.de : pat, () => {
-          for (const e of [h0 - M.w / 2, h1 + M.w / 2]) { const c = P(e, ya, o); K.box(c[0], c[1], c[2], M.w, yb - ya, M.d, cor, ry); }
-          if (ht < 0.03) return; const c = P(h.at, yb, o), lg = h1 - h0 + 2 * (M.w + M.sobra); K.box(c[0], c[1], c[2], lg, ht, M.d + (M.sobra ? 0.006 : 0), cor, ry);
+        // (let a finger into the wall and three millimetres over the opening's edge: laid on the face, flush with the reveal, its joint was a dotted thread of light down the window)
+        const d = M.d + 0.015, o = sd * (t / 2 + M.d - d / 2), ht = Math.min(M.h, H - yb); K.as(M.cor ? M.de : pat, () => {
+          for (const e of [h0 - M.w / 2 + 0.0015, h1 + M.w / 2 - 0.0015]) { const c = P(e, ya, o); K.box(c[0], c[1], c[2], M.w + 0.003, yb - ya, d, cor, ry); }
+          if (ht < 0.03) return; const c = P(h.at, yb - 0.003, o), lg = h1 - h0 + 2 * (M.w + M.sobra); K.box(c[0], c[1], c[2], lg, ht + 0.003, d + (M.sobra ? 0.006 : 0), cor, ry);
           if (M.gola && C0.trato > 1 && K.fine && yb + ht + M.gola[0] < H) { const q = P(h.at, yb + ht, sd * (t / 2 + M.gola[1] / 2)); K.box(q[0], q[1], q[2], lg + 0.05, M.gola[0], M.gola[1], dim(cor, 1.08), ry); } }); } }
   }
   // the rooms of the first cities have no sharp corner: their lime is put on by the palm, and the palm goes round (the houses' contract, §5.4: a radius of 0.30). Where two whole walls of a room meet, with nothing cut into either so near —
