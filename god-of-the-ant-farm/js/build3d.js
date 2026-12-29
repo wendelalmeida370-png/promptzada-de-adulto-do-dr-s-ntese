@@ -3882,6 +3882,9 @@ float m3scale(float p) {
     nicho(F, it) { const { w, d } = it; F.box(w * 0.18, 0, 0, w * 0.34, 0.12, d - 0.06, IWOOD, 'plankH'); }, // (its jar and bowl were drawn without cause: L-1880)
     'banco-cama'(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.05, d, dim(IWOOD, 0.9), 'plankH'); F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH');
       const k = Math.max(1, Math.floor(w / 0.7 + 1e-6)); for (let q = 0; q < k; q++) F.box(-w / 2 + w * (q + 0.5) / k, h, -0.04, Math.min(0.62, w / k - 0.06), 0.05, d - 0.18, q % 2 ? [120, 96, 70] : [150, 126, 92], 'fur'); },
+    // (the board that opens a northern bench, there while somebody sleeps on it — fill: B3.fillOf —; by day it stands behind the bench: L-2929e)
+    'tabua-noite'(F, it, cx) { if (!(cx && cx.fill > 0)) return; const { w, d, h } = it, k = Math.max(1, Math.floor(w / 0.7 + 1e-6)); F.box(0, h - 0.06, 0, w, 0.06, d, IWOOD, 'plankH'); for (const e of [-1, 1]) F.box(e * (w / 2 - 0.1), 0, d / 2 - 0.08, 0.08, h - 0.06, 0.08, IDARK, 'beam');
+      for (let q = 0; q < k; q++) F.box(-w / 2 + w * (q + 0.5) / k, h, -0.04, Math.min(0.62, w / k - 0.06), 0.05, d - 0.12, q % 2 ? [120, 96, 70] : [150, 126, 92], 'fur'); },
     berco(F, it) { const { w, d } = it; F.box(0, 0.12, 0, w, 0.3, d, IWOOD, 'plankH'); F.box(0, 0.3, 0, w - 0.08, 0.1, d - 0.08, ILINEN, 'linen'); for (const e of [-1, 1]) F.box(0, 0, e * (d / 2 - 0.1), w + 0.06, 0.12, 0.06, IDARK, 'beam'); },
     lar(F, it) { const { w, d } = it; F.box(0, 0, -d / 2 + 0.06, w, 0.25, 0.12, ISTONE, 'stone'); F.box(0, 0, d / 2 - 0.06, w, 0.25, 0.12, ISTONE, 'stone'); F.box(-w / 2 + 0.06, 0, 0, 0.12, 0.25, d - 0.24, ISTONE, 'stone'); F.box(w / 2 - 0.06, 0, 0, 0.12, 0.25, d - 0.24, ISTONE, 'stone');
       F.box(0, 0, 0, w - 0.24, 0.06, d - 0.24, IASH, 'soil'); F.box(0, 0.06, 0, w * 0.35, 0.05, d * 0.3, IEMBER); F.log(-w * 0.2, 0.1, -d * 0.2, w * 0.2, 0.12, d * 0.2, 0.045, IDARK, 'bark'); F.log(w * 0.2, 0.1, -d * 0.2, -w * 0.2, 0.12, d * 0.2, 0.045, IDARK, 'bark'); },
@@ -5435,7 +5438,8 @@ float m3scale(float p) {
   };
   // (how full each keeping piece of a building is, as the world says — Interiors.state —, and its signature by the ninth: what is
   // shown on its shelves, in its bays and bins; drawn again when a ninth changes, and only then)
-  B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; const D = G.Dentro3D, P = D && D.partes ? D.partes(b) : null; if (P) Object.assign(out, P); return out; };
+  B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; const D = G.Dentro3D, P = D && D.partes ? D.partes(b) : null; if (P) Object.assign(out, P);
+    const p = In && b.ip ? In.plan(b) : null; if (p && p.items && p.items.some(i => i.de)) for (const e of In.esteiras(b)) if (e.it.de) out[e.it.id] = e.deitados.length ? 1 : 0; return out; }; // (a northern bench's board, drawn up to it while somebody sleeps there: L-2929e)
   const fillSig = f => Object.keys(f).sort().map(id => id + ':' + Math.round(f[id] * 9)).join(',');
   B3.fillSig = b => fillSig(B3.fillOf(b));
   function* makeOpen(b, p) {
