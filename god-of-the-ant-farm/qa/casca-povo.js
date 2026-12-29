@@ -30,6 +30,8 @@
 //      fogo por onde se anda, sem atravessar parede nenhuma; nenhuma brasa pintada acesa, nem ferro onde o povo não tem metal (L-2902)
 //   c15 o sol não vaza por baixo de um terraço: a imagem das sombras desenha as faces viradas de costas para o sol e lê-se com uma folga (5,5 cm); do alto de
 //      cada parede, um dedo a um palmo abaixo do teto, com o sol a 45, 60 e 75 graus de oito lados, a última dessas faces está mais longe do que ela (L-2909)
+//   c16 a quina redonda das primeiras cidades: do meio da sala, o olhar para o canto encontra a parede a um palmo dele, virada para a sala; nos outros
+//      cinco povos o canto é vivo; e onde há uma porta, uma janela ou um nicho perto, a quina não lhe toca
 //   node qa/casca-povo.js [mundo]          (ONLY=c1,c2: só estes; segundos, e cerca de um minuto o c3)
 'use strict';
 const path = require('path'); const T = require(path.join(__dirname, 'visual', 'tres-node.js')); const { G, M } = T.load(); const MUNDO = process.argv[2] || 'cidade'; M.pronto(MUNDO);
@@ -186,5 +188,14 @@ if (want('c15')) { const FOLGA = 0.06; let casas = 0, pontos = 0, vaza = 0; cons
       } }
     if (mau) mal.push(`${b.type}#${b.id} (${p.style}): ${mau}`); }
   ok('c15 o sol não vaza por baixo do terraço', casas > 5 && !vaza, `${casas} casas de terraço, ${pontos} olhares para o sol do alto das paredes, ${vaza} com a sombra mais perto do que a folga${mal.length ? '; ' + mal.slice(0, 6).join('; ') : ''}`); }
+
+if (want('c16')) { const C = require(path.join(__dirname, 'casa-prova.js'))(G), mal = []; let red = 0, cheios = 0, vivos = 0, perto = 0, cantos = 0;
+  for (const povo of CA.POVOS) for (const t of ['house', 'barraco']) for (const u of [0.7, 1.7, 2.6]) { const b = C.lote({ povo, t, x: 8, y: 8, n: 1 }), p = C.planta({ povo, t, W: 3.4, D: 3.6, u, dw: 0.95, sub: 'terreo', n: 1, casais: 1, lugares: 4 }, b); if (!p || !p.ok || !p.shell || p.shell.kind !== 'rect') continue;
+    const o = B3.interior(p, b, { fine: true, part: 'shell' }), A = o.at, T = tris(Object.values(o.lv)), l = p.levels.find(q => q.lv === (p.entryLv || 0));
+    for (const m of p.rooms.filter(m => m.lv === l.lv && !m.open && !m.circ)) for (const [i, j] of [[0, 1], [2, 1], [2, 3], [0, 3]]) { const c = [m.r[i], m.r[j]], s = [i ? -1 : 1, j === 3 ? -1 : 1], O = [A[0] + c[0] + s[0] * 0.7, A[1] + l.y + 1.0, A[2] + c[1] + s[1] * 0.7]; if (c[0] + s[0] * 0.7 < m.r[0] || c[0] + s[0] * 0.7 > m.r[2] || c[1] + s[1] * 0.7 < m.r[1] || c[1] + s[1] * 0.7 > m.r[3]) continue; cantos++;
+      const d = bate(T, O, [-s[0] * Math.SQRT1_2, 0, -s[1] * Math.SQRT1_2]), falta = 0.7 * Math.SQRT2 - d, corte = p.holes.some(h => { const w = p.walls[h.wall]; if (w.lv !== l.lv) return false; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), P = [w.a[0] + (w.b[0] - w.a[0]) * h.at / L, w.a[1] + (w.b[1] - w.a[1]) * h.at / L]; return Math.hypot(P[0] - c[0], P[1] - c[1]) - h.w / 2 < 0.41 + w.t; }) || p.items.some(it => it.niche && [0, 1].some(a => { const w = p.walls.find(w => w.lv === l.lv && Math.abs(w.a[1 - a] - w.b[1 - a]) < 0.01 && Math.abs(w.a[1 - a] - (a ? it.x : it.z)) < w.t / 2 + 0.02); return w && Math.abs((a ? it.x : it.z) - c[1 - a]) < 0.3 && Math.abs((a ? it.z : it.x) - c[a]) - it.w / 2 < 0.41; }));
+      if (povo === 'classico' && t !== 'barraco') { if (corte) { perto++; if (falta > 0.128) mal.push(`${povo} ${t}: a quina come ${falta.toFixed(3)} m junto de um vão`); } else if (falta < 0.055 || falta > 0.128) mal.push(`${povo} ${t}: no canto falta ${falta.toFixed(3)} m, e não de 0,055 a 0,124`); else { red++; if (falta > 0.115) cheios++; } }
+      else if (Math.abs(falta) > 0.01) mal.push(`${povo} ${t}: um canto que não é vivo (${falta.toFixed(3)} m)`); else vivos++; } }
+  ok('c16 a quina redonda', red > 3 && cheios > 1 && vivos > 20 && !mal.length, `${cantos} cantos: ${red} redondos nas primeiras cidades (${cheios} com o raio inteiro, os outros até ao que pende ao lado), ${perto} com um vão ao pé, ${vivos} vivos nos outros${mal.length ? '; ' + mal.length + ': ' + mal.slice(0, 5).join('; ') : ''}`); }
 
 console.log(fails.length ? `FALHOU: ${fails.length} (${fails.join(', ')})` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);
