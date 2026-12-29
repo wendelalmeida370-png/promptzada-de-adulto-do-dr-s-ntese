@@ -72,7 +72,7 @@ def rastro(saida, tmp, E=300, fps=24):
 
 
 if __name__ == '__main__':
-    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; pasta, sai = r[:2]; quer = r[2:] or ['passo', 'trote', 'galope', 'rastro', 'parado', 'volta']; tmp = k.get('tmp', pasta); m = P.abre(os.path.join(pasta, 'cavalo-%s.npz' % k.get('modelo', 'estudio'))) if quer != ['rastro'] else None; t0 = time.time()
+    k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]; pasta, sai = r[:2]; quer = r[2:] or ['passo', 'trote', 'galope', 'rastro', 'parado', 'volta']; tmp = k.get('tmp', pasta); os.makedirs(tmp, exist_ok=True); os.makedirs(sai, exist_ok=True); m = P.abre(os.path.join(pasta, 'cavalo-%s.npz' % k.get('modelo', 'estudio'))) if quer != ['rastro'] else None; t0 = time.time()
     for x in quer:
         if x == 'rastro': rastro(os.path.join(sai, 'rastro.png'), tmp)
         elif x in VEL:

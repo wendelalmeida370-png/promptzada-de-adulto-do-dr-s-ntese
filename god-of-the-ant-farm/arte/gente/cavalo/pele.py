@@ -270,7 +270,7 @@ def veste(m, R, t, ajuste=None):
 
 def faz(pasta, h=.0034, tmp=None, pele=130000, pagina=18450):
     """Both models. The fine one keeps the sculptor's form for the studio; the other is what a page carries."""
-    t0 = time.time(); fala = lambda s: print('%5.0f s  %s' % (time.time() - t0, s), flush=True); tmp = tmp or pasta; os.makedirs(pasta, exist_ok=True); L = C.massas(); M = C.ESQ.quadros({})
+    t0 = time.time(); fala = lambda s: print('%5.0f s  %s' % (time.time() - t0, s), flush=True); tmp = tmp or pasta; os.makedirs(pasta, exist_ok=True); os.makedirs(tmp, exist_ok=True); L = C.massas(); M = C.ESQ.quadros({})
     guarda = os.path.join(tmp, 'forma-%g.npz' % h); c = Campo(L, M)
     if not os.path.exists(guarda): g, _, _ = C.esculpe(.006, {}); W0 = pesos_pele(g['v'], g['f'], L); fina, _, _ = C.esculpe(h, {}); np.savez(guarda, W0=W0.astype(np.float16), **{'g_' + a: g[a] for a in 'vfnc'}, **{'f_' + a: fina[a] for a in 'vfnc'})  # (kept: throw it away when the sculpture changes)
     z = np.load(guarda); W0 = z['W0'].astype(F32); g, fina = [{a: z[q + a] for a in 'vfnc'} for q in ('g_', 'f_')]; fala('the skin at the bind, %d points' % len(fina['v'])); ol = C.globos(M)
@@ -310,7 +310,7 @@ def escreve_pagina(pasta, m):
 
 def confere(pasta, tmp=None):
     """The page's file, opened and dressed by pagina.js, against the same frames dressed here: they may differ by what the whole numbers round off, less than a millimetre. And the two sides of a seam of the sheet stay in one place, to the last bit."""
-    tmp = tmp or pasta; m = abre(os.path.join(pasta, 'cavalo-pagina.npz')); mau = 0
+    tmp = tmp or pasta; os.makedirs(tmp, exist_ok=True); m = abre(os.path.join(pasta, 'cavalo-pagina.npz')); mau = 0
     for v, n, fps in ((0, 4, 3), (1.7, 5, 6), (3.6, 5, 9), (11, 5, 12)):
         a = os.path.join(tmp, 'confere.f32'); q = quadros(a, v=v, n=n, fps=fps); fala = subprocess.run(['node', os.path.join(AQUI, 'pagina.js'), pasta, a, a + '.v'], check=True, capture_output=True, text=True).stdout.strip(); J = np.fromfile(a + '.v', F32).reshape(n, -1, 3); d = max(np.linalg.norm(veste(m, q['R'][i], q['t'][i], q['ajuste'][i])['v'] - J[i], axis=1).max() for i in range(n)); g = m.get('gemeos', np.zeros((0, 2), int)); s = float(np.abs(J[:, g[:, 0]] - J[:, g[:, 1]]).max(initial=0)); mau += d > .001 or s > 0; print('%4.1f m/s: greatest difference %.2f mm; the seams open by %g mm; %s%s' % (v, d * 1e3, s * 1e3, fala, '   <<' if d > .001 or s > 0 else ''))
     return mau
