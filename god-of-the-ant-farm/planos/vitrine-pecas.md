@@ -390,3 +390,26 @@ nenhum sinal que tenha outro sentido fora do jogo.
 
 **A luz.** Cada quarto tem o seu herói debaixo de uma luz da planta (`int-poder.js`): a do gabinete ao lado da árvore, a do tesouro ao lado do cofre (no grande
 palácio, na parede da frente: atrás não há lugar). Uma madeira clara lê-se à luz de uma vela; o carvalho escuro do salão, não — num quarto, `cor` acima de 1.
+
+### 6.5 O palácio vivido das primeiras cidades — «a casa à beira-mar», dentro de casa (o grupo «corte», 5,99 de 6 MB)
+
+As peças, com as medidas e as âncoras, estão no §5 (a festa; o Estado e o aposento). Aqui, como as salas se armam (`js/sala-classico-corte.js`; D-1095i,
+D-1095j). Toda sala tem 4,60 m de alto: a orla de discos `discos` (0,40) debaixo do teto, o teto de tábuas pintadas com vigas de pontas vermelhas, creme e ocre.
+
+| Sala | O herói, da porta | Da parede, de baixo para cima | O chão |
+|---|---|---|---|
+| banquete | a `parede-tacas`, com a candeia de barro diante da gruta | lajes de gesso até 0,80 e um `degrau`; `ondas-fresco` até 2,96; `moldura`; as `perdizes` (3,04–3,40); reboco claro; `viga` | `ondas-chao` (quadros de 0,60, inteiros) |
+| banquete, a segunda sala | as aves na murta, à altura de quem está sentado | lajes até 0,80 e um `degrau`; as `perdizes` a 0,90 de alto (0,94–1,84; os vagos `ARES` crescem com elas); `moldura`; o creme das colinas; `moldura`; a `espiral` (3,04–3,40); reboco; `viga` | `ondas-chao` |
+| gabinete | o prado (`jardim`) e a cadeira dos grifos | a barra e a `espiral`; o `jardim`, 3,8 m, a toda a volta | gesso, com a `borda-piso` |
+| tesouro | os dois `cofre` sob a `cabeca-boi`, num campo claro emoldurado | `cones` (o ziguezague no pé, os losangos por cima) até às janelas; `espiral` 0,19; reboco frio; os escudos (com couro) | gesso frio |
+| aposento | os `golfinhos` na parede mais larga (até 4,25 m, sempre 2 por 1) | lajes até 0,80 e a `espiral`; reboco até 3,44; `degrau`; o céu | `mar-chao` |
+| o de vestir | a `palmeira` (1,05 × 2,08, inteira) | como o aposento | `mar-chao` |
+| família, jantar | o pavilhão: colunas vermelhas esguias, meio metidas na parede, sob a `viga` | lajes até 0,55 e um `degrau`; `ondas-azul` até às colunas, mais claro do lado das janelas | `rede` |
+| filhos | o mar | `mar-chao` até 2,18; `degrau`; o ar: `ondas-fresco` com as andorinhas (`ANDORINHA`, uma janela do `jardim`, à face), o vermelho da tarde ao alto | gesso |
+| hóspedes | o porto inteiro (`porto`, 3,60 m) na parede mais larga | reboco quente até 1,30; `moldura`; `porto` (1,42–1,88); `moldura`; rosas semeadas | `rede` |
+
+**As faixas de figuras não se cortam:** as `perdizes` começam e acabam nos vagos entre duas aves (`ARES`, em metros das duas figuras seguidas), o `porto` mostra
+em cada pedaço de parede uma cena inteira (`CENAS`). Os países pintados (`ondas-*`, `jardim`) correm seguidos à volta dos cantos; o canto em que não fecham é o
+que fica atrás de quem entra. **As portas** (`SINAL`): uma figura por porta, cortada de uma pintura da casa, na medida dela; por dentro, a que dá
+para o pátio ou para um corredor leva os `discos` (`FORA`); o grifo (`folha-dentro`) só no gabinete, a `folha-tesouro` só no tesouro. **Um quadro não se pendura atrás de um móvel alto** (`vagas`). **A noite:** a candeia da festa arde com o lampadário
+mais perto dela (`outra`); o quarto das crianças não tem lampadário na planta e vive da luz das janelas.
