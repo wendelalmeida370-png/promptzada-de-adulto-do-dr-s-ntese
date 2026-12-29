@@ -2706,6 +2706,10 @@
   // its mother's bed), who wants the cradle, who sleeps on the floor by choice; the beds are given out here
   let BEDRULE = null;
   In.bedRule = function (fn) { BEDRULE = typeof fn === 'function' ? fn : null; };
+  // a household's whole share-out, where the order of choosing does not say enough — a house of several families, each in its rooms (act-lar.js,
+  // D-1501) —: fn(b, people, places) → { by, floor, with }, the same form In.beds answers, or null, and the share-out below is the house's
+  let BEDSHARE = null;
+  In.bedShare = function (fn) { BEDSHARE = typeof fn === 'function' ? fn : null; };
   // the beds of a house go to its people by a rule (derived from who lives there, never stored): the household's rule when one
   // is registered, else the couples first, in the widest beds, then the grown, then the children by age; who is left over
   // sleeps on the floor (said, not hidden). The cradle only to a child that wants it
@@ -2728,9 +2732,10 @@
     // (a seat of power, whose beds say whose they are — the plan's papel —: the one of who governs first, the family's beds, its sleeping
     // bench, then the guests', the household's, the guard's; who governs has it alone or with their partner, and the grown of the family
     // leave the children's beds to the children: L-2326. A house with no such word: as always)
+    const ppl = res.slice(); if (BEDRULE || BEDSHARE) for (const v of insideOf(b.id)) if (v.sleeping && v.home !== b.id) ppl.push(v);
+    { const r = BEDSHARE && res.length > 1 && places.length ? BEDSHARE(b, ppl, places) : null; if (r) return { by: r.by, floor: r.floor, with: r.with, places }; }
     const fila = bedRanks(b, places);
-    let want = null;
-    if (BEDRULE) { const ppl = res.slice(); for (const v of insideOf(b.id)) if (v.sleeping && v.home !== b.id) ppl.push(v); want = BEDRULE(b, ppl, t) || null; }
+    const want = BEDRULE ? BEDRULE(b, ppl, t) || null : null;
     const pick = id => S.villagers.get(id);
     const order = want && Array.isArray(want.order) ? want.order.map(pick).filter(Boolean) : res.slice().sort((x, y) => (y.age >= 16) - (x.age >= 16) || y.age - x.age || x.id - y.id);
     const pairOf = want && want.pair instanceof Map ? want.pair : null, withW = want && want.with instanceof Map ? want.with : null;
@@ -3442,6 +3447,8 @@
   // up, down only under keep, one change in o.days days at the most (the patience: 20) — a renovation of the record, with its
   // fact 'riqueza'
   const WEALTH = {};
+  // (In.wealthNow(b): the step judged now, with no wait and no fact — a record that was never judged, a house another household came to live in: its
+  // walls are who lives there now, not a change of theirs, D-1506; asked by who owns the use, in the world's step: act-casa.js)
   In.wealthRule = function (use, fn, o) { if (typeof fn === 'function') WEALTH[use] = { fn, days: (o && o.days) || 20 }; else delete WEALTH[use]; };
   // the band of the steps (the tavern's, D-724), for any rule: an amount n its owner has now — read by the rule through the doors —
   // and the two marks m: up, the middle step from m[0] and the rich one from m[1]; keep, the rich step down to 0.6 of m[1] and the
@@ -3458,6 +3465,7 @@
     return Object.assign({}, w, { up, keep, now, to: up > now ? up : keep < now ? keep : now });
   };
   In.wealthDays = b => { const W = ruleOf(b); return W ? W.days : 0; };
+  In.wealthNow = function (b) { const w = b && b.built ? In.wealthOf(b) : null; if (!w) return; const rec = b.ip, era = rec.q | 0; rec.q = w.to; if (w.to !== era) rec.r++; };
   function wealthStep(b) {
     const rec = b.ip; const w = In.wealthOf(b); if (!w || w.to === (rec.q | 0)) return;
     let last = -Infinity; for (const f of rec.h) if (f[1] === 'riqueza') last = f[0]; if (G.S.day - last < In.wealthDays(b)) return;

@@ -4893,10 +4893,14 @@
 //   · a planta de uma casa com quadro: o fogo nunca debaixo do jirau (S2), a peça do povo na planta, nenhuma esteira da noite sobre
 //     uma peça de pé, um lance ou um alçapão, e nada pendurado, à altura de uma cabeça, por cima de onde se anda (S2: L-2904v)
 // E o que uma casa sabe de si (a frente B1: D-1500 a D-1504), em todas as casas e, os cômodos, numas poucas por volta das que têm a planta feita:
-//   · como nasceu (b.nasceu), os riscos das crianças (b.riscos, doze no máximo), de quem é cada cômodo (b.lote) e o que se gastou (h.uso) na
-//     forma combinada, e a memória das mudanças de cada um (v.moves) com o seu código, seis no máximo (S2);
-//   · o degrau de uma casa é 0, 1 ou 2 (S2); quem mora nela está num cômodo, e num só; uma cama é de um cômodo só; uma família não tem dois; e a cama
-//     que a partilha dá a cada um é uma cama só de um (os dois de uma cama de casal, dois lugares) (S2)
+//   · como nasceu (b.nasceu), os riscos das crianças (b.riscos, doze no máximo; o dia em que nasceram também), de quem é cada cômodo (b.lote), o que se
+//     gastou (h.uso), quem mora e quem morou ali (b.mora, b.antes) e a conta dos sinais da bolsa (b.fartura) na forma combinada, e a memória das
+//     mudanças de cada um (v.moves) com o seu código, seis no máximo (S2);
+//   · o degrau de uma casa é 0, 1 ou 2 (S2); quem mora nela está num cômodo, e num só; uma cama é de um cômodo só; uma família não tem dois; duas
+//     famílias só dividem um cômodo onde não há outro livre; e a cama que a partilha dá a cada um é uma cama só de um (os dois de uma cama de
+//     casal, dois lugares) (S2);
+//   · numa cama de dois nunca se deitam um menor de dezoito e um crescido que não é da família dele (L-2916, regra 942); nenhum casal dorme separado com uma
+//     cama de dois inteira vazia na casa; e ninguém da casa no chão com uma cama livre que podia ser sua (S2)
 // QA.casaPlanta(p) → [o que está errado numa planta], para as provas das plantas (qa/casa-planta.js) e para as frentes que vêm depois
 (function () {
   if (!window.QA || !QA.more) return;
@@ -4942,9 +4946,13 @@
   QA.casaSabe = function (b, s) { // → [what is wrong in the record of one house]
     const out = [], n = b.nasceu, R = b.riscos, Q = b.lote, U = b.uso;
     if (n && !(obj(n) && COMO[n.como] && int(n.dia) && n.dia <= s.day && int(n.quem))) out.push('nasceu ' + JSON.stringify(n));
-    if (R) { const k = obj(R) ? Object.keys(R) : ['?']; if (!obj(R) || k.length > 12) out.push(k.length + ' riscos, ou de outra forma'); else for (const i of k) { const r = R[i]; if (!(Array.isArray(r) && int(r[0]) && int(r[1]) && (!r[1] || r[1] >= r[0]))) { out.push(`o risco de ${i}: ${JSON.stringify(r)}`); break; } } }
+    if (R) { const k = obj(R) ? Object.keys(R) : ['?']; if (!obj(R) || k.length > 12) out.push(k.length + ' riscos, ou de outra forma'); else for (const i of k) { const r = R[i]; if (!(Array.isArray(r) && r.length === 3 && int(r[0]) && r[0] <= s.day && int(r[1]) && r[1] <= Math.max(1, s.day) && (!r[1] || r[1] >= r[0]) && Number.isInteger(r[2]) && r[2] <= r[0])) { out.push(`o risco de ${i}: ${JSON.stringify(r)}`); break; } } }
     if (Q && !(obj(Q) && Object.keys(Q).every(k => int(+k) && int(Q[k])))) out.push('lote ' + JSON.stringify(Q).slice(0, 80));
     if (U && !(obj(U) && Object.keys(U).every(k => Array.isArray(U[k]) && U[k][0] > 0 && int(U[k][1]) && U[k][1] <= s.day))) out.push('uso ' + JSON.stringify(U).slice(0, 80));
+    const A = b.antes, M = b.mora, of = a => a.length < 5 && a.every(x => typeof x === 'string');
+    if (M && !(Array.isArray(M) && int(M[0]) && of(M.slice(1)))) out.push('mora ' + JSON.stringify(M).slice(0, 80));
+    if (A && !(Array.isArray(A) && int(A[0]) && int(A[1]) && A[1] <= s.day && of(A.slice(2)))) out.push('antes ' + JSON.stringify(A).slice(0, 80));
+    if (b.fartura && !(Array.isArray(b.fartura) && b.fartura.length === 5 && b.fartura.every(x => int(x) && x <= G.Lar.DURA))) out.push('fartura ' + JSON.stringify(b.fartura).slice(0, 80));
     if (b.ip && b.ip.q !== undefined && !(b.ip.q === 0 || b.ip.q === 1 || b.ip.q === 2)) out.push('degrau ' + b.ip.q);
     return out;
   };
@@ -4953,7 +4961,14 @@
     for (const c of C) { for (const id of c.fam) { if (visto.has(id)) out.push(`${id} em dois cômodos`); visto.add(id); if (!mora.includes(id)) out.push(`${id} num cômodo de casa que não é a sua`); } for (const q of c.camas) { const k = q.join(':'); if (camas.has(k)) out.push(`a cama ${k} de dois cômodos`); camas.add(k); } for (const f of c.familias || []) { if (fams.has(f)) out.push(`a família ${f} em dois cômodos`); fams.add(f); } }
     for (const id of mora) if (!visto.has(id)) out.push(`${id} sem cômodo`);
     const r = G.Interiors.beds(b), de = new Map(); for (const [id, q] of r.by) { const k = q.it.id + ':' + q.q; if (de.has(k)) out.push(`a cama ${k} dada a ${de.get(k)} e a ${id}`); de.set(k, id); }
-    const livre = r.places.some(q => !q.crib && !de.has(q.it.id + ':' + q.q)); if (livre && r.floor.some(id => mora.includes(id))) out.push('um da casa no chão com cama livre');
+    const v = id => G.S.villagers.get(id), menor = id => !(G.Vg.grown ? G.Vg.grown(v(id)) : v(id).age >= 18), fam = new Map(); for (const f of G.Lar.familias(b)) for (const id of f.gente) fam.set(id, f.id);
+    const leito = new Map(); for (const [id, q] of r.by) if (q.n > 1) { const l = leito.get(q.it.id); if (l) l.push(id); else leito.set(q.it.id, [id]); }
+    const alheio = (a, c) => fam.get(a) !== fam.get(c) && menor(a) !== menor(c);
+    for (const [k, l] of leito) for (const a of l) for (const c of l) if (a < c && alheio(a, c)) out.push(`na cama ${k}, ${a} e ${c}: um menor e um crescido que não é da família dele`);
+    const livres = r.places.filter(q => !q.crib && !de.has(q.it.id + ':' + q.q)); for (const id of r.floor) if (mora.includes(id) && livres.some(q => q.n < 2 || !(leito.get(q.it.id) || []).some(o => alheio(id, o)))) { out.push(`${id} da casa no chão com cama livre`); break; }
+    const inteira = livres.some(q => q.double && livres.some(o => o !== q && o.it === q.it)), junto = (a, c) => a && c && (a.it === c.it || (G.Interiors.touching && G.Interiors.touching(a.it, c.it)));
+    if (inteira) for (const id of mora) { const p = v(id).partner; if (p > id && mora.includes(p) && v(p).partner === id && !menor(id) && !menor(p) && !junto(r.by.get(id), r.by.get(p))) out.push(`${id} e ${p}, casados, dormem separados com uma cama de dois vazia na casa`); }
+    const salas = new Set(C.flatMap(c => c.salas || [])).size; if (C.length > 1 && C.length < salas && C.some(c => c.familias.length > 1)) out.push(`duas famílias num cômodo, e ${salas - C.length} de sobra`);
     return out;
   };
   let vez = 0;

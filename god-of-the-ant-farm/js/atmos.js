@@ -658,7 +658,7 @@
     // (L-2258): middling)
     const owned = home || !!firstOf(b, 'dono');
     why.riqueza = !owned ? 'riqueza de ninguém: nem casa nem dono (o valor da terra não é a bolsa de ninguém)'
-      : rico === 2 ? 'rica agora (as moedas da casa, a bandeira da casa mercante, a sede)' : rico === 1 ? 'remediada agora' : 'pobre agora';
+      : (rico === 2 ? 'rica agora' : rico === 1 ? 'remediada agora' : 'pobre agora') + (home ? ' (os sinais de vida boa que duram nela: moedas, couro, louça, pano, a casa própria; ou a bandeira, a sede)' : '');
     const rules = RULES.get(usoOf(b)) || NONE; const cf = firstOf(b, 'conta');
     // ---- the drink of its book: each whole unit a vessel on the shelf (the amphora pours ten cups, the jar four); a broken one, open
     const bebida = []; const I = b.inv || NOINV;
