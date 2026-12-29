@@ -591,7 +591,7 @@
     L.frameClock = G.S.clock; // (the world's clock of the frame these volumes and their sources are of: the verifier compares only then)
   };
   // (the dials of the light inside, for the photos that compare: the sky's gain, the fire's strength, the baked fill under a real light)
-  L.SKY_GAIN = 4.0; L.FIRE_I = 3.4; L.FILL_LIT = 0.55; L.FOGO_DIA = 0.55; L.FOGO_CASA = 0.6; // (how much of a home's fire the day puts out of sight)
+  L.SKY_GAIN = 4.0; L.FIRE_I = 3.4; L.FILL_LIT = 0.55; L.FOGO_DIA = 0.55; L.FOGO_CASA = 0.55; // (how much of a home's fire the day puts out of sight)
   // (how much of a noble hall's ceiling on the light (1) a house of the people has: a wall a step from the fire takes the light of a bed, not of a point — its white lime went over the picture's edge, 4 % of a night of the
   // first cities —, and what is far from it takes as much as before: the room is no darker. L-2959c, qa/luz.js)
   L.TETO_CASA = 0.12;
@@ -614,7 +614,7 @@
     if (!corpo || !slots.some(Boolean) || !G.Sala3D || !G.Sala3D.MORADAS) return null; const TL = G.Space.TILE;
     for (const id of slots) { if (!id) continue; const e = kept.get(id), b = G.S.buildings.get(id); if (!e || !e.vol || !b || !G.Sala3D.MORADAS.has(b.type)) continue; const y0 = G.Space.plinth(b).y0, ox = b.x * TL, oz = b.y * TL, em = L.sample(e.vol, corpo.X - ox, (corpo.Y || 0) + 1.2 - y0, corpo.Z - oz); if (!em || em.dentro < 0.5) continue;
       const r = { ceu: 0, rebate: 0, fogo: 0, k: 0 }; for (const s of [1.2, 2, 2.8, 3.6]) { const q = L.sample(e.vol, X + dx * s - ox, Y - y0, Z + dz * s - oz); if (!q || q.dentro < 0.5) continue; r.k++; r.ceu += q.ceu; r.rebate += q.rebate; r.fogo += q.fogo; }
-      if (!r.k) return null; r.ceu /= r.k; r.rebate /= r.k; r.fogo /= r.k; r.k /= 4; return r; }
+      if (!r.k) return null; r.ceu /= r.k; r.rebate /= r.k; r.fogo /= r.k; r.k = r.k > 2 ? 1 : r.k / 4; return r; } // (three of the four in the house: the last fell past the wall it looks at, not out at a door)
     return null;
   };
   L.drawn = [];
