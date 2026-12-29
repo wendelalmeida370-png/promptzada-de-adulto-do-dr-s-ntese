@@ -235,7 +235,9 @@
   // what the eye of the book sees of a thing (q.olho, the game's own lens, 58°, aimed 1.19 m high 3 m on), by rays to points of its face, P, against the boxes T: 0 to
   // 1 — whose own box is nothing in its way (eu). The proofs have their own account, ray by ray over the whole frame (qa/casa-olho.js): this one is for choosing
   const corta = (E, d, b, ate) => { let t0 = 1e-4, t1 = ate || 0.995; for (let k = 0; k < 3; k++) { if (Math.abs(d[k]) < 1e-9) { if (E[k] < b[k] || E[k] > b[k + 3]) return 0; continue; } let a = (b[k] - E[k]) / d[k], c = (b[k + 3] - E[k]) / d[k]; if (a > c) { const t = a; a = c; c = t; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) return 0; } return t0; };
-  const ve = (q, T, P, eu) => { const E = q.olho; let n = 0; for (const p of P) { const d = [p[0] - E[0], p[1] - E[1], p[2] - E[2]], z = d[1] * 0.9947 - d[2] * 0.1028; if (z < 0.05 || Math.abs(d[0]) > 0.985 * z || Math.abs(d[1] * 0.1028 + d[2] * 0.9947) > 0.554 * z) continue; if (!T.some(o => (!eu || o.p !== eu) && corta(E, d, o.b) && (!o.partes || o.partes.some(b => corta(E, d, b))))) n++; } return P.length ? n / P.length : 0; };
+  // (mira: the rays that fall in the frame, d, of n points in all)
+  const mira = (q, P) => { const E = q.olho, out = []; for (const p of P) { const d = [p[0] - E[0], p[1] - E[1], p[2] - E[2]], z = d[1] * 0.9947 - d[2] * 0.1028; if (z < 0.05 || Math.abs(d[0]) > 0.985 * z || Math.abs(d[1] * 0.1028 + d[2] * 0.9947) > 0.554 * z) continue; out.push(d); } return { d: out, n: P.length }; };
+  const ve = (q, T, P, eu) => { const E = q.olho, V = mira(q, P); let n = 0; for (const d of V.d) if (!T.some(o => (!eu || o.p !== eu) && corta(E, d, o.b) && (!o.partes || o.partes.some(b => corta(E, d, b))))) n++; return V.n ? n / V.n : 0; };
   const face = (c, z0, z1, n, m) => { n = n || 4; m = m || 3; const out = []; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = (i + 0.5) / n, z = z0 + (z1 - z0) * (j + 0.5) / m; out.push(c[4] === 'W' ? [c[0], c[1] + c[3] * a, z] : c[4] === 'E' ? [c[0] + c[2], c[1] + c[3] * a, z] : [c[0] + c[2] * a, c[1], z]); } return out; };
   const rosto = (p, n) => { n = n || 4; const c = p.c, h = p.it.h, out = []; for (let i = 0; i < n; i++) { const x = c[0] + c[2] * (i + 0.5) / n; for (const k of [0.3, 0.8]) out.push([x, c[1], h * k]); out.push([x, c[1] + c[3] / 2, h]); } return out; }; // (a piece on the floor: its side to the street, which is the eye's, and its top)
   // (the last word on a picture, and what goes up before it, asked of more: where the rays spread over all the eye sees of a box come to it — each row and each column of them a little off
@@ -259,7 +261,7 @@
 
   // (the orders the mats fill a floor in: the side of a mat — 0 its left, 1 its back, 2 its right, 3 its front, 4 how wide it lies —, and
   // whether the least or the most comes first)
-  const ORDENS = [[[1, 1], [2, -1]], [[1, 1], [0, 1]], [[2, -1], [1, 1]], [[0, 1], [1, 1]], [[4, 1], [1, 1], [2, -1]], [[4, -1], [1, 1], [2, -1]], [[3, -1], [0, 1]], [[0, 1], [3, -1]]];
+  const ORDENS = [[1, 1, 2, -1], [1, 1, 0, 1], [2, -1, 1, 1], [0, 1, 1, 1], [4, 1, 1, 1, 2, -1], [4, -1, 1, 1, 2, -1], [3, -1, 0, 1], [0, 1, 3, -1]]; // (side, least or most; side, …)
 
   Object.assign(KIT, {
     // (a picture of the floor to go back to: the pieces, the places they took from each other, the flights, the zones)
@@ -351,13 +353,15 @@
           for (const [, c] of p.c.filter(c => lado(c, q) === s).map(c => [mau(c), c]).sort((a, b) => a[0] - b[0])) { const f = this._foto(); if (!this._sobe(c, q.can(c, i), q.sub, lv, o)) continue; postos.push({ nome: 'subida', c }); const t0 = teto; teto = Math.min(t0, pedidos + t.cada); if (vai(i + 1)) return true; teto = t0; postos.pop(); this._volta(f); }
           return false;
         }
-        // (its places in order, those where it would stand between the eye and the people's piece the last: a chest by the street hid the lower half of the brazier behind it)
-        let vez = 0, C = typeof p.c === 'function' ? p.c(postos) : p.c; const he = postos.find(k => k.nome === 'heroi'), hp = (p.x && p.x.h) || IT[p.k].h || 0;
-        if (he && hp > 0.3) { const R = rosto(he), tapa = C.map(c => (ve(q, [{ p: null, b: [c[0], c[1], 0, c[0] + c[2], c[1] + c[3], hp] }], R) < 0.8 ? 1 : 0)); if (tapa.includes(1) && tapa.includes(0)) C = C.filter((c, k) => !tapa[k]).concat(C.filter((c, k) => tapa[k])); }
-        for (const c of C) {
-          const rr = q.can(c, i); if (c[0] < -1e-6 || c[1] < -1e-6 || c[0] + c[2] > W + 1e-6 || c[1] + c[3] > D + 1e-6) continue;
+        // (its places in order, those where it would stand between the eye and the people's piece the last — depois —: a chest by the street hid the lower half of the brazier
+        // behind it. Asked only of a place with the floor for it: most have not)
+        let vez = 0; const C = typeof p.c === 'function' ? p.c(postos) : p.c, depois = [], he = postos.find(k => k.nome === 'heroi'), hp = (p.x && p.x.h) || IT[p.k].h || 0, E = q.olho, V = he && hp > 0.3 ? he.raios || (he.raios = mira(q, rosto(he))) : null;
+        const tapa = c => { const b = [c[0], c[1], 0, c[0] + c[2], c[1] + c[3], hp]; let n = 0; for (const d of V.d) if (!corta(E, d, b)) n++; return n / V.n < 0.8; };
+        for (let k = 0; k < C.length + depois.length; k++) {
+          const c = k < C.length ? C[k] : depois[k - C.length], rr = q.can(c, i); if (c[0] < -1e-6 || c[1] < -1e-6 || c[0] + c[2] > W + 1e-6 || c[1] + c[3] > D + 1e-6) continue;
           if (p.fogo && q.sub === 'jirau' && c[1] + c[3] > q.jir + 0.01) continue; // (no fire under a loft)
           const F = this.floorOf(lv); if (F.solid.some(it => over(rr, it.r, FIO)) || F.mats.some(it => over(rr, it.r, FIO)) || F.zones.some(z => over(rr, z, FIO))) continue;
+          if (V && k < C.length && tapa(c)) { depois.push(c); continue; }
           if (++pedidos > teto) return false; const f = this._foto(); const [fu, fv] = q.olha(c[4]); const mais = c[5] || {}; const hand = mais.hand ? (q.flip ? -mais.hand : mais.hand) : undefined;
           const x = Object.assign({ casa: 1 }, p.x || {}, hand ? { hand } : {}); if (IT[p.k].per) x.places = Math.floor((fu ? rr[3] - rr[1] : rr[2] - rr[0]) / IT[p.k].per + 1e-6);
           const it = this.at(p.k, lv, room, rr, fu, fv, x); if (!it) continue;
@@ -457,8 +461,8 @@
       for (const d of this.doors) { const w = this.walls[d.wall]; if (w.lv !== lv) continue; const p = this.ptOn(d.wall, d.at), hz = Math.abs(w.a[1] - w.b[1]) < 1e-6, e = w.t / 2 + 0.3; duro.push(hz ? [p[0] - d.w / 2, p[1] - e, p[0] + d.w / 2, p[1] + e] : [p[0] - e, p[1] - d.w / 2, p[0] + e, p[1] + d.w / 2]); }
       // (where one gets to on foot: a mat in a pocket nobody comes to is no bed)
       this.walks(lv); const wk = this._walk && this._walk.lv === lv && this._walk.ver === this._ver ? this._walk : null; const CS = wk ? this.L / wk.n : 0;
-      const pisa = (u, v) => { const a = Math.floor(u / CS), b = Math.floor(v / CS); for (let Z = b - 1; Z <= b + 1; Z++) for (let X = a - 1; X <= a + 1; X++) if (X >= 0 && Z >= 0 && X < wk.n && Z < wk.n && wk.seen[Z * wk.n + X] && Math.hypot((X + 0.5) * CS - u, (Z + 0.5) * CS - v) < 0.3) return true; return false; };
-      const chega = c => { if (!wk) return true; const cu = (c[0] + c[2]) / 2, cv = (c[1] + c[3]) / 2, a = 0.3 * (c[2] - c[0]), b = 0.3 * (c[3] - c[1]); return pisa(cu, cv) || (a > b ? pisa(cu + a, cv) || pisa(cu - a, cv) : pisa(cu, cv + b) || pisa(cu, cv - b)); };
+      const pisa = (u, v) => { const a = Math.floor(u / CS), b = Math.floor(v / CS); for (let Z = b - 1; Z <= b + 1; Z++) for (let X = a - 1; X <= a + 1; X++) { if (X < 0 || Z < 0 || X >= wk.n || Z >= wk.n || !wk.seen[Z * wk.n + X]) continue; const x = (X + 0.5) * CS - u, y = (Z + 0.5) * CS - v, e = x * x + y * y; if (e < 0.0899 || (e < 0.0901 && Math.hypot(x, y) < 0.3)) return true; } return false; }; // (the root only where it is a tie: it was a tenth of a plan's time)
+      const chega = (c0, c1, c2, c3) => { if (!wk) return true; const cu = (c0 + c2) / 2, cv = (c1 + c3) / 2, a = 0.3 * (c2 - c0), b = 0.3 * (c3 - c1); return pisa(cu, cv) || (a > b ? pisa(cu + a, cv) || pisa(cu - a, cv) : pisa(cu, cv + b) || pisa(cu, cv - b)); };
       // (every place a mat could be opened at, a hand apart, in whole millimetres, four numbers each: a thousand of them and more, of which
       // six are taken — no list is sorted, each filling looks once through them for each mat, and the plan costs a tenth of what it did. Off
       // a piece to the millimetre: a mat's edges are whole centimetres, and the plan's rounding never lays it over what it was off)
@@ -467,14 +471,20 @@
       const lugares = (kind, [mw, md]) => {
         const out = []; for (const [w, d] of [[mm(mw), mm(md)], [mm(md), mm(mw)]]) for (let u = A[0]; u <= A[2] - w; u += 50) um: for (let v = A[1]; v <= A[3] - d; v += 50) {
           const x = u + w, y = v + d; for (const z of H) if (Math.min(x, z[2]) > Math.max(u, z[0]) && Math.min(y, z[3]) > Math.max(v, z[1])) { v = A[1] + Math.ceil((z[3] - A[1]) / 50) * 50 - 50; continue um; } // (on past the piece it is on, not a hand at a time)
-          const c = esp([u, v, x, y]).map(k => k / 1000); if (R.circ && !In.inCirc(c, R.circ, -In.FLEX)) continue; if (this.headOK && !this.headOK(lv, c, kind)) continue; if (chega(c)) out.push(u, v, x, y);
+          const c0 = (vira ? A[0] + A[2] - x : u) / 1000, c1 = v / 1000, c2 = (vira ? A[0] + A[2] - u : x) / 1000, c3 = y / 1000; if (!chega(c0, c1, c2, c3)) continue;
+          if (R.circ || this.headOK) { const c = [c0, c1, c2, c3]; if (R.circ && !In.inCirc(c, R.circ, -In.FLEX)) continue; if (this.headOK && !this.headOK(lv, c, kind)) continue; } out.push(u, v, x, y);
         }
-        return out;
+        return { L: out, V: new Int32Array(out.length / 4), de: null };
       };
       // (the place a filling takes next: the first in its order — from the back, from a side, from the street, the long ones first or last
       // — off the mats laid already, pos)
-      const antes = (L, i, b, f) => { for (const [k, s] of f) { const v = k < 4 ? L[i + k] - L[b + k] : L[i + 2] - L[i] - L[b + 2] + L[b]; if (v) return v * s < 0; } return L[i] !== L[b] ? L[i] < L[b] : L[i + 1] !== L[b + 1] ? L[i + 1] < L[b + 1] : L[i + 2] < L[b + 2]; };
-      const acha = (L, f, pos) => { let b = -1; um: for (let i = 0; i < L.length; i += 4) { if (b >= 0 && !antes(L, i, b, f)) continue; for (const { c } of pos) if (Math.min(L[i + 2], c[2]) > Math.max(L[i], c[0]) && Math.min(L[i + 3], c[3]) > Math.max(L[i + 1], c[1])) continue um; b = i; } return b < 0 ? null : L.slice(b, b + 4); };
+      const antes = (L, i, b, f) => { for (let j = 0; j < f.length; j += 2) { const k = f[j], v = k < 4 ? L[i + k] - L[b + k] : L[i + 2] - L[i] - L[b + 2] + L[b]; if (v) return v * f[j + 1] < 0; } return L[i] !== L[b] ? L[i] < L[b] : L[i + 1] !== L[b + 1] ? L[i + 1] < L[b + 1] : L[i + 2] < L[b + 2]; };
+      // (P: { L, the places; de, the filling it is at; V, the ones left to it, by where they are in L, n of them; k, the mats taken off them }: a place under a mat laid is looked at once more, and no more)
+      const acha = (P, f, pos) => {
+        const L = P.L, V = P.V; if (P.de !== pos) { P.de = pos; P.k = 0; P.n = V.length; for (let a = 0; a < P.n; a++) V[a] = 4 * a; }
+        for (; P.k < pos.length; P.k++) { const c = pos[P.k].c; let n = 0; for (let a = 0; a < P.n; a++) { const i = V[a]; if (L[i] >= c[2] || L[i + 2] <= c[0] || L[i + 1] >= c[3] || L[i + 3] <= c[1]) V[n++] = i; } P.n = n; }
+        let b = -1; for (let a = 0; a < P.n; a++) if (b < 0 || antes(L, V[a], b, f)) b = V[a]; return b < 0 ? null : L.slice(b, b + 4);
+      };
       let best = [], bn = -1;
       // (the mats as they are woven, or — where they do not go — a hand shorter: beside a turning stair, in the narrowest houses; and where they do not
       // go one each, one wide one more, then two — two brothers under one blanket: five slept where six could, in 14 homes of 362, L-2904h)

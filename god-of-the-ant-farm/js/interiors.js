@@ -682,7 +682,9 @@
       const au = -fv, av = fu; // (across: the right hand of one facing the item from its front)
       return (D.spots ? D.spots({ w: it.w, d: it.d, h: it.h, hand: it.hand, casa: it.casa }).concat(flat(it) ? onFlat(it) : []) : []).map((s, q) => ({ q, use: s.use, on: s.on ? 1 : 0, u: cu + fu * s.n + au * s.a, v: cv + fv * s.n + av * s.a, f: s.on ? (s.along === 'a' ? (s.back ? [-au, -av] : [au, av]) : s.back ? [-fu, -fv] : [fu, fv]) : Math.abs(s.a) > Math.abs(s.n) ? [-au * Math.sign(s.a), -av * Math.sign(s.a)] : [-fu * Math.sign(s.n || 1), -fv * Math.sign(s.n || 1)] }));
     },
-    spotsOf(it) { const all = this.spotsAll(it); return it.drop && it.drop.length ? all.filter(sp => !it.drop.includes(sp.q)) : all; },
+    spotsOf(it) { const all = this.umAnel ? this._lugaresDe(it) : this.spotsAll(it); return it.drop && it.drop.length ? all.filter(sp => !it.drop.includes(sp.q)) : all; },
+    // (in a house with a picture — P.quadro — they are kept while the piece stands where it stood: every piece laid asks them of all the others)
+    _lugaresDe(it) { const M = this._lug || (this._lug = new WeakMap()), [a, b, c, d] = it.r, m = M.get(it); if (m && m.a === a && m.b === b && m.c === c && m.d === d && m.f === it.face && m.n === it.noite && m.e === it.mole) return m.L; const L = this.spotsAll(it); M.set(it, { a, b, c, d, f: it.face, n: it.noite, e: it.mole, L }); return L; },
     // what stands on a storey, for the placing of one piece (taken once per piece: the pieces, the places one stands to use
     // them, the ways the doors and the stairs keep, the windows)
     floorOf(lv) {
@@ -2422,9 +2424,9 @@
   // tavern#258 behind its counter, 0.63 m between the counter and a table — L-430)
   // (the test of one storey, its lookups made once — the same answer as standsAt(…, BODY.r) and reachedNear(…, 0.3, walled) — for the
   // 312 points of a place's rings: made point by point, they were a third of the dearest attempt of qa/plantas.js)
-  const rimOn = (p, lv) => {
+  const rimOn = (p, lv, raio) => { // (raio: another rim than the body's — the feet's)
     const g = p.grid && p.grid.lv[lv], s = (p.reach || {})[lv]; if (!g || !s) return () => false;
-    const n = p.grid.n, cr = crawl(p, lv), R = BODY.r, K = Math.ceil(0.3 / CS);
+    const n = p.grid.n, cr = crawl(p, lv), R = raio || BODY.r, K = Math.ceil(0.3 / CS);
     const open = (x, z) => { const cx = Math.floor(x / CS), cz = Math.floor(z / CS); return cx >= 0 && cz >= 0 && cx < n && cz < n && openCode(g[cz * n + cx], cr); };
     return (u, v) => {
       for (let i = 0; i < RIM9.length; i++) if (!open(u + RIM9[i][0] * R, v + RIM9[i][1] * R)) return false;
@@ -2440,20 +2442,26 @@
   // the dais, two metres off the throne: no way onto it. All of them where none is that near)
   const ONTO = 1.2;
   const ontoOf = it => { const off = sp => Math.hypot(Math.max(it.r[0] - sp.x, 0, sp.x - it.r[2]), Math.max(it.r[1] - sp.z, 0, sp.z - it.r[3])); const L = it.spots.filter(sp => !sp.on); const N = it.r ? L.filter(sp => off(sp) <= ONTO) : L; return N.length ? N : L; };
+  // (the points round a place that fitStand tries, ring by ring: one list for all places, made once — they were a cosine and a sine each, 312 a place —, and one more
+  // for each side and hand of the houses with a picture)
+  const VOLTAS = {}, voltasDe = (Q, lado) => {
+    const de = Q ? lado + (Q.espelho ? 1 : 0) : ''; if (VOLTAS[de]) return VOLTAS[de]; const L = [];
+    // (in a house with a picture, D-1493, the points round it are as many to each quarter of the turn, and gone through from the same side of the door whatever street it
+    // gives on, in its mirror from the other: with 13 or 19 of them, all from the east, a jar one could reach in a house was out of reach in its mirror)
+    for (let rad = 0.05; rad <= BODY.fit + 1e-9; rad += 0.05) {
+      let n = Math.max(8, Math.round(2 * Math.PI * rad / 0.05)); if (Q) n = 4 * Math.ceil(n / 4);
+      for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI; let dx = Math.cos(a) * rad, dz = Math.sin(a) * rad; if (Q) [dx, dz] = dirLoc(lado, Q.espelho ? -dx : dx, dz); L.push(dx, dz); }
+    }
+    return (VOLTAS[de] = L);
+  };
   // where one standing at a piece stands: its place of use, or — that point on a flight, a wall, another piece, as the plan's
   // walk lets it be (a reached cell within 0.3 m of it is all the walk asks) — the nearest point within 0.4 m where the feet
   // stand on open floor the door reaches, never in the piece; null where there is none (L-282)
   // (R: the piece's rectangle — or, a piece in parts, the list of them: the L's inside is where its keeper stands)
   function fitStand(p, lv, x, z, R) {
-    const Rs = !R ? [] : Array.isArray(R[0]) ? R : [R];
-    const seen = p.reach || {}; const good = (X, Z) => !Rs.some(q => X > q[0] && X < q[2] && Z > q[1] && Z < q[3]) && standsAt(p, lv, X, Z, BODY.feet) && reachedNear(p, seen, lv, [X, Z], 0.3, true);
-    if (good(x, z)) return [x, z];
-    // (in a house with a picture, D-1493, the points round it are as many to each quarter of the turn, and gone through from the same side of the door whatever street it
-    // gives on, in its mirror from the other: with 13 or 19 of them, all from the east, a jar one could reach in a house was out of reach in its mirror)
-    const Q = p.quadro; for (let rad = 0.05; rad <= BODY.fit + 1e-9; rad += 0.05) {
-      let n = Math.max(8, Math.round(2 * Math.PI * rad / 0.05)); if (Q) n = 4 * Math.ceil(n / 4);
-      for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI; let dx = Math.cos(a) * rad, dz = Math.sin(a) * rad; if (Q) [dx, dz] = dirLoc(p.side || 'S', Q.espelho ? -dx : dx, dz); const X = r2(x + dx), Z = r2(z + dz); if (good(X, Z)) return [X, Z]; }
-    }
+    const Rs = !R ? [] : Array.isArray(R[0]) ? R : [R], pisa = rimOn(p, lv, BODY.feet); const good = (X, Z) => !Rs.some(q => X > q[0] && X < q[2] && Z > q[1] && Z < q[3]) && pisa(X, Z);
+    if (good(x, z)) return [x, z]; const V = voltasDe(p.quadro, p.side || 'S');
+    for (let i = 0; i < V.length; i += 2) { const X = r2(x + V[i]), Z = r2(z + V[i + 1]); if (good(X, Z)) return [X, Z]; }
     return null;
   }
   In.fitStand = fitStand; // (for the proofs)
