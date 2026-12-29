@@ -53,12 +53,32 @@
   // the rooms one lives in, behind the ones of state: on the walk only where the people's art dresses them; and the second pack of pieces some of
   // the rooms are drawn from, which comes when one of them is to be seen (D-1228)
   const VIVE = /^(gabinete|tesouro|familia|filhos|hospedes)$/;
-  const grupo = (b, id) => (id && G.Sala3D && G.Sala3D.grupo ? G.Sala3D.grupo(povoDe(b), id) : '');
+  const grupo = (b, id) => (id === 'casa' ? 'casa' : id && G.Sala3D && G.Sala3D.grupo ? G.Sala3D.grupo(povoDe(b), id) : '');
   // the temple the tour goes to from a palace: its town's, dressed in its people's art — the largest, then the nearest
   Pa.templo = function (b) {
     let best = null, bs = 1e9; for (const t of G.S.buildings.values()) { if (t.type !== 'temple' || !t.built || t.set !== b.set || !G.Interiors.has(t) || !vestido(t, 'templo')) continue; const s = Math.hypot(t.x - b.x, t.y - b.y) - t.w * 1000 + t.id * 1e-6; if (s < bs) { bs = s; best = t; } }
     return best;
   };
+  // the house of the people the tour shows after its palace (D-1282b): one of the same town, of the same people, with the picture composed for its door
+  // (plan.quadro, D-1493) — a plain house before a hut or one of two floors, the nearest first, and one that lacks no piece of the picture; found once a world
+  const casas = new Map(); const quadroDe = c => { const p = G.Space.planNow(c); return (p && p.quadro) || null; };
+  Pa.casa = function (b) {
+    const S = G.S; if (casas.has(b.id)) { const i = casas.get(b.id), c = S.buildings.get(i); if (!i || (c && c.built)) return i ? c : null; }
+    const L = []; for (const c of S.buildings.values()) if (/^(house|hut|sobrado)$/.test(c.type) && c.built && c.set === b.set && povoDe(c) === povoDe(b) && G.Interiors.has(c)) L.push([Math.hypot(c.x - b.x, c.y - b.y) + (c.type === 'house' ? 0 : 60), c.id, c]);
+    let best = null; for (const [, , c] of L.sort((p, q) => p[0] - q[0] || p[1] - q[1]).slice(0, 12)) { const q = quadroDe(c); if (!q) continue; if (!q.falta.length) { best = c; break; } best = best || c; }
+    casas.set(b.id, best ? best.id : 0); return best;
+  };
+  // (on the sill of its street door, looking in: where who comes stops)
+  function soleira(c) {
+    const p = G.Space.planNow(c), e = p && p.entrance; if (!e) return null; const f = FRENTE[p.side] || FRENTE.S, C = G.Interiors.CELL, lv = p.entryLv || 0, x0 = e.x - f[0] * 0.35, z0 = e.z - f[1] * 0.35; let at = null, bd = 1e9;
+    for (const m of p.rooms) if (m.lv === lv) for (let z = m.r[1] + 0.3; z < m.r[3] - 0.2; z += 0.1) for (let x = m.r[0] + 0.3; x < m.r[2] - 0.2; x += 0.1) { const d = Math.hypot(x - x0, z - z0); if (d < bd && G.Interiors.cell(c, lv, x, z) === C.FLOOR) { bd = d; at = [x, z]; } }
+    return at && { b: c.id, x: at[0], z: at[1], lv, yaw: Math.atan2(-f[1], -f[0]) };
+  }
+  // (and who opens it: a grown one of the house, who is home before who is out; else whoever the palace gives)
+  function morador(c) {
+    let m = null, ms = 9; for (const v of G.S.villagers.values()) { if (v.home !== c.id || !G.Vg.grown(v) || !G.Possess.can(v).ok || !G.Vg.canSend(v)) continue; const s = (v.inside === c.id ? 0 : 1) + (v.carry && v.carry.n > 0 ? 2 : 0); if (s < ms || (s === ms && v.id < m.id)) { ms = s; m = v; } }
+    return m;
+  }
   Pa.sedes = function () {
     const S = G.S; if (!S || !S.buildings) return []; const L = [];
     for (const b of S.buildings.values()) if (b.built && SEDE.test(b.type) && G.Interiors.has(b)) L.push(b);
@@ -73,7 +93,7 @@
   Pa.lugares = function (b) {
     const p = G.Space.planNow(b); const L = [{ id: 'fora', nome: 'Fachada' }]; if (!p) return L;
     for (const id in NOMES) if (salaDe(p, id) && (!VIVE.test(id) || vestido(b, id))) L.push({ id, nome: NOMES[id] });
-    if (Pa.templo(b)) L.push({ id: 'templo', nome: 'Templo' }); return L;
+    if (Pa.templo(b)) L.push({ id: 'templo', nome: 'Templo' }); if (Pa.casa(b)) L.push({ id: 'casa', nome: 'Casa do povo' }); return L;
   };
   // a room in its own frame: the origin the middle of its floor (world metres), ez toward the street, ex across, its size
   Pa.quadro = function (b, p, m) {
@@ -108,7 +128,7 @@
   // (lado: the throne's hall alone — so many metres aside of its axis, to the right of who looks at the throne, instead of on it: → lado, the ones it found; eixo, the way the axis looks)
   Pa.ponto = function (b, id, lado) {
     if (id === 'terra') return campo(b);
-    if (id === 'templo') { const t = Pa.templo(b); return t ? Pa.ponto(t, 'fora') : null; }
+    if (id === 'templo') { const t = Pa.templo(b); return t ? Pa.ponto(t, 'fora') : null; } if (id === 'casa') { const c = Pa.casa(b); return c ? soleira(c) : null; }
     const p = G.Space.planNow(b); if (!p) return null; const T = TL(), n = b.w * T; const f = FRENTE[p.side] || FRENTE.S;
     if (id === 'fora') {
       const S = G.S, W = G.W; const cx = b.x * T + n / 2, cz = b.y * T + n / 2; let best = null, bs = 1e9; const alvo = n * 0.62 + 5;
@@ -143,7 +163,8 @@
   // whose body the god lives there: who rules from the seat; else one of its house, else the nearest grown one of the town who can be lived
   // and sent (nobody in the middle of a work, a voyage, a sickbed) — of those, one with nothing in the arms nor on the back: a builder's load
   // of wood stood between the eye and the front (L-2621), a gatherer's basket over the hall (L-2623) —; else the body of now
-  Pa.corpo = function (b) {
+  Pa.corpo = function (b, id) {
+    if (id === 'casa') { const c = Pa.casa(b), v = c && morador(c); if (v) return v; }
     const S = G.S, me = G.Possess.body(); const pode = v => !!v && v.age >= 16 && ((me && v.id === me.id) || G.Possess.can(v).ok);
     const l = G.Casa && G.Casa.lordOf ? G.Casa.lordOf(b) : null; if (pode(l)) return l; if (me && me.set === b.set) return me;
     const nada = v => { const H = G.Inv ? G.Inv.held(v) : null; return H && H.costas ? 5e4 : 0; };
@@ -161,8 +182,8 @@
   // (dressed: the first sight of Mênfis's palace flew before a bare front, and the art came over it a moment later — L-2624. Behind the dark the
   // work goes at FOLGA times its pace: nobody sees those frames)
   const FOLGA = 8, FAZ = 9; let escuro = false;
-  const vestindo = (b, id) => { if (id === 'terra' || arte(b, id) !== 'pronta') return false; const Fa = G.Fachada3D, Sa = G.Sala3D; if (id === 'fora' || id === 'templo') { const a = id === 'templo' ? Pa.templo(b) : b; return !!(a && Fa && Fa.pronta && !Fa.pronta(a)); } const p = G.Space.planNow(b); return !!(p && Sa && Sa.pronta && !Sa.pronta(b, p, id)); };
-  const espera = (b, id) => { const LZ = G.Luz3D; if (arte(b, id) === 'vindo' || vestindo(b, id)) return true; const q = LZ && LZ.state && G.Possess.body() && G.Possess.body().inside === b.id ? LZ.state(b.id) : null; return !!(q && (!q.sig || q.jsig)); };
+  const vestindo = (b, id) => { if (id === 'terra' || arte(b, id) !== 'pronta') return false; const Fa = G.Fachada3D, Sa = G.Sala3D; if (id === 'fora' || id === 'templo') { const a = id === 'templo' ? Pa.templo(b) : b; return !!(a && Fa && Fa.pronta && !Fa.pronta(a)); } if (id === 'casa') { const c = Pa.casa(b), p = c && G.Space.planNow(c); return !!(p && Sa && Sa.pronta && !Sa.pronta(c, p)); } const p = G.Space.planNow(b); return !!(p && Sa && Sa.pronta && !Sa.pronta(b, p, id)); };
+  const espera = (b, id) => { const LZ = G.Luz3D; if (arte(b, id) === 'vindo' || vestindo(b, id)) return true; const d = id === 'casa' && Pa.casa(b) ? Pa.casa(b).id : b.id, q = LZ && LZ.state && G.Possess.body() && G.Possess.body().inside === d ? LZ.state(d) : null; return !!(q && (!q.sig || q.jsig)); };
   // (behind a photograph, which was taken of the whole hall, the furniture's packs and what of the insides is still being made are waited for too; and the palace's front, whose
   // lattice stands in the hall's windows — L-2319aj)
   const inteiro = b => { const P = G.Movel3D && G.Movel3D.packs ? G.Movel3D.packs() : null, Fa = G.Fachada3D; return !(P && (P.busy || P.queue.length)) && !(G.Build3D.emObra && G.Build3D.emObra()) && !(Fa && Fa.pronta && !Fa.pronta(b)); };
@@ -175,10 +196,10 @@
   Pa.vai = function (k, id, o) {
     const L = Pa.sedes(); if (!L.length) return false; k = ((k % L.length) + L.length) % L.length; const b = L[k]; id = id || 'fora';
     let at = Pa.ponto(b, id, o && o.lado); if (!at && id !== 'fora') { id = 'trono'; at = Pa.ponto(b, id); } if (!at) { id = 'fora'; at = Pa.ponto(b, id); } if (!at) return false;
-    const v = Pa.corpo(b); if (!v) return false;
+    const v = Pa.corpo(b, id); if (!v) return false;
     if (filme && filme.um) solta(); const outro = Pa.on !== true || L[Pa.k] !== b || (o && o.titulo);
     // (the body beside what one looks at, not before it: the eye turned a little past it, and less tilted — the walls and the ceiling in the picture)
-    const rua = id === 'fora' || id === 'templo' || id === 'terra'; at.olhar = at.yaw + (rua ? 0 : 0.15); at.tomba = rua ? 0.16 : 0.1; if (at.lado) { at.olhar = at.eixo; at.ombro = -at.lado; } // (out of a photograph: the eye on the hall's own axis, as the photograph was, and the body beside it)
+    const rua = id === 'fora' || id === 'templo' || id === 'terra'; at.olhar = at.yaw + (rua || id === 'casa' ? 0 : 0.15); at.tomba = rua ? 0.16 : 0.1; if (at.lado) { at.olhar = at.eixo; at.ombro = -at.lado; } // (out of a photograph: the eye on the hall's own axis, as the photograph was, and the body beside it)
     at.antes = () => { amanhece(b, id); if (o && o.antes) o.antes(); }; at.espera = () => { const q = espera(b, id) || (!!o && !!o.direto && !inteiro(b)); escuro = q; return q; }; at.limite = prazo(b, id, o && o.direto ? 4 : 1); at.chega = () => { escuro = false; if (o && o.chega) { titulo(null); o.chega(); } else if (revela(b, id) && outro) { if (!card || card.classList.contains('hidden')) titulo(b); tCard = -1.8; } else titulo(null); };
     const M3 = G.Modes;
     if (M3.state === 'INC') { if (outro) titulo(b); if (!M3.switchTo(v, at)) { titulo(null); return false; } }
@@ -215,13 +236,13 @@
   G.linger('passeio', () => Pa.PASSO, visita, true);
   // (h: the hour of the clock; without it, the day's turned into the night and back)
   // (the house being shown is lit by who shows it, every room of it: G.Atmos.salas)
-  if (G.Atmos) G.Atmos.visita = b => !!Pa.on && b.id === Pa.b;
+  if (G.Atmos) G.Atmos.visita = b => !!Pa.on && (b.id === Pa.b || (Pa.onde === 'casa' && !!Pa.at && b.id === Pa.at.b));
   Pa.hora = function (h) { if (!Pa.vitrine()) return; G.S.time = (h >= 0 ? h : Pa.noite() ? Pa.sol(G.S.buildings.get(Pa.b), Pa.onde) : NOITE) / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
   // (the hour lent to a scene of its own — js/gente-cena.js —, given back as it was, to the last figure: one hour in six, divided by twenty-four, falls a step beside: L-2894)
   Pa.relogio = function (t) { if (!Pa.vitrine()) return; G.S.time = t; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
   const amanhece = (b, id) => { if (Pa.vitrine() && !Pa.noite()) Pa.hora(Pa.sol(b, id)); }; // (going to a place by day: its hour, behind the dark)
   const passo = d => { const L = Pa.lugares(G.S.buildings.get(Pa.b)); const i = L.findIndex(q => q.id === Pa.onde); Pa.vai(Pa.k, L[(i + d + L.length) % L.length].id); };
-  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; filme = null; chegou = null; vem = null; escuro = false; vistos.clear(); calado = vemT = 0; fina = false; { const r = root(); if (r) r.classList.remove('ps-chega', 'ps-vem'); } if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
+  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; casas.clear(); filme = null; chegou = null; vem = null; escuro = false; vistos.clear(); calado = vemT = 0; fina = false; { const r = root(); if (r) r.classList.remove('ps-chega', 'ps-vem'); } if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
 
   // ------------------------------ the film ------------------------------
   // the eye through a palace by itself: each shot a path — the eye, what it looks at, the lens — over its seconds, in the frame of a room or
@@ -293,6 +314,13 @@
   // the first sight of a place, one shot: before the front, a crane from over its side down to behind the shoulders; in the throne's hall, the
   // throne close, and then all the hall opening round it as the eye goes back to the way in; in another room, the film's own shot of it
   Pa.revelacao = function (b, id) {
+    // (a house of the people: from its door, a step in, the whole of it before the eye, the wall of its people at the back)
+    if (id === 'casa') {
+      const c = Pa.casa(b), at = c && soleira(c); if (!at) return null; const p = G.Space.planNow(c), f = FRENTE[p.side] || FRENTE.S, y = G.Space.plinth(c).y0 + (p.levels.find(l => l.lv === at.lv) || { y: 0 }).y, l = p.quadro && p.quadro.espelho ? -1 : 1, X = c.x * TL() + at.x, Z = c.y * TL() + at.z;
+      const P = (s, h, d) => [X - f[0] * d + f[1] * s * l, y + h, Z - f[1] * d - f[0] * s * l]; // (s: aside, to the wide side of the door; d: into the house)
+      for (const i of [0, 0.15, 0.3]) for (const d of [0.55, 0.35, 0.15]) for (const s of [0.35, 0.15, 0, -0.2]) { const e0 = P(s, 1.6, i), e1 = P(s * 0.6, 1.5, i + d); if (limpo(e0, e1)) return plano(6.5, e0, e1, P(0, 1.3, 3), P(0, 1.1, 3), 72, 62, { sala: 'casa', chao: y }); }
+      return null;
+    }
     if (id === 'templo') { const t = Pa.templo(b); return t ? Pa.revelacao(t, 'fora') : null; }
     const p = G.Space.planNow(b); if (!p) return null; const T = TL(), n = b.w * T, f = FRENTE[p.side] || FRENTE.S, y0 = G.Space.plinth(b).y0;
     if (id === 'fora') {
