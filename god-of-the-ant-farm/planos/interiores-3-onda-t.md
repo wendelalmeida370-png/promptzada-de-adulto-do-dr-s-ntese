@@ -861,7 +861,7 @@ palácios (`js/fachada3d.js` 30 e 281). A 8 m do olho a casa se abre (`OPEN_R`, 
 
 ## 8. O que a vida de hoje pede à planta, e como cada coisa é honrada
 
-A taverna tem uma vida inteira que funciona e que tem as suas provas: a noite e quem vem, a bebida da casa, a cozinha, a bebedeira, a briga, as festas, a guerra, os dados, as Tabuletas, os ossinhos, a noite que dura. **Nada disso se perde**, e a planta nova dá a cada uma o que ela pede [C §3].
+A taverna tem uma vida inteira que funciona e que tem as suas provas: a noite e quem vem, a bebida da casa, a cozinha, a bebedeira, a briga, as festas, a guerra, os dados, as Tabuletas, os ossinhos, a barra «Mesa», a noite que dura para quem a vive. **Nada disso se perde**, um save de antes continua abrindo, e a planta nova dá a cada uma o que ela pede [C §3].
 
 | O que a vida pede | Quem pede | Como as seis casas dão |
 |---|---|---|
@@ -948,6 +948,8 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 ---
 
 ## 10. As frentes
+
+**Quando.** Logo depois das casas do povo (a onda B) e antes da lei (a onda C): a taverna usa o que as casas estão fazendo agora — os móveis do povo pobre e do rico, a luz da porta, a planta que se monta sozinha —, e é nela que o dono passa a noite. A T1 não espera pela onda B inteira: só pela r18 e pela B2. O que a casa tem de gente, a dança bonita, o rosto de quem canta, o abraço, cresce outra vez com o patch G.
 
 ### 10.1 A primeira obra: uma casa só, inteira
 
