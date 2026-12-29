@@ -1189,6 +1189,16 @@
     const m = new THREE.InstancedMesh(geo, mat, q.list.length); m.name = 'dentro:' + q.k; m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = false; const MT = new THREE.Matrix4(), CL = new THREE.Color(1, 1, 1);
     q.list.forEach((e, k) => { MT.fromArray(e); m.setMatrixAt(k, MT); m.setColorAt(k, CL); }); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); if (o.shade) o.shade(m); return m;
   }
+  // (a sheet of a soft stuff that lies on a board — a hide for a desk —, made here by code, no pack: k the thing's name, w and d how broad and how deep, lados how many sides its edge has, parte the part it
+  // is painted by: flat, its edge as the knife went round it, a corner that has begun to curl)
+  D.folha = function (k, w, d, lados, parte) {
+    const nome = 'deco-' + k; if (!G.MESH3D || G.MESH3D[nome] || typeof btoa !== 'function') return; const N = lados, pos = [], nor = [], uv = [], idx = [], aro = i => { const a = i / N * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = Math.pow(Math.pow(Math.abs(c), 7) + Math.pow(Math.abs(s), 7), -1 / 7), k = 1 - 0.018 * G.hash(i * 7 + 3); return [c * q * k * w / 2, s * q * k * d / 2]; };
+    const sobe = (x, z) => 0.0022 + 0.012 * Math.pow(Math.max(0, x / w + z / d - 0.62) / 0.38, 2), ponto = (x, y, z, n) => { pos.push(x, y, z); nor.push(...n); uv.push(x + w / 2, z + d / 2); return pos.length / 3 - 1; };
+    const centro = ponto(0, sobe(0, 0), 0, [0, 127, 0]), A = [], B = [], C = []; for (let i = 0; i < N; i++) { const [x, z] = aro(i), l = Math.hypot(x, z); A.push(ponto(x * 0.6, sobe(x * 0.6, z * 0.6), z * 0.6, [0, 127, 0])); B.push(ponto(x, sobe(x, z), z, [0, 127, 0])); C.push(ponto(x * 1.004, 0, z * 1.004, [Math.round(127 * x / l), 0, Math.round(127 * z / l)])); }
+    for (let i = 0; i < N; i++) { const j = (i + 1) % N; idx.push(centro, A[j], A[i], A[i], A[j], B[i], B[i], A[j], B[j], B[i], B[j], C[i], C[i], B[j], C[j]); }
+    const b64 = t => { const u = new Uint8Array(t.buffer); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, box = [9, 9, 9, -9, -9, -9]; pos.forEach((v, i) => { box[i % 3] = Math.min(box[i % 3], v); box[i % 3 + 3] = Math.max(box[i % 3 + 3], v); });
+    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), idx: b64(new Uint16Array(idx)), i32: false, parts: [[parte, 0, idx.length]], w, d, h: box[4], lod: 0, anc: [], kind: k, pousa: 'mesa' };
+  };
   // ---- the doubles (D-1107): a thing of a house of power has, beside the workshop's model, its double in the noble pack of the goods — the same
   // thing in the same box, sculpted and painted (js/nobre-bens*.js, arte/nobre/povos/bens.py). The workshop's says where it lies, and is what the plan,
   // the signature and a light quality know; where the noble material is drawn and the pack is in, one sees the double. D.gemeo(k, L, g): L, its shapes —
