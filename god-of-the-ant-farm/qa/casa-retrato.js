@@ -3,8 +3,11 @@
 //   node qa/casa-retrato.js                      ONLY=r1 node qa/casa-retrato.js      (em Node; MUNDO=metropole)
 //   r1 os campos contra o mundo: o retrato (within(b).casa) e o que a casa guarda de si (G.Lar.comodos, nasceu, riscos, lote, uso, mudou) em
 //      toda casa com planta do mundo pronto: a forma combinada, os cômodos com todos os que moram nela, uma vez cada; quantos já dizem algo
-//   r6 os casos ruins do que a casa sabe (qa/casa-sabe.js, da B1; os da B2 e da B7 por escrever)
-//   r3 o olhar · r4 as horas · r5 os pregos · r7 o mundo igual com e sem quem olhe · r8 as duas cidades: por escrever
+//   r3 o olhar, pela planta: do olho do livro (qa/casa-olho.js), em toda casa do mundo pronto que a conta da porta compõe — a peça do povo no terço do meio
+//      do quadro a 58°, o sinal com 6 em 100 da altura dele a 68°, onde se come à vista, e a primeira coisa na linha da porta nunca uma cama (a cama-altar é a
+//      peça do povo); antes desta onda, 88 casas em 199 na metrópole e 142 em 283 na mega mostravam uma. O do olho de verdade (C3.last), por escrever: a B4
+//   r6 os casos ruins do que a casa sabe (qa/casa-sabe.js, da B1) e das plantas (qa/casas-povo.js, da B2); os da B7 por escrever
+//   r4 as horas · r5 os pregos · r7 o mundo igual com e sem quem olhe · r8 as duas cidades: por escrever
 //   bash qa/navegador.sh node qa/casa-retrato.js dez PASTA        r2, as dez portas, pelo desenho do jogo:
 //      por rua (a mais rica e a mais pobre de cada povo do mundo pronto: ruas() da qa/casa-prova.js), dez casas vizinhas desenhadas do olho
 //      da soleira, na mesma hora e sem ninguém, e lidas a 64 × 36 pontos. Entre duas do mesmo povo: quantos pontos em cada 100 mudam de cor
@@ -37,12 +40,34 @@ function emNode() {
       diz('r1 os campos contra o mundo', out.length ? 'FALHOU' : 'PASSOU', out.length ? out.slice(0, 5).join(' / ') + ` (${out.length})` : `${n} casas de ${MUNDO}, a forma combinada em todas; já dizem algo: ${D || 'nenhum (a B1 e a B6 os enchem)'}`);
     },
     r2: 'no navegador: bash qa/navegador.sh node qa/casa-retrato.js dez PASTA',
-    r3: 'B2 e B4 — o olhar: raios do olho de verdade (C3.last) a 58° e a 68°: a peça do povo no terço do meio, o sinal ≥ 6 em 100 da altura, a mesa ou a esteira de comer, nenhuma cama na linha da porta (a conta da planta já está na c3 da qa/casa-planta.js)',
+    // (the plan's half of it, the B2's; the drawing's own eye, with the body in the frame, is the B4's to ask)
+    r3() {
+      M.pronto(MUNDO); const O = require('./casa-olho.js')(G), out = [], DENTRO = { S: [0, -1], N: [0, 1], E: [-1, 0], W: [1, 0] }, r1 = x => Math.round(x * 10) / 10; let n = 0, lado = 0, alto = 100, come = 100, bes = 0, todas = 0, cama = 0, r3 = 0, atras = 0;
+      for (const b of [...G.S.buildings.values()].sort((a, c) => a.id - c.id)) {
+        if (!b.built || !b.ip || !['hut', 'house', 'sobrado'].includes(b.ip.t)) continue; const p = In.plan(b); if (!p || !p.ok || !p.entrance) continue; const Q = p.quadro, e = p.entrance, d = DENTRO[p.side || b.ip.s], lv = p.entryLv || 0, nm = `${b.ip.c} ${b.type}#${b.id}`; todas++;
+        // (what one meets first, straight in from the door: a hand and a half to each side of its middle)
+        const k = d[0] ? 0 : 1, linha = p.items.filter(i => i.lv === lv && !i.noite && !(i.y > 0.5) && Math.min(i.r[3 - k], (k ? e.x : e.z) + 0.3) - Math.max(i.r[1 - k], (k ? e.x : e.z) - 0.3) > 0.02).map(i => [d[k] > 0 ? i.r[k] - (k ? e.z : e.x) : (k ? e.z : e.x) - i.r[k + 2], i]).filter(q => q[0] > -0.3).sort((a, c) => a[0] - c[0]), um = linha.length ? linha[0][1] : null;
+        if (um && um.places) { cama++; if (Q && um.id === Q.heroi) bes++; else if (Q) out.push(`${nm}: a primeira coisa na linha da porta é uma cama (${um.kind})`); } if (!Q || b.ip.ab) continue; n++; // (a house its family left has not its things: they took them)
+        const C = O.olho(p), y0 = p.levels.find(l => l.lv === Q.lv).y, acha = id => p.items.find(i => i.id === id), meio = i => [(i.r[0] + i.r[2]) / 2, y0 + (i.y || 0) + i.h / 2, (i.r[1] + i.r[3]) / 2];
+        const tela = (P, graus) => { const v = P.map((x, q) => x - C.E[q]), dot = a => v[0] * a[0] + v[1] * a[1] + v[2] * a[2], z = dot(C.f), th = Math.tan(graus * Math.PI / 360); return [dot(C.r) / z / (th * C.asp), dot(C.u) / z / th]; };
+        const h = acha(Q.heroi), s = acha(Q.sinal), m = acha(Q.postos.mesa || Q.postos.banco); const x = Math.abs(tela(meio(h), 58)[0]);
+        // (but the Roman hut with a loft: no fire burns under one, and its stove and its altar are on the wall beside — R3 of the contract, §2.2 —: in the frame, then)
+        const R3 = b.ip.c === 'romano' && Q.subida === 'jirau'; if (R3) r3++; else lado = Math.max(lado, x); if (x > (R3 ? 0.9 : 1 / 3)) out.push(`${nm}: a peça do povo a ${r1(150 * x)} em 100 do meio do quadro`);
+        if (!s) out.push(`${nm}: sem o sinal`); else { const c = meio(s), a = 50 * (tela([c[0], c[1] + s.h / 2, c[2]], 68)[1] - tela([c[0], c[1] - s.h / 2, c[2]], 68)[1]); alto = Math.min(alto, a); if (a < 6) out.push(`${nm}: o sinal com ${r1(a)} em 100 da altura`); }
+        if (!m) { if (!(Q.falta || []).includes('mesa')) out.push(`${nm}: não se vê onde comem`); } else {
+          // (the plan's part: with nobody before it and the street door's leaf out of the way, that move; how many those two hide from who has just stopped there is said)
+          const q = Object.assign({}, p, { quadro: Object.assign({}, Q, { parede: m.id }) }), v = O.ve(q, { W: 112, H: 63, corpo: 0, folha: 0 }).parede; come = Math.min(come, v); if (v < 40) out.push(`${nm}: do lugar de comer (${m.kind}) veem-se ${r1(v)} em 100`); if (!(O.ve(q, { W: 112, H: 63 }).parede > 0)) atras++; }
+      }
+      diz('r3 o olhar, pela planta: a B2', out.length || n < 3 ? 'FALHOU' : 'PASSOU', `${n} casas de ${MUNDO} que a conta da porta compõe: a peça do povo a ${r1(150 * lado)} em 100 do meio do quadro, no pior (o terço: 50); em ${r3} cabanas romanas de jirau, na parede do lado, como o livro a põe; o sinal com ${r1(alto)} em 100 da altura ou mais; de onde se come vê-se ao menos ${r1(come)}, e em ${atras} só quando quem entra dá um passo; uma cama é a primeira coisa na linha da porta em ${cama} de ${todas}: ${bes} a cama-altar do Nilo, ${cama - bes} em casas que guardam a planta${out.length ? ' · ' + out.slice(0, 5).join(' / ') + ` (${out.length})` : ''}`);
+      diz('r3', 'VAZIA', 'B4 — os raios do olho de verdade (C3.last), com o corpo no quadro, a 58° e a 68°');
+    },
     r4: 'B1 e B6 — as seis horas do §4: a mesa nua fora da ceia, a esteira da criança aberta antes da dos pais',
     r5: 'B6 — os pregos: quem sai leva a ferramenta, quem volta a pendura; a mesma coisa nunca em dois lugares',
-    // (the cases of the B1 — what a house knows — are its own proof's, the parts that take a minute; the B2's and the B7's still to write: the ones of the
-    // night on the mats are in the c5 of qa/casa-planta.js)
-    r6() { const f = require('./casa-sabe.js').roda(G, (process.env.CASOS || 's3,s5,s9').split(',')); diz('r6 os casos ruins: a B1 (qa/casa-sabe.js)', f.length ? 'FALHOU' : 'PASSOU', f.length ? f.join(', ') : 'o lote, os riscos, o save na ceia e na noite, a planta de antes, a morte à mesa, a casa que cai, doze, ninguém, a cabana, o órfão, duas famílias'); diz('r6', 'VAZIA', 'B2 e B7 — a cabana de 2,20 m com as esteiras, o deus que leva a comida à mesa, o corpo que leva a ferramenta na bolsa'); },
+    // (the cases of the B1 — what a house knows — and of the B2 — the plans — are their own proofs', the parts that take a minute; the B7's still to write)
+    r6() { const f = require('./casa-sabe.js').roda(G, (process.env.CASOS || 's3,s5,s9').split(',')); diz('r6 os casos ruins: a B1 (qa/casa-sabe.js)', f.length ? 'FALHOU' : 'PASSOU', f.length ? f.join(', ') : 'o lote, os riscos, o save na ceia e na noite, a planta de antes, a morte à mesa, a casa que cai, doze, ninguém, a cabana, o órfão, duas famílias'); 
+      // (the B2's: the tight rooms, the hut of 2.20 m the engine refuses and says why, and the night in the homes it lays out — a program of its own, with its own world)
+      const c = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'casas-povo.js')], { env: Object.assign({}, process.env, { ONLY: 'h3,h7' }), encoding: 'utf8' }), l = (c.stdout || '').split('\n').filter(q => /^(PASSOU|FALHOU) \| casas-povo/.test(q)); diz('r6 os casos ruins: a B2 (qa/casas-povo.js)', c.status === 0 && l.length === 2 ? 'PASSOU' : 'FALHOU', l.map(q => q.split(' | ').slice(1).join(': ')).join(' · ') || (c.stderr || 'nada disse').slice(-300));
+      diz('r6', 'VAZIA', 'B7 — o deus que leva a comida à mesa, o corpo que leva a ferramenta na bolsa'); },
     r7: 'B7 — o mundo igual com e sem quem olhe',
     r8: 'B4 e B6 — a rua mais rica e a mais pobre, e as cidades com e sem olaria e tear (o palco: qa/visual/palco-casas.js, SEM=1)',
   };
