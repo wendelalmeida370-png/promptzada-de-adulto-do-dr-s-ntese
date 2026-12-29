@@ -86,7 +86,8 @@ m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, os_meus); GP.remend
 Dentro do laço das luzes: `gxWP`, `gxNW` (o ponto e a normal, no mundo), `directLight.direction` (na vista), `gxIn` (0 fora, 1 dentro de casa). `gpSombra(ponto, normal)` diz quanto da chave chega ali, e
 `gpEspessura(ponto, normal)` quanta carne a luz atravessou (a orelha contra o sol). Uma peça que faz sombra com recorte diz com que material: `malha.userData.sombra`; a que não faz: `malha.userData.semSombra = true`.
 **Quem está perto faz a sombra com um corpo leve** (`malha.userData.dobro`): os mesmos pontos com a lista de triângulos de um nível de longe (`GP.dobroDe`, na `pele-malha.js`), porque a folha da sombra desenha cada peça dezasseis vezes.
-Peça nova traz o seu dobro, ou pesa dezasseis vezes o que vale.
+Peça nova traz o seu dobro, ou pesa dezasseis vezes o que vale. O vidro que deixa passar a luz não a faz: a gota do brinco deitava no pescoço uma nódoa inteira.
+**A cor da sombra mede-se uma vez por lugar, e sempre do mesmo sítio** (o primeiro olhar, no `palco.js`: perto e largo, antes da primeira fotografia): medida da câmera de quem pede, a doze metros e com a lente apertada, a rua já não tinha casas e a lã ficava salmão. No jogo, quem chamar o `GP.acende` guarda a mesma regra.
 
 **No máximo 14 imagens num material** (o jogo já gasta oito a dez): as nossas vão empilhadas ou em canais. O laço das luzes do three.js é
 desenrolado por texto: um remendo dentro dele é repetido por luz.
@@ -134,10 +135,10 @@ bash arte/gente/prova/serie.sh ESTUDIO MESA SAIDA [PARTE …]
 O `junta.sh` fotografa por cima da escultura nova **e** da velha: uma mesa por barro, nunca uma mesa escrita em cima da outra. No pedido, `vida=` dá a
 pose à mão (`olha:camera;vira:0.5;pisca:0.5;sorriso:0.4;pai.olha:outro`), ou só a de uma câmera (`cams=pai@15,0.35|pisca:1+sorriso:0.2`);
 sem ela, vive a cena de vinte segundos do `vida.js` (`t=`, ou o sexto número da câmera). `hoje=1` põe duas pessoas de hoje do jogo ao lado; `mede=1` conta o custo.
-Vários pedidos de uma vez, separados por ` // `, esperam pelo navegador da máquina uma vez só (é o que o `serie.sh` faz com cada parte, e com todas as que se pedem, com `JUNTO=1` à frente do comando); o registro de cada um fica em `SAIDA/<tag>.txt`.
+Vários pedidos de uma vez, separados por ` // `, esperam pelo navegador da máquina uma vez só (é o que o `serie.sh` faz com cada parte, e com todas as que se pedem, com `JUNTO=1` à frente do comando; `MENOR=0.7` encolhe todas, para passar os olhos pela série; `cinco` são os cinco quadros grandes do portão); o registro de cada um fica em `SAIDA/<tag>.txt`.
 
-**Onde os dois ficam** diz o `serie.sh` (`SALAO` e `RUA`), e porquê; como ficam um para o outro, o `palco.js` (`LUGAR`): lado a lado, cada um nove graus para dentro, ela com a mão direita pousada no braço esquerdo que ele dá. Sem `lugar=`, o palco procura
-sozinho o chão mais livre em volta da brasa, e a chama pode entrar na fotografia. As figuras são inteiras, do cabelo ao sapato: nenhum quadro precisa de cortar nada para esconder um fim. **Os pés pisam o chão que se vê** (`GP.chaoQueSeVe`, no `palco.js`): numa sala nobre o mosaico
+**Onde os dois ficam** diz o `serie.sh` (`SALAO` e `RUA`), e porquê; como ficam um para o outro, o `palco.js` (`LUGAR`): lado a lado, cada um nove graus para dentro, ela com a mão direita pousada no braço esquerdo que ele dá. Sem `lugar=`, ficam a um metro
+do meio da sala, virados para a porta (na rua, a nove metros da fachada), e ninguém escolheu ali a luz. As figuras são inteiras, do cabelo ao sapato: nenhum quadro precisa de cortar nada para esconder um fim. **Os pés pisam o chão que se vê** (`GP.chaoQueSeVe`, no `palco.js`): numa sala nobre o mosaico
 está 21 mm acima do andar que o jogo conhece, e o par é posto por cima dele; o registro da fotografia diz quanto.
 **Não se mexe um braço sem o outro**: as duas mãos que se tocam foram postas uma na outra. O pano, as contas e o alto do braço respiram com a pele (`GP.GLSL.sopro`, a mesma conta da forma `respira`), e a respiração morre um dedo acima do cotovelo; `c.vida.ombros` fica em zero enquanto o busto não virar também.
 
