@@ -2,7 +2,7 @@
 The sculpture itself says both. Each mass of the form knows the bones that carry it, so a point of the skin follows the masses it lies on, spread over a
 few centimetres (skin is not nailed to the flesh). And the masses, posed and grown together again, are the horse sculpted in that pose: where the turned skin
 departs from it (point of the shoulder, stifle, throat, flank) the difference is learnt over many moments of the three gaits, as a few shapes that the joints' angles call.
-    VENV/bin/python arte/gente/cavalo/pele.py faz PASTA [h=.0034]       -> PASTA/cavalo-estudio.npz (fine), PASTA/cavalo-pagina.npz (for a page), and the page's own cavalo-pagina.bin + .json (pagina.js opens them)
+    VENV/bin/python arte/gente/cavalo/pele.py faz PASTA [h=.0034]       -> PASTA/cavalo-estudio.npz (fine), PASTA/cavalo-pagina.npz (for a page), and the page's own cavalo-pagina.bin + .json (pagina.js opens them) and cavalo-relevo.png (relevo.py: what its triangles are too wide to say)
     VENV/bin/python arte/gente/cavalo/pele.py pagina PASTA [tmp=]       the page's alone, out of PASTA/cavalo-estudio.npz and of the sculpture kept in tmp
     VENV/bin/python arte/gente/cavalo/pele.py confere PASTA             the page's file dressed by pagina.js against the same frames dressed here
 """
@@ -250,6 +250,13 @@ def junta(pele, olhos, pelos, W, reg, F, cham, O, n):
     v = np.concatenate(V).astype(F32); f = np.concatenate(T).astype(np.int32); return dict(v=v, f=f, n=np.concatenate(N).astype(F32), c=np.concatenate(C_).astype(F32), k=np.concatenate(K).astype(F32), i=i, w=w, reg=r, F=G, O=Q, tg=tl[0], lg=tl[1], partes=np.array([p, sum(len(o['v']) for o in olhos)]), n0=barro.normais(v, f, 0).astype(F32), **{'cham%d' % j: c for j, c in enumerate(cham)})
 
 
+def _saidas(v, m):
+    """The ways out of a model; the points that a seam of the sheet parted (gemeos) take theirs together."""
+    if 'gemeos' not in m: return normais(v, m['f'])
+    if '_u' not in m: u = np.arange(len(v)); u[m['gemeos'][:, 0]] = m['gemeos'][:, 1]; m['_u'] = u, u[m['f']]
+    u, f = m['_u']; return normais(v, f)[u]
+
+
 def veste(m, R, t, ajuste=None):
     """The skin in a frame of the movement: turned by its bones, corrected by what the joints call, filled by what works. Returns a model of the studio."""
     if '_W' not in m: m['_W'] = esparsa(m['i'], m['w']); m['_g'] = [np.flatnonzero(m['reg'] == r) for r in range(6)]
@@ -258,7 +265,7 @@ def veste(m, R, t, ajuste=None):
     if ajuste is not None:
         g = m['_g'][PELO]; v[g] += SOPRO * np.einsum('k,nkj->nj', np.asarray(ajuste)[DO_AR:DO_AR + FORMAS], m['F'][g]); a = np.asarray(ajuste); p = m['partes'][0]; O = m['O'][:p]; e = m['v'][:p, 0] >= 0; ld = lambda k: np.where(e, a[k], a[k + 1]); d = O[:, 0] * (a[0] - .3) * 1.4 + O[:, 1] * a[1] + O[:, 2] * np.where(e, a[2], a[3]) + O[:, 3] * (ld(4) - .15) * 1.5 + O[:, 4] * (ld(6) - .15) * 1.5 + O[:, 5] * (ld(8) - .15) * 1.5 + O[:, 6] * (ld(10) - .15) * 1.5 + O[:, 7] * a[12] + O[:, 8] * (a[13] if len(a) > 13 else 0) + O[:, 9] * np.where(e, *[np.clip((-q[IDX['femur' + l]] - .03) / .32, 0, 1) for l in 'ED']) + O[:, 10] * np.where(e, *[np.clip((q[IDX['tibia' + l]] - .45) / .6, 0, 1) * np.clip((q[IDX['femur' + l]] + .35) / .35, 0, 1) for l in 'ED']); v[:p] += d[:, None] * m['n0'][:p]
     if '_t' not in m: m['_t'] = np.flatnonzero(np.where((m['i'] == IDX['topete1']) | (m['i'] == IDX['topete2']), m['w'], 0).sum(1) > .3)
-    T = mistura(m['_W'], R, t); V = leva(v, T); n1 = normais(V, m['f']); gira = lambda a: np.einsum('nij,nj->ni', T[:, :9].reshape(-1, 3, 3), a.astype(float)); r = dict(v=V, f=m['f'], n=nrm(n1 + gira(m['n'] - m['n0'])), c=m['c'], k=m['k']); a = m['_t']; r['n'][a] *= np.where(r['n'][a, 1:2] < 0, -1, 1); return r if 'tg' not in m else dict(r, tg=gira(m['tg']), lg=gira(m['lg']))  # (blown over the poll the forelock shows its other side: a strand is lit on the side it shows)
+    T = mistura(m['_W'], R, t); V = leva(v, T); n1 = _saidas(V, m); gira = lambda a: np.einsum('nij,nj->ni', T[:, :9].reshape(-1, 3, 3), a.astype(float)); r = dict(v=V, f=m['f'], n=nrm(n1 + gira(m['n'] - m['n0'])), c=m['c'], k=m['k']); a = m['_t']; r['n'][a] *= np.where(r['n'][a, 1:2] < 0, -1, 1); return r if 'tg' not in m else dict(r, tg=gira(m['tg']), lg=gira(m['lg']))  # (blown over the poll the forelock shows its other side: a strand is lit on the side it shows)
 
 
 def faz(pasta, h=.0034, tmp=None, pele=130000, pagina=18450):
@@ -286,25 +293,26 @@ def faz_pagina(pasta, h=.0034, tmp=None, pele=18450, olho=(40, 12)):
         for i in range(n): V = veste(b, q['R'][i], q['t'][i], q['ajuste'][i])['v']; poses.append((V, np.einsum('nij,nj->ni', mistura(b['_W'], q['R'][i], q['t'][i])[:, :9].reshape(-1, 3, 3), pag['n'])))
     a = np.sort(pag['f'], 1); pag = C.arestas_do_fino(pag, est, M, poses); fala('edges turned: %d triangles are others' % (len(np.unique(np.concatenate([a, np.sort(pag['f'], 1)]), axis=0)) - len(a)))
     f2, cham = pontes_da_pagina(pag['v'], pag['f'], w, r2, f2, cham, tmp); pag = C.luz_do_fino(pag, est, M); fala('its corrections and its light'); pelos = [C.de_pelo(q) for q in C.pelos(c, M, m=4, so=7, q=3)]; fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pelos])
-    b = junta(pag, C.globos(M, 24), pelos, w, r2, f2, cham, o2, 4); b['fita'] = np.concatenate([q['fita'] for q in pelos]).astype(F32); assert len(b['f']) <= 30000, len(b['f']); np.savez_compressed(os.path.join(pasta, 'cavalo-pagina.npz'), **b); escreve_pagina(pasta, b); fala('the page\'s model: %d points, %d triangles' % (len(b['v']), len(b['f'])))
+    b = junta(pag, C.globos(M, 24), pelos, w, r2, f2, cham, o2, 4); b['fita'] = np.concatenate([q['fita'] for q in pelos]).astype(F32); assert len(b['f']) <= 30000, len(b['f']); np.savez_compressed(os.path.join(pasta, 'cavalo-pagina.npz'), **b); escreve_pagina(pasta, b); fala('the page\'s model: %d points, %d triangles' % (len(b['v']), len(b['f']))); import relevo; relevo.faz(pasta, tmp, h=h)
 
 
 LARGA = .051
 def escreve_pagina(pasta, m):
     """The page's file: a .bin of plain arrays, and a .json that says of each where it begins, of what kind its numbers are and how many of them make one (um)."""
     def inteiros(nome, a, um, t): q = np.round(np.asarray(a, float) * (um or 1)); lim = np.iinfo(t); assert q.min() >= lim.min and q.max() <= lim.max, '%s does not fit in %s: %g to %g' % (nome, t, q.min(), q.max()); return q.astype(t)  # (it was clipped in silence: the belly, drawn up four centimetres, stopped at three and a quarter)
-    partes = [('v', m['v'], 12000, '<i2', 'where, metres'), ('n', m['n'], 127, 'i1', 'the way out'), ('c', m['c'], 255, 'u1', 'colour'), ('k', m['k'], 255, 'u1', 'how rough; a fifth or less is water'), ('tg', m['tg'], 127, 'i1', 'the way the hair runs (nothing on the skin)'), ('i', m['i'], 0, 'u1', 'the four bones that carry it'), ('w', m['w'], 65535, '<u2', 'how much each (divide by their sum)'), ('reg', m['reg'], 0, 'u1', 'region of the corrections (5: hair, whose six shapes are called by ajuste 14 to 19, four times; 255: none)'),
-              ('F', m['F'].reshape(len(m['v']), -1), 400000, '<i2', 'metres: %d shapes' % FORMAS), ('O', m['O'], 500000, '<i2', 'metres: the works, along the normal (pisca: ajuste[2] at the left, x >= 0, ajuste[3] at the right); the last two are called by the thigh and the shin (their turns on their fathers, radians): nadega clamp((-femur - .03) / .32); corvejao clamp((tibia - .45) / .6) * clamp((femur + .35) / .35)'), ('f', m['f'], 0, '<u2', 'triangles'), ('fita', m['fita'] * (.5, 1, 1, 1 / LARGA) + (.5, 0, 0, 0), 255, 'u1', 'the hair only (the last points): across its ribbon, along it from the root, a number of the ribbon\'s own, its half breadth (one: %g m; nothing: it is no ribbon)' % LARGA)]
+    tg = m['tg'].copy(); pl = m.get('pelame', tg[:0]); tg[:len(pl)] = pl  # (in the model the coat's way has a name of its own: the studio lights as hair whatever has a tg)
+    partes = [('v', m['v'], 12000, '<i2', 'where, metres'), ('n', m['n'], 127, 'i1', 'the way out'), ('c', m['c'], 255, 'u1', 'colour'), ('k', m['k'], 255, 'u1', 'how rough; a fifth or less is water'), ('tg', tg, 127, 'i1', 'the way the hair runs; on the skin, the way its coat does (relevo.py)'), ('i', m['i'], 0, 'u1', 'the four bones that carry it'), ('w', m['w'], 65535, '<u2', 'how much each (divide by their sum)'), ('reg', m['reg'], 0, 'u1', 'region of the corrections (5: hair, whose six shapes are called by ajuste 14 to 19, four times; 255: none)'),
+              ('F', m['F'].reshape(len(m['v']), -1), 400000, '<i2', 'metres: %d shapes' % FORMAS), ('O', m['O'], 500000, '<i2', 'metres: the works, along the normal (pisca: ajuste[2] at the left, x >= 0, ajuste[3] at the right); the last two are called by the thigh and the shin (their turns on their fathers, radians): nadega clamp((-femur - .03) / .32); corvejao clamp((tibia - .45) / .6) * clamp((femur + .35) / .35)'), ('f', m['f'], 0, '<u2', 'triangles'), ('fita', m['fita'] * (.5, 1, 1, 1 / LARGA) + (.5, 0, 0, 0), 255, 'u1', 'the hair only (the last points): across its ribbon, along it from the root, a number of the ribbon\'s own, its half breadth (one: %g m; .004 or less: a hair by itself, a lash)' % LARGA)] + ([('uv', m['uv'], 65535, '<u2', 'its place on the sheet of cavalo-relevo.png, the first row at 0 (relevo.py; the skin only)'), ('gemeos', m['gemeos'], 0, '<u2', 'a point that a seam of the sheet parted, and the one it was: their ways out are worked out together')] if 'uv' in m else [])
     o, B, j = 0, [], dict(pontos=len(m['v']), triangulos=len(m['f']), ossos=NOMES, regioes=[bs for _, bs in REGIOES], chamadas=[m['cham%d' % r].round(5).tolist() for r in range(5)], obras=OBRA, pelo=dict(regiao=PELO, ajuste=DO_AR, vezes=SOPRO), listas={})
     for n, a, um, t, que in partes: a = np.ascontiguousarray(inteiros(n, a, um, t)); b = a.tobytes(); b += b'\0' * (-len(b) % 4); j['listas'][n] = dict(inicio=o, por=int(a.size // len(a)), quantos=len(a), tipo={'<i2': 'i16', 'i1': 'i8', 'u1': 'u8', '<u2': 'u16'}[t], um=um, que=que); o += len(b); B.append(b)
     open(os.path.join(pasta, 'cavalo-pagina.bin'), 'wb').write(b''.join(B)); json.dump(j, open(os.path.join(pasta, 'cavalo-pagina.json'), 'w'), separators=(',', ':'))
 
 
 def confere(pasta, tmp=None):
-    """The page's file, opened and dressed by pagina.js, against the same frames dressed here: they may differ by what the whole numbers round off, less than a millimetre."""
+    """The page's file, opened and dressed by pagina.js, against the same frames dressed here: they may differ by what the whole numbers round off, less than a millimetre. And the two sides of a seam of the sheet stay in one place, to the last bit."""
     tmp = tmp or pasta; m = abre(os.path.join(pasta, 'cavalo-pagina.npz')); mau = 0
     for v, n, fps in ((0, 4, 3), (1.7, 5, 6), (3.6, 5, 9), (11, 5, 12)):
-        a = os.path.join(tmp, 'confere.f32'); q = quadros(a, v=v, n=n, fps=fps); fala = subprocess.run(['node', os.path.join(AQUI, 'pagina.js'), pasta, a, a + '.v'], check=True, capture_output=True, text=True).stdout.strip(); J = np.fromfile(a + '.v', F32).reshape(n, -1, 3); d = max(np.linalg.norm(veste(m, q['R'][i], q['t'][i], q['ajuste'][i])['v'] - J[i], axis=1).max() for i in range(n)); mau += d > .001; print('%4.1f m/s: greatest difference %.2f mm; %s%s' % (v, d * 1e3, fala, '   <<' if d > .001 else ''))
+        a = os.path.join(tmp, 'confere.f32'); q = quadros(a, v=v, n=n, fps=fps); fala = subprocess.run(['node', os.path.join(AQUI, 'pagina.js'), pasta, a, a + '.v'], check=True, capture_output=True, text=True).stdout.strip(); J = np.fromfile(a + '.v', F32).reshape(n, -1, 3); d = max(np.linalg.norm(veste(m, q['R'][i], q['t'][i], q['ajuste'][i])['v'] - J[i], axis=1).max() for i in range(n)); g = m.get('gemeos', np.zeros((0, 2), int)); s = float(np.abs(J[:, g[:, 0]] - J[:, g[:, 1]]).max(initial=0)); mau += d > .001 or s > 0; print('%4.1f m/s: greatest difference %.2f mm; the seams open by %g mm; %s%s' % (v, d * 1e3, s * 1e3, fala, '   <<' if d > .001 or s > 0 else ''))
     return mau
 
 

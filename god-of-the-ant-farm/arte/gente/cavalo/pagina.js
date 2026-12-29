@@ -1,7 +1,8 @@
 /* pagina: the horse's skin where there is no Python — it opens cavalo-pagina.json and .bin (pele.py writes them) and dresses the bones of passo.js with it, on the processor. No library, no DOM, no memory made per frame.
      const m = peleCavalo.abre(json, arrayBuffer), V = new Float32Array(3 * m.n), N = new Float32Array(3 * m.n), T = new Float32Array(3 * m.n);      m.f its triangles (u16), m.c its colours (0..1), m.k how rough (a fifth or less: water)
      m.fita (4 a point) and FIO (GLSL): a page's hair is few broad ribbons; with these its shader draws in each the hairs it stands for, and lets the light through between them
-     each frame: passoCavalo.anda(s, metresASecond, dt); peleCavalo.veste(m, s, passoCavalo.PAI, V, N, T);      V the places, N the ways out, T the way each hair runs (nothing where there is no hair)
+     m.uv (2 a point) and RELEVO (GLSL): the skin's sheet, cavalo-relevo.png — how the fine skin turns the light at each place, and how much of the sky it sees; it goes with T, that on the skin is the way the coat runs
+     each frame: passoCavalo.anda(s, metresASecond, dt); peleCavalo.veste(m, s, passoCavalo.PAI, V, N, T);      V the places, N the ways out, T the way each hair runs (on the skin, the coat's; nothing on the eyes)
      node arte/gente/cavalo/pagina.js PASTA QUADROS.f32 SAIDA.f32      the frames that juiz.js wrote, dressed here: pele.py confere holds them against its own */
 (function (raiz, faz) { if (typeof module === 'object' && module.exports) module.exports = faz(); else (raiz.GENTE = raiz.GENTE || {}).peleCavalo = faz(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -16,15 +17,16 @@
     m.pele = 0; while (m.pele < n && m.reg[m.pele] !== 255) m.pele++;  // (the skin comes first: eyes and hair take no correction)
     m.regioes = j.regioes.map((bs, r) => ({ b: bs.map(a => m.I[a]), G: Float64Array.from(j.chamadas[r].flat()) })); m.obras = j.obras; m.nf = m.F.length / n / 3; m.no = m.O.length / n; m.pelo = j.pelo; m.ch = new Float64Array(6 * m.nf); m.ob = new Float64Array(2 * m.no); m.q = new Float64Array(72); m.M = new Float64Array(12); m.n0 = saidas(m); return m;
   }
-  /** The ways out of the bare form (by the angles of the faces): the works push along these. */
+  /** The ways out of the bare form (by the angles of the faces): the works push along these. What a seam of the sheet parted counts as one point, or the two sides would be pushed two ways and the skin would open. */
   function saidas(m) {
-    const N = new Float64Array(3 * m.n), v = m.v, f = m.f, e = new Float64Array(9), l = [0, 0, 0];
+    const g = m.gemeos || [], u = Uint16Array.from({ length: m.n }, (_, p) => p); for (let k = 0; k < g.length; k += 2) u[g[k]] = g[k + 1];
+    const N = new Float64Array(3 * m.n), v = m.v, f = m.f.map(p => u[p]), e = new Float64Array(9), l = [0, 0, 0];
     for (let t = 0; t < f.length; t += 3) {
       for (let k = 0; k < 3; k++) { const a = f[t + k] * 3, b = f[t + (k + 1) % 3] * 3; let s = 0; for (let x = 0; x < 3; x++) { e[k * 3 + x] = v[b + x] - v[a + x]; s += e[k * 3 + x] ** 2; } l[k] = sqrt(s) || 1e-12; for (let x = 0; x < 3; x++) e[k * 3 + x] /= l[k]; }
       let nx = e[1] * e[5] - e[2] * e[4], ny = e[2] * e[3] - e[0] * e[5], nz = e[0] * e[4] - e[1] * e[3]; const s = sqrt(nx * nx + ny * ny + nz * nz) || 1e-12; nx /= s; ny /= s; nz /= s;
       for (let k = 0; k < 3; k++) { const p = (k + 2) % 3, a = acos(max(-1, min(1, -(e[k * 3] * e[p * 3] + e[k * 3 + 1] * e[p * 3 + 1] + e[k * 3 + 2] * e[p * 3 + 2])))), i = f[t + k] * 3; N[i] += nx * a; N[i + 1] += ny * a; N[i + 2] += nz * a; }
     }
-    for (let p = 0; p < N.length; p += 3) { const s = sqrt(N[p] ** 2 + N[p + 1] ** 2 + N[p + 2] ** 2) || 1; N[p] /= s; N[p + 1] /= s; N[p + 2] /= s; } return Float32Array.from(N);
+    for (let p = 0; p < N.length; p += 3) { const s = sqrt(N[p] ** 2 + N[p + 1] ** 2 + N[p + 2] ** 2) || 1; N[p] /= s; N[p + 1] /= s; N[p + 2] /= s; } for (let k = 0; k < g.length; k += 2) N.copyWithin(3 * g[k], 3 * g[k + 1], 3 * g[k + 1] + 3); return Float32Array.from(N);
   }
 
   /** One frame: s of passo.js (s.R the 72 turns, by rows; s.t the 72 shifts; s.ajuste the works), into V, N and T. PAI: the fathers. */
@@ -66,7 +68,16 @@ vec3 fiosDaFita(vec4 q) {
 }
 `;
 
-  return { abre, veste, FIO };
+  /** GLSL (ES 3.00): the fine skin's own light on a page's triangle. folha: cavalo-relevo.png, as it is (no flip, no colour space), with mipmaps; n, t: the way out and the way the coat runs there, as veste leaves them (between the points of a triangle they need not be whole). Returns the way out with its bones and veins, and how much of the sky the place sees (what light comes from all round is worth that much there). */
+  const RELEVO = `
+vec4 relevoDaPele(sampler2D folha, vec2 uv, vec3 n, vec3 t) {
+  vec3 m = texture(folha, uv).xyz; vec2 d = (m.xy * 255. - 128.) / 127.;
+  n = normalize(n); t -= n * dot(n, t); t /= max(length(t), 1e-4);
+  return vec4(normalize(n * sqrt(max(1. - dot(d, d), .04)) + t * d.x + cross(n, t) * d.y), m.z);
+}
+`;
+
+  return { abre, veste, FIO, RELEVO };
 });
 if (typeof require === 'function' && require.main === module) {
   const fs = require('fs'), path = require('path'), P = require('./passo.js'), S = module.exports, [pasta, quadros, saida] = process.argv.slice(2), le = a => { const b = fs.readFileSync(a); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };

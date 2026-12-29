@@ -3,7 +3,7 @@
 <style>html,body{margin:0;height:100%;background:#2b2d31;overflow:hidden;font:15px/1.3 system-ui,sans-serif;color:#e8e2d8;-webkit-user-select:none;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}button{min-width:72px;min-height:44px;border:1px solid #8a8276;border-radius:22px;background:#2b2d31cc;color:inherit;font:inherit;padding:0 14px}button[aria-pressed=true]{background:#d8cbb6;color:#22201c;border-color:#d8cbb6}
 #n{position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top));opacity:.75;font-size:13px}</style></head><body><canvas id="q"></canvas><div id="n"></div><nav><button data-v="0">parado</button><button data-v="1.7">passo</button><button data-v="3.6">trote</button><button data-v="11">galope</button></nav>
-<script>/*PASSO*/</script><script>/*PAGINA*/</script><script>const J=/*JSON*/0,B64="/*BIN*/";</script>
+<script>/*PASSO*/</script><script>/*PAGINA*/</script><script>const J=/*JSON*/0,B64="/*BIN*/",R64="/*RELEVO*/";</script>
 <script>
 (function () {
   'use strict';
@@ -13,24 +13,25 @@ nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom)
 
   const amostras = g.getParameter(g.SAMPLES);
 
-  // ---- the shaders. The places of what a point carries are the same in all of them: p where, n the way out, c colour, k how rough, t the way the hair runs, q where in its ribbon (fita)
-  const faz = (v, f) => { const p = g.createProgram(); for (const [t, x] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(t); g.shaderSource(h, '#version 300 es\nprecision highp float;\n' + x); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); } ['p', 'n', 'c', 'k', 't', 'q'].forEach((a, i) => g.bindAttribLocation(p, i, a)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); return new Proxy({}, { get: (o, a) => a === 'p' ? p : (o[a] || (o[a] = { l: g.getUniformLocation(p, a) })).l }); };
+  // ---- the shaders. The places of what a point carries are the same in all of them: p where, n the way out, c colour, k how rough, t the way the hair runs, q where in its ribbon (fita), u where on the sheet of the relief
+  const faz = (v, f) => { const p = g.createProgram(); for (const [t, x] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(t); g.shaderSource(h, '#version 300 es\nprecision highp float;\n' + x); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); } ['p', 'n', 'c', 'k', 't', 'q', 'u'].forEach((a, i) => g.bindAttribLocation(p, i, a)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); return new Proxy({}, { get: (o, a) => a === 'p' ? p : (o[a] || (o[a] = { l: g.getUniformLocation(p, a) })).l }); };
   const LUZ = `uniform highp sampler2DShadow somb; uniform mat4 L; uniform vec3 key;
 float sombra(vec3 x, vec3 n) { vec4 a = L * vec4(x + n * .012, 1.); vec3 c = a.xyz / a.w * .5 + .5; if (c.z > 1.) return 1.; float r = 0.; for (int i = 0; i < 12; i++) { float a = float(i) * 2.4, d = sqrt(float(i) + .5) * .00085; r += texture(somb, vec3(c.xy + vec2(cos(a), sin(a)) * d, c.z - .0016)); } return r / 12.; }
 vec3 tom(vec3 c) { c = max(c, 0.); c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); return pow(c, vec3(1. / 2.2)); }
 vec3 longe(float y) { return mix(vec3(.17, .175, .19), vec3(.37, .385, .41), smoothstep(-1., 1., y)); }`;
   // the body: first the wet things (the eyes, a fifth or less rough), then the hair, lit along its strands, last the clay of the skin
-  const corpo = faz(`in vec3 p, n, c, t; in float k; in vec4 q; uniform mat4 M; out vec3 x, nn, cc, tt; out float kk; out vec4 qq; void main() { x = p; nn = n; cc = c; kk = k; tt = t; qq = q; gl_Position = M * vec4(p, 1.); }`, `in vec3 x, nn, cc, tt; in float kk; in vec4 qq; uniform vec3 olho; uniform float corta; out vec4 o;
+  const corpo = faz(`in vec3 p, n, c, t; in float k; in vec4 q; in vec2 u; uniform mat4 M; centroid out vec3 x, nn, cc, tt; centroid out float kk; centroid out vec4 qq; centroid out vec2 uu; void main() { x = p; nn = n; cc = c; kk = k; tt = t; qq = q; uu = u; gl_Position = M * vec4(p, 1.); }`, `centroid in vec3 x, nn, cc, tt; centroid in float kk; centroid in vec4 qq; centroid in vec2 uu; uniform sampler2D folha; uniform vec3 olho; uniform float corta; out vec4 o;
 ${LUZ}
 ${S.FIO}
+${S.RELEVO}
 void main() {
-  vec3 v = normalize(olho - x), n = normalize(nn); bool fio = dot(tt, tt) > .2; if (dot(n, v) < 0. && (fio || !gl_FrontFacing)) n = -n;
-  float s = sombra(x, n), nl = dot(n, key), ao = clamp(.62 + .38 * smoothstep(.05, .9, x.y), 0., 1.); vec3 sol = vec3(1.0, .93, .84) * .92, ceu = mix(vec3(.075, .068, .060), vec3(.17, .19, .225), n.y * .5 + .5), h = normalize(key + v), c = cc;
+  vec3 v = normalize(olho - x), n = normalize(nn); bool fio = qq.w > .001, pele = !fio && kk > .2; vec4 fina = relevoDaPele(folha, uu, nn, tt); if (pele) n = fina.xyz; if (dot(n, v) < 0. && (fio || !gl_FrontFacing)) n = -n;
+  float s = sombra(x, n), nl = dot(n, key), ao = clamp(.62 + .38 * smoothstep(.05, .9, x.y), 0., 1.) * (pele ? fina.w : 1.); vec3 sol = vec3(1.0, .93, .84) * .92, ceu = mix(vec3(.075, .068, .060), vec3(.17, .19, .225), n.y * .5 + .5), h = normalize(key + v), c = cc;
   if (kk <= .2) { vec3 r = reflect(-v, n); float f = .03 + .97 * pow(1. - max(dot(n, v), 0.), 5.), jan = smoothstep(.985, .992, dot(r, key)); o = vec4(tom(c * (ceu + sol * max(nl, 0.) * .5) * .8 + f * mix(vec3(.10, .09, .08), vec3(.55, .62, .74), smoothstep(-.1, .35, r.y)) * 1.6 + jan * 3.), 1.); return; }
   if (fio) {
     vec3 q = fiosDaFita(qq); if (q.x < corta) discard; vec3 t = normalize(tt), B = normalize(cross(n, t)); n = normalize(n + B * q.z * .5); nl = dot(n, key); t = normalize(t + B * (q.y - .5) * .36); c *= .66 + .68 * q.y;
     float tl = dot(t, key), th = dot(t, h), d = sqrt(max(0., 1. - tl * tl)) * (.45 + .55 * max(nl, 0.)), e = sqrt(max(0., 1. - th * th)); o = vec4(tom(c * (ceu * ao + sol * d * s * .75) + sol * s * .05 * pow(e, 60.) + c * sol * s * .28 * pow(e, 14.)), q.x); return; }
-  float d = max(nl, 0.) * s, borda = pow(1. - max(dot(n, v), 0.), 3.) * max(dot(n, normalize(vec3(-key.x, .35, -key.z))), 0.); o = vec4(tom(c * (ceu * ao + sol * d) + vec3(.55, .66, .82) * borda * .30 + sol * d * .05 * pow(max(dot(n, h), 0.), 18.)), 1.); }`);
+  float d = max(nl, 0.) * s * clamp(nl + 2. * fina.w * fina.w - .6, 0., 1.), borda = pow(1. - max(dot(n, v), 0.), 3.) * max(dot(n, normalize(vec3(-key.x, .35, -key.z))), 0.); o = vec4(tom(c * (ceu * ao + sol * d) + vec3(.55, .66, .82) * borda * fina.w * .30 + sol * d * .05 * pow(max(dot(n, h), 0.), 18.)), 1.); }`);
   // its shadow: the hair's ends where the hair ends
   const sombra = faz(`in vec3 p; in vec4 q; uniform mat4 M; out vec4 qq; void main() { qq = q; gl_Position = M * vec4(p, 1.); }`, `in vec4 qq;
 ${S.FIO}
@@ -47,10 +48,16 @@ void main() { o = vec4(longe(x.y), 1.); }`);
 
   // ---- what is drawn: the horse (its places, ways out and hair's ways are new at each frame), the ground, the wall
   const cria = (d, n, i, vivo) => { const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, d, vivo ? g.DYNAMIC_DRAW : g.STATIC_DRAW); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 0, 0); return b; };
-  const VC = g.createVertexArray(); g.bindVertexArray(VC); const vivos = [[cria(V, 3, 0, 1), V], [cria(N, 3, 1, 1), N], [cria(T, 3, 4, 1), T]]; cria(m.c, 3, 2); cria(m.k, 1, 3); cria(m.fita, 4, 5); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.f, g.STATIC_DRAW);
+  const VC = g.createVertexArray(); g.bindVertexArray(VC); const vivos = [[cria(V, 3, 0, 1), V], [cria(N, 3, 1, 1), N], [cria(T, 3, 4, 1), T]]; cria(m.c, 3, 2); cria(m.k, 1, 3); cria(m.fita, 4, 5); if (m.uv) cria(m.uv, 2, 6); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.f, g.STATIC_DRAW);
   const VG = g.createVertexArray(); g.bindVertexArray(VG); { const q = [], n = 40, x = i => (i / n * 2 - 1) * 9; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) q.push(x(i), 0, x(j), x(i), 0, x(j + 1), x(i + 1), 0, x(j), x(i + 1), 0, x(j), x(i), 0, x(j + 1), x(i + 1), 0, x(j + 1)); cria(new Float32Array(q), 3, 0); VG.n = q.length / 3; }
   const VT = g.createVertexArray(); g.bindVertexArray(VT); cria(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3, 0);
   const R = 2048, tz = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tz); g.texImage2D(g.TEXTURE_2D, 0, g.DEPTH_COMPONENT24, R, R, 0, g.DEPTH_COMPONENT, g.UNSIGNED_INT, null); for (const [a, b] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_COMPARE_MODE, g.COMPARE_REF_TO_TEXTURE], [g.TEXTURE_COMPARE_FUNC, g.LEQUAL]]) g.texParameteri(g.TEXTURE_2D, a, b);
+  const pelo = m.f.findIndex(p => m.fita[4 * p + 3] > 0);  // (where the hair's triangles begin: the skin and the eyes come before)
+  const traca = (de, ate) => g.drawElements(g.TRIANGLES, ate - de, g.UNSIGNED_SHORT, 2 * de);
+  // the sheet of the skin's relief: until it is open (or where the model has none) a place turns nothing and sees the whole sky
+  const tr = g.createTexture(), poe = im => { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, tr); g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE); if (im) { g.texImage2D(g.TEXTURE_2D, 0, g.RGB8, g.RGB, g.UNSIGNED_BYTE, im); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); const a = g.getExtension('EXT_texture_filter_anisotropic'); if (a) g.texParameteri(g.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); } else { g.texImage2D(g.TEXTURE_2D, 0, g.RGB8, 1, 1, 0, g.RGB, g.UNSIGNED_BYTE, new Uint8Array([128, 128, 255])); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); } g.activeTexture(g.TEXTURE0); };
+  poe(null); const folha = new Image(); let aberta = !m.uv || R64.length < 99; if (!aberta) { folha.onload = () => { poe(folha); aberta = true; }; folha.src = 'data:image/png;base64,' + R64; }
+
   const fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, tz, 0); g.drawBuffers([g.NONE]); g.readBuffer(g.NONE);
 
   // ---- the eye that looks, and the lamp's
@@ -68,12 +75,14 @@ void main() { o = vec4(longe(x.y), 1.); }`);
     g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, q.width, q.height); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(parede.p); g.bindVertexArray(VT); g.depthMask(false); g.drawArrays(g.TRIANGLES, 0, 3); g.depthMask(true);
     const a = E.giro * Math.PI / 180, e = E.alto * Math.PI / 180, fov = 26 * Math.PI / 180, asp = w / h, D = E.longe * 1.42 / Math.tan(fov / 2) / Math.min(1, asp / 1.40), olho = [E.alvo[0] + Math.sin(a) * Math.cos(e) * D, E.alvo[1] + Math.sin(e) * D, E.alvo[2] + Math.cos(a) * Math.cos(e) * D], M = vezes(persp(fov, asp, .1, 60), olha(olho, E.alvo));
     for (const [p, va] of [[corpo, VC], [chao, VG]]) {
-      g.useProgram(p.p); g.uniformMatrix4fv(p.M, false, M); g.uniformMatrix4fv(p.L, false, LM); g.uniform3fv(p.key, key); g.uniform1i(p.somb, 0); g.bindVertexArray(va);
-      if (p === corpo) { g.uniform3fv(p.olho, olho); g.uniform1f(p.corta, amostras > 1 ? .03 : .5); g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); g.drawElements(g.TRIANGLES, m.f.length, g.UNSIGNED_SHORT, 0); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); }  // (the hair's alpha is how many of the pixel's samples it covers — where a pixel has only one, a hair takes it or leaves it; both sides are drawn)
+      g.useProgram(p.p); g.uniformMatrix4fv(p.M, false, M); g.uniformMatrix4fv(p.L, false, LM); g.uniform3fv(p.key, key); g.uniform1i(p.somb, 0); g.uniform1i(p.folha, 1); g.bindVertexArray(va);
+      if (p === corpo) { g.uniform3fv(p.olho, olho); g.uniform1f(p.corta, amostras > 1 ? .03 : .5);
+        g.enable(g.CULL_FACE); g.cullFace(g.BACK); traca(0, pelo); g.cullFace(g.FRONT); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(1, 1); traca(0, pelo); g.disable(g.POLYGON_OFFSET_FILL); g.disable(g.CULL_FACE);  // (the skin's near side, and then what its far side shows in a fold, pushed a little away: on the outline the two are at one depth, and the far one came through in black dots)
+        g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); traca(pelo, m.f.length); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); }  // (the hair, both sides at once: its alpha is how many of the pixel's samples it covers — where a pixel has only one, a hair takes it or leaves it)
       else { g.uniform1f(p.anda, s.w % 512); g.uniform1f(p.alta, q.height); g.drawArrays(g.TRIANGLES, 0, VG.n); }
     } E.quadros++;
   }
-  E.quadro = quadro; E.erro = () => g.getError(); let antes = 0; const roda = t => { if (E.solto) { quadro(Math.min(.1, (t - antes) / 1000 || .016)); antes = t; if (E.n >= 90) { document.getElementById('n').textContent = m.f.length / 3 + ' triângulos; ' + (E.cpu / E.n).toFixed(1) + ' ms o quadro'; E.cpu = E.n = 0; } } requestAnimationFrame(roda); }; requestAnimationFrame(roda);
+  E.quadro = quadro; E.erro = () => g.getError(); E.pronto = () => aberta && E.quadros > 0; let antes = 0; const roda = t => { if (E.solto) { quadro(Math.min(.1, (t - antes) / 1000 || .016)); antes = t; if (E.n >= 90) { document.getElementById('n').textContent = m.f.length / 3 + ' triângulos; ' + (E.cpu / E.n).toFixed(1) + ' ms o quadro'; E.cpu = E.n = 0; } } requestAnimationFrame(roda); }; requestAnimationFrame(roda);
 
   // ---- the hands
   const bt = [...document.querySelectorAll('button')], marca = () => bt.forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === E.v)); bt.forEach(b => b.onclick = () => { E.v = +b.dataset.v; marca(); }); marca();

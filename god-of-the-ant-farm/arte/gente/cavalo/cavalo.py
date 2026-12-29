@@ -599,6 +599,20 @@ def _parede(o, M):
     return vai, volta, fora
 
 
+def _cascos_de_novo(m, M, K=28, alto=.024):
+    """A page's hooves, laid by hand: the wall in bands of K places round, straight on its own surface, and a plate where it treads. The collapse had bitten pieces out of the line on the ground, and spent on the sole, which nobody sees, more than on the wall. alto: how high above the ground they are sewn to the net that is there."""
+    X = {a: np.array(m[a], float) for a in ('v', 'n', 'c', 'k') if m.get(a) is not None}; f = np.asarray(m['f'])
+    for o in CASCOS:
+        vai, volta, fora = _parede(o, M); R = M[o][0]; q = np.linspace(-math.pi, math.pi, 721); p = volta(q, 0 * q, 0 * q); s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; g = np.interp(np.arange(K) / K * s[-1], s, q)
+        def mede(v): _, y, _, b = vai(v); return np.where(b, y, 9.), np.tile(R[:, 1], (len(v), 1))
+        v, f, (a, b, u) = _no_anel(X['v'], f, X['n'], mede, alto, 1); X['v'] = v; X = {k: np.concatenate([x, x[a] + (x[b] - x[a]) * (u[:, None] if x.ndim == 2 else u)]) for k, x in X.items()}; i, f = np.unique(f, return_inverse=True); f = f.reshape(-1, 3); X = {k: x[i] for k, x in X.items()}; N = len(X['v'])
+        L = [l for l in _lacos(f) if np.abs(mede(X['v'][l])[0] - alto).max() < .004]; assert len(L) == 1, 'the ring about the hoof is not one ring: %s' % [len(l) for l in L]
+        h = g[::2] + (g[1] - g[0]) / 2; um = np.ones(K); faixa = [volta(g, y * um, 0 * um) for y in (0, .0045, .014)]; sola = [volta(h, .0015 + 0 * h, -.011 + 0 * h), volta(h[:1] * 0, h[:1] * 0 + .004, h[:1] * 0 - .06)]; V = np.concatenate(faixa + sola); w = np.concatenate([fora(g, y * um) for y in (0, .0045, .014)] + [np.tile(-R[:, 1], (K // 2 + 1, 1))]); k = np.arange(K); d = (k + 1) % K; F = [np.stack(t, 1) for r in (0, K) for t in ((r + k, r + d, r + K + d), (r + k, r + K + d, r + K + k))]; j = k // 2; e = (j + 1) % (K // 2); par = k % 2 == 0; S = 3 * K
+        F += [np.stack([k, S + j, d], 1), np.stack([d, S + j, S + e], 1)[~par], np.stack([S + np.arange(K // 2), np.full(K // 2, S + K // 2), S + (np.arange(K // 2) + 1) % (K // 2)], 1)]; F = np.concatenate(F); x = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); vira = (x * w[F].sum(1)).sum(1) < 0; assert vira.all() or not vira.any(), 'the hoof is laid inside out in part'; F = F[:, ::-1] if vira[0] else F; novo = dict(v=V, n=w, c=np.tile(X['c'][L[0]].mean(0), (len(V), 1)), k=np.full(len(V), .55)); X = {a: np.concatenate([x, novo[a]]) for a, x in X.items()}
+        B = [l for l in _lacos(F) if vai(V[l])[1].min() > .010]; assert len(B) == 1, len(B); f = np.concatenate([f, F + N, _cose(X['v'], L[0], [N + a for a in B[0]])])
+    return dict(m, f=f.astype(np.int32), **X)
+
+
 def _casco(m, M, corta=True):
     """The hooves: the wall meets the ground in one clean line, where the net left a saw of two millimetres. What lies about that line goes to the wall, to the ground, or (what stands between them) to the line itself; corta: with the triangles there, and those of the coronet, cut twice as small first."""
     from scipy.spatial import cKDTree; v, f, n = np.array(m['v'], float), np.asarray(m['f']), np.array(m['n'], float); velho = v.copy(); pes = [_parede(o, M) for o in CASCOS]
@@ -624,6 +638,7 @@ def alisa(m, M, n=10, fina=None, olho=None, roda=0):
     for _ in range(12): v += (np.stack([np.bincount(a, v[b, k], len(v)) for k in range(3)], 1) / g - v) * no * .8
     g2 = barro.normais(v, f); torto |= (no[:, 0] > 0) & ((g2 * m['n']).sum(1) < .93); v = _desvira(v, f, m['n']); n = _concorda(np.where((w > 0) & ~torto[:, None], g2, m['n']), a, b); m = dict(m, v=v, f=f, n=n)
     if fina == 'corta' or olho: m = _palpebra_fina(m, M, olho, roda=roda)
+    if olho: m = _cascos_de_novo(m, M)
     if fina: m = _beira_fina(m, M, fina == 'corta')
     return _casco(m, M, fina == 'corta')
 
