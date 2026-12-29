@@ -158,7 +158,7 @@
     // it is (kind, chama) and its light (luz) the G.Luz3D.LAMPS's, D-1012)
     const D = G.Dentro3D && G.Dentro3D.fontes ? G.Dentro3D.fontes(b) : null;
     if (D) for (const f of D) { let lv = p.levels[0].lv, ly = -1e9; for (const l of p.levels) if (l.y <= f.y + 0.05 && l.y > ly) { ly = l.y; lv = l.lv; }
-      out.push({ x: f.x, y: f.y, z: f.z, lv, forca: f.forca, raio: f.raio || 5, cor: f.cor || LAMP, tremor: f.tremor || 0.05, why: f.why || 'decoracao', kind: f.kind || 'lamparina', id: f.id !== undefined ? f.id : 'd' + out.length, fire: 0, chama: f.chama || 0, luz: f.luz || f.kind || 'lamparina', modelo: f.modelo || '', queda: (LAMPS[f.luz] || {}).queda || 0, real: (LAMPS[f.luz] || {}).real || 0 }); }
+      out.push({ x: f.x, y: f.y, z: f.z, lv, forca: f.forca, raio: f.raio || 5, cor: f.cor || LAMP, tremor: f.tremor || 0.05, why: f.why || 'decoracao', kind: f.kind || 'lamparina', id: f.id !== undefined ? f.id : 'd' + out.length, fire: 0, chama: f.chama || 0, luz: f.luz || f.kind || 'lamparina', modelo: f.modelo || '', queda: (LAMPS[f.luz] || {}).queda || 0, real: (LAMPS[f.luz] || {}).real || 0, fora: f.fora || null, alto: f.alto || 0 }); }
     return out;
   };
   // (what the volume depends on: the sources lit — each with all the bake reads of it: where it is, its strength, its reach, its colour and

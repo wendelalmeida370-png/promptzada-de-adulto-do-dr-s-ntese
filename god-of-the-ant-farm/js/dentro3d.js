@@ -879,7 +879,7 @@
   // (a household's lamp off the walls: in an empty hollow of them — its flame a finger inside the room, for its light —, else at an end of the chest)
   function pousada(ctx, lv, k, m, o) {
     const s = ctx.S.find(z => z.k === 'prateleira' && z.it.kind === 'nicho' && z.lv === lv && !ctx.out.some(t => t.it === z.it.id));
-    if (s) { const P = frame(s.it)(0, s.it.d / 2 - m.d / 2 + 0.035); return !!ctx.put(k, P[0], s.y, P[1], s.it.ry || 0, Object.assign({ lv, on: 'prateleira', it: s.it.id, key: `${s.it.id}/luz`, why: o.why, c: o.c }, o.o)); }
+    if (s) { const P = frame(s.it)(0, s.it.d / 2 - m.d / 2 + 0.035); return !!ctx.put(k, P[0], s.y, P[1], s.it.ry || 0, Object.assign({ lv, on: 'prateleira', it: s.it.id, key: `${s.it.id}/luz`, why: o.why, c: o.c, adiante: 0.2 }, o.o)); }
     const a = ctx.S.find(z => z.k === 'tampo' && z.it.kind === 'arca' && z.lv === lv);
     return !!a && scatter(ctx, a, [{ k, key: 'luz', why: o.why, ry: 0, at: [(hv(ctx.b, 15) < 0.5 ? -1 : 1) * (a.w / 2 - 0.1), 0], c: o.c, o: o.o }]).length > 0;
   }
@@ -1006,6 +1006,8 @@
       const oil = !lm.oleo || !Number.isFinite(t.oil) ? 1 : 0.45 + 0.55 * G.clamp(t.oil * 2.5, 0, 1);
       out.push({ x: r3(x), y: r3(y + 0.06), z: r3(z), cor: lm.cor, forca: r3(lm.forca * oil), raio: r3(lm.raio * (0.7 + 0.3 * oil)), tremor: lm.oleo && oil < 0.8 ? Math.max(0.09, lm.tremor) : lm.tremor,
         chama: lm.chama || 0, kind: lm.kind || lk, luz: lk, modelo: t.k, why: t.why, id: 'd:' + t.key });
+      // (a flame in a hollow of the wall: its real light stands before it, a hand and a half into the room, where the white hollow throws it — on the wall's own plane the rim of the hollow cut it in black pieces, L-2699g)
+      if (t.adiante) Object.assign(out[out.length - 1], { fora: [r3(s * t.adiante), r3(c * t.adiante)], alto: 0.1 });
     }
     return out;
   }
