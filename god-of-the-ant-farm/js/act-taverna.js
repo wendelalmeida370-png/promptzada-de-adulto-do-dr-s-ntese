@@ -932,12 +932,15 @@
     for (const k of [d.k, d.alt]) if (k && !BREW[k] && D.get(ref, k) < T.DOSE[k] * 4 && D.free('f:' + f.id, k) >= 1) { cands.push({ k, n: 2, ja: seca ? 2 : 0 }); break; }
     // (and what the night burns, D-811: the wood of the fire — and of the torch of ocote, where that is the light —, and what its people puts in
     // its lamp, in its candle, on the embers of its brazier, the first of its custom that the store has: G.Atmos.queima, D-1180; bought
-    // before the doors open, never leaving the counter in the evening for it)
-    if (!T.aberta(b)) {
-      const Q = G.Atmos.queima(b); const lenha = T.LENHA_N + Q.ocote;
-      if (D.get(ref, 'wood') < lenha && D.free('f:' + f.id, 'wood') >= 4) cands.push({ k: 'wood', n: lenha + 1 - D.get(ref, 'wood'), ja: D.get(ref, 'wood') < lenha * 0.7 ? 1 : 0 }); // (a night burns seven tenths of it)
+    // before the doors open. With them open, only what the house lacks altogether — not a light to light, not a log for the fire —, with nobody
+    // waiting at the counter (T.task) and time to come back: two trips fit in a morning, the food and the wood took both of them every day, and
+    // the house stood in the dark night after night beside a store full of oil: T-2324. ja 1.5: none at all, before what is only low)
+    const aberta = T.aberta(b), escura = T.semLuz(b), fria = !T.temLenha(b);
+    if (!aberta || ((escura || fria) && S_().time < T.horas(b).fecha - T.IDA)) {
+      const Q = G.Atmos.queima(b); const lenha = T.LENHA_N + Q.ocote, falta = fria || (escura && !!Q.ocote);
+      if (D.get(ref, 'wood') < lenha && D.free('f:' + f.id, 'wood') >= 4 && (!aberta || falta)) cands.push({ k: 'wood', n: lenha + 1 - D.get(ref, 'wood'), ja: falta ? 1.5 : D.get(ref, 'wood') < lenha * 0.7 ? 1 : 0 }); // (a night burns seven tenths of it)
       // (the best of the custom that there is, on the shelf or in the store: the tallow bought for the candle does not stand for the oil of the lamp)
-      for (const [L, min] of [[Q.velas, VELA() * 2], [Q.oleos, T.OLEO * 2], [Q.resinas, T.RESINA * 2]]) { const k = L.find(q => D.get(ref, q) >= min || D.free('f:' + f.id, q) >= 1); if (k && D.get(ref, k) < min && !cands.some(c => c.k === k)) cands.push({ k, n: 1, ja: D.get(ref, k) < min / 2 - EPS ? 1 : 0 }); }
+      for (const [L, min] of aberta && !escura ? [] : [[Q.velas, VELA() * 2], [Q.oleos, T.OLEO * 2]].concat(aberta ? [] : [[Q.resinas, T.RESINA * 2]])) { const k = L.find(q => D.get(ref, q) >= min || D.free('f:' + f.id, q) >= 1); if (k && D.get(ref, k) < min && !cands.some(c => c.k === k)) cands.push({ k, n: 1, ja: D.get(ref, k) < min / 2 - EPS ? (escura && L !== Q.resinas ? 1.5 : 1) : 0 }); }
     }
     // (ja: what tonight cannot do without — nothing to eat or to drink first, then no fire, no light — before what the larder is merely short
     // of: one good a trip, few trips a morning, and the light stood last of the list, behind a larder that is short every day, L-2423; the
@@ -1575,6 +1578,9 @@
   // whether this shelf has of that light what the night would light with it — a rest of it is enough (n: 'vela', 'oleo', 'ocote', 'resina'; k: the
   // good) —: what is drawn in a tavern asks the shelf, before the dark and after the doors too, never the store of the people (L-2427). Pure
   T.acende = (b, n, k) => { const L = LUZES.find(q => q.n === n); return !!L && D.get('b:' + b.id, k) >= L.um() * T.RESTO - EPS; };
+  // whether the house has nothing to light tonight by: no light of tonight's lit yet, and none on the shelf to light. Pure
+  T.semLuz = function (b) { const op = T.dia(b), d = op ? op.data : null; if (d && (d.velaT || d.oleoT || d.ocoteT)) return false; const Q = G.Atmos.queima(b); return !Q.velas.some(k => T.acende(b, 'vela', k)) && !Q.oleos.some(k => T.acende(b, 'oleo', k)) && !(Q.ocote && T.acende(b, 'ocote', 'wood')); };
+  T.IDA = 0.1; // (of the day: a trip to the store and back, before the closing)
   // the wood by the fire of the hearth: none, and nothing burns in it (G.Atmos.fire, L-2428). Pure
   T.temLenha = b => D.get('b:' + b.id, 'wood') > 0.02;
   function burn(op, b) {
