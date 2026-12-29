@@ -92,6 +92,48 @@
   if (D.tece) for (const c in MANTO) D.tece('manto-' + c, MANTO[c]);
 
   // (the cook's board of the land of maize: its own food — tomatoes, chillies, a paddle of the prickly pear, a half squash with its seeds —, and the long blade of black glass: no knife of iron, no onion of another shore — L-2349o)
+  // (the garland of a feast, one length of it, each people's: its own leaf and its own flower, set close round the cord and bound with its wool. The cord's axis at EIXO; g, the turn round it —
+  // 0, to the hall, where more of them look —; a leaf leans along the cord, a flower looks out of it — L-2349q)
+  const EIXO = 0.108, roda3 = (x, g, q, e, k) => [x + (k || 0), EIXO + Math.sin(g) * q + Math.cos(g) * e, Math.cos(g) * q - Math.sin(g) * e], lamina = (w, a, b) => v => w * [0.25, a, b, 0.03][Math.round(v * 3)], frente = t => { const q = ((t % 6.2832) + 9.4248) % 6.2832 - 3.1416; return q - 0.5 * Math.sin(q); };
+  const ramo = (m, parte, x, g, r, a, L, w, cai) => m.pano(parte, 1, 3, (u, v) => roda3(x, g, r + L * (Math.sin(a) * v - cai * v * v), (u - 0.5) * 2 * w(v), L * Math.cos(a) * v), 1);
+  const petalas = (m, parte, x, g, r, n, R, w, copa, gira, pe) => { for (let i = 0; i < n; i++) { const h = gira + i * Math.PI * 2 / n; m.pano(parte, 1, 2, (u, v) => { const q = (pe || 0.12) * R + (1 - (pe || 0.12)) * R * v, e = (u - 0.5) * 2 * w * [0.45, 1, 0.55][Math.round(v * 2)]; return roda3(x, g, r + copa * v * v, Math.sin(h) * q + Math.cos(h) * e, Math.cos(h) * q - Math.sin(h) * e); }, 1); } };
+  const domo = (m, parte, x, g, r, R, H, nu, nv, franze) => m.pano(parte, nu, nv, (u, v) => { const h = u * Math.PI * 2, q = R * Math.sin(v * Math.PI / 2) * (1 + (franze || 0) * (Math.round(u * nu + v * nv) % 2 ? 1 : -1) * v); return roda3(x, g, r + H * Math.cos(v * Math.PI / 2), Math.sin(h) * q, Math.cos(h) * q); }, 1);
+  const atilho = (m, r) => { m.vara('g-folha', [-0.215, EIXO, 0], [0.215, EIXO, 0], 0.013, 5); for (const x of [-0.009, 0.007]) m.vara('tinto', [x - 0.008, EIXO, 0], [x + 0.009, EIXO, 0], v => r + (v > 0.5 ? 0.002 : 0), 8); };
+  const GUIRLANDA = {
+    // (Rome: the laurel, leaf over leaf and all one way, its black berries; the red rose)
+    romano: m => { atilho(m, 0.034); const w = lamina(0.0205, 1, 0.84); for (let i = 0; i < 37; i++) { const z = G.hash(i * 7 + 11); ramo(m, i % 3 ? 'g-folha' : 'g-folha2', -0.225 + i * 0.0112, frente(i * 2.4 + z * 0.5), 0.014, 0.56 + 0.34 * z, 0.112 + 0.02 * z, w, 0.2); }
+      for (const [x, g] of [[-0.125, 0.4], [0.07, -0.45], [0.165, 0.7]]) { petalas(m, 'g-flor', x, g, 0.05, 5, 0.041, 0.021, 0.012, g * 3, 0.2); petalas(m, 'g-flor2', x, g, 0.056, 4, 0.027, 0.015, 0.016, g * 5 + 0.5, 0.1); domo(m, 'g-flor', x, g, 0.06, 0.012, 0.012, 5, 1); }
+      for (const [x, g] of [[-0.045, 0.75], [-0.03, 0.45], [-0.05, 0.2]]) domo(m, 'g-baga', x, g, 0.056, 0.0115, 0.015, 5, 1); },
+    // (Greece: the olive, slender and grey, in pairs; the small white myrtle; the fruit)
+    grego: m => { atilho(m, 0.03); const w = lamina(0.0098, 1, 0.9); for (let i = 0; i < 24; i++) for (const s of [-1, 1]) { const z = G.hash(i * 5 + s * 3 + 40); ramo(m, z > 0.62 ? 'g-folha2' : 'g-folha', -0.225 + i * 0.0168, frente(i * 1.95 + s * 0.42), 0.013, 0.66 + 0.34 * z, 0.096 + 0.028 * z, w, 0.12); }
+      for (const [x, g] of [[-0.15, 0.2], [-0.07, -0.55], [-0.045, 0.6], [0.06, 0.05], [0.12, -0.6], [0.16, 0.55]]) { petalas(m, 'g-flor', x, g, 0.062, 5, 0.022, 0.0105, 0.004, g * 7); domo(m, 'g-miolo', x, g, 0.063, 0.0065, 0.008, 4, 1); }
+      for (const [x, g] of [[-0.105, 0.8], [0.015, -0.9], [0.1, 0.7]]) domo(m, 'g-baga', x, g, 0.05, 0.0115, 0.018, 5, 1); },
+    // (Egypt: petals of the lotus sewn on in rows, one over the next, blue, white and leaf in their turn; a cornflower between)
+    egipcio: m => { atilho(m, 0.03); const w = lamina(0.0245, 1, 0.8), c = ['g-flor', 'g-folha', 'g-miolo']; for (let j = 0; j < 7; j++) for (let i = 0; i < 8; i++) ramo(m, c[(i + (j % 2) * 2) % 3], -0.236 + i * 0.054 + (j % 2) * 0.027, j * Math.PI * 2 / 7, 0.026, 0.46, 0.086, w, 0.02);
+      for (const [x, g] of [[-0.13, 0.45], [0.05, 0.45], [-0.04, -0.45], [0.14, -0.45]]) { petalas(m, 'g-flor2', x, g, 0.06, 7, 0.027, 0.0085, 0.014, g, 0.2); domo(m, 'g-baga', x, g, 0.064, 0.01, 0.009, 5, 1); } },
+    // (Mexico: heads of marigold strung close, great orange ones and small yellow ones, a few of their leaves)
+    asteca: m => { atilho(m, 0.03); for (const [x, g, R] of [[-0.165, 0.42, 1], [-0.085, -0.34, 1.06], [-0.005, 0.46, 1], [0.075, -0.36, 1.04], [0.155, 0.36, 1.06]]) { domo(m, 'g-flor', x, g, 0.022, 0.050 * R, 0.040, 12, 2, 0.12); domo(m, 'g-flor2', x, g, 0.048, 0.027 * R, 0.022, 8, 1, 0.16); }
+      for (const [x, g, p] of [[-0.12, 2.9, 1], [0.02, 3.4, 1], [0.15, 2.8, 1], [-0.125, 1.1, 0], [-0.045, -1.1, 0], [0.035, 1.15, 0], [0.115, -1.15, 0]]) domo(m, p ? 'g-flor' : 'g-miolo', x, g, 0.024, p ? 0.045 : 0.033, p ? 0.036 : 0.03, 8, 1, 0.12); for (let k = 0; k < 9; k++) ramo(m, k % 2 ? 'g-folha' : 'g-folha2', -0.2 + k * 0.045, k * 2.5 + 0.8, 0.02, 0.95, 0.092, lamina(0.0135, 1, 0.75), 0.2); },
+    // (the north: birch leaves, short and broad, the ox-eye daisy, the red berries of the rowan in bunches)
+    nordico: m => { atilho(m, 0.032); const w = lamina(0.0255, 1, 0.66); for (let i = 0; i < 33; i++) { const z = G.hash(i * 11 + 23); ramo(m, z > 0.55 ? 'g-folha2' : 'g-folha', -0.215 + i * 0.0126, frente(i * 2.35 + z), 0.014, 0.72 + 0.46 * z, 0.078 + 0.014 * z, w, 0.24); }
+      for (const [x, g] of [[-0.135, 0.3], [-0.02, -0.5], [0.06, 0.5], [0.155, -0.2]]) { petalas(m, 'g-flor', x, g, 0.066, 9, 0.034, 0.0068, 0.003, g, 0.3); domo(m, 'g-miolo', x, g, 0.066, 0.0125, 0.01, 6, 1); }
+      for (const [x, g] of [[-0.07, 0.75], [0.11, 0.85]]) for (let k = 0; k < 5; k++) domo(m, 'g-baga', x + 0.0155 * Math.cos(k * 1.257), g + 0.24 * Math.sin(k * 1.257), 0.056, 0.0092, 0.013, 4, 1); },
+    // (the first cities: ears of barley with their beards, leaflets of the date palm, the pomegranate's red flower)
+    classico: m => { atilho(m, 0.03); for (let i = 0; i < 16; i++) { const z = G.hash(i * 3 + 71); ramo(m, i % 2 ? 'g-folha' : 'g-folha2', -0.225 + i * 0.026, frente(i * 2.2 + 1.1), 0.013, 0.5 + 0.22 * z, 0.14 + 0.02 * z, lamina(0.0105, 1, 0.8), 0.1); }
+      for (let i = 0; i < 15; i++) { const z = G.hash(i * 13 + 5), x = -0.225 + i * 0.0265, g = frente(i * 2.05 + 0.3), a = 0.5 + 0.3 * z, L = 0.088; m.pano('g-baga', 1, 5, (u, v) => roda3(x, g, 0.024 + L * Math.sin(a) * v + 0.004 * Math.sin(Math.PI * v), (u - 0.5) * 2 * 0.0155 * (v < 0.01 ? 0.3 : v > 0.99 ? 0.25 : Math.round(v * 5) % 2 ? 1 : 0.6), L * Math.cos(a) * v), 1); for (const s of [-1, 0, 1]) m.pano('g-baga', 1, 1, (u, v) => roda3(x, g, 0.024 + Math.sin(a) * (L * 0.72 + 0.06 * v), s * (0.006 + 0.014 * v) + (u - 0.5) * 0.0034 * (1 - v * 0.7), Math.cos(a) * (L * 0.72 + 0.06 * v)), 1); }
+      for (const [x, g] of [[-0.12, 0.2], [0.02, -0.45], [0.14, 0.42]]) { petalas(m, 'g-flor', x, g, 0.058, 6, 0.035, 0.0165, 0.018, g * 2, 0.15); domo(m, 'g-miolo', x, g, 0.062, 0.0095, 0.018, 5, 1); } }
+  };
+  if (D.tece) for (const c in GUIRLANDA) D.tece('guirlanda-gomo-' + c, GUIRLANDA[c]);
+  // (the colours of each garland's leaves and flowers: the living ones, not the people's dye — only the wool that binds them is)
+  const FLORA = {
+    romano: { folha: [50, 80, 42], folha2: [82, 112, 60], flor: [150, 30, 40], flor2: [182, 58, 64], baga: [34, 27, 32] },
+    grego: { folha: [100, 116, 84], folha2: [148, 158, 130], flor: [236, 232, 220], miolo: [208, 172, 72], baga: [58, 42, 54] },
+    egipcio: { folha: [74, 108, 58], flor: [82, 112, 170], miolo: [230, 224, 206], flor2: [52, 72, 152], baga: [34, 40, 88] },
+    asteca: { folha: [52, 84, 44], folha2: [78, 108, 54], flor: [214, 116, 20], flor2: [230, 144, 36], miolo: [234, 182, 46] },
+    nordico: { folha: [92, 126, 54], folha2: [134, 158, 80], flor: [238, 236, 226], miolo: [222, 174, 46], baga: [172, 40, 30] },
+    classico: { folha: [110, 120, 68], folha2: [140, 144, 90], flor: [174, 46, 32], miolo: [232, 198, 106], baga: [206, 172, 98] }
+  };
+  for (const q of ['folha', 'folha2', 'flor', 'flor2', 'miolo', 'baga']) D.pinta('g-' + q, t => [(FLORA[t.civ] || FLORA.classico)[q] || [96, 124, 66], 0]);
   if (D.tece) D.tece('tabua-corte-asteca', m => { const W = 0.44, Z = 0.27, H = 0.024;
     m.pano('madeira', 22, 4, (u, v) => { const s = Math.sin((u - 0.5) * Math.PI); return [s * W / 2, H - 0.0012 * Math.pow(Math.abs(v * 2 - 1), 6), (v - 0.5) * Z * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(s), 7)), 1 / 7)]; }, 1);
     m.pano('madeira2', 40, 1, (u, v) => { const g = -u * Math.PI * 2, c = Math.cos(g), s = Math.sin(g), k = Math.pow(Math.pow(Math.abs(c), 7) + Math.pow(Math.abs(s), 7), -1 / 7); return [c * k * W / 2 * (1 - 0.015 * v), H * (1 - v) - 0.001, s * k * Z / 2 * (1 - 0.02 * v)]; }, 1);
@@ -491,15 +533,15 @@
   }
   // (the garland of a feast: lengths of it, one after another, along the curve of a rope between two ties — thin at them, full in the middle, its flowers to the
   // hall —; and what hangs of it below a tie)
-  const GOMO = 0.42, EIXO = 0.108; const gomoEm = (g, sx, k, rola) => { const c = Math.cos(g), n = Math.sin(g), a = Math.cos(rola), b = Math.sin(rola); return [c * sx, n * sx, 0, 0, -n * k * a, c * k * a, k * b, 0, n * k * b, -c * k * b, k * a, 0, n * k * a * EIXO, -c * k * a * EIXO, -k * b * EIXO, 1]; };
+  const GOMO = 0.42; const gomoEm = (g, sx, k, rola) => { const c = Math.cos(g), n = Math.sin(g), a = Math.cos(rola), b = Math.sin(rola); return [c * sx, n * sx, 0, 0, -n * k * a, c * k * a, k * b, 0, n * k * b, -c * k * b, k * a, 0, n * k * a * EIXO, -c * k * a * EIXO, -k * b * EIXO, 1]; };
   function festao(ctx, K, m, q, A, B, barriga, frente, tag) {
     let P = A, Q = B, ry = Math.atan2(-(B[2] - A[2]), B[0] - A[0]); if (Math.sin(ry) * frente[0] + Math.cos(ry) * frente[1] < 0) { P = B; Q = A; ry += Math.PI; }
     const f = t => [0, 1, 2].map(i => P[i] + (Q[i] - P[i]) * t - (i === 1 ? 4 * barriga * t * (1 - t) : 0)), N = 40, S = [0]; let a = f(0); for (let i = 1; i <= N; i++) { const b = f(i / N); S.push(S[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])); a = b; }
     const em = s => { let i = 1; while (i < N && S[i] < s) i++; return f((i - 1 + (s - S[i - 1]) / Math.max(1e-6, S[i] - S[i - 1])) / N); }, n = Math.max(2, Math.round(S[N] / (GOMO * (q.k === 'guirlanda-ramo' ? 1.12 : 0.98)))); // (a bough is longer than a bunch of flowers)
-    for (let i = 0; i < n; i++) { const u = em(S[N] * i / n), v = em(S[N] * (i + 1) / n), h = Math.hypot(v[0] - u[0], v[2] - u[2]), y = v[1] - u[1], L = Math.hypot(h, y); ctx.put(q.k, (u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2, ry, { lv: m.lv, on: 'festao', key: `festao/${tag}/${i}`, why: q.why, pre: gomoEm(Math.atan2(y, h), L / GOMO * 1.05, 0.72 + 0.42 * Math.sin(Math.PI * (i + 0.5) / n), (K.hv(ctx.b, 1200 + i * 7 + tag.length * 31) - 0.5) * 1.1) }); }
+    for (let i = 0; i < n; i++) { const u = em(S[N] * i / n), v = em(S[N] * (i + 1) / n), h = Math.hypot(v[0] - u[0], v[2] - u[2]), y = v[1] - u[1], L = Math.hypot(h, y); ctx.put(q.k, (u[0] + v[0]) / 2, (u[1] + v[1]) / 2, (u[2] + v[2]) / 2, ry, { lv: m.lv, on: 'festao', key: `festao/${tag}/${i}`, why: q.why, civ: q.civ, semPano: q.semPano, c: q.c, pt: 'wool', pre: gomoEm(Math.atan2(y, h), L / GOMO * 1.05, 0.72 + 0.42 * Math.sin(Math.PI * (i + 0.5) / n), (K.hv(ctx.b, 1200 + i * 7 + tag.length * 31) - 0.5) * 1.1) }); }
   }
   function festoes(ctx, K, R, m) {
-    const { b, p, W } = ctx, F = W.poder.festa, k = F === 'ramos' ? 'guirlanda-ramo' : 'guirlanda-gomo'; const l = K.lvOf(p, m.lv); if (!F || !l || !D.has(k)) return; const q = { k, why: F === 'ramos' ? 'a guirlanda da festa: ramos verdes, que no frio não há flores' : 'a guirlanda da festa da cidade' }; const r = m.r, mx = (r[0] + r[2]) / 2, mz = (r[1] + r[3]) / 2, alto = Math.min(K.ceilAt(p, l, mx, mz), l.y + 9) - l.y; if (!(alto > 2.9)) return;
+    const { b, p, W } = ctx, F = W.poder.festa, meu = 'guirlanda-gomo-' + povoDe(W), k = F === 'ramos' ? 'guirlanda-ramo' : D.has(meu) ? meu : 'guirlanda-gomo'; const l = K.lvOf(p, m.lv); if (!F || !l || !D.has(k)) return; const q = { k, civ: povoDe(W), semPano: W.weave ? 0 : 1, c: { tinto: W.poder.cor }, why: F === 'ramos' ? 'a guirlanda da festa: ramos verdes, que no frio não há flores' : 'a guirlanda da festa da cidade' }; const r = m.r, mx = (r[0] + r[2]) / 2, mz = (r[1] + r[3]) / 2, alto = Math.min(K.ceilAt(p, l, mx, mz), l.y + 9) - l.y; if (!(alto > 2.9)) return;
     const Y = l.y + lim(alto * 0.4, 2.6, 3.6), trono = R.pecas(m, ['trono-estado', 'estrado-trono', 'mesa-conselho'])[0], cx = trono ? trono.x : mx, cz = trono ? trono.z : mz; const vaos = [], nos = [];
     // (from column to column, those nearest who rules first: neighbours in a row, along the hall)
     const col = R.pecas(m, ['coluna']); for (let i = 0; i < col.length; i++) for (let j = i + 1; j < col.length; j++) { const a = col[i], c = col[j], dx = c.x - a.x, dz = c.z - a.z, d = Math.hypot(dx, dz); if (d < 1.5 || d > 4.6 || Math.min(Math.abs(dx), Math.abs(dz)) > 0.12) continue; if (col.some(o => o !== a && o !== c && Math.abs((o.x - a.x) * dz - (o.z - a.z) * dx) / d < 0.15 && (o.x - a.x) * dx + (o.z - a.z) * dz > 0 && (o.x - a.x) * dx + (o.z - a.z) * dz < d * d)) continue;
