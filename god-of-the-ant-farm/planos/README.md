@@ -130,6 +130,10 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - [`patch23-as-vidas.md`](patch23-as-vidas.md) — o plano do Patch 23, com as ondas, as frentes, os números e as provas.
 - [`missoes.md`](missoes.md) — as missões (o patch M, depois do 24): o pedido do dono de 29/12/2026, com a régua do The Witcher 3; a missão
   escrita à mão com elenco do mundo, as dez perguntas, a estrutura de um episódio, a oficina, as provas.
+- [`missoes-caderno.md`](missoes-caderno.md) — o caderno de histórias (29/12/2026): oitenta e cinco ideias de missão, doze delas com cenas, falas e saídas;
+  as que são primas e não andam juntas, as que ficaram pelo caminho e por quê, e o que o mundo precisa passar a anotar ou aprender a fazer.
+- [`missoes-fatos.md`](missoes-fatos.md) — a despensa: os fatos com drama que o mundo já guarda, por quanto tempo e onde se leem; o que acontece
+  e ninguém anota; dez histórias que aconteceram de verdade em dois mundos prontos.
 - [`oficios.md`](oficios.md) — a visão dos ofícios: o molde das dez coisas, a progressão, a escada, a lista de todos os
   ofícios e condições, a ordem dos patches.
 - [`marcas.md`](marcas.md) — as marcas do mundo: o registro da memória que fica (a pintura, a inscrição, a estátua com o rosto,
@@ -287,6 +291,8 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - **Um cartaz, três verdades** (o exemplo do dono, 29/12/2026): a cabeça a prêmio, de um bandido, de quem se levantou contra a fome ou de um inimigo de quem
   governa. Uma ideia entre centenas; o que fica dela é a riqueza, e uma ferramenta: a mesma porta, várias verdades, e quem escolhe é o que
   aconteceu no mundo ([`missoes.md`](missoes.md) §3c).
+- **O jeito do deus, e a lembrança de quem emprestou o corpo** (do caderno, 29/12/2026; valem até um veto do dono): em qualquer corpo, ao pegar uma coisa, você
+  a vira e olha embaixo, e um dia alguém reconhece; e quem volta a ser dono do corpo lembra do que fez, sem saber dizer por quê ([`missoes-caderno.md`](missoes-caderno.md)).
 - **A vitrine — os salões do poder que se veem** (pedido do dono, 22/12/2026: «me surpreende… modelagem 3D absurda, das edificações, dos detalhes»): a frente visual da onda A dos interiores 3 — o material nobre (mármore, ouro, relevo gravado), a sala montada pela arte de cada povo, a planta do salão do trono, a fachada, os seis ateliês. O contrato, com a direção de arte de cada povo e a lista da crítica: [`vitrine.md`](vitrine.md).
 - **O dinheiro de cada povo** (**aprovado**, 25/11/2026): um valor só por baixo, o dinheiro de cada povo por cima — o denário e a dracma de prata **com o rosto de quem governa**, a prata pesada do nórdico e das primeiras cidades, o deben de cobre do egípcio, o grão de cacau e a manta de algodão do asteca —, cada um do seu material e da sua fonte (nada vem do nada); a frente W da Fase 1 dos interiores 3, e depois o lote com o rei de cada cunhagem, o colecionador, o falsificador e o cambista ([`moeda.md`](moeda.md)).
 - **A lista dos ofícios** (**aprovada**, 20/11/2026): 85 ofícios (com o carrasco, os seis do saber, o correio e o fiscal) e 13 condições, sem redundância — o que não aguentava horas
