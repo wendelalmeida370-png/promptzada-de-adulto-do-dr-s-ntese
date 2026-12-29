@@ -532,7 +532,7 @@
     (function (L, dentro, pagina, jogo) {
       function sobe() { if (pagina && jogo) dispatchEvent(new Event('jogo')); } // (js/main.js begins the game on this: the page and all its files are there)
       function vem() { L.forEach(function (f, i) { var e = document.createElement('script'); e.src = f; e.async = false; if (i === L.length - 1) e.onload = e.onerror = function () { jogo = 1; sobe(); }; document.body.appendChild(e); }); }
-      addEventListener('load', function () { pagina = 1; if (dentro) setTimeout(vem); else sobe(); }); if (!dentro) vem();
+      addEventListener('load', function () { pagina = 1; if (dentro) setTimeout(vem, 250); else sobe(); }); if (!dentro) vem(); // (a breath: the hall is painted, and whoever holds the frame hears that the page is there, before three hundred files want the thread)
     })([].map.call(document.getElementById('ab-jogo').content.querySelectorAll('script'), function (s) { return s.getAttribute('src'); }), window.parent !== window, 0, 0);
   </script>
 </body>
