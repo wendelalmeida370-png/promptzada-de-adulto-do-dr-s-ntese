@@ -6,6 +6,9 @@
 //     esteira para cada um, alguém da casa ficava sem nenhuma (S2: D-1512);
 //   · quem dorme no chão por costume (In.TRAD: chao) não tem cama de pés em casa, por mais rico que seja (S2: L-2900);
 //   · os rolos de dia (In.CASA.rolos) cabem num canto livre do cômodo, fora das peças e das portas (S3);
+//   · o quadro do cômodo apertado (o fogo de canto) só num cômodo de menos de 2,80 m de largo: numa sala inteira, o quadro do povo — salvo a casa que já está de pé e em que, com ele, alguém dormia de pé (quadro.aperto) (S2: L-2929c);
+//   · nenhuma esteira nem banco aberto da noite a menos de 0,20 m de um fogo, em qualquer casa que os tenha (S2: L-2929g); e um banco do norte onde se dorme de través tem a sua
+//     tábua diante dele, do comprimento dele, e só esse (S2: L-2929e);
 //   · numa cama de dois, de qualquer maneira que lá se chegue, nunca se deitam um menor e um crescido que não é do sangue dele, nem um estranho ao lado do
 //     marido ou da mulher de outro — a metade de quem está no mar também não se dá (S2: L-2929b; o juiz é o da partilha, G.Lar.naoAoLado)
 //   · a partilha das camas não dá a ninguém uma esteira ao relento com outra livre debaixo do telhado — salvo ao casal, que fica junto (S3: D-1512)
@@ -23,7 +26,10 @@
     if (/^domus/.test(p.fam) || p.ruin) return out;
     const n = {}; for (const M of p.marks || []) if (M.papel && C.PAPEL[M.papel]) { n[M.papel] = (n[M.papel] || 0) + 1; if (M.faz !== C.PAPEL[M.papel]) out.push(`o lugar «${M.papel}» diz «${M.faz}»`); const m = sala(M.room); for (const q of M.pts) if (!m || m.lv !== M.lv || q.x < m.r[0] || q.x > m.r[2] || q.z < m.r[1] || q.z > m.r[3]) out.push(`o lugar «${M.papel}» fora do cômodo que ele diz`); }
     for (const k in n) if (n[k] > (DOIS[k] || 1)) out.push(`${n[k]} lugares de «${k}» numa casa`);
+    { const d = (a, c) => Math.hypot(Math.max(0, a[0] - c[2], c[0] - a[2]), Math.max(0, a[1] - c[3], c[1] - a[3])); for (const e of p.items) if (e.noite) for (const f of p.items) if (f.fire && f.lv === e.lv && d(e.r, f.r) < 0.195) out.push(`a ${e.kind} da noite a ${d(e.r, f.r).toFixed(2)} m do fogo (L-2929g)`); }
+    for (const b of p.items) if (b.kind === 'banco-cama' && p.quadro) { const T = p.items.filter(i => i.de === b.id), per = b.places ? Math.max(b.w, b.d) / b.places : 9; if (b.abre ? T.length !== 1 || Math.abs(T[0].d - b.abre) > 0.011 || Math.abs(T[0].w - b.w) > 0.011 : T.length || per < 1.7) out.push(`um banco de ${Math.max(b.w, b.d).toFixed(2)} m com ${b.places} a dormir e ${T.length} tábua(s) (L-2929e)`); }
     // (left behind, its people's piece may have gone with them: b.ip.ab)
+    if (p.quadro && !p.left && p.type !== 'barraco') { const m = sala(p.quadro.room), h = p.items.find(i => i.id === p.quadro.heroi), L = m ? (/[EW]/.test(p.side) ? m.r[3] - m.r[1] : m.r[2] - m.r[0]) : 0; if (h && h.kind === 'fogo-canto' && !p.quadro.aperto && L >= C.INTEIRA + 0.005) out.push(`o quadro do cômodo apertado numa sala de ${L.toFixed(2)} m (L-2929c)`); }
     if (p.quadro && !p.left) { if (!p.items.some(i => i.id === p.quadro.heroi)) out.push('um quadro sem a peça do povo'); if (!n.soleira) out.push('uma casa sem a soleira de quem chega'); if (!n.esconderijo) out.push('uma casa sem o seu esconderijo'); }
     for (const q of C.rolos(p)) { const m = sala(q.room); if (!m || q.r[0] < m.r[0] - 0.01 || q.r[1] < m.r[1] - 0.01 || q.r[2] > m.r[2] + 0.01 || q.r[3] > m.r[3] + 0.01) out.push('o rolo das esteiras fora do cômodo'); else for (const it of p.items) if (it.lv === q.lv && !it.noite && !it.mole && !it.piso && !it.niche && (it.y || 0) < 0.3 && cruza(it.r, q.r, 0.02)) out.push(`o rolo das esteiras sobre ${it.kind}`); }
     return out;

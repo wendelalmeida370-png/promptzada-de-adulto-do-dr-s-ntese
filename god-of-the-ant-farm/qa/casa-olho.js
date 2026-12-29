@@ -2,7 +2,8 @@
 // — the pieces and the way up as they stand (the ladder's rungs, the steps and the strings of a flight: the gaps between them are seen
 // through), the body of who stopped in the doorway, the leaf of the street door open on its jamb. Loaded by the proofs of the plans and by
 // the measures: const O = require('./casa-olho.js')(G); O.ve(plan) → { heroi, sinal, parede: the hundredths of each piece's whole outline
-// that reach the eye — what falls outside the frame is lost too —, or null where the house has none; fogo: what of the people's piece the way
+// that reach the eye — what falls outside the frame is lost too —, or null where the house has none; largo: how broad the sign looks
+// beside its height — on a side wall seen edge on it is a post, under 0.7 no sign: L-2929l —; fogo: what of the people's piece the way
 // up alone hides; corpo, folha: the hundredths of the frame they fill; claro: the openings of the wall one faces, the hundredths of the frame }
 //   o.olho: 'livro' (0.95 m behind who stops on the sill, 0.60 m to the wide side, 1.50 m high: the one that judges, L-2904c) or 'soleira'
 //   (who stands on it, 1.60 m high); o.corpo, o.folha: 0 leaves them out; o.W, o.H: the rays (224 × 126: with half as many a ladder's rails and a post
@@ -61,6 +62,7 @@ module.exports = function (G) {
     const cem = (a, b) => (b ? Math.round(1000 * a / b) / 10 : 0), out = {};
     for (const n in quer) { const id = quer[n], T = id && so[id]; if (!id) { out[n] = null; continue; } let v = 0; if (T) for (const k of T) if (Q1[k] === id && dentro(k % NX, Math.floor(k / NX))) v++; out[n] = cem(v, T ? T.size : 0); }
     { const T = so[Q.heroi]; let v = 0; if (T) for (const k of T) if (sub[k]) v++; out.fogo = cem(v, T ? T.size : 0); }
+    { const s = Q.sinal && S.find(k => k.id === Q.sinal), P = s ? Array.from({ length: 8 }, (_, k) => proj([s.b[k & 1 ? 3 : 0], s.b[k & 2 ? 4 : 1], s.b[k & 4 ? 5 : 2]])) : [null]; if (P.every(k => k)) { const vao = i => Math.max(...P.map(k => k[i])) - Math.min(...P.map(k => k[i])); out.largo = Math.round(100 * vao(0) / vao(1)) / 100; } else out.largo = null; }
     const conta = id => { let v = 0; for (let j = (NY - H) / 2; j < (NY + H) / 2; j++) for (let i = (NX - W) / 2; i < (NX + W) / 2; i++) if (Q1[Math.floor(j) * NX + Math.floor(i)] === id) v++; return cem(v, W * H); }; out.corpo = conta('corpo'); out.folha = conta('folha');
     // (the light one faces: the windows of the wall over against the door, whatever stands before them, in the frame)
     { const n = N0[p.side || 'S'], r = p.rooms[Q.room].r, y0 = piso(p).y; let v = 0; for (const h of p.holes) { const w = p.walls[h.wall]; if (h.kind !== 'janela' || w.lv !== Q.lv) continue; const hz = Math.abs(w.a[1] - w.b[1]) < 1e-6; if (hz !== !!n[1]) continue; const c = hz ? w.a[1] : w.a[0], fundo = n[0] + n[1] > 0 ? r[hz ? 1 : 0] : r[hz ? 3 : 2]; if (Math.abs(c - fundo) > w.t) continue;

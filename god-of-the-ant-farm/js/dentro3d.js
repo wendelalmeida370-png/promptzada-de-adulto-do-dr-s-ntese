@@ -164,7 +164,10 @@
     const out = []; const ctx = { b, p, W, look, near, out, used: new Map(), wall: [] };
     // (the walls' things never one over the other: what hangs on a peg, the marks, the lamps on their shelves, the hanging cloth —
     // a stretch of a face between two heights each, at its point of the face)
-    ctx.wallFree = (x, z, w, y0, y1) => !ctx.wall.some(q => Math.hypot(q.x - x, q.z - z) < (q.w + w) / 2 + 0.05 && q.y0 < y1 + 0.03 && y0 < q.y1 + 0.03);
+    // (in a house whose picture the door shows, the wall one faces is the picture's, whole — its people's piece, their own wall, the trade's sign —: a banner went over the middle of what was left of it, a torch in the middle
+    // of that: what a house is decorated with hangs on its other walls — plan.quadro.fundo, L-2929f)
+    const F0 = ctx.p.quadro && ctx.p.quadro.fundo, y00 = F0 ? lvOf(ctx.p, ctx.p.quadro.lv).y : 0, doQuadro = ctx.doQuadro = (x, z, y0, y1) => !!F0 && inR(F0.r, x, z, 0.1) && y0 < y00 + F0.y1 && y1 > y00 + F0.y;
+    ctx.wallFree = (x, z, w, y0, y1) => !doQuadro(x, z, y0, y1) && !ctx.wall.some(q => Math.hypot(q.x - x, q.z - z) < (q.w + w) / 2 + 0.05 && q.y0 < y1 + 0.03 && y0 < q.y1 + 0.03);
     ctx.wallTake = (x, z, w, y0, y1) => { ctx.wall.push({ x, z, w, y0, y1 }); };
     // (a thing at a point of a piece's frame, facing as the piece does, ry more)
     ctx.put = function (k, x, y, z, ry, o) { const m = COISA(k); if (!m) return null; const t = Object.assign({ k, x: r3(x), y: r3(y), z: r3(z), ry: r3(ry || 0), s: [1, 1, 1], lv: 0, on: 'chao', it: null, key: '', why: '', c: null }, o || {}); out.push(t); return t; };
@@ -922,7 +925,7 @@
     const lv = sala ? sala.lv : p.entryLv || 0; const l = lvOf(p, lv); if (!l) return;
     const stage = p.items.find(it => it.kind === 'estrado-musico');
     if (C.tapecaria && COISA('tapecaria')) {
-      const R = runs(p, lv, 0.62, 1.98, ctx.look).filter(r => r.s1 - r.s0 >= 0.95 && (!sala || inR(sala.r, r.x + r.tx * (r.s0 + r.s1) / 2 + r.nx * 0.12, r.z + r.tz * (r.s0 + r.s1) / 2 + r.nz * 0.12, 0))); const at = stage ? [stage.x, stage.z] : null;
+      const R = runs(p, lv, 0.62, 1.98, ctx.look).filter(r => r.s1 - r.s0 >= 0.95 && !ctx.doQuadro(r.x + r.tx * (r.s0 + r.s1) / 2, r.z + r.tz * (r.s0 + r.s1) / 2, l.y + 0.62, l.y + 1.98) && (!sala || inR(sala.r, r.x + r.tx * (r.s0 + r.s1) / 2 + r.nx * 0.12, r.z + r.tz * (r.s0 + r.s1) / 2 + r.nz * 0.12, 0))); const at = stage ? [stage.x, stage.z] : null;
       const score = r => { const s = (r.s0 + r.s1) / 2; const x = r.x + r.tx * s, z = r.z + r.tz * s; return at ? Math.hypot(x - at[0], z - at[1]) : -(r.s1 - r.s0); };
       const r = R.sort((a, c) => score(a) - score(c))[0];
       if (r) { const w = Math.min(1.25, r.s1 - r.s0 - 0.1); let s = (r.s0 + r.s1) / 2; if (at) s = G.clamp((at[0] - r.x) * r.tx + (at[1] - r.z) * r.tz, r.s0 + w / 2, r.s1 - w / 2);
