@@ -5,7 +5,7 @@
 //                                                lê-se em Node, o 3D não se abre. Provas p1–p11 e as fotos bolsa-celular / bolsa-pc, os seis povos e a gaveta do deus
 //   bash qa/navegador.sh node qa/visual/moeda-viva.js filme PASTA             vira.mp4: seis segundos, quadro a quadro pelo relógio da prova (respira, o dedo a inclina, o toque a vira)
 //  v1  o mesmo cunho duas vezes, byte por byte — aos pedaços e de uma vez, e pelo texto da oficina sozinho, como o trabalhador (Worker) o recebe
-//  v2  nenhum ponto quebrado: as alturas são números; na luz, nada branco estourado nem preto morto, em qualquer inclinação; nada desenhado fora do quadro, e acenando nada do corpo se perde
+//  v2  nenhum ponto quebrado: as alturas são números; na luz, nada branco estourado nem preto morto, em qualquer inclinação; nada desenhado fora do quadro, acenando nada do corpo se perde, e onde a face pega na borda não se vê o pano
 //  v3  cinco governantes, cinco cunhos: cada um a sua chave, o seu relevo e o seu cabelo; as mulheres não o trazem todas da mesma maneira; o mesmo governante, o mesmo cunho; e quem governa agora é quem está na moeda
 //  v4  outro feito, outro verso: a cidade tomada (pela porta da guerra), a batalha ganha, o reinado novo, a grande obra, o porto, o grão, a ferramenta — cada um com as suas palavras,
 //      o mais pesado primeiro, e o que passou deixa a moeda; cada grande obra dos dois tem a sua fachada, e a que outro povo ergueu na cidade tomada não é deles
@@ -61,7 +61,7 @@ parte('v1', () => {
 });
 
 parte('v2', () => {
-  const mau = []; let branco = 0, preto = 0, pontos = 0, furos = 0;
+  const mau = []; let branco = 0, preto = 0, pontos = 0, furos = 0, vaos = 0; const vazios = (out, W, N, al) => { let f = 0; for (let y = 0; y < N; y++) { let x0 = -1, x1 = -1; for (let x = 0; x < W; x++) if (out[y * W + x] >>> 24 === 255) { if (x0 < 0) x0 = x; x1 = x; } for (let x = x0; x < x1; x++) if (out[y * W + x] >>> 24 < al) f++; } return f; }; // (the places of a row, between its first and its last whole one, through which the cloth shows)
   for (const j of TRABALHOS) {
     const m = alturas(j); for (const [k, A] of Object.entries(m)) if (A instanceof Float32Array || A instanceof Float64Array) { let n = 0; for (const x of A) if (!Number.isFinite(x)) n++; if (n) mau.push(`${nome(j)}: ${n} números quebrados em ${k}`); }
     const q = forja(j, 128), fina = forja(Object.assign({ fino: 1 }, j), 64); for (const x of q.aro) if (!Number.isFinite(x)) { mau.push(nome(j) + ': a borda quebrada'); break; }
@@ -69,12 +69,14 @@ parte('v2', () => {
       const { out, W, N, s } = luz(p, a, b); let n = 0, w = 0, k = 0, fora = 0; for (let y = 0; y < N; y++) for (let x = 0; x < W; x++) { const c = out[y * W + x]; if (!(c >>> 24)) continue; if (x < s.x0 || x > s.x1) fora++; n++; const r = c & 255, g = (c >>> 8) & 255, z = (c >>> 16) & 255; if (Math.min(r, g, z) >= 250) w++; if (Math.max(r, g, z) <= 6) k++; }
       if (fora) mau.push(`${nome(j)} a ${a}: ${fora} pontos fora das colunas que o quadro diz`);
       // (a struck piece is whole from brink to brink: where the face joins the rim the cloth does not show through, L-2312f. A crack in the brink is a hole of a few places)
-      if (!p.corpo) { let f = 0; for (let y = 0; y < N; y++) { let x0 = -1, x1 = -1; for (let x = 0; x < W; x++) if (out[y * W + x] >>> 24 === 255) { if (x0 < 0) x0 = x; x1 = x; } for (let x = x0; x < x1; x++) if (out[y * W + x] >>> 24 < 160) f++; } furos = Math.max(furos, f); if (f > 12) mau.push(`${nome(j)} a ${a}: ${f} furos por dentro do contorno`); } if (!n) mau.push(`${nome(j)} a ${a}: nada desenhado`); else if (a < 1.2) { if (w > n * 0.02) mau.push(`${nome(j)} a ${a}: ${(w / n * 100).toFixed(1)}% de branco estourado`); if (k > n * 0.05) mau.push(`${nome(j)} a ${a}: ${(k / n * 100).toFixed(1)}% de preto morto`); } branco += w; preto += k; pontos += n;
+      if (!p.corpo) { const f = vazios(out, W, N, 160); furos = Math.max(furos, f); if (f > 12) mau.push(`${nome(j)} a ${a}: ${f} furos por dentro do contorno`); } if (!n) mau.push(`${nome(j)} a ${a}: nada desenhado`); else if (a < 1.2) { if (w > n * 0.02) mau.push(`${nome(j)} a ${a}: ${(w / n * 100).toFixed(1)}% de branco estourado`); if (k > n * 0.05) mau.push(`${nome(j)} a ${a}: ${(k / n * 100).toFixed(1)}% de preto morto`); } branco += w; preto += k; pontos += n;
       if (![s.sx, s.sy, s.sh].every(Number.isFinite)) mau.push(`${nome(j)} a ${a}: o aperto não é número`);
     }
     // (nodding, the piece keeps its whole body: nothing of it is lost because it lies lower than the rest)
     const area = b => { const { out } = luz(q, 0, b); let n = 0; for (const c of out) if (c >>> 25) n++; return n; }, A0 = area(0); for (const b of [-0.3, -0.12, 0.05, 0.12, 0.3]) { const r = area(b) / A0; if (r < 0.95 || r > 1.35) mau.push(`${nome(j)} ${j.lado ? 'de trás ' : ''}acenando ${b}: ficou com ${(r * 100).toFixed(0)}% do corpo`); }
   }
+  // (… and at the size of the page, leaning every way: the rim shows before the face or after it, and the last grains of a row are joined to it as the first ones are, L-2312h. A crack there is a dozen places)
+  { const P = [0, 1, 3].map(i => forja(Object.assign({ fino: 1 }, TRABALHOS[i]), 256)); for (const [k, r] of [[0, 2], [1, 2], [2, 0]]) for (const a of [0.2, 0.45, 0.8, -0.2, -0.45, -0.8]) for (const b of [0.12, 0.33, -0.33]) { const { out, W, N } = luz(P[k], a, b, P[r]), f = vazios(out, W, N, 230); vaos = Math.max(vaos, f); if (f > 24) mau.push(`${nome(TRABALHOS[[0, 1, 3][k]])} a ${a}, ${b}: o pano vê-se em ${f} pontos entre a face e a beira`); } }
   // (a piece at rest is lit by halves, the even rows and then the odd ones: the two halves are the whole)
   { const q = forja(TRABALHOS[0], 128), { out, W, N } = luz(q, 0.1, 0.03), v = new Uint32Array(W * N); O.vira(q, null, 0.9, 0.3, v, W, null); for (const campo of [0, 1]) O.vira(q, null, 0.1, 0.03, v, W, { campo }); let d = 0; for (let i = 0; i < v.length; i++) if (v[i] !== out[i]) d++; if (d) mau.push(`as duas metades não fazem o inteiro: ${d} pontos`); }
   // (and one that flies in a slow hand, by its light face, four grains in one: laid at twice its size it stands where the whole one stands, under the same light. By how much it is moved is asked
@@ -97,7 +99,7 @@ parte('v2', () => {
   for (const l of [0, 1]) { const q = forja(TRABALHOS.find(j => j.peca === 'barra' && j.lado === l), 256), { out, W, N } = luz(q, 0, 0), S2 = [0, 0, 0, 0]; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = out[y * W + x + (W - N) / 2], i = y * N + x; if (!q.nor[i] || c >>> 24 < 255) continue; const t = q.nor[i] / 32767 * Math.PI, d = -0.63 * Math.cos(t) - 0.78 * Math.sin(t), L = 0.3 * (c & 255) + 0.59 * ((c >>> 8) & 255) + 0.11 * ((c >>> 16) & 255); if (d > 0.6) { S2[0] += L; S2[1]++; } else if (d < -0.6) { S2[2] += L; S2[3]++; } } const r = S2[0] / S2[1] / (S2[2] / S2[3]); if (!(r > 1.6)) mau.push(`a prata cortada ${l ? 'de trás' : 'de frente'}: a borda da luz só ${r.toFixed(2)} vezes mais clara do que a da sombra`); }
   // (what stands away from the middle of the piece, the coil on its tablet, keeps its round foot when it nods: the last row of a round thing is a short one)
   { const F = [0, 1].map(l => forja(TRABALHOS.find(j => j.peca === 'espira' && j.lado === l), 256)); for (const [a, b] of [[-0.5, -0.2], [0.3, -0.25]]) { const { out, W, N } = luz(F[0], a, b, F[1]); let n = 0; for (let y = N - 1; y > 0 && !n; y--) for (let x = 0; x < W; x++) if (out[y * W + x] >>> 25) n++; if (!n || n > 36) mau.push(`o rolo de prata acenando (${a}, ${b}): o pé cortado a direito, ${n} pontos na última linha`); } }
-  ok('v2 nenhum ponto quebrado', !mau.length, `${TRABALHOS.length} peças, batidas pelas duas mãos, em quatro inclinações, ${(pontos / 1e6).toFixed(1)} milhões de pontos: ${(branco / pontos * 100).toFixed(2)}% no branco, ${(preto / pontos * 100).toFixed(2)}% no preto, ${furos} furos no pior quadro; ${mau.slice(0, 4).join('; ') || 'tudo são'}`);
+  ok('v2 nenhum ponto quebrado', !mau.length, `${TRABALHOS.length} peças, batidas pelas duas mãos, em quatro inclinações, ${(pontos / 1e6).toFixed(1)} milhões de pontos: ${(branco / pontos * 100).toFixed(2)}% no branco, ${(preto / pontos * 100).toFixed(2)}% no preto, ${furos} furos no pior quadro, e ${vaos} no tamanho da página, incline para onde inclinar; ${mau.slice(0, 4).join('; ') || 'tudo são'}`);
 });
 
 const mundo = seed => { M.novo({ seed: seed || 5, type: 'continente', size: 64, tribes: 3, civs: ['romano', 'grego', 'asteca'] }); CV.esquece(); return S(); };
