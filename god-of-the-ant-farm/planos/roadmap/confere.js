@@ -542,7 +542,7 @@ confere('as palavras', () => {
   const jogo = M.abrir[0] || {};
   for (const v of M.so_voce) {
     if (!v.link !== !v.toque) falha(`«${v.n}», em «so_voce», tem só metade do botão: faltam as palavras ou o endereço`);
-    if (v.link && v.link !== M.no_ar.link && !(v.link[0] === '#' && etapas.some(e => '#etapa-' + e.id === v.link)))
+    if (v.link && v.link.replace(/(.)#[a-z][a-z0-9-]*$/, '$1') !== M.no_ar.link && !(v.link[0] === '#' && etapas.some(e => '#etapa-' + e.id === v.link)))
       falha(`o botão de «${v.n}» não leva à versão no ar nem a uma etapa: ${v.link}`);
   }
   if (jogo.link !== M.no_ar.link) falha(`«${jogo.n}», o primeiro de «abrir», não leva à versão que está no ar`);

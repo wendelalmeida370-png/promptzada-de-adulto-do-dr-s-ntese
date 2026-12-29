@@ -49,7 +49,7 @@ resultado sai com menos —; (3) poucas frentes de cada vez, acabadas e entregue
 foi gasta em quarenta horas com vinte frentes abertas, e quase todas pararam a meio); (4) **as Tabuletas avulsas estão prontas** («eu tô jogando
 aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esforço vai para o jogo principal.
 
-## Onde estamos (a versão 32.3)
+## Onde estamos (a versão 32.4)
 
 - **Pronto e no jogo:** a taverna (o piloto); as fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
   lugar, **a bolsa** — o dinheiro do corpo à vista —, **o linho do Egito e o algodão dos astecas**, **os postos de cada ofício**); os seis palácios e
@@ -75,15 +75,16 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   crianças no batente; a família dorme junta, e nenhum menor divide a cama com um adulto que não é do seu sangue; a casa pobre continua pobre e a
   rica continua rica pelo que dura nela, e não pelo que se comprou ontem); a abertura que se põe a arder (o fogo da fotografia pega e se mexe);
   a moeda que acena sem se rasgar; **os mundos prontos apertados** (a página pesa trinta megabytes a menos).
-- **Nas mãos agora:** o pai e a filha (os dois de corpo inteiro, vestidos, na mesma luz ao fogo e na rua; agora a pele, o olho, o cabelo, o gesto e o
-  sorriso, e depois a cena para o dono abrir no jogo); o cavalo (pronto em barro, vivo na página dele; a seguir o pelo, o potro e os hábitos, dentro do
-  jogo); a decoração com causa dos palácios e dos
-  templos; as casas do povo — as plantas de cada povo (a B2) —; o desenho das seis tavernas; a regra dos dezoito (na guerra, na cela e na noite da
-  taverna); o caderno de histórias; as fontes que faltam: o
-  óleo de peixe, o sebo, o chifre, o copal, e a expedição que procura o metal que falta (a Y). O retrato do dia, parte a parte, está no
-  `roadmap/dados.js` (a página do dono).
-- **A seguir, com o pedido escrito:** as duas frentes das casas que faltam abrir (a luz e o olho da porta, a B4; as peças, a B5); o templo egípcio por dentro, «do
-  branco ao escuro»; a cozinha, a guarda e o serviço dos palácios; a casa do chefe e o paço; o pano que cai; o assento de verdade; as cores do
+- **O que a 32.4 trouxe:** **o pai e a filha dentro do jogo** (a primeira gente nova, no salão do palácio grego ao fogo e na rua ao meio-dia, com a
+  vida do rosto e das mãos; `#gente-nova` leva direto à cena; é ela que espera o «sim» do dono); **a decoração com causa dos palácios** (o tesouro, as
+  armas, a despensa e a mesa mostram o que o livro da cidade guarda, a guirlanda só pende em dia de festa e o pano escuro no luto); **a luz que se
+  compra** (o óleo de peixe, o sebo, o chifre, o ocote e o copal: cada taverna acende o que o seu povo sabe fazer); a página dos **doze folhetos de
+  cordel** com as histórias do caderno.
+- **Nas mãos agora:** as casas do povo — as plantas de cada povo (a B2) e as peças delas (a B5) —; o desenho das seis tavernas, com a obra-prima de
+  cada uma, e o livro delas para o dono; a regra dos dezoito (na guerra, na cela e na noite da taverna); o acabamento da decoração dos palácios. O
+  retrato do dia, parte a parte, está no `roadmap/dados.js` (a página do dono).
+- **A seguir, com o pedido escrito:** a luz e o olho da porta das casas (a B4); o cavalo dentro do jogo (o pelo, o potro, os hábitos); o templo egípcio por
+  dentro, «do branco ao escuro»; a cozinha, a guarda e o serviço dos palácios; a casa do chefe e o paço; o pano que cai; o assento de verdade; as cores do
   pano (`as-cores.md`). As ondas de verdade do patch G esperam o «sim» do dono.
 - **Desenhado e à espera de vez:** a lei (a onda C, com o livro já nas mãos do dono), o porto (D, idem) e as oficinas (F). Por desenhar: o comércio
   (E), a fé e o saber (G), o espetáculo (H), os prédios sem interior (I).
