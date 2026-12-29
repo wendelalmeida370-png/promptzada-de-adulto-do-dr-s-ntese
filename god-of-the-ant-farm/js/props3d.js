@@ -301,9 +301,11 @@
   // the broom of a house someone lives in, standing on its twigs by the door
   function broom(K, T) {
     for (const s of byDoor(T)) { const dp = Math.min(s.depth, 0.12); const f = take(K, s, 0.3, dp, s.door && s.a1 <= s.da ? 'end' : 'start', false, 1.5); if (!f) continue;
-      const wz = wallZ(K, f); const foot = xyz(f, -0.03, 0.2, dp / 2 - 0.04), head = xyz(f, 0.04, 1.42, wz + 0.03);
-      K.as('jamb', () => K.bar(foot, head, [Math.cos(f.ry) * 0.03, 0, -Math.sin(f.ry) * 0.03], [Math.sin(f.ry) * 0.03, 0, Math.cos(f.ry) * 0.03], [140, 112, 78]));
-      K.as('thatch', () => { K.rbox(...xyz(f, -0.03, 0, dp / 2 - 0.04), 0.2, 0.3, Math.min(0.07, dp - 0.01), [170, 142, 88], f.ry); K.rbox(...xyz(f, -0.03, 0.27, dp / 2 - 0.04), 0.1, 0.06, Math.min(0.06, dp - 0.01), [120, 96, 62], f.ry); });
+      const wz = wallZ(K, f), z0 = dp / 2 - 0.045, z1 = wz + 0.03, no = y => { const t = (y - 0.02) / 1.4; return [-0.03 + 0.07 * t, z0 + (z1 - z0) * t]; }, at = (y, a, c) => { const q = no(y); return xyz(f, q[0] + (a || 0), y, q[1] + (c || 0)); };
+      // (a round stick, a sheaf of twigs opening from the cord that binds it, no two of a length: it was a box on a square bar, L-2965)
+      K.as('jamb', () => K.log(at(0.3), at(1.42), 0.013, [138, 110, 76], 0.011)); const n = K.fine ? 15 : 7;
+      K.as('thatch', () => { for (let q = 0; q < n; q++) { const k = K.hv(1840 + q), a = (q / (n - 1) - 0.5) * 2, c = q % 3 - 1; K.log(at(0.38, a * 0.018, c * 0.008), at(0.005 + k * 0.025, a * (0.1 + k * 0.02), c * 0.024), 0.009, mix([176, 148, 92], [138, 108, 62], k), 0.0045); } });
+      K.as('rope', () => { for (const y of [0.33, 0.37]) K.log(at(y), at(y + 0.018), 0.03 - (y - 0.33) * 0.15, [112, 86, 54]); });
       return true; }
     return false;
   }
@@ -336,8 +338,8 @@
   function hamper(K, T) {
     const R3 = G.Realm;
     for (const s of byDoor(T)) { const dp = Math.min(s.depth, 0.12); const f = take(K, s, 0.4, dp, s.door && s.a1 <= s.da ? 'end' : 'start', false, 0.32); if (!f) continue;
-      const p = xyz(f, 0, 0, 0); K.as('wicker', () => { K.g.put(R3.SH.sph, R3.mat(K.x0 + p[0], K.y0 + p[1] + 0.1, K.z0 + p[2], f.ry, 0.36, 0.3, dp * 0.94), K.c([168, 132, 76])); K.rbox(p[0], p[1] + 0.2, p[2], 0.34, 0.035, dp * 0.9, [140, 108, 62], f.ry); });
-      const fr = [[196, 64, 48], [226, 168, 58], [118, 160, 64]][Math.floor(K.hv(1830) * 3)]; for (let q = 0; q < 3; q++) { const c = xyz(f, -0.09 + q * 0.09, 0.245, 0); K.g.put(R3.SH.ico0, R3.mat(K.x0 + c[0], K.y0 + c[1], K.z0 + c[2], q, 0.09, 0.08, Math.min(0.08, dp * 0.8)), K.c(fr)); }
+      const p = xyz(f, 0, 0, 0); K.as('wicker', () => { K.g.put(R3.SH.sph, R3.mat(K.x0 + p[0], K.y0 + p[1] + 0.1, K.z0 + p[2], f.ry, 0.36, 0.3, dp * 0.94), K.c([168, 132, 76])); K.g.put(R3.SH.sph, R3.mat(K.x0 + p[0], K.y0 + p[1] + 0.205, K.z0 + p[2], f.ry, 0.385, 0.05, dp * 0.99), K.c([142, 110, 64])); });
+      const h = Math.floor(K.hv(1830) * 3), fr = [[178, 54, 42], [208, 152, 56], [112, 146, 62]]; for (let q = 0; q < 6; q++) { const k = K.hv(1831 + q), alto = q > 3, c = xyz(f, alto ? (q - 4.5) * 0.085 : (q - 1.5) * 0.082, alto ? 0.29 : 0.243, (k - 0.5) * 0.012), d = Math.min(0.082 + k * 0.012, dp * 0.8); K.g.put(R3.SH.sph, R3.mat(K.x0 + c[0], K.y0 + c[1], K.z0 + c[2], q * 1.3, d, d * 0.92, Math.min(d, dp * 0.8)), K.c(mix(fr[h], fr[(h + 1) % 3], k * 0.35))); } // (fruit, not cut stones)
       return true; }
     return false;
   }

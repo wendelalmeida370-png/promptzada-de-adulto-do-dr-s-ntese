@@ -543,7 +543,7 @@
     const holes = [];
     for (const w of p.walls) { if (w.lv !== lv) continue; const A = ax ? w.a[1] : w.a[0], B = ax ? w.b[1] : w.b[0]; if (Math.abs(A - face) > w.t + 0.08 || Math.abs(B - face) > w.t + 0.08) continue;
       const a0 = ax ? w.a[0] : w.a[1], a1 = ax ? w.b[0] : w.b[1]; const len = Math.abs(a1 - a0); if (len < 0.1) continue; const l = lvOf(p, w.lv); const ly = l ? l.y : 0;
-      for (const h of p.holes) if (h.wall === w.id) { const c = a0 + Math.sign(a1 - a0) * h.at; holes.push([c - h.w / 2 - margem, c + h.w / 2 + margem, ly + (h.sill || 0), ly + (h.sill || 0) + h.h]); } }
+      for (const h of p.holes) if (h.wall === w.id) { const c = a0 + Math.sign(a1 - a0) * h.at, g = typeof margem === 'function' ? margem(h) : margem; holes.push([c - h.w / 2 - g, c + h.w / 2 + g, ly + (h.sill || 0), ly + (h.sill || 0) + h.h]); } }
     const n = face + (ax ? od[1] : od[0]) * (m.d / 2 + 0.004);
     return onde(dA, vao).filter(a => a - m.w / 2 > lo + 0.15 && a + m.w / 2 < hi - 0.15 && !holes.some(h => a + m.w / 2 > h[0] && a - m.w / 2 < h[1] && y1 > h[2] && y0 < h[3])).map(a => ({ x: ax ? a : n, y: y0, z: ax ? n : a, ry: Math.atan2(od[0], od[1]), lv }));
   }

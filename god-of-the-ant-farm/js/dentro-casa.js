@@ -256,7 +256,7 @@
   DC.poePorta = function (ctx, K) {
     const q = DC.porta(ctx.b), D = G.Dentro3D, m0 = q && D.medida(q.k); if (!m0) { if (q && D.want) D.want('casa'); return; }
     const e = q.k === 'pano-cru' ? 1 : 1.35, m = { w: m0.w * e, d: m0.d * e, h: m0.h * e }; // (a bough, not a sprig: it is read from the street)
-    const lado = h(ctx.b, 91) < 0.5 ? -1 : 1, fim = Math.min(1.86, ((ctx.p.shell && ctx.p.shell.eave) || 9) - 0.55), L = [lado, -lado].map(s => K.naFrente(ctx, m, fim - m.h, fim, (c, w) => [0.17, 0.25, 0.4, 0.65, 0.9, 1.2].map(e => c + s * (w / 2 + e + m.w / 2)), 0.14)[0]).filter(Boolean).slice(0, q.n); // (by the door, else past the window)
+    const lado = h(ctx.b, 91) < 0.5 ? -1 : 1, fim = Math.min(1.86, ((ctx.p.shell && ctx.p.shell.eave) || 9) - 0.55), em = folga => [lado, -lado].map(s => K.naFrente(ctx, m, fim - m.h, fim, (c, w) => [0.17, 0.25, 0.4, 0.65, 0.9, 1.2].map(e => c + s * (w / 2 + e + m.w / 2)), folga)[0]).filter(Boolean).slice(0, q.n), livre = em(q => (q.door >= 0 ? 0.14 : q.w / 2 + 0.14)), L = livre.length ? livre : em(0.14); // (by the door, else past the window; clear of the shutters, that open flat on the wall — a leaf is half its window wide —, unless there is no other place: L-2965)
     L.forEach((o, i) => ctx.put(q.k, o.x, o.y, o.z, o.ry, { lv: o.lv, on: 'fora', key: `porta/${q.modo}/${i}`, why: q.why, s: [e, e, e], porta: q.modo, v: q.v }));
   };
 
