@@ -4176,6 +4176,8 @@
         if (t.pino && !PN.some(q => q[0] === t.lv && Math.hypot(q[1] - t.pino[0], q[2] - t.pino[1], q[3] - t.pino[2]) < 0.01)) out.push([3, `${what} pendurado de coisa nenhuma: sem cavilha em ${t.pino}`, b.id]);
         const sx = t.s[0], sz = t.s[2], c0 = Math.abs(Math.cos(t.ry)), s0 = Math.abs(Math.sin(t.ry));
         const hw = (m.w / 2 * sx) * c0 + (m.d / 2 * sz) * s0, hd = (m.w / 2 * sx) * s0 + (m.d / 2 * sz) * c0; const R = [t.x - hw, t.z - hd, t.x + hw, t.z + hd];
+        // (a household's lamp behind who comes in, on the wall that gives way to the eye at the door, while the house has an empty hollow to keep it in: L-2699g)
+        if (t.on === 'parede' && p.quadro && b.type !== 'taverna' && /^parede-luz\//.test(t.key)) { const n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[p.side || 'S']; if (Math.sin(t.ry) * n[0] + Math.cos(t.ry) * n[1] < -0.5 && S.some(s => s.k === 'prateleira' && s.it.kind === 'nicho' && s.lv === t.lv && !pl.list.some(q => q.it === s.it.id))) out.push([4, `${what} atrás de quem entra, com um nicho vazio na casa`, b.id]); }
         // nothing floating, nothing in the way, nothing in a piece
         if (t.on === 'tampo' || t.on === 'prateleira') {
           const it = p.items.find(q => q.id === t.it); if (!it) { out.push([3, `${what} sobre uma peça que a planta não tem`, b.id]); continue; }

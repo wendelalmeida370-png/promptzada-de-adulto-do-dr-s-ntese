@@ -810,7 +810,10 @@
       if (b.type !== 'taverna' && !put && l0 && COISA('suporte')) {
         const by0 = p.items.find(it => it.lv === lv0 && (it.kind === 'banco-comer' || CORE.includes(it.kind))) || p.items.find(it => it.lv === lv0 && it.fire);
         const sm = COISA('suporte'), lm = COISA(kind); const q = by0 ? umaLuz(ctx, lv0, by0, 1.45, sm.h + lm.h) : null;
-        if (q) { const ry = Math.atan2(q.r.nx, q.r.nz); const y = l0.y + 1.45; const o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
+        // (no wall left but the one of the street door, behind who comes in — it gives way to whoever looks in from the doorway: the flame hung in mid-air, its
+        // little shelf a weave of dots. Then the lamp stands in the hollow of the wall, on its lip, the flame toward the room; or at an end of the chest, L-2699g)
+        if (q && deCostas(p, q) && pousada(ctx, lv0, kind, lm, { why, lit, c: oilC, o: Object.assign({ lit, lmat: L.mat, luz: luzK }, burn) })) { /* it has its place */ }
+        else if (q) { const ry = Math.atan2(q.r.nx, q.r.nz); const y = l0.y + 1.45; const o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
           ctx.put('suporte', q.x + q.r.nx * o, y, q.z + q.r.nz * o, ry, { lv: lv0, on: 'parede', key: 'parede-luz/0', why: `o suporte de ${what(kind)} junto de onde a família come: ${L.why}` });
           ctx.put(kind, q.x + q.r.nx * (o + 0.012), y + sm.h, q.z + q.r.nz * (o + 0.012), ry, Object.assign({ lv: lv0, on: 'parede', key: `parede-luz/0/${kind}`, why, lit, lmat: L.mat, luz: luzK, c: oilC }, burn)); }
         // (the round hut: no straight wall to hang a shelf on — the lamp on the floor by the hearth)
@@ -870,6 +873,15 @@
     if (Q) { const n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[p.side || 'S'], s = p.items.find(it => it.id === Q.sinal), e = 0.4;
       q = wallSpots(ctx, lv, 1, c => c.r.nx * n[0] + c.r.nz * n[1] > -0.5 && !(s && c.x > s.r[0] - e && c.x < s.r[2] + e && c.z > s.r[1] - e && c.z < s.r[3] + e), [by], y0, h)[0]; }
     return q || wallSpots(ctx, lv, 1, () => true, [by], y0, h)[0] || ringSpots(ctx, lv, 1, [by], y0, h)[0];
+  }
+  // (is a point of a wall on the one of the street door, looking away from who comes in?)
+  const deCostas = (p, q) => { const n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[p.side || 'S']; return q.r.nx * n[0] + q.r.nz * n[1] < -0.5; };
+  // (a household's lamp off the walls: in an empty hollow of them — its flame a finger inside the room, for its light —, else at an end of the chest)
+  function pousada(ctx, lv, k, m, o) {
+    const s = ctx.S.find(z => z.k === 'prateleira' && z.it.kind === 'nicho' && z.lv === lv && !ctx.out.some(t => t.it === z.it.id));
+    if (s) { const P = frame(s.it)(0, s.it.d / 2 - m.d / 2 + 0.035); return !!ctx.put(k, P[0], s.y, P[1], s.it.ry || 0, Object.assign({ lv, on: 'prateleira', it: s.it.id, key: `${s.it.id}/luz`, why: o.why, c: o.c }, o.o)); }
+    const a = ctx.S.find(z => z.k === 'tampo' && z.it.kind === 'arca' && z.lv === lv);
+    return !!a && scatter(ctx, a, [{ k, key: 'luz', why: o.why, ry: 0, at: [(hv(ctx.b, 15) < 0.5 ? -1 : 1) * (a.w / 2 - 0.1), 0], c: o.c, o: o.o }]).length > 0;
   }
   // (n points on the walls of a storey for a light — a hand over the heads, clear of what is on the wall between y0 and y0 + h —: the first
   // nearest the pieces near (the tables, the place of the family), the others as far from each other as the walls allow; inside: which count —
