@@ -35,10 +35,14 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T23:23:53Z',
+  atualizado: '2026-12-29T23:43:14Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T23:43:14Z', itens: [
+      { e: 'novo', t: 'A versão 33.4 está no ar: de noite, cada pessoa que dorme em casa tem a sua coberta.', etapa: 'predios', leva: 'pano' },
+      { e: 'pronto', t: 'A coberta é do fio de cada povo, em três tamanhos. Quem se levanta não a deixa para trás.', etapa: 'predios', leva: 'feno' },
+    ] },
     { quando: '2026-12-29T23:23:53Z', itens: [
       { e: 'novo', t: 'A versão 33.3 está no ar: o gato e o cão que dormem na porta agora deitam em cima do degrau.', etapa: 'predios', leva: 'folha' },
       { e: 'pronto', t: 'A cebola e o alho ao lado da porta pendem numa trança, e a jardineira da janela tem flores.', etapa: 'predios', leva: 'feno' },
@@ -84,22 +88,16 @@ window.MAPA = {
       { e: 'pronto', t: 'As seis tavernas estão desenhadas, e o livro delas está com você. A primeira a ser feita é a do Norte.', etapa: 'taverna2', leva: 'folha' },
       { e: 'pronto', t: 'Quem ainda não cresceu ficou fora da guerra, da cadeia, da bebida e da aposta.', etapa: 'taverna2', leva: 'corda' },
     ] },
-    { quando: '2026-12-29T15:21:00Z', itens: [
-      { e: 'novo', t: 'A versão 32.4 está no ar: o pai e a filha esperam você dentro do jogo. Abra e diga sim ou não.', etapa: 'gente', leva: 'barro' },
-      { e: 'pronto', t: 'A decoração dos palácios tem causa: o tesouro, as armas e a cozinha mostram o que a cidade guardou de verdade.', etapa: 'predios', leva: 'folha' },
-      { e: 'pronto', t: 'Cada taverna acende o que o seu povo sabe fazer: óleo de peixe, sebo, chifre ou resina.', etapa: 'predios', leva: 'lamparina' },
-      { e: 'pronto', t: 'O caderno de histórias está escrito: oitenta e cinco ideias de missão. Doze viraram folhetos de cordel para você ler.', etapa: 'missoes', leva: 'semente' },
-    ] },
   ],
 
   no_ar: {
-    versao: '33.3', nome: 'A soleira', quando: '2026-12-29T23:23:49Z',
+    versao: '33.4', nome: 'Quem dorme está coberto', quando: '2026-12-29T23:43:08Z',
     link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
   },
 
   // o que já se pode abrir: as páginas do projeto
   abrir: [
-    { n: 'O jogo', d: 'A versão 33.3.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
+    { n: 'O jogo', d: 'A versão 33.4.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
     { n: 'Doze histórias de cordel', d: 'Os folhetos no barbante, para ler no celular.', link: 'https://claude.ai/artifact/2x7FhpWae7R8c8YfhuKadm', arte: { f: 'cordel', t: 'desenho', a: 'Três capas de folheto cortadas em madeira: uma mão com moedas, um homem que mente e um pote muito feio' } },
     { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
     { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
@@ -555,6 +553,7 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T23:43:08Z', n: 'Versão 33.4: quem dorme está coberto', d: 'De noite, uma coberta sobre cada pessoa, do fio do seu povo.' },
     { q: '2026-12-29T23:23:49Z', n: 'Versão 33.3: a soleira', d: 'O bicho em cima do degrau, a trança de cebola e as flores da janela.' },
     { q: '2026-12-29T23:03:41Z', n: 'Versão 33.2: o que a porta conta', d: 'Festa, nascimento e luto à vista de quem passa. E os brinquedos no chão.' },
     { q: '2026-12-29T22:34:22Z', n: 'Versão 33.1: a mesa que espera', d: 'Uma tigela por pessoa. E de dia o chão da casa fica livre.' },
