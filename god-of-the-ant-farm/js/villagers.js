@@ -2276,9 +2276,12 @@
   // floor. That of one at sea, at war, in a cell, asleep elsewhere, is empty the whole night: L-2904z)
   const LONGE = { mar: 1, guerra: 1, preso: 1, cativo: 1, caverna: 1, relento: 1 };
   const vemDormir = (id, b) => { const o = G.S.villagers.get(id); return !!o && !(o.sleeping && o.inside !== b.id) && !(G.Lar && G.Lar.why && LONGE[G.Lar.why(o).code]); };
+  // (nor the half of a bed for two beside one the household never lays them by — the boy by a married man not of his blood, whose wife is at sea —, lying there
+  // or coming home to it: the judge is the share-out's own, G.Lar.naoAoLado; rather the floor: L-2929b)
   function bedChoice(v, b) {
     const In = G.Interiors; const own = In && In.bedOf ? In.bedOf(v) : null; const mine = own && own.b.id === b.id ? own : null;
-    return L => (mine && L.find(p => p.item === mine.item.id && p.q === mine.q)) || L.find(p => !p.crib && !(p.dono && p.dono !== v.id && vemDormir(p.dono, b))) || null;
+    const cabe = p => !(p.ao && G.Lar && G.Lar.naoAoLado && p.ao.some(id => vemDormir(id, b) && G.Lar.naoAoLado(v, G.S.villagers.get(id), b)));
+    return L => (mine && L.find(p => p.item === mine.item.id && p.q === mine.q && cabe(p))) || L.find(p => !p.crib && !(p.dono && p.dono !== v.id && vemDormir(p.dono, b)) && cabe(p)) || null;
   }
   function holdBed(v, t) {
     const In = G.Interiors; const b = G.S.buildings.get(v.inside); if (!In || !In.hold || !b || t.hb) return; t.hb = 1; // (once a night: one on the floor is not asked again)

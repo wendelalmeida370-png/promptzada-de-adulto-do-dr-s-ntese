@@ -482,6 +482,14 @@
   const parentes = (f, g) => !!(G.Casa && G.Casa.kin) && f.gente.some(v => g.gente.some(o => G.Casa.kin(v, o)));
   const avo = (v, o) => [v.mother, v.father].some(id => { const q = id ? G.S.villagers.get(id) || G.S.dead.get(id) : null; return !!q && (q.mother === o.id || q.father === o.id); });
   L.sangue = (v, o) => (!!(G.Casa && G.Casa.kin) && G.Casa.kin(v, o)) || avo(v, o) || avo(o, v); // (a parent, a child, a brother, a grandparent — whoever's family they are counted with)
+  // WHO MAY LIE IN HALF OF A BED FOR TWO BESIDE THOSE IN IT (rules 942, 745; L-2916): one judge, asked by the share-out below and by whoever takes a bed that is not
+  // theirs — the half of one away for the night (Vg.bedChoice), a bed of nobody's (the engine's places, In.besideRule): the boy with no bed of his own was given, with
+  // the husband at sea, the half beside a married man or woman not of his blood (L-2929b). What it costs v: 1 with their own, 3 with a stranger; Infinity, never: a little
+  // one and a grown one of another blood — who has them in charge neither —, a stranger's husband or wife, a brother-in-law by his brother's wife. de: whose family one is of
+  const casou = v => { const o = v.partner ? G.S.villagers.get(v.partner) : null; return !!o && crescido(v) && crescido(o); };
+  const juizDaCama = (v, l, de) => { const alheios = l.filter(o => !(o.id === v.partner && casou(v)) && !L.sangue(o, v) && (crescido(o) !== crescido(v) || de(o) !== de(v) || (o.g !== v.g && (casou(o) || casou(v))))); if (!alheios.length) return 1;
+    return alheios.some(o => crescido(o) !== crescido(v)) || alheios.some(casou) || casou(v) ? Infinity : 3; };
+  L.naoAoLado = function (v, o, b) { let F = null; return !!v && !!o && !!b && v !== o && juizDaCama(v, [o], q => { F = F || FAM(b, residentes(b)); const f = F.find(e => e.gente.includes(q)); return f ? f.id : -q.id; }) === Infinity; };
   // (how ill a family — or the ones that share a room — is housed in these beds: who has none, then the couples with no bed for two, then the crowding)
   const aperto = (n, k, camas, dup) => Math.max(0, n - camas) * 100 + Math.max(0, k - dup) * 10 + (camas ? n / camas : 9);
   const pede = l => { const gente = [].concat(...l.map(f => f.gente)); return { n: gente.filter(v => v.age >= 2).length, k: l.reduce((s, f) => s + casais(f.gente), 0) }; };
@@ -654,6 +662,7 @@
   if (G.Interiors && G.Interiors.doorRule) G.Interiors.doorRule('templo', b => { if (G.isNight && G.isNight()) return null; for (const v of G.S.villagers.values()) if (v.role === 'sacerdote' && v.set === b.set && v.set > 0 && !v.captive && !v.jail && !(v.aboard > 0)) return 'aberta'; return null; });
   if (G.Interiors && G.Interiors.placeRule) { G.Interiors.placeRule('casa', (b, v) => L.want(v, b)); G.Interiors.placeRule('templo', (b, v) => L.want(v, b)); }
   if (G.Interiors && G.Interiors.bedRule) G.Interiors.bedRule((b, people) => L.beds(b, people));
+  if (G.Interiors && G.Interiors.besideRule) G.Interiors.besideRule((v, o, b) => L.naoAoLado(v, o, b));
   // THE BEDS BY FAMILY (the wave B's front B1, D-1501): where two families or more live, each sleeps in the rooms of its lot (aLotes): the couple in a bed
   // for two of its rooms — or two mats of the night that touch —, else in one another lot has to spare; then the others, the eldest first, a bed of one's own
   // before half of one for two; the baby in the cradle or with its mother. Who has no bed left there takes one elsewhere in the house: the couples first, and
@@ -671,8 +680,7 @@
     const casado = v => w.pair.has(v.id);
     // (what a place costs one: a bed of one's own, half of one with one's own, a whole one for two, half with a stranger; never a little one and a grown one
     // of another blood, never a stranger's husband or wife)
-    const custa = (v, q) => { if (q.n < 2) return 0; const l = (leito.get(q.it) || []).filter(o => o !== v); if (!l.length) return 2; const alheios = l.filter(o => !L.sangue(o, v) && (crescido(o) !== crescido(v) || de.get(o.id) !== de.get(v.id))); if (!alheios.length) return 1;
-      return alheios.some(o => crescido(o) !== crescido(v)) || alheios.some(casado) || casado(v) ? Infinity : 3; };
+    const custa = (v, q) => { if (q.n < 2) return 0; const l = (leito.get(q.it) || []).filter(o => o !== v); return l.length ? juizDaCama(v, l, o => de.get(o.id)) : 2; };
     const melhor = (l, conta) => { let q = null, c = Infinity; for (const e of l) { const k = conta(e); if (k < c) { c = k; q = e; } } return q; };
     const ordem = w.order.map(id => S.villagers.get(id)).filter(v => v && !w.floor.has(v.id)); const lote = new Map();
     const grupos = lotes.map(([fams, a, z]) => { const seus = new Set([].concat(...fams.map(f => f.gente))), salas = new Set(R.slice(a, z).map(q => q.id)); const g = { gente: ordem.filter(v => seus.has(v)), lug: places.filter(q => salas.has(q.it.room)), lv: R[a].lv }; for (const v of g.gente) lote.set(v.id, g); return g; });
