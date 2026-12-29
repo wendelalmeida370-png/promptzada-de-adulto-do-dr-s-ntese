@@ -35,10 +35,13 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T05:57:00Z',
+  atualizado: '2026-12-29T06:30:00Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T06:24:00Z', itens: [
+      { e: 'pronto', t: 'O cavalo em barro ficou pronto: anda, trota e galopa com a crina e o rabo ao vento.', etapa: 'gente', leva: 'feno' },
+    ] },
     { quando: '2026-12-29T05:43:00Z', itens: [
       { e: 'novo', t: 'A parede das mil taças já está na sala do banquete: tomou o fundo inteiro.', etapa: 'predios', leva: 'ladrilho' },
     ] },
@@ -66,9 +69,6 @@ window.MAPA = {
     ] },
     { quando: '2026-12-29T02:31:00Z', itens: [
       { e: 'pronto', t: 'As nove salas do palácio das primeiras cidades ficaram montadas.', etapa: 'predios', leva: 'ladrilho' },
-    ] },
-    { quando: '2026-12-28T17:01:00Z', itens: [
-      { e: 'novo', t: 'A versão 32 foi ao ar: o dinheiro tem rosto.', etapa: 'predios', leva: 'moeda' },
     ] },
   ],
 
@@ -120,7 +120,6 @@ window.MAPA = {
     { n: 'A moeda viva', leva: 'moeda', d: 'O relevo e o brilho do metal. Já foi revisada por um especialista em moedas e por um engenheiro.', etapa: 'predios' },
     { n: 'A abertura do jogo', leva: 'ladrilho', d: 'Consertando o que o diretor de arte e o engenheiro acharam.', etapa: 'entrada' },
     { n: 'O pai e a filha: juntar tudo', leva: 'barro', d: 'A luz, o corpo, a roupa e os calçados na mesma cena. Depois vêm a pele, os olhos, o cabelo e o sorriso.', etapa: 'gente' },
-    { n: 'O cavalo', leva: 'feno', d: 'A crina, mecha por mecha, e os filmes do passo, do trote e do galope.', etapa: 'gente' },
   ],
 
   atos: [
@@ -241,8 +240,8 @@ window.MAPA = {
               { n: 'Os dois dentro do jogo', e: 'seguir', d: 'Você abre a cena e diz sim ou não.' },
             ] },
             { n: 'O cavalo', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' }, itens: [
-              { n: 'O corpo em barro e o andar', e: 'agora', d: 'A página «O cavalo, vivo» já está com você.' },
-              { n: 'O pelo, a crina e o jogo', e: 'plano' },
+              { n: 'O corpo em barro e o andar', e: 'pronto', d: 'A página «O cavalo, vivo» já está com você, com a crina, o rabo e o olho novos.' },
+              { n: 'O pelo, a cor e a entrada no jogo', e: 'seguir' },
             ] },
             { n: 'O corpo de todos', itens: [{ n: 'Oito corpos, as mãos e os pés, o cão e o lobo', e: 'desenhado' }] },
             { n: 'A cabeça de todos', itens: [{ n: 'Todas as idades, o olho, as expressões, os cabelos', e: 'desenhado' }] },

@@ -5023,6 +5023,16 @@ A regra 745 do guard mudou de número com a L-2816: o peito nu do 3D é `ad >= 1
 | T-2713 | limite de prova (acompanhou a mudança) | As provas em Node que carregam o `people3d.js` pelo `nodemundo.js` carregam o `feras3d.js` logo depois dele, na ordem da página (a marca `G-G8` do `index.html`); a `corpo-rig` e a `maos`, que carregam à mão, também. A `bichos-pose` lê a tabela de quem se senta no arquivo novo, e a caça aos defeitos e o relatório do 3D (`caca.js`, `vistas.js`, `guarda3d.js`, `relatorio.js`) o conhecem. |
 | T-2714 | limite de prova (de antes) | **O f7 da `corpo-fera` falha na prova inteira, e passa sozinho** (na inteira, o leão faminto só espreita: «gestos no corpo: stalk»): as duas saídas inteiras, a do commit de antes e a de agora, são iguais linha por linha, e `ONLY=f7` passa nas duas e na árvore junta (23/12/2026). É o mundo que as partes de antes deixam (o corpo escolhido, a hora: T-1392, T-1478), não o desenho nem a caça; quem precisar dele roda a parte sozinha. |
 
+### G — O cavalo em barro (a prova que vem antes da onda dos bichos; só ferramentas, em `arte/gente/cavalo/`)
+
+| ID | Decisão | Por quê |
+|---|---|---|
+| D-1471 | O cavalo do patch G é uma máquina só, do parado ao galope: a andadura nasce da velocidade, e o corpo inteiro (72 ossos, o respiro, o piscar, a crina e o rabo com peso) sai de uma conta sem nenhum acaso. Fica fora do jogo até ter pelo e a placa de vídeo o vestir (G7) e até saber virar, pastar e saltar (G8). | O dono, 23/12/2026: «Os animais atualmente são bem porcos». Clipes emendados (o passo, o trote e o galope de hoje) escorregam na troca e não respondem ao chão. As cento e quarenta e uma voltas da escultura, com os defeitos e as curas, estão no `arte/gente/criticas/cavalo.md`. |
+
+| ID | Limite | O quê | Estado |
+|---|---|---|---|
+| T-2702 | S4 | O cavalo modelo só foi visto no navegador desenhado pelo processador: nunca numa placa de vídeo nem num telefone de verdade; a conta de um cavalo (0,1 ms de movimento, ≈ 3 ms de pele por quadro no processador) serve para um, não para uma manada. | Aberto: a G7 veste a pele na placa e mede. |
+
 ### G — O pai e a filha em barro: os rostos e as mãos (a prova que vem antes das ondas; só ferramentas, em `arte/gente/`)
 
 | código | o quê | |
