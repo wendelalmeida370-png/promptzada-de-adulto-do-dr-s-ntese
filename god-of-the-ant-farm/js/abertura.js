@@ -53,7 +53,7 @@
   const LINHA = CAPA ? Math.max(...POVOS.map(p => CAPA.povos[p].trono[1])) : 1;
   function arma(e, i) {
     const p = POVOS[i], c = CAPA && CAPA.povos[p]; const janela = cria('span', 'ab-janela'), fixo = cria('span', 'ab-fixo', janela), q = cria('span', 'ab-quadro', fixo), olho = cria('span', 'ab-olho', q);
-    if (c) { fixo.style.backgroundImage = 'linear-gradient(180deg,' + c.cor.join(',') + ',#0a0704)'; q.style.setProperty('--ab-k', (LINHA / c.trono[1]).toFixed(4)); } e.insertBefore(janela, e.firstChild);
+    if (c) { fixo.style.backgroundImage = 'linear-gradient(180deg,' + c.cor.join(',') + ',#0a0704)'; e.style.setProperty('--ab-k', (LINHA / c.trono[1]).toFixed(4)); } e.insertBefore(janela, e.firstChild);
     const f = { e, i, p, janela, fixo, q, olho, noite: figura(olho), nome: e.querySelector('b'), lumes: [], anda: [], larga: null }; cria('i', 'ab-noite', olho);
     for (const par of [0, 1]) { const l = cria('i', 'ab-lume', olho); l.style.background = c ? lume(c.fogo, par) : 'none'; f.lumes.push(l); }
     f.luz = cria('span', 'ab-dia', olho); f.dia = figura(f.luz); const tom = cria('i', 'ab-tom', f.luz); if (c && c.veu) tom.style.backgroundImage = `url(${c.veu})`; cria('i', 'ab-frio', f.luz); figs[i] = f;
