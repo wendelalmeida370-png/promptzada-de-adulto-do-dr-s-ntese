@@ -1,7 +1,8 @@
 # bracos: from the sculptured arms (mao.py: a solid field, four arms in their gesture) to the mesh the game draws. ONE cage of quads for every arm — a left one; a right
 # one is the same in a mirror —: ten points round a finger, twelve round the thumb set into the side of the hand, rings close together where a joint bends. It is hung on
 # the bones of each gesture, laid on the field, and dressed with what the field knows, as malha.py does with the heads and in the same format. And the mug he holds.
-#   python arte/gente/bracos.py PASTA [pai] [filha] [caneca] [guarda=PASTA]      writes PASTA/bracos-<quem>.js, assado-braco-<quem>.npz, linhas-braco-<quem>.json, PASTA/caneca.js
+#   python arte/gente/bracos.py PASTA [pai] [filha] caneca=CANECA.npz [guarda=PASTA] [px=1024]      writes PASTA/bracos-<quem>.js, assado-braco-<quem>.npz, linhas-braco-<quem>.json, PASTA/caneca.js
+#   …  so=caneca      only the mug, in the hand already cut
 # In here everything is in millimetres of the person's own frame, a LEFT arm (+y up, the eyes at 1700); the packs go out in the game's (metres, the right arm on the right).
 import ctypes, hashlib, json, math, os, pickle, sys, time
 import numpy as np
@@ -551,8 +552,8 @@ def pacote(nome, V, U, N, tan, zw, niv, faixas, relevo, bracos_, extra=None):
 
 # ------------------------------------------------------------------ all of it ------------------------------------------------------------------
 def rede(pasta, guarda, caneca, conta=print):
-    """The net on the two looms and on the four gestures, its uv, its triangles and its levels: made once for everybody, kept in PASTA/gaiola-braco.npz under a seal of the sculpture and of this file's first half."""
-    selo = hashlib.sha1((_le('mao.py') + _le('mao.c') + _le('bracos.c') + _le('bracos.py').split('# ------------------------------------------------------------------ the net against the clay')[0]).encode()).hexdigest()[:12]; arq = os.path.join(pasta, 'gaiola-braco.npz'); G = Gaiola(); nomes = [n for q in DE for n in DE[q]]; Cs = {n: Pele(posto(n, guarda, caneca, conta)) for n in nomes}
+    """The net on the two looms and on the four gestures, its uv, its triangles and its levels: made once for everybody, kept in PASTA/gaiola-braco.npz under a seal of the sculpture and of this file's first half (its heading apart: a word there is not another net)."""
+    selo = hashlib.sha1((_le('mao.py') + _le('mao.c') + _le('bracos.c') + _le('bracos.py').split('# ------------------------------------------------------------------ the net against the clay')[0].split('# ------------------------------------------------------------------ an arm in its gesture')[1]).encode()).hexdigest()[:12]; arq = os.path.join(pasta, 'gaiola-braco.npz'); G = Gaiola(); nomes = [n for q in DE for n in DE[q]]; Cs = {n: Pele(posto(n, guarda, caneca, conta)) for n in nomes}
     if os.path.exists(arq) and (z := np.load(arq))['selo'] == selo: conta('a rede: a de antes,', arq); return G, Cs, {k: z[k] for k in z.files}
     conta('a rede: %(pontos)d pontos, %(quadros)d quadros, %(triangulos)d triângulos, %(dobrados)d dobrados, %(abertos)d fios abertos (só o corte do braço)' % G.confere()); g = dict(selo=selo); teares = []
     for q in DE:
@@ -564,7 +565,8 @@ def rede(pasta, guarda, caneca, conta=print):
 
 
 # ------------------------------------------------------------------ the mug ------------------------------------------------------------------
-PERFIL = ((-48.4, 0), (-48.4, 25.8), (-50, 28.2), (-50, 31.8), (-47.6, 34.4), (-42, 36.1), (4, 38.75), (46, 41.15), (54.6, 41.45), (57.6, 40.2), (57.4, 38.2), (53, 36.9), (4, 33.9), (-34, 31.3), (-41, 26), (-42.3, 0))      # (height, radius): from the middle of its foot, up the wall, over the lip, down to the middle of its floor
+PERFIL = ((-48.4, 0), (-48.4, 25.8), (-50, 28.2), (-50, 31.8), (-47.6, 34.4), (-42, 36.1), (46, 41.15), (54.6, 41.45), (57.6, 40.2), (57.4, 38.2), (53, 36.9), (-34, 31.3), (-41, 26), (-42.3, 0))      # (height, radius): from the middle of its foot, up the wall, over the lip, down to the middle of its floor
+PERTO = (30, PERFIL, 19, 8)                                                     # the near one: sides, profile, and the handle's pieces along and round (the walls are straight: what they spare goes to the bow of the handle)
 EIXO_X = 58.                                                                    # its axis, in its own frame (+y up, the handle toward -x)
 
 
@@ -585,7 +587,7 @@ def torno(n, pf, secoes, lados, r=512):
     # the handle: a strap of clay pulled by a wet hand, with the way of the thumb down its back, broader where it is pressed on the wall
     f = np.radians(np.linspace(78, 284, secoes)); q = 2 * math.pi * np.arange(lados) / lados; A = []
     for i, a in enumerate(f):
-        o = np.array([19 + 22.5 * math.cos(a), 4 + 34 * math.sin(a)]); fora = nrm(np.array([math.cos(a) / 22.5, math.sin(a) / 34])); g = max(0, 1 - i / 2.2) + .8 * max(0, 1 - (secoes - 1 - i) / 2.2); A.append(len(P))
+        o = np.array([19 + 22.5 * math.cos(a), 4 + 34 * math.sin(a)]); fora = nrm(np.array([math.cos(a) / 22.5, math.sin(a) / 34])); u = 11 * i / (secoes - 1); g = max(0, 1 - u / 2.2) + .8 * max(0, 1 - (11 - u) / 2.2); A.append(len(P))
         for w in q: c_, s_ = math.cos(w), math.sin(w); m = lambda v: math.copysign(abs(v) ** .8, v); d = m(c_) * (5.3 + 1.1 * g) - (.9 if c_ > .99 else 0); P.append((o[0] + fora[0] * d, o[1] + fora[1] * d, m(s_) * (6.3 + 2.2 * g)))
     la, lb = .02, .37; tiras = [[c(A[i] + j % lados, (la + (lb - la) * i / (secoes - 1), y0 + 1 / r + (alto - 2 / r) * j / lados), 3) for j in range(lados + 1)] for i in range(secoes)]
     for a, b in zip(tiras[:-1], tiras[1:]): T += [t for j in range(lados) for t in ((a[j], b[j], b[j + 1]), (a[j], b[j + 1], a[j + 1]))]
@@ -594,7 +596,7 @@ def torno(n, pf, secoes, lados, r=512):
         m = parte[T[:, 0]] == q; a, b, c_ = (P[f[m][:, i]] for i in range(3)); cen = (a + b + c_) / 3; nn = np.cross(b - a, c_ - a); eixo = np.c_[np.full(len(cen), EIXO_X), cen[:, 1], np.zeros(len(cen))]
         if q == 1: v = nn[:, 1] < 0
         elif q == 2: v = nn[:, 1] > 0
-        elif q == 0: fora = nn * (cen - eixo); y = (T[m] < (faixa[8 if len(pf) > 12 else len(faixa) // 2][0])).any(1); v = np.where(y, fora.sum(1) > 0, fora.sum(1) < 0)
+        elif q == 0: fora = nn * (cen - eixo); y = (T[m] < (faixa[7 if len(pf) > 12 else len(faixa) // 2][0])).any(1); v = np.where(y, fora.sum(1) > 0, fora.sum(1) < 0)
         else: a_ = np.arctan2((cen[:, 1] - 4) / 34, (cen[:, 0] - 19) / 22.5); o = np.c_[19 + 22.5 * np.cos(a_), 4 + 34 * np.sin(a_), np.zeros(len(cen))]; v = (nn * (cen - o)).sum(1) > 0
         if v.mean() < .5: i = np.flatnonzero(m); T[i] = T[i][:, ::-1]
     return P, T, dono, np.array(uv), parte
@@ -639,11 +641,16 @@ def na_mao(arq, B):
 def faz_caneca(pasta, can, vizinhos, conta=print):
     """The mug's pack: about a thousand triangles, then three hundred, then a hundred; its three pictures of 512. vizinhos: the hand that holds it (points in his own frame, mm; triangles)."""
     V, N, tan, U, I, zona, n0, base = [], [], [], [], [], [], [], 0; perto = None; X = lambda P: (P @ can.R + can.c) * ESP; dir_ = lambda v: v @ can.R * ESP
-    for n, pf, sec, lad in ((30, PERFIL, 12, 8), (16, [PERFIL[i] for i in (0, 3, 5, 7, 9, 11, 14, 15)], 7, 6), (10, [PERFIL[i] for i in (0, 3, 9, 14, 15)], 5, 4)):
+    for n, pf, sec, lad in (PERTO, (16, [PERFIL[i] for i in (0, 3, 5, 6, 8, 10, 12, 13)], 7, 6), (10, [PERFIL[i] for i in (0, 3, 8, 12, 13)], 5, 4)):
         P, T, dono, uv, parte = torno(n, pf, sec, lad); nn = ml.normais(P, dono[T]); t = ml.tangentes(P, nn, T, dono, uv); perto = perto or (P, nn, T, dono, uv, parte); V.append(X(P[dono])); N.append(dir_(nn[dono])); tan.append(np.c_[dir_(t[:, :3]), t[:, 3]]); U.append(uv); I.append(T + base); zona.append(np.zeros(len(dono), np.uint8)); base += len(dono); n0.append(len(T))
     volta = lambda v: (v * ESP - can.c) @ can.R.T; cor, rel, orm, _ = pinta_caneca(*perto, [(volta(v), f) for v, f in vizinhos]); V, N, tan, U = [np.concatenate(x) for x in (V, N, tan, U)]
     ml.grava(os.path.join(pasta, 'caneca.js'), pacote('caneca', V / 1000, U, N, tan, np.concatenate(zona), I, [[[0, 3 * len(i)]] for i in I], None, [], dict(relevo=ml.png(rel), cor=ml.png(cor), orm=ml.png(orm), centro=np.round(X(np.array([[EIXO_X, 4., 0]]))[0] / 1000, 5).tolist(), eixo=np.round(dir_(np.array([0, 1., 0])), 4).tolist(), alca=np.round(dir_(np.array([-1., 0, 0])), 4).tolist(), raio=.0415, altura=[-.054, .0538])))
     conta('  a caneca: %s triângulos, por nível' % ', '.join(map(str, n0))); return cor, rel, orm
+
+
+def so_caneca(pasta, guarda, caneca, conta=print):
+    """The mug alone, made again in the hand already cut (seconds, where the arms take minutes)."""
+    z = np.load(os.path.join(pasta, 'assado-braco-pai.npz')); v, f = z['v'] + np.array([0, 1700, 0]), z['f']; faz_caneca(pasta, na_mao(caneca, posto('caneca', guarda or pasta, caneca, conta)), [(v[:len(v) // 2].astype(float), f[:len(f) // 2])], conta)
 
 
 # ------------------------------------------------------------------ all of it, baked and written ------------------------------------------------------------------
@@ -651,7 +658,7 @@ def faz(pasta, quem=tuple(DE), guarda=None, caneca=None, px=1024, conta=print):
     t0 = time.time(); os.makedirs(pasta, exist_ok=True); relogio = lambda s: conta('%5.0f s (%.0f de processador)  %s' % (time.time() - t0, time.process_time(), s)); G, Cs, g = rede(pasta, guarda or pasta, caneca, conta); relogio('a rede'); dono, niv, Us = g['dono'].astype(int), [g['niv%d' % i] for i in range(3)], (g['U0'], g['U1']); T = niv[0]; F = dono[T]; nomes = [n for q in DE for n in DE[q]]; X, esc = {}, {}
     # the near net on each skin; then one skin on another, and his on the mug
     for n in nomes: C = Cs[n].poe(); esc[n] = escondidos(G, C, g['X_' + n]); conta(' ' + n); X[n] = recolhe(G, encosta(G, C, g['X_' + n], F, esc[n], conta=conta))
-    can = na_mao(caneca, Cs['caneca'].B); P, Tc, dc, *_ = torno(30, PERFIL, 12, 8); Mv, Mf = P @ can.R + can.c, dc[Tc][:, ::-1]; X['caneca'] = toca(X['caneca'], F, Cs['caneca'], can.longe, Mv, Mf, conta=conta, nome='a mão dele na caneca')
+    can = na_mao(caneca, Cs['caneca'].B); P, Tc, dc, *_ = torno(*PERTO); Mv, Mf = P @ can.R + can.c, dc[Tc][:, ::-1]; X['caneca'] = toca(X['caneca'], F, Cs['caneca'], can.longe, Mv, Mf, conta=conta, nome='a mão dele na caneca')
     vai, vem = lambda p: mao.do_mundo(mao.ao_mundo(p * ESP, 'dois'), 'um'), lambda p: mao.do_mundo(mao.ao_mundo(p, 'um'), 'dois') * ESP; braco = lambda p: Cs['dado'].poe().d(vai(p)); longe = braco(X['pousada']); X['pousada'] = toca(X['pousada'], F, Cs['pousada'], braco, vem(X['dado']), F[:, ::-1], conta=conta, nome='a mão dela no braço dele'); relogio('o que se toca')
     junto = dict(caneca=[(Mv, Mf)], dado=[(vai(X['pousada']), F)], pousada=[(vem(X['dado']), F)], solto=[]); toque = np.abs(longe) < .4; pal = vai(X['pousada'])[toque] / 1000; tocam = dict(caneca=dict(o_que='caneca', centro=np.round((np.array([EIXO_X, 4, 0]) @ can.R + can.c) * ESP / 1000, 5).tolist(), eixo=np.round(can.R[1] * ESP, 4).tolist(), alca=np.round(-can.R[0] * ESP, 4).tolist()), dado=dict(o_que='a mão dela', centro=np.round(pal.mean(0), 5).tolist(), raio=round(float(np.linalg.norm(pal - pal.mean(0), axis=1).max()), 5)))
     tocam['pousada'] = dict(o_que='o braço dele', centro=np.round(X['pousada'][toque].mean(0) * ESP / 1000, 5).tolist(), raio=tocam['dado']['raio'])
@@ -669,4 +676,6 @@ def faz(pasta, quem=tuple(DE), guarda=None, caneca=None, px=1024, conta=print):
 
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; opc = {k: v for k, v in (x.split('=', 1) for x in a if '=' in x)}; faz(a[0], tuple(x for x in a[1:] if x in DE) or tuple(DE), opc.get('guarda'), opc.get('caneca') or sys.exit('bracos.py: caneca=ARQUIVO.npz, a caneca do jogo (empacota.py)'), int(opc.get('px', 1024)))
+    a = sys.argv[1:]; opc = {k: v for k, v in (x.split('=', 1) for x in a if '=' in x)}
+    if opc.get('so') == 'caneca': so_caneca(a[0], opc.get('guarda'), opc.get('caneca')); sys.exit()
+    faz(a[0], tuple(x for x in a[1:] if x in DE) or tuple(DE), opc.get('guarda'), opc.get('caneca') or sys.exit('bracos.py: caneca=ARQUIVO.npz, a caneca do jogo (empacota.py)'), int(opc.get('px', 1024)))
