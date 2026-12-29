@@ -111,10 +111,10 @@
   // faces of a wall between two), the stretches clear of its openings — a window only where it is between those heights, a door
   // always — and of every piece standing against it taller than y0, and of the stairs along it: [{ x, z (the face at its start),
   // tx, tz (along it), nx, nz (into the room), s0, s1 (the stretch, along it), wall }]
-  function runs(p, lv, y0, y1, look) {
-    if (!look) return runsOf(p, lv, y0, y1, look); const m = visto(look).runs, k = `${lv}|${y0}|${y1}`; let q = m.get(k); if (!q || q.p !== p) m.set(k, q = { p, R: runsOf(p, lv, y0, y1, look) }); return q.R; // (read, never changed)
+  function runs(p, lv, y0, y1, look, parte) {
+    if (!look) return runsOf(p, lv, y0, y1, look, parte); const m = visto(look).runs, k = `${lv}|${y0}|${y1}${parte ? '|parte' : ''}`; let q = m.get(k); if (!q || q.p !== p) m.set(k, q = { p, R: runsOf(p, lv, y0, y1, look, parte) }); return q.R; // (read, never changed)
   }
-  function runsOf(p, lv, y0, y1, look) {
+  function runsOf(p, lv, y0, y1, look, parte) {
     const C = G.Interiors.CELL; const out = []; const l = lvOf(p, lv); if (!l) return out;
     // (what is before a wall, a span off its face. A cell is a quarter metre: before a wall whose face falls early in its own, a span off is the wall's cell still, and the whole
     // wall was taken for one with no room to it, nothing ever hung there — in a small house, three walls of four. In a house with a picture, D-1493, it is asked half a cell
@@ -140,8 +140,9 @@
         for (const [a, c2] of cut) { const nf = []; for (const [s0, s1] of free) { if (c2 <= s0 || a >= s1) { nf.push([s0, s1]); continue; } if (a > s0) nf.push([s0, a]); if (c2 < s1) nf.push([c2, s1]); } free = nf; }
         for (const [s0, s1] of free) if (s1 - s0 > 0.2) {
           // (the face over the storey's floor all along: no wall standing in front of it — the corner of another room)
-          let ok = true; for (let s = s0; s <= s1 && ok; s += 0.25) { const c2 = diante(fx + tx * s + nx * 0.14, fz + tz * s + nz * 0.14, nx, nz); if (c2 === C.WALL || c2 === C.OUT || c2 === C.VOID) ok = false; }
-          if (ok) out.push({ x: fx, z: fz, tx, tz, nx, nz, s0, s1, wall: w.id, outer: !!w.outer });
+          // (parte: and a long face is not lost whole for one bad point in it: its good stretches, for who asks for them — the lamps of a long portico, which had half its length dark: L-2349p)
+          const poe = (a, c) => out.push({ x: fx, z: fz, tx, tz, nx, nz, s0: a, s1: c, wall: w.id, outer: !!w.outer }); let ok = true, a0 = s0; for (let s = s0; s <= s1 && (ok || parte); s += 0.25) { const c2 = diante(fx + tx * s + nx * 0.14, fz + tz * s + nz * 0.14, nx, nz); if (c2 === C.WALL || c2 === C.OUT || c2 === C.VOID) { ok = false; if (parte && s - 0.25 - a0 > 0.6) poe(a0, s - 0.25); a0 = s + 0.25; } }
+          if (ok) poe(s0, s1); else if (parte && s1 - a0 > 0.6) poe(a0, s1);
         }
       }
     }
@@ -870,9 +871,9 @@
   // (n points on the walls of a storey for a light — a hand over the heads, clear of what is on the wall between y0 and y0 + h —: the first
   // nearest the pieces near (the tables, the place of the family), the others as far from each other as the walls allow; inside: which count —
   // of { x, z, r: the stretch of wall it is on, whose nx, nz look into the room })
-  function wallSpots(ctx, lv, n, inside, near0, y0, h) {
+  function wallSpots(ctx, lv, n, inside, near0, y0, h, parte) {
     const { b, p } = ctx; const l = lvOf(p, lv); const cand = [];
-    for (const r of runs(p, lv, 1.3, 1.85, ctx.look)) for (let s = r.s0 + 0.15; s <= r.s1 - 0.15 + EPS; s += 0.25) { const x = r.x + r.tx * s, z = r.z + r.tz * s; if (!inside({ x, z, r })) continue; cand.push({ r, x, z, d: near0.length ? Math.min(...near0.map(t => Math.hypot(t.x - x, t.z - z))) : 0 }); }
+    for (const r of runs(p, lv, 1.3, 1.85, ctx.look, parte)) for (let s = r.s0 + 0.15; s <= r.s1 - 0.15 + EPS; s += 0.25) { const x = r.x + r.tx * s, z = r.z + r.tz * s; if (!inside({ x, z, r })) continue; cand.push({ r, x, z, d: near0.length ? Math.min(...near0.map(t => Math.hypot(t.x - x, t.z - z))) : 0 }); }
     const got = []; cand.sort((a, c) => a.d - c.d || hv(b, Math.round(a.x * 40 + a.z * 7)) - hv(b, Math.round(c.x * 40 + c.z * 7)));
     for (let i = cand.length - 1; i >= 0; i--) if (!ctx.wallFree(cand[i].x, cand[i].z, 0.22, l.y + y0 - 0.03, l.y + y0 + h)) cand.splice(i, 1);
     while (got.length < n && cand.length) { let best = null, bs = -1; for (const q of cand) { const s = got.length ? Math.min(...got.map(g => Math.hypot(g.x - q.x, g.z - q.z))) : 1e9 - q.d; if (got.length && s < 2.4) continue; if (s > bs) { bs = s; best = q; } } if (!best) break; got.push(best); }
