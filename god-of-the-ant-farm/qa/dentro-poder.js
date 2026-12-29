@@ -201,6 +201,16 @@ if (want('a25')) {
   ok('a25 o que pende vê-se de quem entra: nada atrás da escada, o escudo mais fino no melhor lugar', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 6).join('; ') : ''}`);
 }
 
+// (where a hand left a thing is of the house and of whose it is: the same guards, servants and children in the six palaces, and no two of them with the bundle, the yarn or the toy at the same place of the same piece — L-2349f)
+if (want('a26')) {
+  const bad = [], por = new Map(), pes = [...S().villagers.values()].filter(v => v.age >= 18 && !v.aboard && !v.jail && !v.captive && !v.inside), cri = [...S().villagers.values()].filter(v => v.age >= 2 && v.age < 10); let igual = 0, n = 0;
+  for (const b of pals()) { const g = pes.slice(0, 1), s = pes.slice(1, 4), k = cri[0], era = [g.map(v => [v.inside, v.role, v.task]), s.map(v => [v.job, v.role, v.home]), k && k.home]; g.forEach(v => { v.inside = b.id; v.role = 'guerreiro'; if (G.Fac.idOfV(v) !== fac(b).id) v.home = b.id; v.task = { type: 'guard' }; }); s.forEach(v => { v.job = b.id; v.role = 'servo'; v.home = b.id; }); if (k) k.home = b.id;
+    const L = coisas(b), p = plan(b), q = limpo([b]); if (q.length) bad.push(`${povo(b)}: ${q.slice(0, 2).join(' | ')}`); for (const t of L) { if (!/^(trouxa|novelos|brinquedo|manta-dobrada|roupa-dobrada)$/.test(t.k)) continue; n++; const it = p.items.find(i => i.id === (t.it || t.key.split('/')[0])); if (!it) continue; const c = Math.cos(it.ry || 0), e = Math.sin(it.ry || 0), dx = t.x - it.x, dz = t.z - it.z, o = { b: povo(b), x: dx * c - dz * e, z: dx * e + dz * c, ry: t.ry - (it.ry || 0), k: t.k + '/' + it.kind }; (por.get(o.k) || por.set(o.k, []).get(o.k)).push(o); }
+    g.forEach((v, i) => { [v.inside, v.role, v.task] = era[0][i]; }); s.forEach((v, i) => { [v.job, v.role, v.home] = era[1][i]; }); if (k) k.home = era[2]; fresh(); }
+  for (const L of por.values()) for (let i = 1; i < L.length; i++) for (let j = 0; j < i; j++) if (L[i].b !== L[j].b && Math.hypot(L[i].x - L[j].x, L[i].z - L[j].z) < 0.02 && Math.abs(Math.sin((L[i].ry - L[j].ry) / 2)) < 0.05) { igual++; bad.push(`${L[i].k}: o mesmo lugar em ${L[i].b} e ${L[j].b}`); }
+  if (n < 20) bad.push(`só ${n} coisas de gente nas seis sedes`); ok('a26 onde a mão deixou é da casa e de quem é: nem a trouxa, nem o novelo, nem o brinquedo no mesmo lugar em dois povos', !bad.length, `${n} coisas de gente em seis palácios, ${igual} no mesmo lugar${bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''}`);
+}
+
 if (want('a11')) {
   const bad = [], info = []; const L3 = G.Luz3D, t0 = S().time; const FORA = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 };
   for (const b of pals()) { const c = povo(b), p = plan(b); let inn = [...S().villagers.values()].filter(v => v.inside === b.id), hosp = null; if (!inn.length) { hosp = livres()[0]; hosp.inside = b.id; inn = [hosp]; } const era = inn.map(v => v.sleeping); S().time = 0.95; const nomes = {}; let longe = 0;

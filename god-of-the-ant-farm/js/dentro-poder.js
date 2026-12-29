@@ -80,13 +80,14 @@
   // ------------------------------ what the world says, once a moment ------------------------------
   // (one pass over the buildings and one over the people for all the seats: which share of a store each shows, who is on duty in each, who
   // works and which children live there)
-  let cS = null, cK = -1, C0 = null; const GENTE = () => ({ guardas: 0, ajuda: 0, filhos: 0, moram: 0 });
+  let cS = null, cK = -1, C0 = null; const GENTE = () => ({ guardas: [], ajuda: [], filhos: [], moram: [] }); // (who: by their ids)
   function conta() {
     const S = G.S; if (C0 && cS === S && cK === S.clock) return C0; cS = S; cK = S.clock; const sedes = new Map(), quarteis = new Map(), g = new Map(), hortas = new Set();
     for (const b of S.buildings.values()) { if (!b.built) continue; const s = SEDES[b.type], q = b.type === 'quartel'; if (b.type === 'horta') hortas.add(b.set); if (!s && !q) continue; const f = G.Fac.ofSet(b.set); if (!f) continue; if (s) { sedes.set(f.id, (sedes.get(f.id) || 0) + 1); g.set(b.id, GENTE()); } else quarteis.set(f.id, (quarteis.get(f.id) || 0) + 1); }
     if (g.size) for (const v of S.villagers.values()) {
-      if (v.captive || v.aboard) continue; const d = v.inside ? g.get(v.inside) : null; if (d && v.role === 'guerreiro') d.guardas++;
-      const j = v.job ? g.get(v.job) : null; if (j && v.role !== 'guerreiro') j.ajuda++; const lar = v.home ? g.get(v.home) : null; if (lar) { if (v.age >= 12) lar.moram++; else if (v.age >= 1) lar.filhos++; } }
+      if (v.captive || v.aboard) continue; const d = v.inside ? g.get(v.inside) : null; if (d && v.role === 'guerreiro') d.guardas.push(v.id);
+      const j = v.job ? g.get(v.job) : null; if (j && v.role !== 'guerreiro') j.ajuda.push(v.id); const lar = v.home ? g.get(v.home) : null; if (lar) { if (v.age >= 12) lar.moram.push(v.id); else if (v.age >= 1) lar.filhos.push(v.id); } }
+    for (const e of g.values()) for (const k in e) e[k].sort((a, z) => a - z);
     return (C0 = { sedes, quarteis, g, hortas });
   }
   P.conta = conta; At.drops.push(() => { C0 = null; cS = null; });
@@ -153,8 +154,9 @@
     const luto = T && T.luto ? T.luto(f.id) : null; const set = G.S.settlements.get(b.set); const p0 = set && set.festPlan; const festa = !!set && (set.feast > 0 || !!(p0 && p0.day === G.S.day && p0.key && !p0.cancel)) && !luto; // (the feast of the city: the festivals' own plan of the day, D-668)
     const cold = At.cold ? At.cold(b.x + b.w / 2, b.y + b.h / 2) : 0; const flor = cold < 2, din = dinheiro(f, 1 / ns); // (in the cold the feast is hung with green boughs, as the wood came with them)
     const r = G.Politics && G.Politics.ruler ? G.Politics.ruler(f) : null; const arq = arquivo(b, c);
-    return { poder: fz({ parte: ns, tes: tesouro(b, f, 1 / ns), moeda: din.moeda, grande: din.grande, taca: c.barro ? ['ouro', 'prata', 'bronze'].find(q => c.ok(q)) || '' : '', balanca: din.moeda ? ['bronze', 'cobre', 'ferro'].find(q => c.ok(q)) || '' : '', arq, cor: G.Fac.hex(f.id), bola: eu.filhos ? c.ler.coisa('bola', f.id) || 'bola.vime' : '', selo: r && arq.pena && !r.captive ? r.id : 0, mantos: c.weave || c.couro ? Math.min(4, eu.guardas) : 0,
-      vencidos: vencidos(f.id), luto: luto ? fz({ id: luto.id, quem: luto.quem }) : null, festa: !festa ? '' : flor ? 'flores' : (f.stock.wood || 0) >= 1 ? 'ramos' : '', dom: presentes(b, f), flor: flor ? (K.hortas.has(b.set) ? 'horta' : 'patio') : '', ajuda: Math.min(12, eu.ajuda), filhos: Math.min(4, eu.filhos), moram: Math.min(6, eu.moram), banquete: banqueteDe(b) }), arsenal: armas(b, c, 1 / (ns + nq)) };
+    return { poder: fz({ parte: ns, tes: tesouro(b, f, 1 / ns), moeda: din.moeda, grande: din.grande, taca: c.barro ? ['ouro', 'prata', 'bronze'].find(q => c.ok(q)) || '' : '', balanca: din.moeda ? ['bronze', 'cobre', 'ferro'].find(q => c.ok(q)) || '' : '', arq, cor: G.Fac.hex(f.id), bola: eu.filhos.length ? c.ler.coisa('bola', f.id) || 'bola.vime' : '', selo: r && arq.pena && !r.captive ? r.id : 0, mantos: c.weave || c.couro ? Math.min(4, eu.guardas.length) : 0,
+      vencidos: vencidos(f.id), luto: luto ? fz({ id: luto.id, quem: luto.quem }) : null, festa: !festa ? '' : flor ? 'flores' : (f.stock.wood || 0) >= 1 ? 'ramos' : '', dom: presentes(b, f), flor: flor ? (K.hortas.has(b.set) ? 'horta' : 'patio') : '', ajuda: Math.min(12, eu.ajuda.length), filhos: Math.min(4, eu.filhos.length), moram: Math.min(6, eu.moram.length),
+      quem: fz({ guardas: fz(eu.guardas.slice(0, 4)), ajuda: fz(eu.ajuda.slice(0, 12)), filhos: fz(eu.filhos.slice(0, 4)), moram: fz(eu.moram.slice(0, 6)) }), banquete: banqueteDe(b) }), arsenal: armas(b, c, 1 / (ns + nq)) };
   }
   for (const u of USOS) At.withinRule(u, poder, { campos: { poder: null, arsenal: NONE } });
   // (the barracks' racks hold the people's arms as the guards' room does — its share of the store —, never the boxes' own spears: L-2340)
