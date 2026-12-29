@@ -181,16 +181,15 @@
   const HOJE = { pai: { g: 'm', age: 62, cor: [0.580, 0.470, 0.360] }, filha: { g: 'f', age: 30, cor: [0.215, 0.054, 0.043] } };
   function vesteHoje(eu, q) {
     const D = HOJE[q], P3 = G.People3D, An = G.Anim3D; let de = null, m = 1e9; for (const v of G.S.villagers.values()) { if (v.g !== D.g || !(v.age >= 18)) continue; const f = G.Fac.ofV(v), k = Math.abs(v.age - D.age) + (f && f.civ === 'romano' ? 0 : 100) + (/guerr|sold|capit|rei|lider/.test(v.role || '') ? 50 : 0); if (k < m) { m = k; de = v; } } if (!de) return null;
-    const v = Object.assign({}, de, { age: D.age, inside: eu.b.id, sleeping: false, task: null, act: null, carry: null, emo: null, mourn: 0, path: null, moving: false }), L = P3.look(v), tom = k => D.cor.map(x => x * k); L.lod = 0; L.plant = [{ on: 0 }, { on: 0 }]; if (L.out) L.out = Object.assign({}, L.out, { lin: Object.assign({}, L.out.lin, { cloth: tom(1), over: tom(1), cloak: tom(0.85), trim: tom(0.7), hat: tom(0.85) }) });
+    const v = Object.assign({}, de, { age: D.age, inside: eu.b.id, sleeping: false, task: null, act: null, carry: null, emo: null, mourn: 0, path: null, moving: false }), L = P3.look(v), tom = k => D.cor.map(x => x * k); L.lod = 0; L.plant = [{ on: 0 }, { on: 0 }]; L.inv = { mao: null, outra: null, costas: null, cinto: null, cabeca: null, corpo: null }; /* (the spear and the hoe of the two whose bodies are lent stay with them) */ if (L.out) L.out = Object.assign({}, L.out, { lin: Object.assign({}, L.out.lin, { cloth: tom(1), over: tom(1), cloak: tom(0.85), trim: tom(0.7), hat: tom(0.85) }) });
     const porte = {}; for (const k of (G.Vida3D && G.Vida3D.PORTE) || []) porte[k] = 0; porte.velho = D.age > 55 ? 0.4 : 0; return { v, L, an: An.memory(), pose: An.POSE0(), porte, t: D.age };
   }
   function deHoje(eu, dt) {
-    const B = G.Body3D, P3 = G.People3D, An = G.Anim3D; if (!P3.skin()) return; B.begin();
+    const P3 = G.People3D, An = G.Anim3D; if (!P3.skin()) return;
     if (eu.antes && eu.GP) { if (!eu.dantes) eu.dantes = { pai: vesteHoje(eu, 'pai'), filha: vesteHoje(eu, 'filha') }; let i = 0;
       for (const q in eu.dantes) { const h = eu.dantes[q]; if (!h) continue; const [x, r] = eu.GP.LUGAR[q], X = eu.pe[0] + Math.cos(eu.vira) * x, Z = eu.pe[2] - Math.sin(eu.vira) * x, Y = eu.chao, yaw = Math.PI / 2 - (eu.vira + r); h.t += dt; h.L.ground = Y; h.L.gnd = null;
         const I = { st: 'idle', t: h.t, sp: 0, yaw, yawV: 0, acc: 0, X, Z, ground: Y, s: h.L.s, run: 0, walk: 0, over: null, drunk: 0, tired: 0, id: h.v.id, porte: h.porte, clock: h.t, lefty: false, ctx: null, lod: 0, tempo: 1, push: 0, humor: 0 }; An.drive(h.an, I, h.pose, h.L, dt); h.pose.lookY = 0; h.pose.gazeX = 0; h.pose.blink = An.blinkAt(h.t, h.v.id); if (An.faceMix) An.faceMix(h, I, h.pose, h.L.mood, h.an, dt); h.L.face = An.faceOf ? An.faceOf(h.pose, h.L) : null;
-        P3.body(i++, X, Y, Z, yaw, h.pose, h.L, null); } }
-    B.end();
+        P3.body(i++, X, Y, Z, yaw, h.pose, h.L, null); P3.walkers.push([X, Y, Z, 0, 'idle', null, yaw, h.v.id]); } }
   }
 
   // ------------------------------ the eye ------------------------------
