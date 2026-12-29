@@ -185,7 +185,7 @@
   V.DRINK = { classico: [70, 26, 26], romano: [64, 22, 26], grego: [60, 20, 28], egipcio: [104, 64, 26], nordico: [98, 60, 24], asteca: [206, 198, 176] };
   // (the patterns of the stack each part is drawn with — Build3D.PAT —, by what it turned out to be)
   const PATK = { madeira: 'jamb', madeira2: 'beam', pintura: 'painted', ferro: 'iron', bronze: 'iron', vime: 'wicker', pano: 'linen', la: 'wool', pele: 'fur',
-    couro: 'leather', palha: 'wicker', barro: 'mud', pedra: 'ashlar', marmore: 'marble', reboco: 'plaster', liquido: 0, brasa: 0 };
+    couro: 'leather', palha: 'esteira', /* (the plaited rush, its own picture: of the willow basket's, black between its stakes, a mat was a blind of gold — L-2959s) */ barro: 'mud', pedra: 'ashlar', marmore: 'marble', reboco: 'plaster', liquido: 0, brasa: 0 };
   const STONE = { egipcio: 'sandstone', asteca: 'tezontle', nordico: 'rock' };
   const RENDER = { egipcio: 'mud', asteca: 'stucco', grego: 'whitewash' };
 
@@ -234,8 +234,8 @@
         : { c: [150, 116, 82], p: PATK.pele };
       case 'pano2': return look.weave ? { c: look.rico >= 1 ? V.tinto(look, calm((V.PAINT[civ] || ['#8a4a2a'])[(look.id | 0) % (V.PAINT[civ] || [0]).length], 0.7, 0.95), true) : civ === 'nordico' ? [104, 96, 84] : mul(V.fio(look), 0.72), p: V.trama(look) }
         : { c: [128, 96, 66], p: PATK.pele };
-      case 'couro': return look.couro ? { c: [118, 80, 50], p: PATK.couro } : { c: [176, 152, 98], p: PATK.palha };
-      case 'palha': return { c: civ === 'egipcio' ? [182, 160, 104] : civ === 'asteca' ? [188, 164, 100] : [196, 170, 110], p: PATK.palha };
+      case 'couro': return look.couro ? { c: [118, 80, 50], p: PATK.couro } : { c: [170, 150, 108], p: PATK.palha };
+      case 'palha': return { c: civ === 'egipcio' ? [172, 154, 112] : civ === 'asteca' ? [176, 156, 110] : [180, 160, 118], p: PATK.palha };
       // (never undrawn: the jar gone, its lid, its ring of straw and its drink hung in the air of every house of a young people — L-2908)
       case 'barro': return look.barro ? { c: V.CLAY[civ], p: PATK.barro } : { c: mul(V.CRU, tone), p: PATK.barro };
       case 'pedra': { const rich = look.marmore && (civ === 'romano' || civ === 'grego' || civ === 'classico'); return { c: rich ? [228, 222, 208] : rgb((P.base && P.base[2]) || '#a09a8e'), p: rich ? PATK.marmore : STONE[civ] || PATK.pedra }; }

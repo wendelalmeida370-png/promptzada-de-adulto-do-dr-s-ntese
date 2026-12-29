@@ -4238,6 +4238,10 @@ for (const [d, L] of [[['arte', 'blender'], ['moveis_mao.py', 'moveis_lar.py', '
 //   (js/sala3d.js), que o js/build3d.js chama a cada quadro: só um grupo que vem sozinho (N.SO) — uma rua nunca faz ninguém baixar um palácio —, dois povos no máximo.
 { const s = (src['sala3d.js'] || []).map(semC).join('\n'), b = (src['build3d.js'] || []).map(semC).join('\n'); if (s && b) { const f = (/Sa\.chama = function[\s\S]*?\n  \};/.exec(s) || [''])[0];
     if (!f || !/G\.Nobre3D\.SO\.has\(g\)/.test(f) || !/\.slice\(0, 2\)/.test(f) || !/Sa\.MORADAS\.has/.test(f)) fails.push('a arte da rua: o Sa.chama já não pede só o grupo das casas (N.SO), ou pede mais de dois povos (js/sala3d.js; regra 988)'); if (!/G\.Sala3D\.chama\(rdt, focus\)/.test(b)) fails.push('a arte da rua: ninguém a pede da rua (js/build3d.js; regra 988)'); } }
+// 989. "a esteira é de junco" (L-2959s): a palha de um móvel (js/movel3d.js) e a esteira de reserva (js/build3d.js) levam a figura do junco trançado, feita para elas; com a do cesto de vime, de vãos negros entre as estacas, uma
+//   esteira ao lume era uma persiana de ouro.
+{ const m = (src['movel3d.js'] || []).map(semC).join('\n'), b = (src['build3d.js'] || []).map(semC).join('\n'); if (m && /palha: 'wicker'/.test(m)) fails.push('a esteira é de junco: a palha dos móveis voltou à figura do cesto de vime (js/movel3d.js; regra 989)');
+  if (b && /^\s*'?esteira[\w-]*'?\(F, it\)[^\n]*ISTRAW, 'wicker'/m.test(b)) fails.push('a esteira é de junco: a de reserva voltou à figura do cesto de vime (js/build3d.js; regra 989)'); }
 
 // === o manual por assunto (562; D-1239) ===
 // 562. "o manual não se perde": as portas e as provas do projeto moram em regras/FUNDACOES.md e regras/PROVAS.md, e cada mão lê só o que o qa/regras.js acha pelo nome do arquivo que vai tocar — um parágrafo

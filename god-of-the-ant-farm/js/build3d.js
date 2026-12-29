@@ -3912,8 +3912,8 @@ float m3scale(float p) {
       const k = it.places >= 2 || w > 1.2 ? 2 : 1; for (let q = 0; q < k; q++) F.box(k === 2 ? (q ? 1 : -1) * w / 4 : 0, 0.5, -d / 2 + 0.25, k === 2 ? w / 2 - 0.12 : w - 0.3, 0.08, 0.32, ILINEN, 'linen');
       F.box(0, 0.5, d * 0.16, w - 0.04, 0.03, d * 0.6, F.hv(1) < 0.5 ? IWOOL : [128, 92, 70], 'wool'); },
     'cama-casal'(F, it) { FURN.cama(F, it); },
-    esteira(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.03, d, ISTRAW, 'wicker'); F.log(-w / 2 + 0.08, 0.1, -d / 2 + 0.16, w / 2 - 0.08, 0.1, -d / 2 + 0.16, 0.07, IWOOL, 'wool'); },
-    'esteira-casal'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.04, d, ISTRAW, 'wicker'); for (const e of [-1, 1]) F.log(e * w / 4 - w / 5, 0.11, -d / 2 + 0.16, e * w / 4 + w / 5, 0.11, -d / 2 + 0.16, 0.07, IWOOL, 'wool');
+    esteira(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.03, d, ISTRAW, 'esteira'); F.log(-w / 2 + 0.08, 0.1, -d / 2 + 0.16, w / 2 - 0.08, 0.1, -d / 2 + 0.16, 0.07, IWOOL, 'wool'); },
+    'esteira-casal'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.04, d, ISTRAW, 'esteira'); for (const e of [-1, 1]) F.log(e * w / 4 - w / 5, 0.11, -d / 2 + 0.16, e * w / 4 + w / 5, 0.11, -d / 2 + 0.16, 0.07, IWOOL, 'wool');
       F.box(0, 0.04, d * 0.12, w - 0.06, 0.025, d * 0.55, F.hv(2) < 0.5 ? IWOOL : [128, 92, 70], 'wool'); },
     fogareiro(F, it) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.05, h - 0.06, ICLAY, 'mud'); F.box(0, 0.08, w / 2 - 0.1, 0.18, 0.14, 0.1, [40, 32, 28]); F.cyl(0, h - 0.06, 0, w / 2 - 0.12, 0.05, IEMBER); F.cyl(0.03, h - 0.03, 0, 0.12, 0.14, IIRON, 'iron'); },
     nicho(F, it) { const { w, d } = it; F.box(w * 0.18, 0, 0, w * 0.34, 0.12, d - 0.06, IWOOD, 'plankH'); }, // (its jar and bowl were drawn without cause: L-1880)
@@ -3941,7 +3941,7 @@ float m3scale(float p) {
     'banco-comer'(F, it) { FURN.banco(F, it); },
     // (the mat a household eats round, on the ground — D-196: the pot and the bowls on it are the house's own, with their cause — the
     // decoration, G.Dentro3D —, never drawn here: L-1880)
-    'esteira-comer'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.025, d, ISTRAW, 'wicker'); },
+    'esteira-comer'(F, it) { const { w, d } = it; F.box(0, 0, 0, w, 0.025, d, ISTRAW, 'esteira'); },
     banco(F, it) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.12), 0, 0, 0.05, h - 0.05, d - 0.04, IDARK, 'plankV'); F.box(0, h - 0.05, 0, w, 0.05, d, IWOOD, 'plankH'); },
     arca(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.06, d, IWOOD, 'plankH'); F.box(0, h - 0.06, 0, w + 0.02, 0.06, d + 0.02, IDARK, 'plankH'); for (const e of [-1, 1]) F.box(e * w / 4, 0, 0, 0.04, h + 0.005, d + 0.025, IIRON, 'iron'); },
     // (a keeping piece shows how full it is when the world says — cx.fill, Interiors.state: its share of the store it holds —, the
