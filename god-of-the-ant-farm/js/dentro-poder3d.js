@@ -260,9 +260,12 @@
   }
   // (things on the pegs of the walls of one room, by a piece of it. box: how broad and how high, where its people's is not as the workshop's; pe: how far its foot is under the top of its peg — a helmet, over it —;
   // sobe: the peg right over it — a shield, by the thong at its back; corda: a bow, by its string, its peg to one side)
+  // (in the order one sees them who comes in by the room's door, a light near by counting for a step nearer, and none behind a flight of stairs or a rack: hung by the nearness of the rack alone, the arms of a
+  // guard room were all on the wall behind the stair, and the free one under the lamp was bare — L-2349e. junto: how much the nearness of the pieces they belong to counts — the hams, by the fire)
   const PINO = 0.0276; // (the peg's top over its own foot, where a cord lies on it: 56 mm out. A helmet's peg is three times as long, its button under the crown, 222 mm out: the crest's tail is clear of the wall)
-  function cabides(ctx, K, m, perto, itens) {
-    const { p } = ctx; const l = K.lvOf(p, m.lv); if (!l || !itens.length) return itens; const r = m.r; const left = []; let k = 0; const pts = K.wallPoints(ctx, m.lv, q => K.inR(r, q.x, q.z), perto);
+  function cabides(ctx, K, m, perto, itens, junto) {
+    const { p } = ctx; const l = K.lvOf(p, m.lv); if (!l || !itens.length) return itens; const r = m.r; const left = []; let k = 0; const vista = daPorta(ctx, m), lumes = p.items.filter(it => it.room === m.id && (LUME[it.kind] || it.fire)); const nota = q => { const v = vista(q.x, q.z, q.r.nx, q.r.nz); return v === -0.5 ? null : v + (lumes.length ? 0.35 * Math.max(0, 1 - Math.min(...lumes.map(it => Math.hypot(it.x - q.x, it.z - q.z))) / 3.5) : 0) - (junto || 0) * Math.min(4, q.d); };
+    const pts = K.wallPoints(ctx, m.lv, q => K.inR(r, q.x, q.z), perto).map(q => [q, nota(q)]).filter(q => q[1] !== null).sort((a, z) => z[1] - a[1]).map(q => q[0]);
     // (the wall's points are clear of what is as high as a breast: what hangs lower than that looks also at the bench and the table under it)
     const sobreMovel = (s, w, y0) => { const hx = Math.abs(s.r.tx) * w / 2 + Math.abs(s.r.nx) * 0.12, hz = Math.abs(s.r.tz) * w / 2 + Math.abs(s.r.nz) * 0.12; return p.items.some(it => it.lv === m.lv && l.y + (it.y || 0) + it.h > y0 && it.r[0] < s.x + hx && it.r[2] > s.x - hx && it.r[1] < s.z + hz && it.r[3] > s.z - hz); };
     for (const q of itens) { k = 0; const M = D.medida(q.k); if (!M) continue; const [bw, bh] = q.box || [M.w, M.h], w = Math.max(bw, 0.14), longo = q.pe ? 3 : 1, baixo = q.pe ? 0.009 - q.pe : -bh, cimo = baixo + bh; let at = null; while (k < pts.length && !at) { const s = pts[k++]; const y1 = l.y + (q.y1 || 1.9); if (s.s1 - s.s0 < w || s.s - w / 2 < s.s0 || s.s + w / 2 > s.s1 || !ctx.wallFree(s.x, s.z, w, y1 + baixo, y1 + cimo) || sobreMovel(s, w, y1 + baixo)) continue; at = s; at.y = y1; }
@@ -299,6 +302,7 @@
   function salaGuarda(ctx, K, R, m) {
     const { b, W } = ctx, Q = W.poder, eu = armaDe(W); const racks = R.pecas(m, ['armeiro']); const { escudos, elmos, arcos, why } = armeiros(ctx, K, racks);
     const perto = racks.length ? racks : R.pecas(m);
+    const fina = q => (q.k === 'escudo.bronze' ? 3 : q.m && q.m !== 'pedra' ? 2 : 1); escudos.sort((a, z) => fina(z) - fina(a)); // (the finest first, to the best place of the room)
     cabides(ctx, K, m, perto, escudos.slice(0, 4).map(q => { const M = D.medida('it:' + q.k) || { w: 0, h: 0 }; return { k: 'it:' + q.k, why: why(q), o: q.m ? { mt: q.m } : null, box: [Math.max(eu.esc[0], M.w), Math.max(eu.esc[1], M.h)], y1: 0.84 + eu.esc[1], sobe: 0.024 }; })); // (its middle at the breast of who takes it down)
     if (Q.mantos) { const Mw = W.weave ? { tinto: tinge(Q.cor) } : { tinto: [122, 92, 62] }; cabides(ctx, K, m, perto, Array.from({ length: Q.mantos }, () => ({ k: 'manto', why: 'o manto de um guarda que está de serviço', c: Mw, o: { pt: W.weave ? 'wool' : 'fur' }, y1: 1.85 }))); }
     const ban = R.tops(m, ['banco', 'mesa', 'arca'])[0]; if (ban) elmos.slice(0, 2).forEach((q, i) => espalha(ctx, K, ban, [{ k: 'it:' + q.k, key: 'elmo' + i, why: why(q), ry: (K.hv(b, 990 + i) - 0.5) * 0.9 }])); else cabides(ctx, K, m, perto, elmos.slice(0, 2).map(q => ({ k: 'it:' + q.k, why: why(q), box: [0.32, 0.42], y1: 1.78, pe: COPA })));
@@ -340,7 +344,7 @@
     const grao = W.comida.filter(q => ['trigo', 'cevada', 'sorgo', 'arroz', 'milho'].includes(q.k)).reduce((n, q) => n + q.n, 0); const junto = desp[0] ? desp[0].it : fogos[0]; if (grao >= 1 && junto) K.near(ctx, junto, Array.from({ length: Math.min(3, Math.ceil(grao / 6)) }, (_, i) => ({ k: 'saco', key: 'saco' + i, why: `o grão da despensa da casa (${grao.toFixed(0)})`, sk: W.weave ? 'pano' : 'couro' })), m.r);
     // (from the pegs by the fire: the hams, the fish, the strings of onions and garlic, the herbs, the maize)
     const H = []; const pend = (k, key, why) => H.push({ k, why, key }); if (food.has('carne') || bem('carne_seca')) for (let i = 0; i < 2; i++) pend(CARNE[W.civ] || 'presunto', 'pr' + i, (bem('carne_seca') || food.get('carne')).why); const pe = bem('bacalhau') || bem('atum') || food.get('peixe'); if (pe) for (let i = 0; i < 2; i++) pend('peixe-seco', 'px' + i, pe.why);
-    if (food.has('horta')) for (const k of FIOS[W.civ] || ['cebolas', 'alho', 'ervas']) pend(k, k, food.get('horta').why); if (milho) for (let i = 0; i < 2; i++) pend('milho', 'mi' + i, milho.why); cabides(ctx, K, m, fogos.length ? fogos : R.pecas(m), H.slice(0, 7));
+    if (food.has('horta')) for (const k of FIOS[W.civ] || ['cebolas', 'alho', 'ervas']) pend(k, k, food.get('horta').why); if (milho) for (let i = 0; i < 2; i++) pend('milho', 'mi' + i, milho.why); cabides(ctx, K, m, fogos.length ? fogos : R.pecas(m), H.slice(0, 7), 0.22);
   }
   // (the standards: planted on the floor by the columns — or by the walls — of the hall, on the clear floor of the plan)
   function mastros(ctx, K, R, m, lista) {

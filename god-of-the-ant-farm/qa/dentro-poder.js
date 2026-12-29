@@ -190,6 +190,17 @@ if (want('a24')) {
   ok('a24 as prateleiras do tesouro: uma tábua cheia antes de abrir outra, à altura dos olhos, as outras vazias de todo', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 6).join('; ') : ''}`);
 }
 
+// (what hangs in a room is seen by who comes in at its door: nothing behind a flight of stairs or a rack, and the first shield where a light falls — L-2349e. The eye found here anew, from the plan's door)
+if (want('a25')) {
+  const bad = [], info = []; for (const b of pals()) { const c = povo(b), f = fac(b), era = poe(f, Object.assign({ food: 60 }, CHEIO)), p = plan(b), L = coisas(b); let n = 0, longe = 0;
+    for (const m of p.rooms.filter(q => q.fn === 'guarda' || q.fn === 'cozinha')) { const D_ = p.doors.filter(d => (d.rooms || []).includes(m.id)).sort((x, y) => y.w - x.w || x.id - y.id)[0], w = p.walls.find(q => q.id === D_.wall), l = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), ex = w.a[0] + (w.b[0] - w.a[0]) / l * D_.at, ez = w.a[1] + (w.b[1] - w.a[1]) / l * D_.at;
+      const P_ = L.filter(t => t.key.startsWith('poder/pende/') && t.lv === m.lv && t.x > m.r[0] - 0.05 && t.x < m.r[2] + 0.05 && t.z > m.r[1] - 0.05 && t.z < m.r[3] + 0.05); n += P_.length; const nas = p.stairs.filter(s => s.lv0 === m.lv);
+      for (const t of P_) { let tapa = 0; for (let k = 1; k < 40; k++) { const x = ex + (t.x - ex) * k / 40, z = ez + (t.z - ez) * k / 40; if (nas.some(s => x > s.r[0] + 0.1 && x < s.r[2] - 0.1 && z > s.r[1] + 0.1 && z < s.r[3] - 0.1)) tapa++; } if (tapa > 6) bad.push(`${c}: ${t.k} atrás da escada (${m.fn})`); }
+      const E = P_.filter(t => /^it:escudo/.test(t.k)); if (m.fn === 'guarda' && E.length) { const Lm = p.items.filter(it => it.room === m.id && it.kind === 'lampadario'); const d = t => Math.min(9, ...Lm.map(it => Math.hypot(it.x - t.x, it.z - t.z))); longe = Math.max(longe, d(E[0])); if (E.length > 1 && E.some(t => t.k === 'it:escudo.bronze') && E[0].k !== 'it:escudo.bronze') bad.push(`${c}: o escudo mais fino não está no primeiro lugar`); } }
+    if (!n) bad.push(`${c}: nada pendurado nem na guarda nem na cozinha`); const q = limpo([b]); if (q.length) bad.push(`${c}: ${q.slice(0, 2).join(' | ')}`); info.push(`${c} ${n} (o primeiro escudo a ${longe.toFixed(1)} m da luz)`); poe(f, era); }
+  ok('a25 o que pende vê-se de quem entra: nada atrás da escada, o escudo mais fino no melhor lugar', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 6).join('; ') : ''}`);
+}
+
 if (want('a11')) {
   const bad = [], info = []; const L3 = G.Luz3D, t0 = S().time; const FORA = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 };
   for (const b of pals()) { const c = povo(b), p = plan(b); let inn = [...S().villagers.values()].filter(v => v.inside === b.id), hosp = null; if (!inn.length) { hosp = livres()[0]; hosp.inside = b.id; inn = [hosp]; } const era = inn.map(v => v.sleeping); S().time = 0.95; const nomes = {}; let longe = 0;
