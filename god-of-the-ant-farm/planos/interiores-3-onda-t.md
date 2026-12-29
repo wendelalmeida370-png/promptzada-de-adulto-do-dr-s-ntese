@@ -651,8 +651,12 @@ A luz da porta cai na rua e tem um banco dentro dela; a fumaça sai por onde a c
 **O sinal de que ali se bebe, sem letra nenhuma, é a própria casa:** os sete olhos do norte, a oliveira acesa por baixo, a festa no telhado, o tambor aceso atrás do portão, a caixa de luz, a tampa na boca do jarro. O escudo pendurado com a caneca, de hoje (`innSign`), sai destas seis; de dia, um **ramo verde** amarrado na porta diz que há bebida nova
 (costume conhecido em Roma [de memória, a conferir]; nas outras é nosso) e só está ali se há bebida no livro.
 
-**E na rua, entre as vizinhas.** A taverna não é o único prédio bonito da rua, nem o mais alto. Vista a vinte metros, entre duas casas da onda B, ela tem de ser reconhecida **pelo contorno** (o navio, o muro com a árvore, as cabeças no telhado, o portão grosso, a abertura larga, o jarro que sai do chão) e **por uma única mancha de luz**. A fotografia que se julga
-é essa, da rua inteira, em cada povo; não a casa sozinha num descampado.
+**E na rua, entre as vizinhas.** A taverna não é o único prédio bonito da rua, nem o mais alto. Vista a vinte metros, entre duas casas, ela tem de ser reconhecida **pelo contorno** (o navio, o muro com a árvore, as cabeças no telhado, o portão grosso, a abertura larga, o jarro que sai do chão) e **por uma única mancha de luz**.
+
+![As seis a vinte metros, entre duas casas, quando escurece](onda-t/ruas-seis.webp)
+
+*As vizinhas estão em bruto: são só a altura e o telhado das casas de cada povo; as de verdade são da onda B. O estudo responde a uma pergunta: qual delas é a taverna? Ensinou duas coisas. O navio e o jarro são os que mais se destacam: ninguém mais na rua tem telhado redondo. E a da Grécia só se acha pela copa acesa: sem ela, some
+entre as paredes brancas. Por isso a árvore do pátio não é enfeite: onde a oliveira não pega (`js/biomes.js` 118), é a árvore do lugar.* A fotografia que se julga em cada povo é esta, da rua inteira, com as casas verdadeiras; não a casa sozinha num descampado.
 
 ### 6.4 De onde o motor lê cada coisa
 
@@ -692,7 +696,7 @@ simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres 
 | `tv-bacia` (três pés) | grego | Ø 0,50 × 0,82 | misturar 1 | a concha | 2 200 | M |
 | `tv-banco-tres`, `mesa-baixa-tres` | grego | 1,45 a 1,65 × 0,42 × 0,42; 0,85 × 0,42 × 0,48 | sentar 3 | 5 | 600; 500 | M |
 | `tv-anfora` | grego, romano | Ø 0,34 × 0,95 | — | — | 900 | M |
-| `tv-oliveira` | grego | copa 2,60; tronco no canto | — | — | 4 000 | M |
+| `tv-oliveira` (ou a árvore do lugar) | grego | copa 2,60; tronco no canto | — | — | 4 000 | M |
 | ★ `tv-escada-pintada` | egípcio | 4,35 × 0,96 × 2,65; a parede até 3,65 | `sentar` 5, só quando chove (`cond: 'chuva'`) | 15 figuras | 3 000 | P + quadro 4096 × 2048 |
 | `tv-jarrao` | egípcio | Ø 0,68 × 1,00 | guardar | a tampa; a grinalda | 1 200 | M |
 | `tv-cano`, `tv-capuz` (a boca do vento) | egípcio | 0,66 × 0,86; o capuz 1,05 de alto | — | — | 1 200 | P |
@@ -742,7 +746,7 @@ simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres 
 
 | Superfície | Povo | Quadro | De quê |
 |---|---|---|---|
-| tábua de barco, com breu e marca de enxó | norte | 1024² | madeira; breu |
+| tábua de barco, com breu e marca de enxó | norte | 1024² | madeira; o breu é pinho cozido, e sai da madeira da obra |
 | o bicho da viga: cor e altura | norte | 4096 × 256 | carvalho; o preto é gordura de mão e fumaça; breu em seis talhos |
 | cacos na cal, três jogos (pedra; telha e seixo; os que têm história) | romano | 2048 × 1024 | as pedras são as cores já feitas em `js/sala-romano.js` |
 | a tira de quatro cenas | romano | 2048 × 512, três cenas trocáveis | ocre, terra vermelha, terra verde, cal, fuligem; o azul da noite é preto com cal |
@@ -975,8 +979,8 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 | **T1 — o navio** | §10.1: a casa do norte de 8 m inteira; **as portas que servem às seis** (§10.4); a vitrine e o passeio | r18 e B2 juntas. B4 e B5 só para o passo 2 |
 | **T2 — as portas das outras cinco** | sem arte: a lei do encontro, **medida** (§10.5); `terraco` e a chuva; os lugares de dançar; a luz que anda e as sombras achatadas na parede; a mistura; o mural; o canudo, gole a gole; a subida por ordem; o velho levado para casa; as seis marcas e o lugar vazio. Prova-se com as cinco plantas em bruto do §13, com os móveis de hoje | T1 aprovada |
 | **T3 — o teto furado** (Egito, 8 m) | planta, peças, fora, som | T2 |
-| **T4 — a casa da roda** (astecas, 8 m) | idem | T2 (o cacau e a oliveira da Grécia pedem a frente Y2; sem ela, o milho e o canto vazio) |
-| **T5 — o poço** (Grécia, 8 m) | idem | T2 |
+| **T4 — a casa da roda** (astecas, 8 m) | idem | T2. O cacau o mundo já tem (`js/estates.js` 63): sai do livro, e onde não há, milho. O verde-azulado da pintura espera o anil da frente Y2: até lá, ocre |
+| **T5 — o poço** (Grécia, 8 m) | idem | T2. A oliveira o mundo já tem (`js/estates.js` 58), e a copa de um pátio já tem quem a desenhe (`js/build3d.js` 2432) |
 | **T6 — o balcão e o jarro** (Roma e primeiras cidades, 8 m) | as duas de que os mundos prontos têm menos: só a vitrine as mostra | T2 |
 | **T7 — as grandes, as bolsas, as de pé** | 12 e 16 m dos seis povos; o porto e a rua rica; a troca das 46 de pé (§8); o catálogo; as fotografias da régua inteira | T3 a T6 |
 
@@ -1169,7 +1173,7 @@ se perdem, e é justo: os nomes ficam no livro); entra o inimigo; acaba a cervej
 
 ### 12.2 O que fica para depois, e com quem
 
-As palavras dos segredos que não são boato, a mentira, o perguntar (Patch 23). **As missões (Patch M).** O taverneiro como profissão (27), o bardo e os versos (39). Uma segunda porta para a rua (onda D). O quadro de avisos (onda C, na praça). O maguey, a oliveira que dá azeite, as cores do pano (Y2). O rosto e o gesto fino das pessoas (patch G): passar o chifre, puxar a
+As palavras dos segredos que não são boato, a mentira, o perguntar (Patch 23). **As missões (Patch M).** O taverneiro como profissão (27), o bardo e os versos (39). Uma segunda porta para a rua (onda D). O quadro de avisos (onda C, na praça). O maguey e as cores do pano (Y2). O rosto e o gesto fino das pessoas (patch G): passar o chifre, puxar a
 corda, estender o canudo, bater o compasso e dormir sentado entram pela fila de clipes; **até lá a casa tem de ser bonita com eles parados**.
 
 ### 12.3 Os riscos, por ordem de perigo
@@ -1191,7 +1195,7 @@ corda, estender o canudo, bater o compasso e dormir sentado entram pela fila de 
 2. **O que você faz com a sua linha no chifre: escolhe, ou o jogo diz por você?** *Recomendo escolher* entre até três linhas verdadeiras da vida do corpo, ou beber por um morto, ou beber calado. Nunca se pode inventar.
 3. **A casa pode guardar o que você fez?** A sua sombra na Grécia, a sua briga pintada em Roma, para sempre, mesmo depois que aquele corpo morrer. *Recomendo sim.* Se a casa queima, perde-se.
 4. **O nome da casa asteca:** «a casa da roda». *Recomendo este*, e dizer no livro que ela é invenção nossa sobre costumes provados.
-5. **Se faltar tempo, o que cai primeiro?** *Recomendo:* o velho até a porta dele (fica até o portão), a oliveira, as cenas trocáveis da tira. Nunca o ouvido, nunca a primeira vista, nunca o bicho da viga.
+5. **Se faltar tempo, o que cai primeiro?** *Recomendo:* o velho até a porta dele (fica até o portão) e as cenas trocáveis da tira (fica a última). Nunca o ouvido, nunca a primeira vista, nunca o bicho da viga, nunca a copa acesa da Grécia: na rua, de noite, ela é a placa da casa.
 
 ### 12.5 O que ainda falta neste contrato
 
