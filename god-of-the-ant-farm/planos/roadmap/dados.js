@@ -35,10 +35,15 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T19:55:32Z',
+  atualizado: '2026-12-29T20:41:21Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T20:41:21Z', itens: [
+      { e: 'novo', t: 'A versão 32.9 está no ar: na parede de cada casa pende o sinal do trabalho de quem mora ali.', etapa: 'predios', leva: 'corda' },
+      { e: 'pronto', t: 'A rede é de quem pesca, a serra de quem constrói, os molhos de quem colhe. Quem se muda leva o seu.', etapa: 'predios', leva: 'feno' },
+      { e: 'pronto', t: 'A madeira que fica na sombra do fogo ganhou a luz que as paredes devolvem. A escada não é mais preta.', etapa: 'predios', leva: 'lamparina' },
+    ] },
     { quando: '2026-12-29T19:55:32Z', itens: [
       { e: 'novo', t: 'A versão 32.8 está no ar: a esteira é de junco trançado, e não mais uma grade amarela.', etapa: 'predios', leva: 'feno' },
       { e: 'pronto', t: 'A madeira perto do fogo pega a luz dele. Antes a escada e os bancos pareciam tinta preta.', etapa: 'predios', leva: 'lamparina' },
@@ -84,20 +89,16 @@ window.MAPA = {
       { e: 'novo', t: 'A versão 32.2 está no ar: a primeira sala do trono aparece logo, sem esperar o jogo inteiro baixar.', etapa: 'entrada', leva: 'ladrilho' },
       { e: 'pronto', t: 'O palácio das primeiras cidades ficou pronto: nove salas, do banquete ao quarto. Os seis povos estão completos.', etapa: 'predios', leva: 'tijolo' },
     ] },
-    { quando: '2026-12-29T07:38:00Z', itens: [
-      { e: 'novo', t: 'A versão 32.1 está no ar: o jogo abre com seis salas do trono, e cada trono é uma porta.', etapa: 'entrada', leva: 'ladrilho' },
-      { e: 'pronto', t: 'A moeda viva ficou pronta: metal batido, que você vira no dedo.', etapa: 'predios', leva: 'moeda' },
-    ] },
   ],
 
   no_ar: {
-    versao: '32.8', nome: 'A esteira de junco', quando: '2026-12-29T19:55:14Z',
+    versao: '32.9', nome: 'O sinal do ofício', quando: '2026-12-29T20:41:15Z',
     link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
   },
 
   // o que já se pode abrir: as páginas do projeto
   abrir: [
-    { n: 'O jogo', d: 'A versão 32.8.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
+    { n: 'O jogo', d: 'A versão 32.9.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
     { n: 'Doze histórias de cordel', d: 'Os folhetos no barbante, para ler no celular.', link: 'https://claude.ai/artifact/2x7FhpWae7R8c8YfhuKadm', arte: { f: 'cordel', t: 'desenho', a: 'Três capas de folheto cortadas em madeira: uma mão com moedas, um homem que mente e um pote muito feio' } },
     { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
     { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
@@ -110,7 +111,7 @@ window.MAPA = {
     { v: 153, n: 'tipos de móvel' }, { v: 68, n: 'objetos que cabem na mão' }, { v: 57, n: 'gestos de trabalho' }, { v: 187, n: 'descobertas planejadas', vem: true },
   ],
 
-  ritmo: 'Da versão 27 à 32.8 em sete dias: de 23 a 29 de dezembro.',
+  ritmo: 'Da versão 27 à 32.9 em sete dias: de 23 a 29 de dezembro.',
   jeito: 'Cada parte passa por quem faz, por dois leitores que a veem pela primeira vez e por quem acaba. Só entra no jogo depois das provas.',
 
   // uma frase só: onde estamos
@@ -120,7 +121,7 @@ window.MAPA = {
     versao: '33',
     traz: [
       { n: 'As paredes e a luz das casas', parte: 'A parede, a luz e a vista da porta', e: 'agora', arte: { f: 'g-casas', t: 'foto', a: 'Uma casa do Norte à noite, vista da porta: o fogo no meio e os postes entalhados' }, d: 'Cada povo com a sua pintura na parede, e o fogo que ilumina a sala de verdade.' },
-      { n: 'O retrato de cada família', e: 'desenhado', d: 'Duas casas nunca são iguais: a cama vazia de quem partiu, a tigela a mais.' },
+      { n: 'O retrato de cada família', e: 'agora', d: 'O sinal do ofício já pende na parede. Faltam a cama vazia de quem partiu e a tigela a mais.' },
       { n: 'O dia inteiro da casa', e: 'desenhado', d: 'O pão de manhã, o fogo à noite, as esteiras que se abrem no chão.' },
     ],
   },
@@ -203,7 +204,7 @@ window.MAPA = {
               { n: 'A parede, a luz e a vista da porta', e: 'agora' },
               { n: 'As coisas da casa', e: 'pronto', d: 'Do casebre à casa rica: a mesma mão, outra bolsa.' },
               { n: 'O prédio de aluguel', e: 'desenhado' },
-              { n: 'O retrato de cada família', e: 'desenhado', d: 'Duas casas nunca são iguais.' },
+              { n: 'O retrato de cada família', e: 'agora', d: 'O sinal do ofício já está na parede; o resto vem depois.' },
               { n: 'O dia inteiro da casa', e: 'desenhado' },
             ] },
             { n: 'A lei', arte: { f: 'g-lei', t: 'desenho', a: 'O sol atravessando as grades de uma cela do Egito' }, livro: 'entregue', itens: [
@@ -553,6 +554,7 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T20:41:15Z', n: 'Versão 32.9: o sinal do ofício', d: 'A parede de cada casa diz de que se vive nela.' },
     { q: '2026-12-29T19:55:14Z', n: 'Versão 32.8: a esteira de junco', d: 'O junco trançado, a madeira à luz do fogo, a casa que abre pronta.' },
     { q: '2026-12-29T19:20:25Z', n: 'Versão 32.7: as marcas de cada família', d: 'As mãos na parede, a altura das crianças na porta, a fuligem de cada fogo.' },
     { q: '2026-12-29T18:36:02Z', n: 'Versão 32.6: o fogo de cada casa', d: 'O pano de cada povo na parede, a palha com desenho de verdade e a brasa nos fogões.' },
