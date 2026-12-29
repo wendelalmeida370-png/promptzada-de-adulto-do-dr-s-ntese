@@ -130,6 +130,20 @@
     'lar-romano-400': () => ({ leito: [0, 0.1, 0, 1.56, 0.62], chamas: [[-0.45, 0.13, 0.02, 0.42], [-0.02, 0.13, -0.03, 0.52], [0.38, 0.13, 0.03, 0.4]], luz: [0, 0.6, 0] }),
     'lar-romano-80': () => ({ leito: [0, 0.068, 0, 0.46, 0.74], chamas: [[-0.06, 0.11, 0, 0.42], [0.09, 0.1, 0.04, 0.3]], luz: [0, 0.5, 0] }),
   };
+  // (and the fires of the common homes, by the numbers of arte/blender/moveis_lar.py. Each burnt as one small tongue over the middle of its piece, with no coals: the three stones' on top of the griddle; and the
+  // Roman stove's down in the arch where its firewood is stacked, when it burns on the top, between three horns of clay: L-2946d. The tongues stand in a ring, round the foot of the pot that may be over them, or
+  // between the stones and the horns that carry it — [the angle, how tall], roda —; k: the piece's size against the model's own; the fire of a corner, half a metre of a wall, is half as tall)
+  const roda = (x, y, z, r, F, m = 1) => F.map(([a, h]) => [x + Math.cos(a) * r, y, z + Math.sin(a) * r, h * m]), pedras = w => it => { const k = Math.min(it.w, it.d) / w * (w > 0.6 ? 1 : 0.714); return { leito: [0, 0.045, 0, 0.32 * k, 0.32 * k], r: 0.16 * k, chamas: roda(0, 0.055, 0, 0.12 * k, [[3.24, 0.15], [5.34, 0.13], [1.16, 0.15]]), luz: [0, 0.34, it.d / 2 + 0.1], forca: 0.8 }; };
+  const tambor = w => it => { const k = Math.min(it.w, it.d) / w * (w > 0.55 ? 1 : 0.83); return { leito: [0, 0.35, 0, 0.36 * k, 0.34 * k], r: 0.18 * k, chamas: roda(0, 0.355, 0, 0.1 * k, [[0.52, 0.13], [2.62, 0.15], [4.71, 0.13]]), luz: [0, it.h + 0.3, 0] }; };
+  const redonda = w => it => { const k = Math.min(it.w, it.d) / w * (w > 0.6 ? 1 : 0.714); return { leito: [0, 0.086, 0, 0.38 * k, 0.38 * k], r: 0.19 * k, chamas: roda(0, 0.095, 0, 0.11 * k, [[0.52, 0.26], [1.2, 0.18], [2.62, 0.24], [4.71, 0.3]], w > 0.6 ? 1 : 0.48), luz: [0, 0.5, 0] }; };
+  const baixa = (w, d) => it => { const x = it.w / w * (w > 0.6 ? 1 : 0.72), z = it.d / d * (w > 0.6 ? 1 : 0.9); return { leito: [0, 0.066, 0, 0.38 * x, 0.28 * z], chamas: roda(0, 0.075, 0.04 * z, 0.1 * Math.min(x, z), [[0.4, 0.24], [2, 0.2], [3.4, 0.3], [5, 0.22]], w > 0.6 ? 1 : 0.6), luz: [0, 0.46, 0] }; };
+  const ferradura = w => it => { const k = Math.min(it.w, it.d) / w * (w > 0.55 ? 1 : 0.82); return { leito: [0, 0.056, 0.026 * k, 0.3 * k, 0.3 * k], r: 0.15 * k, chamas: roda(0, 0.065, 0.02, 0.09 * k, [[0.5, 0.24], [2.3, 0.28], [4.2, 0.3], [5.6, 0.22]], w > 0.55 ? 1 : 0.58), luz: [0, 0.52, 0.12] }; };
+  Object.assign(BOCA_DE, { 'tres-pedras': pedras(0.7), 'fogo-chao': pedras(0.5), 'fogo-canto-asteca': pedras(0.5), 'lareira-redonda': redonda(0.7), 'fogo-canto-grego': redonda(0.5), 'lareira-baixa': baixa(0.7, 0.55), 'fogo-canto-classico': baixa(0.5, 0.5),
+    'fogareiro-egipcio': ferradura(0.6), 'fogo-canto-egipcio': ferradura(0.5), fogareiro: tambor(0.6), braseiro: tambor(0.5),
+    'fogo-canto-romano': () => ({ leito: [0.005, 0.074, 0.015, 0.2, 0.23], chamas: [[-0.03, 0.08, 0.05, 0.2], [0.05, 0.08, -0.03, 0.24]], luz: [0, 0.42, 0.14] }),
+    'fogo-canto-nordico': () => ({ leito: [0, 0.055, -0.02, 0.24, 0.26], chamas: [[-0.06, 0.07, 0.03, 0.24], [0.05, 0.07, 0, 0.3], [0, 0.07, -0.08, 0.2]], luz: [0, 0.44, 0.14] }),
+    'forno-cupula': it => { const z = it.d / 2; return { leito: [0, 0.17, z - 0.078, 0.27, 0.1], sobe: 0.95, chamas: [[0.03, 0.165, z - 0.065, 0.13], [-0.05, 0.16, z - 0.065, 0.09]], luz: [0, 0.36, z + 0.24], forca: 0.35 }; },
+    'fogao-romano': it => { const y = it.h / 0.9; return { leito: [-0.304, 0.836 * y, -0.011, 0.25, 0.25], chamas: roda(-0.304, 0.845 * y, -0.011, 0.095, [[1.57, 0.15], [3.61, 0.18], [5.81, 0.16]]), luz: [-0.2, 0.836 * y + 0.36, it.d / 2 + 0.24], forca: 0.8 }; } }); // (its light a little before it: right over the top, the stove's own face was as black as a cave)
   L.boca = (it, modelo) => { const m = (modelo || '').replace(/^movel-/, ''), k = m && Object.keys(BOCA_DE).find(q => m.startsWith(q)), f = k ? BOCA_DE[k] : BOCA[it.kind]; return f ? f(it) : null; };
   L.sources = function (b, p) {
     const out = []; if (!b || !p || !p.items) return out;
@@ -543,7 +557,7 @@
     slots = next;
     const A = GX.gxVolA.value, B = GX.gxVolB.value, F = GX.gxVolF.value, H = GX.gxTeto.value; let any = 0; L.drawn = [];
     // (which of them is a noble hall now: its people are lit by its flames as its marble is, L-2673)
-    const nobre = s => (slots[s] && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(slots[s]) ? 1 : 0); H.x = nobre(0); H.y = nobre(1); H.z = nobre(2);
+    const perto = s => (!slots[s] ? 0 : G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(slots[s]) ? 1 : L.fogoLar(G.S.buildings.get(slots[s]))); H.x = perto(0); H.y = perto(1); H.z = perto(2);
     for (let s = 0; s < SLOTS; s++) {
       const id = slots[s]; const e = id ? kept.get(id) : null; const o = id ? want.find(q => q.b.id === id) : null;
       if (!e || !o) { A[s * 4] = A[s * 4 + 1] = A[s * 4 + 2] = 0; A[s * 4 + 3] = 0; B[s * 4] = B[s * 4 + 1] = B[s * 4 + 2] = 0; B[s * 4 + 3] = 0; F[s * 4] = F[s * 4 + 1] = F[s * 4 + 2] = F[s * 4 + 3] = 0; continue; }
@@ -564,6 +578,8 @@
   };
   // (the dials of the light inside, for the photos that compare: the sky's gain, the fire's strength, the baked fill under a real light)
   L.SKY_GAIN = 4.0; L.FIRE_I = 3.4; L.FILL_LIT = 0.55;
+  // (how wide a home's fire is to what stands by it, against the basin of a hall — 1 —: a few embers. Other houses, none: a point, as ever)
+  L.FOGO_LAR = 0.25; L.fogoLar = b => (b && G.Urban && G.Urban.HOMES && G.Urban.HOMES[b.type] ? L.FOGO_LAR : 0);
   // (for the verifier: the signature of the volume drawn for a building, and of the one baking)
   L.state = id => { const e = kept.get(id); return e ? { sig: e.sig, jsig: e.jsig, src: e.src, at: e.at } : null; };
   // which slot a building's volume is drawn in (-1 none)

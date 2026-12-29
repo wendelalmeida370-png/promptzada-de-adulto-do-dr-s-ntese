@@ -39,6 +39,8 @@
 //      baixo — nos palácios dos seis povos, a parede da escada na sala da família ficava preta ao meio-dia; e o alto do salão continua do salão
 //  l18 o jirau tem a luz da sala que ele olha (L-2946b): por cima da beira entra nele o céu e o fogo da sala de baixo, à beira mais do que ao fundo — era preto ao
 //      meio-dia e à noite, sobre o fogo aceso —; por baixo das tábuas o céu fica como era; e o mesmo jirau sem beira aberta (um andar) continua às escuras
+//  l19 o fogo de cada casa arde nas suas brasas (L-2946d): em toda casa do mundo, e no canto de cada povo, a cama de brasas cobre as do móvel, as línguas nascem dela, nenhuma
+//      atravessa a chapa ou a panela que o móvel leva por cima, e a luz de verdade fica fora da peça
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
 'use strict';
 const path = require('path');
@@ -372,6 +374,23 @@ if (want('l18')) {
     for (let k = 0; k < v.nz; k++) for (let j = 0; j < v.ny; j++) { if (v.org[1] + (j + 0.5) * v.vy > l.y - 0.05) break; for (let i = 0; i < v.nx; i++) { const o = at(v, i, j, k); if (v.d1[o] !== s0.d1[o] || v.d1[o + 3] !== s0.d1[o + 3]) mudou++; } } }
   if (mudou) bad.push(`por baixo das tábuas o céu mudou em ${mudou} pontos`);
   ok('l18 o jirau tem a luz da sala que ele olha', n > 20 && retos > 5 && !bad.length, `${n} jiraus de ${tipos.size} espécies de casa: do fogo, à beira ao menos ${beira.toFixed(3)} e ao fundo ${fundo.toFixed(3)}; em ${vistos} a chama vê por cima da beira (${retos} pontos), e ali há ao menos ${reto.toFixed(1)} vezes o que as paredes devolvem; do céu, à beira ao menos ${ceuB.toFixed(3)}; fechados por um andar, nada${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
+}
+
+if (want('l19')) {
+  // ---- l19: the fire of each home burns on its own coals (L-2946d)
+  M.pronto(WORLD); const V = G.Movel3D, MS = G.Mesh3D, bad = [], vistos = new Map();
+  const pontos = (n, pt) => { const g = MS.part(n, pt), A = g.attributes.position, I = g.index, S = new Set(); for (let i = 0; i < I.count; i++) S.add(I.getX(i)); return [...S].map(i => [A.getX(i), A.getY(i), A.getZ(i)]); };
+  const ve = (it, civ) => { if (L.LEITO[it.kind]) return; const mv = V.pick(it.kind, civ, it.w, it.d, it.h, ''); if (!mv) return; const nome = `${it.kind} (${civ}) ${it.w}×${it.d}×${it.h}`; if (vistos.has(nome)) { vistos.set(nome, vistos.get(nome) + 1); return; } vistos.set(nome, 1);
+    const q = L.boca(it, mv.name); if (!q) { bad.push(`${nome}: sem lugar para o fogo`); return; } const [x, y, z, w, d] = q.leito;
+    if (Math.abs(x) + w / 2 > it.w / 2 || Math.abs(z) + (q.sobe ? 0 : d / 2) > it.d / 2 + 0.05) bad.push(`${nome}: a cama de brasas fora da peça`);
+    // (the coals its model has painted, at the height of the bed: covered by it, but for a finger)
+    if (MS.parts(mv.name).includes('brasa')) { const B = pontos(mv.name, 'brasa').map(a => [a[0] * mv.sx, a[1] * mv.sy, a[2] * mv.sz]).filter(a => Math.abs(a[1] - y) < 0.06); if (!B.length) bad.push(`${nome}: a cama longe das brasas do móvel`); else if (B.some(a => Math.abs(a[0] - x) > w / 2 + 0.03 || (!q.sobe && Math.abs(a[2] - z) > d / 2 + 0.05))) bad.push(`${nome}: as brasas vivas não cobrem as do móvel`); }
+    const T = V.anchorsOf(mv).filter(a => a.k === 'tampo');
+    for (const f of q.chamas) { if (Math.hypot(Math.max(0, Math.abs(f[0] - x) - w / 2), Math.max(0, Math.abs(f[2] - z) - d / 2)) > 0.06 || f[1] < y - 0.05 || f[1] > y + 0.13) bad.push(`${nome}: uma língua que não nasce das brasas`); for (const t of T) if (t.y > f[1] && Math.hypot(t.x - f[0], t.z - f[2]) < Math.min(t.w, t.d) / 2 - 0.03 && f[1] + f[3] > t.y + 0.02) bad.push(`${nome}: a língua de ${f[3].toFixed(2)} m atravessa o que está por cima do fogo (${t.y.toFixed(2)})`); }
+    if (!(q.luz[1] > y + 0.2 && q.luz[1] > it.h * 0.6) && !(q.luz[2] > it.d / 2)) bad.push(`${nome}: a luz de verdade dentro da peça`); };
+  let casas = 0; for (const [b, p] of planned()) { if (!G.Urban.HOMES[b.type]) continue; casas++; const look = V.look(b); for (const it of p.items) if (it.fire) ve(it, look.civ); }
+  for (const civ of ['romano', 'grego', 'egipcio', 'asteca', 'nordico', 'classico']) for (const [kind, w, d, h] of [['fogo-canto', 0.5, 0.5, 0.3], ['fogareiro', 0.6, 0.6, 0.5], ['lareira-redonda', 0.7, 0.7, 0.27], ['tres-pedras', 0.7, 0.7, 0.3], ['lareira-baixa', 0.7, 0.55, 0.2], ['forno-cupula', 0.9, 0.9, 0.85], ['fogo-chao', 0.5, 0.5, 0.15]]) ve({ kind, w, d, h }, civ);
+  ok('l19 o fogo de cada casa arde nas suas brasas', casas > 20 && !bad.length, `${casas} casas, ${vistos.size} fogos diferentes, de ${new Set([...vistos.keys()].map(k => k.split(' ')[0])).size} espécies${bad.length ? ' — ' + bad.length + ': ' + bad.slice(0, 8).join('; ') : ''}`);
 }
 
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);

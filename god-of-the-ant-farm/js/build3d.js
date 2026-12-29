@@ -3929,7 +3929,9 @@ float m3scale(float p) {
     // (a stair of wood — between the storeys, up to a floor on posts — is open, D-713: its two strings along the slope, a tread for
     // each step housed between them, the room seen under the treads, a rail with its posts on the side no wall stands along; the
     // rail stays under the floor above where a lid shuts the hole it comes up through)
-    const WD = (G.Movel3D && G.Movel3D.WOOD[K.st]) || [IWOOD, IDARK]; const S = 0.055, D = 0.26;
+    const WD0 = (G.Movel3D && G.Movel3D.WOOD[K.st]) || [IWOOD, IDARK], S = 0.055, D = 0.26;
+    // (a home's stair is one carpenter's, of the same boards from the foot to the head — the pine of the land, not the dark wood of a hall: beside the fire its strings were two strokes of ink, L-2946c)
+    const WD = LAR[K.b.type] ? [WD0[0], WD0[1].map((v, i) => Math.round(v + (WD0[0][i] - v) * 0.62))] : WD0;
     const nose = t => y0 + rise / n + rise * t / len; // (the line over the treads' upper corners)
     const along = dx ? [dx, 0, 0] : [0, 0, dz], across = dx ? [0, 0, 1] : [1, 0, 0];
     const clipY = (poly, yv, above) => { const o = []; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; const pin = above ? p[1] >= yv - 1e-6 : p[1] <= yv + 1e-6, qin = above ? q[1] >= yv - 1e-6 : q[1] <= yv + 1e-6; if (pin) o.push(p); if (pin !== qin) { const f = (yv - p[1]) / (q[1] - p[1]); o.push([p[0] + (q[0] - p[0]) * f, yv]); } } return o; };
@@ -5761,7 +5763,7 @@ float m3scale(float p) {
     const g = G.Movel3D ? G.Movel3D.gen() : 0; if (s.boca !== undefined && s.gen === g) return s.boca; s.boca = null; s.gen = g; const it = o.p.items.find(q => q.id === s.id); if (!it || !G.Luz3D.boca) return null;
     const MV = G.Movel3D, look = MV && MV.look(o.b), mv = look ? MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null, q = G.Luz3D.boca(it, mv ? mv.name : ''); if (!q) return null;
     const L = TL(), l = o.p.levels.find(e => e.lv === it.lv) || { y: 0 }, c = Math.cos(it.ry || 0), t = Math.sin(it.ry || 0), X = o.b.x * L + it.x, Y = o.out.at[1] + l.y + (it.y || 0) + FLOOR_UP, Z = o.b.y * L + it.z; const P = a => [X + a[0] * c + a[2] * t, Y + a[1], Z - a[0] * t + a[2] * c];
-    return (s.boca = { id: +String(it.id).split(':').pop() || 1, leito: P(q.leito), w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0, sobe: q.sobe || 0, chamas: q.chamas.map(a => [...P(a), a[3]]), luz: P(q.luz), forca: q.forca || 1 });
+    return (s.boca = { id: +String(it.id).split(':').pop() || 1, leito: P(q.leito), w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0, sobe: q.sobe || 0, chamas: q.chamas.map(a => [...P(a), a[3]]), luz: P(q.luz), forca: q.forca || 1, casa: G.Luz3D.fogoLar ? G.Luz3D.fogoLar(o.b) > 0 : false });
   }
   // (the wicks of a stand of the plan, in the world: the noble model's (Sala3D), the furniture's own (its model's anchor chama), or none told —
   // the flame at the middle of its top —; found once a reading of the lights: D-1303)
