@@ -74,7 +74,7 @@
   function andou(eu, n, k) { eu.passos[n] = Math.max(eu.passos[n] || 0, k); let a = 0, b = 0; for (const q in PESO) { b += PESO[q]; a += PESO[q] * (eu.passos[q] || 0); } eu.quanto = a / b; const e = gid('gente-cena'); if (e) e.style.setProperty('--fio', eu.quanto.toFixed(3)); }
   const traz = f => new Promise((ok, no) => G.Movel3D.script('gente/' + f, veio => (veio ? ok() : no(falta(`O arquivo «${f}» não veio.`)))));
   async function abre(eu) {
-    const vivo = () => { if (c !== eu || eu.vez !== vez) throw new Error('saiu'); }, vez = eu.vez = (eu.vez || 0) + 1; const outra = eu.fase === 'viva'; eu.fase = 'abre'; eu.falta = ''; eu.passos = {}; cortina(eu, true); diz(eu, outra ? 'Trocando a imagem' : 'Abrindo o palácio');
+    const vivo = () => { if (c !== eu || eu.vez !== vez) throw new Error('saiu'); }, vez = eu.vez = (eu.vez || 0) + 1; const outra = eu.fase === 'viva'; eu.fase = 'abre'; eu.falta = ''; eu.vestidos = ''; eu.passos = {}; cortina(eu, true); diz(eu, outra ? 'Trocando a imagem' : 'Abrindo o palácio');
     try {
       const r = R3(); await quadro(); vivo();
       // the world, the first time: the exhibition, visited
@@ -159,11 +159,11 @@
   function primeiroOlhar(eu) { const y = eu.vira, a = eu.chao === undefined ? eu.pe[1] : eu.chao; olha(eu, [eu.pe[0] + Math.sin(y) * 2.4, a + 1.8, eu.pe[2] + Math.cos(y) * 2.4], [eu.pe[0], a + 1.4, eu.pe[2]], 75); }
   function olha(eu, e, a, fov) { const cam = R3().camera(); cam.position.set(...e); cam.fov = fov; cam.near = 0.06; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(...a); cam.updateMatrixWorld(true); eu.ve = { e, a, fov }; }
   function luz(eu) { const GP = eu.GP, T = R3().three(), v = eu.ve; GP.raiz.updateMatrixWorld(true); GP.acende({ raiz: GP.raiz, corpos: Object.values(GP.grupos).map(q => q.grupo), olho: new T.Vector3(...v.e), alvo: new T.Vector3(...v.a), fov: v.fov, cinza: false, dentro: GP.dentro, nivel: GP.pedido.nivel }); treme(eu); }
-  // (the lamps come up in a few frames, the eye gets used to the place: then the light round them is looked at, once for the place; and the first pictures, that make every programme — today's people's too: «Antes» answers at once —, are painted behind the curtain)
+  // (the lamps come up in a few frames, the eye gets used to the place: then the light round them is looked at, once for the place; and the first pictures, that make every programme, are painted behind the curtain)
   async function acostuma(eu, vivo) {
     diz(eu, eu.onde === 'salao' ? 'Acendendo o fogo' : 'Olhando o céu'); const r = R3(), GP = eu.GP; eu.fase = 'luz'; for (let k = 0; k < 8; k++) { r.folga = FOLGA; primeiroOlhar(eu); mundo(eu, 0.033, true); if (k === 3) { await quadro(); vivo(); } }
     vive(eu, 0); GP.raiz.visible = true; luz(eu); andou(eu, 'luz', 0.4); await quadro(); vivo(); tateia(eu); eu.olho.g = eu.olho.ag = LUGARES[eu.onde].de * RAD; eu.olho.d = eu.olho.dl = eu.olho.ad = cabe(); eu.olho.f = eu.olho.af = eu.olho.e = eu.olho.ae = eu.olho.vg = 0; eu.parado = 0;
-    const a = eu.antes; for (let k = 0; k < 3; k++) { eu.antes = k ? a : !a; try { desenha(eu, 0.02); } finally { eu.antes = a; } andou(eu, 'luz', [0.6, 0.85, 1][k]); await quadro(); vivo(); }
+    for (let k = 0; k < 2; k++) { const a = eu.antes; eu.antes = a && k > 0; try { desenha(eu, 0.02); } finally { eu.antes = a; } andou(eu, 'luz', 0.7 + 0.3 * k); await quadro(); vivo(); } if (eu.antes) eu.vestidos = eu.onde; // (whoever is before the eye, the new ones are made ready too: «Agora» answers at once)
   }
   // THE LIFE is the parts' own: each is asked with the second (c.t) and with the eye that looks at them. The scene's length is its own (cena.js, dura); without one it is the twenty seconds of vida.js
   function vive(eu, dt) {
@@ -249,7 +249,12 @@
     const eu = c; if (!eu || eu.fase !== 'viva' || !LUGARES[lugar] || lugar === eu.onde) return; eu.onde = lugar; const vez = eu.vez = (eu.vez || 0) + 1, vivo = () => { if (c !== eu || eu.vez !== vez) throw new Error('saiu'); }; eu.fase = 'abre'; eu.passos = { arquivos: 1, mundo: 1, motor: 1, pai: 1, filha: 1 }; cortina(eu, true); diz(eu, LUGARES[lugar].vai); andou(eu, 'motor', 1);
     try { await quadro(); vivo(); eu.GP.raiz.visible = false; await poeLugar(eu, vivo); await lugarFirme(eu, vivo); assenta(eu); await acostuma(eu, vivo); eu.fase = 'viva'; cortina(eu, false); botoes(eu); } catch (e) { if (c === eu && eu.vez === vez) falhou(eu, e); }
   };
-  C.antes = function (on) { if (c && c.fase === 'viva') { c.antes = !!on; botoes(c); } };
+  // (today's people have programmes of their own, and a phone takes its time to make them: the first time they are asked for in a place, the curtain says so. The opening does not wait for them)
+  C.antes = async function (on) {
+    const eu = c; if (!eu || eu.fase !== 'viva') return; if (!on || eu.vestidos === eu.onde) { eu.antes = !!on; botoes(eu); dica(eu); return; }
+    const vez = eu.vez = (eu.vez || 0) + 1, vivo = () => { if (c !== eu || eu.vez !== vez) throw new Error('saiu'); }; eu.fase = 'abre'; eu.passos = { arquivos: 1, mundo: 1, motor: 1, salao: 1, pai: 1, filha: 1 }; cortina(eu, true); diz(eu, 'Vestindo os dois como o jogo desenha a gente hoje'); andou(eu, 'luz', 0.4);
+    try { await quadro(); vivo(); eu.antes = true; for (let k = 0; k < 2; k++) { desenha(eu, 0.02); andou(eu, 'luz', 0.7 + 0.3 * k); await quadro(); vivo(); } eu.vestidos = eu.onde; eu.fase = 'viva'; cortina(eu, false); botoes(eu); } catch (e) { if (c === eu && eu.vez === vez) falhou(eu, e); }
+  };
 
   // ------------------------------ the screen ------------------------------
   const avisa = t => { if (G.Abertura && G.Abertura.on() && G.Main.mode === 'menu') { G.UI.closeModal(); G.Abertura.diz(t, 9); } else G.UI.toast('A gente nova', t, 'skull'); };
@@ -261,11 +266,14 @@
     maos(e);
   }
   function fecha() { const e = gid('gente-cena'); clearTimeout(tDica); if (!e) return; e.classList.add('gc-sai'); tFim = setTimeout(() => e.remove(), 500); }
-  function cortina(eu, on) { const e = gid('gente-cena'); if (!e) return; if (on && G.Abertura.figura) e.querySelector('.gc-foto').style.backgroundImage = `url("${G.Abertura.figura(POVO, LUGARES[eu.onde].figura)}")`; e.classList.toggle('gc-fechada', on); e.classList.remove('gc-falta'); if (on) { clearTimeout(tDica); e.classList.remove('gc-dica-on'); andou(eu, 'mundo', 0); } else dica(); }
+  function cortina(eu, on) { const e = gid('gente-cena'); if (!e) return; if (on && G.Abertura.figura) e.querySelector('.gc-foto').style.backgroundImage = `url("${G.Abertura.figura(POVO, LUGARES[eu.onde].figura)}")`; e.classList.toggle('gc-fechada', on); e.classList.remove('gc-falta'); if (on) { clearTimeout(tDica); e.classList.remove('gc-dica-on'); andou(eu, 'mundo', 0); } else dica(eu); }
   function diz(eu, t, mal) { const e = gid('gente-cena'); if (!e) return; e.querySelector('.gc-diz span').textContent = t; e.classList.toggle('gc-falta', !!mal); }
   function botoes(eu) { const e = gid('gente-cena'); if (!e) return; e.querySelector('[data-g="lugar"]').textContent = eu.onde === 'salao' ? 'Na rua, ao meio-dia' : 'No salão, à noite'; const a = e.querySelector('[data-g="antes"]'); a.textContent = eu.antes ? 'Agora' : 'Antes'; a.setAttribute('aria-pressed', String(eu.antes)); }
-  // (one line says what this is and what the hand does, and goes)
-  function dica() { const e = gid('gente-cena'); if (!e) return; const toque = matchMedia('(pointer: coarse)').matches; e.querySelector('.gc-dica').textContent = `Um pai e a filha, a primeira gente nova do jogo. ${toque ? 'Um dedo gira, dois aproximam.' : 'Arraste para girar; a roda do mouse aproxima.'}`; e.classList.add('gc-dica-on'); clearTimeout(tDica); tDica = setTimeout(() => e.classList.remove('gc-dica-on'), 9000); }
+  // (one line says what this is and what the hand does, once, and goes; today's two have theirs)
+  function dica(eu) {
+    const e = gid('gente-cena'); if (!e) return; clearTimeout(tDica); if (!eu.antes && eu.dito) { e.classList.remove('gc-dica-on'); return; } const toque = matchMedia('(pointer: coarse)').matches; if (!eu.antes) eu.dito = 1;
+    e.querySelector('.gc-dica').textContent = eu.antes ? 'Os mesmos dois, como o jogo desenha a gente hoje.' : `Um pai e a filha, a primeira gente nova do jogo. ${toque ? 'Um dedo gira, dois aproximam.' : 'Arraste para girar; a roda do mouse aproxima.'}`; e.classList.add('gc-dica-on'); tDica = setTimeout(() => e.classList.remove('gc-dica-on'), eu.antes ? 5000 : 9000);
+  }
 
   // ------------------------------ the hands ------------------------------
   // one finger, or the mouse held, turns round them and lifts the eye; two fingers, or the wheel, come nearer — to the one under them
