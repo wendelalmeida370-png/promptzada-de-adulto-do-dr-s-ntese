@@ -9,10 +9,11 @@ R="w=700 h=900 vida=olha:camera"; tem() { [ -z "$P" ] && return 0; case " $P " i
 # (a studio just opened gives the first grey picture black: one small photograph of the street first wakes it)
 foto acorda "fundo=rua hora=15.5 cams=par@0,3 w=200 h=160 folha=0"
 # THE TWO PLACES. The hall by night: toward the door, two paces and a half from the west brazier, which is the key, on her side; behind the two the red of the south wall, between the bronze door and a column in the shade; the throne behind who looks.
-# The street in the afternoon: at the west end of the palace's front, where the sun comes over the end of the town wall; behind them that wall, in the shade, darker than any face; the palace, its lion and its frieze out of the picture.
+# The street in the afternoon: at the west end of the palace's front, where the sun comes over the end of the town wall and lies on the stones they stand on; behind them that wall and its own shade, darker than any face; the palace, its lion and its frieze out of
+# the picture.
 # In both the pair stands as the hands put it (palco.js, LUGAR), half turned from its light, and who looks stands on the other side of the noses: 20 degrees off the pair's own way in the hall (30 from near, that his head leaves the frame of the door), 35 in the
 # street; before one of them alone, where the wall behind is calm and the eyes need not go to their corners: 16 for her and 36 for him in the hall, 40 and 30 in the street. From two metres on, who looks has the eyes at the height of theirs (the fourth and the fifth numbers of a camera)
-SALAO="fundo=salao hora=21.5 lugar=-1.7,1.6 gira=189"; RUA="fundo=rua hora=14 lugar=-8,20.5 gira=5"; O="vida=pai.olha:outro+filha.olha:camera"
+SALAO="fundo=salao hora=21.5 lugar=-1.7,1.6 gira=189"; RUA="fundo=rua hora=14 lugar=-6.2,22.8 gira=5"; O="vida=pai.olha:outro+filha.olha:camera"
 # lugar NOME "PEDIDO" GRAU_DELA GRAU_DELE GRAU_DO_PAR GRAU_DO_PAR_DE_PERTO LONGE(m, lente, alvo, olho: a câmera de mais longe) — the whole series of a place. (Twelve metres do not fit in the hall: from the foot of the throne, the farthest it lets one stand)
 lugar() { local n=$1 d=$2 f=$3 h=$4 p=$5 pp=$6 longe=$7; foto $n-rosto "$d cams=filha@$f,0.95,30,-0.02;pai@$h,0.95,30,-0.02 $R"; foto $n-busto "$d cams=filha@$f,1.3,36,-0.10;pai@$h,1.3,36,-0.10 $R"; foto $n-par "$d cams=par@$pp,1.3,43.5,-0.05,0.0 w=860 h=1100 $O"
   foto $n-24 "$d cams=par@$p,2.4,49,-0.74,0.26;filha@$f,2.4,49,-0.74,0.26;pai@$h,2.4,49,-0.74,0.26 w=700 h=900 $O"; foto $n-34 "$d cams=par@$p,3.4,34.5,-0.75,0.19;filha@$f,3.4,34.5,-0.75,0.19;pai@$h,3.4,34.5,-0.75,0.19 w=700 h=900 $O"
