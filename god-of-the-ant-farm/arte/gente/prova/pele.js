@@ -31,8 +31,8 @@ vec3 gpBeira( vec3 c, vec3 b ) { vec3 q = clamp( c + b, vec3( 0.0 ), 2.0 * b ); 
 vec3 gpVa() { return mix( vec3( 0.30, 0.10, 0.075 ), vec3( 0.86, 0.66, 0.60 ), smoothstep( 0.12, 0.55, gpOco ) ); }   // (deep in the middle of the mouth; toward its corner a soft shade, and gone before it)
 // (what is left of a light after d millimetres of flesh)
 vec3 gpCarne( float d ) { return 0.62 * exp( - d * vec3( 0.21, 0.72, 1.25 ) ) + 0.38 * exp( - d * vec3( 0.62, 2.2, 3.6 ) ); }
-// (the light of the shade as flesh gives it back: as strong as it came, but the blue has stayed inside. What the sky has too little of is half given back in the red, two thirds taken in the blue; the red of a wall by the fire is let be: the shade of a skin lies between red and orange wherever the skin is)
-vec3 gpMorna( vec3 c ) { const vec3 y = vec3( 0.2126, 0.7152, 0.0722 ); float g = max( c.g, 1e-5 ), r = c.r / g; vec3 m = vec3( mix( r, 1.30, mix( 0.52, 0.22, smoothstep( 1.25, 1.90, r ) ) ), 1.0, mix( c.b / g, 0.76, 0.64 ) ); return m * dot( c, y ) / dot( m, y ); }
+// (the light of the shade as flesh gives it back: as strong as it came, but the blue has stayed inside. What the sky has too little of is half given back in the red, more than half of what it has too much of taken in the blue; the red of a wall by the fire is let be: the shade of a skin lies between red and orange wherever the skin is)
+vec3 gpMorna( vec3 c ) { const vec3 y = vec3( 0.2126, 0.7152, 0.0722 ); float g = max( c.g, 1e-5 ), r = c.r / g; vec3 m = vec3( mix( r, 1.28, mix( 0.48, 0.20, smoothstep( 1.25, 1.90, r ) ) ), 1.0, mix( c.b / g, 0.78, 0.60 ) ); return m * dot( c, y ) / dot( m, y ); }
 // what the key's own shade does to a skin
 void gpDaLuz( vec3 p, vec3 L ) {
 	gpSv = vec3( 1.0 ); gpSs = 1.0; gpMm = 1e3; gpVf = 0.0; if ( ! gpChave( p, L ) ) return;
@@ -83,8 +83,8 @@ void gpDaLuz( vec3 p, vec3 L ) {
 		vec3 gpC3 = gpBeira( vec3( dot( gpNr, directLight.direction ), dot( gpNg, directLight.direction ), dot( gpNb, directLight.direction ) ), sqrt( gpBr * gpBr + gpVir * gpVir ) );
 		float gpNL = dot( geometryNormal, directLight.direction ), gpNl = dot( gpNm, directLight.direction );
 		reflectedLight.directDiffuse += max( gpC3 * gpSv, gpVf * gpVa() * saturate( 0.6 + 0.4 * gpNl ) ) * directLight.color * BRDF_Lambert( material.diffuseColor );
-		// (and its picture in a shine is wide too: a blade of light down a nose is what a point of light would leave)
-		float gpLg = 0.72 * gpVir * gpVir; PhysicalMaterial gpS1 = material, gpS2 = material; gpS1.roughness = sqrt( sqrt( pow4( material.roughness ) + gpLg ) ); gpS2.roughness = sqrt( sqrt( pow4( gpSeco ) + gpLg ) );
+		// (and its picture in a shine is wide too: a blade of light down a nose is what a point of light would leave. The oil's keeps the heart of the flame, a hand's breadth of it: melted whole, a brow by the fire was as dull as clay)
+		float gpLg = gpVir * gpVir; PhysicalMaterial gpS1 = material, gpS2 = material; gpS1.roughness = sqrt( sqrt( pow4( material.roughness ) + 0.28 * gpLg ) ); gpS2.roughness = sqrt( sqrt( pow4( gpSeco ) + 0.72 * gpLg ) );
 		// (nearly along the skin, the light behind it, a ripple of the relief would shine a hundred times over: there too the form alone)
 		float gpRa = 1.0 - saturate( dot( gpNm, geometryViewDir ) ); vec3 gpNd = normalize( mix( geometryNormal, gpNm, 0.9 * gpRa * gpRa ) ); gpNd = normalize( gpNd + geometryViewDir * max( 0.0, 0.10 - dot( gpNd, geometryViewDir ) ) ); gpNL = min( dot( gpNd, directLight.direction ), gpNl + 0.12 );
 		vec3 gpSp = BRDF_GGX( directLight.direction, geometryViewDir, gpNd, gpS2 ) * ( 1.0 - 0.5 * max( gpOleo, gpUmido ) ) + BRDF_GGX( directLight.direction, geometryViewDir, gpNd, gpS1 ) * max( 0.05 + 1.05 * gpOleo, 1.15 * gpUmido );

@@ -25,7 +25,7 @@ GENTE = dict(
 PAR = dict(pai='filha', filha='pai')   # (who touches whom, as mao.LUGAR has set them side by side)
 
 # ------------------------------------------------------------------ the light the pigments take ------------------------------------------------------------------
-DERME = np.array([.85, .743, .618], F)          # (collagen, bloodless and pale, and what one has eaten of yellow and green: a warm white. Any whiter, a brow by the fire was khaki)
+DERME = np.array([.85, .745, .634], F)          # (collagen, bloodless and pale, and what one has eaten of yellow and green: a warm white. Any whiter, a brow by the fire was khaki)
 MELANINA = np.array([.70, 1.00, 1.27], F)      # (more of the short waves; steeper than this, a tan was orange)
 SANGUE = np.array([.13, .62, .52], F)          # (blood full of air: green and blue)
 VENOSO = np.array([.50, .42, .26], F)          # (blood that has given its air, deep under: it takes the red too, and what is left is a cool grey — never lilac)
@@ -243,10 +243,10 @@ def pinta(R, H):
     couro = sst(-6, 5, R.beira(zona == 5)); pescoco = sst(R.queixo[1] - 4, R.queixo[1] - 34, R.y + .25 * np.maximum(60 - R.z, 0) * (R.y < ybo)); sob = sua(sst(.1, -.55, R.n[..., 1]) * sst(ybo - 10, ybo - 42, R.y), 3)   # (sob: what looks down, under the jaw)
     testa = sst(R.testa_y - 2, R.testa_y + 14, R.y) * sst(-10, 25, R.z) * (1 - couro); alto, baixo = faixas(R, ruim); medio = np.clip(1 - alto - baixo, 0, 1)
     # ---- the blood: hardly any on the bone of the brow, most where the flesh is thin and cold; a side is never the other
-    L = np.array([1 + .13 * H['lado'], 1 - .13 * H['lado']]); k1 = H['rubor']; b = ((.62 - .24 * velho) * alto + (1.12 - .07 * velho) * medio + .54 * baixo) * (1 - .28 * sst(50, 68, np.abs(R.x)))
+    L = np.array([1 + .13 * H['lado'], 1 - .13 * H['lado']]); k1 = H['rubor']; b = ((.46 - .12 * velho) * alto + 1.03 * medio + (.56 - .12 * velho) * baixo) * (1 - .28 * sst(50, 68, np.abs(R.x)))
     for i in (0, 1):
         b += k1 * (1.12 * L[i] * R.perto(ma[i], (19, 14, 22)) + .36 * L[1 - i] * R.perto(ma[i] + np.array([(6, -6)[i], -15, -3]), (15, 12, 18))); b += (.64 + .08 * velho) * R.perto(R.asa[i], (7, 7, 8)); b += .40 * R.perto(meio[i] + np.array([0, 6.5, 3]), (15, 6.5, 12)) + .40 * R.perto(meio[i] + np.array([0, -12, 2]), (14, 6, 12)) + .15 * R.perto(R.canto[i], (5, 5, 7))
-    b += (.55 + .45 * k1) * (1.0 * R.perto(R.nariz, (9.5, 9, 10)) + .32 * R.perto(R.nariz + [0, 12, -7], (9, 13, 13))) + .10 * R.perto(R.queixo, (13, 10, 12)) - .10 * sob; b = b * (1 - pescoco) + pescoco * (.76 + .10 * velho); b = b * (1 - orelha) + orelha * (1.55 + .45 * sst(6, 2.5, R.esp))
+    b += (.55 + .45 * k1) * (1.0 * R.perto(R.nariz, (9.5, 9, 10)) + .32 * R.perto(R.nariz + [0, 12, -7], (9, 13, 13))) + .10 * R.perto(R.queixo, (13, 10, 12)) - .10 * sob; b = b * (1 - pescoco) + pescoco * (.70 + .06 * velho); b = b * (1 - orelha) + orelha * (1.55 + .45 * sst(6, 2.5, R.esp))
     b += .28 * velho * H['sol'] * sst(R.queixo[1] - 34, R.queixo[1] - 78, R.y) * sst(-20, 20, R.z)   # (and the breast an old man has worn open to the sun)
     b *= 1 + .11 * ruim(17, 1) + (.10 + .03 * velho) * ruim(6, 2) + (.06 + .05 * velho) * ruim(2.3, 3); b *= H['sangue']
     # ---- the blood without air: at the temples, under the eyes and at their inner corners, about the mouth, in the hollow of a cheek
@@ -255,7 +255,7 @@ def pinta(R, H):
         k = (1, -1)[i]; v += .23 * R.perto(fonte[i] + np.array([k * 2, 0, -4]), (15, 21, 20)) + (.10 + .04 * velho) * R.perto(meio[i] + np.array([0, 6, 3]), (15, 6, 12)) + (.08 + .16 * velho) * R.perto(meio[i] + np.array([-5 * k, -12, 2]), (12, 5, 12)) + (.09 + .07 * velho) * R.perto(meio[i] + np.array([-15 * k, -1, 4]), (5, 8, 10)) + .07 * R.perto(R.pousa(k * 48, y0 + (ybo - y0) * .98), (15, 17, 24))
     v = v * (1 + .3 * ruim(5, 5)) + .05 * R.perto(R.boca + [0, 9, 0], (22, 7, 14))
     # ---- the melanin: what the sun has seen, and the places that make more of it: a brow, a neck; less where the blood is near
-    sol = np.clip(R.n[..., 1] * .75 + R.n[..., 2] * .5, 0, 1) * R.ceu; m = 1.20 * alto + .93 * medio + .91 * baixo - .22 * sum(R.perto(q, (18, 13, 20)) for q in ma) + .22 * H['sol'] * (sol - .5) + .05 * R.perto(R.nariz + [0, 20, -9], (8, 15, 13)); m = m * (1 - pescoco) + pescoco * (1.10 - .13 * sob); m = m * (1 - orelha) + orelha * (.72 + .17 * H['sol'])
+    sol = np.clip(R.n[..., 1] * .75 + R.n[..., 2] * .5, 0, 1) * R.ceu; m = 1.20 * alto + .93 * medio + .91 * baixo - .22 * sum(R.perto(q, (18, 13, 20)) for q in ma) + .22 * H['sol'] * (sol - .5) + .05 * R.perto(R.nariz + [0, 20, -9], (8, 15, 13)); m = m * (1 - pescoco) + pescoco * (1.01 + .10 * velho - .13 * sob); m = m * (1 - orelha) + orelha * (.72 + .17 * H['sol'])
     m *= 1 + (.05 + .05 * velho) * ruim(24, 6) + (.035 + .035 * velho) * ruim(7, 7) + .03 * ruim(2.6, 8); m *= H['melanina']; exposto = np.clip(.25 + sol, 0, 1.2) * np.isin(zona, (0, 4, 5, 6, 7))
     for j, (x, y, larg) in enumerate(H['marcas']): # (two or three spots of the sun that one would know him by: soft, uneven, never round)
         q = R.pousa(x, y); d = np.linalg.norm(p - q, axis=-1) * (1 + .28 * ruim(3.1, 14 + j)) / larg; m += H['melanina'] * .40 * sst(1.5, .3, d) * (1 + .3 * ruim(1.6, 13))
@@ -319,11 +319,11 @@ def aperto(R, quem, pasta):
 
 def unhas(R):
     """Where a point lies on its nail: along it from the root to the tip (0 … 1, past 1 the free edge) and across it (mm); and which finger's."""
-    ao, tr, qual = np.full(R.x.shape, -9., F), np.zeros_like(R.x), np.full(R.x.shape, -1)
+    ao, tr, qual, perto = np.full(R.x.shape, -9., F), np.zeros_like(R.x), np.full(R.x.shape, -1), np.full(R.x.shape, 13., F)   # (two fingers closed round a mug have their nails a centimetre apart: a point is of the nearer)
     for i, k in enumerate('de'):
         for u in R.L[k]['unhas']:
-            c, n, a = np.array(u['c'], F) * 1000 - [0, 1700, 0], np.array(u['n'], F), np.array(u['ao'], F); d = R.p - c; m = (np.linalg.norm(d, axis=-1) < 13) & (R.braco == i) & np.isin(R.zona, (0, 8, 9, 11, 12)) & (R.n @ n > .2); s = (d @ a) * 1000 / 1000
-            ao[m] = ((s + u['da_raiz'] * 1000) / ((u['da_raiz'] + u['da_ponta']) * 1000))[m]; tr[m] = (d @ np.cross(n, a))[m]; qual[m] = u['dedo'] + 10 * i
+            c, n, a = np.array(u['c'], F) * 1000 - [0, 1700, 0], np.array(u['n'], F), np.array(u['ao'], F); d = R.p - c; D = np.linalg.norm(d, axis=-1); m = (D < perto) & (R.braco == i) & np.isin(R.zona, (0, 8, 9, 11, 12)) & (R.n @ n > .2); s = d @ a; perto[m] = D[m]; raiz, fim = min(u['da_raiz'], 1.3 * u['da_ponta']) * 1000, u['da_ponta'] * 1000
+            ao[m] = ((s + raiz) / (raiz + fim))[m]; tr[m] = (d @ np.cross(n, a))[m]; qual[m] = u['dedo'] + 10 * i
     return ao, tr, qual
 
 
@@ -340,7 +340,7 @@ def pinta_bracos(R, H, pasta='', quem=''):
     s = H['semente'] + 400; velho = sst(35, 70, H['idade']); p, zona = R.p, R.zona; r = np.random.default_rng(s); ruim = ruim_de(R, s); sua = lambda a, k=1.2: nd.gaussian_filter(np.asarray(a, F), k)
     lua, unha = sua(zona == 9, .8), sua(zona == 8, .8); un = np.clip(unha + lua, 0, 1); mao_ = np.clip(sua(zona >= 8, 6), 0, 1); palma = sst(.15, .85, R.palma) * mao_; dorso = mao_ * (1 - palma); no = sua(R.no, 4.); veia = sua(R.veia, 1.6); ponta = sst(1.9, 2.9, R.ao) * mao_; fora = 1 - sst(18, 62, R.dentro_da_manga + 5 * ruim(15, 40)); cot = sst(-55, 6, R.dentro_da_manga) * sst(52, 8, R.dentro_da_manga)
     # ---- the blood
-    b = (.80 + .06 * velho) * (1 - palma) + 1.32 * palma + (.72 + .10 * velho) * no * (1 - palma) + (.62 - .22 * velho) * ponta * (1 - .4 * palma) + .22 * cot + .35 * sst(.02, .2, R.cavo) * (1 - un)
+    b = (.71 + .10 * velho) * (1 - palma) + 1.32 * palma + (.72 + .10 * velho) * no * (1 - palma) + (.62 - .22 * velho) * ponta * (1 - .4 * palma) + .22 * cot + .35 * sst(.02, .2, R.cavo) * (1 - un)
     b *= 1 + .11 * ruim(17, 1) + (.08 + .02 * velho) * ruim(6, 2) + (.06 + .05 * velho) * ruim(2.3, 3); v = (.05 + .08 * velho) * veia * (1 - palma) + .04 * dorso * (1 - no)
     d = aperto(R, quem, pasta) if quem else np.full(R.x.shape, 99., F); b *= 1 - .50 * sst(5.5, 1., d) + .30 * np.exp(-((d - 11) / 4.5) ** 2); b *= H['sangue']   # (she is really holding him)
     # ---- the melanin
@@ -349,16 +349,16 @@ def pinta_bracos(R, H, pasta='', quem=''):
         onde = fora * (1 - palma) * (1 - un) * (.30 + .70 * mao_) * cima
         for dens, r0, r1, forca, sm in ((.0013, 1.4, 3.1, .46, 11), (.006, .5, 1.3, .34, 12)): q, _ = R.pontos(onde * dens, s + sm); a, i = pintas(R, q, r.uniform(r0, r1, len(q)) * 1.25, .1, 4); m += np.clip(a * (1 + .55 * ruim(1.7, 13)), 0, 1.2) * forca * H['sol'] * r.uniform(.3, 1, max(len(q), 1))[i] * H['melanina']
     # ---- the nails: a clear plate over blood, paler at its moon and past the flesh of the finger; an old one is yellow and ridged
-    ao, tr, qual = unhas(R); livre = sst(.86, .95, ao + .03 * np.abs(tr) / 3) * un; bn, mn, vn = (.60 - .36 * velho), (.42 + .62 * velho) * H['melanina'], .05 + .05 * velho; bn = bn * (1 - .66 * lua) * (1 - .72 * livre) * (1 + .10 * ruim(2.5, 45)); mn = mn * (1 - .45 * lua) * (1 + .30 * velho * livre) * (1 + .22 * velho * ruido(np.dstack([tr / .8, ao * .5 + qual * 3., 0 * ao]), 1., s + 47)); b = b * (1 - un) + un * bn; m = m * (1 - un) + un * mn; v = v * (1 - un) + un * (vn + .05 * lua)
+    ao, tr, qual = unhas(R); livre = sst(.86, .95, ao + .03 * np.abs(tr) / 3) * un; bn, mn, vn = (.60 - .20 * velho), (.42 + .48 * velho) * H['melanina'], .05 + .03 * velho; bn = bn * (1 - (.52 - .30 * velho) * lua) * (1 - .72 * livre) * (1 + .10 * ruim(2.5, 45)); mn = mn * (1 - (.38 - .20 * velho) * lua) * (1 + .30 * velho * livre) * (1 + .13 * velho * ruido(np.dstack([tr / 1.1, ao * .5 + qual * 3., 0 * ao]), 1., s + 47)); b = b * (1 - un) + un * bn; m = m * (1 - un) + un * mn; v = v * (1 - un) + un * (vn + .05 * lua)
     cut = sst(1.5, .2, np.abs(R.beira(un > .5))) * (un < .6) * dorso
     # ---- the relief: the unevenness, the veins, the lines of the joints, the ridges of an old nail; the cut
-    h = ((.036 + .035 * velho) * ruim(3.3, 81) + (.016 + .024 * velho) * ruim(1.5, 82)) * (1 - un) + (.08 + .16 * velho) * veia * (1 - palma) - .10 * cut; w = ruido(np.dstack([tr / .75, ao * .8 + qual * 3., 0 * ao]), 1., s + 46); h += un * ((.004 + .046 * velho) * w - .05 * livre)
+    h = ((.036 + .035 * velho) * ruim(3.3, 81) + (.016 + .024 * velho) * ruim(1.5, 82)) * (1 - un) + (.08 + .16 * velho) * veia * (1 - palma) - .10 * cut; w = ruido(np.dstack([tr / 1.0, ao * .8 + qual * 3., 0 * ao]), 1., s + 46); h += un * ((.004 + .026 * velho) * w - .05 * livre)
     marca = np.zeros_like(R.x)
     if H['corte']: # (a pruning knife, thirty years ago, across the root of the thumb of the hand that held the vine)
         k = H['corte']; J = (np.array(R.L[k]['juntas']['dedos'][0], F) - [0, 1.7, 0]) * 1000; M = {a: np.array(c, F) for a, c in R.L[k]['mao'].items()}; e = nrm(J[2] - J[1]); f = nrm(M['para_as_costas'] + .55 * M['para_o_polegar']); f = nrm(f - e * (f @ e)); g = np.cross(e, f); c = J[1] + .34 * (J[2] - J[1]); q = p - c; u, w = q @ g + 1.2, q @ e - .34 * (q @ g) + .02 * (q @ g) ** 2; m0 = (R.braco == 'de'.index(k)) & (R.n @ f > -.1) & (np.linalg.norm(q, axis=-1) < 24)
         larg = .75 * sst(11.5, 5, np.abs(u)) + .12; marca = np.exp(-(w / larg) ** 2) * sst(12, 9.5, np.abs(u)) * m0; h -= .11 * marca; h += .07 * np.exp(-((np.abs(w) - 1.5) / .55) ** 2) * sst(12, 8, np.abs(u)) * m0
     b = b * (1 - .72 * marca); m = m * (1 - .62 * marca); rel = relevo(R, h); vale = vales(R, rel) * (1 - un)
-    C = cor(np.maximum(m, .02), np.maximum(b, .05), np.maximum(v, 0), np.zeros_like(R.x)) * (1 - (.6 + .4 * velho) * vale[..., None] * VALE) * (1 - (.30 + .30 * velho) * cut[..., None] * VALE)
+    C = cor(np.maximum(m, .02), np.maximum(b, .05), np.maximum(v, 0), np.zeros_like(R.x)) * (1 - (.6 + .4 * velho) * vale[..., None] * VALE) * (1 - (.30 + .30 * velho) * cut[..., None] * VALE) * np.exp(-(velho * un * (1 + .6 * livre))[..., None] * np.array([.03, .07, .17], F))   # (the horn of an old nail is yellow of itself)
     if H['barba']: # (a man's: the forearm's outer side, a few on the back of the hand)
         lado = np.zeros_like(R.x); rumo = np.zeros_like(R.p)
         for i, k in enumerate('de'): J = {a: (np.array(R.L[k]['juntas'][a], F) - [0, 1.7, 0]) * 1000 for a in ('cotovelo', 'pulso')}; c = np.array(R.L[k]['mao']['para_as_costas'], F); m = R.braco == i; e = nrm(J['pulso'] - J['cotovelo']); lado[m] = (R.n @ c)[m]; rumo[m] = e + .35 * np.cross(e, c) * (1 if k == 'e' else -1)
