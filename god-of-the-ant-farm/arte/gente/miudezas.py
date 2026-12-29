@@ -394,18 +394,22 @@ def lugares(pasta=None):
 
 # ------------------------------------------------------------------ the small things (metres, the person's frame) ------------------------------------------------------------------
 def anel(J):
-    """An iron signet worn thin: a narrow band that broadens to an oval face, with a small red stone set flush, its cutting worn until nothing is read. → (high, near, from the street)."""
+    """An iron signet worn thin: a hoop that broadens slowly to its shoulders and to an oval face, filed flat once and rounded by forty years of the other fingers, with a small red stone that nearly fills it (in a broad face the stone looked back like an eye), its cutting worn until nothing is read. → (high, near, from the street)."""
     q = np.asarray(J['raio'], float); f = CubicSpline(np.linspace(0, TAU, 73), np.append(q, q[0]), bc_type='periodic'); m = q.mean(); c, y, x, z = (np.asarray(J[k], float) for k in ('centro', 'dedo', 'lado', 'costas')); o = Onda(23); on = o.linha(.7, TAU)
-    def faz(a, sec, alta):
-        g = np.abs((a - np.pi / 2 + np.pi) % TAU - np.pi); face = 1 - sst(.30, .62, g); omb = 1 - sst(.40, 1.5, g); w = (.00125 + .0007 * omb) * (1 - face) + face * np.sqrt(np.clip(1 - (g / .70) ** 2, .0, 1)) * .00475 + .0006 * face; esp = .00088 + .00055 * omb + .00115 * face; r0 = (.55 * m + .45 * f(a)) + .00012
-        if alta: esp = esp * (1 + .10 * on(a)) - .00016 * (1 - omb); w = w * (1 + .05 * on(a + 2))
-        u = np.asarray(sec, float); p = u[:, 0][None] * w[:, None]; h = u[:, 1][None] * esp[:, None]; r = r0[:, None] + h
-        chato = face[:, None] * (u[:, 1] > .9); alvo = (m + .0025) / np.maximum(np.sin(a)[:, None], .5); r = r * (1 - chato) + np.minimum(alvo, r + .0004) * chato      # (the face is flat)
-        P = c + (np.cos(a)[:, None] * r)[..., None] * x + (np.sin(a)[:, None] * r)[..., None] * z + p[..., None] * y; return a, u, p, P
-    q9 = np.concatenate([[(-1, -.1), (-1, .25)], [(-math.cos(t) * 1.0, .45 + .55 * math.sin(t)) for t in np.linspace(.25, .90, 8)], [(v, 1.0) for v in np.linspace(-.58, .58, 81)], [(math.cos(t) * 1.0, .45 + .55 * math.sin(t)) for t in np.linspace(.90, .25, 8)], [(1, .25), (1, -.1)]])
-    volta = np.concatenate([np.linspace(0, np.pi / 2 - .62, 90)[:-1], np.linspace(np.pi / 2 - .62, np.pi / 2 + .62, 281), np.linspace(np.pi / 2 + .62, TAU, 270)[1:]]); a, u, p, P = faz(volta, q9, True); g = ((a - np.pi / 2 + np.pi) % TAU - np.pi)[:, None] * (m + .0022); d = np.hypot(g / .0030, p / .0024); ped = (d < 1) & (np.abs(u[None, :, 1]) > .9); fora = nrm(P - (c + p[..., None] * y)); k = np.zeros_like(p); k -= .00022 * sino(d - 1.0, .06); k += ped * (.00026 * np.sqrt(np.clip(1 - d ** 2 * .9, 0, 1)) * 1.5); X, Y = g / .0030, p / .0024; gr = sum(q * np.exp(-((X - x0) / rx) ** 2 - ((Y - y0) / ry) ** 2) for x0, y0, rx, ry, q in ((-.05, -.12, .30, .42, 1.), (.10, .44, .17, .17, .8), (.34, -.30, .20, .13, .6)))      # (what was once somebody: a body, a head, something at the feet)
-    k -= ped * .00013 * gr; P = P + fora * k[..., None]; m_a = grade(P, A=dict(pedra=((1 - sst(.985, 1.015, d)) * (np.abs(u[None, :, 1]) > .9)).ravel())); m_a = vira_fora(m_a, c)
-    a = np.concatenate([np.linspace(-np.pi / 2, np.pi / 2 - .78, 12)[:-1], np.linspace(np.pi / 2 - .78, np.pi / 2 + .78, 17), np.linspace(np.pi / 2 + .78, 1.5 * np.pi, 12)[1:]]); a, u, p, P = faz(a, [(-1.02, -.05), (-1.0, .50), (-.76, .94), (.76, .94), (1.0, .50), (1.02, -.05)], False); v = np.array([0, 1.0, 2.0, 10., 11., 12.]) * .001; lv = grade(P, uv=np.stack(np.broadcast_arrays(((a - a[0]) * m)[:, None], v[None]), -1)); lv = vira_fora(lv, c); a, u, p, P = faz(np.linspace(-np.pi / 2, 1.5 * np.pi, 12), [(-1.02, -.05), (0, .98), (1.02, -.05)], False); l1 = vira_fora(grade(P, uv=np.stack(np.broadcast_arrays(((a - a[0]) * m)[:, None], np.array([0, 6., 12.])[None] * .001), -1)), c); return m_a, lv, l1
+    def faz(a, u, alta=False):
+        """a: round the finger; u: across the band, -1 to 1 (beyond it, the wall that goes down to the skin)."""
+        g = np.abs((a - np.pi / 2 + np.pi) % TAU - np.pi); omb = 1 - sst(.35, 1.75, g); face = 1 - sst(.36, 1.0, g); aro = .00125 + .0019 * omb ** 1.4; ov = .0045 * np.sqrt(np.clip(1 - (g / .66) ** 2, 0, 1)); w = (aro ** 6 + ov ** 6) ** (1 / 6); esp = .00088 + .00045 * omb + .00165 * face; r0 = (.55 * m + .45 * f(a)) + .00012
+        if alta: esp = esp * (1 + .10 * on(a) * (1 - face)); w = w * (1 + .05 * on(a + 2) * (1 - .7 * face))
+        v = np.abs(np.asarray(u, float)); h = np.where(v > 1, -.08, .30 + .70 * np.clip(1 - np.minimum(v, 1) ** 3.2, 0, 1) ** .55); p = np.clip(u, -1, 1)[None] * w[:, None]; r = r0[:, None] + h[None] * esp[:, None]
+        plano = (m + .0021) / np.maximum(np.sin(a), .5)[:, None]; k = .00022; t = np.clip(.5 + .5 * (plano - r) / k, 0, 1); liso = plano * (1 - t) + r * t - k * t * (1 - t); r = np.where(np.sin(a)[:, None] > .6, liso, r)      # (the file's plane cuts the round of the face, and wear has softened its edge)
+        return p, c + (np.cos(a)[:, None] * r)[..., None] * x + (np.sin(a)[:, None] * r)[..., None] * z + p[..., None] * y
+    e = 1 - np.linspace(0, 1, 26)[1:] ** 1.8; u = np.concatenate([[-1.01, -1], -e[::-1][::-1][:-1], np.linspace(-.02, .02, 3)[1:2], e[::-1][1:], [1, 1.01]]); u = np.unique(np.concatenate([u, np.linspace(-.72, .72, 75)])); volta = np.concatenate([np.linspace(0, np.pi / 2 - .62, 90)[:-1], np.linspace(np.pi / 2 - .62, np.pi / 2 + .62, 281), np.linspace(np.pi / 2 + .62, TAU, 270)[1:]])
+    p, P = faz(volta, u, True); g = ((volta - np.pi / 2 + np.pi) % TAU - np.pi)[:, None] * (m + .0021); d = np.hypot(g / .0036, p / .0028); ped = (d < 1) & (np.sin(volta)[:, None] > .6); fora = nrm(P - (c + p[..., None] * y)); k = -.00020 * sino(d - 1.0, .06) * (np.sin(volta)[:, None] > .6); k = k + ped * (.00026 * np.sqrt(np.clip(1 - d ** 2 * .9, 0, 1)) * 1.5); X, Y = g / .0036, p / .0028
+    gr = sum(q * np.exp(-((X - x0) / rx) ** 2 - ((Y - y0) / ry) ** 2) for x0, y0, rx, ry, q in ((-.05, -.12, .30, .42, 1.), (.10, .44, .17, .17, .8), (.34, -.30, .20, .13, .6)))      # (what was once somebody: a body, a head, something at the feet)
+    k -= ped * .00013 * gr; P = P + fora * k[..., None]; m_a = vira_fora(grade(P, A=dict(pedra=((1 - sst(.985, 1.015, d)) * (np.sin(volta)[:, None] > .6)).ravel())), c)
+    def rede(a, u, v): return vira_fora(grade(faz(a, np.asarray(u, float))[1], uv=np.stack(np.broadcast_arrays(((a - a[0]) * m)[:, None], np.asarray(v, float)[None] * .001), -1)), c)
+    a = np.concatenate([np.linspace(-np.pi / 2, np.pi / 2 - .95, 13)[:-1], np.linspace(np.pi / 2 - .95, np.pi / 2 + .95, 25), np.linspace(np.pi / 2 + .95, 1.5 * np.pi, 13)[1:]])
+    return m_a, rede(a, [-1.01, -1, -.93, -.78, -.52, .52, .78, .93, 1, 1.01], [0, .7, 1.4, 2.3, 3.5, 8.5, 9.7, 10.6, 11.3, 12]), rede(np.linspace(-np.pi / 2, 1.5 * np.pi, 12), [-1.01, 0, 1.01], [0, 6, 12])
 
 
 def vira_fora(m, c):
@@ -668,7 +672,7 @@ def pinta_la(t, meia=False):
 
 def pinta_ferro(t):
     """Iron worn on a hand for forty years: grey and bright where the other fingers rub, brown-black in every corner; and the stone, a red that is nearly black until a light goes through it."""
-    n1, n2 = t.r(.004, 51, 3), t.r(.0012, 52, 2); lum = np.clip(.45 + .5 * t.aresta - .7 * t.fundo + .5 * (n1 - .5), 0, 1); c = mist(np.array([.085, .072, .064], F32), np.array([.46, .45, .435], F32), lum); r = .64 - .16 * lum + .10 * (n2 - .5); fer = sst(.58, .85, t.fundo * .7 + n1 * .5); c = mist(c, L_('#3d2418'), fer * .6); m = np.where(fer > .7, 0., 1.); h = (n2 - .5) * F32(.00004); p = t.m1 > .5; c = np.where(p[:, None], L_('#8e2a1c') * (.55 + .5 * n1)[:, None], c); r = np.where(p, .20 + .12 * t.fundo + .06 * n2, r); m = np.where(p, 0., m); return c, r, m, np.where(p, 0, h), np.where(p, 1., 0.)
+    n1, n2 = t.r(.004, 51, 3), t.r(.0012, 52, 2); lum = np.clip(.66 + .5 * t.aresta - .8 * t.fundo + .42 * (n1 - .5), 0, 1); c = mist(np.array([.085, .072, .064], F32), np.array([.49, .475, .455], F32), lum); r = .66 - .18 * lum + .10 * (n2 - .5); fer = sst(.58, .85, t.fundo * .7 + n1 * .5); c = mist(c, L_('#3d2418'), fer * .6); m = np.where(fer > .7, 0., 1.); h = (n2 - .5) * F32(.00004); p = t.m1 > .5; c = np.where(p[:, None], L_('#8e2a1c') * (.55 + .5 * n1)[:, None], c); r = np.where(p, .20 + .12 * t.fundo + .06 * n2, r); m = np.where(p, 0., m); return c, r, m, np.where(p, 0, h), np.where(p, 1., 0.)
 
 
 def pinta_osso(t):
