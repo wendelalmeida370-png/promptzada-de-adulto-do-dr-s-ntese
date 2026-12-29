@@ -56,6 +56,7 @@
   // the heir of a house: the partner, the eldest living child (wherever they live), or — when the owner lived in it — the
   // eldest who lives in it; else the people
   const kin = (o, v) => v.id === o.id || v.id === o.partner || v.mother === o.id || v.father === o.id || o.mother === v.id || o.father === v.id || (!!o.mother && v.mother === o.mother) || (!!o.father && v.father === o.father);
+  K.kin = kin; // (of one blood, or married: whose rooms are shared first where a house has more families than rooms — act-lar.js, L.comodos)
   function heirOf(b, dead) {
     const ok = o => o && o.id !== dead.id && !o.captive && o.age >= 16;
     const p = P(dead.partner); if (ok(p)) return p;
@@ -155,6 +156,7 @@
   G.worldHooks.push(() => { tAcc = 0; });
   A.hooks.tick.push(function (step) {
     const S = G.S; if (S.day !== G.mod('casa.day')) { G.mod('casa.day', S.day); G.mod('casa.cur', 0); }
+    if (!G.mod('casa.bolsa')) primeira();
     tAcc += step || 1; if (tAcc + 1e-9 < 2) return; tAcc = 0; // (every other second of the world: a town)
     const sets = [...S.settlements.values()].sort((a, b) => a.id - b.id); const cur = G.mod('casa.cur'); if (cur >= sets.length) return;
     G.mod('casa.cur', cur + 1); day(sets[cur]);
@@ -167,6 +169,7 @@
     const homes = []; for (const b of S.buildings.values()) if (b.set === set.id && housing(b)) homes.push(b);
     pocket(set); // (the purse of who has a roof again: into the house's pot, L-973)
     for (const b of homes) if (lived(b)) { settleOwner(b, res.get(b.id) || []); rent(b, set, res.get(b.id) || []); }
+    sabem(homes); // (what each house knows of itself, once its owner and its rent are the day's)
     handsDay(set); // (a family's own work with no grown hands of the family left: the people's builders', D-222)
     // a house paid for and not built: after a few days with no hands for it, the people give back what the family paid
     for (const b of homes) if (b.encomenda && !b.built && S.day - b.encomenda.d > K.MAX_WAIT && !b.progress) refund(b, set);
@@ -178,6 +181,121 @@
     // the builders' second paid work is never a second rich house. T-447)
     if (!richUnderWay(set)) for (const v of K.rich(set)) { if (K.family(v).some(m => m.age >= 16 && A.isBody(m))) continue; if (K.orderRich(v).ok) break; }
   }
+  // ------------------------------ what a house knows of itself (the interiors 3, wave B: B1, D-1500 to D-1503) ------------------------------
+  // The fields of a house of the town's, written here and nowhere else (rule 940), once a day, by the town's day — and how it came, also at the
+  // moment of a move —; read by the doors of act-lar.js (G.Lar.nasceu, antes, riscos, lote, comodos, duram). They are read by who draws and by who
+  // counts; nothing a person does, gets or loves is decided by them:
+  //   b.nasceu { como, dia, quem }: how the house came to who lives in it, since when, and who (the head of the family) — 'povo' the people raised it,
+  //     'maos' the family's own hands, 'comprada', 'dada' the people's empty house given, 'aluguel'. quem 0: nobody yet, como the way it will
+  //     come to who is put in it. A house lived in before the world kept it (an old save's) has none: null, and nothing is said of it;
+  //   b.riscos { id: [the day they came to the house, the day they left it or 0, the day they were born] }: the marks of the children on the
+  //     door post, from under fourteen; K.RISCOS at the most, the first to go the ones who left first. They stay when the family goes. Days, not years:
+  //     G.Lar.riscos says the years (D-1507). A founder's child was born before the first day: that one is under nothing;
+  //   b.lote { who heads the family: the room it begins in }: where two families or more live, whose each room is (G.Lar.loteia);
+  //   b.mora [who heads the house, their trades …]: the household as the last day saw it, four trades at the most, the eldest's first — so that
+  //   b.antes [who, the day they left, their trades …] can say who lived there when they are gone (G.Lar.antes; the shadows of their tools on the wall):
+  //     while the house is empty, and K.ANTES years more with others in it;
+  //   b.fartura [n, n, n, n, n]: for how much of the last days each sign of a good life was there (G.Lar.conta) — the step of the house's purse
+  K.RISCOS = 12; K.RISCO = 14; K.ANTES = 6; const VEIO = ['povo', 'maos', 'comprada', 'dada', 'aluguel'];
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const cabeca = L => { const g = L.slice().sort((a, c) => !!a.captive - !!c.captive || (c.age >= 16) - (a.age >= 16) || c.age - a.age || a.id - c.id)[0]; return g ? g.id : 0; };
+  const lembra = id => P(id) || (id && G.S.dead.get(id)) || null;
+  // (the household a house's record is of is still the one there: who it came to, or one of theirs)
+  const daCasa = (n, L) => !!n.quem && (L.some(v => v.id === n.quem) || (q => !!q && L.some(v => kin(q, v)))(lembra(n.quem)));
+  const vazia = b => ({ como: b.type === 'barraco' ? 'maos' : 'dada', dia: G.S.day, quem: 0 });
+  function sabe(b, L, cota) {
+    const S = G.S; let n = obj(b.nasceu) ? b.nasceu : null; if (!n && b.nasceu) b.nasceu = null;
+    // (the day the world began to keep how a house came: one raised since — the founders' of a new world, a shack —, one with nobody in it and a
+    // shack, which nobody but who sleeps there raises, have their record made now)
+    let desde = G.mod('casa.desde'); if (desde === undefined) desde = G.mod('casa.desde', S.day); const nova = (b.born || 0) >= desde, barraco = b.type === 'barraco';
+    if (!n && (nova || barraco || !L.length)) n = b.nasceu = nova && !barraco ? { como: 'povo', dia: b.born || 0, quem: 0 } : vazia(b);
+    if (n && !L.length && n.quem) { const o = b.dono ? P(b.dono) : null, q = lembra(n.quem); if (!o || !q || !kin(q, o)) b.nasceu = vazia(b); } // (left empty: the people's again — or its owner's still, who may come back)
+    else if (n && L.length && !daCasa(n, L)) {
+      // (who it came to is gone with theirs: another family of the house, there already, is not one that came today)
+      const ja = n.quem && L.some(v => (obj(b.lote) && b.lote[v.id] !== undefined) || (obj(b.riscos) && Array.isArray(b.riscos[v.id]) && !b.riscos[v.id][1]));
+      if (ja) n.quem = cabeca(L); else n = b.nasceu = { como: n.quem ? 'dada' : n.como, dia: barraco && !n.quem ? b.born || S.day : S.day, quem: cabeca(L) };
+    }
+    // (the rent begins or ends under the same roof: the way changes, never the day they came)
+    if (n && L.length) { if (b.aluga && n.como !== 'aluguel') n.como = 'aluguel'; else if (!b.aluga && n.como === 'aluguel') n.como = 'dada'; }
+    bolsa(b, L.filter(v => !v.captive)); riscos(b, L);
+    // (whose each room is: the lot kept, while it answers for every family there — with no plan asked —; drawn again where a family has none, a few houses
+    // of a town a day: a plan not made yet is dear, and until then G.Lar.comodos gives the same answer by itself)
+    let l = L.length > 1 ? G.Lar.loteVale(b, L) : null; if (l === undefined) l = cota.n > 0 ? (cota.n--, G.Lar.loteia(b, L)) : b.lote;
+    if (!l) { if (b.lote) b.lote = null; } else { const a = obj(b.lote) ? b.lote : {}, k = Object.keys(l); if (k.length !== Object.keys(a).length || k.some(x => a[x] !== l[x])) b.lote = l; }
+  }
+  K.LOTES = 4; // (lots drawn in a town in a day)
+  // (who lives there, and who did; and the purse that shows. The step of the house is of who lives in it: with another household — or none looked at yet —
+  // it is judged at once, by what they have, with no wait: a family with nothing sat for twenty years among the painted walls of the one before it, D-1506)
+  const mora = L => { const g = L.filter(v => v.age >= 16).sort((x, y) => y.age - x.age || x.id - y.id), of = []; for (const v of g) if (v.role && !of.includes(v.role)) of.push(v.role); return [cabeca(L)].concat(of.slice(0, 4)); };
+  function bolsa(b, L) {
+    const S = G.S, m = Array.isArray(b.mora) ? b.mora : null, A = Array.isArray(b.antes) ? b.antes : null; const n = obj(b.nasceu) ? b.nasceu : null;
+    // (the same household while who headed it, one of theirs, or a family that shared the house with them is there)
+    const outra = !!m && !(L.length && (daCasa({ quem: m[0] }, L) || L.some(v => (obj(b.lote) && b.lote[v.id] !== undefined) || (obj(b.riscos) && Array.isArray(b.riscos[v.id]) && !b.riscos[v.id][1]))));
+    if (outra) b.antes = [m[0], S.day].concat(m.slice(1));
+    else if (A && L.length && (daCasa({ quem: A[0] }, L) || G.Lar.ano(S.day) - G.Lar.ano(n && n.quem ? n.dia : A[1]) >= K.ANTES)) b.antes = null; // (they came back; or the wall has been painted over)
+    if (!L.length) { if (m) b.mora = null; if (b.fartura) b.fartura = null; return; }
+    const q = mora(L); if (!m || outra || q.length !== m.length || q.some((x, i) => x !== m[i])) b.mora = q;
+    const ja = !outra && Array.isArray(b.fartura); b.fartura = G.Lar.conta(b, ja ? b.fartura : null, L); if ((!ja || (b.ip && b.ip.q === undefined)) && G.Interiors && G.Interiors.wealthNow) G.Interiors.wealthNow(b, G.Lar.degrau(b));
+  }
+  // (the first step of a world whose houses were never judged — a new one, a save of before —: every one of them judged by what it has, at once. Until its
+  // town's day came every house of an old save was drawn poor, the merchant's too, and at midnight half the town changed its walls: L-2918)
+  function primeira() {
+    G.mod('casa.bolsa', 1); const res = new Map(); for (const v of G.S.villagers.values()) if (v.home && !v.captive) { const l = res.get(v.home); if (l) l.push(v); else res.set(v.home, [v]); }
+    for (const b of G.S.buildings.values()) if (housing(b) && lived(b) && b.ip && !Array.isArray(b.fartura) && res.has(b.id)) bolsa(b, res.get(b.id));
+  }
+  // (the lots are of the plans they were drawn on: plans of another grammar — an older save, a new version of a type's — have other rooms, and every lot is
+  // drawn again. A number, not the words: S.mod keeps nothing else through a save)
+  const gramatica = () => { const In = G.Interiors, V = (In && In.VERSION_T) || {}; let h = In ? In.VERSION : 0; for (const c of Object.keys(V).filter(t => G.BDEF[t] && G.BDEF[t].housing).sort().map(t => t + V[t]).join(' ')) h = (h * 31 + c.charCodeAt(0)) % 1000000007; return h; };
+  function sabem(homes) {
+    const res = new Map(homes.map(b => [b.id, []])); for (const v of G.S.villagers.values()) { const l = v.home ? res.get(v.home) : null; if (l) l.push(v); } // (everyone whose home it is, of whatever town they are now)
+    const g = gramatica(); if (G.mod('casa.gram') !== g) { for (const b of G.S.buildings.values()) if (b.lote) b.lote = null; G.mod('casa.gram', g); }
+    const cota = { n: K.LOTES }; for (const b of homes) if (lived(b)) sabe(b, res.get(b.id), cota);
+  }
+  // (a ruined record of a save is no record: what has not its form is dropped on loading — nothing is made up in its place, the town's day writes what it knows)
+  K.limpa = function (b) {
+    const n = v => Number.isInteger(v) && v >= 0, gente = a => Array.isArray(a) && a.length < 7 && n(a[0]), of = a => a.every(x => typeof x === 'string'), q = b.nasceu, poda = (o, vale) => { if (!obj(o)) return null; for (const k of Object.keys(o)) if (!vale(k, o[k])) delete o[k]; return Object.keys(o).length ? o : null; };
+    if (q !== undefined && !(obj(q) && VEIO.includes(q.como) && n(q.dia) && n(q.quem))) b.nasceu = null;
+    if (b.riscos !== undefined) { b.riscos = poda(b.riscos, (k, r) => n(+k) && Array.isArray(r) && r.length === 3 && n(r[0]) && n(r[1]) && Number.isInteger(r[2])); if (b.riscos) for (const k of Object.keys(b.riscos).slice(K.RISCOS)) delete b.riscos[k]; }
+    if (b.lote !== undefined) b.lote = poda(b.lote, (k, r) => n(+k) && n(r));
+    if (b.mora !== undefined && !(gente(b.mora) && b.mora.length < 6 && of(b.mora.slice(1)))) b.mora = null;
+    if (b.antes !== undefined && !(gente(b.antes) && n(b.antes[1]) && of(b.antes.slice(2)))) b.antes = null;
+    if (b.fartura !== undefined && !(Array.isArray(b.fartura) && b.fartura.length === 5 && b.fartura.every(x => n(x) && x <= G.Lar.DURA))) b.fartura = null;
+    if (b.uso !== undefined && !(b.uso = poda(b.uso, (k, r) => Array.isArray(r) && r[0] > 0 && n(r[1])))) delete b.uso;
+  };
+  // (K.saber: this part of a town's day alone — for the proofs' hand)
+  K.saber = set => { const homes = []; for (const b of G.S.buildings.values()) if (b.set === set.id && housing(b)) homes.push(b); sabem(homes); };
+  function riscos(b, L) {
+    const S = G.S, hoje = S.day; let R = obj(b.riscos) ? b.riscos : null; const nova = !R; if (!R && b.riscos) b.riscos = null;
+    // (the first look at a house: a child there came with the family, or was born in it; from then on, the day one is first seen there)
+    const veio = v => { let d = Math.max(v.born || 0, b.born || 0, b.nasceu && b.nasceu.quem ? b.nasceu.dia || 0 : 0); for (const id of [v.mother, v.father]) { const q = P(id), M = q && q.home === b.id && q.moves; if (M && M.length) d = Math.max(d, M[M.length - 1][0] || 0); } return Math.min(hoje, Math.floor(d)); };
+    if (R) for (const k of Object.keys(R)) { const r = R[k]; if (!Array.isArray(r)) { delete R[k]; continue; } const v = P(+k), aqui = !!v && v.home === b.id; if (!aqui && !r[1]) r[1] = Math.max(1, hoje); else if (aqui && r[1]) r[1] = 0; }
+    for (const v of L) { if (!(v.age < K.RISCO) || (R && R[v.id])) continue;
+      if (!R) R = b.riscos = {}; const C = Object.keys(R);
+      if (C.length >= K.RISCOS) { const f = C.filter(k => R[k][1]).sort((x, y) => R[x][1] - R[y][1] || x - y)[0]; if (!f) continue; delete R[f]; }
+      R[v.id] = [nova ? veio(v) : hoje, 0, Math.floor(v.born || 0)]; }
+  }
+  // THE ONE DOOR OF A MOVE (D-1503): one line in who heads the family's own memory of roofs — v.moves: [the day, the words, the code], six at the most — and how
+  // the house came to them (b.nasceu). frase: the words, for who reads; codigo: what it was, for the code — nobody reads the words:
+  //   'comprou' 'alugou' 'levantou' 'cedida' 'maos' (raised by hand) 'paco' (the seat) 'voltou' (to a house of its own) 'saiu' (out of the seat, to
+  //   a house of the town) 'par' (to the partner's) 'deixou' (out of the seat, with no roof) 'vendeu' (sold its house, living in the buyer's old one)
+  //   'paredes' (the shack made a hut) 'casa' (a house with room, by the town's hand).
+  // With no code given (social.js, whose trade of roofs has the houses, the owners and the prices already in place when it tells it) it is read from the
+  // world as it stands. fam: who moved, all of them, where the caller knows it — a house changes hands whole, and whoever came along and is of nobody's
+  // blood there is no one who lived in it before: with only the head's own family told, a house bought had no word of it (L-2919)
+  const CODIGO = (v, b) => { const f = K.family(v).map(m => m.id);
+    return !b ? 'deixou' : v.hhType === 'barraco' && b.type !== 'barraco' ? 'paredes' : f.includes(b.dono) ? (b.custo > 0 ? 'comprou' : 'vendeu') : b.aluga && b.aluga.d === G.S.day ? 'vendeu' : 'casa'; };
+  const COMO = { comprou: 'comprada', levantou: 'comprada', voltou: 'comprada', cedida: 'dada', saiu: 'dada', casa: 'dada', vendeu: 'comprada', alugou: 'aluguel', maos: 'maos', paredes: 'maos' };
+  K.moved = function (v, frase, codigo, fam) {
+    const S = G.S; if (!v) return; const b = v.home ? S.buildings.get(v.home) : null, c = codigo || CODIGO(v, b);
+    const m = Array.isArray(v.moves) ? v.moves : (v.moves = []); m.push([S.day, frase, c]); if (m.length > 6) m.shift();
+    if (!housing(b)) return; const n = obj(b.nasceu) ? b.nasceu : null; const q = n && n.quem ? P(n.quem) : null, vai = o => o.id === v.id || (fam || K.family(v)).includes(o);
+    // (into a house where others live — the partner's, one with a bed to spare —: it came to them, not to who joins them; back to one's own: as it came)
+    if (c !== 'paredes' && ((q && q.home === b.id && !vai(q)) || residents(b).some(o => !vai(o) && !kin(v, o)))) return;
+    if (c === 'voltou' && n && n.quem && kin(lembra(n.quem) || v, v)) return;
+    let como = COMO[c]; if (!como) return; if (b.aluga && c !== 'maos' && c !== 'paredes') como = 'aluguel';
+    if (como === 'comprada' && !(b.custo > 0) && c !== 'vendeu') como = c === 'comprou' ? 'dada' : 'povo'; // (a people without coin: given, or raised by it)
+    b.nasceu = { como, dia: S.day, quem: v.id };
+  };
   // With a roof again, what one carried when one had none is the household's: the purse of who lives in a house goes into the
   // house's pot, in the ledger ('bolso'), on the town's day. Nothing brought it in: the share of the seat's coins a household
   // took out of doors with it (leave, below), the coins of a house pulled down for a work of the city, the wage paid in the
@@ -670,7 +788,7 @@
     for (const m of fam) { m.home = b.id; m.hhType = b.type; m.rua = 0; m.ruaWhy = null; }
     b.res = (b.res || 0) + fam.length;
     const said = { comprou: 'comprou uma casa e se mudou', alugou: 'alugou uma casa e se mudou', levantou: 'mudou para a casa que levantou', cedida: 'recebeu do povo uma casa vazia e se mudou', maos: 'mudou para a cabana que levantou com as próprias mãos', paco: 'foi morar na casa de quem governa', voltou: 'voltou para a casa que tinha', saiu: 'deixou a casa de quem governa', par: 'deixou a casa de quem governa para morar com o par' }[how];
-    (fam[0].moves || (fam[0].moves = [])).push([S.day, said]); if (fam[0].moves.length > 6) fam[0].moves.shift();
+    K.moved(fam[0], said, how, fam);
     A.note(fam[0], 'memory', `Arrumamos a casa nova${brought.length ? ': trouxemos ' + brought.slice(0, 4).join(', ') : ''}.`, NOTE);
   }
   const S_ = () => G.S;
@@ -693,7 +811,9 @@
   // a house raised for a family is finished: they move in (the ones still alive and still of the town)
   const complete0 = G.Village.completeBuilding;
   G.Village.completeBuilding = function (b) {
-    const r = complete0.apply(this, arguments);
+    const sobre = !!b && !!b.upgradeFrom, r = complete0.apply(this, arguments);
+    // (a house stands: the people's, till someone comes — or, raised further over its family, theirs as it came; the walls their hands raised are gone)
+    if (housing(b) && b.built) { b.lote = null; if (b.antes) b.antes = null; if (!sobre) b.nasceu = { como: 'povo', dia: G.S.day, quem: 0 }; else if (b.nasceu && b.nasceu.como === 'maos') b.nasceu.como = 'povo'; }
     const o = b && b.encomenda; if (!o) return r;
     b.encomenda = null;
     // (the house stands: the coins set aside go to the people who gave the materials and the hands)
@@ -796,7 +916,7 @@
       const all = residents(b).length; const n = r2(D.get('h:' + b.id, 'moedas') * L.length / Math.max(1, all));
       if (n > EPS) D.move('h:' + b.id, 'p:' + head.id, 'moedas', n, { code: 'mudança', by: head.id, part: true });
       for (const m of L) m.home = 0; b.res = Math.max(0, (b.res || 0) - L.length);
-      (head.moves || (head.moves = [])).push([S.day, 'deixou a casa de quem governa']); if (head.moves.length > 6) head.moves.shift();
+      K.moved(head, 'deixou a casa de quem governa', 'deixou', L);
     }
     const where = !to ? 'ainda sem teto' : to[1] === 'voltou' ? 'de volta à casa que tinha' : to[1] === 'par' ? 'na casa do par' : 'numa casa da cidade';
     bio(head, `Deixou ${theName(b)} de ${set.name}${L.length > 1 ? ' com a família' : ''} (${WHY_OUT[why] || WHY_OUT.sede}): ${where}.`, `Deixamos ${theName(b)}`);
