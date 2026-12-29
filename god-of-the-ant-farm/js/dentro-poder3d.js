@@ -439,25 +439,31 @@
     const { W } = ctx, Q = W.poder; if (!Q.flor || !W.barro || Q.luto) return; const why = Q.flor === 'horta' ? 'flores da horta da cidade, num jarro' : 'flores do pátio da casa, num jarro'; let n = 0;
     for (const fn of ['familia', 'aposento', 'audiencia']) for (const m of R.salas(fn)) { if (n >= 2) return; const s = R.tops(m, ['mesa-casa', 'mesa', 'arca', 'oratorio', 'esteira-comer', 'mesa-escriba']).sort((a, z) => z.w * z.d - a.w * a.d)[0]; if (!s || ctx.out.some(t => t.it === s.it.id && t.k === 'cesto')) continue; const P = [-1, 1].map(l => K.frame(s.it)(s.x + l * s.w * 0.28, s.z)), perto = P.map(q => Math.min(9, ...ctx.out.filter(t => t.it === s.it.id).map(t => Math.hypot(t.x - q[0], t.z - q[1])))), l = perto[0] > perto[1] ? -1 : 1;
       if (espalha(ctx, K, s, [{ k: 'vaso-flores', key: 'flores', why, at: [l * s.w * 0.28, 0], fogo: 0.08 }]).length) { n++; break; } } // (not beside the fruit: one thing at a time; at the end of the table that is free)
+    // (and where no board is free — a shrine with a narrow ledge, a chest with the clothes on it —, on the floor beside it: a house that has them shows them)
+    if (!n) for (const m of R.salas('aposento')) { const q = ['oratorio', 'arca', 'cama-casal', 'cama'].map(k => R.pecas(m, [k])[0]).find(Boolean); if (q && !K.near(ctx, q, [{ k: 'vaso-flores', key: 'flores', why }], m.r).length) break; }
   }
   // (no room of the house black at night: where the plan put no lamp stand and nothing burns, the people's lamp on its little shelf on the wall — the ocote
   // of the lake in its holder —, lit as every lamp: with something to burn and somebody awake. And no end of a room black: a long one, whose far corner is out of the
-  // reach of its lamp, has a second there — a hall's braziers and its long fire reach theirs: T-2249c)
+  // reach of its lamp stands, has a lamp there too — a hall's braziers and its long fire reach theirs —, and that one takes its place on the wall before anything is
+  // hung (cedo): last, it found the wall full of shields and cloaks, and went to the end that was lit. A room the noble art
+  // dresses keeps to its own stands, whose light it was drawn for: nobody nails a lamp over a painting: T-2249c)
   const LUME = { lampadario: 1, 'braseiro-estado': 1, 'fogo-comprido': 1, 'lar-redondo': 1 }, SEM = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 }, ALCANCE = 5;
-  function luzes(ctx, K, R) {
-    const { p, W } = ctx, L = W.luz; if (!L) return; const Lz = K.luzDe(ctx); const ocote = L.tocha && D.has(L.tocha.k) ? L.tocha : null;
+  function luzes(ctx, K, R, cedo) {
+    const { p, W } = ctx, L = W.luz; if (!L) return; const Lz = K.luzDe(ctx); const ocote = L.tocha && D.has(L.tocha.k) ? L.tocha : null, S3 = G.Sala3D, veste = cedo && S3 && S3.rooms ? S3.rooms(ctx.b, p) : NONE;
     const acende = (m, l, perto, n, porque) => { const dentro = q => K.inR(m.r, q.x, q.z, 0.12), key = `parede-luz/9${m.id}${n}`;
-      if (Lz.kind && D.has(Lz.kind) && D.has('suporte')) { const sm = D.medida('suporte'), lm = D.medida(Lz.kind); const q = K.wallSpots(ctx, m.lv, 1, dentro, perto, 1.45, sm.h + lm.h)[0]; if (!q) return; const ry = Math.atan2(q.r.nx, q.r.nz), y = l.y + 1.45, o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
+      if (Lz.kind && D.has(Lz.kind) && D.has('suporte')) { const sm = D.medida('suporte'), lm = D.medida(Lz.kind); const q = K.wallSpots(ctx, m.lv, 1, dentro, perto, 1.45, sm.h + lm.h)[0]; if (!q) return; const ry = Math.atan2(q.r.nx, q.r.nz), y = l.y + 1.45, o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, cedo ? 0.36 : 0.22, y - 0.03, y + sm.h + lm.h + (cedo ? 0.4 : 0)); // (the cloaks come after: none beside the flame)
         ctx.put('suporte', q.x + q.r.nx * o, y, q.z + q.r.nz * o, ry, { lv: m.lv, on: 'parede', key, why: `o suporte da luz ${porque}: ${L.why}` });
         ctx.put(Lz.kind, q.x + q.r.nx * (o + 0.012), y + sm.h, q.z + q.r.nz * (o + 0.012), ry, Object.assign({ lv: m.lv, on: 'parede', key: `${key}/${Lz.kind}`, why: Lz.why, lit: L.acesa ? 1 : 0, lmat: L.mat, luz: Lz.luzK, c: Lz.oilC }, Lz.burn)); }
       else if (ocote) { const om = D.medida(ocote.k); const q = K.wallSpots(ctx, m.lv, 1, dentro, perto, 1.3, om.h)[0]; if (q) K.onWall(ctx, ocote.k, q, m.lv, l.y + 1.3, { key: `sala-luz/${m.id}${n}`, why: `${ocote.why} — ${L.why}`, lit: L.acesa ? 1 : 0, lmat: L.mat, luz: 'tocha' }); } };
-    for (const m of p.rooms) { const l = m.open || m.circ || SEM[m.fn] ? null : K.lvOf(p, m.lv); if (!l) continue; const fogos = p.items.filter(it => it.room === m.id && LUME[it.kind]), F = [...fogos, ...ctx.out.filter(t => t.lit !== undefined && t.lv === m.lv && K.inR(m.r, t.x, t.z, 0))];
-      if (!F.length) { acende(m, l, R.pecas(m).slice(0, 2), '', 'de uma sala sem lampadário'); continue; } if (fogos.some(it => it.kind !== 'lampadario')) continue;
-      let far = null; for (let x = m.r[0] + 0.3; x < m.r[2] - 0.2; x += 0.5) for (let z = m.r[1] + 0.3; z < m.r[3] - 0.2; z += 0.5) { const d = Math.min(...F.map(f => Math.hypot(f.x - x, f.z - z))); if (!far || d > far.d) far = { x, z, d }; }
+    for (const m of p.rooms) { const l = m.open || m.circ || SEM[m.fn] ? null : K.lvOf(p, m.lv); if (!l) continue; const fogos = p.items.filter(it => it.room === m.id && LUME[it.kind]);
+      // (a room with no stand: by its table, where the hands work — a people of torches has no lamp to set on it, and the one on the wall takes its place first)
+      if (!fogos.length) { if (cedo ? ocote && !(Lz.kind && D.has(Lz.kind)) : !ctx.out.some(t => t.lit !== undefined && t.lv === m.lv && K.inR(m.r, t.x, t.z, 0))) { const M = R.pecas(m, ['mesa', 'mesa-escriba', 'mesa-casa', 'esteira-comer']); acende(m, l, M.length ? M.slice(0, 1) : R.pecas(m).slice(0, 2), '', 'de uma sala sem lampadário'); } continue; }
+      if (!cedo || fogos.some(it => it.kind !== 'lampadario') || veste.some(q => q.id === m.id)) continue; let far = null; for (let x = m.r[0] + 0.3; x < m.r[2] - 0.2; x += 0.5) for (let z = m.r[1] + 0.3; z < m.r[3] - 0.2; z += 0.5) { const d = Math.min(...fogos.map(it => Math.hypot(it.x - x, it.z - z))); if (!far || d > far.d) far = { x, z, d }; }
       if (far && far.d > ALCANCE) acende(m, l, [far], '/2', 'do fundo de uma sala comprida'); }
   }
   function sede(ctx, K) {
     const { W } = ctx, Q = W.poder; const R = casa(ctx, K); if (!Q) { K.casa(ctx); return; }
+    luzes(ctx, K, R, true);
     if (ctx.near) {
       for (const m of R.salas('tesouro')) salaTesouro(ctx, K, R, m); for (const m of R.salas('gabinete')) salaGabinete(ctx, K, R, m); for (const m of R.salas('guarda')) salaGuarda(ctx, K, R, m); for (const m of R.salas('cozinha')) salaCozinha(ctx, K, R, m);
       const sala = ['trono', 'conselho', 'audiencia'].map(f => R.salas(f)).find(L => L.length); for (const m of sala || NONE) salaTrono(ctx, K, R, m); saloes(ctx, K, R); for (const fn of ['familia', 'jantar']) for (const m of R.salas(fn)) { salaFamilia(ctx, K, R, m); if (fn === 'jantar' && W.louca) louca(ctx, K, R, m, W.louca.n, `a louça de quem mora na casa (${W.louca.n}), no aparador`, null); } for (const m of R.salas('conselho')) escribas(ctx, K, R, m); for (const m of R.salas('servico')) catres(ctx, K, R, m, Q.ajuda, 'quem trabalha na casa');

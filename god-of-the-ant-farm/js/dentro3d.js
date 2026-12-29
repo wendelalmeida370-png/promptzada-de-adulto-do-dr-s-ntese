@@ -823,7 +823,7 @@
     // wall by it, the brazier of clay on the floor by it)
     let core = null; for (const k of b.type === 'taverna' ? Object.keys(TABLES) : CORE.concat('banco-comer')) { core = p.items.find(it => it.lv === lv && it.kind === k); if (core) break; }
     const by = core || p.items.find(it => it.lv === lv && it.fire) || null;
-    if (pine && by && b.type !== 'taverna') { const m = COISA(pine.k); const q = wallSpots(ctx, lv, 1, () => true, [by], OCOTE_Y, m.h)[0] || ringSpots(ctx, lv, 1, [by], OCOTE_Y, m.h)[0];
+    if (pine && by && b.type !== 'taverna' && !W.poder) { const m = COISA(pine.k); const q = wallSpots(ctx, lv, 1, () => true, [by], OCOTE_Y, m.h)[0] || ringSpots(ctx, lv, 1, [by], OCOTE_Y, m.h)[0];
       if (q) onWall(ctx, pine.k, q, lv, l.y + OCOTE_Y, { key: `${pine.k}/${by.id}`, why: `${pine.why} — ${L.why}`, lit, lmat: L.mat, luz: 'tocha' }); }
     if (L.braseira && by && ctx.near && COISA('braseira')) near(ctx, by, [{ k: 'braseira', key: 'braseira', why: `${L.braseira.why} — ${L.why}`, o: { lit, lmat: 'barro', luz: 'braseira' } }]);
     // (the lantern of horn hung by the door, inside: the one to go out with at night — on a peg of the wall a few steps from the door)
