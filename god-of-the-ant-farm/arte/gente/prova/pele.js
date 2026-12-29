@@ -32,7 +32,7 @@ vec3 gpVa() { return mix( vec3( 0.30, 0.10, 0.075 ), vec3( 0.86, 0.66, 0.60 ), s
 // (what is left of a light after d millimetres of flesh)
 vec3 gpCarne( float d ) { return 0.62 * exp( - d * vec3( 0.21, 0.72, 1.25 ) ) + 0.38 * exp( - d * vec3( 0.62, 2.2, 3.6 ) ); }
 // (the light of the shade as flesh gives it back: as strong as it came, but the blue has stayed inside. What the sky has too much of, or a red wall, is half forgiven in the red, two thirds in the blue: the shade of a skin lies between red and orange wherever the skin is)
-vec3 gpMorna( vec3 c ) { const vec3 y = vec3( 0.2126, 0.7152, 0.0722 ); float g = max( c.g, 1e-5 ); vec3 m = vec3( mix( c.r / g, 1.25, 0.5 ), 1.0, mix( c.b / g, 0.72, 0.7 ) ); return m * dot( c, y ) / dot( m, y ); }
+vec3 gpMorna( vec3 c ) { const vec3 y = vec3( 0.2126, 0.7152, 0.0722 ); float g = max( c.g, 1e-5 ); vec3 m = vec3( mix( c.r / g, 1.24, 0.46 ), 1.0, mix( c.b / g, 0.74, 0.64 ) ); return m * dot( c, y ) / dot( m, y ); }
 // what the key's own shade does to a skin
 void gpDaLuz( vec3 p, vec3 L ) {
 	gpSv = vec3( 1.0 ); gpSs = 1.0; gpMm = 1e3; gpVf = 0.0; if ( ! gpChave( p, L ) ) return;
