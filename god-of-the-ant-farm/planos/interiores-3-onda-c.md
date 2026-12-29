@@ -11,7 +11,8 @@ A onda C é a cadeia, o quartel, a torre de vigia, o cercado dos cativos e, na p
 os mais fracos da cidade: a cadeia tem nota 2,5, o quartel 2, e a torre não tem dentro nenhum [P §2]. São também os lugares onde o jogo mostra
 **que espécie de mundo é este**.
 
-**O pedido do dono:** «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 … eu quero que ela seja o mínimo»; «quero
+**O pedido do dono:** «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 … eu quero que ela seja o mínimo» (desde 29/12/2026 a régua são os seis
+palácios: D-1217b); «quero
 detalhes»; «lembrando sempre da regra do nada vem do nada, e fazendo tudo com muita qualidade, dando suporte e infraestrutura para os
 próximos ofícios»; «Me surpreende. Eu quero uma coisa linda.»
 

@@ -35,10 +35,19 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T07:38:00Z',
+  atualizado: '2026-12-29T08:57:00Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T08:57:00Z', itens: [
+      { e: 'novo', t: 'A taverna vai ser refeita no padrão dos palácios, a seu pedido. Ela ganhou uma etapa só dela.', etapa: 'taverna2', leva: 'chave' },
+      { e: 'novo', t: 'A lei mudou: a régua de todo prédio agora são os seis palácios.', etapa: 'predios', leva: 'ladrilho' },
+      { e: 'novo', t: 'As histórias vão começar numa conversa ouvida na taverna, no porto ou no mercado.', etapa: 'missoes', leva: 'folha' },
+    ] },
+    { quando: '2026-12-29T08:44:19Z', itens: [
+      { e: 'novo', t: 'A versão 32.2 está no ar: a primeira sala do trono aparece logo, sem esperar o jogo inteiro baixar.', etapa: 'entrada', leva: 'ladrilho' },
+      { e: 'pronto', t: 'O palácio das primeiras cidades ficou pronto: nove salas, do banquete ao quarto. Os seis povos estão completos.', etapa: 'predios', leva: 'tijolo' },
+    ] },
     { quando: '2026-12-29T07:38:00Z', itens: [
       { e: 'novo', t: 'A versão 32.1 está no ar: o jogo abre com seis salas do trono, e cada trono é uma porta.', etapa: 'entrada', leva: 'ladrilho' },
       { e: 'pronto', t: 'A moeda viva ficou pronta: metal batido, que você vira no dedo.', etapa: 'predios', leva: 'moeda' },
@@ -66,22 +75,16 @@ window.MAPA = {
     { quando: '2026-12-29T04:20:00Z', itens: [
       { e: 'comecou', t: 'O palácio das primeiras cidades passou pelo diretor de arte, e a parede das mil taças está sendo refeita.', etapa: 'predios', leva: 'tijolo' },
     ] },
-    { quando: '2026-12-29T03:55:00Z', itens: [
-      { e: 'comecou', t: 'Começaram as casas de cada povo por dentro.', etapa: 'predios', leva: 'torrao' },
-    ] },
-    { quando: '2026-12-29T03:43:00Z', itens: [
-      { e: 'comecou', t: 'Começou a luz que se compra: cada povo com o seu óleo e a sua fonte.', etapa: 'predios', leva: 'lamparina' },
-    ] },
   ],
 
   no_ar: {
-    versao: '32.1', nome: 'A porta dos seis tronos', quando: '2026-12-29T07:38:00Z',
+    versao: '32.2', nome: 'As primeiras cidades', quando: '2026-12-29T08:44:19Z',
     link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
   },
 
   // o que já se pode abrir: as páginas do projeto
   abrir: [
-    { n: 'O jogo', d: 'A versão 32.1.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
+    { n: 'O jogo', d: 'A versão 32.2.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
     { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
     { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
     { n: 'As Tabuletas', d: 'O jogo de cartas avulso.', link: 'https://claude.ai/artifact/3RY41UW21C71XpzwiCkhxP', arte: { f: 'tabuletas', t: 'pintura', a: 'A mão que segura a primeira tabuleta' } },
@@ -89,11 +92,11 @@ window.MAPA = {
 
   // o tamanho do que já existe, contado no próprio jogo (node planos/roadmap/conta.js)
   numeros: [
-    { v: 72, n: 'espécies de bichos' }, { v: 56, n: 'tipos de prédio' }, { v: 53, n: 'poderes divinos' }, { v: 372, n: 'peças de palácio e templo' },
+    { v: 72, n: 'espécies de bichos' }, { v: 56, n: 'tipos de prédio' }, { v: 53, n: 'poderes divinos' }, { v: 420, n: 'peças de palácio e templo' },
     { v: 152, n: 'tipos de móvel' }, { v: 68, n: 'objetos que cabem na mão' }, { v: 57, n: 'gestos de trabalho' }, { v: 187, n: 'descobertas planejadas', vem: true },
   ],
 
-  ritmo: 'Da versão 27 à 32.1 em sete dias: de 23 a 29 de dezembro.',
+  ritmo: 'Da versão 27 à 32.2 em sete dias: de 23 a 29 de dezembro.',
   jeito: 'Cada parte passa por quem faz, por dois leitores que a veem pela primeira vez e por quem acaba. Só entra no jogo depois das provas.',
 
   // uma frase só: onde estamos
@@ -102,7 +105,6 @@ window.MAPA = {
   proxima: {
     versao: '33',
     traz: [
-      { n: 'O palácio das primeiras cidades', parte: 'A vida no palácio: as primeiras cidades', e: 'agora', arte: { f: 'g-palacios', t: 'ensaio', a: 'A sala do banquete das primeiras cidades, com o polvo na parede' }, d: 'O banquete, o gabinete, o tesouro e os quartos do sexto povo.' },
       { n: 'As casas de cada povo', parte: 'As plantas de cada povo', e: 'agora', arte: { f: 'g-casas', t: 'desenho', a: 'Uma família do Norte em volta do fogo, vista da porta' }, d: 'A casa romana, a grega, a egípcia, a asteca, a nórdica e a das primeiras cidades, por dentro.' },
       { n: 'O que a casa sabe', e: 'agora', d: 'Quem mora nela, quem nasceu ali e quem faz falta.' },
       { n: 'A decoração com causa', e: 'agora', d: 'Guirlandas em dia de festa, armas de verdade na sala da guarda, comida pendurada na cozinha.' },
@@ -112,11 +114,11 @@ window.MAPA = {
 
   // uma formiga por mão que trabalha neste momento; etapa: o id da etapa, ou 'entrada' (a porta do formigueiro, na superfície: a abertura do jogo)
   maos: [
-    { n: 'O palácio das primeiras cidades', leva: 'tijolo', d: 'A parede das mil taças está de pé, de dia e de noite. Faltam os últimos acertos das outras salas.', etapa: 'predios' },
     { n: 'A decoração dos palácios', leva: 'folha', d: 'Guirlandas no dia de festa, o tesouro que se vê nas prateleiras, a comida pendurada na cozinha.', etapa: 'predios' },
     { n: 'O que a casa sabe', leva: 'chave', d: 'Ela já sabe quem mora ali, quem nasceu e quem faz falta. Um engenheiro conferiu casa por casa e achou o que consertar.', etapa: 'predios' },
     { n: 'As casas de cada povo', leva: 'torrao', d: 'A planta da casa romana, da grega, da egípcia, da asteca, da nórdica e das primeiras cidades.', etapa: 'predios' },
     { n: 'A luz que se compra', leva: 'lamparina', d: 'O óleo de peixe, o sebo, o chifre e o copal, que é uma resina: cada um ganha a sua fonte no mundo.', etapa: 'predios' },
+    { n: 'O desenho das seis tavernas', leva: 'moeda', d: 'Uma casa para cada povo: o que se vê ao entrar, o que se faz a noite inteira e onde se cochicha.', etapa: 'taverna2' },
     { n: 'O pai e a filha: a vida no rosto', leva: 'barro', d: 'A pele e as mãos, os olhos, o cabelo e o sorriso: quatro oficinas ao mesmo tempo. Depois junta-se tudo.', etapa: 'gente' },
   ],
 
@@ -147,7 +149,7 @@ window.MAPA = {
         { id: 'sociedade', arte: { t: 'foto', a: 'A festa em volta da fogueira, à noite' }, nome: 'A sociedade', e: 'pronto', quando: 'novembro',
           frase: 'Cada pessoa com a sua índole, os seus amores, inimizades e segredos. E o filho puxa ao pai e à mãe.' },
         { id: 'taverna', arte: { t: 'foto', a: 'A taverna vista da rua, à noite, com alguém de tocha na mão' }, nome: 'A taverna', patch: 'I', e: 'pronto', quando: 'novembro',
-          frase: 'O primeiro prédio nota 10: a cerveja feita ali, os fregueses, a briga, os dados e as Tabuletas. Virou a régua de todos os outros.' },
+          frase: 'O primeiro prédio com vida dentro: a cerveja feita ali, os fregueses, a briga, os dados e as Tabuletas. Vai ser refeita no padrão dos palácios.' },
       ],
     },
 
@@ -157,7 +159,7 @@ window.MAPA = {
       porque: 'É dentro destes prédios, com estas pessoas e debaixo deste céu, que você vai trabalhar depois. Por isso a beleza vem antes dos ofícios.',
       etapas: [
         { id: 'predios', arte: { t: 'foto', a: 'O salão do trono do Egito, aceso à noite' }, nome: 'Todos os prédios por dentro', patch: 'I-2',
-          frase: 'Entrar em qualquer prédio do mundo e não querer sair. A taverna, que era o máximo, vira o mínimo.',
+          frase: 'Entrar em qualquer prédio do mundo e não querer sair. A régua são os seis palácios.',
           partes: [
             { n: 'As bases de todo prédio', arte: { f: 'g-bases', t: 'foto', a: 'Uma aldeia do Norte à noite, com a fogueira no meio' }, itens: [
               { n: 'A luz de cada povo', e: 'pronto', d: 'O fogo ilumina de verdade, e o olho se acostuma ao escuro.' },
@@ -172,13 +174,13 @@ window.MAPA = {
               { n: 'A luz que se compra', e: 'agora', d: 'Óleo de peixe, sebo, chifre e copal (uma resina), cada um da sua fonte.' },
               { n: 'As cores do pano', e: 'seguir', d: 'O vermelho, o azul e a púrpura, cada cor com o seu campo ou o seu mar.' },
             ] },
-            { n: 'Os palácios e os templos', arte: { f: 'g-palacios', t: 'ensaio', a: 'A sala do banquete das primeiras cidades, com o polvo na parede' }, itens: [
+            { n: 'Os palácios e os templos', arte: { f: 'g-palacios', t: 'foto', a: 'A parede de taças no banquete das primeiras cidades, à noite, com o polvo no meio' }, itens: [
               { n: 'Os seis palácios por fora', e: 'pronto' },
               { n: 'Os salões do trono e do conselho', e: 'pronto' },
               { n: 'O mapa de verdade na mesa do conselho', e: 'pronto', d: 'Mostra a sua cidade, casa por casa.' },
               { n: 'O passeio e o filme', e: 'pronto', d: 'A câmera anda sozinha pelos seis.' },
               { n: 'A vida no palácio: cinco povos', e: 'pronto', d: 'Banquete, gabinete, tesouro e quarto na Grécia, no Egito, em Roma, no Norte e nos astecas.' },
-              { n: 'A vida no palácio: as primeiras cidades', e: 'agora' },
+              { n: 'A vida no palácio: as primeiras cidades', e: 'pronto', d: 'A parede inteira de taças no banquete, os golfinhos no quarto, os lírios na galeria da família.' },
               { n: 'Cinco templos por dentro', e: 'pronto' },
               { n: 'O templo do Egito por dentro', e: 'seguir', d: 'Do branco do sol ao escuro do santuário.' },
               { n: 'A decoração com causa', e: 'agora', d: 'O que se vê conta o que aconteceu: a festa, a guerra ganha, o tesouro cheio ou vazio.' },
@@ -201,11 +203,11 @@ window.MAPA = {
               { n: 'O cercado dos cativos', e: 'desenhado' }, { n: 'A palavra na praça', e: 'desenhado' },
             ] },
             { n: 'O porto', arte: { f: 'g-porto', t: 'desenho', a: 'Os navios de olho pintado, enfileirados no cais' }, livro: 'entregue', itens: [
-              { n: 'A doca e o cais', e: 'desenhado' }, { n: 'O armazém do porto', e: 'desenhado' },
+              { n: 'A doca e o cais', e: 'desenhado', d: 'Quem desceu do navio hoje traz as novas, e você ouve.' }, { n: 'O armazém do porto', e: 'desenhado' },
               { n: 'A alfândega', e: 'desenhado' }, { n: 'O estaleiro', e: 'desenhado' },
             ] },
             { n: 'O comércio', arte: { f: 'g-comercio', t: 'foto', a: 'As barracas da feira, com os toldos coloridos' }, itens: [
-              { n: 'O mercado e a feira', e: 'plano' }, { n: 'O armazém e o celeiro', e: 'plano' },
+              { n: 'O mercado e a feira', e: 'plano', d: 'Entre um preço e outro, corre tudo o que se diz na cidade.' }, { n: 'O armazém e o celeiro', e: 'plano' },
               { n: 'O mercado clandestino', e: 'plano' }, { n: 'O mercado de escravos', e: 'plano', d: 'Mostrado como foi, com o caminho da liberdade no centro.' },
               { n: 'A casa de prazer', e: 'plano', d: 'Só adultos, nada explícito.' },
             ] },
@@ -222,6 +224,27 @@ window.MAPA = {
             { n: 'Os que ainda não têm dentro', itens: [
               { n: 'A administração e a coletoria', e: 'plano', d: 'A coletoria é onde se cobram os impostos.' }, { n: 'O estábulo', e: 'plano' },
               { n: 'A boca da mina', e: 'plano' }, { n: 'A casa dos mergulhadores', e: 'plano' },
+            ] },
+          ] },
+
+        { id: 'taverna2', arte: { t: 'pintura', a: 'Baco ergue a taça debaixo da parreira' }, nome: 'A taverna, outra vez', patch: 'T',
+          frase: 'A casa onde a cidade se encontra, refeita do zero. Ali você bebe, canta, dança, joga e ouve a primeira linha de uma história.',
+          partes: [
+            { n: 'O lugar', itens: [
+              { n: 'O desenho das seis casas', e: 'agora', d: 'Uma para cada povo, e nunca a mesma sala com seis tintas.' },
+              { n: 'A taverna de cada povo, por fora e por dentro', e: 'plano', d: 'Vem logo depois das casas do povo.' },
+              { n: 'A pobre, a do bairro e a rica', e: 'plano', d: 'No porto, vela remendada faz de toldo. Na rua rica, a casa tem os seus músicos.' },
+              { n: 'O fogo, a cozinha e a adega', e: 'plano' },
+            ] },
+            { n: 'A noite', itens: [
+              { n: 'Beber e cantar', e: 'plano', d: 'A canção conta um feito que aconteceu de verdade no seu mundo.' },
+              { n: 'A roda de dança', e: 'plano', d: 'O meio da sala é livre, e os tambores mandam.' },
+              { n: 'A mesa das Tabuletas e a dos dados', e: 'plano', d: 'Com plateia e aposta.' },
+              { n: 'Conhecer pessoas', e: 'plano', d: 'O lugar vago ao lado de alguém, o convite, quem apresenta quem.' },
+            ] },
+            { n: 'O segredo', itens: [
+              { n: 'Os cantos onde se cochicha', e: 'plano', d: 'O meio é da festa, o canto é do segredo.' },
+              { n: 'O posto de quem trabalha ali', e: 'plano', d: 'Pronto para o dia em que você quiser tocar a casa, ou cantar nela.' },
             ] },
           ] },
 
@@ -301,6 +324,7 @@ window.MAPA = {
         { id: 'missoes', arte: { t: 'pintura', a: 'O guerreiro de espada na mão, diante do dragão' }, nome: 'As missões', patch: 'M',
           frase: 'A régua é The Witcher 3: missões com história, surpresa, escolha difícil e consequência. E todas nascem do que aconteceu de verdade no mundo.',
           partes: [
+            { n: 'Onde as histórias começam', e: 'plano', d: 'Numa conversa ouvida ao lado, na taverna, no porto ou no mercado. Dali sai uma missão, um ofício ou uma saga.' },
             { n: 'O motivo de verdade', e: 'plano', d: 'Quem pede tem nome, passado e razão. Nenhuma missão sai de um sorteio.' },
             { n: 'O roteiro escrito à mão', e: 'plano', d: 'A história é escrita por nós, cena por cena. O mundo dá o elenco, o lugar e o porquê.' },
             { n: 'A surpresa', e: 'plano', d: 'O que parecia ser não era. E as pistas estavam lá desde o começo.' },
@@ -517,6 +541,8 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T08:57:00Z', n: 'A régua subiu outra vez, a seu pedido', d: 'Todo prédio no padrão dos seis palácios. A taverna vai ser refeita do zero.' },
+    { q: '2026-12-29T08:44:19Z', n: 'Versão 32.2: as primeiras cidades', d: 'O palácio do sexto povo por dentro, e o jogo que mostra a primeira sala antes de acabar de baixar.' },
     { q: '2026-12-29T07:38:00Z', n: 'Versão 32.1: a porta dos seis tronos', d: 'O jogo abre com os seis tronos, o dinheiro vira no dedo e o chapéu fica por cima do cabelo.' },
     { q: '2026-12-29T04:29:00Z', n: 'A régua subiu, a seu pedido', d: 'As pessoas mais realistas da história dos videogames, e as missões no nível do The Witcher 3, agora com uma etapa só delas.' },
     { q: '2026-12-28T23:19:00Z', n: 'O cavalo, vivo', d: 'A página do cavalo em barro andando, trotando e galopando.' },
@@ -527,7 +553,7 @@ window.MAPA = {
     { q: '2026-12-23T21:28:00Z', n: 'Versão 29: o dinheiro à vista', d: 'A sua bolsa na tela.' },
     { q: '2026-12-23T13:32:00Z', n: 'Versão 28: os seis palácios', d: 'A arte de cada povo, o mapa de verdade e o andar consertado.' },
     { q: '2026-12-23T03:52:00Z', n: 'Versão 27: o passeio', d: 'Visitar os palácios por dentro.' },
-    { q: '2026-11-24', n: 'A taverna', d: 'O primeiro prédio nota 10.' },
+    { q: '2026-11-24', n: 'A taverna', d: 'O primeiro prédio com vida dentro.' },
     { q: '2026-11-21', n: 'Os livros dos ofícios', d: 'O roteiro inteiro, escrito e aprovado por você.' },
     { q: '2026-11-18', n: 'A sociedade', d: 'A índole, os amores e os segredos de cada pessoa.' },
     { q: '2026-11-11', n: 'Os monumentos', d: 'Templos, palácios e maravilhas do tamanho certo.' },
@@ -545,7 +571,7 @@ window.MAPA = {
   leis: [
     { n: 'Nada vem do nada', d: 'Toda coisa feita gasta um material que veio de algum lugar do mundo.' },
     { n: 'Tudo condiz com o lugar', d: 'A mesma mão, outra bolsa: palácio é palácio, casebre é casebre.' },
-    { n: 'A taverna é o mínimo', d: 'Todo prédio tem de ser tão bom quanto ela, ou melhor.' },
+    { n: 'A régua são os seis palácios', d: 'Todo prédio é feito com o mesmo capricho, do casebre à taverna.' },
     { n: 'Nenhuma IA dentro do jogo', d: 'O cérebro de cada pessoa é feito de regras, escritas por nós. A meta é que ninguém perceba.' },
     { n: 'O alvo é o PC', d: 'E o celular continua funcionando.' },
   ],

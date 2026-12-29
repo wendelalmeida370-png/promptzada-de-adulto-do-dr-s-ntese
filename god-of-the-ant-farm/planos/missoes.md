@@ -48,7 +48,7 @@ E a última, que é a do dono: **você contaria essa história para um amigo?**
 
 | Momento | O que acontece | Como se joga |
 |---|---|---|
-| **O gancho** | algo fora do lugar: um choro na feira, uma porta arrombada, um homem que não quer beber | vê-se ou ouve-se; ninguém tem um sinal em cima da cabeça |
+| **O gancho** | algo fora do lugar: um choro na feira, uma porta arrombada, um homem que não quer beber | vê-se ou ouve-se (§3b: a taverna, o porto, o mercado); ninguém tem um sinal em cima da cabeça |
 | **O pedido** | quem pede conta a sua versão, e deixa escapar o que esconde | a conversa, com escolhas; aceitar, recusar, cobrar |
 | **As pistas** | o que se acha confirma e desmente | procurar, perguntar, seguir; toda conclusão tem pelo menos três pistas |
 | **A complicação** | outro também quer, o tempo aperta, alguém mentiu | muda o jeito de jogar |
@@ -58,6 +58,39 @@ E a última, que é a do dono: **você contaria essa história para um amigo?**
 | **O eco** | dias ou anos depois | uma visita, um presente, um boato, um inimigo |
 
 O diário conta a missão como relato, na voz do que o personagem sabe, e corrige-se quando ele descobre que foi enganado.
+
+## 3b. Onde as histórias começam: os lugares de ouvir
+
+A ideia do dono (29/12/2026):
+
+> «O porto, taverna, mercado podem ser lugares onde o player vai ouvir burburinhos, … vai ouvir boatos. Isso pode começar uma missão, … pode ser o
+> início dele em algum ofício, pode iniciar uma saga.»
+
+**O alicerce já existe.** Os boatos do jogo (`G.Boatos`, `js/soc-boatos.js`) nascem de fatos que aconteceram, correm dentro da cidade justamente
+pela taverna e pelo mercado, e só passam de uma cidade a outra na boca de quem viaja: o mercador, o soldado, a tripulação no cais. Cada um tem
+quem contou e o quanto já se torceu. Falta o jogador **ouvir**, e a história nascer dali.
+
+| O lugar | Quem fala ali | O que costuma começar |
+|---|---|---|
+| **a taverna** | quem bebeu demais, quem voltou de viagem, o bardo, dois que cochicham no canto | a dívida, a traição, o mapa que alguém perdeu nos dados, a canção que conta um feito de verdade |
+| **o porto** | quem desceu do navio hoje, quem espera um navio que não chega, o mestre a quem falta gente | a saga no mar, a carga que sumiu, a vaga de marinheiro ou de estivador |
+| **o mercado** | quem compra, quem foi enganado, o pregoeiro, o ladrão que mede as bolsas | o golpe, o preço estranho, a encomenda, o lugar de aprendiz |
+| **os outros**, menores | o poço e o lavadouro, os banhos, a porta do templo, a oficina, a praça, a cela, a fogueira da estrada | o amor escondido, a política em voz baixa, a promessa feita a um deus, o preso que quer contar |
+
+**Como se ouve:**
+
+1. **De longe,** só o tom: uma risada, uma voz que baixa de repente. **De perto,** uma frase solta. **Sentado ao lado,** a conversa. **Perguntando** ou
+   pagando a rodada, o resto.
+2. **Ninguém tem um sinal em cima da cabeça.** Quem guia é o ouvido e o olho: dois que se calam quando você chega estão dizendo alguma coisa.
+3. **O diário guarda «ouvi dizer»,** com quem disse, onde e quando — e se corrige quando a verdade aparece.
+4. **Pode ser mentira, pode ser velho, pode ser tarde demais.** Outra pessoa também ouviu, e talvez chegue antes.
+5. **A conversa não espera por você.** Ela acontece por causa dela, com ou sem o corpo ali, e o mundo resolve o caso sozinho se ninguém se meter.
+
+**O que nasce dali:** uma **missão** (alguém precisa de ajuda e não vai pedir), um **ofício** (falta um braço no barco, o oleiro procura quem o
+ajude) ou uma **saga** (o fio comprido: o navio que não voltou, o rei que ninguém viu desde o inverno).
+
+**Quem faz o quê:** as ondas dos prédios deixam na sala os lugares de ouvir (a taverna, na onda T; o cais, na D; a feira e o mercado, na E); o Patch
+23 põe os boatos na boca das pessoas; este patch faz deles episódios; do 25 em diante, cada ofício diz por onde se entra nele.
 
 ## 4. A oficina: como se escreve cada uma
 
