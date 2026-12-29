@@ -6,7 +6,7 @@
 #   grande    960 por 540, vinte e quatro por segundo: SAIDA/grande/filme.mp4
 #   CAM="par@…": a câmera (grau, metros, lente, alvo, tomba);  DE=4 ATE=9: só esse pedaço;  LUGAR="fundo=… hora=…": noutro sítio. Os quadros já feitos ficam (SAIDA/…/q): um filme parado a meio continua de onde estava, e para o refazer apaga-se a pasta.
 E=$1; M=$2; S=$3; shift 3; A=$(cd "$(dirname "$0")" && pwd); PY=${PY:-python3}; mkdir -p "$S"; mau=0; [ $# = 0 ] && set -- leis pequeno
-LUGAR=${LUGAR:-"fundo=salao hora=21.5 lugar=-1.7,1.6 gira=189"}; CAM=${CAM:-par@2,1.3,35,-0.185,0.05}; DE=${DE:-0}; ATE=${ATE:-16}
+LUGAR=${LUGAR:-"fundo=salao hora=21.5 lugar=-1.7,1.6 gira=189"}; CAM=${CAM:-par@-6,1.3,35,-0.185,0.05}; DE=${DE:-0}; ATE=${ATE:-16}
 
 leis() { node - "$A" "$M" <<'NODE'
 const fs = require('fs'), vm = require('vm'), [, , A, M] = process.argv, lê = f => fs.readFileSync(f, 'utf8'); global.window = global;

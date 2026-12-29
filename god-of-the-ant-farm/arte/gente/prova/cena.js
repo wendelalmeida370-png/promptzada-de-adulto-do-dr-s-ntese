@@ -9,15 +9,15 @@
 //     tomba      graus: a cabeça inclina-se para o outro                         queixo    graus: o queixo para cima
 //     peso       milímetros: o peso passa para o pé esquerdo (menos: para o direito)            polegar   milímetros que o polegar dela anda no braço dele, para lá e para cá
 //     caneca     graus: até onde a caneca está rodada na mão, os dedos com ela (nove, não mais)                     pisca     1: um piscar de um terço de segundo (nunca os dois ao mesmo tempo)
-//   `repouso`: como cada um é quando não acontece nada (`canto`: quanto do sorriso de repouso cabe ao canto mais fraco da boca; a graça mora de um lado só). `fotos`: o segundo de cada retrato, pelo nome (foto.js: vida=segundo:encontro). `lugares`: para onde se olha, em metros, no quadro do par (os olhos a 1,700).
+//   `repouso`: como cada um é quando não acontece nada (`canto`: quanto do sorriso de repouso cabe ao canto mais fraco da boca; a graça mora de um lado só; `visto`: o que muda num retrato em que olha para alguém). `fotos`: o segundo de cada retrato, pelo nome (foto.js: vida=segundo:encontro). `lugares`: para onde se olha, em metros, no quadro do par (os olhos a 1,700).
 (function () {
   const GP = window.__GP;
   GP.cena = {
     dura: 16,
     lugares: { fogo: [0.62, 1.40, 2.3] },
     repouso: {
-      pai: { dentro: 0.06, testa: 0.24, sorriso: 0.17, canto: 0.45, olhos: 0.34, folego: { ciclos: 3, fase: 0.34, alto: 0.80 } },
-      filha: { dentro: 0.28, sorriso: 0.09, canto: 0.6, olhos: 0.20, mole: -0.3, folego: { ciclos: 4, fase: 0.05, alto: 0.80 } },
+      pai: { dentro: 0.06, testa: 0.24, sorriso: 0.17, canto: 0.45, olhos: 0.34, folego: { ciclos: 3, fase: 0.34, alto: 0.80 }, visto: { dentro: 0.10, testa: 0.32, sorriso: 0.26, canto: 0.6, olhos: 0.45 } },
+      filha: { dentro: 0.28, sorriso: 0.11, canto: 0.6, olhos: 0.22, mole: -0.3, folego: { ciclos: 4, fase: 0.05, alto: 0.80 }, visto: { dentro: 0.22, sorriso: 0.19, canto: 0.7, olhos: 0.33, mole: -0.2 } },
     },
     linhas: [
       // the two are in the fire. He is somewhere else: his eyes leave it, down and aside, and his fingers turn the mug
@@ -59,31 +59,32 @@
       ['filha', 9.30, 'peso', -4, 1.6],
       ['pai', 9.45, 'acena', 3.6],
       ['filha', 9.95, 'pisca', 1],
-      // he goes back to the fire, and the mouth lets go before the eyes do
-      ['pai', 10.70, 'sorri', 0.12, 1.8, 2],
-      ['pai', 10.90, 'queixo', 0, 1.4],
-      ['pai', 11.30, 'testa', 0.24, 1.8],
-      ['pai', 11.40, 'mole', 0, 1.6],
-      ['pai', 10.95, 'pisca', 1],
-      ['pai', 11.02, 'olha', 'fogo', 1.3],
-      ['pai', 11.60, 'peso', 0, 1.8],
-      ['pai', 12.20, 'dentro', 0.06, 2],
+      // he keeps it for himself: his eyes go down, toward the hand on his arm, and only then back to the fire. The mouth lets go before the eyes do
+      ['pai', 10.52, 'pisca', 1],
+      ['pai', 10.60, 'olha', [26, -26], 1.35],
+      ['pai', 10.70, 'queixo', 0, 1.6],
+      ['pai', 11.75, 'peso', 0, 1.8],
+      ['pai', 12.30, 'olha', 'fogo', 1.45],
+      ['pai', 12.35, 'testa', 0.24, 1.8],
+      ['pai', 12.45, 'mole', 0, 1.6],
+      ['pai', 12.50, 'sorri', 0.12, 1.6, 2],
+      ['pai', 12.70, 'dentro', 0.06, 2],
       // she stays on him a moment more, and goes last
-      ['filha', 12.10, 'tomba', 0, 1.9],
-      ['filha', 12.30, 'mole', -0.3, 1.4],
-      ['filha', 12.60, 'sorri', 0.16, 1.7, 1.8],
-      ['filha', 13.12, 'pisca', 1],
-      ['filha', 13.20, 'olha', 'fogo', 1.25],
-      ['filha', 13.40, 'queixo', 0, 1.2],
+      ['filha', 12.60, 'tomba', 0, 1.9],
+      ['filha', 12.90, 'mole', -0.3, 1.4],
+      ['filha', 13.10, 'sorri', 0.16, 1.7, 1.8],
+      ['filha', 13.32, 'pisca', 1],
+      ['filha', 13.40, 'olha', 'fogo', 1.25],
+      ['filha', 13.60, 'queixo', 0, 1.2],
       ['filha', 13.60, 'dentro', 0.28, 2],
-      ['pai', 13.60, 'sorri', 0, 2.2],
       ['filha', 14.00, 'peso', 0, 1.7],
-      ['pai', 14.30, 'pisca', 1],
+      ['pai', 14.20, 'sorri', 0, 1.7],
+      ['pai', 14.60, 'pisca', 1],
       ['filha', 14.90, 'sorri', 0, 2.2],
       ['filha', 15.30, 'pisca', 1],
     ],
     // the second of each portrait
-    fotos: { fogo: 0.30, caneca: 1.95, ela_olha: 5.15, chega: 6.60, encontro: 7.95, ternura: 9.10, sim: 9.75, ela_fica: 12.05, volta: 14.75 },
+    fotos: { fogo: 0.30, caneca: 1.75, ela_olha: 5.15, chega: 6.60, encontro: 7.95, ternura: 9.10, sim: 9.75, guarda: 11.60, ela_fica: 13.10, volta: 14.90 },
   };
   GP.parte('cena', { ordem: 0, faz: () => null }); // (nothing to draw: the score is only read)
 })();
