@@ -175,6 +175,11 @@
     egipcio: [[172, 130, 86], [64, 48, 36]], nordico: [[112, 84, 58], [72, 54, 38]], asteca: [[138, 96, 62], [94, 64, 42]] };
   // (the paint of each people: the Greek's blue, the Roman's red, the Egyptian's green and red, the Aztec's red and turquoise)
   V.PAINT = { classico: ['#8a4a2a'], romano: ['#8e2f2f', '#b0782a'], grego: ['#3f6fb0', '#b8452f'], egipcio: ['#2f8f8a', '#b8452f'], nordico: ['#a23c2a'], asteca: ['#b33a2a', '#2fae8f'] };
+  // (and what a poor house paints with: the earth's red and yellow, the soot of its own lamp. A blue, a green are ground from the copper's stone — of a house with means, whose people has it — V.tintas: a building's paints; V.tinta: the one of a piece —: L-2959g)
+  V.TERRA = { classico: ['#8a4a2a'], romano: ['#8a3f2c', '#a37430'], grego: ['#9a4a30', '#3c322a'], egipcio: ['#8c4028', '#a0783a'], nordico: ['#7e3a28'], asteca: ['#8e3c28', '#40322a'] };
+  const fria = c => { c = rgb(c); return Math.max(c[1], c[2]) > c[0]; };
+  V.tintas = look => { const E = V.TERRA[look.civ] || V.TERRA.classico; if (!(look.rico >= 1)) return E; const L = (V.PAINT[look.civ] || V.PAINT.classico).filter(c => look.cobre !== false || !fria(c)); return L.length ? L : E; };
+  V.tinta = (look, k) => { const L = V.tintas(look), pode = look.rico >= 1; return calm(L[Math.floor(k * L.length) % L.length], pode ? 0.8 : 0.66, pode ? 0.9 : 0.94); }; // (a poor house's, worn half off)
   V.CLAY = { classico: [176, 102, 66], romano: [178, 96, 60], grego: [186, 108, 66], egipcio: [168, 112, 72], nordico: [150, 96, 66], asteca: [162, 86, 58] };
   V.CRU = [146, 122, 94]; // (mud dried in the sun: what a people without the potter's art has for its jars — every people's walls and hearths are of it, D-1498)
   V.DRINK = { classico: [70, 26, 26], romano: [64, 22, 26], grego: [60, 20, 28], egipcio: [104, 64, 26], nordico: [98, 60, 24], asteca: [206, 198, 176] };
@@ -198,12 +203,13 @@
     const ok = m => (O && O.matOK ? !!O.matOK(fid, m, arts) : true);
     const metal = ok('ferro') ? 'ferro' : ok('bronze') ? 'bronze' : null;
     const T = O && O.pano ? O.pano(fid) : null, weave = !!T, fibra = T ? T.fibra : null; // (the people's cloth, as its clothes and its sails are of it: none, and the pieces are of hides — D-1063)
-    const r = V.rico(b);
+    const r = V.rico(b), comum = !!(G.BDEF && G.BDEF[b.type] && G.BDEF[b.type].housing) && !b.elite;
     const out = { civ, metal, bronze: ok('bronze'), couro: ok('couro'), barro: ok('barro'), weave, fibra, rico: r, id: b.id | 0 };
+    out.cobre = !comum || !O || !!O.had(fid, 'cobre') || out.bronze; // (the blue and the green of the paint: of the copper's stone, L-2959g)
     // (marble is of the palace, the temple, the merchant house: a common house that did well has its own stone, whatever its step — D-1226, D-1502)
-    out.marmore = r >= 2 && (!(G.BDEF && G.BDEF[b.type] && G.BDEF[b.type].housing) || !!b.elite) ? 1 : 0;
+    out.marmore = r >= 2 && !comum ? 1 : 0;
     // (and the packs come so far: one more in, and what is drawn of an inside is made again — its pieces by their models, D-1022)
-    out.sig = [civ, metal || '-', out.bronze ? 1 : 0, out.couro ? 1 : 0, out.barro ? 1 : 0, fibra || '-', r, 'p' + GEN].join('|'); if (out.marmore) out.sig += '|m';
+    out.sig = [civ, metal || '-', out.bronze ? 1 : 0, out.couro ? 1 : 0, out.barro ? 1 : 0, fibra || '-', r, 'p' + GEN].join('|'); if (out.marmore) out.sig += '|m'; if (!out.cobre) out.sig += '|t';
     return out;
   };
   // (a number of the piece, the same at every look: its building and its own key — the wood's tone, the paint's choice)
@@ -221,7 +227,7 @@
     switch (part) {
       case 'madeira': return { c: mul(W[0], tone), p: PATK.madeira };
       case 'madeira2': return { c: mul(W[1], 0.94 + hv(look, k, 2) * 0.12), p: PATK.madeira2 };
-      case 'pintura': { const L = V.PAINT[civ] || V.PAINT.classico; return { c: calm(L[Math.floor(hv(look, 0, 3) * L.length) % L.length], 0.8, 0.9), p: PATK.pintura }; }
+      case 'pintura': return { c: V.tinta(look, hv(look, 0, 3)), p: PATK.pintura };
       case 'ferro': return look.metal === 'ferro' ? { c: [60, 58, 56], p: PATK.ferro } : look.metal === 'bronze' ? { c: [150, 108, 56], p: PATK.bronze } : { c: [138, 112, 74], p: PATK.vime };
       case 'bronze': return look.bronze ? { c: [158, 114, 58], p: PATK.bronze } : look.metal === 'ferro' ? { c: [62, 60, 58], p: PATK.ferro } : { c: mul(W[1], 1.05), p: PATK.madeira2 };
       case 'pano': return look.weave ? { c: look.rico >= 2 && civ !== 'nordico' ? V.tinto(look, calm((V.PAINT[civ] || ['#8a4a2a'])[0], 0.55, 1.35)) : V.fio(look), p: V.trama(look) }

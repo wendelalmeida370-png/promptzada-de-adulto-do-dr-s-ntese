@@ -106,7 +106,7 @@
   };
   const stuff = b => STUFF[styleOf(b)] || STUFF.classico;
   const PFRAG = `
-uniform sampler2D uDet; varying vec3 vPP; varying vec3 vPN; flat varying float vPat;
+uniform sampler2D uDet; varying vec3 vPP; varying vec3 vPN; flat varying float vPat; flat varying float vPA;
 float pHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float rodaU(float g, float n) { return n < 0.75 ? abs(g) * n : g * floor(n + 0.5); } // (L-2497)
 vec3 pattern(float p, vec2 uv, vec3 wp, out vec2 bump) {
@@ -433,15 +433,17 @@ float m3scale(float p) {
       // then the object's; its normal through the instance as three's own normal is, the stretch undone —, and with M3UV its own
       // coordinates in metres, so a piece's grain runs along it: the leg of a table, the board of a bench, D-709)
       // (and, with the insides' high pictures — M3HI, P8 —, a piece of furniture reads them by its own uv too: vM3hi says it is one)
-      sh.vertexShader = 'attribute float aP; varying vec3 vPP; varying vec3 vPN; flat varying float vPat;\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+      sh.vertexShader = 'attribute float aP; varying vec3 vPP; varying vec3 vPN; flat varying float vPat; flat varying float vPA;\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
  #ifdef USE_INSTANCING
  mat3 pIM = mat3(instanceMatrix); vec3 pIN = objectNormal / vec3(dot(pIM[0], pIM[0]), dot(pIM[1], pIM[1]), dot(pIM[2], pIM[2]));
  vPP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vPN = normalize(mat3(modelMatrix) * (pIM * pIN));
+ vec3 pIX = mat3(modelMatrix) * pIM[0]; vPA = atan(pIX.z, pIX.x);
  #ifdef M3HI
  vM3hu = uv; vM3hi = 1.0;
  #endif
  #else
  vPP = (modelMatrix * vec4(transformed, 1.0)).xyz; vPN = normalize(mat3(modelMatrix) * objectNormal);
+ vPA = -9.0;
  #ifdef M3HI
  vM3hu = vec2(0.0); vM3hi = 0.0;
  #endif
@@ -476,6 +478,12 @@ float m3scale(float p) {
         #endif
         if (pp > 0.5) {
           vec3 pn = normalize(vPN); vec3 pt = abs(pn.y) > 0.92 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-pn.z, 0.0, pn.x)); vec3 pb = normalize(cross(pn, pt)); if (pb.y < 0.0) pb = -pb;
+          // (what is woven — a mat, a cloth, a basket — runs along the sides of its own piece, as the loom made it, never by the way its face is turned: on a
+          // mat with a belly the thread went round with the slope, and drew eyes on it like the ones of a finger — L-2959f)
+          if (vPA > -8.0 && rC <= 0.0 && (pp == 22.0 || pp == 24.0 || pp == 26.0 || pp == 29.0 || pp == 48.0 || pp == 49.0)) {
+            vec3 ax = vec3(cos(vPA), 0.0, sin(vPA)), az = vec3(-ax.z, 0.0, ax.x); bool deita = abs(pn.y) > 0.6;
+            pt = deita || abs(dot(pn, az)) >= abs(dot(pn, ax)) ? ax : az; pb = deita ? az : vec3(0.0, 1.0, 0.0);
+          }
           vec2 puv = vec2(dot(vPP, pt), dot(vPP, pb));
           #ifdef M3UV
           puv = vM3uv;
@@ -5610,11 +5618,13 @@ float m3scale(float p) {
   }
   // (where a fire burns in the piece it burns in, in the world — G.Luz3D.boca: its bed of coals, the foot of each tongue, its light —, or null: L-2349g. Found once a reading of the lights)
   function bocaDe(o, s) {
-    const g = G.Movel3D ? G.Movel3D.gen() : 0; if (s.boca !== undefined && s.gen === g) return s.boca; s.boca = null; s.gen = g; const it = o.p.items.find(q => q.id === s.id); if (!it || !G.Luz3D.boca) return null;
-    const MV = G.Movel3D, look = MV && MV.look(o.b), mv = look ? MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null, q = G.Luz3D.boca(it, mv ? mv.name : '', mv ? MV.anchorsOf(mv) : null); if (!q) return null;
+    const g = G.Movel3D ? G.Movel3D.gen() : 0; if (s.boca !== undefined && s.gen === g && s.daSala === o.sala) return s.boca; s.boca = null; s.gen = g; s.daSala = o.sala; const it = o.p.items.find(q => q.id === s.id); if (!it || !G.Luz3D.boca) return null;
+    const MV = G.Movel3D, look = MV && MV.look(o.b), mv = look ? MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null, nb = brasaNobre(o, it), q = G.Luz3D.boca(it, mv ? mv.name : '', nb || (mv ? MV.anchorsOf(mv) : null)); if (!q) return null;
     const L = TL(), l = o.p.levels.find(e => e.lv === it.lv) || { y: 0 }, c = Math.cos(it.ry || 0), t = Math.sin(it.ry || 0), X = o.b.x * L + it.x, Y = o.out.at[1] + l.y + (it.y || 0) + FLOOR_UP, Z = o.b.y * L + it.z; const P = a => [X + a[0] * c + a[2] * t, Y + a[1], Z - a[0] * t + a[2] * c];
-    return (s.boca = { id: +String(it.id).split(':').pop() || 1, leito: P(q.leito), w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0, sobe: q.sobe || 0, chamas: q.chamas.map(a => [...P(a), a[3]]), luz: P(q.luz), forca: q.forca || 1 });
+    return (s.boca = { id: +String(it.id).split(':').pop() || 1, leito: P(q.leito), w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0, sobe: q.sobe || 0, chamas: q.chamas.map(a => [...P(a), a[3]]), luz: P(q.luz), forca: q.forca || 1, largo: q.largo ? Object.assign({ w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0 }, q.largo) : null });
   }
+  // (the embers of a hearth its people's own model draws — Sala3D —, as that model has them, in the piece's frame; null, the furniture's: the painted hearth of Greece has its ash a hand higher than the plain one, and the fire burnt under it — L-2959d)
+  function brasaNobre(o, it) { const Sa = G.Sala3D, q = Sa && Sa.posta && Sa.owns(o, it) ? Sa.posta(o.b, it) : null; return q ? G.Nobre3D.brasa(Sa.povoDe(o.b), q.nome, q.k) : null; }
   // (the wicks of a stand of the plan, in the world: the noble model's (Sala3D), the furniture's own (its model's anchor chama), or none told —
   // the flame at the middle of its top —; found once a reading of the lights: D-1303)
   B3.bicosDe = bicosDe; function bicosDe(o, s) {
