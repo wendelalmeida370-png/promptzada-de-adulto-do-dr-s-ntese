@@ -186,7 +186,7 @@ if (want('l9')) {
     for (const k in out.lv) { const g = out.lv[k]; const q = g.q || []; const its = mine[k] || []; for (let i = 0; i < q.length; i += 3) { if (its.some(([a, z]) => i >= a && i < z)) continue; const ny = g.n[i * 3 + 1]; const pp = q[i];
       if (ny > 0.9 && (pp === P.soil || pp === P.slab || pp === P.cobble)) { bad.push(`${tag}: chão de fora (${pp}) dentro`); break; }
       if (Math.abs(ny) < 0.1 && pp === P.mud && /adobe|taipa|reboco/.test(p.shell.mat || '')) { bad.push(`${tag}: os tijolos de fora na parede de dentro`); break; }
-      if (pp === P.mosaico) mos++; if (pp >= 8388608) friso++; if (pp === P.caiado && Math.abs(ny) < 0.1) dado++; } }
+      if (pp === P.mosaico) mos++; if (pp >= 8388608 && !G.Casca3D.e(pp)) friso++; if ((pp === P.caiado || G.Casca3D.e(pp)) && Math.abs(ny) < 0.1) dado++; } }
     if (b.type === 'house' && b.w > 1 && b.style === 'romano') rich++; }
   ok('l9 os materiais de dentro: nenhum chão de terra lavrada nem de lajes com capim, a parede de adobe rebocada, o mosaico romano, a faixa e o friso', n > 100 && !bad.length && (!rich || mos > 0) && dado > 0 && friso > 0, `${n} interiores; mosaico ${mos} pontos (${rich} casas ricas romanas), friso ${friso}, reboco ${dado}${bad.length ? '; ' + bad.slice(0, 5).join(', ') : ''}`);
 }

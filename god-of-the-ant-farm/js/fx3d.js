@@ -515,14 +515,18 @@
   // glow of what is brighter than white, only a little: a torch carried down a dark street reads from far off)
   // (VEU: the widest it is ever seen, an angle — metres at a metre —, the one the photographs of the halls have. Its limit had been so many points of the screen, 420: the same fire
   // had a glow five times as wide on a phone's screen as in a picture 2160 high, a yellow fog over the steps, the carpet and the throne — L-2319ad)
-  const VEU = 0.293; let haloPts = null, hN = 0; const hP = new Float32Array(MAXF * 3), hA = new Float32Array(MAXF * 4);
-  function halo(X, Y, Z, size, k, seed) { if (hN >= MAXF) return; hP[hN * 3] = X; hP[hN * 3 + 1] = Y; hP[hN * 3 + 2] = Z; hA[hN * 4] = size; hA[hN * 4 + 1] = k; hA[hN * 4 + 2] = G.hash(seed * 7 + 1); hA[hN * 4 + 3] = 0; hN++; }
+  // (haloS: how far before the flame its glow is weighed against what is near it, in metres. The glow is in the eye and in the air, and a picture of it stood in the flame's own place was
+  // cut by the wall behind the lamp and by the floor before the fire, in a straight line — L-2904r. A wall between the eye and the flame hides it as ever: indoors only of a flame the
+  // eye or the body has in sight — G.Luz3D.ve —, and never farther than half the glow's own width)
+  const VEU = 0.293; let haloPts = null, hN = 0, haloS = 0; const hP = new Float32Array(MAXF * 3), hA = new Float32Array(MAXF * 4);
+  function halo(X, Y, Z, size, k, seed) { if (hN >= MAXF) return; hP[hN * 3] = X; hP[hN * 3 + 1] = Y; hP[hN * 3 + 2] = Z; hA[hN * 4] = size; hA[hN * 4 + 1] = k; hA[hN * 4 + 2] = G.hash(seed * 7 + 1); hA[hN * 4 + 3] = Math.min(haloS, size * 0.5); hN++; }
   function makeHalos() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(hP, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aH', new THREE.BufferAttribute(hA, 4).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
     haloPts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
       uniforms: { uDireto: PU.uDireto, uScale: PU.uScale, uFogN: PU.uFogN, uFogF: PU.uFogF, uT: PU.uT, uK: { value: 1 }, uCol: { value: new THREE.Color(1, 0.5, 0.2) }, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute vec4 aH; uniform float uScale; uniform float uFogN; uniform float uFogF; uniform float uT; uniform float uK; varying float vI;
         void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+          if (aH.w > 0.0) { vec4 pr = projectionMatrix * vec4(mv.xy, min(mv.z + aH.w, -0.2), 1.0); gl_Position.z = pr.z / pr.w * gl_Position.w; }
           gl_PointSize = min(aH.x / max(0.4, -mv.z), ${VEU}) * uScale;
           vI = aH.y * uK * (0.88 + 0.12 * sin(uT * 13.0 + aH.z * 40.0)) * (1.0 - smoothstep(uFogN, uFogF, -mv.z)); }`,
       fragmentShader: `uniform float uDireto; uniform vec3 uCol; varying float vI; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p); if (r2 > 1.0) discard;
@@ -577,7 +581,7 @@
           const px = (x + 0.25 + G.hash(i * 3 + k) * 0.5) * L, pz = (y + 0.25 + G.hash(i * 5 + k) * 0.5) * L; const fl = 0.75 + Math.sin(t * (7 + k) + i) * 0.18 + G.VR() * 0.12;
           const hgt = (1.2 + f * 2.6) * fl, wd = 0.7 + f * 1.2;
           tongue(n, px, gY, pz, wd * 1.1, hgt * 1.15, G.hash(i * 3 + k), k === 0); n++;
-          if (k === 0) halo(px, gY + hgt * 0.45, pz, 2.6 + f * 3, 0.55, i);
+          if (k === 0) { haloS = 0.5; halo(px, gY + hgt * 0.45, pz, 2.6 + f * 3, 0.55, i); haloS = 0; }
         }
         if (f > best) { best = f; bx = (x + 0.5) * L; by = gY + 2; bz = (y + 0.5) * L; bi = i; }
       }
@@ -599,7 +603,7 @@
       for (let k = 0; k < 4 && n < MAXF && !inteiro; k++) { const s = G.hash(b.id * 7 + k); const fl = 0.78 + Math.sin(t * (7 + k * 2.3) + b.id + k) * 0.14 + G.VR() * 0.12;
         const ox = k ? Math.cos(s * TAU) * 0.18 : 0, oz = k ? Math.sin(s * TAU) * 0.18 : 0;
         tongue(n, X + ox, gY - 0.05, Z + oz, (k ? 0.55 : 0.8) * (0.9 + s * 0.2), (k ? 0.85 + s * 0.35 : 1.35) * fl, s + k * 0.37, k === 0); n++; }
-      halo(X, gY + 0.55, Z, 2.8, 0.7, b.id);
+      haloS = 0.5; halo(X, gY + 0.55, Z, 2.8, 0.7, b.id); haloS = 0;
       const d2 = (X - focus.X) ** 2 + (Z - focus.Z) ** 2; src.push([13 / (1 + d2 / 300), 'c' + b.id, X, gY + 1.2, Z, 13, 22, FIRE, 0.14]);
       for (let k = every('cf' + b.id, 1.3, rdt); k > 0; k--) spawn(PA, { x: X, y: gY + 1.2, z: Z, vy: G.vrr(0.9, 1.4), life: G.vrr(3, 5), s0: 0.4, s1: 2.6, c: [0.6, 0.6, 0.6], a: 0.32, drag: 0.4, fade: 1 });
       for (let k = every('cs' + b.id, 3, rdt); k > 0; k--) spawn(PG, { x: X + G.vrr(-0.3, 0.3), y: gY + 0.4, z: Z + G.vrr(-0.3, 0.3), vx: G.vrr(-0.3, 0.3), vy: G.vrr(1.8, 3.4), vz: G.vrr(-0.3, 0.3), life: G.vrr(0.7, 1.4), s0: 0.12, s1: 0.03, c: [1, 0.72, 0.3], a: 1, sh: 4, drag: 0.6, wob: 1 });
@@ -624,7 +628,8 @@
     // (the building the body is in has its flames first, and of them the ones the eye or the body has in sight: in a chamber with one candle the
     // lights all went to the braziers of the hall behind its wall, and the candle lit nothing — D-1197)
     const vez = q => { if (q[4] !== inB) return 1; const Lz = G.Luz3D; if (!Lz || !Lz.ve) return 6; const a = Lz.ve(inB, q[5], olho.x, olho.y, olho.z), c = Lz.ve(inB, q[5], focus.X, (focus.Y || olho.y - 1.4) + 1.4, focus.Z); return a === null && c === null ? 6 : 0.3 + 5.7 * Math.min(1, Math.max(a || 0, c || 0) * 2.5); };
-    for (const fs of [G.People3D && G.People3D.flames, G.Things3D && G.Things3D.flames, G.Build3D && G.Build3D.flames]) if (fs) for (const q of fs) {
+    const solto = q => { if (!q[4]) return inB ? 0 : 0.15; if (q[4] !== inB) return 0; /* (of what burns in the street, none seen from a room: a lamp hung on the wall's other face shone through it) */ const Lz = G.Luz3D, a = Lz && Lz.ve ? Lz.ve(inB, q[5], olho.x, olho.y, olho.z) : null, c = Lz && Lz.ve ? Lz.ve(inB, q[5], focus.X, (focus.Y || olho.y - 1.4) + 1.4, focus.Z) : null; return 1.2 * Math.min(1, Math.max(a || 0, c || 0) * 2.5); };
+    for (const fs of [G.People3D && G.People3D.flames, G.Things3D && G.Things3D.flames, G.Build3D && G.Build3D.flames]) if (fs) for (const q of fs) { haloS = solto(q);
       // (a light of an inside burns a flame of its own size — the source's chama, G.Luz3D.LAMPS: the lantern's candle, the lamp of the north,
       // the brazier's embers, the lamp on its stand —; any other, the size it is handed)
       if (n >= MAXF) break; const so = q[4] ? srcOf(q[4], q[5]) : null, ls = so && !so.fire ? so : null, lt = so ? so.leito : null; const k = ls && ls.chama > 0 ? ls.chama : q[3]; const fl = 0.8 + Math.sin(t * 11 + q[0] * 3.1) * 0.15 + G.VR() * 0.1;
