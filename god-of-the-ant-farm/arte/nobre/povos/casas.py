@@ -112,7 +112,7 @@ def lararo(i):
 
 
 def romano():
-    A = Atlas('casa', 2048, 1024, 512); pos = {}
+    A = Atlas('morada', 2048, 1024, 512); pos = {}
     for i in range(4):
         M, G = lararo(i); A.poe('tela%d' % i, M)
         for k in (1, 2): N, ox, oy = G[k]; A.poe('genio%d%d' % (i, k), N); pos[i, k] = (ox, oy)
@@ -245,7 +245,7 @@ def disco(nome, r, y, sobe, seg, aneis, x=0.0, z=0.0, centro=None, vira=False):
 
 
 def egipcio():
-    A = Atlas('casa', 2048, 1024, 470); W, H = 1.292, .637; ink = '#2a1710'
+    A = Atlas('morada', 2048, 1024, 470); W, H = 1.292, .637; ink = '#2a1710'
     for i, jeito in enumerate(('danca', 'taueret', 'tambor')):
         M = cal(W, H, 470, 81 + i * 5, ('#ece4d0', '#e9dfc7', '#eee6d3')[i], .45, .7, SS, .10, False); M.c += (M.c.mean((0, 1)) - M.c) * .55; T(M, lambda c, p: mo.ret(c, p, -1, 0, 2, .040), '#6b4a30', .85, .4); M.risco([(0, .043), (.5, .045), (.9, .042), (W, .044)], .006, ink, .8)
         M.risco([(0, H - .052), (.4, H - .050), (.9, H - .053), (W, H - .051)], .017, ALMAGRE); M.risco([(0, H - .032), (.5, H - .033), (.9, H - .031), (W, H - .032)], .015, OCRE); T(M, lambda c, p: [mo.disco(c, p, .02 + j * .0385, H - .070, .0048) for j in range(33)], AZUL)
@@ -303,7 +303,7 @@ def egipcio():
         J = np.array([np.c_[P, np.full(m + 1, zt - .006)], np.c_[P, np.full(m + 1, zn)]]); s_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); L += rede(J, 'dentro', np.array([np.c_[P[:, 0] * .9 + .53, P[:, 1] - y0 + .02], np.c_[P[:, 0] * .97 + .53, P[:, 1] - y0]]), vira=False)
         cy = (y0 + ys) / 2; Pf = np.vstack([P, P[:1]]); F_ = np.array([[(0, cy, zn + .001)] * (m + 2), np.c_[Pf, np.full(m + 2, zn + .001)]]); L += rede(F_, 'dentro', np.stack([F_[..., 0] + .53, F_[..., 1] - y0], -1), vira=False, N=np.broadcast_to([0, 0, 1.0], F_.shape))
         L += bloco((-WN / 2 + .012, y0 - .055, zn), (WN / 2 - .012, y0, dn / 2 - .004), .012, dict(Z='soleira', Y='soleira', x='soleira', X='soleira', y='soleira'), (2, 1, 1) if d else (1, 1, 1), 2 if d else 1); e_ = WN / 2 - .010
-        for (p0, p1) in (((-e_, HN - .012), (-e_, y0 - .05)), ((e_, HN - .012), (-e_, HN - .012)), ((e_, y0 - .05), (e_, HN - .012))): p0, p1 = np.array(p0), np.array(p1); G2 = np.array([[[*p0, zn], [*p1, zn]], [[*p0, zt - .012], [*p1, zt - .012]]]); L += rede(G2, 'nicho', np.array([[[.02, .02], [.02, .6]], [[.03, .02], [.03, .6]]]), vira=False)
+        for (p0, p1) in (((-e_, HN - .012), (-e_, y0 - .05)), ((e_, HN - .012), (-e_, HN - .012)), ((e_, y0 - .05), (e_, HN - .012))): p0, p1 = np.array(p0), np.array(p1); G2 = np.array([[[*p0, zn], [*p1, zn]], [[*p0, zt - .012], [*p1, zt - .012]]]); L += rede(G2, 'nicho', np.array([[[.02, .02], [.02, .6]], [[.03, .02], [.03, .6]]]), vira=True)
         return L
     def flor(d): m_ = .012; return placa('flor', .30 - 2 * m_, .36 - 2 * m_, 1, 1, fx - .53 + .15, .10 + fy + m_, zn + .0024, m_, m_)
     def tronco(d):
@@ -363,7 +363,7 @@ def tocos(n, r0, r1, y0, y1, r, nome, lados, seg, gira=0.0, torto=.02):
 
 
 def grego():
-    A = Atlas('casa', 1024, 1024, 440); slip = '#3a2018'
+    A = Atlas('morada', 1024, 1024, 440); slip = '#3a2018'
     F = barro(1.10, .27, 860, 201, '#a97a5b', .5, SS); T(F, lambda c, p: mo.onda(c, p, 1.10, .092, .172, 8), slip, .95, .3); [F.risco([(0, y0), (.35, y0 + .002), (.75, y0 - .002), (1.1, y0)], w_, slip, .9) for y0, w_ in ((.080, .008), (.184, .008), (.066, .003), (.198, .003))]; T(F, lambda c, p: [mo.disco(c, p, .069 + i * .1375, .198 + .016, .0058) for i in range(8)], OSSO, .9)
     [F.fumo(x, .235, .13, .10, k_, 5 + i) for i, (x, k_) in enumerate(((.25, .7), (.80, .5)))]; T(F, lambda c, p: mo.ret(c, p, -1, 0, 3, .014), '#6e4e34', .6, .5); A.poe('fora', F)
     B = barro(1.10, .20, 800, 202, '#77503a', .3, SS); Y = (B.ny - np.arange(B.ny) - .5) / B.py; X = (np.arange(B.nx) + .5) / B.px; k = np.clip((Y - .008) / .085, 0, 1)[:, None] + ruido(B.ny, B.nx, .10 * B.px, 6, 4) * .35; k = np.clip(k, 0, 1); B.c = (B.c * (1 - k[..., None] * .90) + lin(hexa(FULIGEM)) * .5 * k[..., None]).astype(F32); B.z -= (np.clip(np.cos(X[None] * TAU / .0733), 0, 1) ** 2 * np.exp(-((Y[:, None] - .022) / .014) ** 2) * .0042).astype(F32); A.poe('boca', B)
@@ -395,7 +395,7 @@ def grego():
     def taca(nome, fora, dentro, alca, raio, tomba, volta, alto):
         """A cup, hung: made standing, its handle at its right; then turned about the peg till its weight hangs under it. Its place is the peg."""
         def fn(d):
-            n = 16 if d else 8; L = torno(fora if d else fora[::2] + ([fora[-1]] if len(fora) % 2 == 0 else []), n, nome, a0=-PI / 2, a1=PI * 1.5, volta=volta, sobe=alto); L += torno(dentro if d else [dentro[0], dentro[-1]], n, 'preto', volta=.16, sobe=.15); H_ = mo.curva([a[:2] for a in alca], 5 if d else 2); L += varre([(x, y, 0) for x, y in H_], raio, 6 if d else 4, 'preto', oval=.62, tampa=False); t_ = max(alca, key=lambda a: a[1]); return move(move(L, mat(-t_[0], -t_[1] + raio, 0)), mat(rz=tomba))
+            n = 16 if d else 8; L = torno(fora if d else fora[::2] + ([fora[-1]] if len(fora) % 2 == 0 else []), n, nome, a0=-PI / 2, a1=PI * 1.5, volta=volta, sobe=alto); L += torno(dentro if d else [dentro[0], dentro[-1]], n, 'preto', volta=.16, sobe=.15) + torno([(0, .0004), (0, fora[0][1])], n, 'preto', volta=.16, sobe=.03); H_ = mo.curva([a[:2] for a in alca], 5 if d else 2); L += varre([(x, y, 0) for x, y in H_], raio, 6 if d else 4, 'preto', oval=.62, tampa=False); t_ = max(alca, key=lambda a: a[1]); return move(move(L, mat(-t_[0], -t_[1] + raio, 0)), mat(rz=tomba))
         return fn
     alta = taca('alta', [(0, .028), (.004, .031), (.010, .029), (.014, .012), (.022, .012), (.028, .034), (.045, .053), (.066, .062), (.084, .064), (.088, .0625)], [(.088, .0625), (.086, .058), (.050, .050), (.032, .026), (.030, .0004)], [(.058, .076), (.070, .110), (.073, .150), (.058, .176), (.043, .150), (.048, .112), (.056, .086)], .0058, .43, .42, .105)
     funda = taca('funda', [(0, .030), (.006, .034), (.012, .033), (.018, .040), (.050, .060), (.085, .068), (.110, .068), (.114, .0665)], [(.114, .0665), (.112, .062), (.060, .055), (.022, .034), (.018, .0004)], [(.064, .100), (.092, .118), (.104, .140), (.090, .160), (.070, .146), (.064, .116)], .0062, .72, .44, .125)
@@ -417,7 +417,7 @@ def basalto(w, h, ppm, seed, ss=2, cor='#837668'):
 
 
 def asteca():
-    A = Atlas('casa', 1024, 1024, 600); ink = '#241812'; r = np.random.default_rng(301)
+    A = Atlas('morada', 1024, 1024, 600); ink = '#241812'; r = np.random.default_rng(301)
     W1, W2, W3 = 1.084, 1.014, .944
     def degrau(w, h, seed, jeito):
         M = cal(w, h, 740, seed, '#e6dcc6', .5, .8, SS, .2, False)
@@ -456,7 +456,7 @@ def asteca():
             # (the hair: a cap open on the face)
             m = 10 if d else 6; G = []
             for t_ in np.linspace(0, 1, 5 if d else 3): b_ = t_ * 1.95; ab = 1.05 * min(1, max(0, (b_ - .55) / .45)); a_ = np.linspace(ab, TAU - ab, m + 1); G.append(np.stack([np.sin(a_) * math.sin(b_) * .152 * k, np.full(m + 1, (.785 + .176 * math.cos(b_)) * k), np.cos(a_) * math.sin(b_) * .150 * k + .002 * k], -1))
-            G = np.array(G); Uv = np.stack([np.broadcast_to(np.linspace(0, .2, m + 1)[None], G.shape[:2]), np.broadcast_to(np.linspace(.1, 0, len(G))[:, None], G.shape[:2])], -1); L += rede(G, 'cabelo', Uv, vira=True)
+            G = np.array(G); Uv = np.stack([np.broadcast_to(np.linspace(0, .2, m + 1)[None], G.shape[:2]), np.broadcast_to(np.linspace(.1, 0, len(G))[:, None], G.shape[:2])], -1); L += rede(G, 'cabelo', Uv, vira=True) + rede(G, 'cabelo', Uv)  # (both its sides: from beside the face one looked into it and through: L-2958)
             for s in S2: L += varre([(s * .125 * k, .565 * k, .02 * k), (s * .205 * k, .470 * k, .060 * k), (s * .155 * k, .410 * k, .125 * k)], [.036 * k, .031 * k, .028 * k], 5 if d else 3, 'rosto%d' % rosto, volta=.05)
             hx, hy, hz = .160 * k, .415 * k, .135 * k; f = 5 if d else 3
             if ferr in ('machado', 'coa', 'fuso', 'martelo'): L += varre([(hx, hy - (.26 if ferr != 'fuso' else .16) * k, hz), (hx, hy + (.36 if ferr != 'fuso' else .20) * k, hz + .01 * k)], .017 * k if ferr != 'fuso' else .009 * k, f, 'pau')
@@ -497,7 +497,7 @@ def cordao(M, P, larg, alto, cor, vao=1.35, base=-.0032):
 
 
 def nordico():
-    A = Atlas('casa', 1024, 2048, 1080); W, H = .146, 1.828; xc = W / 2
+    A = Atlas('morada', 1024, 2048, 1080); W, H = .146, 1.828; xc = W / 2
     def tronco_(seed, clara='#72503a', escura='#2f1e13'):
         M = lenho(W, H, 1080, seed, clara, escura, 'y', .7, 2, SS, .24); n = ob.rumo(M.ny, M.nx, .10 * M.px, .035 * M.px, PI / 2, seed + 3) if hasattr(ob, 'rumo') else 0; M.z += (n * .0022).astype(F32)
         # (the axe: long shallow facets, their edges)
@@ -563,7 +563,7 @@ def nordico():
 
 # =============================== PRIMEIRAS CIDADES: the white wall, the white bed ===============================
 def classico():
-    A = Atlas('casa', 2048, 1024, 500); W, H = 1.80, 1.30
+    A = Atlas('morada', 2048, 1024, 500); W, H = 1.80, 1.30
     P = cal(W, H, 500, 501, '#f5f0e4', .30, 1.6, SS, .06, False); P.c += (P.c.mean((0, 1)) - P.c) * .4; X, Y = np.meshgrid((np.arange(P.nx) + .5) / P.px, (P.ny - np.arange(P.ny) - .5) / P.py)
     # (a hundred coats: the finger tips of who spread it, in arcs; and under the last, the ghost of a painted net of lozenges that a grandmother made)
     g = np.random.default_rng(5); L = [(g.uniform(.1, W - .1), g.uniform(.05, H), g.uniform(.16, .34), g.uniform(.3, 1.2)) for _ in range(34)]; q = P.mascara(lambda c, p: [c.drawPath(mo.fita([(x + math.cos(a + t * 1.3) * r_ + dx, y + math.sin(a + t * 1.3) * r_) for t in np.linspace(0, 1, 16)], [.001, .009, .008, .001]), p) for x, y, r_, a in L for dx in (0, .016, .032)]); P.z -= borra(q, .002 * P.px, False, False) * .0010; k = .045
