@@ -129,14 +129,14 @@ def esteira_comer(style):
 def mo_banco(style):
     def do_nilo(M, w, d, h):
         # (the quern set in a bench of mud, sloping away from who grinds, a trough at its low end for the flour; the rubbing stone across it, both hollowed by forty years; the bench limed, and white with flour)
-        z0, z1 = -d / 2 + 0.006, d / 2 - 0.012; bloco_mole(M, 'reboco', (-w / 2 + 0.008, 0, z0), (w / 2 - 0.008, 0.40, z1), r=0.045, n=(5, 2, 3), amp=0.007, seed=350, faces='xXYZ')
-        for s in (-1, 1): bloco_mole(M, 'reboco', (s * 0.235 - 0.045 + 0.0, 0.36, z0 + 0.01), (s * 0.235 + 0.045, 0.475, z1 - 0.03), r=0.035, n=(1, 1, 3), amp=0.005, seed=351 + s, faces='xXYzZ')
+        z0, z1 = -d / 2 + 0.006, d / 2 - 0.012; bloco_mole(M, 'reboco', (-w / 2 + 0.008, 0, z0), (w / 2 - 0.008, 0.40, z1), r=0.045, n=(3, 1, 2), amp=0.007, seed=350, faces='xXYZ')
+        for s in (-1, 1): bloco_mole(M, 'reboco', (s * 0.235 - 0.045 + 0.0, 0.36, z0 + 0.01), (s * 0.235 + 0.045, 0.475, z1 - 0.03), r=0.035, n=(1, 1, 2), amp=0.005, seed=351 + s, faces='xXYzZ', arco=1)
         # (the stone: longer than wide, dished; lower toward the wall)
         lamina(M, 'pedra', lambda u, v: (-0.185 + 0.37 * u, 0.522 - 0.115 * v - 0.030 * math.sin(math.pi * u) * math.sin(math.pi * min(1.0, v * 1.1)), z1 - 0.030 - 0.355 * v), 8, 6, uvs=(0.4, 0.4))
         for (a, b) in (((-0.185, z1 - 0.03), (0.185, z1 - 0.03)),): lamina(M, 'pedra', lambda u, v: (-0.185 + 0.37 * u, 0.40 + 0.122 * v * (1 - 0.0 * u), z1 - 0.030 + 0.012 * math.sin(math.pi * v)), 4, 2)
         for s in (-1, 1): lamina(M, 'pedra', lambda u, v, s=s: (s * 0.185, 0.36 + (0.162 - 0.115 * u) * v, z1 - 0.030 - 0.355 * u) if s > 0 else (s * 0.185, 0.36 + (0.162 - 0.115 * (1 - u)) * v, z1 - 0.030 - 0.355 * (1 - u)), 3, 1)
         tubo(M, 'pedra', [(-0.20, 0.508, -0.01), (-0.10, 0.516, -0.008), (0.0, 0.517, -0.006), (0.10, 0.514, -0.006), (0.195, 0.505, -0.004)], 0.034, seg=9, rs=[0.020, 0.034, 0.037, 0.034, 0.021], oval=0.72, chao=None)
-        bloco_mole(M, 'reboco', (-0.20, 0.36, z0 + 0.012), (0.20, 0.445, z0 + 0.055), r=0.018, n=(3, 1, 1), amp=0.004, seed=355, faces='xXYzZ'); bloco_mole(M, 'reboco', (0.27, 0.36, 0.0), (w / 2 - 0.02, 0.425, z1 - 0.02), r=0.03, n=(1, 1, 1), amp=0.004, seed=356, faces='xXYzZ')
+        bloco_mole(M, 'reboco', (-0.20, 0.36, z0 + 0.012), (0.20, 0.445, z0 + 0.055), r=0.018, n=(2, 1, 1), amp=0.004, seed=355, faces='xXYZ', arco=1); bloco_mole(M, 'reboco', (0.29, 0.36, 0.0), (w / 2 - 0.02, 0.425, z1 - 0.02), r=0.03, n=(1, 1, 1), amp=0.004, seed=356, faces='xXYzZ', arco=1)
         M.anchor('tampo', -w / 2 + 0.09, 0.405, 0.02, 0.13, 0.3)
     return {'nilo': do_nilo}[style]
 
@@ -162,13 +162,14 @@ def banco_cama(style, fino=0):
         x0, x1, z0, z1 = -w / 2 + 0.008, w / 2 - 0.008, -d / 2 + 0.004, d / 2 - 0.02; H = h - 0.055; n = max(5, int(round(w / 0.205))) if M.lod == 0 else 3; x = x0 + 0.055; q = (x1 - x0 - 0.11) / n
         for k in range(n): tabua(M, 'madeira2' if (k * 5 + 1) % 7 == 3 else 'madeira', (x + 0.002, 0, z1 - 0.045 - 0.004 * (k % 2)), (x + q - 0.003, H - 0.05, z1 - 0.018 - 0.004 * ((k * 3) % 2)), ch=0.005, grain='y', seed=360 + k, jit=0.0 if fino else 0.005); x += q
         for s in (-1, 1): a = s * (w / 2 - 0.045); tabua(M, 'madeira2', (a - 0.034, 0, z1 - 0.060), (a + 0.034, h + 0.065, z1 + 0.008), ch=0.010, grain='y', seed=370 + s, jit=0.0 if fino else 0.005); torno(M, 'madeira2', [(0, 0.030), (0.02, 0.020), (0.04, 0.032), (0.065, 0.030), (0.085, 0.012)], seg=8, x=a, z=z1 - 0.026, y=h + 0.062, cap0=False)
-        tabua(M, 'madeira', (x0 + 0.05, H - 0.055, z1 - 0.052), (x1 - 0.05, H + 0.035, z1 + 0.002), ch=0.008, grain='x', seed=373, jit=0.0 if fino else 0.003); m = (4 * int(round(w / 0.24)) + 1) if M.lod == 0 else 0
+        for s in (-1, 1): a = s * (w / 2 - 0.045); caixa(M, 'madeira', (a - 0.014, 0, z0), (a + 0.014, H, z1 - 0.055), ch=0.0, grain='y')
+        tabua(M, 'madeira', (x0 + 0.05, H - 0.055, z1 - 0.052), (x1 - 0.05, H + 0.035, z1 + 0.002), ch=0.008, grain='x', seed=373, jit=0.0 if fino else 0.003); m = (4 * int(round(w / 0.30)) + 1) if M.lod == 0 else 0
         for f in (0, 1):
             if m: tubo(M, 'pintura' if f else 'madeira2', [(x0 + 0.09 + (x1 - x0 - 0.18) * i / (m - 1), H - 0.010 + 0.024 * math.sin(i * math.pi / 2 + f * math.pi), z1 + 0.004 + 0.003 * math.cos(i * math.pi / 2 + f * math.pi)) for i in range(m)], 0.0075, seg=4, chao=None)
-        caixa(M, 'madeira2', (x0, H - 0.02, z0), (x1, H, z1 - 0.05), ch=0.0, grain='x'); almofada(M, 'palha', (x0 + 0.02, H - 0.012, z0 + 0.012), (x1 - 0.02, h + 0.0, z1 - 0.055), e=0.16, nu=8, nv=4)
+        caixa(M, 'madeira2', (x0, H - 0.02, z0), (x1, H, z1 - 0.05), ch=0.0, grain='x'); almofada(M, 'palha', (x0 + 0.05, H - 0.012, z0 + 0.012), (x1 - 0.05, h + 0.0, z1 - 0.055), e=0.16, nu=8, nv=4)
         # (the blanket: undyed, two bands of the colour the house could pay, its edge over the front rail at one end)
         e = lambda u, v: h + 0.005 + 0.008 * math.sin(5 * u + 2 * v) * math.sin(math.pi * v) + 0.006 * math.sin(13 * u) * v; bx0, bx1 = x0 + 0.34, x1 - 0.06
-        lamina(M, 'pano', lambda u, v: (bx0 + (bx1 - bx0) * u, e(u, v) - 0.014 * (max(0.0, v - 0.9) / 0.1), z0 + 0.03 + (z1 - z0 - 0.085) * v) if False else (bx0 + (bx1 - bx0) * (1 - u), e(1 - u, v), z0 + 0.03 + (z1 - z0 - 0.088) * v), 8, 5, uvs=(bx1 - bx0, d))
+        lamina(M, 'pano', lambda u, v: (bx0 + (bx1 - bx0) * (1 - u), e(1 - u, v), z0 + 0.03 + (z1 - z0 - 0.088) * v), 8, 5, uvs=(bx1 - bx0, d))
         for t in (0.70, 0.86): lamina(M, 'pano2', lambda u, v, t=t: (bx0 + (bx1 - bx0) * (t + 0.055 * (1 - u)), e(t + 0.055 * (1 - u), v) + 0.004, z0 + 0.032 + (z1 - z0 - 0.092) * v), 1, 5)
         pele(M, x0 + 0.03, x0 + 0.40, z0 + 0.03, z1 - 0.06, h, seed=376, part='couro', n=(5, 6)); almofada(M, 'couro', (x0 + 0.035, h + 0.008, z0 + 0.06), (x0 + 0.19, h + 0.085, z1 - 0.10), e=0.55, nu=8, nv=5)
         M.anchor('tampo', 0.1, h, 0, w - 0.5, d - 0.2)
@@ -178,15 +179,14 @@ def banco_cama(style, fino=0):
 def berco(style, fino=0):
     def leito(M, a, b, y, d0=-0.36, d1=0.36, cabeca=1):
         """the bed of it: the straw, the cloth tucked over it, the hollow of a small head"""
-        almofada(M, 'palha', (-a, y - 0.05, d0), (a, y, d1), e=0.4, nu=8, nv=4); f = lambda u, v: (-b + 2 * b * u, y + 0.010 + 0.018 * math.sin(math.pi * u) * math.sin(math.pi * v) + 0.005 * math.sin(9 * v + 4 * u), d1 - 0.03 - (d1 - d0 - 0.06) * (0.02 + 0.70 * v)); lamina(M, 'pano', f, 5, 6, uvs=(2 * b, 0.6))
-        lamina(M, 'pano2', lambda u, v: (lambda p: (p[0], p[1] + 0.004, p[2]))(f(u, 0.74 + 0.12 * v)), 5, 1); almofada(M, 'pano', (-b * 0.72, y - 0.01, d0 + 0.03), (b * 0.72, y + 0.035, d0 + 0.17), e=0.6, nu=8, nv=4); M.anchor('leito', 0, y + 0.03, 0, 2 * b, d1 - d0)
+        almofada(M, 'palha', (-a, y - 0.05, d0), (a, y, d1), e=0.4, nu=8, nv=3); f = lambda u, v: (-b + 2 * b * u, y + 0.010 + 0.018 * math.sin(math.pi * u) * math.sin(math.pi * v) + 0.005 * math.sin(9 * v + 4 * u), d1 - 0.03 - (d1 - d0 - 0.06) * (0.02 + 0.70 * v)); lamina(M, 'pano', f, 5, 6, uvs=(2 * b, 0.6))
+        lamina(M, 'pano2', lambda u, v: (lambda p: (p[0], p[1] + 0.004, p[2]))(f(u, 0.74 + 0.12 * v)), 5, 1); almofada(M, 'pano', (-b * 0.72, y - 0.01, d0 + 0.03), (b * 0.72, y + 0.035, d0 + 0.17), e=0.6, nu=8, nv=3); M.anchor('leito', 0, y + 0.03, 0, 2 * b, d1 - d0)
     def balanco(M, z, larg, r, y0, part='madeira2'):
         """a rocker: a curved foot across the cradle, its ends off the floor"""
         n = 6 if M.lod == 0 else 3; P = [(larg * (2 * k / n - 1), y0 + 0.055 * (2 * k / n - 1) ** 2 + r, z) for k in range(n + 1)]; tubo(M, part, P, r, seg=6, oval=1.0, chao=0.0)
     def cocho(M, w, d, h):
         # (the Roman's: a trough of five boards on two rockers, its sides leaning out, slots in them for the band that holds the child; planed: its ends cut in a round)
         y0, y1 = 0.115, 0.40; a0, a1 = 0.145, 0.235; L = d / 2 - 0.03
-        for s in (-1, 1): prancha(M, 'madeira', (s * (a0 + a1) / 2, (y0 + y1) / 2, -L), (s * (a0 + a1) / 2, (y0 + y1) / 2, L), 0.02, 0.0, seed=380) if False else None
         def lado(s):
             c, t = math.cos(0.30), math.sin(0.30); M.at(s * a0, y0, 0, rz=-s * 0.30); tabua(M, 'madeira', (-0.011, 0.0, -L), (0.011, y1 - y0 + (0.0 if fino else 0.012 * s), L), ch=0.006, grain='z', seed=381 + s, jit=0.0 if fino else 0.005)
             for z in (-0.17, 0.05, 0.25): caixa(M, 'madeira2', (s * 0.0105 - 0.0015, 0.17, z - 0.022), (s * 0.0105 + 0.0015, 0.185, z + 0.022), ch=0.0)
@@ -213,18 +213,20 @@ def berco(style, fino=0):
             return f
         ex, de = casco(0, False), casco(0, True); lamina(M, 'madeira', lambda u, v: ex(1 - u, v), m, n, uvs=(0.6, d)); lamina(M, 'madeira2', de, m, n, uvs=(0.6, d))
         for s in (0, 1): lamina(M, 'madeira', lambda u, v, s=s: (lambda a, b: tuple(a[k] + (b[k] - a[k]) * v + (0.006 * math.sin(math.pi * v) if k == 1 else 0) for k in range(3)))(ex(s, u if s == 0 else 1 - u), de(s, u if s == 0 else 1 - u)), n, 2); tubo(M, 'pintura', [(lambda p: (p[0] * 1.012, p[1] - 0.030, p[2]))(ex(0.055 if s == 0 else 0.945, k / 10)) for k in range(1, 10)], 0.007, seg=4, chao=None)
+        for s in (-1, 1): tubo(M, 'madeira', [(0, 0.17, s * (L - 0.028)), (0, 0.31, s * (L - 0.022)), (0, 0.445, s * (L - 0.018)), (0, 0.485, s * (L - 0.02))], 0.022, seg=6, rs=[0.014, 0.026, 0.026, 0.012], chao=None)
         for s, k in ((-1, 1), (1, 2)): seixo(M, 'pedra', (s * (w / 2 - 0.072), 0.032, 0.10 * s), (0.055, 0.04, 0.075), seed=393 + k, seg=8, nv=4, bruto=0.12)
         leito(M, 0.165, 0.16, 0.20, -L + 0.12, L - 0.12)
     def liknon(M, w, d, h):
         # (the Greek's: the winnowing basket, the one the god slept in — wide and open at the feet, high behind the head —, on a low stand of two crossed sticks)
         L = d / 2 - 0.02; n, m = (12, 7) if M.lod == 0 else (6, 4); amp = 0.006 if M.lod == 0 else 0
         def f(u, v, k=0.0): a = math.pi * u; z = -L + 2 * L * v; b = (w / 2 - 0.055 - k) * (0.86 + 0.14 * math.sin(math.pi * v)) ; alto = 0.30 * (1 - 0.62 * v) + 0.03; y = 0.145 + 0.02 * v + k + alto * abs(math.cos(a)) ** 2.4; return (-b * math.copysign(abs(math.cos(a)) ** 0.75, math.cos(a)) + amp * math.sin(v * 40) * 0.5, y + amp * math.sin(u * 44 + (math.pi if int(v * 14) % 2 else 0)), z)
-        lamina(M, 'palha', lambda u, v: f(1 - u, v), n, 10 if M.lod == 0 else 4, uvs=(0.8, d)); lamina(M, 'palha', lambda u, v: f(u, v, 0.012), n, 10 if M.lod == 0 else 4, uvs=(0.8, d))
-        tr = [(lambda p: (p[0], p[1] + 0.006, p[2]))(f(k / 10, 0.0)) for k in range(11)]; lamina(M, 'palha', lambda u, v: (lambda p: (p[0] * (1 - 0.35 * v), 0.165 + (p[1] - 0.165) * (1 - 0.9 * v) if False else p[1] - (p[1] - 0.16) * v, -L + 0.004 + 0.012 * math.sin(math.pi * v)))(f(u, 0.0)), 10, 3)
-        tubo(M, 'palha', [f(0, 1 - k / 8) for k in range(8)] + tr[0:1] + [(x, 0.445 + 0.028 * math.sin(math.pi * (k + 1) / 7), -L) for k, x in enumerate([-0.18, -0.11, -0.04, 0.04, 0.11, 0.18])] + tr[-1:] + [f(1, k / 8) for k in range(1, 9)], 0.014, seg=5, chao=None)
-        lamina(M, 'palha', lambda u, v: ((-0.21 + 0.42 * u), 0.17 + (0.29 + 0.028 * math.sin(math.pi * u)) * v, -L + 0.008 + 0.006 * math.sin(20 * u) * math.sin(9 * v)), 8, 4)
+        lamina(M, 'palha', lambda u, v: f(1 - u, v), n, 8 if M.lod == 0 else 4, uvs=(0.8, d)); lamina(M, 'palha', lambda u, v: f(u, v, 0.012), n, 8 if M.lod == 0 else 4, uvs=(0.8, d))
+        ya = f(0, 0.0)[1]; topo = lambda x: ya + 0.030 * (1 - (x / (w / 2 - 0.05)) ** 2)
+        for sg, zz in ((1, 0.010), (-1, 0.0)):
+            lamina(M, 'palha', lambda u, v, sg=sg, zz=zz: (lambda p: (p[0], p[1] + (topo(p[0]) - p[1]) * v, -L + zz + 0.005 * math.sin(26 * p[0] + (math.pi if int(v * 5) % 2 else 0))))(f(u if sg > 0 else 1 - u, 0.0)), 10, 4, uvs=(0.5, 0.3))
+        q = [f(0, 1 - k / 7) for k in range(7)] + [(f(k / 8, 0.0)[0], topo(f(k / 8, 0.0)[0]), -L) for k in range(9)] + [f(1, k / 7) for k in range(1, 8)]; tubo(M, 'palha', q, 0.014, seg=4, chao=None)
         for z in (-0.24, 0.24):
-            for s in (-1, 1): galho(M, 'madeira2', (s * 0.20, 0, z), (-s * 0.15, 0.235 if False else 0.20, z + 0.012 * s), 0.014, seed=397 + s, n=3, torto=0.004, seg=6, ponta=0.9)
+            for s in (-1, 1): galho(M, 'madeira2', (s * 0.20, 0, z), (-s * 0.15, 0.20, z + 0.012 * s), 0.014, seed=397 + s, n=3, torto=0.004, seg=6, ponta=0.9)
         galho(M, 'madeira2', (0.0, 0.10, -0.26), (0.0, 0.10, 0.26), 0.011, seed=399, n=3, torto=0.003, seg=5); corda(M, [(-0.17, 0.19, -0.24), (0.0, 0.105, -0.24), (0.17, 0.19, -0.24)], 0.006, n=5); leito(M, 0.17, 0.17, 0.20, -L + 0.05, L - 0.08)
     def cestinho(M, w, d, h):
         # (the Nile's: a long basket of coiled palm on four short legs, a net of cord over its head to keep the flies away)
@@ -235,7 +237,7 @@ def berco(style, fino=0):
         for s in (-1, 1):
             for t in (-1, 1): galho(M, 'madeira2', (s * (a + 0.012), 0, t * (b * 0.62)), (s * (a - 0.045), y0 + 0.06, t * (b * 0.58)), 0.015, seed=402 + s * 2 + t, n=3, torto=0.006, seg=6, ponta=1.0)
             galho(M, 'madeira2', (s * (a - 0.02), y0 - 0.008, -b * 0.66), (s * (a - 0.02), y0 - 0.008, b * 0.66), 0.012, seed=407 + s, n=3, torto=0.004, seg=5)
-        for z, H in ((-L * 0.86, 0.30), (-L * 0.45, 0.33)): tubo(M, 'madeira', arco_pts((0, y0 + 0.17, z), 1.0, 0, math.pi, 8) if False else [(-(a - 0.05) * math.cos(math.pi * k / 8) * (0.62 if z < -L * 0.7 else 0.98), y0 + 0.17 + (H - 0.19) * math.sin(math.pi * k / 8), z) for k in range(9)], 0.008, seg=5, chao=None)
+        for z, H in ((-L * 0.86, 0.30), (-L * 0.45, 0.33)): tubo(M, 'madeira', [(-(a - 0.05) * math.cos(math.pi * k / 8) * (0.62 if z < -L * 0.7 else 0.98), y0 + 0.17 + (H - 0.19) * math.sin(math.pi * k / 8), z) for k in range(9)], 0.008, seg=5, chao=None)
         corda(M, [(0, y0 + 0.17 + 0.11, -L * 0.86), (0, y0 + 0.17 + 0.14, -L * 0.45), (0.0, y0 + 0.17 + 0.05, -L * 0.05), (0.0, y0 + 0.19, 0.02)], 0.005, n=5); leito(M, 0.15, 0.155, y0 + 0.12, -L + 0.09, L - 0.09)
     def tabua_de_bercar(M, w, d, h):
         # (the Aztec's: the board the child is bound to, tilted on a log, a hoop of cane over its face with a thread of beads and a shell; a small petate under)
@@ -273,12 +275,12 @@ def tear(style):
             galho(M, 'madeira2', (x - s * 0.012, 1.02, Z(1.02) + 0.02), (x - s * 0.012, 1.06, Z(1.02) + 0.145), 0.014, seed=437 + s, n=3, torto=0.004, seg=6, ponta=0.9, chao=None)
         galho(M, 'madeira', (-w / 2 + 0.008, yv, Z(yv) + 0.006), (w / 2 - 0.008, yv + 0.004, Z(yv) + 0.006), 0.028, seed=439, n=5, torto=0.004, seg=9, ponta=0.97, chao=None)
         galho(M, 'madeira', (-w / 2 + 0.03, 0.50, zb - 0.06), (w / 2 - 0.03, 0.505, zb - 0.06), 0.018, seed=440, n=4, torto=0.006, seg=7, ponta=0.95, chao=None); galho(M, 'madeira', (-w / 2 + 0.04, 1.05, Z(1.02) + 0.135), (w / 2 - 0.04, 1.05, Z(1.02) + 0.135), 0.013, seed=441, n=4, torto=0.004, seg=6, ponta=0.95, chao=None)
-        n = 34 if M.lod == 0 else 10; m = 17 if M.lod == 0 else 5
+        n = 32 if M.lod == 0 else 10; m = 16 if M.lod == 0 else 5
         for k in range(n):
             x = x0 + (x1 - x0) * k / (n - 1); f = k % 2; p = [(x, yv - 0.02, Z(yv) + 0.034), (x, 1.05, Z(1.05) + (0.125 if f else 0.03)), (x, 0.51, zb - 0.06 + (0.024 if f else -0.024)), (x, 0.21 if f else 0.17, zb - 0.055 + (0.05 if f else -0.05))]; tubo(M, 'pano', p, 0.0026, seg=3, caps=False, chao=None)
         for f in (0, 1):
             for k in range(m // 2 + f):
-                x = x0 + (x1 - x0) * (2 * k + (0.5 if f else 1.5)) / m; y, z = (0.155 if f else 0.115) + 0.010 * ((k * 3) % 3 - 1), zb - 0.055 + (0.05 if f else -0.05); M.at(x, y, z, rx=math.pi / 2, rz=0.0); cilindro(M, 'barro', 0, -0.016, 0, 0.040 - 0.003 * ((k + f) % 3), 0.032, seg=9, ch=0.008); M.pop(); no(M, x, y + 0.043, z, 0.009, 'pano')
+                x = x0 + (x1 - x0) * (2 * k + (0.5 if f else 1.5)) / m; y, z = (0.155 if f else 0.115) + 0.010 * ((k * 3) % 3 - 1), zb - 0.055 + (0.05 if f else -0.05); M.at(x, y, z, rx=math.pi / 2, rz=0.0); cilindro(M, 'barro', 0, -0.016, 0, 0.040 - 0.003 * ((k + f) % 3), 0.032, seg=8, ch=0.007); M.pop(); ovo(M, 'pano', x, y + 0.043, z, 0.008, 0.010, seg=4, nv=3)
         M.anchor('pano', 0, yv - 0.02, Z(yv) + 0.036, x1 - x0, h - 0.2); M.anchor('tampo', 0, 0, 0.15, w - 0.2, 0.1)
     return {'pesos': de_pesos}[style]
 

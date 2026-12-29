@@ -1,12 +1,11 @@
 # moveis_casa: the pieces of before that the tavern of today still has (int-moveis.js, their sizes) — the interiors 2.0, the front P2
 # (D-710): the table of the yard with its two benches (2,20 × 1,70 × 0,75, the seats at 0,45, ±0,675 from its middle), the great
-# jar that keeps (the talha, 0,60 × 0,60 × 1,20), the jars of the pantry (0,90 × 0,50 × 0,75), the stove against the wall
-# (1,20 × 0,60 × 0,90, its hood over it and the flue to the ceiling: chamine), the hearth on the floor (0,80 × 1,20 × 0,25), the
-# sleeping mats (0,72 × 1,80 × 0,06; of two, 1,25 × 1,85 × 0,08). The frame, the parts and the rules: moveis_pecas.py.
+# jar that keeps (the talha, 0,60 × 0,60 × 1,20), the hearth on the floor (0,80 × 1,20 × 0,25), the sleeping mats (0,72 × 1,80 × 0,06;
+# of two, 1,25 × 1,85 × 0,08). The jars of the pantry, the chest and the stove are of each people now, by the hand of the houses (D-1542:
+# moveis_guarda.py, moveis_lar.py). The frame, the parts and the rules: moveis_pecas.py.
 import math
 from moveis_forma import caixa, tabua, tampo, torno, cilindro, tubo, curva, lamina, almofada, ovo, pedra, brasas, tora, TAU
-from moveis_pecas import poste, quatro
-from moveis_fogo import coifa, lenha
+from moveis_fogo import lenha
 
 # ------------------------------ a mesa do terreiro (the table with its benches) ------------------------------
 def mesa_terreiro(style):
@@ -81,34 +80,6 @@ def talha(style):
         torno(M, 'liquido', [(h - 0.05, r * 0.42), (h - 0.05, 0.0001)], seg=10, cap0=False, cap1=False)
         M.anchor('tampo', 0, h, 0, r * 0.8, r * 0.8)
     return {'pithos': pithos, 'zir': zir, 'olla': olla}[style]
-
-def jarros(style):
-    def tres(M, w, d, h, prato=None):
-        # (three jars of the pantry against the wall: tall, middling, short — their lids of wood, of reed, of clay)
-        n = 3 if w > 0.8 else 2; r = min(d / 2 - 0.02, w / n / 2 - 0.015)
-        for k in range(n):
-            x = -w / 2 + w * (k + 0.5) / n; hh = h * (1.0, 0.82, 0.68)[k % 3]; rk = r * (0.95, 1.0, 0.9)[k % 3]
-            pf = [(0.0, rk * 0.45), (0.04, rk * 0.75), (hh * 0.45, rk), (hh * 0.75, rk * 0.9), (hh - 0.07, rk * 0.55), (hh - 0.02, rk * 0.58), (hh, rk * 0.55)]
-            torno(M, 'barro', pf, seg=14, x=x, sharp=60, cap1=False)
-            cilindro(M, 'madeira' if k != 1 else 'palha', x, hh - 0.012, 0, rk * 0.58, 0.02, seg=12)
-            M.anchor('tampo', x, hh + 0.01, 0, rk, rk)
-    return {'tres': tres}[style]
-
-# ------------------------------ o fogão de parede and the hearth on the floor ------------------------------
-def fogao(style):
-    def parede(M, w, d, h):
-        # (the stove against the wall: a block of masonry with its fire-mouth, an iron plate or a stone on its top with a pot on it,
-        # the hood over it from the mantel and the flue's anchor)
-        x0, x1, z0, z1 = -w / 2 + 0.006, w / 2 - 0.006, -d / 2 + 0.006, d / 2 - 0.006
-        caixa(M, 'reboco', (x0, 0, z0), (x1, h - 0.05, z1), ch=0.02, jit=0.004, seed=2700)
-        pedra(M, 'pedra', (x0, h - 0.05, z0), (x1, h, z1), seed=2701, jit=0.002, ch=0.012)
-        caixa(M, 'madeira2', (-0.22, 0.12, z1 - 0.004), (0.22, 0.42, z1 + 0.0), ch=0.0, grain='x')
-        caixa(M, 'brasa', (-0.16, 0.14, z1 - 0.006), (0.16, 0.24, z1 - 0.002), ch=0.0, grain='x')
-        torno(M, 'ferro', [(h, 0.15), (h + 0.01, 0.16), (h + 0.01, 0.0001)], seg=14, x=-0.25, z=0.0, cap0=False, cap1=False)
-        torno(M, 'barro', [(h + 0.01, 0.06), (h + 0.03, 0.11), (h + 0.12, 0.13), (h + 0.18, 0.1), (h + 0.2, 0.105)], seg=12, x=-0.25, z=0.0, sharp=60, cap1=False)
-        coifa(M, w, d, 1.45, 1.95, fw=0.44, fd=0.3)
-        M.anchor('tampo', 0.3, h, 0.0, 0.4, d - 0.2)
-    return {'parede': parede}[style]
 
 def lar(style):
     def pedras(M, w, d, h):

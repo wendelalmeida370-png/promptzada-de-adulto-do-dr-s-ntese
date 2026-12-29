@@ -162,7 +162,7 @@ def inclinado(M, q, i0, torta, h, ate=None):
     for i in range(i0, len(q.P) if ate is None else ate):
         p = inv @ Vector((*q.P[i], 1.0)); k = max(0.0, p.y / h); p.x += torta * k * k; g = M.M @ p; q.P[i] = (g.x, g.y, g.z)
 
-def asa(M, part, pts, r=0.011, n=8, seg=6, oval=0.7):
+def asa(M, part, pts, r=0.011, n=6, seg=5, oval=0.7):
     """a handle: a strap of clay along the points"""
     tubo(M, part, curva(pts, n if M.lod == 0 else 4), r, seg=seg if M.lod == 0 else 4, oval=oval, chao=None)
 
