@@ -240,9 +240,13 @@
   Pa.hora = function (h) { if (!Pa.vitrine()) return; G.S.time = (h >= 0 ? h : Pa.noite() ? Pa.sol(G.S.buildings.get(Pa.b), Pa.onde) : NOITE) / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
   // (the hour lent to a scene of its own — js/gente-cena.js —, given back as it was, to the last figure: one hour in six, divided by twenty-four, falls a step beside: L-2894)
   Pa.relogio = function (t) { if (!Pa.vitrine()) return; G.S.time = t; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
-  const amanhece = (b, id) => { if (Pa.vitrine() && !Pa.noite()) Pa.hora(Pa.sol(b, id)); }; // (going to a place by day: its hour, behind the dark)
+  // (going to a place by day: its hour, behind the dark. And a house of the people is seen in the evening, its fire lit and the people home — SERAO, lent: the
+  // next place has the day back, unless the night was asked for with the button)
+  const SERAO = 20; let serao = false;
+  const amanhece = (b, id) => { if (!Pa.vitrine() || (Pa.noite() && !serao)) return; serao = id === 'casa'; Pa.hora(serao ? SERAO : Pa.sol(b, id)); };
+  Pa.vira = () => { serao = false; Pa.hora(); };
   const passo = d => { const L = Pa.lugares(G.S.buildings.get(Pa.b)); const i = L.findIndex(q => q.id === Pa.onde); Pa.vai(Pa.k, L[(i + d + L.length) % L.length].id); };
-  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; casas.clear(); filme = null; chegou = null; vem = null; escuro = false; vistos.clear(); calado = vemT = 0; fina = false; { const r = root(); if (r) r.classList.remove('ps-chega', 'ps-vem'); } if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
+  G.worldHooks.push(() => { Pa.on = false; Pa.b = 0; casas.clear(); serao = false; filme = null; chegou = null; vem = null; escuro = false; vistos.clear(); calado = vemT = 0; fina = false; { const r = root(); if (r) r.classList.remove('ps-chega', 'ps-vem'); } if (G.Modes && G.Modes.olho === olho) G.Modes.olho = null; tela(false); titulo(null); });
 
   // ------------------------------ the film ------------------------------
   // the eye through a palace by itself: each shot a path — the eye, what it looks at, the lens — over its seconds, in the frame of a room or
@@ -314,11 +318,12 @@
   // the first sight of a place, one shot: before the front, a crane from over its side down to behind the shoulders; in the throne's hall, the
   // throne close, and then all the hall opening round it as the eye goes back to the way in; in another room, the film's own shot of it
   Pa.revelacao = function (b, id) {
-    // (a house of the people: from its door, a step in, the whole of it before the eye, the wall of its people at the back)
+    // (a house of the people: from its door, a step in, the whole of it before the eye, the wall of its people at the back. And there the eye stays, till a key or
+    // a finger: behind the shoulders of who stands on the sill of a room of three metres, the body is the picture)
     if (id === 'casa') {
       const c = Pa.casa(b), at = c && soleira(c); if (!at) return null; const p = G.Space.planNow(c), f = FRENTE[p.side] || FRENTE.S, y = G.Space.plinth(c).y0 + (p.levels.find(l => l.lv === at.lv) || { y: 0 }).y, l = p.quadro && p.quadro.espelho ? -1 : 1, X = c.x * TL() + at.x, Z = c.y * TL() + at.z;
       const P = (s, h, d) => [X - f[0] * d + f[1] * s * l, y + h, Z - f[1] * d - f[0] * s * l]; // (s: aside, to the wide side of the door; d: into the house)
-      for (const i of [0, 0.15, 0.3]) for (const d of [0.55, 0.35, 0.15]) for (const s of [0.35, 0.15, 0, -0.2]) { const e0 = P(s, 1.6, i), e1 = P(s * 0.6, 1.5, i + d); if (limpo(e0, e1)) return plano(6.5, e0, e1, P(0, 1.3, 3), P(0, 1.1, 3), 72, 62, { sala: 'casa', chao: y }); }
+      for (const i of [0, 0.15, 0.3]) for (const d of [0.55, 0.35, 0.15]) for (const s of [0.35, 0.15, 0, -0.2]) { const e0 = P(s, 1.6, i), e1 = P(s * 0.6, 1.5, i + d); if (limpo(e0, e1)) return plano(6.5, e0, e1, P(0, 1.3, 3), P(0, 1.1, 3), 72, 62, { sala: 'casa', chao: y, fica: 1 }); }
       return null;
     }
     if (id === 'templo') { const t = Pa.templo(b); return t ? Pa.revelacao(t, 'fora') : null; }
@@ -339,7 +344,7 @@
   };
   // (once a place: the next time one is simply there)
   function revela(b, id) {
-    const c = b.id + '|' + id; if (filme || vistos.has(c) || !G.Modes.inc()) return false; vistos.add(c); const q = Pa.revelacao(b, id); if (!q) return false;
+    const c = b.id + '|' + id; if (filme || (id !== 'casa' && vistos.has(c)) || !G.Modes.inc()) return false; vistos.add(c); const q = Pa.revelacao(b, id); if (!q) return false;
     filme = { um: 1, b: b.id, planos: [q], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda((Pa.lugares(b).find(l => l.id === id) || {}).nome || ''); G.Modes.olho = olho; return true;
   }
   const solta = () => { const m = filme && filme.mapa; filme = null; if (!m) tela(false); else if (G.MapaUI) G.MapaUI.larga(); if (G.Modes.olho === olho) G.Modes.olho = null; };
@@ -522,7 +527,7 @@
     bar.addEventListener('mousedown', e => e.stopPropagation());
     bar.addEventListener('click', e => { const t = e.target.closest('[data-p],[data-l]'); if (!t) return; e.stopPropagation(); if (G.Audio) G.Audio.play('click');
       if (t.dataset.l) { Pa.vai(Pa.k, t.dataset.l); return; }
-      const p = t.dataset.p; if (p === 'dobra') { fina = !fina; sigBar = ''; desenha(); } else if (p === 'ant') Pa.vai(Pa.k - 1, 'fora'); else if (p === 'prox') Pa.vai(Pa.k + 1, 'fora'); else if (p === 'hora') Pa.hora(); else if (p === 'mapa') Pa.mapa(); else if (p === 'filme') Pa.filme(true); else if (p === 'medir') G.Medida.abre(); else if (p === 'gente') G.GenteCena.entra('passeio'); else if (p === 'fim') Pa.fim(); });
+      const p = t.dataset.p; if (p === 'dobra') { fina = !fina; sigBar = ''; desenha(); } else if (p === 'ant') Pa.vai(Pa.k - 1, 'fora'); else if (p === 'prox') Pa.vai(Pa.k + 1, 'fora'); else if (p === 'hora') Pa.vira(); else if (p === 'mapa') Pa.mapa(); else if (p === 'filme') Pa.filme(true); else if (p === 'medir') G.Medida.abre(); else if (p === 'gente') G.GenteCena.entra('passeio'); else if (p === 'fim') Pa.fim(); });
     card = document.createElement('div'); card.className = 'ps-card hidden'; r.appendChild(card);
     sheet = document.createElement('div'); sheet.className = 'ps-film hidden'; r.appendChild(sheet);
     leg = document.createElement('div'); leg.className = 'ps-leg hidden'; r.appendChild(leg);
@@ -574,7 +579,7 @@
   if (G.Input3D && G.Input3D.def) {
     const In = G.Input3D; In.def('passeioAnt', 'Passeio pelos palácios: o anterior', ['pageup']); In.def('passeioProx', 'Passeio pelos palácios: o próximo', ['pagedown']); In.def('passeioLugar', 'Passeio pelos palácios: outro lugar do palácio', ['home']); In.def('passeioHora', 'Passeio pelos palácios: dia ou noite (no mundo da vitrine)', ['end']); In.def('passeioMapa', 'Passeio pelos palácios: olhar o mapa do reino (no conselho)', ['insert']);
     In.on('passeioAnt', () => { if (Pa.on) Pa.vai(Pa.k - 1, 'fora'); return Pa.on; }); In.on('passeioProx', () => { if (Pa.on) Pa.vai(Pa.k + 1, 'fora'); else Pa.comeca(); return true; });
-    In.on('passeioLugar', () => { if (Pa.on) passo(1); return Pa.on; }); In.on('passeioHora', () => { if (Pa.on) Pa.hora(); return Pa.on; }); In.on('passeioMapa', () => Pa.on && Pa.mapa());
+    In.on('passeioLugar', () => { if (Pa.on) passo(1); return Pa.on; }); In.on('passeioHora', () => { if (Pa.on) Pa.vira(); return Pa.on; }); In.on('passeioMapa', () => Pa.on && Pa.mapa());
   }
   if (G.MapaUI && G.MapaUI.liga && G.Interact && G.IncUI) G.MapaUI.liga(); // (the map's screen joins the keys and the hands: all of the body's files are here now)
 })(window.G);
