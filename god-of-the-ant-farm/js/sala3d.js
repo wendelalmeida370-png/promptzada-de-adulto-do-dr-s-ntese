@@ -527,10 +527,13 @@ void main() {
   // (does the noble room draw this piece of the plan — then the boxes and the models of the furniture leave it out: K.toma, K.item)
   Sa.owns = (o, it) => { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return !!(s && s.toma.has(it.id)); };
   // (where the room whole now has the model of a piece of the plan — for what is laid on it, js/dentro3d.js (D-1101): the model of the piece's own
-  // name — or one that begins with it — nearest its place: { nome, p (the lot's frame, y over the plinth), ry, k }, or null: not drawn by a room)
-  Sa.posta = (b, it) => { const o = VIDA.get(b.id), s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); if (!s || !s.toma.has(it.id)) return null; const T = G.Space.TILE, y0 = G.Space.plinth(b).y0; let bom = null, bd = 0.6;
-    for (const { S, feitos, toma } of s.obras) if (toma.has(it.id)) { const c = Math.cos(S.yaw), t = Math.sin(S.yaw); for (const [nome, p, ry, k] of feitos) { if (!nome.startsWith(it.kind)) continue; const x = S.o[0] + p[0] * c + p[2] * t - b.x * T, z = S.o[2] - p[0] * t + p[2] * c - b.y * T; const d = Math.hypot(x - it.x, z - it.z); if (d < bd) { bd = d; bom = { nome, p: [x, S.o[1] + p[1] - y0, z], ry: ry + S.yaw, k }; } } }
-    return bom; };
+  // name — or one that begins with it — nearest its place, or so long that the place is within it: { nome, p (the lot's frame, y over the plinth), ry, k }, or null: not drawn by a room.
+  // postas: all of a wall's piece, that may be made of several models side by side — it grows by modules with its hall —, the nearest first)
+  const postas = (b, it, todas) => { const o = VIDA.get(b.id), s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala), L = []; if (!s || !s.toma.has(it.id)) return L; const T = G.Space.TILE, y0 = G.Space.plinth(b).y0;
+    for (const { S, feitos, toma } of s.obras) if (toma.has(it.id)) { const c = Math.cos(S.yaw), t = Math.sin(S.yaw); for (const [nome, p, r, k] of feitos) { if (!nome.startsWith(it.kind)) continue; const x = S.o[0] + p[0] * c + p[2] * t - b.x * T, z = S.o[2] - p[0] * t + p[2] * c - b.y * T, ry = r + S.yaw, d = Math.hypot(x - it.x, z - it.z), M = d < 0.6 || todas ? null : G.Nobre3D.modelo(S.povo, nome);
+      const a = Math.cos(ry), e = Math.sin(ry), dx = it.x - x, dz = it.z - z; if (d < 0.6 || todas || (M && Math.abs(dx * a - dz * e) < Math.max(-M.box[0], M.box[3]) * k[0] && Math.abs(dx * e + dz * a) < 0.6)) L.push({ d, nome, p: [x, S.o[1] + p[1] - y0, z], ry, k }); } }
+    return L.sort((a, z) => a.d - z.d); };
+  Sa.posta = (b, it) => postas(b, it)[0] || null; Sa.postas = (b, it) => postas(b, it, true);
   // (the wicks of a piece a noble room draws, in the world: [[X, Y, Z], …] — or null: Build3D's flames, D-1303)
   Sa.bicos = (o, id) => { const s = o && o.sala; if (s) for (const { S, bicos } of s.obras) { const B = bicos.get(id); if (B) { const c = Math.cos(S.yaw), t = Math.sin(S.yaw); return B.map(p => [S.o[0] + p[0] * c + p[2] * t, S.o[1] + p[1], S.o[2] - p[0] * t + p[2] * c]); } } return null; };
   // (a set let go: its works too, but the ones that live on in the next — fica — and the ones it only borrowed for when it would be in, s.herda)

@@ -204,7 +204,11 @@
   // (N.tabuas, T-2249); one that falls to the front is a 'ladeira', told apart (surfaces().ladeiras): nothing is laid straight on it — cai, how much it falls; pe, where a set made to its
   // slope has its own origin: under the board's middle at the height its maker says, on the piece's own middle; giro, esc: the piece's turn and stretch against the plan's —
   function nobres(b, it) {
-    const q = b && G.Sala3D && G.Sala3D.posta ? G.Sala3D.posta(b, it) : null; const M = q && G.Nobre3D.modelo((G.Sala3D.povoDe(b)), q.nome); if (!M) return null; const out = []; const c = Math.cos(q.ry), s = Math.sin(q.ry), C = Math.cos(it.ry || 0), Z = Math.sin(it.ry || 0);
+    const S = b && G.Sala3D && G.Sala3D.posta ? G.Sala3D : null, Q = !S ? [] : it.kind.startsWith('parede-') ? S.postas(b, it) : [G.Sala3D.posta(b, it)]; let out = null; // (a wall may be several pieces, side by side)
+    for (const q of Q) { const M = q && G.Nobre3D.modelo(S.povoDe(b), q.nome); if (M) nobre(b, it, q, M, out = out || []); } return out;
+  }
+  function nobre(b, it, q, M, out) {
+    const c = Math.cos(q.ry), s = Math.sin(q.ry), C = Math.cos(it.ry || 0), Z = Math.sin(it.ry || 0);
     const vira = Math.abs(Math.sin(q.ry - (it.ry || 0))) > 0.7; const A = M.anc || {}, T = (G.Nobre3D.tabuas && G.Nobre3D.tabuas(G.Sala3D.povoDe(b), q.nome)) || {}; const n0 = k => +/\d+$/.exec(k)[0];
     const onde = (ax, az) => { const x = q.p[0] + ax * c + az * s - it.x, z = q.p[2] - ax * s + az * c - it.z; return [x * C - z * Z, x * Z + z * C]; };
     // (a maker may name one board twice — its top, and the niche over it —: the niche alone, that tells its height too; told twice, two hands lay their things in one place)
@@ -213,8 +217,10 @@
       const a = A[k], nicho = k[0] === 'n', r = T[k] || { y: a[1], cai: 0, w: a[3] }, P = onde(a[0] * q.k[0], a[2] * q.k[2]), w = r.w * q.k[0], d = (nicho ? a[5] : a[4]) * q.k[2];
       const u = { it, k: nicho ? 'prateleira' : 'tampo', i: out.length, x: P[0], y: q.p[1] + r.y * q.k[1], z: P[1], w: vira ? d : w, d: vira ? w : d, lv: it.lv, alto: nicho ? (a[4] - Math.max(0, r.y - a[1])) * q.k[1] : 0, nobre: 1 }; if (r.w < a[3] - 0.004) u.boca = a[3] * q.k[0]; // (boca: the mouth of a hole wider than its level bottom)
       if (r.cai) { const O = onde(a[0] * q.k[0], 0); Object.assign(u, { k: 'ladeira', cai: r.cai * q.k[1] / q.k[2], w, d, alto: a[4] * q.k[1], pe: [O[0], q.p[1] + a[1] * q.k[1], O[1]], giro: q.ry - (it.ry || 0), esc: q.k }); } out.push(u); }
+    // (a whole row that no niche of its maker's tells: its bays, as they are drawn)
+    for (const k of Object.keys(A).filter(z => /^fila\d+$/.test(z)).sort((a, z) => n0(a) - n0(z))) { const a = A[k];
+      for (const v of (T[k] || {}).vaos || []) { const P = onde(v.x * q.k[0], a[2] * q.k[2]), w = v.w * q.k[0], d = a[4] * q.k[2]; out.push({ it, k: 'prateleira', i: out.length, x: P[0], y: q.p[1] + v.y * q.k[1], z: P[1], w: vira ? d : w, d: vira ? w : d, lv: it.lv, alto: v.alto * q.k[1], nobre: 1 }); } }
     if (!out.length && TABLES[it.kind] && !TAMPA[it.kind]) { const B = M.box; out.push({ it, k: 'tampo', i: 0, x: 0, y: q.p[1] + B[4] * q.k[1], z: 0, w: it.w - 0.12, d: it.d - 0.12, lv: it.lv, alto: 0, nobre: 1 }); }
-    return out;
   }
   // (the council's table drawn by the noble hall is its people's own model, a finger taller than the plan's piece: what stands on it, on its top)
   const topoNobre = (look, kind) => { const M = kind === 'mesa-conselho' && look && G.Nobre3D && G.Nobre3D.modelo ? G.Nobre3D.modelo(look.civ, kind) : null; return M && M.box ? M.box[4] : 0; };
@@ -1179,8 +1185,8 @@
   const estaoGemeos = gs => { const N = G.Nobre3D; return N && N.bens && N.on() && gs.length ? N.nivel() + ':' + gs.map(g => ((g[0] === '=' ? N.ready(g.slice(1), 'corte') : N.bens(g)) ? '1' : '0')).join('') : ''; }; // (which of the pack's groups can be drawn now: asked for, and said to be in use)
   // (what a room's doubles may weigh together, near: past it far shapes come in, a thing at a time — those of the boards farthest from the eye's height first, of a kind that has
   // another there with its near one; then whatever is left. Only a treasury with every good at its most and two moneys in it gets there: T-2248)
-  const TETO = D.TETO = 25000; D.alivia = (L, teto = TETO) => { // (L: [{ k, n, m, y }], a kind, its triangles near and far, its height over the floor → which take the far one)
-    const out = new Set(); let tot = L.reduce((s, q) => s + q.n, 0); if (tot <= teto) return out; const ha = new Map(); for (const q of L) ha.set(q.k, (ha.get(q.k) || 0) + 1); const fila = L.map((q, i) => i).sort((a, c) => Math.abs(L[c].y - 1.35) - Math.abs(L[a].y - 1.35) || c - a);
+  const TETO = D.TETO = 25000; D.alivia = (L, teto = TETO) => { // (L: [{ k, n, m, y, leve }], a kind, its triangles near and far, its height over the floor, small and one of many → which take the far one)
+    const out = new Set(); let tot = L.reduce((s, q) => s + q.n, 0); if (tot <= teto) return out; const ha = new Map(); for (const q of L) ha.set(q.k, (ha.get(q.k) || 0) + 1); const fila = L.map((q, i) => i).sort((a, c) => (L[c].leve | 0) - (L[a].leve | 0) || Math.abs(L[c].y - 1.35) - Math.abs(L[a].y - 1.35) || c - a);
     for (const outra of [1, 0]) for (const i of fila) { if (tot <= teto) return out; const q = L[i]; if (out.has(i) || q.n - q.m < 150 || (outra && ha.get(q.k) < 2)) continue; out.add(i); ha.set(q.k, ha.get(q.k) - 1); tot -= q.n - q.m; }
     return out; };
   const comodoDe = (p, t) => p.rooms.findIndex(m => (m.lv || 0) === (t.lv || 0) && t.x >= m.r[0] - 0.01 && t.x <= m.r[2] + 0.01 && t.z >= m.r[1] - 0.01 && t.z <= m.r[3] + 0.01);
@@ -1198,7 +1204,7 @@
       const S = []; for (const x of L) { let c = null; if (typeof x.c === 'function') { c = x.c(t, W, look); if (c === false) continue; } else if (x.c) { const pp = paintOf(x.c, t, W, look); c = pp ? R3.lin(pp[0]).map(v => v / NEUTRO) : null; } S.push({ x, geo: x.geo, e: x.em ? mul4(e, [x.em[3], 0, 0, 0, 0, x.em[3], 0, 0, 0, 0, x.em[3], 0, x.em[0], x.em[1], x.em[2], 1]) : e, c: c || [1, 1, 1] }); }
       if (S.length) itens.push({ t, room, S }); }
     if (!lod) { const salas = new Map(), nt = (q, k) => q.S.reduce((n, { x }) => n + x.M.lod[Math.min(k, x.M.lod.length - 1)].nt, 0); for (const q of itens) { const l = salas.get(q.room); if (l) l.push(q); else salas.set(q.room, [q]); }
-      for (const l of salas.values()) for (const i of D.alivia(l.map(q => { const v = lvOf(o.p, q.t.lv || 0); return { k: q.t.k, n: nt(q, 0), m: nt(q, 1), y: q.t.y - (v ? v.y : 0) }; }))) for (const z of l[i].S) z.geo = N.geo(z.x.povo, z.x.nome, 1); }
+      for (const l of salas.values()) for (const i of D.alivia(l.map(q => { const v = lvOf(o.p, q.t.lv || 0); return { k: q.t.k, n: nt(q, 0), m: nt(q, 1), y: q.t.y - (v ? v.y : 0), leve: q.t.leve }; }))) for (const z of l[i].S) z.geo = N.geo(z.x.povo, z.x.nome, 1); }
     for (const { room, S } of itens) for (const { x, geo, e, c } of S) { const id = room + '|' + x.povo + '|' + x.M.set; let g = por.get(id); if (!g) por.set(id, g = { room, povo: x.povo, set: x.M.set, dupla: false, L: [] }); if (x.M.duplo) g.dupla = true; g.L.push({ geo, e, c }); }
     const malhas = []; for (const g of por.values()) { const mat = N.mat(g.povo, g.set, { corte: 'trama', precioso: g.povo === 'bens' ? 'ouro' : prec, dupla: g.dupla, vcor: true }); if (!mat) continue; const mk = `n${g.room}|${g.povo}|${g.set}|${lod}|${marcaDe(g.L)}`, v = velhas && velhas.get(mk); if (v && v.material === mat) { malhas.push(v); continue; } const O = g.L[0].e.slice(12, 15).map(v => Math.round(v)), geo = funde(THREE, g.L, O); const m = new THREE.Mesh(geo, mat); NOVAS++; m.userData.marca = mk;
       m.name = 'dentro:nobre/' + g.povo + '/' + g.set + '/' + g.room; m.matrixAutoUpdate = false; m.matrix.makeTranslation(O[0], O[1], O[2]); m.receiveShadow = true; m.castShadow = true; m.dispose = () => geo.dispose(); m.userData.room = g.room; if (o.shade) o.shade(m); malhas.push(m); }
