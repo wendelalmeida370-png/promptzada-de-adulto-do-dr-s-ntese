@@ -435,7 +435,8 @@
   // flame it burns on, as the FX3D keeps them (a texel is four cells: two along x, two along z) —: what the shader reads it by, the world's x and z
   // of its window's corner and the heights of its storey; or null: no volume yet, or a flame the volume was not baked with. One sight is made a
   // frame, no more, and only when the flame's place or a door changed: a new flame eases in from nothing, a door that turns has the last one's meanwhile
-  function visao(e, bid, key) { const id = String(key).slice(String(bid).length + 2), s = e.src.find(q => String(q.id) === id); if (!s) return null;
+  // (a lamp's second place — the key with «~», FX3D: D-1095h — sees what its stand does: they are of one room)
+  function visao(e, bid, key) { const id = String(key).slice(String(bid).length + 2).replace(/~$/, ''), s = e.src.find(q => String(q.id) === id); if (!s) return null;
     let v = e.vistas.get(id); const ch = `${s.x.toFixed(2)}/${s.z.toFixed(2)}/${s.lv}|${e.portas}`; if ((!v || v.ch !== ch) && vistas < 1) { vistas++; const kt = s.lv + '|' + e.portas; if (e.tapaK !== kt) { e.tapaK = kt; e.tapa = tapa(e.p, s.lv, e.aberto); } const w = L.vista(e.p, s, e.aberto, e.tapa); if (w) { w.ch = ch; e.vistas.set(id, v = w); } } return v || null; }
   L.vistaDe = function (k, bid, key) {
     const e = kept.get(bid), b = G.S.buildings.get(bid); if (!tex || !e || !e.vol || !b || k >= 8) return null; const v = visao(e, bid, key); if (!v) return null;
