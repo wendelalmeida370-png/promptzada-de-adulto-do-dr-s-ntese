@@ -935,7 +935,8 @@
     if (!T.aberta(b)) {
       const Q = G.Atmos.queima(b); const lenha = T.LENHA_N + Q.ocote;
       if (D.get(ref, 'wood') < lenha && D.free('f:' + f.id, 'wood') >= 4) cands.push({ k: 'wood', n: lenha + 1 - D.get(ref, 'wood') });
-      for (const [L, min] of [[Q.velas, VELA() * 2], [Q.oleos, T.OLEO * 2], [Q.resinas, T.RESINA * 2]]) { if (!L.length || L.reduce((n, k) => n + D.get(ref, k), 0) >= min) continue; const k = L.find(q => D.free('f:' + f.id, q) >= 1); if (k && !cands.some(c => c.k === k)) cands.push({ k, n: 1 }); }
+      // (the best of the custom that there is, on the shelf or in the store: the tallow bought for the candle does not stand for the oil of the lamp)
+      for (const [L, min] of [[Q.velas, VELA() * 2], [Q.oleos, T.OLEO * 2], [Q.resinas, T.RESINA * 2]]) { const k = L.find(q => D.get(ref, q) >= min || D.free('f:' + f.id, q) >= 1); if (k && D.get(ref, k) < min && !cands.some(c => c.k === k)) cands.push({ k, n: 1 }); }
     }
     // (and the stuff of the deck the house lacks — the pottery's clay of the Greek's, the apiary's wax of the Roman's: G.JogosCasa, the J front, D-931)
     if (!T.aberta(b) && G.JogosCasa) for (const c of G.JogosCasa.falta(b, f)) if (!cands.some(x => x.k === c.k)) cands.push(c);

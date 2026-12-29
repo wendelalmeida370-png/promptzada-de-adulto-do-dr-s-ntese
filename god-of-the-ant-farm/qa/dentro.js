@@ -245,8 +245,8 @@ if (want('d10')) {
   // planted here), the flame at its top; burnt out, none; the lamp low on oil, its light lower; the morning's new candle only with wax
   const T0 = G.Taverna, was = T0.luz; const S0 = S(); const t0 = S0.time; S0.time = 0.8; let info = '', good = false;
   // (a tavern of a people that lights candles and lamps of oil — Rome's, G.Atmos.LUZ, D-1012 —, else the first read as Rome's: its style)
-  const b = taverns().find(q => (At.LUZ[q.style] || At.LUZ.classico).vela === 1) || taverns()[0]; const f = b && G.Fac.ofSet(b.set); const st0 = b ? b.style : null;
-  if (b && (At.LUZ[b.style] || At.LUZ.classico).vela !== 1) b.style = 'romano';
+  const roma = q => { const P = At.LUZ[q.style] || At.LUZ.classico; return P.vela === 1 && P.k === 'lamparina'; }; const b = taverns().find(roma) || taverns()[0]; const f = b && G.Fac.ofSet(b.set); const st0 = b ? b.style : null;
+  if (b && !roma(b)) b.style = 'romano';
   if (b && f) {
     const inside = [...S0.villagers.values()].filter(v => v.inside === b.id); let guest = null; if (!inside.some(v => !v.sleeping)) { guest = [...S0.villagers.values()].find(v => !v.inside && v.age >= 18 && !v.aboard && !v.jail); if (guest) { guest.inside = b.id; guest.sleeping = false; } }
     inSim(() => { G.Depot.make('f:' + f.id, 'cera', 3, { code: 'prova' }); }); const sb0 = f.stock.sebo || 0; // (and the tallow: the other candle, D-1181)

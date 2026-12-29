@@ -2,7 +2,9 @@
 // desenho do próprio jogo, para o dono ver o antes e o depois. Em duas idas:
 //   node qa/visual/taverna-luz-fotos.js vive SAIDA.json [PASTA_DO_JOGO]      em Node: o mundo pronto (WORLD, metropole) vivido DIAS (4) dias
 //      pelo jogo daquela pasta, sem mão nenhuma nele, até à hora da foto (HOUR, 19.2: a taverna cheia, no escuro), e guardado; diz, de
-//      cada taverna, o que ela queimou nessas noites, pelo livro
+//      cada taverna, o que ela queimou nessas noites, pelo livro. DE=UM.json: a partir de um mundo já guardado. NOITE=asteca,nordico: em vez
+//      de parar na hora, guarda para cada povo a primeira noite em que uma taverna sua está aberta, com três pessoas dentro e uma luz
+//      acesa (SAIDA-asteca.json, …), até DIAS dias
 //   bash qa/navegador.sh node qa/visual/taverna-luz-fotos.js foto PASTA SAIDA.json [PASTA_DO_JOGO]    no navegador: o mundo guardado, parado
 //      (G.Modes.menu), o olho a três metros da luz da sala, na altura de quem está de pé; uma foto por povo (POVOS, asteca,nordico), em JPEG
 // env: Q (media), TAG (antes | depois), CASOS (a linha «CASOS …» de outra rodada: as mesmas tavernas, o mesmo olho), DIST (3)
@@ -11,11 +13,17 @@
 const path = require('path'), fs = require('fs'); const MODO = process.argv[2];
 if (MODO === 'vive') {
   const ROOT = path.resolve(process.argv[4] || path.join(__dirname, '..', '..')); const M = require(path.join(ROOT, 'qa', 'nodemundo.js')); const G = M.load({ root: ROOT, extra: ['js/space.js'] });
-  const S = M.pronto(process.env.WORLD || 'metropole'), H = (+process.env.HOUR || 19.2) / 24, D0 = +process.env.DIAS || 4; const by = {};
+  if (process.env.DE) { G.Save.apply(JSON.parse(fs.readFileSync(process.env.DE, 'utf8'))); G.Main.mode = 'game'; } else M.pronto(process.env.WORLD || 'metropole');
+  const H = (+process.env.HOUR || 19.2) / 24, D0 = +process.env.DIAS || 4; const by = {}; const T1 = G.S.day + D0; const Tv = G.Taverna, tav = () => [...G.S.buildings.values()].filter(b => b.type === 'taverna' && b.built);
   G.Depot.onMove.push(e => { if (e[4] === '@uso' && /^(vela|lamparina|ocote|resina-queimada)$/.test(e[8]) && e[3][0] === 'b') { const o = by[e[3].slice(2)] || (by[e[3].slice(2)] = {}); const k = `${e[5]} «${e[8]}»`; o[k] = (o[k] || 0) + e[6]; } });
-  let n = 0; const T1 = S.day + D0; while (n++ < 20000 && !(G.S.day >= T1 && G.S.time >= H && G.S.time < H + 0.02)) M.viver(0.1);
-  for (const b of G.S.buildings.values()) if (b.type === 'taverna' && b.built) { const f = G.Fac.ofSet(b.set); const L = G.Taverna.luz(b); console.log(`taverna #${b.id} ${b.style} em ${G.S.settlements.get(b.set).name}: em ${D0} noites queimou ${Object.entries(by[b.id] || {}).map(([k, v]) => `${v.toFixed(2)} ${k}`).join(', ') || 'nada'}; hoje ${JSON.stringify(L)}; no armazém ${['azeite', 'oleo', 'cera', 'sebo', 'copal', 'incenso'].filter(k => f.stock[k] > 0).map(k => `${k} ${f.stock[k].toFixed(1)}`).join(', ') || 'nada que arda'}; ${[...G.S.villagers.values()].filter(v => v.inside === b.id).length} pessoas dentro`); }
-  fs.writeFileSync(process.argv[3], G.Save.serialize()); const e = M.erros(); console.log(`guardado: dia ${G.S.day.toFixed ? G.S.day.toFixed(2) : G.S.day}, hora ${(G.S.time * 24).toFixed(2)}${M.limpo() ? '' : ' ERROS ' + JSON.stringify(e.mod) + e.console.slice(0, 2).join(' | ')}`); process.exit(M.limpo() ? 0 : 1);
+  const conta = b => { const f = G.Fac.ofSet(b.set); return `taverna #${b.id} ${b.style} em ${G.S.settlements.get(b.set).name}: queimou até aqui ${Object.entries(by[b.id] || {}).map(([k, v]) => `${v.toFixed(2)} ${k}`).join(', ') || 'nada'}; hoje ${JSON.stringify(Tv.luz(b))}; no armazém ${['azeite', 'oleo', 'cera', 'sebo', 'copal', 'incenso'].filter(k => f.stock[k] > 0).map(k => `${k} ${f.stock[k].toFixed(1)}`).join(', ') || 'nada que arda'}; ${[...G.S.villagers.values()].filter(v => v.inside === b.id).length} pessoas dentro`; };
+  const fim = () => { const e = M.erros(); console.log(`dia ${G.S.day}, hora ${(G.S.time * 24).toFixed(2)}${M.limpo() ? '' : ' ERROS ' + JSON.stringify(e.mod) + e.console.slice(0, 2).join(' | ')}`); process.exit(M.limpo() ? 0 : 1); };
+  if (process.env.NOITE) { const falta = new Set(process.env.NOITE.split(','));
+    while (falta.size && G.S.day < T1) { M.viver(0.1); if (!(G.S.time >= H && G.S.time < H + 0.05)) continue;
+      for (const b of tav()) if (falta.has(b.style) && Tv.aberta(b) && [...G.S.villagers.values()].filter(v => v.inside === b.id).length >= 3) { const L = Tv.luz(b) || {}; if (!Object.keys(L).some(k => k !== 'lenha' && +L[k] > 0)) continue; falta.delete(b.style); fs.writeFileSync(process.argv[3].replace(/\.json$/, `-${b.style}.json`), G.Save.serialize()); console.log(`${b.style}: dia ${G.S.day}, hora ${(G.S.time * 24).toFixed(2)}: ${conta(b)}`); } }
+    for (const c of falta) console.log(`${c}: nenhuma noite de taverna acesa em ${D0} dias`); fim(); }
+  let n = 0; while (n++ < 20000 && !(G.S.day >= T1 && G.S.time >= H && G.S.time < H + 0.02)) M.viver(0.1);
+  for (const b of tav()) console.log(conta(b)); fs.writeFileSync(process.argv[3], G.Save.serialize()); fim();
 }
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright');
 const OUT = path.resolve(process.argv[3] || '.'); fs.mkdirSync(OUT, { recursive: true }); const SAVE = path.resolve(process.argv[4]); const ROOT = path.resolve(process.argv[5] || path.join(__dirname, '..', '..')); const TAG = process.env.TAG || 'depois';
