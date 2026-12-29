@@ -340,6 +340,7 @@ class Chapas:
             p = lado(mix(P + N * sobe[:, None])) + b * (w * x)[:, None] - n * (.5 * arco * w)[:, None]; f = np.clip(folga - s(p, n), 0, 1.5).reshape(-1, 5).max(1); g = np.zeros(k); np.maximum.at(g, i, f * (t < 1)); np.maximum.at(g, i + 1, f * (t > 0))
             if g.max() < .02: break
             sobe = np.minimum(sobe + g, s.teto)
+        sobe = ladeira(P, sobe)
         if s.solto: d = s(P + N * sobe[:, None], nrm(N), 7.); sobe = sobe - np.clip(np.where(d < 8, d, 0) - s.solto, 0, 7)
         return sobe
 
@@ -367,9 +368,14 @@ def assenta(g, P, N, folga, chapas=None, folga_c=.12):
     a, b = np.meshgrid(np.arange(7), np.arange(7)); k = a + b < 7; return levanta(P, N, lambda x, n: np.clip(folga_c - chapas(x, n), 0, 1.), np.stack([a[k], b[k], 6 - a[k] - b[k]], 1) / 6., 5, .02)
 
 
+def ladeira(P, a, passo=.15):
+    """What rises along a line rises little by little, so many millimetres a millimetre: where the points of a ribbon stand close, a step between two of them would be a riser that takes the light by itself."""
+    d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; return (a[None] - passo * np.abs(d[:, None] - d[None])).max(1)
+
+
 def folga_da_corda(P):
     """How far each point must stand off a round head so that the straight piece between it and the next does not cut into it."""
-    d = np.linalg.norm(np.diff(P, axis=0), axis=1); m = np.maximum(np.r_[d, 0], np.r_[0, d]); return m * m / (8 * 72)
+    d = np.linalg.norm(np.diff(P, axis=0), axis=1); m = np.maximum(np.r_[d, 0], np.r_[0, d]); return ladeira(P, m * m / (8 * 72))
 
 
 def onde_vira(P, mm, graus):
