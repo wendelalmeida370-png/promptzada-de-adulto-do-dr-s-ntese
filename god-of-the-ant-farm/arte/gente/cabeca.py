@@ -39,7 +39,7 @@ def mestra(mulher=0.):
              olho_x=32 / m(1, .975), olho_z=m(68.45, 65.95), olho_r=12.4 / m(1, .965), olho_torto=.5, orbita_giro=.30, orbita_l=m(22, 22.5), orbita_a=m(15.5, 15.0), orbita_f=m(15, 10),
              palpebra_giro=.2, palpebra_e=2.0, olho_canto=2.8, olho_inclina=m(.9, 1.5), olho_desigual=.25, prega_some=m(9, 8), prega_corte=.8, canto_i=m(15.6, 16.5), canto_o=m(15.7, 18.3), iris_r=6.0 / m(1, .945), pupila_l=3.05, pupila_a=2.55, pupila_y=1.2, pupila_f=4.6, lume_l=.5, caruncula=m(10.1, 11.6), carunc_x=m(2.2, 2.8), carunc_l=m(2.9, 3.6), nariz_quina=m(5.5, 8.5), ponte=m(.88, .88), ponte_sobe=m(.4, .7), malar_x=m(43, 41.5), malar_y=m(-19, -18.5), malar_z=m(62, 62), malar_h=m(1.0, 2.4), malar_quina=m(1.5, 1.05), malar_sobe=m(9, 11), malar_arco=m(.6, 1.0), olhar_x=.025, olhar_y=m(.0, .035),
              ponta_y=m(-37.4, -35.4), ponta_z=m(113.8, 114.5), ponta_r=m(8.2, 7.0), ponta_l=m(6.5, 5.2), ponta_d=m(3.2, 2.9), ponta_dr=m(5.9, 4.7), nariz_sub_y=m(-45.6, -44.0), nariz_sub_z=m(100.3, 95.5), asa_x=m(12.8, 12.8), asa_y=m(-37.0, -36.1), asa_z=m(97, 95.0), asa_e=m(4.9, 4.2), asa_a=m(6.2, 5.1), narina_x=m(7.4, 6.8), narina_z=m(2.6, 2.6), narina_a=m(3.2, 3.0), narina_giro=.40, narina_e=m(2.9, 2.2), narina_l=m(5.4, 4.5),
-             boca_y=m(-68.2, -67.9), boca_l=m(26.5, 25.3), boca_torta=.4, boca_fundo=1.1, boca_sobe=m(.6, .7), sulco_mento=m(10, 9.5),
+             boca_y=m(-68.2, -67.9), boca_l=m(26.5, 25.3), boca_torta=.4, boca_fundo=1.1, boca_fim=.95, boca_folga=m(1., .5), boca_canto=1., boca_sobe=m(.6, .7), sulco_mento=m(10, 9.5),
              orelha_t=1., orelha_l=m(1.12, 1.2), orelha_x=m(70, 69), orelha_y=-15, orelha_z=-1, orelha_abre=.42, orelha_tomba=.30, orelha_lobulo=0,
              laringe_y=-130, laringe_z=m(43, 15), fossa_y=m(-177, -180), fossa_z=m(28, 22.5), clav_mole=m(0, 4), pescoco_junta=m(10, 15), pele_fina=m(.045, .015),
              gola_y=m(-152, -158), gola_z=-28, gola_l=m(92, 95), gola_a=m(56, 66), gola_f=m(78, 82), pano_e=2.4, peito=m(0, 38), ombro_x=m(124, 110), ombro_y=m(-232, -232), prega_xs=132, prega_ys=-176, prega_x=0, prega_ladeira=6, quebra=0, quebra_x=30, prega_vv=0, toga_h=0, toga_x=66, toga_y=-158, toga_barriga=0, busto_y=m(-300, -296), busto_sobe=m(52, 52),
@@ -62,7 +62,7 @@ def mestra(mulher=0.):
         boca_meio={0: -.7, .12: -.3, .28: .9, .5: .9, .75: .1, .92: .3, 1.05: .5, 1.5: .5},
         boca_cima={0: m(7.2, 8.6), .10: m(7.6, 8.9), .2: m(8.7, 10.0), .3: m(8.8, 10.1), .5: m(7.0, 8.2), .75: m(3.7, 4.6), .95: .6, 1.05: .0, 1.5: 0},
         boca_baixo={0: m(-10.3, -11.6), .25: m(-10.2, -11.5), .5: m(-8.6, -9.9), .75: m(-5.2, -6.2), .95: -1.4, 1.05: -1, 1.5: -1},
-        boca_vc={0: m(.92, .90), .3: m(.96, .98), .6: m(.8, .78), .85: m(.42, .38), 1.0: .12, 1.2: 0, 1.5: 0}, boca_vb={0: m(.92, .94), .3: m(.95, 1.0), .6: m(.80, .78), .85: m(.36, .36), 1.0: .05, 1.2: 0, 1.5: 0},
+        boca_vc={0: m(.92, .90), .3: m(.96, .98), .6: m(.8, .78), .85: m(.42, .38), 1.0: .12, 1.2: 0, 1.5: 0}, boca_vb={0: m(.92, .94), .3: m(.95, 1.0), .6: m(.80, .78), .85: m(.36, .36), 1.0: m(.05, .12), 1.2: 0, 1.5: 0},
         # s: 0 the line, 1 the border of the red, 2 the nose (or the fold of the chin)
         labio_cima={0: 3.5, .10: 4.4, .2: 5.2, .33: 5.8, .55: 6.1, .8: 5.8, 1.0: 5.2, 1.12: 4.3, 1.35: 3.3, 1.7: 1.6, 2: .5, 2.4: 0, 3: 0},
         labio_baixo={0: 2.6, .10: 3.9, .2: 5.1, .33: 6.1, .5: 6.6, .75: 6.1, 1.0: 4.5, 1.15: 3.5, 1.4: 2.0, 1.8: .6, 2.2: 0, 3: 0},
@@ -308,7 +308,7 @@ def rosto_dela(H):
     P, T = H['P'], H['T']; T['rosto_l'] = {-150: 32, -118: 35, -98: 39, -80: 46.4, -65: 52, -45: 58.2, -25: 61.2, -10: 63.5, 10: 64.5, 30: 64, 60: 60, 90: 50}
     T['mandibula'] = {-40: -57, -10: -62.6, 8: -72.4, 25: -83.2, 45: -93.2, 65: -101.4, 80: -105.8, 95: -107, 120: -112}; P.update(mandibula_quina=20, queixo_l=11.8, ombros_sobem=6, ponta_k=11, asa_k=6.5, columela=1.9)
     for n, h in dict(mento_lado=.5, mento_canto=.35, mento_cova=0, meio_do_osso=1., angulo=.8, masseter=1., sob_maca=-.6, tempora=1.6, modiolo=0).items(): bola(H, n, h=h)
-    bola(H, 'sob_queixo_mole', c=(0, -113, 46), r=(26, 17, 21), h=10.); bola(H, 'sob_labio', c=(0, -84, 95), r=(11, 5.5, 11), h=-1.5); bola(H, 'canto_boca', r=(8.4, 8.4, 12), h=-1.9); bola(H, 'canto_osso', r=(14, 22, 18), h=1.3)   # (the bone by the eye without a rim: a low light found it, round as a coin)
+    bola(H, 'sob_queixo_mole', c=(0, -113, 46), r=(26, 17, 21), h=10.); bola(H, 'sob_labio', c=(0, -84, 95), r=(11, 5.5, 11), h=-1.5); bola(H, 'canto_boca', r=(11, 11, 14), h=-1.7); bola(H, 'canto_osso', r=(14, 22, 18), h=1.3)   # (the bone by the eye without a rim: a low light found it, round as a coin)
     T['tronco_l'].update({-188: 121, -177: 97, -167: 79.5, -157: 67.4, -146: 59.6, -132: 54, -118: 51.2, -103: 50, -88: 50.1, -70: 50.8}); T['ecm_x'].update({-46: 46.5, -60: 46.6, -75: 44.6, -90: 40.8, -105: 36.4}); T['ecm_r'].update({-46: 5.5, -60: 7, -90: 7.4})
     # (the lips: a third as high as they are wide, the upper two thirds of the lower)
     T['boca_cima'] = {0: 6.0, .11: 6.35, .22: 7.0, .33: 6.7, .5: 5.3, .75: 2.7, .95: .5, 1.05: 0, 1.5: 0}; T['boca_baixo'] = {0: -11.0, .25: -10.8, .5: -9.0, .75: -5.3, .95: -1.3, 1.05: -.8, 1.5: -.8}; canto = [(1., .75, .3)]; soma(H, boca_meio=canto, boca_cima=canto, boca_baixo=canto)

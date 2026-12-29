@@ -31,6 +31,8 @@ def _remenda():
     # (the fold over the lid went out at a wall thirty millimetres up: a scratch across the forehead)
     troca('y > -62 && y < 40;', 'y > -62 && y < 52;'); troca('y > -26 && y < 30 && z > 45', 'y > -26 && y < 46 && z > 45'); troca('F m = sst(0, 7, ez) * sst(36, 26, fabsf(ex));', 'F m = sst(0, 7, ez) * sst(36, 26, fabsf(ex)) * sst(46, 30, y);')
     troca('if (y > -50 && y < 20 && X > 8', 'if (y > -50 && y < 38 && X > 8')  # (and the ridge of the cheekbone at another, across the temple)
+    # (her brow: in the clay hairs are cut that say «woman» to who has no colour; on the table true hairs grow there, and under them the cuts read as two ruled lines)
+    troca('d -= P(sobr_h) * env * (1 + .15f * sinf(fio)', 'd -= P(sobr_h) * env * (SO_PELE ? .5f : 1) * (1 + (SO_PELE ? 0 : .15f) * sinf(fio)')
     # (the ear of the first clay is pierced: a bowl of cartilage two millimetres thick behind the hollow. A clay whose ear is mended keeps its own)
     troca('d = smax(d, -o, 2.0f); o = smin(o, elip(v + 6.5f, u + 5.f, w + 4.f, 3.4f, 4.2f, 7.f), 1.5f);',
           'd = smin(d, smax(o - 2.4f, w - 1.5f, 2.f), 2.5f); d = smax(d, -o, 2.0f); { F ca = elip(v + 6.5f, u + 5.f, w + 4.f, 3.4f, 4.2f, 7.f); d = smax(d, -ca, 1.5f); o = smin(o, ca, 1.5f); }', falta=False)

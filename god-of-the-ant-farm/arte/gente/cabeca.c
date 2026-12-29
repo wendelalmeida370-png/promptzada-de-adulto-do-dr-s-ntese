@@ -227,8 +227,9 @@ static F labios(F x, F y, F z, F *vinco) {   /* vinco: how far across the line o
   *vinco = 1e3f; if (z < 45) return 0; F X = fabsf(x), W = P(boca_l) + (x > 0 ? P(boca_torta) : -P(boca_torta)), t = ab_(x, 2.2f) / W, m = sst(45, 62, z); if (t > 1.5f) return 0;
   F ys = tb(T_boca_meio, t) + P(boca_y) + (x > 0 ? 1 : -1) * P(boca_sobe) * t, yu = tb(T_boca_cima, t) + P(boca_y), yl = tb(T_boca_baixo, t) + P(boca_y), v, s, r = 0;
   /* two rolls that meet at one height: each turns in only in its last millimetre */
-  F ru, rl; { v = (y - ys) / mx(yu - ys, .9f); F lo = mx(P(nariz_sub_y) - yu, 4); s = v < 1 ? v : 1 + (y - yu) / lo; ru = tb(T_labio_cima, mx(s, 0)) * tb(T_boca_vc, t); }
-  { v = (ys - y) / mx(ys - yl, .9f); s = v < 1 ? v : 1 + (yl - y) / P(sulco_mento); rl = tb(T_labio_baixo, mx(s, 0)) * tb(T_boca_vb, t); }
+  F ru, rl, mole = .9f + P(boca_folga) * sst(.80f, 1.02f, t), a = .55f * P(boca_canto) * sst(.74f, .97f, t);   /* toward the corner each lip turns in less and less (a), over a pad that does not thin to a wire (mole) */
+  { F h = smax(yu - ys, mole, 1.2f), lo = mx(P(nariz_sub_y) - ys - h, 4); v = (y - ys) / h; s = v < 1 ? a + (1 - a) * v : 1 + (y - ys - h) / lo; ru = tb(T_labio_cima, mx(s, a)) * tb(T_boca_vc, t); }
+  { F h = smax(ys - yl, mole, 1.2f); v = (ys - y) / h; s = v < 1 ? a + (1 - a) * v : 1 + (ys - h - y) / P(sulco_mento); rl = tb(T_labio_baixo, mx(s, a)) * tb(T_boca_vb, t); }
   { F q = sst(-1.f, 1.f, y - ys); r = rl + (ru - rl) * q; }
   *vinco = y - ys;
   r += P(labio_fio) * expf(-(y - yu) * (y - yu) / 1.1f) * sst(1.f, .7f, t);
@@ -258,7 +259,7 @@ static F pele(F x, F y, F z, const F *o, int *mat, F *so) {   /* o: the point be
     F c1 = smin(cap(X, y, z, 14 + P(clav_mole), P(fossa_y) - 7, P(fossa_z) - 1 - P(clav_mole), 58, P(fossa_y) - 3, P(fossa_z) - 13, 7.f - .3f * P(clav_mole), 5.5f), cap(X, y, z, 58, P(fossa_y) - 3, P(fossa_z) - 13, 122, P(fossa_y) - 8, P(fossa_z) - 66, 5.5f, 1.f), 3); p = smin(p, c1, 9); d = smin(d, p, P(pescoco_junta)); }
   if (d < 14 && d > -14) d -= linhas(o[0], o[1], o[2]);
   /* the line of the mouth: one furrow drawn by one curve, soft enough at its rims for the net to follow (a cut with straight walls came out as a saw), that dies in the hollow of the corner */
-  if (vinco < 20 && vinco > -20 && d < 8 && d > -8) { F W = P(boca_l) + lado * P(boca_torta), t = X / W, q = vinco / .6f; d += P(boca_fundo) * sst(1.0f, .68f, t) * expf(-(sqrtf(q * q + .09f) - .3f) * (.45f + fabsf(q))); }
+  if (vinco < 20 && vinco > -20 && d < 8 && d > -8) { F W = P(boca_l) + lado * P(boca_torta), t = X / W, q = vinco / .6f; d += P(boca_fundo) * sst(P(boca_fim), P(boca_fim) - .32f, t) * expf(-(sqrtf(q * q + .09f) - .3f) * (.45f + fabsf(q))); }
   /* a woman's brow: the bone's edge raised by half a millimetre that has no edge of its own, and on it hairs of two tenths that run along the arch */
   if (P(sobr_h) > 0 && X > 6 && X < 60 && y > 2 && y < 36 && z > 40 && d < 8 && d > -8) { F xx = X + (lado > 0 ? 0 : .7f), t = (xx - 9) / 46, o = (y - tb(T_sobr_y, xx) - lado * .5f) / tb(T_sobr_m, xx), env = expf(-1.6f * o * o) * sst(-.02f, .16f, t) * sst(1.02f, .66f, t);
     F fio = (y - tb(T_sobr_a, xx) + .5f * grao(.12f * x, .2f * y, 3)) * 4.4f + 1.3f * grao(.35f * x, .35f * y, 9); d -= P(sobr_h) * env * (1 + .15f * sinf(fio) * cl(.62f + 1.1f * grao(.22f * x + 3, .8f * y, 5), .1f, 1)); }
