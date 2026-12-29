@@ -935,6 +935,17 @@
     if (a.father && (a.father === b.id || a.father === b.father)) return true;
     if (b.mother === a.id || b.father === a.id) return true;
     if ((a.tutor && a.tutor === b.id) || (b.tutor && b.tutor === a.id)) return true; // (who raised the other: 22b D-632)
+    return overOne(a, b) || overOne(b, a);
+  }
+  // (b a parent, or a brother or sister, of one of a's parents: the grandparents and the grandchildren, the aunts, the uncles, the nieces
+  // and the nephews — by the one between, alive or dead (G.person: the parents of the living and theirs are never forgotten). The world
+  // had wed a ruler to her sister's son, L-3551. Cousins may: two between)
+  function overOne(a, b) {
+    for (let k = 0; k < 2; k++) {
+      const id = k ? a.father : a.mother; const p = id ? G.person(id) : null; if (!p) continue;
+      if (p.mother && (p.mother === b.id || p.mother === b.mother)) return true;
+      if (p.father && (p.father === b.id || p.father === b.father)) return true;
+    }
     return false;
   }
   // ------------------------------ the couple's door (22b, D-565) ------------------------------

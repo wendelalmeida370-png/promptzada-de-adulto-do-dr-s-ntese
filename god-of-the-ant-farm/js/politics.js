@@ -955,7 +955,7 @@
     const single = (ruler, f) => (ruler.kids || []).map(id => S.villagers.get(id)).filter(v => v && !v.partner && !v.captive && G.Vg.grown(v) && v.age <= 42 && G.Fac.idOfV(v) === f.id);
     const ka = single(ra, a), kb = single(rb, b);
     for (const x of ka) for (const y of kb) {
-      if (x.g === y.g || isKin(x, y)) continue;
+      if (x.g === y.g || isKin(x, y) || G.Vg.relatedClose(x, y)) continue; // (L-3551)
       const [stay, move, mf] = P.strength(a.id) >= P.strength(b.id) ? [x, y, a] : [y, x, b];
       // (the one who goes to live with the other people goes for good: only one the town can send — never the god's body, one
       // in the cell, a soldier, an envoy: G.Vg.canSend, L-440)
@@ -1048,7 +1048,7 @@
     if (!S.milestones.firstTrade) G.Village.milestone('firstTrade', 'Comércio', `${a.name} e ${b.name} começaram a negociar.`, 'trade');
     // love across borders
     if (!v.partner && G.Vg.grown(v) && v.age <= 45 && G.R() < 0.3) {
-      let o = null; for (const x of S.villagers.values()) if (x.set === G.Fac.capitalOf(b.id)?.id && !x.partner && !x.captive && x.g !== v.g && G.Vg.grown(x) && x.age <= 45 && Math.abs(x.age - v.age) < 14 && x.id !== b.leader && !isKin(x, v)) { o = x; break; }
+      let o = null; for (const x of S.villagers.values()) if (x.set === G.Fac.capitalOf(b.id)?.id && !x.partner && !x.captive && x.g !== v.g && G.Vg.grown(x) && x.age <= 45 && Math.abs(x.age - v.age) < 14 && x.id !== b.leader && !isKin(x, v) && !G.Vg.relatedClose(x, v)) { o = x; break; }
       if (o) {
         if (v.carry) G.Vg.toStore(v, b.id, 'caravana');
         G.Vg.pair(v, o, 'fronteira'); v.set = o.set; v.home = 0;
