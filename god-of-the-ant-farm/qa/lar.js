@@ -708,7 +708,10 @@ if (want('l12c')) {
   }
   if (pr) {
     const { a, b, p } = pr;
-    const hold = () => { for (const o of S.villagers.values()) if (o !== a && o !== b && !e.crew.includes(o.id) && !G.Expe.memberOf(o.id) && !isBody(o) && G.dist(o.x, o.y, e.port[0], e.port[1]) < 60 && !(o.task && o.task.type === 'idle' && o.task.pri === 2.5)) G.Vg.setTask(o, { type: 'idle', wait: 30, pri: 2.5 }); };
+    // (and no beast people dread near the quay: in the «cidade» whose houses are laid by the account of the door a wolf came down to it as the control
+    // began, and Liv, the widow, ran from it — a flight weighs 5 —: «NÃO DESCEU», T-2748)
+    const semFeras = () => { for (const q of [...S.animals.values()]) if (G.Vg.dread(q) > 0 && G.dist(q.x, q.y, e.port[0], e.port[1]) < 60) G.Animals.remove(q); };
+    const hold = () => { semFeras(); for (const o of S.villagers.values()) if (o !== a && o !== b && !e.crew.includes(o.id) && !G.Expe.memberOf(o.id) && !isBody(o) && G.dist(o.x, o.y, e.port[0], e.port[1]) < 60 && !(o.task && o.task.type === 'idle' && o.task.pri === 2.5)) G.Vg.setTask(o, { type: 'idle', wait: 30, pri: 2.5 }); };
     const gather = () => { e.st = 'reunir'; e.bye = 0; e.t = 0; for (let i = 0; i < 30 && !e.bye; i++) { hold(); G.debug.step(0.1); } return !!e.bye; };
     const bye = k => !!(k.task && k.task.type === 'adeus' && k.task.exp === e.id);
     // the day at home, by the test's hand: a fever, and the partner's death
