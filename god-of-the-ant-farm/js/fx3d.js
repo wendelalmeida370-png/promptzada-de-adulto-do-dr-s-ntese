@@ -343,9 +343,7 @@
           float gap = 1.0 - smoothstep(0.0, 0.34, k.y + (k2.y - 0.3) * 0.22); float top = smoothstep(0.62, 0.98, k.z + (b - 0.5) * 0.7);
           float h = clamp(gap * 1.15 * hot + top * hot * 0.75, 0.0, 1.0);
           vec3 c = mix(vec3(0.016, 0.012, 0.011), vec3(0.075, 0.068, 0.064), n * (0.35 + r * 0.65));
-          // (a home's few coals are red, never white: no basin of State, no bellows — vS past two)
-          float lar = step(1.5, vS);
-          c += (vec3(1.0, 0.16, 0.02) * h * 1.3 + vec3(1.0, 0.5, 0.12) * h * h * (1.5 - 0.75 * lar) + vec3(1.0, 0.85, 0.5) * pow(h, 6.0) * 1.2 * (1.0 - lar)) * uFk;
+          c += (vec3(1.0, 0.16, 0.02) * h * 1.3 + vec3(1.0, 0.5, 0.12) * h * h * 1.5 + vec3(1.0, 0.85, 0.5) * pow(h, 6.0) * 1.2) * uFk;
           c = mix(c, uFogC, vFog * 0.6);
           gl_FragColor = vec4(c, 1.0);
           #include <tonemapping_fragment>
@@ -357,7 +355,7 @@
   function corpo(X, Y, Z, lt, seed) { if (!G.Fogo3D) return false; const c = R3.camera().position, d = Math.hypot(c.x - X, c.y - Y, c.z - Z); return G.Fogo3D.poe(X, Y, Z, lt, seed, G.clamp(1.15 - d / 34, 0.38, 1)); }
   // (the coals alone: of a wide fire, and of a bowl with a small flame over them — L-2349b)
   function brasas(X, Y, Z, lt, seed) {
-    if (embN < MAXB) { M.a.makeRotationY(lt.ry); if (lt.sobe) M.a.multiply(M.b.makeRotationX(lt.sobe)); M.a.scale(M.v.set(lt.w, 1, lt.d)); M.a.setPosition(X, Y, Z); ember.setMatrixAt(embN, M.a); eBed[embN * 4] = lt.w; eBed[embN * 4 + 1] = lt.d; eBed[embN * 4 + 2] = lt.r > 0 ? 1 : 0; eBed[embN * 4 + 3] = G.hash(seed * 3 + 1) + (lt.casa ? 2 : 0); embN++; }
+    if (embN < MAXB) { M.a.makeRotationY(lt.ry); if (lt.sobe) M.a.multiply(M.b.makeRotationX(lt.sobe)); M.a.scale(M.v.set(lt.w, 1, lt.d)); M.a.setPosition(X, Y, Z); ember.setMatrixAt(embN, M.a); eBed[embN * 4] = lt.w; eBed[embN * 4 + 1] = lt.d; eBed[embN * 4 + 2] = lt.r > 0 ? 1 : 0; eBed[embN * 4 + 3] = G.hash(seed * 3 + 1); embN++; }
   }
   function leito(n, X, Y, Z, lt, seed, t) {
     brasas(X, Y, Z, lt, seed);
