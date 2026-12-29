@@ -297,9 +297,16 @@ def faz_pagina(pasta, h=.0034, tmp=None, pele=18450, olho=(40, 12)):
     b = junta(pag, C.globos(M, 24), pelos, w, r2, f2, cham, o2, 4); b['fita'] = np.concatenate([q['fita'] for q in pelos]).astype(F32); assert len(b['f']) <= 30000, len(b['f']); np.savez_compressed(os.path.join(pasta, 'cavalo-pagina.npz'), **b); escreve_pagina(pasta, b); fala('the page\'s model: %d points, %d triangles' % (len(b['v']), len(b['f']))); import relevo; relevo.faz(pasta, tmp, h=h)
 
 
+def _deita(g):
+    """A page's strand is made as a roof of two slopes, and goes as a flat ribbon, half as high, lit across as the round lock it stands for: without its ridge it can bend at twice as many places for the same triangles."""
+    x, f = g['fita'][:, 0], g['f']; meio = (np.abs(x) < .05) & (g['fita'][:, 3] > 0); p = np.flatnonzero(meio); v, n = g['v'].copy(), g['n'].copy(); sobe = (v[p] - (v[p - 1] + v[p + 1]) / 2) / 2
+    for e in (p - 1, p + 1): v[e] += sobe; n[e] = nrm(1.8 * n[e] - .8 * n[p])
+    a = f[meio[f[:, 1]]]; f = np.concatenate([f[~meio[f].any(1)], np.stack([a[:, 0], a[:, 1] + 1, a[:, 2] + 1, a[:, 3]], 1)]); j = np.cumsum(~meio) - 1; g = {k: (a if k == 'f' else a[~meio]) for k, a in dict(g, v=v, n=n).items()}; g['f'] = j[f]; return g
+
+
 def pelos_da_pagina(c, M):
-    """The page's hair: few and broad ribbons. Those that share an edge (the roof of the mane) are lit there as one."""
-    pelos = [C.de_pelo(q) for q in C.pelos(c, M, m=4, so=7, q=3)]
+    """The page's hair: few and broad ribbons. Those that share an edge (the two roofs, the mane's and the forelock's) are lit there as one."""
+    pelos = [_deita(C.de_pelo(q)) for q in C.pelos(c, M, m=4, so=13, q=3)]
     for q in pelos: j = np.unique(np.round(q['v'] * 1e7).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); n = np.zeros((j.max() + 1, 3)); np.add.at(n, j, q['n']); a = np.bincount(j)[j] > 1; q['n'][a] = nrm(n[j[a]])
     return pelos
 

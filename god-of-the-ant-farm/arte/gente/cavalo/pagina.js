@@ -52,19 +52,24 @@
   }
   function gira(M, de, para, e) { const x = de[e], y = de[e + 1], z = de[e + 2], a = M[0] * x + M[1] * y + M[2] * z, b = M[3] * x + M[4] * y + M[5] * z, c = M[6] * x + M[7] * y + M[8] * z, s = 1 / (sqrt(a * a + b * b + c * c) || 1); para[e] = a * s; para[e + 1] = b * s; para[e + 2] = c * s; }
 
-  /** GLSL (ES 3.00, or 1.00 with the derivatives): the hairs of a ribbon. q: m.fita. Returns how much of the pixel is hair (it goes to the alpha, with alpha to coverage: no sorting, no blending; on a screen without antialiasing, cut it at a half), a number that is that hair's own (its tone, how its light runs) and where across it the pixel is, -1 to 1 (its roundness). They stand close at the root, part as they go down, and no two end at the same place; where many fit in a pixel, only their share is told. */
+  /** GLSL (ES 3.00, or 1.00 with the derivatives): the hairs of a ribbon. q: m.fita. Returns how much of the pixel is hair (it goes to the alpha, with alpha to coverage: no sorting, no blending; on a screen without antialiasing, cut it at a half), a number that is that hair's own (its tone, how its light runs) and where across it the pixel is, -1 to 1 (its roundness). They stand close at the root, part as they go down, and no two end at the same place; where many fit in a pixel, only their share is told; and from near each is seen to be two, or four. Those at a lock's two sides are finer and end sooner: no lock has a cut side (the sheets of ribbons side by side, over the crest and between the ears, keep to the middle of x: they are not thinned at every edge). */
   const FIO = `
-vec3 fiosDaFita(vec4 q) {
-  if (q.w < .004) return vec3(1., .5, 0.);
-  float n = clamp(floor(q.w * 40. + .5), 5., 26.);
-  float a = (q.x + .045 * sin(q.y * 8. + q.z * 44.) * q.y) * n;
+vec3 umaRisca(vec4 q, float a) {
   float h = fract(sin(floor(a) * 12.9898 + floor(q.z * 255. + .5) * 78.233) * 43758.5453);
   float x = fract(a) * 2. - 1.;
-  float fim = .55 + .45 * sqrt(h);
-  float larg = mix(1.3, .62, smoothstep(.10, .70, q.y)) * (1. - smoothstep(fim - .25, fim, q.y));
+  float b = smoothstep(.55, 1., abs(q.x * 2. - 1.));
+  float fim = .55 + .45 * sqrt(h) - .28 * b;
+  float larg = mix(1.3, .62, smoothstep(.10, .70, q.y)) * (1. - .4 * b) * (1. - smoothstep(fim - .25, fim, q.y));
   float w = max(fwidth(a), 1e-4);
   float c = smoothstep(larg + w, larg - w, abs(x));
   return vec3(mix(c, min(larg, 1.), smoothstep(.5, 1.5, w)), h, x);
+}
+vec3 fiosDaFita(vec4 q) {
+  if (q.w < .004) return vec3(1., .5, 0.);
+  float a = (q.x + .045 * sin(q.y * 8. + q.z * 44.) * q.y) * clamp(floor(q.w * 40. + .5), 5., 26.);
+  float e = clamp(log2(.36 / max(fwidth(a), 1e-4)), 0., 2.);
+  float k = exp2(floor(e));
+  return mix(umaRisca(q, a * k), umaRisca(q, a * k * 2.), smoothstep(0., 1., fract(e)));
 }
 `;
 
