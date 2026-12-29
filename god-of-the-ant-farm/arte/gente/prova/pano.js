@@ -6,15 +6,15 @@
   const GP = window.__GP;
   // cor: the wool (linear); palida: where the sun and the wash took it; fundo: what the light becomes in a fold; pelo: the loose hair against the light; linha: the thread it is sewn with; pinta: how much of the weave is left from afar
   const COR = {
-    pai: { cor: [0.500, 0.405, 0.300], palida: [0.63, 0.54, 0.43], fundo: [1.0, 0.80, 0.62], pelo: [0.66, 0.56, 0.44], fio: 0.85, pinta: 0.22, linha: [0.70, 0.60, 0.46], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [-0.140, 0.110, 0.014, 0.011] },
-    filha: { cor: [0.200, 0.050, 0.040], palida: [0.37, 0.175, 0.14], fundo: [1.0, 0.60, 0.52], pelo: [0.60, 0.36, 0.30], fio: 0.8, pinta: 0.24, linha: [0.33, 0.092, 0.070], corda: [0.42, 0.33, 0.22], gasto: 0.35, cerzido: [9, 9, 1, 1] },
+    pai: { cor: [0.580, 0.470, 0.360], palida: [0.70, 0.60, 0.49], fundo: [1.0, 0.80, 0.62], pelo: [0.66, 0.56, 0.44], fio: 0.85, pinta: 0.22, linha: [0.70, 0.60, 0.46], corda: [0.30, 0.215, 0.125], gasto: 1.0, cerzido: [-0.140, 0.110, 0.014, 0.011] },
+    filha: { cor: [0.215, 0.054, 0.043], palida: [0.37, 0.175, 0.14], fundo: [1.0, 0.60, 0.52], pelo: [0.60, 0.36, 0.30], fio: 0.8, pinta: 0.24, linha: [0.33, 0.092, 0.070], corda: [0.42, 0.33, 0.22], gasto: 0.35, cerzido: [9, 9, 1, 1] },
   };
   const PARS = `
-varying vec2 vCu; varying vec2 vCm; varying vec2 vBo; uniform sampler2D pnRel; uniform sampler2D pnTom; uniform sampler2D pnFio; uniform sampler2D pnBar; uniform mat3 normalMatrix;
+varying vec2 vCu; varying vec2 vCm; varying vec2 vBo; varying float vGi; uniform sampler2D pnRel; uniform sampler2D pnTom; uniform sampler2D pnFio; uniform sampler2D pnBar; uniform mat3 normalMatrix;
 uniform vec4 pnA; uniform vec4 pnB; uniform vec4 pnC; uniform vec4 pnD; uniform vec3 pnCor; uniform vec3 pnPal; uniform vec3 pnFun; uniform vec3 pnPel; uniform vec3 pnLin; uniform vec3 pnCrd;
 // vCu: the place on the picture; vCm: on the pattern, in metres (across from the middle, down from the shoulder); vBo: 0 the cloth, 1 its rolled edge, 2 the cord — and the sheet, 0 the front, 1 the back
 // pnA: half the width of the cloth, its length, half the neck's slit, the depth of a sleeve; pnB: the side of the square of thread, how deep the thread, how wide a thread, the speckle from afar
-// pnC: the border's height and the length of its drawing (0: none), how worn; pnD: the darn
+// pnC: the border's height and the length of its drawing (0: none), how worn, how far the net is (between two folds a net of few triangles shows a sliver of what lies behind: from afar it is wool like the rest, not a black tear); pnD: the darn
 float pnAO; vec3 pnTon; vec2 pnInc; float pnOrla; float pnFora; vec3 pnN0;
 float pnH( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 - 2.0 * f ); return mix( pnH( vec2( i, 3.0 ) ), pnH( vec2( i + 1.0, 3.0 ) ), f ); }
@@ -24,7 +24,7 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 	// (the halo of the nap where a fold turns away within a point or two of the picture is a row of light dots, a seam that is not there: it stays where the picture can hold it)
 	pnOrla = 1.0 - smoothstep( 0.12, 0.55, length( fwidth( vNormal ) ) ); pnInc = vec2( 0.0 );
 	// (the inside of the cloth is seen only where the TRUE cloth is turned away from the eye: along the outline of a fold the light net hands over, here and there, a point of what goes round behind it, and it drew a dark dotted line round the whole tunic)
-	pnN0 = vBo.x < 0.5 ? normalize( normalMatrix * ( texture2D( pnRel, vCu ).xyz * 2.0 - 1.0 ) ) : normalize( vNormal );
+	pnN0 = texture2D( pnRel, vCu ).xyz * 2.0 - 1.0; pnN0.xz = mat2( cos( vGi ), - sin( vGi ), sin( vGi ), cos( vGi ) ) * pnN0.xz; pnN0 = vBo.x < 0.5 ? normalize( normalMatrix * pnN0 ) : normalize( vNormal );
 	pnFora = gl_FrontFacing ? 1.0 : 1.0 - smoothstep( 0.24, 0.62, - dot( pnN0, normalize( vViewPosition ) ) );
 	if ( vBo.x > 1.5 ) {
 		// (the cord: three strands that turn round it, spun of undyed wool)
@@ -63,7 +63,7 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 		{ float gg = pnC.z * ( 1.0 - smoothstep( - 0.003, 0.008, d ) ) * ( 0.22 + 0.55 * pnR( s * 60.0 ) ) * step( - 0.0062, d ) * ( 1.0 - barra ); c = mix( c, pnPal * 1.05, clamp( gg, 0.0, 0.55 ) ); }
 		// (inside: the same cloth, and the light that comes in by the opening: a palm in, and it is gone. And what is turned in behind an edge is inside already)
 		if ( rolo > 0.5 ) pnAO = mix( max( pnAO, 0.45 ), 0.40, smoothstep( 0.0035, 0.0062, - d ) );
-		pnAO = mix( mix( 0.62, 0.10, smoothstep( 0.0, 0.085, d ) ), pnAO, pnFora );
+		pnAO = max( mix( mix( 0.62, 0.10, smoothstep( 0.0, 0.085, d ) ), pnAO, max( pnFora, pnC.w ) ), 0.42 * pnC.w );
 		pnTon = c * f2; pnInc = inc;
 	}
 	diffuseColor.rgb = pnTon;
@@ -94,16 +94,20 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
   // (it looks at the second shadow from a little off itself, the more the light skims it: its own triangles leave no scratch, and the folds' shade is the sky's, baked)
   const RECEBE = () => GP.recebe.map(([q, a, b]) => [q, a, b.replace('gpManda( gxWP, gxNW, directLight.direction )', 'mix( 1.0, gpManda( gxWP + gxNW * mix( 0.014, 0.003, smoothstep( 0.1, 0.8, dot( normal, directLight.direction ) ) ), gxNW, directLight.direction ), 1.0 - 0.45 * smoothstep( 0.3, 0.8, pnAO ) )')]);
   // how it moves: the breath (the chest out and up by a few millimetres), and a small turn of the shoulders (whole above the breast, nothing at the cord; what hangs under the cord does not turn)
-  const MOVE = `
+  const GIRA = `
+vec3 pnQ = ( position - vec3( 0.0, 1.36, 0.06 ) ) / vec3( 0.20, 0.17, 0.16 ); transformed += vec3( 0.0, 0.35, 1.0 ) * pnSop * exp( - dot( pnQ, pnQ ) );
+float pnA0 = pnOmb * smoothstep( pnCin, pnCin + 0.24, position.y ) * ( 1.0 - gpPeso.z ); mat2 pnG = mat2( cos( pnA0 ), - sin( pnA0 ), sin( pnA0 ), cos( pnA0 ) ); transformed.xz = pnG * transformed.xz;
+`, MOVE = `
 vCu = uv; vCm = pnPt.xy; vBo = gpBo;
-{ vec3 q = ( position - vec3( 0.0, 1.36, 0.06 ) ) / vec3( 0.20, 0.17, 0.16 ); transformed += vec3( 0.0, 0.35, 1.0 ) * pnSop * exp( - dot( q, q ) ); float a = pnOmb * smoothstep( pnCin, pnCin + 0.24, position.y ) * ( 1.0 - gpPeso.z ), ca = cos( a ), sa = sin( a ); transformed.xz = vec2( ca * transformed.x + sa * transformed.z, ca * transformed.z - sa * transformed.x ); }
-`;
+${GIRA}
+vGi = pnA0; vNormal = normalize( normalMatrix * vec3( pnG * objectNormal.xz, objectNormal.y ).xzy );
+`, GIRO = 'attribute vec3 gpPeso;\nuniform float pnSop;\nuniform float pnOmb;\nuniform float pnCin;\n';
   function material(c, d) {
     const X = c.THREE, k = COR[c.quem], v3 = a => ({ value: new X.Vector3(...a) }), v4 = (...a) => ({ value: new X.Vector4(...a) }), aFig = d.barra ? GP.imagem(d.barra, { cor: 1, repete: 1 }) : new X.DataTexture(new Uint8Array([90, 40, 30, 255]), 1, 1); if (!d.barra) aFig.needsUpdate = true;
     const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, side: X.DoubleSide }), fio = c.quem === 'pai' ? 0.00125 : 0.00085;
-    const U = { pnRel: { value: GP.imagem(d.relevo, { aniso: 8 }) }, pnTom: { value: GP.imagem(d.tom, {}) }, pnFio: { value: GP.imagem(d.trama, { repete: 1, aniso: 8 }) }, pnBar: { value: aFig }, pnA: v4(d.larg / 2, d.desce, d.fenda, d.manga), pnB: v4(d.tramaMM / 1000, k.fio, fio, k.pinta), pnC: v4(d.barra ? d.barraMM[0] / 1000 : 0, d.barra ? d.barraMM[1] / 1000 : 1, k.gasto, 0), pnD: v4(...k.cerzido), pnCor: v3(k.cor), pnPal: v3(k.palida), pnFun: v3(k.fundo), pnPel: v3(k.pelo), pnLin: v3(k.linha), pnCrd: v3(k.corda), pnSop: { value: 0 }, pnOmb: { value: 0 }, pnCin: { value: d.cinto || 1.05 } }; m.userData.U = U;
+    const U = { pnRel: { value: GP.imagem(d.relevo, { aniso: 8 }) }, pnTom: { value: GP.imagem(d.tom, {}) }, pnFio: { value: GP.imagem(d.trama, { repete: 1, aniso: 8 }) }, pnBar: { value: aFig }, pnA: v4(d.larg / 2, d.desce, d.fenda, d.manga), pnB: v4(d.tramaMM / 1000, k.fio, fio, k.pinta), pnC: v4(d.barra ? d.barraMM[0] / 1000 : 0, d.barra ? d.barraMM[1] / 1000 : 1, k.gasto, [0, 0.35, 1][c.nivel || 0]), pnD: v4(...k.cerzido), pnCor: v3(k.cor), pnPal: v3(k.palida), pnFun: v3(k.fundo), pnPel: v3(k.pelo), pnLin: v3(k.linha), pnCrd: v3(k.corda), pnSop: { value: 0 }, pnOmb: { value: 0 }, pnCin: { value: d.cinto || 1.05 } }; m.userData.U = U;
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, U); GP.remenda(sh, [
-      ['v', '#include <common>', '#include <common>\nattribute vec2 gpBo;\nattribute vec2 pnPt;\nattribute vec3 gpPeso;\nuniform float pnSop;\nuniform float pnOmb;\nuniform float pnCin;\nvarying vec2 vCu;\nvarying vec2 vCm;\nvarying vec2 vBo;'],
+      ['v', '#include <common>', '#include <common>\nattribute vec2 gpBo;\nattribute vec2 pnPt;\n' + GIRO + 'varying vec2 vCu;\nvarying vec2 vCm;\nvarying vec2 vBo;\nvarying float vGi;'],
       ['v', '#include <begin_vertex>', '#include <begin_vertex>\n' + MOVE],
       ['f', '#include <common>', '#include <common>\n' + PARS],
       ['f', '#include <map_fragment>', MAPA],
@@ -132,11 +136,12 @@ vCu = uv; vCm = pnPt.xy; vBo = gpBo;
       for (let i = 0; i < n; i++) { const f = b[i] & 1, s = f ? -1 : 1; bo[i * 2] = b[i] >> 1; bo[i * 2 + 1] = f; pt[i * 2] = s * (uv[i * 2] * d.lados[0] - d.o[f * 2]) / d.S; pt[i * 2 + 1] = s * (uv[i * 2 + 1] * d.lados[1] - d.o[f * 2 + 1]) / d.S; }
       const at = (nome, a, z, nz) => g.setAttribute(nome, new X.BufferAttribute(a, z, nz)); at('position', p, 3); at('normal', GP.abre(k.n, Int16Array), 3, true); at('uv', uv, 2); at('gpBo', bo, 2); at('pnPt', pt, 2); at('gpPeso', GP.abre(k.w), 3, true); g.setIndex(new X.BufferAttribute(GP.abre(k.i, Uint32Array), 1));
       const o = new X.Mesh(g, material(c, d)); o.name = 'pano'; if (!c.nivel) for (const m of c.grupo.children) if (/^(pele|bracos)$/.test(m.name)) m.geometry.setAttribute('gpLa', new X.BufferAttribute(encosto(m, p, g.index.array), 1));
+      const { pnSop, pnOmb, pnCin } = o.material.userData.U, G = { pnSop, pnOmb, pnCin };   // (its two shades turn and breathe with it)
       // (the shade it throws is thrown from seven millimetres inside: the light mesh is a little proud of the fine cloth here and there, and scratched itself with small dark triangles. Not the hem: what is turned in looks inwards,
       // and moved along its own way out it came up through the cloth — a black band an inch wide on the top of the shoulder)
-      const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; s.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 gpBo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nif ( gpBo.x < 0.5 || gpBo.x > 1.5 ) transformed -= normal * 0.0070;\n'); }; s.customProgramCacheKey = () => 'gp:pano-sombra'; o.userData.sombra = s;
+      const s = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); s.colorWrite = false; s.onBeforeCompile = sh => { Object.assign(sh.uniforms, G); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 gpBo;\n' + GIRO).replace('#include <begin_vertex>', '#include <begin_vertex>\nif ( gpBo.x < 0.5 || gpBo.x > 1.5 ) transformed -= normal * 0.0070;\n' + GIRA); }; s.customProgramCacheKey = () => 'gp:pano-sombra'; o.userData.sombra = s;
       // (and in the sun's own picture of the city, a palm to a point, it stands a hand and a half further from the sun than it is: the ground still has its shade, its folds are not cut by it)
-      const z = new X.MeshDepthMaterial({ depthPacking: X.RGBADepthPacking, side: X.DoubleSide }); z.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nif ( projectionMatrix[ 3 ][ 3 ] > 0.5 ) gl_Position.z += 0.15 * abs( projectionMatrix[ 2 ][ 2 ] );\n'); }; z.customProgramCacheKey = () => 'gp:pano-sol'; o.customDepthMaterial = z;
+      const z = new X.MeshDepthMaterial({ depthPacking: X.RGBADepthPacking, side: X.DoubleSide }); z.onBeforeCompile = sh => { Object.assign(sh.uniforms, G); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GIRO).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GIRA).replace('#include <project_vertex>', '#include <project_vertex>\nif ( projectionMatrix[ 3 ][ 3 ] > 0.5 ) gl_Position.z += 0.15 * abs( projectionMatrix[ 2 ][ 2 ] );\n'); }; z.customProgramCacheKey = () => 'gp:pano-sol'; o.customDepthMaterial = z;
       return o;
     },
     cada(c) { c.grupo.traverse(o => { if (o.name === 'pano') { const U = o.material.userData.U, v = c.vida || {}; U.pnSop.value = 0.0035 * (v.respira || 0); U.pnOmb.value = v.ombros || 0; } }); },

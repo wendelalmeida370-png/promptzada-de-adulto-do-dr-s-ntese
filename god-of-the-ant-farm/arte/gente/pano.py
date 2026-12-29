@@ -85,8 +85,8 @@ def manequim(quem):
 KN = ['h', 'grav', 'damp', 'est', 'comp', 'cis', 'dob', 'gap', 'mu', 'auto', 'muc', 'vmax', 'cinto_y', 'cinto_r', 'cinto_l', 'cinto_tilt', 'cinto_z', 'sela', 'cola', 'corda', 'chao', 'dens', 'colax']
 # larg: the whole width (the sleeves are its ends); corpo: half the width under the sleeves; manga: how deep the sleeve; cava: how far the underarm slants; desce: from the shoulder to the hem, before the cord takes its share
 PANO = dict(
-    pai=dict(semente=11, larg=1.25, corpo=.45, manga=.210, cava=.08, nesga=.065, desce=1.375, fenda=.200, meio=.114, dens=.33, dobra=1.5e-5, cinto=1.035, bojo=.085, corda=.0050, topo=1.55, frente=1.458, nuca=1.500, bainha=1.6),
-    filha=dict(semente=23, larg=1.20, corpo=.43, manga=.190, cava=.08, nesga=.065, desce=1.575, fenda=.170, avante=.012, meio=.106, dens=.24, dobra=7e-6, cinto=1.135, bojo=.070, corda=.0045, topo=1.56, frente=1.447, nuca=1.499, bainha=1.6))
+    pai=dict(semente=11, larg=1.25, corpo=.45, manga=.210, cava=.08, nesga=.065, desce=1.375, fenda=.200, meio=.114, dens=.33, dobra=1.5e-5, cinto=1.035, bojo=.085, corda=.0050, topo=1.55, frente=1.458, nuca=1.500, corte=((.064, .17, 2), (.027, .20, 1)), mescla=.036, bainha=1.6),
+    filha=dict(semente=23, larg=1.18, corpo=.43, manga=.200, cava=.08, nesga=.065, desce=1.575, fenda=.186, avante=.012, meio=.106, dens=.24, dobra=7e-6, cinto=1.135, bojo=.070, corda=.0045, topo=1.56, frente=1.447, nuca=1.499, corte=((.026, .186, 1), (.028, .186, 1)), bainha=1.6))
 # fenda: half the slit of the neck; meio: where its ends lie on the shoulder; frente, nuca: how low its edge may fall; franzido on the shoulder; dens: kg/m2; dobra: how stiff (N m); cinto: the height of the cord, bojo: how much cloth is drawn up over it, corda: how thick it is
 class Pano:
     def __init__(s, quem, **k):
@@ -244,6 +244,9 @@ class Cai(Pano):
         for l in (0, 1):
             q, S_ = s.gola_[l]; k = ax[c] / P['fenda'] * S_[-1]; t = np.stack([np.interp(k, S_, q[:, e]) for e in range(3)], 1); t[:, 0] *= np.sign(Xc[c]); ids.append(s.idx(l, 0, c)); alvo.append(t)
         ip = np.concatenate(ids); al = np.concatenate(alvo); return lambda u, x: (ip, np.concatenate([al, np.full((len(al), 1), w(u))], 1))
+    def quieta(s, w):
+        """What has fallen well is held where it is, while the hands are busy elsewhere: the neck, down to a palm below its edge."""
+        M, P = s.M, s.P; x0 = s.le().astype(float); m = (np.abs(M['X']) < P['fenda'] + .02) & (M['J'] < .105) & M['ok']; j, i = np.where(m); ip = np.concatenate([s.idx(l, j, i) for l in (0, 1)]); al = np.concatenate([x0[l][m] for l in (0, 1)]); f = np.tile(sst(.105, .070, M['J'][m]) * sst(P['fenda'] + .02, P['fenda'], np.abs(M['X'][m])), 2); return lambda u, x: (ip, np.concatenate([al, (w(u) * f)[:, None]], 1))
     def cintura(s, w):
         """The hands round the waist: the fullness is shared by the whole cord, not left at the two sides."""
         M, P = s.M, s.P; Xc = M['X'][0]; ax = np.abs(Xc); yc = P['cinto']; cx, cz = P.get('eixo', (-.008, 0)); on = [np.interp(np.arange(M['W']), np.linspace(0, M['W'] - 1, 14), s.nos[l]) for l in (0, 1)]
@@ -252,6 +255,17 @@ class Cai(Pano):
             for l in (0, 1):
                 y = np.where(M['ok'], x[l, ..., 1], 9); j = np.argmin(np.abs(y - yc), 0); i = np.where((np.abs(y[j, np.arange(M['W'])] - yc) < .03) & (ax < P['corpo'] + 1e-6))[0]; i = np.concatenate([i, i, i]); j = np.clip(np.concatenate([j[i[:len(i) // 3]] + k for k in (-1, 0, 1)]), 0, M['H'] - 1); q = x[l, j, i]; lado = 1 if l == 0 else -1; a1 = np.pi / 2 * np.clip(Xc[i] / P['corpo'] + on[l][i] * P.get('solto', .07), -1, 1)
                 a = np.arctan2(q[:, 0] - cx, (q[:, 2] - cz) * 1.25 * lado); b = a + np.clip(a1 - a, -.30, .30); rx = np.hypot(q[:, 0] - cx, (q[:, 2] - cz) * 1.25); fx, ff, fa = s.pregas[l]; d, _ = s.dist(q, True); quer = .0092 + .0046 * np.interp(Xc[i], fx, fa) * np.cos(np.interp(Xc[i], fx, ff)); rx = rx + np.clip(quer - d, -.02, .02) * sst(.03, .012, d - quer); ids.append(s.idx(l, j, i)); alvo.append(np.stack([cx + rx * np.sin(b), q[:, 1], cz + lado * rx * np.cos(b) / 1.25, np.full(len(i), w(u))], 1))
+            return np.concatenate(ids), np.concatenate(alvo)
+        return f
+    def mangas(s, w):
+        """The hand that draws the sleeves down by the arm: their upper line, that stood off it like the eaves of a roof, is laid on it, and the width goes into folds before and behind."""
+        M = s.M; Xc = M['X'][0]
+        def f(u, x):
+            ids, alvo = [], []
+            for l, sg in ((0, -1), (1, 1)):
+                S0, E = [np.array(k, float) for k in s.C['braco'][l][:2]]; L_ = np.linalg.norm(E - S0); d = (E - S0) / L_; n = np.array([sg, 0, 0.]) - d * sg * d[0]; n /= np.linalg.norm(n); i = np.where(Xc * sg > .28)[0]; t = (x[0, 0, i] - S0) @ d; k = (t > .30 * L_) & (t < 1.1 * L_); i, t = i[k], t[k]
+                if len(i) < 2: continue
+                r = np.linspace(.015, .125, 56); a = S0 + d * t[:, None]; D, _ = s.dist((a[:, None] + n * r[None, :, None]).reshape(-1, 3)); m = D.reshape(len(i), -1) > .0070; r = r[np.where(m.any(1), m.argmax(1), 0)]; q = a + n * r[:, None]; p = np.concatenate([q, np.where(m.any(1), w(u) * np.clip((t / L_ - .30) / .2, 0, 1), 0)[:, None]], 1); ids += [s.idx(0, 0, i), s.idx(1, 0, i)]; alvo += [p, p]
             return np.concatenate(ids), np.concatenate(alvo)
         return f
     def passa(s, voltas=40):
@@ -273,7 +287,10 @@ class Cai(Pano):
         s.fase('aperta', .60, lambda u: dict(ci, cinto_r=.15 + (rc - .15) * S(u), mu=.2), maos=[s.cintura(lambda u: .06 * min(1, 4 * u) + .20 * S(np.clip(2 * u - 1, 0, 1))), s.ombros(lambda u: g, .04), s.gola(lambda u: .06)]); ci.update(cinto_r=rc, sela=1, corda=P['corda'])
         s.fase('puxa', .45, dict(ci, cola=P['bojo'] / .45, colax=P.get('lado', 0), mu=.35), maos=[s.ombros(lambda u: g, .04), s.gola(lambda u: .05)]); s.fase('fim', .6, dict(ci, damp=4, chao=0.), maos=[s.ombros(lambda u: g, .04), s.gola(lambda u: .05 * (1 - .8 * u))])
         if mais: s.fina(); s.fase('fino', .3, dict(ci, damp=5, chao=0.), maos=[s.ombros(lambda u: g, .04), s.gola(lambda u: .01)])
-        s.passa(); return s.le()
+        s.passa(); s.punho(); return s.le()
+    def punho(s):
+        """The last hand: the sleeves laid by the arm, let go, and the iron once more."""
+        P = s.P; ci = dict(cinto_y=P['cinto'], cinto_l=.010, cinto_r=P.get('rc', .012), sela=1, corda=P['corda'], chao=0.); g = P.get('segura', .25); m = [s.ombros(lambda u: g, .04), s.quieta(lambda u: .05)]; s.fase('mangas', .30, dict(ci, damp=3), maos=m + [s.mangas(lambda u: .05 * S(min(1, 2 * u)))]); s.fase('solta', .20, dict(ci, damp=5), maos=m + [s.mangas(lambda u: .05 * (1 - .75 * S(u)))]); s.passa()   # (the shoulders and the neck are held meanwhile: the weight of the sleeves drew a deep neck into a straight one. And the line of the sleeve is not let go altogether: wool that a hand has smoothed keeps the fold it was given, and this cloth, that knows no such thing, would stand off the arm again)
 
 # ------------------------------------------------------------------ the finish ------------------------------------------------------------------
 LX, LY, MARG = 1536, 1088, 12
@@ -306,8 +323,9 @@ def trama(n, mm, r, torto=.16, grosso=.20, pelos=700, N=1024):
     pe = ndi.gaussian_filter(np.asarray(im), .6, mode='wrap'); H = ndi.gaussian_filter(H, .8, mode='wrap') + .16 * pe; T = T + 1.4 * pe
     alt = H * mm; gx = 1.3 * np.tanh(1 / 1.3 * (np.roll(alt, -1, 1) - np.roll(alt, 1, 1)) / (2 * n * mm / N)); gy = 1.3 * np.tanh(1 / 1.3 * (np.roll(alt, -1, 0) - np.roll(alt, 1, 0)) / (2 * n * mm / N)); return gx, gy, H, T
 def tramas(q):
-    r = np.random.default_rng(PANO[q]['semente'] + 40); n, mm, torto, grosso, pelos, mescla = (64, 1.25, .22, .26, 1100, .62) if q == 'pai' else (96, .85, .15, .17, 700, .20); gx, gy, H, T = trama(n, mm, r, torto, grosso, pelos)
-    l = 1 / np.sqrt(1 + gx * gx + gy * gy); T = np.tanh(T / T.std() * .7); Hn = (H - H.min()) / (H.max() - H.min()); cav = .62 + .55 * sst(.0, .85, Hn); tom = cav * (1 + .30 * mescla * T); tom = tom / tom.mean()
+    r = np.random.default_rng(PANO[q]['semente'] + 40); n, mm, torto, grosso, pelos, mescla, vao = (64, 1.25, .22, .26, 1100, .42, .74) if q == 'pai' else (96, .85, .15, .17, 700, .20, .62); gx, gy, H, T = trama(n, mm, r, torto, grosso, pelos)
+    l = 1 / np.sqrt(1 + gx * gx + gy * gy); T = np.tanh(T / T.std() * .7); Hn = (H - H.min()) / (H.max() - H.min()); cav = vao + (1.17 - vao) * sst(.0, .85, Hn);   # (vao: how dark it is between two threads: pale wool well trodden closes over itself, and dark gaps in it are a sack's)
+    tom = cav * (1 + .30 * mescla * T); tom = tom / tom.mean()
     d = dict(tramaMM=n * mm); fig = figura(np.stack([-gx * l * .5 + .5, -gy * l * .5 + .5, np.clip(tom * .5, 0, 1)], -1), 94)
     if q == 'filha':
         # (the border, woven on tablets: thread by thread, a row of lozenges between two pale cords, in the madder's deep bath, the wool undyed and a little weld)
@@ -336,9 +354,16 @@ def estende(v, ok, n=10):
         a = np.stack([ndi.uniform_filter(v[..., c] * k, 3) for c in range(v.shape[-1])], -1); b = ndi.uniform_filter(k, 3); m = (k < .5) & (b > 1e-6); v[m] = a[m] / b[m][:, None]; k[m] = 1
     return v
 
+def tesoura(x, M, P):
+    """The scissors, once it is on: a straight slit hangs with its edge turned in behind the first fold, or out over it; cut along the crest of that fold, before and behind, and the edge is the uppermost line all round. (corte: for each sheet how deep at the middle, how far to each side, how soon it dies. The rows below come up to fill the place, less and less, down to the knee: the drawing on the cloth needs to know nothing.)"""
+    x = x.copy(); y = x.copy(); ax = np.abs(M['X'][0]); J = M['J'][:, 0]
+    for l, (c, b, e) in enumerate(P.get('corte', ())):
+        for i in np.where(ax < b)[0]:
+            r = (J + c * (1 - (ax[i] / b) ** 2) ** e * np.clip(1 - J / .9, 0, 1)) / M['sp']; k = np.minimum(r.astype(int), len(J) - 2); t = (r - k)[:, None]; y[l, :, i] = x[l, k, i] * (1 - t) + x[l, k + 1, i] * t
+    return y
 class Veste:
     def __init__(s, quem, x, sp0, n, **k):
-        s.q = quem; s.p = Pano(quem, **k); s.P = s.p.P; s.M = s.p.M = s.p.corte(sp0, n); s.sp0, s.n = sp0, n; s.x = x.astype(np.float64); s.t0 = time.time(); M = s.M; s.F = Folha(M); s.p.braco(1, 1); s.p.braco(1, 1); s.p.poe_bracos(s.p.B, s.p.B)
+        s.q = quem; s.p = Pano(quem, **k); s.P = s.p.P; s.M = s.p.M = s.p.corte(sp0, n); s.sp0, s.n = sp0, n; s.x = tesoura(x.astype(np.float64), s.M, s.P); s.t0 = time.time(); M = s.M; s.F = Folha(M); s.p.braco(1, 1); s.p.braco(1, 1); s.p.poe_bracos(s.p.B, s.p.B)
         v, f, s.dono = junta(s.x, M); s.vj, s.fj = v, f; nn = normais_de(v, f); s.N = nn[s.dono].reshape(s.x.shape); s.N[:, ~M['ok']] = 0
         ok = np.stack([M['ok']] * 2); s.xe = np.stack([estende(s.x[l], M['ok']) for l in (0, 1)]); s.Ne = np.stack([estende(s.N[l], M['ok']) for l in (0, 1)])
     def fala(s, *a): print(f'  {s.q}:', *a, f'[{time.time() - s.t0:.0f} s]', flush=True)
@@ -353,8 +378,10 @@ class Veste:
         # (a point of a seam is two on the picture, one a sheet)
         ch = f + fl[:, None].astype(int) * len(V); u, inv = np.unique(ch, return_inverse=True); vi = u % len(V); l = u // len(V); return dict(v=v[vi].copy(), junto=vi, l=l, X=uv[vi, 0].astype(float), J=uv[vi, 1].astype(float), f=inv.reshape(-1, 3))
     def afasta(s, A, minimo, voltas=14):
-        """Between two points of a light net the cloth is a straight line, and a shoulder is round: what cuts into the body is moved out of it, sewn points together."""
-        g = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1 / 3, 1 / 3, 1 / 3], [.67, .165, .165], [.165, .67, .165], [.165, .165, .67]]); n = A['junto'].max() + 1; m = s.le(s.Ne, A['l'], A['X'], A['J']) if False else None
+        """Between two points of a light net the cloth is a straight line, and a shoulder is round: what cuts into the body is moved out of it, sewn points together. (No further out than the true cloth is there: pressed between an arm and a hip it lies on itself in three layers, and the inner one, pushed, came out through the others.)"""
+        g = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1 / 3, 1 / 3, 1 / 3], [.67, .165, .165], [.165, .67, .165], [.165, .165, .67]]); n = A['junto'].max() + 1; f = A['f']; l = np.repeat(A['l'][f[:, 0]], len(g)); X, J = ((g @ A[k][f].T).T.ravel() for k in ('X', 'J')); q = np.zeros((len(X), 3))
+        for k in (0, 1): m = l == k; q[m] = s.le(s.xe, k, X[m], J[m])
+        minimo = np.minimum(minimo, s.p.dist(q)[0])
         for _ in range(voltas):
             P = np.einsum('gk,tkc->tgc', g, A['v'][A['f']]); d, gr = s.p.dist(P.reshape(-1, 3)); fal = np.maximum(minimo - d, 0); 
             if fal.max() < 1e-4: break
@@ -407,7 +434,7 @@ class Veste:
     # ---- all of a level
     def nivel(s, ni, alvo):
         P = s.P; cn = np.array([0, 1.36, .05])
-        def peso(v, X, J, l): perto = np.exp(-((v - cn) ** 2 / np.array([.26, .17, .22]) ** 2).sum(1)); cinto = np.exp(-((v[:, 1] - P['cinto']) / .07) ** 2) * (np.abs(X) < P['corpo']); return (1 + 2.2 * perto + .8 * cinto) * (1 - .35 * sst(.55, .25, v[:, 1])) * np.where(l == 1, .8, 1)
+        def peso(v, X, J, l): perto = np.exp(-((v - cn) ** 2 / np.array([.26, .17, .22]) ** 2).sum(1)); cinto = np.exp(-((v[:, 1] - P['cinto']) / .07) ** 2) * (np.abs(X) < P['corpo']); return (1 + 2.2 * perto + .8 * cinto) * (1 - .35 * sst(.55, .25, v[:, 1])) * np.where(l == 1, .8, 1) * np.where((ni == 0) & (J < .003) & (np.abs(X) < P['fenda']), 6., 1)   # (the edge of the neck is what is looked at beside a face: it may not go round in six straight pieces)
         A = s.malha(alvo, peso); pior = s.afasta(A, (.0040, .0050, .0060)[ni]); A['n'] = np.zeros((len(A['v']), 3))
         for l in (0, 1): m = A['l'] == l; A['n'][m] = nrm(s.le(s.Ne, l, A['X'][m], A['J'][m]))
         A['b'] = np.zeros(len(A['v']), int); A['u'] = np.zeros((len(A['v']), 2)); be, co = s.beira(A, ni), s.corda(ni); partes = [A] + be + co; base = 0; r = {k: [] for k in ('v', 'n', 'uv', 'b', 'w', 'f', 'l', 'X', 'J')}
@@ -443,7 +470,8 @@ class Veste:
     def pacote(s, pasta, alvos=(9150, 3640, 1480)):
         rel, tm = s.quadros(); F = s.F; P = s.P; d = dict(S=F.S, lados=[LX, LY], o=F.o.ravel().tolist(), larg=2 * F.M, corpo=F.C, desce=F.D, fenda=F.g, manga=F.jm, cinto=P['cinto'], relevo=figura(rel, 95), tom=figura(tm, 93), niveis=[]); s.saida = []
         for ni, alvo in enumerate(alvos):
-            A = s.nivel(ni, alvo); s.saida.append(A); lo, hi = A['v'].min(0), A['v'].max(0); b = np.where(A['b'] == 2, 4, A['b'] * 2 + A['l']); d['niveis'].append(dict(nv=len(A['v']), caixa=[float(k) for k in (*lo, *hi)], v=b64(np.round((A['v'] - lo) / (hi - lo) * 65535).astype('<u2')), n=b64(np.round(A['n'] * 32767).astype('<i2')), uv=b64(A['uv'].astype('<f4')), b=b64(b.astype(np.uint8)), w=b64(np.round(np.clip(A['w'], 0, 1) * 255).astype(np.uint8)), i=b64(A['f'].astype('<u4'))))
+            A = s.nivel(ni, alvo); demais = len(A['f']) - (14000, 5000, 1600)[ni]; A = s.nivel(ni, alvo - demais - 60) if demais > 0 else A; s.saida.append(A)   # (the edges of a tunic cost what they cost: the cloth pays)
+            lo, hi = A['v'].min(0), A['v'].max(0); b = np.where(A['b'] == 2, 4, A['b'] * 2 + A['l']); d['niveis'].append(dict(nv=len(A['v']), caixa=[float(k) for k in (*lo, *hi)], v=b64(np.round((A['v'] - lo) / (hi - lo) * 65535).astype('<u2')), n=b64(np.round(A['n'] * 32767).astype('<i2')), uv=b64(A['uv'].astype('<f4')), b=b64(b.astype(np.uint8)), w=b64(np.round(np.clip(A['w'], 0, 1) * 255).astype(np.uint8)), i=b64(A['f'].astype('<u4'))))
         k, w = tramas(s.q); d['trama'] = k; d.update(w); arq = os.path.join(pasta, f'pano-{s.q}.js'); t = f'window.__GP.pacote("pano:{s.q}", {json.dumps(d)});\n'; open(arq + '.novo', 'w').write(t); os.replace(arq + '.novo', arq); s.fala(f'{arq} {len(t) / 1048576:.1f} MiB'); s.medidas(pasta); return d
     def medidas(s, pasta):
         """For the other hands: where the cloth ends, where the cord runs (metres, the person's own frame), and its near net in clay — for who asks what it hides, or shades."""
