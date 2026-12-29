@@ -8,10 +8,12 @@ outra. A cor vem depois, pintada por máscaras. Nada é baixado, nada é copiado
 |---|---|
 | `forma.py` | a biblioteca de esculpir (numpy + Blender como módulo) |
 | `forno.py` (e `forno.c`) | o forno: o relevo, as sombras e as máscaras da escultura no modelo leve, com todos os fios da máquina |
+| `visto.py` | o que nenhum olho alcança sai da peça antes do pacote, e a figura fica quieta onde já não há face; e o que um olho veria do avesso fecha-se ou forra-se (a prova: `visto.py`) |
 | `atelie.py` | a máquina comum de todo povo: os conjuntos (`@feito`), o rascunho, a gravação guardada, o peso das figuras, o pacote, a linha de comando |
 | `tinta.py` | a `Tela`: as máscaras gravadas viram mármore, bronze, madeira, marfim, ouro, pano, tinta |
 | `ver.py` (e `ver.c`) | a olhada honesta, em segundos: dia, noite, de perto; a mesma conta de luz do jogo, sem navegador |
 | `pacote.py` | o pacote que o jogo lê (V1) |
+| `avesso.py` | os buracos que só o jogo mostra: cada modelo do pacote visto a toda a volta, e de onde se vê uma face do avesso |
 | `povos/grego.py` | o conjunto grego: só as peças dele — o molde das peças dos outros |
 
 A arte plana (molduras, frisos, mosaicos, pinturas) é outra oficina: `LEIA-desenho.md`.
@@ -76,6 +78,15 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 ## Armadilhas (todas já custaram uma gravação)
 
+- **Um buraco que só o jogo mostra:** `ver.folha` desenha os dois lados de uma face; o jogo, só o que está virado para o olho. `python arte/nobre/avesso.py POVO [modelo…]`
+  olha cada modelo do pacote a toda a volta, nos dois níveis, e diz que parte dele mostra uma face do avesso, e de onde. Na festa das primeiras
+  cidades havia-os de cinco feitios, e nenhuma folha os mostrava: a tira da beira de uma tábua recortada cosida ao contrário (a travessa do tear sem
+  tampo), as duas folhas de um pano viradas uma para a outra, a beira do assento, o tampo que não chegava à quina, a pilha de copinhos aberta entre um
+  bordo e o outro. Antes de entregar, nada acima de 0,3 % sem explicação (as costas de um relevo de parede são uma:
+  com `frente` no fim, olha-se só da frente, que é o que ele mostra).
+- **Uma estante funda não tem 7 cm para dar:** o rodapé, as lajes e as faixas de uma parede saem dela até 7 cm, e quem se encosta ao reboco tem-nos dentro das
+  prateleiras. A parede das mil taças precisa do fundo inteiro (duas linhas de copinhos): em vez de encolher por dentro, fica afastada (`afasta`, em
+  `classico_festa_mao.py`: a origem continua a do plano, as costas ficam a 6,5 cm, e a beira delas segue até à parede). Nenhuma folha o mostrava: foi a sala do jogo.
 - **Preto onde devia haver ouro:** a sombra (AO) saiu zero. Quase sempre a face da alta está do avesso (`m.normais()` aponta para dentro) ou é uma
   folha de um lado só vista por trás. Pano, pena e folha precisam de dois lados: `grosso(m, forma, espessura)`, `folha(…, esp=…)`.
 - **O modelo leve perde pedaços:** o `leve_de` estende uma pele de voxels, e a pele não segura uma forma aberta. Feche o pano (`veste(…, tampa=True)`).
@@ -88,10 +99,24 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   ponha-o ponta a ponta nas `vezes` — as quinas são outra peça (`volta(…, retas=…)`). Uma veia, uma mancha ou uma sombra que só está num deles vira escada: pinte-o sem veias.
 - **De longe o desenho some:** o `lods` corta triângulos e a dobra da figura vai junto. Uma peça de linhas compridas leva o seu nível de longe feito à mão, com
   pontos do próprio leve: `volta(…, tol=…)` e `Peca.de_longe(m)`.
+- **O que nenhum olho alcança também pesa:** a ponta de uma tábua dentro de outra, a barriga de um braço deitado na tampa, as costas de um colchão no junco. `visto.enxuga(d, SOBRE)`,
+  antes do `guarda`, tira essas faces dos dois níveis: a superfície propõe (nenhum raio dela sai da peça) e os olhos têm a última palavra (de umas centenas de lugares, de perto e de longe,
+  nenhum a encontrou). `SOBRE` diz em que é que uma peça se deita. No cofre das primeiras cidades foi um terço dos triângulos; na estante, um quinto; à vista não muda nada.
+- **Uma caixa sem um dos lados, um pano sem avesso:** o jogo só desenha a face que está virada para o olho, e a `ver.folha` desenha as duas — o buraco só se vê no jogo (as travessas do pé da arca, o lado
+  da cama ao pé do junco, a fresta da porta do armário). `visto.fecha(q)`, antes de fazer os níveis, devolve à tábua leve o lado que lhe tiraram, dobrado da vizinha e com a beira dela, sem assar outra vez; e o
+  `enxuga` forra do avesso as poucas faces de um pano que o olho do jogo encontra por trás — de toda a volta e em três rodas, a mais baixa rente ao chão, que debaixo de uma bainha só se olha de frente. O nível
+  de longe leva primeiro os buracos maiores, até ao que o `pacote.confere` lhe consente. Onde já há outra tábua nesse mesmo lugar a nova sai: duas no mesmo plano lutam, e a placa mostra ora uma, ora outra
+  (`visto.rentes`; o `enxuga` conta as que ficam a lutar). O que se deita numa coisa mede-se com ela por baixo (`SOBRE`).
+- **A faixa da parede atravessa a estante:** o que se encosta fica a meio centímetro da parede, e as lajes e as faixas de um salão saem dela até sete. O fundo de uma peça aberta (uma estante, um
+  oratório) fica a 7 cm das costas da peça, e a parede passa por trás. No rascunho não se vê: foi o estúdio, com a sala de verdade, que mostrou a espiral no meio do jardim do oratório.
 - **O ouro sai metade tinta:** o metal é 0 ou 1; uma figura de metal com metade do lado mistura os dois na borda (D-1214). O `atelie.py` guarda-o inteiro, no alfa da `o`; só a
   sombra e o polimento vão com metade do lado.
 - **Um corte escuro no meio de uma forma lisa:** a ilha do uv dobrou-se sobre si mesma e dois lugares da peça leem os mesmos pontos. O `decima` e o `abre`
   recortam sozinhos os triângulos que caem uns sobre os outros (`desdobra`, L-2610).
+- **Uma haste redonda (um cordão, uma borda, um braço) com a figura toda manchada:** a tira que fecha a seção lê a figura inteira ao contrário, e o forno grava-a por cima. A leve de
+  uma varredura fechada leva `varre(…, emenda=True)`: a tira tem o seu lugar (L-2689).
+- **Uma face com a cor da peça ao lado, ou lida da sua própria beira:** nenhum raio lhe chegou, e o ponto foi enchido com o vizinho do atlas. O forno diz quais são («sem raio: chifre 61 %»): a gaiola (`g=`)
+  não alcança a escultura — uma tábua grossa, um casco curvo com poucos lados —, ou a peça está aberta (T-2534).
 - **Um ponto claro entre o ouro e a tinta:** a tinta parava antes da borda do ouro, e a pedra aparecia no meio. A tinta passa por baixo: `T.sob(tinta, ouro)` (L-2611).
 - **Asa, folha e pena grossas ou rasgadas:** o `leve_de` não segura uma chapa fina. Desenhe a frente (`asa_plana` no `grego.py`) e corte-a pelo contorno das pontas (`recorte(…, verso=True)`).
 - **Nada de sorteio solto:** só `np.random.default_rng(semente)` (o `guard.js`, regra 708). A mesma receita dá o mesmo pacote.
@@ -164,8 +189,41 @@ Desta mão, para as outras: `laje` (um quarto de qualquer placa de cantos redond
 | `grifo` `grifo-esq` | o grifo deitado, sem asas, a crista de plumas, o colar de flores; um olha para +x, o outro para −x, com as mesmas figuras | 5,8 mil |
 | `moldura-gruta` | a rocha pintada em ondas, aberta por baixo (`anc.campo`) | 2,7 mil |
 
+O Estado e o aposento (`povos/classico_estado.py`, o terceiro arquivo do grupo «corte»): marcenaria de cipreste pintada de vermelho, creme e azul entre colunas vermelhas que
+afinam para o pé, com o mar e o jardim dos afrescos do salão nas faces. Tudo vazio, com as âncoras do que se põe em cada coisa; as medidas estão no `planos/vitrine-pecas.md` §5.
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `estante-arquivo` `tabletes-prateleira` `tabletes` | o herói do gabinete: entre quatro colunas, nove vãos inclinados para as tabuinhas, os três cestos de junco com o seu selo de barro, a crista de ondas; as tabuinhas de um vão; as que estão numa mesa, na sua bandeja | 3,2 · 0,7 · 0,6 mil |
+| `cofre` `estante-tesouro` `folha-tesouro` `pithos` `lingote` `sinete` | o tesouro: o polvo que dorme sobre a tampa selada; os nove nichos pintados; a porta forte, com a roseta de bronze e o laço selado; o jarro grande; a pele de cobre; o selo na sua corda | 4,2 · 0,1 · 2,5 · 2,7 · 0,2 · 0,7 mil |
+| `mesa-gabinete` `mesa-mapa` `mesa-escriba` | as três mesas de quem governa: a do gabinete com os pés em voluta, a do mapa com o mar em volta, a de quem escreve com a sua tigela de água | 4,1 · 0,6 · 1,0 mil |
+| `cama-casal` `cama` `berco` `banco-cama` e as suas `-roupa` | as camas, e à parte a roupa delas: o colchão, a coberta que cai pelo seu peso, as almofadas | ≤ 2,9 mil |
+| `oratorio` `armario` `arca` `mesa-casa` | o altar dos chifres com a senhora de mãos erguidas; o resto da casa | 3,6 · 1,5 · 0,4 · 0,9 mil |
+
+**A roupa de uma cama** é de todos os povos (`arte/nobre/roupas.py`): `cobre(…)` faz a coberta cair sobre a meia cama, fio a fio e sem esticar — a barra é cortada mais larga, por isso tem dobras —, com a
+cabeça virada (`Pano.vira`) e os cantos do pé cortados para os postes (`corta=`); `almofada(…)` é um saco cheio, franzido na costura, com a cova da cabeça. A alta e a leve vêm do mesmo pano.
+
+**O desenho e o grão da figura**: um risco traçado a 900 pontos por metro e lido por uma figura de 430 sai em dentes; o `grao_de(D, r)` do `classico_estado.py` leva o desenho ao grão de quem o recebe antes de o deitar (a `Tinta.papel` dele já o faz, e abranda a beira das máscaras). Um cordão tem três fios torcidos no assado (`cordao`) e o escuro entre eles na tinta (`Tinta.corda`).
+
 A espiral corrida deste povo é uma só, `espirais()` (a altura, o olho e a folha dos cantos), e o lírio também, `lirio(X, Y, ox, oy, tamanho, H, M)`: desenham-se num campo de alturas e passam a um `torno`, a uma `caixa_alta` ou a um `recorte` com as suas máscaras.
+
+A festa (`povos/classico_festa.py`, com a bancada dela em `classico_festa_mao.py` e a parede em `classico_festa_tacas.py`; o primeiro arquivo do grupo «corte»), «a sala das mil taças».
+Os móveis vão vazios; as medidas, as âncoras e como se veste a parede estão no `planos/vitrine-pecas.md` §5:
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `parede-tacas` | o herói: entre quatro colunas vermelhas que afinam para o pé, seis fileiras de fundos de cor com as sombras das taças pintadas neles, as tábuas de beira em bicos, a gruta do polvo no meio e a crista dourada das ondas, dos pássaros e do lírio | 9 mil |
+| `taca` `copinho` `pilha-copinhos` `jarra` `rhyton` `prato` | a louça de barro claro: a taça do polvo, o copinho molhado de vermelho, cinco deles um dentro do outro, a jarra dos juncos, a cabeça de touro de pedra escura com os chifres dourados, o prato da roseta | ≤ 900 |
+| `mesa-banquete` `banquinho` `banquinho-almofada` | a mesinha oval de três pés, o friso das espirais em volta e o mar dentro; o banquinho de dobrar; a almofada, à parte, só com a lã | 2,4 · 2,5 · 1,2 mil |
+| `aparador-tacas` `estrado-musico` | a bancada das garças com os seus dois poços e o sol que sai das ondas; o estrado do músico, com o banquinho dele | 4,2 · 2,8 mil |
+| `cadeira` `banco` `esteira-comer` `tear` `tear-pano` | o resto da casa; o pano do tear, à parte, só com a lã | ≤ 2,5 mil |
+
+O desenho é pintado em metros e lido pelo lugar na peça (`Mao.cola`). A densidade de um atlas é a da sua faixa mais comprida: uma cornija de 2,4 m vai em
+três compridos iguais, uma beira redonda em duas metades — inteira, a mesa saía a 168 pontos por metro; em metades, a 506. O que o pintor precisa de saber de
+cada ponto (a que altura da linha do vaso ele está) tem de sobreviver ao corte: `meio` leva as máscaras com ele, senão o friso da beira some em silêncio. Um vaso costura
+a sua figura atrás (`volta(…, gira=PI)`), e uma tábua pintada dos dois lados tem uma metade só: a outra é ela ao espelho. Um fio que a escultura faz em curva
+e a malha leve em reta foge da gaiola, e onde nenhum raio chega a figura fica com a cor da peça ao lado: fio esticado é reto nas duas.
 
 ## O peso do pacote
 
-O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.
+O pacote inteiro de um povo tem um teto (`TOTAL` no `pacote.py`), e a escultura divide-o com a arte plana e a fachada. As figuras no peso de sempre passam dele: no `atelie.py`, `leva` tira do relevo o grão menor que um ponto e guarda a sombra e o polimento com metade do detalhe (em WebP) — o metal, inteiro, no alfa da mesma figura, e `Q` diz a qualidade de cada jogo — um relevo de fios finos (a juba) pede mais. O relevo em WebP (`n=('webp', 50)`) pesa o mesmo que um JPEG de qualidade 15, erra menos (3,9 graus contra 5,3, medidos no cofre das primeiras cidades) e não tem blocos: no ouro liso e no bronze cada bloco do JPEG vira uma faceta. **A prensa fina** (`a=('fino', 50)`, `n=('fino', 50)`): o WebP guarda a cor com metade do lado, e um lírio vermelho da grossura de um fio voltava magenta do azul; a figura é dobrada antes, para que o leitor a devolva certa. Na mesma qualidade pesa 6 % mais e perde um décimo menos da cor (num fio de um ponto, um quarto); um relevo sai 7 % mais leve e com as encostas mais certas. A `o` não vai por ela (o metal tem de ficar inteiro). Quem não a pede recebe os bytes de sempre. Olhe-se sempre a peça lida **do pacote escrito**, e não a do rascunho: é a que o jogo recebe. Mexeu num número: `grego.py pacote`, `pacote.py confere grego`, e olhe a peça de perto antes de guardar.

@@ -32,7 +32,7 @@
 
   // ------------------------------ what a wall has free ------------------------------
   // (the runs of a side between two heights, the frames of its openings out, and what is told in fora [[u0, u1]])
-  function livres(S, K, k, y0, y1, fora) { const L = S.lados[k].len / 2; let out = [[-L, L]]; const tira = (a, b) => { out = out.flatMap(([p, q]) => [[p, Math.min(q, a)], [Math.max(p, b), q]]).filter(q => q[1] - q[0] > 0.02); }; for (const v of K.vaos(k)) { const m = mol(v); if (v.y1 + m < y0 || (v.y0 > 0.1 ? v.y0 - m : 0) > y1) continue; tira(v.u0 - m, v.u1 + m); } for (const q of fora || []) tira(q[0], q[1]); return out; }
+  function livres(S, K, k, y0, y1, fora) { const L = S.lados[k].len / 2; let out = [[-L, L]]; const tira = (a, b) => { out = out.flatMap(([p, q]) => [[p, Math.min(q, a)], [Math.max(p, b), q]]).filter(q => q[1] - q[0] > 0.02); }; for (const v of K.vaos(k)) { const m = K.larguraDe(k, v, mol(v)); if (v.y1 + m < y0 || (v.y0 > 0.1 ? v.y0 - m : 0) > y1) continue; tira(v.u0 - m, v.u1 + m); } for (const q of fora || []) tira(q[0], q[1]); return out; }
   // (where a piece taller than alto stands before it)
   const tapados = (S, k, alto) => { const F = S.lados[k]; return S.itens.filter(it => it.h > (alto || 1.2) && it.w > 0.7 && longeDe(F, it) - meia(F, it)[1] < 0.3).map(it => { const u = uDe(F, it), w = meia(F, it)[0]; return [u - w, u + w]; }); };
   // (what stands tight against a wall has no strip behind it: it would come through its back — but a table is open under its top, and its wall is seen)
