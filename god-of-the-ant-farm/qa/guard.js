@@ -3680,6 +3680,9 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 // 581. "quem está longe tem a cor de quem está perto" (L-2545): a cabeça e o cabelo da multidão simples pedem a cor à porta do corpo inteiro (Body3D.corDe), nunca a cor crua dos genes —
 // ao aproximar-se, uma pessoa mudava de cor
 { const p = (src['people3d.js'] || []).join('\n'), m = /function crowdLook\(v\) \{[\s\S]*?\n  \}/.exec(p); if (p && !(m && /e\.cS = skin \? G\.Body3D\.corDe\(/.test(m[0]) && /e\.cH = skin \? G\.Body3D\.corDe\(/.test(m[0]))) fails.push('quem está longe tem a cor de quem está perto: o crowdLook do people3d.js não pede a pele e o cabelo ao Body3D.corDe (regra 581)'); }
+// 582. "a sombra de contato lê a profundidade no meio dos pontos dela" (L-2699c): em metade do tamanho, ler onde quatro pontos se tocam deixa a escolha ao arredondamento da placa, e uma
+//      parede lisa sai às listras. No AOFS do post3d.js só o ponto() chama o vz(), e é ele que vai ao meio.
+{ const p = (src['post3d.js'] || []).join('\n'), m = /const AOFS = `([\s\S]*?)`;/.exec(p); if (p && !(m && /vec3 ponto\(vec2 uv\) \{[^\n]*floor\(uv \* s - 0\.25\) \+ 0\.5\) \/ s; return vpos\(uv, vz\(uv\)\); \}/.test(m[1]) && (m[1].match(/\bvz\(/g) || []).length === 1)) fails.push('a sombra de contato lê a profundidade no meio dos pontos dela: no AOFS do post3d.js, só o ponto() chama o vz() (regra 582)'); }
 // 745. "o amor é de gente crescida" (D-1196): o namoro, o beijo, o casamento e os filhos são só de quem tem 18 anos — a porta do casal não se abre a
 // 746. "só se desenham as salas que o olho alcança" (D-1207): num interior aberto a sala nobre que o olho não vê — por nenhum vão aberto da planta, de porta em porta, cada um
 // dentro do que o anterior deixa — não vai à placa; quem diz é o Build3D.comodos, pelas passagens da planta (Build3D.ligas, pura), e quem esconde, só por um quadro, é o
