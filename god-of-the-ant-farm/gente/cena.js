@@ -1,7 +1,7 @@
 // cena.js: o palco da gente nova, a luz dela e as partes, na ordem do prova.json — feito pelo arte/gente/prova/publica.py: não se escreve à mão.
 // palco · luz · pele-malha · pele · bracos · vida · fios · pano · miudezas · olho
 window.__GP.lista = {"pc":[["pc-1.js",8364680],["pc-2.js",6754382]],"fone":[["fone-1.js",5893180]]}; window.__GP.selo = "3d642335";
-// ================= palco.js =================
+// ================= palco.js ================= 3a5aee05459c
 // palco: o palco do protótipo «O pai e a filha» (planos/gente-e-bichos-contrato.md §10, portões 2 e 3) — duas pessoas dentro do motor do
 // jogo, com a luz, as sombras e a curva de tom dele, e, no fundo cinza, mais nada desenhado: uma foto custa segundos. Quem o chama é o
 // foto.js, ao lado, por um estúdio aberto (qa/visual/estudio.js): este arquivo roda na página do jogo.
@@ -137,7 +137,7 @@ window.__GP.lista = {"pc":[["pc-1.js",8364680],["pc-2.js",6754382]],"fone":[["fo
   }
   GP.monta = monta; GP.mede = mede; // (publica.py: the game puts the two together itself, js/gente-cena.js)
 })();
-// ================= luz.js =================
+// ================= luz.js ================= a226a71b9a17
 // luz: a luz da gente — como uma pessoa responde à luz do lugar, num arquivo só. A pele, o olho, o cabelo, a lã e o couro pegam-na inteira, e cada
 // matéria guarda só o que é dela (o sangue da pele, o molhado do olho, o pelo da lã). O lugar fica como o jogo o faz: nem um ponto de um palácio muda.
 //   GP.GLSL.sombra  o texto que entra no programa, logo depois de <lights_pars_begin>
@@ -439,7 +439,7 @@ void main() {
     if (porSol) R.unshift(`o sol: ${sE.map(x => (x * ex).toFixed(3)).join(' ')}`); GP.chave = porSol ? 'sol' : janela ? 'dia' : 'fogo'; M.relato = [`a chave é ${porSol ? 'do sol' : 'de ' + forte.nome}, a ${Math.round(Math.asin(dc[1]) / RAD)}° de altura e ${Math.round(Math.asin(Math.sin(Math.atan2(dc[0], dc[2]) - o.raiz.rotation.y)) / RAD)}° do lado${Math.cos(Math.atan2(dc[0], dc[2]) - o.raiz.rotation.y) < 0 ? ', por trás' : ''}, ${(chave * ex).toFixed(2)} (exposição ${rr.toneMappingExposure.toFixed(2)}); a sombra tinha ${(r0 * 100).toFixed(0)} em cem dela, tem ${(r * 100).toFixed(0)}${chama ? `, o que tem cor enche ${((M.cor || 0) * 100).toFixed(0)} em cem do que se vê` : ''}: ${lê(S, [-dc[0], 0, -dc[2]]).map(x => (x * ex).toFixed(3)).join(' ')} do lado de lá${U.gpAbre.value > 1 ? `; à sombra de uma casa, ${U.gpAbre.value.toFixed(2)} vezes mais` : ''}`, ...R]; return M.relato;
   };
 })();
-// ================= pele-malha.js =================
+// ================= pele-malha.js ================= 7202fda4a0c9
 // pele-malha: a malha da pele que o malha.py escreveu (pac/pele-<pessoa>.js), pronta para quem lhe dá matéria. Traz duas coisas:
 //   GP.malhaDaPele(c)   → a geometria da pessoa no nível de c.nivel: position, normal, uv, tangent, gpZona (0 pele, 1 lábio, 2 borda da
 //                         pálpebra, 3 canto rosado, 4 narina, 5 couro cabeludo, 6 orelha, 7 pescoço), e as formas como alvos com nome
@@ -518,7 +518,7 @@ vec3 gpSopro( vec3 p, float cinto ) {
     cada(c) { c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); },
   });
 })();
-// ================= pele.js =================
+// ================= pele.js ================= 22d84dc2a352
 // pele: a matéria da pele do protótipo — a parte «pele» do palco (palco.js), no lugar da de barro da pele-malha.js. As figuras são do
 // arte/gente/pele.py: a cor (o sangue debaixo da melanina), o relevo e a matéria de cada um (uma pilha de três, `pelefig:<pessoa>`) e o
 // poro, um só para todos (`peleporo`). Três imagens nossas ao todo, com a da segunda sombra. Os braços e as mãos têm as suas três (`pelefigbraco:<pessoa>`)
@@ -664,7 +664,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
     },
   });
 })();
-// ================= bracos.js =================
+// ================= bracos.js ================= dc64bcb06db0
 // bracos: as mãos do par e a caneca dele, que o bracos.py escreveu (bracos-<pessoa>.js, caneca.js). A parte «bracos» tem a matéria da pele, a mesma do rosto (pele.js, GP.materialDaPele(c, 'braco')), se
 // as figuras dela estiverem na mesa (pele-fig-braco-<pessoa>.js, do pele.py); sem elas vem em barro, com o relevo (e com uma
 // demão lisa do tom da pele, se a cabeça já vier pintada) — a geometria e a figura são as mesmas portas da cabeça: GP.malhaDe(c, 'bracos') e GP.relevoDe(c, 'bracos') —; a
@@ -732,7 +732,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
     },
   });
 })();
-// ================= vida.js =================
+// ================= vida.js ================= ca7d83b552f8
 // vida: o rosto que se mexe. Só escreve `c.vida` (a partir de c.t) e leva a cabeça ao olhar; as formas são do formas.py, dentro do pacote da pele.
 // Registra-se depois do pele-malha.js: as duas funções dele que tratam das formas passam a ser as daqui, que sabem de todas.
 //   c.vida = { pisca 0..1, olhar [graus para a esquerda dela, graus para cima] — em relação à cabeça —, converge (graus que cada olho entra),
@@ -880,7 +880,7 @@ const vec3 gpCabEixo = vec3( 0.0, 1.600, -0.012 );
       c.grupo.traverse(o => { if (o.isMesh && o.geometry.morphAttributes.position) GP.vidaDaPele(o, c.vida); }); },
   }; const P0 = GP.partes; delete P0.vida; GP.partes = { vida: VIDA, ...P0 };
 })();
-// ================= fios.js =================
+// ================= fios.js ================= e8075b30089a
 // fios: o cabelo, a barba, as sobrancelhas e os cílios — as fitas que o arte/gente/fios.py escreveu (fios-album.js, fios-<pessoa>.js) e a luz do fio.
 //   a figura      uma só para todos (o álbum): quanto de cada ponto um fio cobre, o fundo dele na mecha, um número de cada fio, para onde se inclina
 //   a borda       duas malhas: a massa, por cobertura (alphaToCoverage na imagem de 4 amostras do js/post3d.js), sem ordenar nada — cada fita com um desvio seu,
@@ -1011,7 +1011,7 @@ diffuseColor.a = 1.0 - ( 1.0 - rzS ) * ( 1.0 - rzF ); diffuseColor.rgb = mix( fi
     cada(c) { c.grupo.traverse(o => { if ((o.name === 'fios-rosto' || o.name === 'fios-raiz') && GP.vidaDaPele) GP.vidaDaPele(o, c.vida); }); },
   });
 })();
-// ================= pano.js =================
+// ================= pano.js ================= ac6a8af2cf29
 // pano: a lã da túnica de cada um, inteira, do pescoço à bainha (o pacote é do pano.py: três malhas leves, para onde o pano verdadeiro está
 // virado em cada ponto, o céu que cada ponto vê, o banho, o fio e, na dela, a barra tecida). Lã não tem brilho: tem pelo. A luz entra nela,
 // sai tingida e acende a beirada; o fundo de uma dobra é estreito, escuro e QUENTE, com a cor da própria lã; o fio se vê a um metro, e a três
@@ -1167,7 +1167,7 @@ vGi = pnA0; vNormal = normalize( normalMatrix * vec3( pnG * objectNormal.xz, obj
     cada(c) { c.grupo.traverse(o => { if (o.name === 'pano') { const U = o.material.userData.U, v = c.vida || {}; U.pnSop.value = v.respira || 0; U.pnOmb.value = v.ombros || 0; } }); },
   });
 })();
-// ================= miudezas.js =================
+// ================= miudezas.js ================= db0cad1896eb
 // miudezas: o que os dois usam e levam além da lã (o pacote é do miudezas.py) — dele, as botas de vaca com as correias, as faixas das canelas e o
 // anel de ferro; dela, os sapatos de cabra, a agulha de osso no coque, os brincos e o fio de contas. Um material só para tudo, com três imagens (a
 // cor; o relevo com o céu que cada ponto vê; a aspereza, o metal e a poeira). O vidro não tem imagem nem malha: de cada conta (e de cada gota) vai um disco
@@ -1440,7 +1440,7 @@ float mzDeixa( vec3 L ) { return mzBarra( mzMundo3 * ( vec4( L, 0.0 ) * viewMatr
     },
   });
 })();
-// ================= olho.js =================
+// ================= olho.js ================= 7042081a90e8
 // olho: o olho de cada pessoa — o globo com a córnea saltada, a íris atrás dela vista por um raio que se dobra na água do olho, o branco que
 // não é branco, a lágrima na borda das pálpebras e o canto rosado. As figuras (a íris, o branco) e a linha das pálpebras são do olho.py
 // (pac/olho-<pessoa>.js: «olho:pai», «olho:filha»). Uma malha só por pessoa, um material só, duas imagens nossas.

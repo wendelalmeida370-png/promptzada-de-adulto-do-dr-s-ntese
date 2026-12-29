@@ -29,7 +29,9 @@
   const POVO = 'grego', MUNDO = 'vitrine', FOLGA = 24, ESPERA = 90; // (whose palace; the exhibition; how much longer the works of a frame may take behind the curtain — Realm.folga —; seconds after which what is there is shown as it is)
   let c = null; // (the scene that is open: everything of it dies with it)
   C.on = () => !!c;
-  C.estado = () => (c ? { fase: c.fase, lugar: c.onde, antes: c.antes, set: c.set, falta: c.falta, erros: (c.GP ? c.GP.erros : []).concat(c.erros), d: c.olho.d, g: c.olho.g, quanto: c.quanto } : null); // (for the proofs)
+  // (for the proofs: how the scene stands, and what the two cost, counted as the stage counts it — palco.js, mede)
+  C.estado = () => (c ? { fase: c.fase, lugar: c.onde, antes: c.antes, set: c.set, falta: c.falta, erros: ((c.GP && c.GP.erros) || []).concat(c.erros), d: c.olho.d, dl: c.olho.dl, g: c.olho.g, quanto: c.quanto, olho: c.ve && c.ve.e, chao: c.chao, pe: c.pe } : null);
+  C.mede = () => { const eu = c, v = eu && eu.ve; return eu && eu.fase === 'viva' && eu.GP.mede ? eu.GP.mede({ X: eu.pe[0], Y: eu.pe[1], Z: eu.pe[2] }, () => { }, () => olha(eu, v.e, v.a, v.fov)) : null; };
   G.worldHooks.push(() => { if (c && !c.trocando && (c.casa || c.dentro)) C.sai(true); }); // (another world came in under it: nothing of it is of that one)
 
   // ------------------------------ in and out ------------------------------
@@ -99,7 +101,7 @@
   async function trazGente(eu, vivo) {
     desmonta(eu); const GP = eu.GP = window.__GP = { ...VAZIO, partes: {}, pacs: {}, grupos: {}, usa: [], espera: [], leve: eu.set === 'fone' ? 1 : 0, pedido: Object.freeze({ nivel: eu.set === 'fone' ? 1 : 0, sem: [], selo: '' }) };
     await traz('cena.js'); vivo(); if (!GP.lista || !GP.monta) throw falta('O arquivo «cena.js» veio estragado.'); Object.assign(GP, { pedido: Object.freeze({ ...GP.pedido, selo: GP.selo + eu.set }) });
-    const abria = GP.abre; GP.abre = (s, Tipo) => (s[0] === '~' ? destrama(GP, s, Tipo) : abria(s, Tipo)); GP.pacote = (n, d, de) => { if (de === eu.set) GP.pacs[n] = remete(d); };
+    const abria = GP.abre; GP.abre = (s, Tipo) => (s[0] === '~' ? destrama(GP, s, Tipo) : abria(s, Tipo)); GP.pacote = (n, d, de) => { if (de === eu.set) GP.pacs[n] = Object.assign(GP.pacs[n] || {}, remete(d)); }; // (one too heavy for a file comes in pieces)
     const imagina = GP.imagem; GP.imagem = (u, o) => { if (typeof u !== 'string' || !u) { GP.erros.push('uma imagem que o pacote não traz'); return new (R3().three().Texture)(); } return imagina(u, o); };
     const L = GP.lista[eu.set], total = L.reduce((a, f) => a + f[1], 0); let veio = 0; await Promise.all(L.map(([f, b]) => traz(f).then(() => { veio += b; if (c === eu) andou(eu, 'arquivos', veio / total); }))); vivo();
   }
@@ -215,8 +217,13 @@
     const o = eu.olho, P = eu.posa; if (P && P.dist) { const so = eu.GP.grupos[P.quem], T = R3().three(), alvo = new T.Vector3(0, 1.66 + (P.alto || 0), 0.02).applyMatrix4(so ? so.grupo.matrixWorld : eu.GP.raiz.matrixWorld), a = (P.grau || 0) * RAD + eu.GP.raiz.rotation.y + (so ? so.grupo.rotation.y : 0), t = P.tomba === undefined ? 0.03 : P.tomba, d = P.dist; olha(eu, [alvo.x + Math.sin(a) * Math.cos(t) * d, alvo.y + Math.sin(t) * d, alvo.z + Math.cos(a) * Math.cos(t) * d], alvo.toArray(), P.fov || 30); return; }
     if (!eu.dedos.size) { eu.parado += dt; o.ag += o.vg * dt; o.vg *= Math.exp(-3.2 * dt); if (eu.parado > 5) { const k = suave(5, 9, eu.parado), g = o.ag - Math.round(o.ag / (2 * Math.PI)) * 2 * Math.PI; if (Math.abs(g) > 0.95) eu.rumo = -Math.sign(g); o.ag += (eu.rumo || 1) * 0.055 * k * dt; } }
     const s = 1 - Math.exp(-11 * dt); o.g += (o.ag - o.g) * (1 - Math.exp(-18 * dt)); o.d += (o.ad - o.d) * s; o.f += (o.af - o.f) * (1 - Math.exp(-5 * dt)); o.e += (o.ae - o.e) * s;
-    const e = prende(mix(0, 0.19, suave(1.0, 3.2, o.d)) + o.e, -0.12, 1.0), L = Math.min(o.d, livre(eu, o.g, e)); o.dl += (L - o.dl) * (1 - Math.exp(-(L < o.dl ? 26 : 5) * dt)); const d = o.dl, y = mix(CABECA, 0.91, suave(1.0, 3.0, o.d)), x = o.f * 0.26 * (1 - suave(0.9, 2.3, o.d)), r = eu.vira, a = r + o.g, A = [eu.pe[0] + Math.cos(r) * x + Math.sin(r) * 0.02, eu.chao + y, eu.pe[2] - Math.sin(r) * x + Math.cos(r) * 0.02];
-    olha(eu, [A[0] + Math.sin(a) * Math.cos(e) * d, Math.max(eu.chao + 0.22, A[1] + Math.sin(e) * d), A[2] + Math.cos(a) * Math.cos(e) * d], A, FOV);
+    const e = prende(alto(o.d) + o.e, -0.12, 1.0), L = Math.min(o.d, livre(eu, o.g, e)); o.dl += (L - o.dl) * (1 - Math.exp(-(L < o.dl ? 26 : 5) * dt)); olha(eu, ...mira(eu, o.g, o.d, o.dl, e, o.f), FOV);
+  }
+  const alto = d => mix(0, 0.19, suave(1.0, 3.2, d)); // (how far from above, by how far off)
+  // where the eye is and where it looks: g round them, sent to pede metres and standing at d, e over them, f to whose face
+  function mira(eu, g, pede, d, e, f) {
+    const y = mix(CABECA, 0.91, suave(1.0, 3.0, pede)), x = f * 0.26 * (1 - suave(0.9, 2.3, pede)), r = eu.vira, a = r + g, A = [eu.pe[0] + Math.cos(r) * x + Math.sin(r) * 0.02, eu.chao + y, eu.pe[2] - Math.sin(r) * x + Math.cos(r) * 0.02];
+    return [[A[0] + Math.sin(a) * Math.cos(e) * d, Math.max(eu.chao + 0.22, A[1] + Math.sin(e) * d), A[2] + Math.cos(a) * Math.cos(e) * d], A];
   }
   // a picture of the scene as it lives
   function desenha(eu, rdt) { anda(eu, rdt); eu.GP.raiz.visible = !eu.antes; if (!eu.antes) { vive(eu, rdt); luz(eu); } else eu.t += rdt; mundo(eu, rdt, false); }
@@ -270,7 +277,7 @@
     if (eu.casa) { const some = () => G.Passeio.relogio(eu.hora), volta = () => { if (c === eu) G.Passeio.hora(LUGARES[eu.onde].hora); }; poe(window, 'pagehide', some); poe(window, 'visibilitychange', () => (document.hidden ? some() : volta())); }
   }
 
-  C.prova = { destrama, remete, deHoje }; // (qa/visual/gente-cena.js asks them in Node)
+  C.prova = { destrama, remete, deHoje, ate: g => mira(c, g, LONGE, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0] }; // (qa/visual/gente-cena.js asks them in Node)
   // the address with #gente-nova goes straight there: as the game starts (after the opening's own birth, main.js), or with the game already open
   const chama = () => { if (location.hash === '#gente-nova') C.entra('link'); };
   window.addEventListener('jogo', chama); window.addEventListener('hashchange', chama);
