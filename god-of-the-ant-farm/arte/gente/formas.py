@@ -1,8 +1,10 @@
 # formas: the face that moves. Every movement is a form of the same mesh (malha.py), and the sculpture itself makes it (cabeca.py): the numbers of the
 # person change — the lid comes down, the corner of the mouth goes up and back —, the solid is asked again, the points go where the skin goes, and what
 # they walked is the form. The lids are the exception that the eye asks for: their edge goes in an arc round the globe, never through it.
-#   python arte/gente/formas.py PASTA [pai] [filha] [so=rosto]      so=rosto: the lids stay as the pack has them, and only the flesh is made again (seconds);  reads what malha.py left in PASTA (assado-<quem>.npz, gaiola.npz, pele-<quem>.js) and
-#                                                         writes the forms again inside PASTA/pele-<quem>.js — run it after malha.py, every time
+#   python arte/gente/formas.py PASTA [pai] [filha] [so=rosto|so=maos]     so=rosto: the lids stay as the pack has them, and only the flesh is made again (a minute and a half a person); so=maos: only the hands (seconds)
+# It reads what malha.py and bracos.py left in PASTA (assado-<quem>.npz, gaiola.npz, pele-<quem>.js; bracos-<quem>.js, linhas-braco-<quem>.json), writes the forms again inside PASTA/pele-<quem>.js and, apart, in two small packs that go
+# over any table with the same skin and the same arms: formas-<quem>.js ('formas:<quem>') and gestos-<quem>.js ('gestos:<quem>'). Each says in 'de' on what points it was made, and prova/vida.js does not lay it on others:
+# run it after malha.py and after bracos.py, every time.
 # What it leaves in 'formas' (who drives them: prova/vida.js; a form is the way each point goes at its full measure):
 #   pisca [3]     the two lids shut by a third, two thirds, whole — the upper one ten millimetres down its arc, its fold unrolling; the lower one up a millimetre and toward the nose
 #   aberta        the lids where they are, off the cornea by the hair that the eye asks for
@@ -19,6 +21,9 @@
 #   corda_e, corda_d       the cord of the neck that stands out when the head turns (corda_d, the right one: when it turns to the left)
 #   respira       the breath taken in
 # A smile is sculptured at the measure in which it is used — four tenths, a tenderness — and written at its whole: so the forms of the smile say what is right at 0.4, and past six tenths vida.js holds them.
+# The hands' (gestos-<quem>.js):
+#   polegar       (hers) the thumb a centimetre along his forearm, round it, never through it: below 0 it draws back
+#   dedos         (his) the fingers that hold the mug, six degrees round it with it
 # and in 'palpebra' how much the upper lid is down at each angle of the gaze, so that it always covers the top of the iris a little.
 import base64, copy, json, math, os, re, sys, time
 import numpy as np
@@ -207,11 +212,11 @@ def ao_longo(R, linha, sg):
 def sorri(R):
     """The mouth's own smile, at the measure of a tenderness: the corners up, back round the teeth and hardly out, each into its dimple; the lips a little thinner; what is between the corner and the cheekbone gathers over the fold."""
     X, e = R.X, R.C.e; velho = R.quem == 'pai'; B = Boca(R); kx, ky = B.hw / e, B.l(B.c) / e; ax, ay = R.C.P['asa_x'], R.C.P['asa_y']; mx, my = 40., -24.; a = np.abs(B.u)
-    fora, sobe, tras = (.75, 2.4, -1.1) if velho else (.80, 2.7, -1.1)
+    fora, sobe, tras = (.80, 3.3, -1.5) if velho else (.85, 3.0, -1.2)
     D = chapa(R, [((kx + 1, ky), (fora, sobe, -.4)), ((kx + 5, ky + 4), (fora * .9, sobe * .95, .25)), (((kx + mx) / 2 + 2, (ky + my) / 2), (.45, sobe * .72, .85)), ((mx, my - 10), (.25, 1.0, .55)), ((mx, my), (.10, .55, .30)), ((mx + 12, my - 14), (.10, .7, .35)), ((kx + 15, ky + 4), (.3, 1.1, .5)), ((kx + 12, ky - 9), (.3, .8, .1)),
         ((ax + 4, ay - 2), (.40, .55, .05)), ((ax, ay), (.30, .20, 0)), ((ax + 8, ay + 8), (.12, .35, .1)), ((0, ky + 12), (0, -.05, -.1)), ((kx * .5, ky + 11), (.25, .40, -.1)), ((kx * .55, ky - 12), (.25, .35, -.1)), ((0, ky - 14), (0, .10, -.1)), ((kx * .9, ky - 15), (.30, .60, 0))], PARADOS + [(32, -12), (52, 0)])
-    # the mouth itself: the middle hardly moves, the last third turns up
-    s = np.minimum(a, 1.); M = np.stack([np.sign(B.u) * fora * s ** 1.6, sobe * s ** 2.3 - .10 - .07 * np.clip(B.v, -B.baixo, B.cima) / e * sst(1.1, .7, a), -.25 + tras * s ** 2.4], 1) * e
+    # the mouth itself: the middle hardly moves, the wave of its line is drawn out, the last third turns up
+    s = np.minimum(a, 1.); M = np.stack([np.sign(B.u) * fora * s ** 1.6, sobe * s ** 2.2 - .10 - .42 * np.exp(-((s - .45) / .20) ** 2) - .07 * np.clip(B.v, -B.baixo, B.cima) / e * sst(1.1, .7, a), -.25 + tras * s ** 2.4], 1) * e
     m = (np.where(B.v > 0, sst(B.cima + 9 * e, B.cima, B.v), sst(B.baixo + 9 * e, B.baixo, -B.v)) * sst(1.40, 1.0, a) * B.frente)[:, None]; D = D * (1 - m) + M * m
     for sg in (1, -1):
         d, s = ao_longo(R, DOBRA[R.quem], sg); d = d / e; f = np.interp(s, [0, .12, .45, .75, 1], [.35, .8, 1, .7, 0]) * B.frente * (1 if velho else .72); D += para_fora(R) * (f * e * (-.50 * np.exp(-(d / 2.6) ** 2) + .55 * np.exp(-((d - 6.5) / 4.5) ** 2) * sst(0, .3, s)))[:, None]
@@ -235,6 +240,7 @@ def olhos_sorriem(R, sobe=1.25):
     G, X, e = R.G, R.X, R.C.e; L = (palpebras(R, 0., sobe / TERNO / R.sobe) - X) * TERNO; n = np.zeros(G.n)
     D = chapa(R, [((32, -13), (0, 1.45, .50)), ((22, -14), (0, 1.0, .35)), ((43, -13), (-.05, 1.45, .60)), ((38, -23), (.10, 2.2, 1.35)), ((47, -22), (0, 1.8, 1.1)), ((28, -26), (.10, 1.7, .85)), ((34, -34), (.12, 1.8, .95)), ((44, -36), (.05, 1.4, .65)), ((24, -38), (.10, .9, .25)), ((30, -48), (.10, .9, .35)), ((40, -52), (.05, .7, .25)),
         ((16, -3), (0, .10, 0)), ((49, -1), (-.35, .30, .15)), ((54, -8), (-.45, .9, .55)), ((58, 2), (-.60, .25, .35)), ((60, 11), (-.35, -.20, .15)), ((52, 15), (-.10, -.45, 0)), ((44, 20), (0, -.30, 0)), ((16, -14), (0, .35, .1)), ((14, -34), (0, .15, 0)), ((26, -64), (0, .30, 0)), ((40, -68), (0, .25, 0))], PARADOS + [(32, 6), (30, 22), (16, 16), (0, -52), (0, -68), (12, -66), (0, -80), (30, -84)])
+    if R.quem == 'pai': N = para_fora(R); D += N * (.40 * np.maximum((D * N).sum(1), 0) * sst(-6 * e, -12 * e, X[:, 1]))[:, None]   # (his cheek hangs: it has more to gather)
     D = com_a_palpebra(R, D, L, (1, .92, .7, .35, .1))
     for sg in (1, -1):
         _, li, _ = R.linha[sg]; A = G.aneis['olho', sg]; b, t = li['baixo'], li['t']
