@@ -156,8 +156,10 @@ class Boca:
         s.frente = sst(M[:, 2].min() - 34, M[:, 2].min() - 14, X[:, 2]); b = s.v[G.aneis['boca', 1][3]]; s.cima, s.baixo = b.max(), -b.min()   # (the red: so much over the line, so much under it)
 
 
-# the line of the mouth at rest: its height (y) over its middle, from the middle (0) to the corner (1). The sculptor's corners stood three to four millimetres high, one more than the other: a smirk, that no light took off
-PAZ = dict(pai=dict(x=(0, .2, .4, .6, .8, 1), y=(-.30, .30, .95, .80, .30, -.40), cova=1.15), filha=dict(x=(0, .2, .4, .6, .8, 1), y=(-.45, .40, 1.15, 1.10, .75, .45), cova=1.))
+# the line of the mouth at rest: its height (y) over its middle, from the middle (0) to the corner (1). The sculptor's corners stood two to four millimetres high, one more than the other: a smirk, that no light took off. At rest the two
+# corners are level with the middle, or a hair under it, and nothing pulls to one side: only a gesture does (cena.js). The wave between them is half a millimetre and no more (at a whole one the same level corners read as a mouth that
+# falls), it dips just before its end, and the end itself comes up again by the thickness of a hair: a mouth that is straight and content
+PAZ = dict(pai=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.22, .12, .30, .10, -.36, -.56, -.68), cova=1.15), filha=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.34, .10, .44, .26, -.34, -.60, -.74), cova=1.05))
 
 
 def fora_do_canto(R, c):
@@ -308,8 +310,9 @@ def confere_carne(R, F):
     """What a pull of the flesh may not do: turn a triangle inside out where it is seen; and what it does, in millimetres, at the measure in which it is used."""
     P = dict(paz=1, labios=1); n0 = np.cross(R.X[R.T[:, 1]] - R.X[R.T[:, 0]], R.X[R.T[:, 2]] - R.X[R.T[:, 0]]); esc = ml.escondidos(R.G); v = ~esc[R.T].any(1); r = []
     for nome, k in (('repouso', P), ('terno', dict(P, sorriso_e=TERNO, sorriso_d=TERNO, olhos=TERNO)), ('seis décimos', dict(P, sorriso_e=.6, sorriso_d=.6, olhos=.6))): Y = soma(R, F, **k); n1 = np.cross(Y[R.T[:, 1]] - Y[R.T[:, 0]], Y[R.T[:, 2]] - Y[R.T[:, 0]]); r.append('%s %d' % (nome, ((n0 * n1).sum(1) < 0)[v].sum()))
-    A, B = soma(R, F, **P), soma(R, F, **dict(P, sorriso_e=TERNO, sorriso_d=TERNO, olhos=TERNO)); b0, b1 = Boca(R, A), Boca(R, B); e = R.C.e; q = A / e; i = {sg: np.argmin(((q - [sg * 38, -23, 0]) ** 2)[:, :2].sum(1) + 1e3 * (q[:, 2] < 40)) for sg in (1, -1)}; pal = {sg: np.mean([(B - A)[R.G.aneis['olho', sg][8]][R.linha[sg][1]['baixo'] & (np.abs(R.linha[sg][1]['t'] - .5) < .2), 1].mean()]) for sg in (1, -1)}
-    return '  avessos à vista: %s; a boca de %.1f a %.1f mm de largo, o canto sobe %.1f/%.1f, a maçã sobe %.1f/%.1f e enche %.1f/%.1f, a pálpebra de baixo sobe %.1f/%.1f' % (', '.join(r), 2 * b0.hw, 2 * b1.hw, *[(b1.canto[s] - b0.canto[s])[1] for s in (1, -1)], *[(B - A)[i[s], 1] for s in (1, -1)], *[((B - A)[i[s]] * R.N[i[s]]).sum() for s in (1, -1)], pal[1], pal[-1])
+    A, B = soma(R, F, **P), soma(R, F, **dict(P, sorriso_e=TERNO, sorriso_d=TERNO, olhos=TERNO)); b0, b1 = Boca(R, A), Boca(R, B); alto = [float(b0.canto[s][1] - b0.l(b0.c)) for s in (1, -1)]; R.cantos = dict(repouso=[round(x, 3) for x in alto], sorriso=[round(float(b1.canto[s][1] - b0.canto[s][1]) / TERNO, 2) for s in (1, -1)])   # (the left corner, the right one: over the middle of the line at rest, and how much a whole smile lifts each; millimetres. filme.sh asks for them)
+    e = R.C.e; q = A / e; i = {sg: np.argmin(((q - [sg * 38, -23, 0]) ** 2)[:, :2].sum(1) + 1e3 * (q[:, 2] < 40)) for sg in (1, -1)}; pal = {sg: np.mean([(B - A)[R.G.aneis['olho', sg][8]][R.linha[sg][1]['baixo'] & (np.abs(R.linha[sg][1]['t'] - .5) < .2), 1].mean()]) for sg in (1, -1)}
+    return '  em repouso os cantos da boca estão a %.2f/%.2f mm do meio da linha\n  avessos à vista: %s; a boca de %.1f a %.1f mm de largo, o canto sobe %.1f/%.1f, a maçã sobe %.1f/%.1f e enche %.1f/%.1f, a pálpebra de baixo sobe %.1f/%.1f' % (*alto, ', '.join(r), 2 * b0.hw, 2 * b1.hw, *[(b1.canto[s] - b0.canto[s])[1] for s in (1, -1)], *[(B - A)[i[s], 1] for s in (1, -1)], *[((B - A)[i[s]] * R.N[i[s]]).sum() for s in (1, -1)], pal[1], pal[-1])
 
 
 # ------------------------------------------------------------------ the hands ------------------------------------------------------------------
@@ -399,7 +402,7 @@ def escreve(pasta, q, R, F, tab):
         return o
     d['formas'] = {k: [forma(y) for y in Y] if isinstance(Y, list) else forma(Y, R.normal.get(k)) for k, Y in F.items()}; d['palpebra'] = tab; ml.grava(arq, (cabo + json.dumps(d) + ');\n').encode())
     # (and the forms alone, for whoever has this same skin in a pack of another hand: vida.js lays them over it if the points are the same ones)
-    so = dict(de=chave(d), formas=d['formas'], palpebra=tab); ml.grava(f'{pasta}/formas-{q}.js', (f'window.__GP.pacote("formas:{q}", ' + json.dumps(so) + ');\n').encode())
+    so = dict(de=chave(d), formas=d['formas'], palpebra=tab, cantos=R.cantos); ml.grava(f'{pasta}/formas-{q}.js', (f'window.__GP.pacote("formas:{q}", ' + json.dumps(so) + ');\n').encode())
 
 
 def chave(d): return f"{len(d['v'])}:{d['v'][4000:4064]}" # (which skin these forms were made on)
