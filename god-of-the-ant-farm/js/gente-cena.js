@@ -159,11 +159,11 @@
   function primeiroOlhar(eu) { const y = eu.vira, a = eu.chao === undefined ? eu.pe[1] : eu.chao; olha(eu, [eu.pe[0] + Math.sin(y) * 2.4, a + 1.8, eu.pe[2] + Math.cos(y) * 2.4], [eu.pe[0], a + 1.4, eu.pe[2]], 75); }
   function olha(eu, e, a, fov) { const cam = R3().camera(); cam.position.set(...e); cam.fov = fov; cam.near = 0.06; cam.far = 1600; cam.updateProjectionMatrix(); cam.lookAt(...a); cam.updateMatrixWorld(true); eu.ve = { e, a, fov }; }
   function luz(eu) { const GP = eu.GP, T = R3().three(), v = eu.ve; GP.raiz.updateMatrixWorld(true); GP.acende({ raiz: GP.raiz, corpos: Object.values(GP.grupos).map(q => q.grupo), olho: new T.Vector3(...v.e), alvo: new T.Vector3(...v.a), fov: v.fov, cinza: false, dentro: GP.dentro, nivel: GP.pedido.nivel }); treme(eu); }
-  // (the lamps come up in a few frames, the eye gets used to the place: then the light round them is looked at, once for the place; and the first two pictures, that make every programme, are painted behind the curtain)
+  // (the lamps come up in a few frames, the eye gets used to the place: then the light round them is looked at, once for the place; and the first pictures, that make every programme — today's people's too: «Antes» answers at once —, are painted behind the curtain)
   async function acostuma(eu, vivo) {
     diz(eu, eu.onde === 'salao' ? 'Acendendo o fogo' : 'Olhando o céu'); const r = R3(), GP = eu.GP; eu.fase = 'luz'; for (let k = 0; k < 8; k++) { r.folga = FOLGA; primeiroOlhar(eu); mundo(eu, 0.033, true); if (k === 3) { await quadro(); vivo(); } }
     vive(eu, 0); GP.raiz.visible = true; luz(eu); andou(eu, 'luz', 0.4); await quadro(); vivo(); tateia(eu); eu.olho.g = eu.olho.ag = LUGARES[eu.onde].de * RAD; eu.olho.d = eu.olho.dl = eu.olho.ad = cabe(); eu.olho.f = eu.olho.af = eu.olho.e = eu.olho.ae = eu.olho.vg = 0; eu.parado = 0;
-    for (let k = 0; k < 2; k++) { desenha(eu, 0.02); andou(eu, 'luz', 0.7 + 0.3 * k); await quadro(); vivo(); }
+    const a = eu.antes; for (let k = 0; k < 3; k++) { eu.antes = k ? a : !a; try { desenha(eu, 0.02); } finally { eu.antes = a; } andou(eu, 'luz', [0.6, 0.85, 1][k]); await quadro(); vivo(); }
   }
   // THE LIFE is the parts' own: each is asked with the second (c.t) and with the eye that looks at them. The scene's length is its own (cena.js, dura); without one it is the twenty seconds of vida.js
   function vive(eu, dt) {
@@ -194,7 +194,7 @@
   }
 
   // ------------------------------ the eye ------------------------------
-  const FOV = 34.5, PERTO = 0.6, LONGE = 6, CABECA = 1.655;
+  const FOV = 34.5, PERTO = 0.6, LONGE = 6, CABECA = 1.655, ALTO = 1.80; // (metres: how near, how far; where a face is, and the top of the taller one's hair)
   // from how far the two are whole in this screen
   const cabe = () => { const t = Math.tan(FOV * RAD / 2), a = window.innerWidth / Math.max(1, window.innerHeight); return prende(Math.max(2.1 / (2 * t), 1.24 / (2 * t * a)), 3.38, LONGE); };
   // HOW FAR THE EYE MAY GO each way before a wall, a column or what stands on the floor comes between: the place's own depth, seen once from the middle of the two into four small pictures. [side][height] → metres, and it is never lost at once: the eye comes in before a column, not at it
@@ -225,13 +225,14 @@
     const o = eu.olho, P = eu.posa; if (P && P.dist) { const so = eu.GP.grupos[P.quem], T = R3().three(), alvo = new T.Vector3(0, 1.66 + (P.alto || 0), 0.02).applyMatrix4(so ? so.grupo.matrixWorld : eu.GP.raiz.matrixWorld), a = (P.grau || 0) * RAD + eu.GP.raiz.rotation.y + (so ? so.grupo.rotation.y : 0), t = P.tomba === undefined ? 0.03 : P.tomba, d = P.dist; olha(eu, [alvo.x + Math.sin(a) * Math.cos(t) * d, alvo.y + Math.sin(t) * d, alvo.z + Math.cos(a) * Math.cos(t) * d], alvo.toArray(), P.fov || 30); return; }
     if (!eu.dedos.size) { eu.parado += dt; o.ag += o.vg * dt; o.vg *= Math.exp(-3.2 * dt); if (eu.parado > 5) { const k = suave(5, 9, eu.parado), g = o.ag - Math.round(o.ag / (2 * Math.PI)) * 2 * Math.PI; if (Math.abs(g) > 0.95) eu.rumo = -Math.sign(g); o.ag += (eu.rumo || 1) * 0.055 * k * dt; } }
     const s = 1 - Math.exp(-11 * dt); o.g += (o.ag - o.g) * (1 - Math.exp(-18 * dt)); o.d += (o.ad - o.d) * s; o.f += (o.af - o.f) * (1 - Math.exp(-5 * dt)); o.e += (o.ae - o.e) * s;
-    const e = prende(alto(o.d) + o.e, -0.12, 1.0), L = Math.min(o.d, livre(eu, o.g, e)); o.dl += (L - o.dl) * (1 - Math.exp(-(L < o.dl ? 26 : 5) * dt)); olha(eu, ...mira(eu, o.g, o.d, o.dl, e, o.f), FOV);
+    const e = prende(alto(o.d) + o.e, -0.12, 1.0), L = Math.min(o.d, livre(eu, o.g, e)); o.dl += (L - o.dl) * (1 - Math.exp(-(L < o.dl ? 26 : 5) * dt)); olha(eu, ...mira(eu, o.g, o.dl, e, o.f), FOV);
   }
   const alto = d => mix(0, 0.19, suave(1.0, 3.2, d)); // (how far from above, by how far off)
-  // where the eye is and where it looks: g round them, sent to pede metres and standing at d, e over them, f to whose face
-  function mira(eu, g, pede, d, e, f) {
-    const y = mix(CABECA, window.innerWidth < window.innerHeight * 0.62 ? 0.80 : 0.91, suave(1.0, 3.0, pede)), // (on a screen that stands their feet are over the words and the buttons)
-      x = f * 0.26 * (1 - suave(0.9, 2.3, pede)), r = eu.vira, a = r + g, A = [eu.pe[0] + Math.cos(r) * x + Math.sin(r) * 0.02, eu.chao + y, eu.pe[2] - Math.sin(r) * x + Math.cos(r) * 0.02];
+  // where the eye is and where it looks: g round them, standing at d, e over them, f to whose face. By where it stands, never by where it was sent: with a wall at its back, or near by the hand, what is cut is below — the heads
+  // stay in the picture (L-2898). On a screen that stands their feet are over the words and the buttons
+  function mira(eu, g, d, e, f) {
+    const x = f * 0.26 * (1 - suave(0.9, 2.3, d)), y = prende(ALTO - 0.86 * (d - (0.26 - Math.abs(x)) * Math.abs(Math.sin(g))) * Math.tan(FOV * RAD / 2), window.innerWidth < window.innerHeight * 0.62 ? 0.80 : 0.91, CABECA), r = eu.vira, // (seen from the side one of them is nearer)
+      a = r + g, A = [eu.pe[0] + Math.cos(r) * x + Math.sin(r) * 0.02, eu.chao + y, eu.pe[2] - Math.sin(r) * x + Math.cos(r) * 0.02];
     return [[A[0] + Math.sin(a) * Math.cos(e) * d, Math.max(eu.chao + 0.22, A[1] + Math.sin(e) * d), A[2] + Math.cos(a) * Math.cos(e) * d], A];
   }
   // a picture of the scene as it lives
@@ -267,8 +268,8 @@
   // one finger, or the mouse held, turns round them and lifts the eye; two fingers, or the wheel, come nearer — to the one under them
   function maos(e) {
     const meio = eu => { const P = [...eu.dedos.values()]; return P.length < 2 ? null : { x: (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2, l: Math.max(20, Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y)) }; };
-    // (whose side of the picture the hand is on: the two change sides when seen from behind)
-    const manda = (eu, x) => { const k = (x / window.innerWidth - 0.5) * 2; if (Math.abs(k) < 0.06) return; eu.olho.af = prende(Math.sign(k) * Math.sign(Math.cos(eu.olho.g) || 1), -1, 1); }, chega = (eu, k) => { eu.olho.ad = prende(eu.olho.ad * k, PERTO, LONGE); eu.parado = 0; };
+    // (whose side of the picture the hand is on: the two change sides when seen from behind. In the middle, the one already looked at; at first, the one who stands nearer the eye — never the gap between the two)
+    const manda = (eu, x) => { const k = (x / window.innerWidth - 0.5) * 2, o = eu.olho; if (Math.abs(k) >= 0.06) o.af = Math.sign(k) * (Math.cos(o.g) < 0 ? -1 : 1); else if (!o.af) o.af = Math.sin(o.g) > 0 ? 1 : -1; }, chega = (eu, k) => { eu.olho.ad = prende(eu.olho.ad * k, PERTO, LONGE); eu.parado = 0; };
     e.addEventListener('pointerdown', q => { const eu = c; if (!eu || eu.fase !== 'viva' || q.target.closest('button')) return; q.preventDefault(); if (e.setPointerCapture) e.setPointerCapture(q.pointerId); eu.dedos.set(q.pointerId, { x: q.clientX, y: q.clientY }); eu.par = meio(eu); if (eu.par) manda(eu, eu.par.x); eu.olho.vg = 0; eu.parado = 0; });
     e.addEventListener('pointermove', q => { const eu = c, p = eu && eu.dedos.get(q.pointerId); if (!p) return; const dx = q.clientX - p.x, dy = q.clientY - p.y, t = performance.now(); p.x = q.clientX; p.y = q.clientY; eu.parado = 0; const k = Math.PI * 1.15 / Math.max(420, Math.min(1100, window.innerWidth)); if (eu.dedos.size === 1) { eu.olho.ag -= dx * k; eu.olho.ae = prende(eu.olho.ae + dy * k * 0.6, -0.3, 0.75); const s = Math.max(1, t - (p.t || t - 16)) / 1000; eu.olho.vg = prende(mix(eu.olho.vg, -dx * k / s, 0.4), -3, 3); p.t = t; } else { const m = meio(eu); if (m && eu.par) { chega(eu, eu.par.l / m.l); eu.olho.ag -= (m.x - eu.par.x) * k * 0.6; } eu.par = m; } });
     const solta = q => { const eu = c; if (!eu || !eu.dedos.delete(q.pointerId)) return; eu.par = meio(eu); eu.parado = 0; for (const p of eu.dedos.values()) p.t = 0; }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(n, solta);
@@ -277,7 +278,7 @@
   // the keys are the scene's while it is on (none reaches the game behind it), the screen that turns keeps them as large in it, and the card taken away is waited for
   function ouveTela(eu) {
     const poe = (o, n, f) => { o.addEventListener(n, f, true); (eu.ouve = eu.ouve || []).push([o, n, f]); }, cv = R3().canvas(); let cabia = cabe();
-    poe(window, 'keydown', q => { if (c !== eu || q.ctrlKey || q.metaKey || q.altKey || /^F\d/.test(q.key) || q.key === 'Tab') return; q.stopImmediatePropagation(); const o = eu.olho, k = q.key; if (k === 'Escape') C.sai(); else if (eu.fase === 'viva') { if (k === 'ArrowLeft') o.ag -= 0.16; else if (k === 'ArrowRight') o.ag += 0.16; else if (k === 'ArrowUp' || k === '+' || k === '=') o.ad = prende(o.ad * 0.86, PERTO, LONGE); else if (k === 'ArrowDown' || k === '-') o.ad = prende(o.ad / 0.86, PERTO, LONGE); else return; q.preventDefault(); eu.parado = 0; } });
+    poe(window, 'keydown', q => { if (c !== eu || q.ctrlKey || q.metaKey || q.altKey || /^F\d/.test(q.key) || q.key === 'Tab') return; q.stopImmediatePropagation(); const o = eu.olho, k = q.key; if (k === 'Escape') C.sai(); else if (eu.fase === 'viva') { if (k === 'ArrowLeft') o.ag -= 0.16; else if (k === 'ArrowRight') o.ag += 0.16; else if (k === 'ArrowUp' || k === '+' || k === '=') { if (!o.af) o.af = Math.sin(o.g) > 0 ? 1 : -1; o.ad = prende(o.ad * 0.86, PERTO, LONGE); } else if (k === 'ArrowDown' || k === '-') o.ad = prende(o.ad / 0.86, PERTO, LONGE); else return; q.preventDefault(); eu.parado = 0; } });
     poe(window, 'keyup', q => { if (c === eu) q.stopImmediatePropagation(); });
     poe(window, 'resize', () => { const n = cabe(); eu.olho.ad = prende(eu.olho.ad * n / cabia, PERTO, LONGE); cabia = n; });
     poe(cv, 'webglcontextlost', () => { eu.perdeu = true; eu.vez++; cortina(eu, true); diz(eu, 'A placa de vídeo parou por um instante'); });
@@ -286,7 +287,7 @@
     if (eu.casa) { const some = () => G.Passeio.relogio(eu.hora), volta = () => { if (c === eu) G.Passeio.hora(LUGARES[eu.onde].hora); }; poe(window, 'pagehide', some); poe(window, 'visibilitychange', () => (document.hidden ? some() : volta())); }
   }
 
-  C.prova = { destrama, remete, deHoje, outra: () => abre(c), ate: g => mira(c, g, LONGE, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0] }; // (qa/visual/gente-cena.js asks them in Node)
+  C.prova = { destrama, remete, deHoje, outra: () => abre(c), ate: g => mira(c, g, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0], mira, alto, cabe, FOV }; // (qa/visual/gente-cena.js asks them in Node)
   // the address with #gente-nova goes straight there: as the game starts (after the opening's own birth, main.js), or with the game already open
   const chama = () => { if (location.hash === '#gente-nova') C.entra('link'); };
   window.addEventListener('jogo', chama); window.addEventListener('hashchange', chama);
