@@ -106,7 +106,7 @@
         for (const c of Object.values(GP.grupos)) { c.t = (o.t || 0) + (c0.t || 0); c.olho = olho; } GP.U.gpT.value = (o.t || 0) + (c0.t || 0);
         for (const [nome, d] of Object.entries(GP.partes)) if (d.cada) for (const c of Object.values(GP.grupos)) try { d.cada(c); } catch (e) { GP.erros.push(`«${nome}».cada: ${e.message}`); }
         if (ren) g.Post3D.render = () => true; E.tam(320, 180); for (let j = 0; j < (i ? 2 : vizinhos.length ? 24 : 8); j++) { luzes(); olha(); r3.frame(0.033, calc, 4); } if (ren) g.Post3D.render = ren; const ss = o.ss || 1; E.tam(o.w * ss, o.h * ss);
-        GP.raiz.updateMatrixWorld(true); const luz = GP.acende({ raiz: GP.raiz, corpos: Object.values(GP.grupos).map(c => c.grupo), olho, cinza: o.fundo === 'cinza', dentro: GP.dentro, manda: o.manda }); olha(); luzes(); r3.frame(0.001, calc, 0);
+        GP.raiz.updateMatrixWorld(true); const luz = GP.acende({ raiz: GP.raiz, corpos: Object.values(GP.grupos).map(c => c.grupo), olho, cinza: o.fundo === 'cinza', dentro: GP.dentro, manda: o.manda, nivel: o.nivel }); olha(); luzes(); r3.frame(0.001, calc, 0);
         let tela = r3.canvas(); if (ss > 1) { const k = document.createElement('canvas'); k.width = o.w; k.height = o.h; const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(tela, 0, 0, o.w, o.h); tela = k; }
         const inf = r3.memory(); out.push({ n: c0.n, png: tela.toDataURL('image/png'), ms: Math.round(performance.now() - t0), tris: inf.tris, calls: inf.calls, chave: GP.chave, luz });
         if (o.mede && !i) custo = mede(calc, luzes, olha);

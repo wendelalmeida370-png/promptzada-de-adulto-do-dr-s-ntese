@@ -16,7 +16,7 @@ SALAO="fundo=salao hora=21.5 lugar=-2.15,0.4 gira=202"; RUA="fundo=rua hora=14 l
 # lugar NOME "PEDIDO" GRAU_DELA GRAU_DELE GRAU_DO_PAR GRAU_DO_PAR_DE_PERTO LONGE(m, graus, alto de quem olha de mais longe) — the whole series of a place. (Twelve metres do not fit in the hall: from the farthest it lets one stand, as large as they would be from twelve)
 lugar() { local n=$1 d=$2 f=$3 h=$4 p=$5 pp=$6 longe=$7; foto $n-rosto "$d cams=filha@$f,0.95,30,-0.02;pai@$h,0.95,30,-0.02 $R"; foto $n-busto "$d cams=filha@$f,1.3,36,-0.10;pai@$h,1.3,36,-0.10 $R"; foto $n-par "$d cams=par@$pp,1.3,43.5,-0.05,0.0 w=860 h=1100 $O"
   foto $n-24 "$d cams=par@$p,2.4,47,-0.76;filha@$f,2.4,47,-0.76;pai@$h,2.4,47,-0.76 w=700 h=900 $O"; foto $n-34 "$d cams=par@$p,3.4,33.5,-0.76;filha@$f,3.4,33.5,-0.76;pai@$h,3.4,33.5,-0.76 w=700 h=900 $O"
-  foto $n-longe "$d cams=par@$p,$longe;filha@$f,$longe;pai@$h,$longe w=900 h=560 $O"; foto $n-costas "$d cams=par@$((p + 180)),2.4,47,-0.76 w=700 h=900 $O"; }
+  foto $n-longe "$d cams=par@$p,$longe;filha@$p,$longe;pai@$h,$longe w=900 h=560 $O"; foto $n-costas "$d cams=par@$((p + 180)),2.4,47,-0.76 w=700 h=900 $O"; }
 if tem salao; then lugar salao "$SALAO" -16 -36 -26 -34 4.2,29,-0.74; vai; fi
 if tem rua; then lugar rua "$RUA" 40 30 35 35 12,10.2,-0.70; vai; fi
 # (all round, the eight ways; toward the fire of the hall and the column by it nobody stands farther than a metre: from there, the two from the waist up)
@@ -40,7 +40,7 @@ if tem retrato; then for q in filha,-16,40 pai,-36,30; do IFS=, read -r n f r <<
   foto retrato-par "$SALAO cams=par@-34,1.3,43.5,-0.05,0.0 ss=2 w=1000 h=1280 $O"; foto retrato-par-rua "$RUA cams=par@35,1.3,43.5,-0.05,0.0 ss=2 w=1000 h=1280 $O"; vai; fi
 # (the film: seconds 4 to 14 of the scene, twelve pictures a second, forty to a request, and the pictures put in order: the pair by the fire, come alive)
 if tem filme; then for k in 0 1 2; do c=$($PY -c "print(';'.join('par@-34,1.3,43.5,-0.05,0.0,%.4f' % (4 + ($k * 40 + i) / 12) for i in range(40)))"); foto filme$k "$SALAO cams=$c w=560 h=716 folha=0"; done; vai; fi
-if tem custo; then foto custo "$RUA cams=par@35,2.4 w=1000 h=800 mede=1 vida=olha:outro"; vai; fi
+if tem custo; then for k in 0 1 2; do foto custo$k "$RUA cams=par@35,2.4,47,-0.76 w=1000 h=800 nivel=$k mede=1 $O"; done; foto custo-salao "$SALAO cams=par@-26,2.4,47,-0.76 w=1000 h=800 mede=1 $O"; vai; fi
 vai ja
 if tem filme; then $PY - "$S" <<'PYF' || mau=1
 import sys, os, glob, re, subprocess, shutil
@@ -49,5 +49,5 @@ for i, f in enumerate(L): shutil.move(f, '%s/%04d.png' % (D, i))
 subprocess.run([shutil.which('ffmpeg') or __import__('imageio_ffmpeg').get_ffmpeg_exe(), '-y', '-loglevel', 'error', '-framerate', '12', '-i', D + '/%04d.png', '-pix_fmt', 'yuv420p', '-crf', '18', S + '/vida.mp4'], check=True); print(len(L), 'quadros')
 PYF
 fi
-if tem custo; then cat "$S/custo.txt"; fi
+if tem custo; then cat "$S"/custo*.txt; fi
 exit $mau

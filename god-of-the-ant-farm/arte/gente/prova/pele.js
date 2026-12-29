@@ -34,8 +34,9 @@ vec3 gpCarne( float d ) { return 0.62 * exp( - d * vec3( 0.21, 0.72, 1.25 ) ) + 
 // what the key's own shade does to a skin
 void gpDaLuz( vec3 p, vec3 L ) {
 	gpSv = vec3( 1.0 ); gpSs = 1.0; gpMm = 1e3; gpVf = 0.0; if ( ! gpChave( p, L ) ) return;
-	gpMole = 1.2; gpSs = gpSombra( p, gpNw ) * smoothstep( 0.12, 0.45, gpOco );
-	gpSv = pow( vec3( gpSs ), mix( vec3( 0.52, 0.98, 1.12 ), vec3( 0.94, 1.0, 1.01 ), smoothstep( 0.004, 0.030, gpAberta ) ) );   // (the edge of a shade is the reddest place of a face: the red has walked furthest under the skin — a few millimetres, whatever the width of the edge)
+	gpQuer = true; gpSs = gpSombra( p, gpNw ) * smoothstep( 0.12, 0.45, gpOco ); gpQuer = false;
+	// (the edge of a shade is the reddest place of a face: the red has walked furthest under the skin — a few millimetres, whatever the width of the edge. A band at the edge and no more: as a power of the shade it let the red into the deep of it, and the shadow of a nose was a pink stain)
+	gpSv = gpSs + gpSs * ( 1.0 - gpSs ) * mix( vec3( 0.70, 0.02, - 0.10 ), vec3( 0.10, 0.0, - 0.01 ), smoothstep( 0.004, 0.030, gpAberta ) );
 	gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
 	if ( gpVinco > 0.01 ) gpVf = gpVinco * gpSombra( p + normalize( cameraPosition - p ) * 0.004, gpNw );   // (the lamp as it stands four millimetres before the lips)
 }
@@ -57,8 +58,9 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	vec3 gpM = vec3( gpB.xy * 2.0 - 1.0, 0.0 ); gpM.z = sqrt( max( 1.0 - dot( gpM.xy, gpM.xy ), 0.02 ) );
 	vec3 gpF = normalize( tbn * gpM ); vec2 gpP = ( gpD.xy * 2.0 - 1.0 ) * gpFade * gpPor * 1.15;
 	vec3 gpS = normalize( tbn * vec3( gpM.xy + gpP, gpM.z ) );
-	// (each colour its own relief: what is fine is felt whole by the shine, almost whole by the blue, half by the red)
-	gpNr = normalize( mix( nonPerturbedNormal, gpF, 0.45 ) ); gpNg = normalize( mix( gpF, gpS, 0.25 ) * 0.8 + nonPerturbedNormal * 0.2 ); gpNb = normalize( mix( gpF, gpS, 0.6 ) );
+	// (each colour its own relief: a fold, wider than three millimetres, is felt whole by all of them — half taken from the red, an old cheek had no fold and no bone —; what is finer, whole by the shine, almost whole by the blue, a third by the red)
+	vec3 gpDb = vec3( textureLod( gpPele, vec3( vNormalMapUv, 1.0 ), log2( max( 3.0, gpPx ) * 2.7 ) ).xy * 2.0 - 1.0, 0.0 ); gpDb.z = sqrt( max( 1.0 - dot( gpDb.xy, gpDb.xy ), 0.02 ) ); gpDb = normalize( tbn * gpDb );
+	gpNr = normalize( mix( gpDb, gpF, 0.35 ) ); gpNg = normalize( mix( gpDb, mix( gpF, gpS, 0.25 ), 0.75 ) ); gpNb = normalize( mix( gpF, gpS, 0.6 ) );
 	normal = gpS; gpNm = nonPerturbedNormal; gpNw = normalize( ( vec4( nonPerturbedNormal, 0.0 ) * viewMatrix ).xyz );
 	// (how far the red, the green and the blue walk — mm, a hand wider than nature's, as a painter lays them — over the radius of the flesh)
 	gpBr = clamp( vec3( 3.0, 1.15, 0.62 ) * ( gpRlx + 0.008 ), vec3( 0.03, 0.02, 0.015 ), vec3( 0.50, 0.30, 0.20 ) );

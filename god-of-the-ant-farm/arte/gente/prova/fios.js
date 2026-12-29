@@ -38,11 +38,7 @@ uniform vec3 fiRaiz; uniform vec3 fiPonta; uniform vec3 fiAlvo; uniform float fi
 vec3 fiTg; vec4 fiA; float fiN; float fiLuz; float fiPara; vec3 fiCor; float fiAlvura; float fiBrilho; float fiRente;
 // (light in the hair: what stands before the point, as a thickness — it dies little by little, the blue first)
 vec3 fiPassa( vec3 p, vec3 n ) {
-	if ( gpK.x < 0.5 ) return vec3( 1.0 );
-	vec3 u = gpUV( p + n * gpK.y * 0.8 ); if ( u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0 || u.z >= 1.0 ) return vec3( 1.0 );
-	vec3 s = vec3( 0.0 ), k = mix( vec3( 230.0, 330.0, 430.0 ), vec3( 120.0, 128.0, 140.0 ), fiAlvura ); float z = gpZ( u.z ) - 0.0010;
-	for ( int i = 0; i < 12; i ++ ) { float f = float( i ) + 0.5, t = f * 2.3999632, d = max( z - gpProf( u.xy + vec2( cos( t ), sin( t ) ) * sqrt( f / 12.0 ) * 2.6 / 1024.0 ), 0.0 ); s += exp( - k * d ) * step( d, 0.09 ); }
-	return s / 12.0;
+	gpPassa = mix( 0.0030, 0.0078, fiAlvura ); gpMole = 1.0; float s = gpSombra( p, n ); gpPassa = 0.0; return pow( vec3( max( s, 1e-4 ) ), mix( vec3( 0.70, 1.0, 1.30 ), vec3( 0.94, 1.0, 1.09 ), fiAlvura ) );
 }
 vec3 fiManda( vec3 p, vec3 n, vec3 L ) { return gpChave( p, L ) ? fiPassa( p, n ) : vec3( 1.0 ); }
 float fiG( float b, float x ) { return exp( - 0.5 * x * x / ( b * b ) ) / ( 2.5066 * b ); }

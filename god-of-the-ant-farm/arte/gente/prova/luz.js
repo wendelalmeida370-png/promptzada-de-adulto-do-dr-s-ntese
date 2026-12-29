@@ -8,14 +8,15 @@
 //   1. A CHAVE VEM DE CIMA DOS OLHOS. A chama que mais pesa no rosto é a chave, vista do seu próprio lado e com a sua força, mas nunca mais baixa que LUZ.altura
 //      graus acima dos olhos: uma brasa no chão modela um rosto ao contrário. Um lampadário pesa por inteiro; uma brasa, um terço. As outras chamas
 //      ficam a um terço da chave, e são a beira de fogo de quem as tem por trás.
-//   2. UMA SOMBRA SÓ. A figura da segunda sombra (vista da chave) tira a chave e mais nada: o fundo dela é o da própria forma. Ela é lida já
-//      amaciada — a largura vem da distância ao que tapa —, sem sorteio e sem grão; e, onde a luz só roça, o que tapa de perto cala-se: ali manda a forma.
+//   2. UMA SOMBRA SÓ. A sombra que cai tira a chave e mais nada: o fundo dela é o da própria forma. A chama é larga: são dezasseis luzes pequenas, cada uma com o
+//      seu retrato nítido das pessoas, todos numa folha só (figura). Um ponto pergunta às dezasseis, e a média é a sombra de uma chama de verdade: nítida ao pé do que
+//      tapa, larga longe dele, sem sorteio e sem grão; e, onde a luz só roça, contam só as que estão acima do horizonte da pele: ali manda a forma.
 //   3. A SOMBRA É UMA COR. O que se vê em volta da pessoa (o lugar desenhado seis vezes, muito pequeno, do ponto dos olhos) é a luz da sombra: a parede
 //      vermelha devolve vermelho, o céu azul, o chão claro o calor do sol. Ao pé de uma chama o fundo guarda de 15 a 20 em cem da chave.
 //   4. O OLHO HABITUA-SE AO FOGO. Na gente a chama perde um terço da cor; o mármore ao lado fica como o jogo o faz.
 (function () {
   const GP = window.__GP, R3 = () => window.G.Realm, T = () => window.G.Realm.three(), RAD = Math.PI / 180;
-  const LADO = 1024, GPC = 40, FATIAS = 7, PASSO = 2.2, CHAMAS = 3; // (the shade's picture; how steep its depths are written; the slices of a shade, and how much wider each is looked at than the one before: gpSombra; the flames a person is lit by)
+  const LADO = 512, FILA = 4, LUZES = FILA * FILA, CHAMAS = 3; // (one small picture of the shade's sheet, in points; how many to a side of it; the small lights the key is made of — four of them for who is seen from the street or farther: LUZ.longe; the flames a person is lit by)
   const LUZ = GP.LUZ = {
     altura: 26,          // the lowest a key comes, in degrees over the eyes (tried in clay from -14 to 32: at 8 the neck is as light as the chin and the cheek has no bone; at 24 both are there)
     chao: 0.33,          // what a flame at the feet weighs against one as high as the head; and the most a second flame gives, against the key: that is the rim of fire of who has it behind
@@ -31,51 +32,60 @@
     fogoLargo: 0.25,     // how wide a flame is, seen from a face: metres to each side, a metre away
     janela: 0.45,        // and a window
     solLargo: 0.020,     // and the sun: four times what it is — an edge of under a centimetre at a hand's breadth, as the air of a street makes it
-    alvo: 1.05,          // what a white card held to the face by a flame reads, before the tone curve, when the eye is used to it
+    alvo: 1.28,          // what a white card held to the face by a flame reads, before the tone curve, when the eye is used to it
     mole: 0.45,          // and how much of a stronger or a weaker flame is still felt (0: all faces alike, 1: as the game has it)
+    longe: 4,            // the small lights of the key at the levels of the street and of the square: a sixteenth of a finger's edge is not seen from there
+    volta: [0.50, 0.30], // how much of the shade's light comes back from the side away from the key, by a flame and by day: light from everywhere has no form in it — with this the far cheek is lifted, the deepest of the shade is beside the light, and a fold is still a fold
     frio: 0.025,         // the cold light of the night, from the side away from the fire, against the key
     peito: 0.11,         // what the breast and the wool give back upwards, against the key
   };
+  // (the small lights of the key, over a disc one wide, as the seeds of a sunflower lie; and how deep each goes into hair, against the mean: together they die as light does in it)
+  const PONTOS = [...Array(LUZES)].map((_, i) => { const r = Math.sqrt((i + 0.5) / LUZES), a = i * 2.3999632; return [Math.cos(a) * r, Math.sin(a) * r]; }), SORTE = PONTOS.map((_, i) => -Math.log(1 - (i * 7 % LUZES + 0.5) / LUZES));
+  const DISCO = `const vec2 gpDisco[ ${LUZES} ] = vec2[ ${LUZES} ]( ${PONTOS.map(p => `vec2( ${p.map(x => x.toFixed(4)).join(', ')} )`).join(', ')} );
+const float gpSorte[ ${LUZES} ] = float[ ${LUZES} ]( ${SORTE.map(x => x.toFixed(4)).join(', ')} );`;
   GP.GLSL = GP.GLSL || {};
   GP.GLSL.sombra = `
-uniform sampler2D gpMapa; uniform mat4 gpMat; uniform vec4 gpK; uniform vec4 gpLuz; uniform vec2 gpNF; uniform float gpLongo; uniform vec4 gpPl[ ${CHAMAS} ]; uniform vec4 gpPc[ ${CHAMAS} ]; uniform vec3 gpSh[ 9 ]; uniform vec3 gpSol; uniform vec4 gpFogo; uniform vec3 gpTom; uniform float gpAbre; uniform vec3 gpVl; uniform vec3 gpVc;
-// gpK: 1 where there is a picture, the size of one of its points in metres (half way through it), its depth in metres, how wide the light is (metres to each side, a metre away)
-// gpLuz: the key — its way (w = 0: the sun, or the moon) or its place, already lifted (w = 1: a flame), of the world · gpNF: the nearest and the farthest of the picture, from the light (m)
+uniform sampler2DShadow gpMapa; uniform vec2 gpN; uniform mat4 gpMat; uniform vec4 gpJan; uniform vec4 gpK; uniform vec4 gpLuz; uniform vec2 gpNF; uniform float gpLongo; uniform vec4 gpPl[ ${CHAMAS} ]; uniform vec4 gpPc[ ${CHAMAS} ]; uniform vec3 gpSh[ 9 ]; uniform vec3 gpSol; uniform vec4 gpFogo; uniform vec3 gpTom; uniform float gpAbre; uniform vec3 gpVl; uniform vec3 gpVc;
+${DISCO}
+// gpMapa: the sheet of the small pictures · gpN: how many there are, and how much wider apart they stand than the sixteen (a sunflower of four is one of sixteen seen from nearer) · gpMat: from the world to the key's own frame (to its right, up, back) · gpJan: what each of them takes of the plane through the people — its corner, and one over its sides (metres)
+// gpK: 1 where there is a sheet, the size of a point of it (metres, at that plane), how far the plane is from the key, how wide the key is (metres to each side, a metre away)
+// gpLuz: the key — its way (w = 0: the sun, or the moon) or its place, already lifted (w = 1: a flame), of the world · gpNF: the nearest and the farthest of the pictures, from the light (m)
 // gpPl, gpPc: the flames a person is lit by, the key first: its place, already lifted, and the square of how wide it burns; its light at the eyes, and the square of its way there (0: no more of them)
 // gpSh: what is seen round the person, as the light it gives to each way a surface can face · gpSol: what the eye leaves of the sun's colour · gpFogo: the key's light at the eyes, and 1 if it is a flame · gpTom: how much more of its colour a flame keeps on what is not skin, eye or hair · gpAbre: how many times more of what is round it a person has in the shade of a house · gpVl, gpVc: what the lit breast and the wool give back upwards: whence, and how much
 float gpVir = 0.05;   // (how far past its edge the light in hand goes round a form: the width of the flame, or of the sun)
-float gpMole = 1.0;   // (the softest edge a matter can bear, in points of the picture: whoever needs more says it)
+float gpMole = 0.6;   // (the softest edge a matter can bear, in points of the picture: whoever needs more says it)
+float gpPassa = 0.0;   // (how far the key goes into a matter before two thirds of it are lost, in metres: hair says it, and is then lit from all its sides; 0: nothing passes)
+bool gpQuer = false;   // (whoever wants gpAberta says it before asking)
 float gpAqui = 1.0;   // (how much of the sun comes to where the person stands, past the houses and the trees)
 float gpAberta = 0.0;   // (how wide the edge of the shade is where it was last asked: metres)
 bool gpEla = false;   // (is the light in hand the key?)
-vec3 gpUV( vec3 p ) { vec4 q = gpMat * vec4( p, 1.0 ); return q.xyz / q.w * 0.5 + 0.5; }
-float gpGrao( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( 0.06711056, 0.00583715 ) ) ) ); }
-float gpZ( float q ) { return gpLuz.w > 0.5 ? gpNF.x * gpNF.y / ( gpNF.y - q * ( gpNF.y - gpNF.x ) ) : gpNF.x + q * ( gpNF.y - gpNF.x ); }   // (a depth of the picture, in metres from the light)
-float gpX( float z ) { return clamp( ( z - gpNF.x ) / gpK.z * 2.0 - 1.0, - 1.0, 1.0 ); }
-float gpB( float z ) { return exp( - ${GPC}.0 * gpX( z ) ); }   // (as the picture writes a depth: the nearer, the greater — so that a softened point still tells how much of it stands before)
-// (what stands first at a point of the picture, in metres from the light: for who asks of a thickness)
-float gpProf( vec2 u ) { return gpNF.x + ( 0.5 - 0.5 / ${GPC}.0 * log( max( textureLod( gpMapa, u, 0.0 ).r, 1e-30 ) ) ) * gpK.z; }
-// (how much of a softened point of the picture, m, stands nearer to the light than b)
-float gpTapa( vec2 m, float b ) { float d = max( m.x - b, 0.0 ); return d * d / ( max( m.y - m.x * m.x, 1e-5 * b * b ) + d * d + 1e-36 ); }
-// how much of the key reaches a point past the two people themselves. n: how the form lies there, of the world.
-// (what stands before the point is cut in slices by its distance, and each slice is looked at as wide as the light makes the edge of a thing that far off: a nose's shade is sharp, a head's on a shoulder is not. Four looks a slice at the
-// picture already softened to that width: no dice, so no grain. No slice begins nearer than the form itself can stand under its own look: where the light only skims, the form's turn rules.
-// How near that is, is the whole of it: a hair more, and a thread of light runs round the wing of a nose and along a jaw — the seam of a mask; a hair less, and the form darkens itself)
+// (a depth as the pictures write it, z metres from the light)
+float gpFundura( float z ) { return gpLuz.w > 0.5 ? gpNF.y * ( z - gpNF.x ) / ( ( gpNF.y - gpNF.x ) * z ) : ( z - gpNF.x ) / ( gpNF.y - gpNF.x ); }
+// (a point of the world in the key's frame; and where the small lights see it: at a, and b more for each step across the flame)
+vec3 gpOnde( vec3 p, float mole, out vec2 a, out vec2 b ) {
+	vec3 q = ( gpMat * vec4( p, 1.0 ) ).xyz; q.z = - q.z; float k = gpLuz.w > 0.5 ? gpK.z / q.z : 1.0;
+	a = ( q.xy * k - gpJan.xy ) * gpJan.zw; b = gpN.y * ( gpK.w * ( gpLuz.w > 0.5 ? gpK.z * ( 1.0 - k ) : q.z - gpK.z ) + mole * gpK.y ) * gpJan.zw; return q;
+}
+// (does the small light i see what lies f deep? The card itself takes the mean of four points)
+float gpVe( int i, vec2 a, vec2 b, float f ) { vec2 u = a + b * gpDisco[ i ], h = step( abs( u - 0.5 ), vec2( 0.5 ) ); return mix( 1.0, textureLod( gpMapa, vec3( ( clamp( u, ${(0.6 / LADO).toFixed(5)}, ${(1 - 0.6 / LADO).toFixed(5)} ) + vec2( i % ${FILA}, i / ${FILA} ) ) * ${(1 / FILA).toFixed(5)}, f ), 0.0 ), h.x * h.y ); }
+// how much of the key reaches a point past the people themselves. n: how the form lies there, of the world.
+// (a flame is wide: sixteen small lights, each with its own sharp picture; each counts as much as the surface is turned to it, and one under its horizon not at all. Their mean is the shade as a wide flame makes it — sharp beside what throws it,
+// wide far from it —, with no dice, so no grain. One picture alone, softened as wide as each thing is far, was tried first: it knows only what stands nearest to the light, and left patches of it under a nose and a torn edge under a jaw)
 float gpSombra( vec3 p, vec3 n ) {
 	gpAberta = 0.0; if ( gpK.x < 0.5 ) return 1.0;
-	vec3 l = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; float c = dot( n, l );
-	vec3 u = gpUV( p + n * gpK.y * 1.5 ); if ( u.x <= 0.0 || u.y <= 0.0 || u.x >= 1.0 || u.y >= 1.0 || u.z >= 1.0 ) return 1.0;
-	float z = gpZ( u.z ), pt = gpLuz.w > 0.5 ? gpK.y * z * 2.0 / ( gpNF.x + gpNF.y ) : gpK.y, t = 0.8 + 1.4 * sqrt( max( 1.0 - c * c, 0.0 ) ) / max( c, 0.15 ), r = pt * max( gpMole, 1.2 ), b = gpB( z - r * t ), s = 0.0, a = 0.0; vec2 g = vec2( 0.55, 0.0 );
-	for ( int i = 0; i < ${FATIAS}; i ++ ) {
-		float q = r / pt, e = log2( q ), r1 = r * ${PASSO}, d1 = r1 * max( 1.0 / gpK.w, t ); vec2 o = g * q / ${LADO}.0;
-		vec2 m = ( textureLod( gpMapa, u.xy + o, e ).xy + textureLod( gpMapa, u.xy - o, e ).xy + textureLod( gpMapa, u.xy + vec2( - o.y, o.x ), e ).xy + textureLod( gpMapa, u.xy + vec2( o.y, - o.x ), e ).xy ) * 0.25;
-		bool fim = i == ${FATIAS - 1} || d1 > 0.9; float f = gpTapa( m, b ); if ( ! fim ) f = max( f - gpTapa( m, gpB( z - d1 * 1.6 ) ), 0.0 );   // (the slices lie a little over each other: between two of them no light leaks)
-		s += f; a += f * r * 2.0; if ( fim ) break; r = r1; b = gpB( z - d1 ); g = vec2( g.x * 0.82 - g.y * 0.5724, g.y * 0.82 + g.x * 0.5724 );
-	}
-	gpAberta = a / max( s, 1e-4 ); return 1.0 - min( s, 1.0 );
+	vec3 l = gpLuz.w > 0.5 ? normalize( gpLuz.xyz - p ) : gpLuz.xyz; float c = dot( n, l ), s = 0.0, t = 0.0; vec2 a, b, g = gpN.y * gpK.w * ( mat3( gpMat ) * n ).xy;
+	vec3 q = gpOnde( p + n * gpK.y * ( 0.35 + 0.65 * sqrt( max( 1.0 - c * c, 0.0 ) ) ) * ( 0.2 + gpMole ), gpMole, a, b ); float z = q.z - 0.0005, f = gpFundura( z );   // (off the form as far as a point of the picture is wide, or it would find itself in the way)
+	for ( int i = 0; i < ${LUZES}; i ++ ) { if ( float( i ) >= gpN.x ) break; float o = gpPassa > 0.0 ? 1.0 : max( c + dot( g, gpDisco[ i ] ), 0.0 ); s += o * gpVe( i, a, b, gpPassa > 0.0 ? gpFundura( z - gpPassa * gpSorte[ i ] ) : f ); t += o; }
+	s = t > 1e-4 ? s / t : 0.0;
+	if ( gpQuer ) { float v = 0.0; f = gpFundura( z - 0.045 ); for ( int i = 0; i < 4; i ++ ) v += 0.25 - 0.25 * gpVe( gpN.x > 15.0 ? i * 4 + 2 : i, a, b, f ); gpAberta = 2.0 * gpK.w * mix( 0.012, 0.090, clamp( v / max( 1.0 - s, 0.05 ), 0.0, 1.0 ) ); }   // (is what throws it near, or more than two fingers away?)
+	return s;
 }
-// (how much flesh or hair the key goes through to a point: metres)
-float gpEspessura( vec3 p, vec3 n ) { if ( gpK.x < 0.5 ) return 1.0; vec3 u = gpUV( p - n * gpK.y * 1.5 ); return max( gpX( gpZ( u.z ) ) + log( max( textureLod( gpMapa, u.xy, 1.6 ).r, 1e-30 ) ) / ${GPC}.0, 0.0 ) * gpK.z * 0.5; }
+// (how much flesh the key goes through to a point: metres. What stands before it more than so much, and so much, and so much)
+float gpEspessura( vec3 p, vec3 n ) {
+	if ( gpK.x < 0.5 ) return 1.0; vec2 a, b; vec3 q = gpOnde( p - n * gpK.y * 0.5, 0.6, a, b ); float e = 0.0, d = 0.0012;
+	for ( int j = 0; j < 5; j ++ ) { float f = gpFundura( q.z - d ); for ( int i = 1; i < 4; i ++ ) e += ( 1.0 - gpVe( gpN.x > 15.0 ? i * 5 - 4 : i, a, b, f ) ) * d * 0.33; d *= 2.1; }
+	return e;
+}
 // (the game's own sun, over a person: only the shade of what stands more than two feet off — a house, a tree —, gathered from one still ring of soft looks. Its wide disc, turned at each cell of the land,
 // found the person herself in the way and laid that turning over the face: a grain combed along the cheek, the sand of the evening)
 float gpLonge( sampler2D m, vec2 size, float k, float bias, float radius, vec4 c ) {
@@ -173,32 +183,52 @@ float gpLarga( float c ) { float b = gpVir, q = clamp( c + b, 0.0, 2.0 * b ); re
 
   // (made anew for each request and given back after it: GP.preparaLuz, GP.apagaLuz)
   GP.preparaLuz = function () {
-    const X = T(), M = GP.luz = {}, v4 = () => ({ value: new X.Vector4() }), rr = R3().renderer(); if (!rr.extensions.has('OES_texture_float_linear') || !rr.extensions.has('EXT_color_buffer_float')) GP.erros.push('a placa não amacia uma imagem de números inteiros: a sombra da gente sai em degraus');
-    const d = new X.DepthTexture(LADO, LADO, X.UnsignedIntType); d.minFilter = d.magFilter = X.NearestFilter; M.rt = new X.WebGLRenderTarget(LADO, LADO, { depthTexture: d, minFilter: X.NearestFilter, magFilter: X.NearestFilter });
-    M.mapa = new X.WebGLRenderTarget(LADO, LADO, { type: X.FloatType, format: X.RGFormat, minFilter: X.LinearMipmapLinearFilter, magFilter: X.LinearFilter, generateMipmaps: true, depthBuffer: false }); M.preto = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); M.preto.colorWrite = false; M.cam = new X.Camera(); M.cena = new X.Scene();
-    M.U = { gpMapa: { value: M.mapa.texture }, gpMat: { value: new X.Matrix4() }, gpK: v4(), gpLuz: v4(), gpNF: { value: new X.Vector2(1, 2) }, gpT: { value: 0 }, gpLongo: { value: 0 }, gpPl: { value: new Float32Array(CHAMAS * 4) }, gpPc: { value: new Float32Array(CHAMAS * 4) }, gpSh: { value: new Float32Array(27) }, gpSol: { value: new X.Vector3(1, 1, 1) }, gpTom: { value: new X.Vector3(1, 1, 1) }, gpAbre: { value: 1 }, gpFogo: v4(), gpVl: { value: new X.Vector3(0, -1, 0) }, gpVc: { value: new X.Vector3() } };
-    // (the depths written as gpTapa reads them, each with its square; where there is nobody, as far as the picture goes)
-    M.passa = new X.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { d: { value: d }, gpNF: M.U.gpNF, gpLuz: M.U.gpLuz }, vertexShader: 'void main() { gl_Position = vec4( position.xy, 0.0, 1.0 ); }', fragmentShader: `uniform sampler2D d; uniform vec2 gpNF; uniform vec4 gpLuz;
-void main() { float q = texelFetch( d, ivec2( gl_FragCoord.xy ), 0 ).r, z = gpLuz.w > 0.5 ? gpNF.x * gpNF.y / ( gpNF.y - q * ( gpNF.y - gpNF.x ) ) : mix( gpNF.x, gpNF.y, q ), x = q >= 1.0 ? 1.0 : clamp( ( z - gpNF.x ) / ( gpNF.y - gpNF.x ) * 2.0 - 1.0, - 1.0, 1.0 ), b = exp( - ${GPC}.0 * x ); gl_FragColor = vec4( b, b * b, 0.0, 1.0 ); }` });
-    M.tela = new X.Scene(); const q = new X.Mesh(new X.PlaneGeometry(2, 2), M.passa); q.frustumCulled = false; q.layers.enable(GP.CAMADA); M.tela.add(q); GP.U = M.U;
+    const X = T(), M = GP.luz = {}, v4 = () => ({ value: new X.Vector4() }), d = new X.DepthTexture(LADO * FILA, LADO * FILA, X.UnsignedIntType); d.minFilter = d.magFilter = X.LinearFilter; d.compareFunction = X.LessEqualCompare;
+    M.rt = new X.WebGLRenderTarget(LADO * FILA, LADO * FILA, { format: X.RedFormat, depthTexture: d, minFilter: X.NearestFilter, magFilter: X.NearestFilter }); M.preto = new X.MeshBasicMaterial({ color: 0, side: X.DoubleSide }); M.preto.colorWrite = false; M.cam = new X.Camera(); M.cena = new X.Scene();
+    M.U = { gpMapa: { value: d }, gpJan: v4(), gpCai: { value: 0 }, gpN: { value: new X.Vector2(LUZES, 1) }, gpMat: { value: new X.Matrix4() }, gpK: v4(), gpLuz: v4(), gpNF: { value: new X.Vector2(1, 2) }, gpT: { value: 0 }, gpLongo: { value: 0 }, gpPl: { value: new Float32Array(CHAMAS * 4) }, gpPc: { value: new Float32Array(CHAMAS * 4) }, gpSh: { value: new Float32Array(27) }, gpSol: { value: new X.Vector3(1, 1, 1) }, gpTom: { value: new X.Vector3(1, 1, 1) }, gpAbre: { value: 1 }, gpFogo: v4(), gpVl: { value: new X.Vector3(0, -1, 0) }, gpVc: { value: new X.Vector3() } };
+    GP.U = M.U;
   };
-  GP.apagaLuz = function () { const M = GP.luz; if (!M) return; for (const t of [M.rt, M.mapa, M.sonda]) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); } M.passa.dispose(); M.preto.dispose(); M.tela.children[0].geometry.dispose(); GP.luz = null; };
+  GP.apagaLuz = function () { const M = GP.luz; if (!M) return; for (const t of [M.rt, M.sonda]) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); } M.preto.dispose(); GP.luz = null; };
 
-  // the picture of the two from the key: just as wide as they are seen from there. L: its place or its way; de: how low the bodies are drawn (metres over the ground: a face near takes the whole picture for itself)
-  function figura(raiz, corpos, L, flama, larg, de) {
+  // (whoever throws a shade is drawn sixteen times in one go: each small light in its own square of the sheet. Out of that pass — the game's own sun draws with some of these matters too — nothing changes)
+  const caem = new WeakSet();
+  function cai(m) {
+    if (caem.has(m)) return m; caem.add(m); const f = m.onBeforeCompile, k = m.customProgramCacheKey() + ':cai', U = GP.U;
+    m.onBeforeCompile = function (sh, r) {
+      f.call(m, sh, r); for (const n of ['gpCai', 'gpN', 'gpJan', 'gpK', 'gpNF', 'gpLuz']) sh.uniforms[n] = U[n];
+      GP.remenda(sh, [['v', '#include <common>', `#include <common>
+uniform float gpCai; uniform vec2 gpN; uniform vec4 gpJan; uniform vec4 gpK; uniform vec2 gpNF; uniform vec4 gpLuz; flat varying vec2 gpQd;
+${DISCO}
+`], ['v', '#include <project_vertex>', `#include <project_vertex>
+	gpQd = vec2( - 1.0 );
+	if ( gpCai > 0.5 ) {
+		bool gpFl = gpLuz.w > 0.5; float gpZz = - mvPosition.z, gpW = gpFl ? gpZz : 1.0; gpQd = vec2( gl_InstanceID % ${FILA}, gl_InstanceID / ${FILA} );
+		vec2 gpH = mvPosition.xy * ( gpFl ? gpK.z : 1.0 ) + gpK.w * ( gpFl ? gpK.z : 1.0 ) * ( gpZz - gpK.z ) * gpN.y * gpDisco[ gl_InstanceID ];
+		gl_Position = vec4( ( ( gpH - gpJan.xy * gpW ) * gpJan.zw + gpQd * gpW ) * ${(2 / FILA).toFixed(5)} - gpW, gpFl ? ( ( gpNF.y + gpNF.x ) * gpZz - 2.0 * gpNF.x * gpNF.y ) / ( gpNF.y - gpNF.x ) : ( gpZz - gpNF.x ) / ( gpNF.y - gpNF.x ) * 2.0 - 1.0, gpW );
+	}
+`], ['f', 'void main() {', `uniform float gpCai; flat varying vec2 gpQd;
+void main() {
+	if ( gpCai > 0.5 && any( greaterThan( abs( floor( gl_FragCoord.xy / ${LADO}.0 ) - gpQd ), vec2( 0.5 ) ) ) ) discard;
+`]]);
+    }; m.customProgramCacheKey = () => k; m.needsUpdate = true; return m;
+  }
+
+  // the sheet of the pictures of the people from the key: each just as wide as they are seen from there. L: its place or its way; de: how low the bodies are drawn (metres over the ground: a face near takes the whole picture for itself)
+  function figura(raiz, corpos, L, flama, larg, de, nl) {
     const X = T(), M = GP.luz, U = M.U, cam = M.cam, P = []; for (const c of corpos) for (const y of [de, 1.92]) for (let k = 0; k < 8; k++) P.push(new X.Vector3(Math.cos(k * Math.PI / 4) * 0.36, y, Math.sin(k * Math.PI / 4) * 0.36).applyMatrix4(c.matrixWorld));
     const m = P.reduce((a, p) => a.add(p), new X.Vector3()).divideScalar(P.length), d = flama ? new X.Vector3().subVectors(L, m).normalize() : L.clone(); cam.position.copy(flama ? L : m.clone().addScaledVector(d, 4)); cam.up.set(0, Math.abs(d.y) > 0.97 ? 0 : 1, Math.abs(d.y) > 0.97 ? 1 : 0); cam.lookAt(m); cam.updateMatrixWorld(true);
     // (three.js's Camera looks the other way of its own objects: lookAt turned it by the light's back)
-    const V = new X.Matrix4().lookAt(cam.position, m, cam.up).setPosition(cam.position); cam.matrixAutoUpdate = false; cam.matrix.copy(V); cam.matrixWorld.copy(V); cam.matrixWorldInverse.copy(V).invert(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, n = 1e9, f = 0;
-    for (const p of P) { const q = p.clone().applyMatrix4(cam.matrixWorldInverse), z = -q.z; n = Math.min(n, z); f = Math.max(f, z); const w = flama ? 1 / Math.max(z, 0.2) : 1; x0 = Math.min(x0, q.x * w); x1 = Math.max(x1, q.x * w); y0 = Math.min(y0, q.y * w); y1 = Math.max(y1, q.y * w); }
-    n = Math.max(0.15, n - 0.12); f += 0.12; const px = (x1 - x0) * 0.02, py = (y1 - y0) * 0.02; x0 -= px; x1 += px; y0 -= py; y1 += py; if (flama) cam.projectionMatrix.makePerspective(x0 * n, x1 * n, y1 * n, y0 * n, n, f); else cam.projectionMatrix.makeOrthographic(x0, x1, y1, y0, n, f); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    const meio = flama ? (n + f) / 2 : 1, passo = Math.max(x1 - x0, y1 - y0) * meio / LADO; U.gpMat.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); U.gpNF.value.set(n, f); U.gpK.value.set(1, passo, f - n, larg); U.gpLuz.value.set(L.x, L.y, L.z, flama ? 1 : 0);
-    const rr = R3().renderer(), troca = []; raiz.traverse(o => { if (!o.isMesh) return; troca.push([o, o.material, o.visible]); if (o.userData.semSombra) o.visible = false; else o.material = o.userData.sombra || M.preto; }); cam.layers.set(GP.CAMADA);
-    const pai = raiz.parent, rt = rr.getRenderTarget(), ac = rr.shadowMap.autoUpdate, tm = rr.toneMapping; rr.shadowMap.autoUpdate = false; rr.toneMapping = X.NoToneMapping; M.cena.add(raiz);
-    try { rr.setRenderTarget(M.rt); rr.clear(true, true, false); rr.render(M.cena, cam); rr.setRenderTarget(M.mapa); rr.render(M.tela, cam); } finally { rr.setRenderTarget(rt); rr.toneMapping = tm; rr.shadowMap.autoUpdate = ac; pai.add(raiz); for (const [o, mt, v] of troca) { o.material = mt; o.visible = v; } }
+    const V = new X.Matrix4().lookAt(cam.position, m, cam.up).setPosition(cam.position); cam.matrixAutoUpdate = false; cam.matrix.copy(V); cam.matrixWorld.copy(V); cam.matrixWorldInverse.copy(V).invert(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, n = 1e9, f = 0; const D = flama ? L.distanceTo(m) : 4, es = Math.sqrt(LUZES / nl); U.gpN.value.set(nl, es);
+    for (const p of P) { const q = p.clone().applyMatrix4(cam.matrixWorldInverse), z = Math.max(-q.z, 0.2), k = flama ? D / z : 1, b = larg * (flama ? D * (1 - k) : z - D); n = Math.min(n, z); f = Math.max(f, z); for (const [a, e] of PONTOS.slice(0, nl)) { const u = q.x * k + b * a * es, v = q.y * k + b * e * es; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); } }
+    n = Math.max(0.15, n - 0.12); f += 0.12; const px = (x1 - x0) * 0.02, py = (y1 - y0) * 0.02, q = flama ? n / D : 1; x0 -= px; x1 += px; y0 -= py; y1 += py; if (flama) cam.projectionMatrix.makePerspective(x0 * q, x1 * q, y1 * q, y0 * q, n, f); else cam.projectionMatrix.makeOrthographic(x0, x1, y1, y0, n, f); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    U.gpMat.value.copy(cam.matrixWorldInverse); U.gpJan.value.set(x0, y0, 1 / (x1 - x0), 1 / (y1 - y0)); U.gpNF.value.set(n, f); U.gpK.value.set(1, Math.max(x1 - x0, y1 - y0) / LADO, D, larg); U.gpLuz.value.set(L.x, L.y, L.z, flama ? 1 : 0);
+    const rr = R3().renderer(), troca = [], G = new Set(); raiz.traverse(o => { if (!o.isMesh) return; troca.push([o, o.material, o.visible]); if (o.userData.semSombra) { o.visible = false; return; } o.material = cai(o.userData.sombra || M.preto); G.add(o.geometry); }); cam.layers.set(GP.CAMADA);
+    for (const g of G) { g.isInstancedBufferGeometry = true; g.instanceCount = g._maxInstanceCount = nl; }   // (three.js draws it so many times over, as one call)
+    const pai = raiz.parent, rt = rr.getRenderTarget(), ac = rr.shadowMap.autoUpdate, tm = rr.toneMapping; rr.shadowMap.autoUpdate = false; rr.toneMapping = X.NoToneMapping; M.cena.add(raiz); U.gpCai.value = 1;
+    try { rr.setRenderTarget(M.rt); rr.clear(true, true, false); rr.render(M.cena, cam); } finally { U.gpCai.value = 0; for (const g of G) { delete g.isInstancedBufferGeometry; delete g.instanceCount; delete g._maxInstanceCount; } rr.setRenderTarget(rt); rr.toneMapping = tm; rr.shadowMap.autoUpdate = ac; pai.add(raiz); for (const [o, mt, v] of troca) { o.material = mt; o.visible = v; } }
   }
 
-  // o: { raiz: the pair's group, corpos: each person's (her own frame, metres, the feet at 0), olho: the eye of the picture (Vector3), cinza: nothing round them but the grey sheet, manda: 'sol' | 'fogo' }
+  // o: { raiz: the pair's group, corpos: each person's (her own frame, metres, the feet at 0), olho: the eye of the picture (Vector3), nivel: the level of detail they are drawn at, cinza: nothing round them but the grey sheet, manda: 'sol' | 'fogo' }
   GP.acende = function (o) {
     const X = T(), M = GP.luz, U = M.U, sc = R3().scene(), rr = R3().renderer(), sun = R3().sun, O = o.corpos.reduce((a, c) => a.add(new X.Vector3(0, 1.70, 0).applyMatrix4(c.matrixWorld)), new X.Vector3()).divideScalar(o.corpos.length), eu = dentroDe(O), dentro = eu.s >= 0 || o.dentro, ex = rr.toneMappingExposure / Math.PI, R = [];
     U.gpLongo.value = 0.6 / Math.max(1, sun.shadow.camera.far - sun.shadow.camera.near); const sE = [sun.color.r, sun.color.g, sun.color.b].map(x => x * sun.intensity), d = new X.Vector3().subVectors(sun.position, sun.target.position).normalize();
@@ -222,10 +252,11 @@ void main() { float q = texelFetch( d, ivec2( gl_FragCoord.xy ), 0 ).r, z = gpLu
     U.gpFogo.value.set(...(porSol ? [0, 0, 0] : forte.c), porSol ? 0 : 1); { const a = porSol || janela ? null : habitua(forte.E, LUZ.cor), b = a && habitua(forte.E, LUZ.corPano); U.gpTom.value.set(...(a ? b.map((x, i) => x / a[i]) : [1, 1, 1])); }
     // (how much of the shade's light there is, against the key: by a flame it keeps its part of it, no more and no less; in the open or by a window, what is seen, between two bounds)
     const meio = lum([base[0], base[1], base[2]]), r0 = meio / Math.max(chave, 1e-5), lim = porSol || janela ? LUZ.dia : LUZ.sombra, r = prende(porSol || janela ? r0 * LUZ.ceu : r0, lim[0], lim[1]); for (let i = 0; i < 27; i++) S[i] = base[i] * (r0 > 1e-6 ? r / r0 : 0);
+    if (!o.cinza) { const lado = dc[0] * Math.cos(frente) - dc[2] * Math.sin(frente), k = LUZ.volta[porSol || janela ? 1 : 0] * suave(0.15, 0.6, Math.abs(lado)), s = -Math.sign(lado) || 1, D = [Math.cos(frente) * s * 0.966, 0.259, -Math.sin(frente) * s * 0.966], c = lê(S, D); for (let i = 0; i < 27; i++) S[i] *= 1 - k; soma(S, D, c, k / 1.0625); }   // (as much as was there before, on the face turned to it; less on all the others)
     if (!porSol && !janela) { const q = Math.hypot(dc[0], dc[2]) || 1, e = 45 * RAD; soma(S, [-dc[0] / q * Math.cos(e), Math.sin(e), -dc[2] / q * Math.cos(e)], [0.62, 0.95, 1.55], LUZ.frio * chave); }   // (from the other side, over the head: the night's — on the hair, the temple, the shoulder; the cheek under them keeps the red of the wall)
     { const c = porSol ? sE.map((x, i) => x * U.gpSol.value.getComponent(i)) : forte.c, q = Math.hypot(dc[0], dc[2]) || 1, k = LUZ.peito * Math.max(0.3, Math.min(1, dc[1] + 0.6)); U.gpVl.value.set(dc[0] / q * 0.45, -0.893, dc[2] / q * 0.45); U.gpVc.value.set(c[0] * k, c[1] * k * 0.80, c[2] * k * 0.66); }   // (under the chin)
     U.gpSh.value.set(S); { const v = lum(lê(S, [Math.sin(frente), 0, Math.cos(frente)])) * ex, [a, m, x] = LUZ.abrigo; U.gpAbre.value = porSol && !o.cinza ? prende(Math.pow(a / Math.max(v, 1e-4), 1 - m), 1, x) : 1; }   // (before the faces: what they look at, when no sun comes to them)
-    const perto = o.olho ? o.olho.distanceTo(O) : 3, de = 1.12 * (1 - suave(1.0, 2.2, perto)); if (porSol) figura(o.raiz, o.corpos, d, false, LUZ.solLargo, de); else figura(o.raiz, o.corpos, forte.L, true, forte.janela ? LUZ.janela : LUZ.fogoLargo, de);
+    const perto = o.olho ? o.olho.distanceTo(O) : 3, de = 1.12 * (1 - suave(1.0, 2.2, perto)); const nl = o.nivel ? LUZ.longe : LUZES; if (porSol) figura(o.raiz, o.corpos, d, false, LUZ.solLargo, de, nl); else figura(o.raiz, o.corpos, forte.L, true, forte.janela ? LUZ.janela : LUZ.fogoLargo, de, nl);
     if (porSol) R.unshift(`o sol: ${sE.map(x => (x * ex).toFixed(3)).join(' ')}`); GP.chave = porSol ? 'sol' : janela ? 'dia' : 'fogo'; M.relato = [`a chave é ${porSol ? 'do sol' : 'de ' + forte.nome}, a ${Math.round(Math.asin(dc[1]) / RAD)}° de altura e ${Math.round(Math.asin(Math.sin(Math.atan2(dc[0], dc[2]) - o.raiz.rotation.y)) / RAD)}° do lado${Math.cos(Math.atan2(dc[0], dc[2]) - o.raiz.rotation.y) < 0 ? ', por trás' : ''}, ${(chave * ex).toFixed(2)} (exposição ${rr.toneMappingExposure.toFixed(2)}); a sombra tinha ${(r0 * 100).toFixed(0)} em cem dela, tem ${(r * 100).toFixed(0)}${chama ? `, o que tem cor enche ${((M.cor || 0) * 100).toFixed(0)} em cem do que se vê` : ''}: ${lê(S, [-dc[0], 0, -dc[2]]).map(x => (x * ex).toFixed(3)).join(' ')} do lado de lá${U.gpAbre.value > 1 ? `; à sombra de uma casa, ${U.gpAbre.value.toFixed(2)} vezes mais` : ''}`, ...R]; return M.relato;
   };
 })();
