@@ -37,6 +37,8 @@
 //      na face virada para longe dela; nada no cômodo que nenhum vão aberto liga a uma; o céu e o seu rebate, os de antes
 //  l17 o ar de um poço de escada é do cômodo em que ela sobe (L-2691q): por cima do poço, o céu que entra é o que há à volta dele, e não o do andar de
 //      baixo — nos palácios dos seis povos, a parede da escada na sala da família ficava preta ao meio-dia; e o alto do salão continua do salão
+//  l18 o jirau tem a luz da sala que ele olha (L-2946b): por cima da beira entra nele o céu e o fogo da sala de baixo, à beira mais do que ao fundo — era preto ao
+//      meio-dia e à noite, sobre o fogo aceso —; por baixo das tábuas o céu fica como era; e o mesmo jirau sem beira aberta (um andar) continua às escuras
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
 'use strict';
 const path = require('path');
@@ -63,7 +65,7 @@ const at = (vol, i, j, k) => ((k * vol.ny + j) * vol.nx + i) * 4;
 // one: the throne hall of a palace, as high as the eaves, is one room: L-2491; and a stair's well, the room's it comes up in: L-2691q)
 function storeyOf(p, x, y, z) { const g = p.grid; const c = l => { const lg = g.lv[l.lv]; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); return !lg || i < 0 || j < 0 || i >= g.n || j >= g.n ? C.OUT : lg[j * g.n + i]; };
   const poco = l => L.pocos(p).some(q => q[0] === l.lv && x > q[1] && x < q[3] && z > q[2] && z < q[4]);
-  let s = null; for (const l of p.levels.slice().sort((a, b) => a.y - b.y)) { if (y < l.y - 0.02) break; const k = s && y < s.y + s.h && !poco(l) ? c(l) : C.FLOOR; if (k !== C.VOID && k !== C.OUT) s = l; } return s; }
+  let s = null; for (const l of p.levels.slice().sort((a, b) => a.y - b.y)) { if (y < l.y - 0.02) break; const k = s && (y < s.y + s.h || l.kind === 'jirau') && !poco(l) ? c(l) : C.FLOOR; if (k !== C.VOID && k !== C.OUT) s = l; } return s; }
 
 if (want('l1')) {
   // ---- l1: the same plan, the same volume
@@ -92,7 +94,9 @@ if (want('l2')) {
       const lg = g.lv[lv.lv]; const cellIn = (q, r) => (q < 0 || r < 0 || q >= g.n || r >= g.n || !lg ? C.OUT : lg[r * g.n + q]);
       if (cellIn(Math.floor(x / g.cs), Math.floor(z / g.cs)) === C.WALL) continue; // (a wall's own voxel: filled from its rooms)
       const top = p.levels.reduce((m2, l) => (l.y > m2.y ? l : m2), p.levels[0]); if (lv !== top && y > lv.y + lv.h) continue; // (a slab's: its nearest room's)
-      const seen = src.some(s => { if (s.lv !== lv.lv) return false; const cl = cellsOn(g, x, z, s.x, s.z); let run = 0, worst = 0; for (const [q, r] of cl.slice(1, -2)) { const c = cellIn(q, r); if (c === C.WALL || c === C.OUT) { run++; worst = Math.max(worst, run); } else run = 0; } return worst < 3; });
+      // (and a loft's, of the room it looks into: over its edge, where the line goes up past the boards; there it is the room's walls that would stop it)
+      const beira = s => { if (lv.kind !== 'jirau' || s.lv !== lv.lv - 1 || y <= lv.y || s.y >= lv.y) return false; const t = (lv.y + 0.02 - s.y) / (y - s.y), c = cellIn(Math.floor((s.x + (x - s.x) * t) / g.cs), Math.floor((s.z + (z - s.z) * t) / g.cs)); return c === C.VOID || c === C.OUT; };
+      const seen = src.some(s => { if (s.lv !== lv.lv && !beira(s)) return false; const lq = g.lv[s.lv], cl = cellsOn(g, x, z, s.x, s.z); let run = 0, worst = 0; for (const [q, r] of cl.slice(1, -2)) { const c = s.lv === lv.lv ? cellIn(q, r) : q < 0 || r < 0 || q >= g.n || r >= g.n || !lq ? C.OUT : lq[r * g.n + q]; if (c === C.WALL || c === C.OUT) { run++; worst = Math.max(worst, run); } else run = 0; } return worst < 3; });
       if (!seen) behind++; }
     if (out0) leak.push(`${tag} (${out0})`); if (behind > 2) wall.push(`${tag} (${behind})`);
     // (a room with no opening to the open air is dark by day: its sky nothing — the bake's openings only)
@@ -276,13 +280,15 @@ if (want('l14')) {
 
 // (the rooms of a plan an open way joins — a doorway with no leaf, a grating —, by the rooms on the two sides of each opening: the plan's own
 // holes, read here again. lados(h): those two rooms, the opening's middle and its wall's way; raiz(m): the same for all that are joined; janelas: a window between two
-// rooms joins them too — it has no glass, and lets the light of one into the other —, and a porch open to the sky joins none)
+// rooms joins them too — it has no glass, and lets the light of one into the other —, and a loft's edge; and a porch open to the sky joins none)
 const passa = k => k === 'vao' || k === 'grade';
 function juntas(p, janelas) {
   const cs = p.grid.cs, quarto = (lv, x, z) => { const m = p.rooms.filter(q => q.lv === lv && x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3]); return m.length ? m[0].id : -1; };
   const lados = h => { const w = p.walls[h.wall], len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, cx = w.a[0] + tx * h.at, cz = w.a[1] + tz * h.at, o = Math.max(w.t / 2, cs / 2) + 0.3; return [quarto(w.lv, cx - tz * o, cz + tx * o), quarto(w.lv, cx + tz * o, cz - tx * o), cx, cz, tx, tz]; };
   const liga = new Map(p.rooms.map(m => [m.id, m.id])), raiz = q => { while (liga.get(q) !== q) q = liga.get(q); return q; };
   for (const h of p.holes) { const d = h.door >= 0 ? p.doors[h.door] : null; if ((h.kind === 'janela' && !janelas) || (d && !passa(d.kind))) continue; const [a, c] = lados(h); if (a >= 0 && c >= 0 && !(janelas && p.rooms.some(m => m.open && (m.id === a || m.id === c)))) liga.set(raiz(a), raiz(c)); }
+  // (and a loft to the room it looks into, over its edge: L-2946b)
+  if (janelas) for (const w of p.walls) { if (w.kind !== 'guarda-corpo' || !p.levels.some(l => l.lv === w.lv && l.kind === 'jirau')) continue; const x = (w.a[0] + w.b[0]) / 2, z = (w.a[1] + w.b[1]) / 2, a = [0.3, -0.3].map(o => quarto(w.lv, x, z + o)).find(q => q >= 0), c = quarto(w.lv - 1, x, z); if (a >= 0 && c >= 0) liga.set(raiz(a), raiz(c)); }
   return { quarto, lados, raiz };
 }
 if (want('l15')) {
@@ -343,6 +349,29 @@ if (want('l17')) {
     // (and the upper half of a hall as high as two storeys is still the hall's: as light as itself a pace under the floor upstairs)
     for (const m of p.rooms) { const l = p.levels.find(k => k.lv === m.lv), u = p.levels.find(k => k.lv === m.lv + 1); if (!l || !u || m.open || l.y + l.h < u.y + 1.5) continue; const x = (m.r[0] + m.r[2]) / 2, z = (m.r[1] + m.r[3]) / 2, lg = g.lv[u.lv]; if (!lg || lg[Math.floor(z / g.cs) * g.n + Math.floor(x / g.cs)] !== C.VOID || p.stairs.some(q => q.hole && x > q.hole[0] - 0.3 && x < q.hole[2] + 0.3 && z > q.hole[1] - 0.3 && z < q.hole[3] + 0.3)) continue; const a = luz(x, u.y + 1, z), c = luz(x, u.y - 1, z); if (a === null || c === null) continue; altos++; if (a < c * 0.4) bad.push(`${b.type}#${b.id} ${m.fn}: o alto do salão ${a.toFixed(3)}, debaixo ${c.toFixed(3)}`); } }
   ok('l17 o ar de um poço de escada é do cômodo em que ela sobe', n > 10 && altos > 5 && !bad.length, `${n} poços de ${tipos.size} espécies de prédio, o mais escuro com ${(menor * 100).toFixed(0)} % da luz à volta; ${altos} salões altos, como eram${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
+}
+
+if (want('l18')) {
+  // ---- l18: a loft has the light of the room it looks into (L-2946b)
+  M.pronto(WORLD); let n = 0, beira = 9, fundo = 9, ceuB = 9, reto = 9, retos = 0, vistos = 0, mudou = 0; const bad = [], tipos = new Set();
+  for (const [b, p] of planned()) for (const l of p.levels) { if (l.kind !== 'jirau') continue; const u = p.levels.find(q => q.lv === l.lv - 1), m = p.rooms.find(q => q.lv === l.lv), w = p.walls.find(q => q.lv === l.lv && q.kind === 'guarda-corpo'), tag = `${b.type}/${b.style}#${b.id}`; if (!u || !m) { bad.push(`${tag}: um jirau sem sala por baixo`); continue; } if (!w) continue;
+    const sala = p.rooms.find(q => q.lv === u.lv && (w.a[0] + w.b[0]) / 2 > q.r[0] && (w.a[0] + w.b[0]) / 2 < q.r[2] && w.a[1] > q.r[1] - 0.1 && w.a[1] < q.r[3] + 0.1); if (!sala) { bad.push(`${tag}: a beira não dá para sala nenhuma`); continue; }
+    // (a flame of the room's own hearth; where it has none, one held in the middle of its open half)
+    const zb = w.a[1], lado = m.r[1] < zb - 0.5 ? 1 : -1, xm = (sala.r[0] + sala.r[2]) / 2, zm = lado > 0 ? (zb + sala.r[3]) / 2 : (zb + sala.r[1]) / 2, F = allFires(p).filter(q => q.lv === u.lv && q.x > sala.r[0] && q.x < sala.r[2] && q.z > sala.r[1] && q.z < sala.r[3]).slice(0, 1), src = F.length ? F : [{ x: xm, y: u.y + 0.5, z: zm, lv: u.lv, forca: 1, raio: 9, cor: [1, 0.6, 0.3], tremor: 0.1, id: 'mão' }];
+    const surdo = JSON.parse(JSON.stringify(p)); surdo.levels.find(q => q.lv === l.lv).kind = 'andar'; const op = outerOpen(p), v = L.bake(p, src, op), s0 = L.bake(surdo, src, op); if (!v || !s0) { bad.push(`${tag}: sem volume`); continue; } n++; tipos.add(`${b.type}/${b.style}`);
+    const luz = (V, z, dy) => { let f = 0, c = 0, k = 0; for (let x = m.r[0] + 0.4; x < m.r[2] - 0.35; x += 0.4) { const q = L.sample(V, x, l.y + dy, z); if (!q || q.dentro < 0.99) continue; f += q.fogo; c += q.ceu + q.rebate; k++; } return k ? [f / k, c / k] : [0, 0]; };
+    const a = luz(v, zb - lado * 0.35, 0.6), d = luz(v, lado > 0 ? m.r[1] + 0.4 : m.r[3] - 0.4, 0.6), e = luz(s0, zb - lado * 0.35, 0.6), q = L.sample(v, xm, u.y + 1, zm), R = L.salas(p, null, op, src).find(z => z.r === m.r && z.lv === m.lv), kf = Math.min(L.FOGO_SALA, R ? R.kf : 0);
+    // (does a flame see the loft's air over the edge? A lamp carried through the middle of the open half does, up under the roof; the hearth right before the boards does not, and from it the loft has only what the walls give back)
+    let direto = false; const f = { x: xm, y: u.y + 1.2, z: zm, lv: u.lv, forca: 1, raio: 9, cor: [1, 0.6, 0.3], tremor: 0.1, id: 'mão' }, h = L.bake(p, [f], op), R1 = L.salas(p, null, op, [f]).find(z => z.r === m.r && z.lv === m.lv), k1 = Math.min(L.FOGO_SALA, R1 ? R1.kf : 0), zv = (Math.floor((zb - lado * 0.3) / v.vs) + 0.5) * v.vs, cel = (x, z) => p.grid.lv[l.lv][Math.floor(z / p.grid.cs) * p.grid.n + Math.floor(x / p.grid.cs)];
+    for (let j = 0; j < v.ny; j++) { const yv = v.org[1] + (j + 0.5) * v.vy, xv = (Math.floor(f.x / v.vs) + 0.5) * v.vs, t = (l.y + 0.12 - f.y) / (yv - f.y) /* (the bake asks at the boards' face; a palm over it here, so that no line grazes the last board) */, zc = f.z + (zv - f.z) * t, g = L.sample(h, xv, yv, zv); if (yv < l.y + 0.3 || yv > l.y + 2 || !g || g.dentro < 0.99 || ![C.FLOOR, C.LOWROOF].includes(cel(xv, zv)) || cel(f.x + (xv - f.x) * t, zc) !== C.VOID) continue; direto = true; retos++; reto = Math.min(reto, g.fogo / Math.max(1e-6, k1)); if (g.fogo < k1 * 1.15) bad.push(`${tag}: a chama vê o ar do jirau a ${(yv - l.y).toFixed(1)} m das tábuas, e ali só há ${g.fogo.toFixed(3)}`); }
+    if (direto) vistos++;
+    beira = Math.min(beira, a[0]); fundo = Math.min(fundo, d[0]); ceuB = Math.min(ceuB, a[1]);
+    if (kf < 0.01) bad.push(`${tag}: a sala não divide o fogo com ele (${kf.toFixed(4)})`); if (a[0] < kf * 0.8 || d[0] < kf * 0.8) bad.push(`${tag}: à beira ${a[0].toFixed(3)}, ao fundo ${d[0].toFixed(3)}, e as paredes devolvem ${kf.toFixed(3)}`); if (d[0] > a[0] + 0.01) bad.push(`${tag}: ao fundo mais do que à beira`); if (e[0] > 0.004) bad.push(`${tag}: fechado por um andar, ainda ${e[0].toFixed(3)}`);
+    if (q && q.ceu + q.rebate > 0.05 && a[1] < 0.02) bad.push(`${tag}: ao meio-dia ${a[1].toFixed(3)} à beira`);
+    // (under its boards nothing of the sky's changes)
+    for (let k = 0; k < v.nz; k++) for (let j = 0; j < v.ny; j++) { if (v.org[1] + (j + 0.5) * v.vy > l.y - 0.05) break; for (let i = 0; i < v.nx; i++) { const o = at(v, i, j, k); if (v.d1[o] !== s0.d1[o] || v.d1[o + 3] !== s0.d1[o + 3]) mudou++; } } }
+  if (mudou) bad.push(`por baixo das tábuas o céu mudou em ${mudou} pontos`);
+  ok('l18 o jirau tem a luz da sala que ele olha', n > 20 && retos > 5 && !bad.length, `${n} jiraus de ${tipos.size} espécies de casa: do fogo, à beira ao menos ${beira.toFixed(3)} e ao fundo ${fundo.toFixed(3)}; em ${vistos} a chama vê por cima da beira (${retos} pontos), e ali há ao menos ${reto.toFixed(1)} vezes o que as paredes devolvem; do céu, à beira ao menos ${ceuB.toFixed(3)}; fechados por um andar, nada${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
 }
 
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);

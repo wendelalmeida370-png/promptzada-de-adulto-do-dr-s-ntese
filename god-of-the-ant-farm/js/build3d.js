@@ -414,16 +414,18 @@ float m3scale(float p) {
   // it stands as it is, L-2635)
   const KEEP_N = 4;
   // (and what stands out of a wall — the frame of a hole, its sill, the poles of a shack: the only planed wood, stucco and bark of an inside's shell — goes with its wall: the box of a wall ends 4 cm before its face, and a sill a hand deep hung in the air
-  // before the eye. M3SAI: the shell's own material, whose vPat says what a point is of)
+  // before the eye. M3SAI: the shell's own material, whose vPat says what a point is of. vPC: the point of the world as vPP is, but never read outside its triangle: the underside of a sill at the eye's own height, seen edge-on, covers
+  // samples of a pixel and not its middle, and vPP there is metres away, out of every box — a thread of light right across the room)
   // (and what hangs on a wall that gave way — a shelf with what is on it, the pegs, a lamp in its bracket — goes with it whole: a piece whose own place, vOrg, is higher than a table and within a hand of the box of a wall. uEyeP: which of the boxes are walls, a bit
   // each — Cam3D's .parede —; the line from the eye to the body hides nothing whole, it only weaves. B3.vaiComParede says the same to who draws its flame: L-2904s)
   const PENDE = [0.2, 0.85];
   const EYEFRAG = `#ifdef M3EYE
-  vec3 eS = vec3(0.0);
+  vec3 eS = vec3(0.0), eQ = vPP;
   #ifdef M3SAI
+  eQ = vPC;
   { float eP = floor(vPat + 0.5); if (eP == ${PAT.bark}.0 || eP == ${PAT.jamb}.0 || eP == ${PAT.jambX}.0 || eP == ${PAT.jambZ}.0 || eP == ${PAT.stucco}.0) eS = vec3(0.17, 0.0, 0.17); }
   #endif
-  for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i] - eS, eb = uEyeB[i] + eS; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) discard; }
+  for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i] - eS, eb = uEyeB[i] + eS; if (eQ.x > ea.x && eQ.y > ea.y && eQ.z > ea.z && eQ.x < eb.x && eQ.y < eb.y && eQ.z < eb.z) discard; }
   #endif
   #ifdef M3FADE
   #ifdef M3SAI
@@ -454,7 +456,7 @@ float m3scale(float p) {
       // then the object's; its normal through the instance as three's own normal is, the stretch undone —, and with M3UV its own
       // coordinates in metres, so a piece's grain runs along it: the leg of a table, the board of a bench, D-709)
       // (and, with the insides' high pictures — M3HI, P8 —, a piece of furniture reads them by its own uv too: vM3hi says it is one)
-      sh.vertexShader = 'attribute float aP; varying vec3 vPP; varying vec3 vPN; flat varying float vPat; flat varying float vPA;\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+      sh.vertexShader = 'attribute float aP; varying vec3 vPP; varying vec3 vPN; flat varying float vPat; flat varying float vPA;\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3EYE\ncentroid varying vec3 vPC;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
  #ifdef USE_INSTANCING
  mat3 pIM = mat3(instanceMatrix); vec3 pIN = objectNormal / vec3(dot(pIM[0], pIM[0]), dot(pIM[1], pIM[1]), dot(pIM[2], pIM[2]));
  vPP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vPN = normalize(mat3(modelMatrix) * (pIM * pIN));
@@ -476,12 +478,15 @@ float m3scale(float p) {
  #endif
  #endif
  vPat = aP;
+ #ifdef M3EYE
+ vPC = vPP;
+ #endif
  #ifdef M3UV
  vM3uv = uv;
  #endif
 `);
       if (G.Ground3D.hiU) Object.assign(sh.uniforms, G.Ground3D.hiU());
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN; uniform int uEyeF; uniform int uEyeP;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Casca3D ? G.Casca3D.glsl() : '', G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3EYE\ncentroid varying vec3 vPC;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN; uniform int uEyeF; uniform int uEyeP;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Casca3D ? G.Casca3D.glsl() : '', G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
         .replace('#include <clipping_planes_fragment>', CUTFRAG + '#define M3SAI\n' + EYEFRAG + '#include <clipping_planes_fragment>').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float pp = vPat > 8388607.0 ? vPat : floor(vPat + 0.5); // (over 2^23 a half added to an odd number rounds to the even one beside it: the anchor of a frieze stood 2 cm off — L-2940)
         #ifdef M3SPEC

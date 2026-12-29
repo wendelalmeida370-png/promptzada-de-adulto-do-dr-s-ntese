@@ -264,6 +264,9 @@
     for (const s of src || []) { const q = de(s.lv, s.x, s.z) || [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]].map(d => de(s.lv, s.x + d[0], s.z + d[1])).find(Boolean); if (q) q.g += 4 * Math.PI * R0 * R0 * s.forca; } // (all a flame gives, every way: its fall is forca · R0² / d²; one on a bracket at a wall's face, the room's beside it)
     for (const h of p.holes) { const w = p.walls[h.wall], d = h.door >= 0 ? p.doors[h.door] : null; if (!w || (d && d.kind !== 'vao' && d.kind !== 'grade' && !(open && open.has(d.id)))) continue;
       const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / len, tz = (w.b[1] - w.a[1]) / len, o = w.t / 2 + 0.2, x = w.a[0] + tx * h.at, z = w.a[1] + tz * h.at; const a = de(w.lv, x - tz * o, z + tx * o), c = de(w.lv, x + tz * o, z - tx * o); if (a && c && a !== c) { const s = h.w * h.h; a.v.push([c, s]); c.v.push([a, s]); } }
+    // (a loft is open to the room under it over its edge — the rail —: what the one has the other shares. Without it every loft of the north and of the first cities was a black hole over the hearth, at noon as by night: L-2946b)
+    for (const w of p.walls) { const l = w.kind === 'guarda-corpo' && p.levels.find(q => q.lv === w.lv && q.kind === 'jirau'); if (!l) continue; const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, nx = -(w.b[1] - w.a[1]) / len * 0.3, nz = (w.b[0] - w.a[0]) / len * 0.3, x = (w.a[0] + w.b[0]) / 2, z = (w.a[1] + w.b[1]) / 2;
+      const i = de(w.lv, x + nx, z + nz) ? 1 : -1, a = de(w.lv, x + nx * i, z + nz * i), c = de(w.lv - 1, x - nx * i, z - nz * i); if (a && c && a !== c) { const s = len * l.h; a.v.push([c, s]); c.v.push([a, s]); } }
     for (let n = 0; n < 12; n++) for (const q of R) { let e = q.f, g = q.g, m = q.A * (1 - CLARO) + q.f; for (const [c, s] of q.v) { e += c.E * s; g += c.G * s; m += s; } q.E = e / m; q.G = g / m; }
     for (const q of R) { q.k = q.E * CLARO; q.kf = q.G * CLARO; } return R;
   };
@@ -365,8 +368,11 @@
     // (a stair's well has no floor either, and the room it comes up in is still that room over it: the storey below counts as high as the hall that shares it, and the wall
     // over the flight — the family's, in every palace — read the guards' room under it, and stood black at noon before its own windows: L-2691q)
     const POCOS = L.pocos(p), poco = (lv, x, z) => { for (const q of POCOS) if (q[0] === lv && x > q[1] && x < q[3] && z > q[2] && z < q[4]) return true; return false; };
-    const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h && !poco(l.lv, x, z) ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
-    const capOf = l => (l === top ? yhi : l.y + l.h);
+    // (a loft — a jirau, half a floor open to the room under it —: where it has no boards the room goes on up to its roof; and over its edge the light of the room below comes in to it — pelaBorda: straight from there, not through its boards —)
+    const jirau = l => l.kind === 'jirau' && l !== lvs[0], semTabua = (l, x, z) => { const c = cell(l.lv, x, z); return c === K.VOID || c === K.OUT; }, sobre = new Map(); for (const l of lvs) if (jirau(l)) sobre.set(l.lv - 1, l);
+    const pelaBorda = (l, x, y, z, X, Y, Z) => { const f = l.y + 0.02; if (Y < f) { if (y <= f) return false; const t = (f - Y) / (y - Y); if (!semTabua(l, X + (x - X) * t, Z + (z - Z) * t)) return false; } return seen(l.lv - 1, x, z, X, Z, 0.35); };
+    const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && (y < s.y + s.h || jirau(l)) && !poco(l.lv, x, z) ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
+    const capOf = (l, x, z) => (l === top || (sobre.has(l.lv) && semTabua(sobre.get(l.lv), x, z)) ? yhi : l.y + l.h);
     const patches = skyPatches(p, open, air); const salas = L.salas(p, patches, open, src).sort((a, c) => largo(a) - largo(c)), sal = new Uint8Array(N3); // (the room of each voxel, by its place in the list; the smallest first)
     // (the shaft of a lantern, from its rim to its cap: its own light, the sky's, stronger the nearer the sill — what a face of it, read a
     // little into the shaft, shows; and what it throws back goes down into the hall with the rest)
@@ -400,19 +406,20 @@
         if (inCourt && !(l.lv > 0 && INSIDE(c))) { kind[v] = 0; continue; }
         if (c === K.OUT) { kind[v] = 0; continue; }
         if (c === K.WALL) { kind[v] = 2; continue; }
-        if (y > capOf(l)) { kind[v] = 3; continue; } // (in the slab between two storeys)
+        if (y > capOf(l, x, z)) { kind[v] = 3; continue; } // (in the slab between two storeys)
         if (!INSIDE(c)) { kind[v] = 0; continue; }
         kind[v] = 1; sal[v] = salaDe(l.lv);
-        let E = 0; for (let q = 0; q < patches.length; q++) { const P = patches[q]; if (P[6] !== l.lv) continue;
+        let E = 0; for (let q = 0; q < patches.length; q++) { const P = patches[q], debaixo = P[6] !== l.lv; if (debaixo && !(jirau(l) && P[6] === l.lv - 1)) continue;
           const dx = x - P[0], dy = y - P[1], dz = z - P[2]; const dd = dx * dx + dy * dy + dz * dz + 0.04; const cos = (dx * P[4] + dz * P[5] + (P[8] ? dy * P[8] : 0)) / Math.sqrt(dd); if (cos <= 0.02) continue;
           const e = P[3] * cos / (Math.PI * dd); if (e < 2e-5) continue;
           // (seen from a cell into the room, not from the wall's face: a face that does not fall on the plan's grid stands inside a wall's cell,
           // and its window gave no light at all — L-2555)
+          if (debaixo) { if (pelaBorda(l, x, y, z, P[0] + P[4] * cs, P[1], P[2] + P[5] * cs)) E += e; continue; }
           const key = l.lv * 4096 + q; let s = losP.get(key); if (s === undefined) { s = seen(l.lv, x, z, P[0] + P[4] * cs, P[2] + P[5] * cs, 0); losP.set(key, s); } if (s) E += e; }
         sky[v] = E;
         let F = 0, ax = 0, ay = 0, az = 0;
-        for (let q = 0; q < src.length; q++) { const s = src[q]; if (s.lv !== l.lv) continue; const dx = s.x - x, dy = s.y - y, dz = s.z - z; const d2 = dx * dx + dy * dy + dz * dz; if (d2 > s.raio * s.raio) continue;
-          const key = q; let ok = losF.get(key); if (ok === undefined) { ok = luzDe(l.lv, x, z, s.x, s.z, 0.35); losF.set(key, ok); } if (!ok) continue;
+        for (let q = 0; q < src.length; q++) { const s = src[q], debaixo = s.lv !== l.lv; if (debaixo && !(jirau(l) && s.lv === l.lv - 1)) continue; const dx = s.x - x, dy = s.y - y, dz = s.z - z; const d2 = dx * dx + dy * dy + dz * dz; if (d2 > s.raio * s.raio) continue;
+          const key = q; let ok = debaixo ? (pelaBorda(l, x, y, z, s.x, s.y, s.z) ? 1 : 0) : losF.get(key); if (ok === undefined) { ok = luzDe(l.lv, x, z, s.x, s.z, 0.35); losF.set(key, ok); } if (!ok) continue;
           const dl = Math.sqrt(d2) || 1e-3; const win = 1 - (dl / s.raio) ** 4; const f = s.forca / (1 + d2 / (R0 * R0)) * win * ok; F += f; ax += f * dx / dl; ay += f * dy / dl; az += f * dz / dl; }
         fir[v] = F; fdx[v] = ax; fdy[v] = ay; fdz[v] = az;
       }
