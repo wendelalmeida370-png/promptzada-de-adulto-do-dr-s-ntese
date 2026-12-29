@@ -390,17 +390,32 @@ class Veste:
             A['v'] = A['v'] + (som / np.maximum(pes, 1e-6)[:, None])[A['junto']] * 1.35
         return fal.max()
     # ---- the edges
+    def arredonda(s, A, passos):
+        """An edge is what is looked at beside a face and round an arm, and those are round: between two of its points the true line is put back, a finger's breadth at a time, and the triangle behind it opens like a fan."""
+        for nome, l, quem, _, _ in s.voltas():
+            if nome not in passos: continue
+            X, J, v, f = A['X'], A['J'], A['v'], A['f']; na = (A['l'] == l) & quem(X, J); meu = na[f].sum(1) == 2; T, novos, b = [f[~meu]], [], len(v)
+            for t in f[meu]:
+                k = [i for i in range(3) if na[t[i]] and na[t[(i + 1) % 3]]][0]; a, c, o = (t[(k + i) % 3] for i in range(3)); em = lambda m: (X[a] + (X[c] - X[a]) * m, J[a] + (J[c] - J[a]) * m); m = np.linspace(0, 1, 33); r = np.r_[0, np.cumsum(np.linalg.norm(np.diff(s.le(s.xe, l, *em(m)), axis=0), axis=1))]; n = int(np.ceil(r[-1] / passos[nome]))
+                if n < 2: T.append(t[None]); continue
+                m = np.interp(np.arange(1, n) / n * r[-1], r, m); x, y = em(m); fora = v[[a, c]] - s.le(s.xe, l, X[[a, c]], J[[a, c]]); novos.append((x, y, s.le(s.xe, l, x, y) + (1 - m)[:, None] * fora[0] + m[:, None] * fora[1])); i = np.r_[a, b + np.arange(n - 1), c]; b += n - 1; T.append(np.stack([i[:-1], i[1:], np.full(n, o)], 1))
+            if novos: x, y, q = (np.concatenate([a[i] for a in novos]) for i in range(3)); A.update(X=np.r_[X, x], J=np.r_[J, y], l=np.r_[A['l'], np.full(len(x), l)], v=np.concatenate([v, q]), junto=np.r_[A['junto'], A['junto'].max() + 1 + np.arange(len(x))], f=np.concatenate(T))
+        return A
     def voltas(s):
         """The arcs of the edges: the neck, the two sleeves, the hem, each once a sheet; of each its way out on the pattern."""
         g, M, jm, D, C = s.F.g, s.F.M, s.F.jm, s.F.D, s.F.C; e = 1e-5; r = []
         for l in (0, 1): r += [('gola', l, lambda X, J: (J < e) & (np.abs(X) < g + e), lambda X, J: X, (0, -1)), ('manga', l, lambda X, J: (X < -M + e) & (J < jm + e), lambda X, J: J, (-1, 0)), ('manga', l, lambda X, J: (X > M - e) & (J < jm + e), lambda X, J: J, (1, 0)), ('barra', l, lambda X, J: J > D - e, lambda X, J: X, (0, 1))]
         return r
+    def leve(s, A, l, X, J):
+        """Where a place of the pattern lies on the light net: what is under the cloth must be under the cloth that is drawn, not under the true one."""
+        f = A['f'][A['l'][A['f'][:, 0]] == l]; P = np.stack([A['X'], A['J']], 1)[f]; f, P = (a[P[..., 1].min(1) < J.max() + .01] if J.max() < .1 else a for a in (f, P)); u, w, q = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0], np.stack([X, J], 1)[:, None] - P[None, :, 0]; det = u[:, 0] * w[:, 1] - u[:, 1] * w[:, 0]; det = np.where(np.abs(det) < 1e-12, 1e-12, det)
+        b = (q[..., 0] * w[:, 1] - q[..., 1] * w[:, 0]) / det; c = (u[:, 0] * q[..., 1] - u[:, 1] * q[..., 0]) / det; g = np.stack([1 - b - c, b, c], -1); k = g.min(-1).argmax(1); g = np.clip(g[np.arange(len(k)), k], 0, 1); return ((g / g.sum(1, keepdims=True))[..., None] * A['v'][f[k]]).sum(1)
     def beira(s, A, ni):
         """The rolled edge: from the cloth's last thread round a finger-thin roll and back inside, where the turned hem follows the cloth it is sewn to."""
-        R = s.P.get('beira', .0017); o = []; fundo = {'gola': .009, 'manga': .010, 'barra': .013}
+        o = []; fundo = {'gola': .009, 'manga': .010, 'barra': .013}
         for nome, l, quem, ordem, (dx, dj) in s.voltas():
-            i = np.where((A['l'] == l) & quem(A['X'], A['J']))[0]; i = i[np.argsort(ordem(A['X'][i], A['J'][i]))]; X, J = A['X'][i], A['J'][i]; p = A['v'][i]; n = nrm(s.le(s.Ne, l, X, J)); q = lambda d: s.le(s.xe, l, X - dx * d, J - dj * d) + (p - s.le(s.xe, l, X, J)) * (1 - d / fundo[nome]); nq = lambda d: nrm(s.le(s.Ne, l, X - dx * d, J - dj * d)); e = p - q(.004); e = nrm(e - (e * n).sum(1, keepdims=True) * n); c = p - n * R; h = fundo[nome]; a = np.pi * R
-            if ni == 0: per = [(p, n, 0, 1)] + [(c + R * (np.cos(t) * n + np.sin(t) * e), np.cos(t) * n + np.sin(t) * e, t * R, 1) for t in np.radians((42, 90, 138))] + [(p - 2 * R * n, -n, a, 1)] + [(q(h * k) - nq(h * k) * (2 * R + .0002), -nq(h * k), a + h * k, 1) for k in (.5, 1)] + [(q(h + .0012) - nq(h) * .0003, -nq(h), a + h + 2 * R, 1)]
+            i = np.where((A['l'] == l) & quem(A['X'], A['J']))[0]; i = i[np.argsort(ordem(A['X'][i], A['J'][i]))]; X, J = A['X'][i], A['J'][i]; p = A['v'][i]; n = nrm(s.le(s.Ne, l, X, J)); r = s.P.get('beira', .0017) * (.25 + .75 * sst(0, .014, s.F.g - np.abs(X)) if nome == 'gola' else 1 + 0 * X); R = r[:, None]; q = lambda d: s.leve(A, l, X - dx * d, J - dj * d); nq = lambda d: nrm(s.le(s.Ne, l, X - dx * d, J - dj * d)); e = p - q(.004); e = nrm(e - (e * n).sum(1, keepdims=True) * n); c = p - n * R; h = fundo[nome]; a = np.pi * r; longe = nome == 'barra'   # (the ends of the slit are sewn to a point; the hem, by the feet, has fewer sides)
+            if ni == 0: per = [(p, n, 0, 1)] + [(c + R * (np.cos(t) * n + np.sin(t) * e), np.cos(t) * n + np.sin(t) * e, t * r, 1) for t in np.radians((55, 125) if longe else (42, 90, 138))] + [(p - 2 * R * n, -n, a, 1)] + [(q(h * k) - nq(h * k) * (2 * R + .0002), -nq(h * k), a + h * k, 1) for k in (1,)] + [(q(h + .0012) - nq(h) * .0003, -nq(h), a + h + 2 * r, 1)]
             elif ni == 1: per = [(p, n, 0, 1), (c + R * 1.1 * e, e, a / 2, 1), (q(h) - nq(h) * (2 * R + .0004), -nq(h), a + h, 1)]
             else: return []
             m = len(i); k = len(per); P = np.concatenate([a_[0] for a_ in per]); Nn = np.concatenate([a_[1] for a_ in per]); Xp = np.concatenate([X + dx * a_[2] for a_ in per]); Jp = np.concatenate([J + dj * a_[2] for a_ in per]); g, w = np.meshgrid(np.arange(k - 1), np.arange(m - 1), indexing='ij'); b = (g * m + w).ravel(); T = np.concatenate([np.stack([b, b + 1, b + m + 1], 1), np.stack([b, b + m + 1, b + m], 1)]); cr = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); T = T if (cr * Nn[T].sum(1)).sum() > 0 else T[:, ::-1]; o.append(dict(v=P, n=Nn, X=Xp, J=Jp, l=np.full(m * k, l), f=T, b=np.full(m * k, 1)))
@@ -422,7 +437,7 @@ class Veste:
             for k in range(n - 1):
                 q = c[-1] + nrm(v) * comp / (n - 1); i = arv.query_ball_point([q @ lad, q[1]], .009); fora = max([(pts[j] @ fr) for j in i], default=q @ fr - .01) + R * 1.0; q = q + fr * np.clip(fora - q @ fr, -.012, .03); c.append(q); v = nrm(v) * .55 - up * .75
             c = np.array(c); return np.concatenate([c[:1], np.stack([ndi.gaussian_filter1d(c[:, k], .8, mode='nearest') for k in range(3)], 1)[1:]])
-        nr, ld = ((96, 6), (44, 4), (18, 3))[ni]; tubo(an[(np.arange(nr) * 360 // nr)], R, ld, True)
+        nr, ld = ((72, 6), (44, 4), (18, 3))[ni]; tubo(an[(np.arange(nr) * 360 // nr)], R, ld, True)
         if ni < 2:
             g = np.linspace(0, 2 * np.pi, 13 if ni == 0 else 7)[:-1]; tubo(C0 + fr[None] * (R * 1.0 + R * .8 * np.sin(g))[:, None] + lad[None] * (R * 1.25 * np.cos(g))[:, None] + up[None] * (R * 1.35 * np.sin(g))[:, None], R * .92, 6 if ni == 0 else 4, True); compr = P.get('pontas', (.235, .190))
             for lado, comp, ab in ((-1, compr[0], .32), (1, compr[1], .42)): n = 17 if ni == 0 else 7; c = ponta(lado, comp, n, ab); r_ = np.full(n, R * .86); r_[-2:] = R * 1.45, R * .55; r_[-3] = R * 1.0; tubo(c, r_, 6 if ni == 0 else 3, False)
@@ -433,9 +448,9 @@ class Veste:
         P = s.P; ax = np.abs(X); br = sst(P['corpo'] * .42, P['corpo'] * .98, ax) * (J < P['manga'] + P['cava']) * (b != 2); r = nrm(np.stack([0 * X, 0 * X], -1) + 1) if False else None; pende = sst(P['cinto'] - .02, .10, v[:, 1]) * (b != 2); return np.stack([br * (X < 0), br * (X > 0), pende], 1)
     # ---- all of a level
     def nivel(s, ni, alvo):
-        P = s.P; cn = np.array([0, 1.36, .05])
-        def peso(v, X, J, l): perto = np.exp(-((v - cn) ** 2 / np.array([.26, .17, .22]) ** 2).sum(1)); cinto = np.exp(-((v[:, 1] - P['cinto']) / .07) ** 2) * (np.abs(X) < P['corpo']); return (1 + 2.2 * perto + .8 * cinto) * (1 - .35 * sst(.55, .25, v[:, 1])) * np.where(l == 1, .8, 1) * np.where((ni == 0) & (J < .003) & (np.abs(X) < P['fenda']), 6., 1)   # (the edge of the neck is what is looked at beside a face: it may not go round in six straight pieces)
-        A = s.malha(alvo, peso); pior = s.afasta(A, (.0040, .0050, .0060)[ni]); A['n'] = np.zeros((len(A['v']), 3))
+        P = s.P; cn = np.array([0, 1.33, .05])
+        def peso(v, X, J, l): perto = np.exp(-((v - cn) ** 2 / np.array([.30, .21, .24]) ** 2).sum(1)); cinto = np.exp(-((v[:, 1] - P['cinto']) / .07) ** 2) * (np.abs(X) < P['corpo']); return (1 + 2.2 * perto + .8 * cinto) * (1 - .35 * sst(.55, .25, v[:, 1])) * np.where(l == 1, .8, 1) * np.where((ni == 0) & (J < .003) & (np.abs(X) < P['fenda']), 6., 1)   # (the edge of the neck is what is looked at beside a face: it may not go round in six straight pieces)
+        A = s.malha(alvo, peso); pior = s.afasta(A, (.0040, .0050, .0060)[ni]); A = s.arredonda(A, (dict(gola=.009, manga=.012), dict(gola=.018, manga=.024), {})[ni]); A['n'] = np.zeros((len(A['v']), 3))
         for l in (0, 1): m = A['l'] == l; A['n'][m] = nrm(s.le(s.Ne, l, A['X'][m], A['J'][m]))
         A['b'] = np.zeros(len(A['v']), int); A['u'] = np.zeros((len(A['v']), 2)); be, co = s.beira(A, ni), s.corda(ni); partes = [A] + be + co; base = 0; r = {k: [] for k in ('v', 'n', 'uv', 'b', 'w', 'f', 'l', 'X', 'J')}
         for q in partes:
