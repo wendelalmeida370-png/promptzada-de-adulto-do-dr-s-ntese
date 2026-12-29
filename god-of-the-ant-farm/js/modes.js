@@ -137,8 +137,8 @@
     if (!M3.can(v).ok || !G.Realm.ready()) return false; const cam = G.Render.cam; if (!G.Possess.take(v).ok) return false;
     god = { x: cam.x, y: cam.y, zoom: Math.min(cam.tz, 1.6), follow: 0, speed: 1, sel: 0 }; G.UI.select(null);
     if (at.antes) at.antes(); G.Possess.pousa(at); person = v.id; M3.n++;
-    begin3D(v, at.yaw); G.Cam3D.attach(G.Avatar.pos(), at.olhar); G.Cam3D.pitch = at.tomba; G.Realm.setDepth(1); G.Realm.setOpacity(1);
-    document.body.classList.add('inc-ui', 'inc-on'); M3.state = 'INC'; M3.t = 0; G.IncUI.show(true);
+    begin3D(v, at.yaw); G.Cam3D.attach(G.Avatar.pos(), at.olhar); G.Cam3D.pitch = at.tomba; G.Cam3D.deLado(at.ombro || 0); G.Realm.setDepth(1); G.Realm.setOpacity(1);
+    document.body.classList.add('inc-ui', 'inc-on'); M3.state = 'INC'; M3.t = 0; G.IncUI.show(true, true);
     segura(at, () => { G.IncUI.fade(1, 0, 0.01); at.chega(); }); return true;
   };
   // ------------------------------ going back up ------------------------------

@@ -105,14 +105,10 @@
     G.speed = 1;
   }
   function refreshMenu() {
-    const info = G.Save.info();
-    const b = $('#btn-continue');
-    b.disabled = !info; const era = info && G.ERAS[info.era];
-    $('#continue-info').innerHTML = info ? `Dia ${+info.day} · ${+info.pop} ${info.pop === 1 ? 'habitante' : 'habitantes'}${era ? `<span class="ab-era"> · ${era}</span>` : ''}` : 'Nenhum mundo salvo'; // (the age: where there is room for it)
-    G.Abertura && G.Abertura.porta();
+    const info = G.Save.info(); $('#btn-continue').disabled = !info; if (G.Abertura) G.Abertura.guardado(info);
   }
   M.newGame = function (opts) {
-    G.Audio.init(); M.visita = false; vez++;
+    G.Audio.init(); M.visita = false; vez++; if (G.Abertura) G.Abertura.solta();
     opts = Object.assign({}, opts || M.lastOpts);
     // (a world asked for by its seed — the dev mode, the tests — is made from it; the seed is not kept for the next game)
     const fixed = Number.isFinite(opts.seed) ? opts.seed >>> 0 : null; delete opts.seed;
@@ -161,7 +157,8 @@
     if (t > 12.6) endIntro();
   }
   M.continueGame = function () {
-    G.Save.read(o => enterSaved(() => { if (!o) return false; try { G.Save.apply(o); return true; } catch (e) { console.error('corrupt save', e); return false; } }, () => `Bem-vindo de volta. Dia ${G.S.day}, ${G.S.villagers.size} habitantes.`));
+    const Ab = G.Abertura; if (Ab) Ab.prende($('#btn-continue')); // (a big world is read without stopping the page: until it is here no other door opens, L-2319y)
+    G.Save.read(o => { if (Ab) Ab.prende(null); enterSaved(() => { if (!o) return false; try { G.Save.apply(o); return true; } catch (e) { console.error('corrupt save', e); return false; } }, () => `Bem-vindo de volta. Dia ${G.S.day}, ${G.S.villagers.size} habitantes.`); });
   };
   // a world from elsewhere (a ready-made one): loaded like the last save, then kept as the last save — unless it is only visited (visita: nothing said, nothing kept)
   M.openSave = function (o, welcome, visita) {
@@ -175,7 +172,7 @@
     const S0 = G.S;
     // (in the menu the notices of the game are silent: there the opening says it — L-2319c)
     if (!load()) { if (G.S !== S0) { try { M.toMenu(); } catch (e) { console.warn('menu', e); } } if (visita) return false; G.UI.toast('Não foi possível carregar', 'O save parece corrompido ou inexistente.', 'skull'); if (M.mode === 'menu' && G.Abertura) G.Abertura.diz('Não foi possível abrir o seu mundo: ele parece danificado, ou não existe mais.', 9); return false; }
-    M.visita = !!visita; fechaMenu(700);
+    M.visita = !!visita; if (!visita && G.Abertura) G.Abertura.solta(); fechaMenu(700);
     $('#intro').classList.add('hidden');
     M.mode = 'game';
     G.UI.setSpeed(1);

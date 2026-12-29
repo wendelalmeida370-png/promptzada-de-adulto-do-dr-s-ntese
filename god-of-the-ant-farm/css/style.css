@@ -380,9 +380,10 @@ body.has-minimap #chronicle { max-height: calc(100vh - 300px); }
 @supports (height: 1dvh) { #menu, #abertura { --vh: 1dvh; } }
 #menu { position: fixed; inset: 0; z-index: 41; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 max(12px, env(safe-area-inset-right, 0px)) var(--ab-pe) max(12px, env(safe-area-inset-left, 0px)); text-align: center; pointer-events: none; transition: opacity .8s; }
 #menu.fade { opacity: 0; } #menu.fade * { pointer-events: none !important; }
-/* the name, in gold lit from above, with a darker waist (the cover's own: a line of light on its upper edge, a soft shadow under it) */
-#menu h1 { flex: none; margin: 0; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: var(--ab-t); line-height: 1.03; height: var(--ab-nome); letter-spacing: .076em; margin-right: -.076em; white-space: nowrap; filter: drop-shadow(0 -1px 0 rgba(255, 246, 214, .5)) drop-shadow(0 .045em .09em rgba(0, 0, 0, .8)); }
-#menu h1 span { display: inline-block; background: linear-gradient(180deg, #ffecb2 5%, #e0a544 49%, #96591c 55%, #ecba62 86%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* the name, in gold lit from above, with a darker waist (the cover's own; the light on its upper edge is in the gold itself: a shadow a pixel higher drew a grey line
+   round the letters of a phone, three points to the pixel — L-2319w) */
+#menu h1 { flex: none; margin: 0; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: var(--ab-t); line-height: 1.03; height: var(--ab-nome); letter-spacing: .076em; margin-right: -.076em; white-space: nowrap; filter: drop-shadow(0 .045em .09em rgba(0, 0, 0, .8)); }
+#menu h1 span { display: inline-block; background: linear-gradient(180deg, #fff8de 13%, #ffecb2 21%, #e2a94a 47%, #a9682a 57%, #cf9240 66%, #efc06c 86%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #menu h1 span + span { margin-left: .34em; }
 .ab-frase { flex: none; margin: var(--ab-v2) 0 0; min-height: var(--ab-fr); font-size: var(--ab-f); line-height: 1.5; font-weight: 600; letter-spacing: .025em; color: #e6d6b2; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); transition: opacity .35s; }
 .ab-menu { flex: none; margin-top: var(--ab-v1); height: var(--ab-b); display: flex; align-items: flex-start; justify-content: center; gap: clamp(4px, 1.6vw, 34px); pointer-events: auto; }
@@ -405,40 +406,53 @@ body.has-minimap #chronicle { max-height: calc(100vh - 300px); }
 #abertura { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #0a0704; transition: opacity .8s; }
 #menu.fade + #abertura:not(.passa) { opacity: 0; pointer-events: none; } #menu.hidden + #abertura:not(.passa) { display: none; }
 .ab-salas { position: absolute; inset: 0; display: flex; }
-.ab-sala { position: relative; flex: 1 1 0; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: hidden; cursor: pointer; transition: flex-grow .75s cubic-bezier(.22, .8, .24, 1); -webkit-tap-highlight-color: transparent; outline: 0; }
+.ab-sala { position: relative; flex: 1 1 0; touch-action: none; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: hidden; cursor: pointer; transition: flex-grow .75s cubic-bezier(.22, .8, .24, 1); -webkit-tap-highlight-color: transparent; outline: 0; }
 .ab-sala:not(:last-child) { margin-right: 3px; }
-.ab-sala.aberta { flex-grow: 1.6; }
+/* (the hall under the hand opens a little and is lit; the others step back) */
+.ab-sala.aberta { flex-grow: 1.6; } .ab-sala.aberta .ab-noite { opacity: .2; }
+.ab-sala::before { content: ''; position: absolute; z-index: 1; inset: 0; background: #0a0704; opacity: 0; transition: opacity .4s; pointer-events: none; } #abertura.mao .ab-sala:not(.aberta)::before { opacity: .22; }
 /* a hall: its window on the screen, what stays in place while the window moves over it (the colours it has until its picture comes, then the
    photograph: as high as --ab-q, its middle in the middle of the window), the eye that goes in by a hair's breadth all the time, and the shade —
    the floors go down into the dark, so that the name is read; the vaults a little too */
 .ab-janela { position: absolute; inset: 0; overflow: hidden; } .ab-fixo { position: absolute; inset: 0; }
-.ab-quadro { position: absolute; left: 50%; top: 0; height: var(--ab-q); aspect-ratio: 16 / 9; transform: translate(-50%, calc(-1 * var(--ab-sobe))); }
+.ab-quadro { position: absolute; left: 50%; top: 0; height: var(--ab-q); aspect-ratio: 16 / 9; transform-origin: 50% 0; transform: translate(-50%, calc(-1 * var(--ab-sobe))) scale(var(--ab-k, 1)); }
 #abertura.alta .ab-quadro { aspect-ratio: 9 / 16; }
 .ab-olho { position: absolute; inset: 0; will-change: transform; }
-.ab-olho img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; } .ab-olho img.veio { opacity: 1; }
+.ab-olho img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .7s ease; pointer-events: none; } .ab-olho img.veio { opacity: 1; }
 .ab-dia { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
-.ab-noite { position: absolute; inset: 0; pointer-events: none; transition: opacity .9s; background: linear-gradient(180deg, rgba(9, 12, 38, .5), rgba(9, 12, 38, .26) 26%, transparent 48%), radial-gradient(ellipse calc(var(--ab-q) * .3) calc(var(--ab-q) * .42) at 50% 60%, transparent 45%, rgba(9, 11, 34, .34)); }
-.ab-lume { position: absolute; inset: 0; opacity: .3; pointer-events: none; will-change: opacity; }
+.ab-noite { position: absolute; inset: 0; pointer-events: none; transition: opacity .4s; background: linear-gradient(180deg, rgba(10, 7, 4, .36), rgba(10, 7, 4, .13) 24%, transparent 44%); }
+/* (the day: a cold light that comes down from the vault, and — while a hall opens — the veil that gives the photograph back as it was taken: the day is shown lighter than the
+   hall is, arte/capa/corta.py. It comes slowly, as an eye that comes in from the sun) */
+.ab-frio, .ab-tom { position: absolute; inset: 0; pointer-events: none; transition: opacity 1.4s ease; } .ab-frio { background: linear-gradient(180deg, rgba(206, 224, 250, .15), rgba(206, 224, 250, .05) 40%, transparent 62%); }
+.ab-tom { opacity: 0; background-size: 100% 100%; } #abertura.alta .ab-tom { left: 50%; right: auto; width: 316.05%; margin-left: -158.02%; }
+.ab-lume { display: none; position: absolute; inset: 0; opacity: .3; pointer-events: none; will-change: opacity; } .ab-olho.aceso > .ab-lume { display: block; } /* (no fire before its hall: two eyes in the dark; and never by `visibility`, which would show through a hall that is hidden) */
 .ab-janela::after { content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity .7s; --a: calc(100% - var(--ab-base) - var(--ab-faixa) * 1.25); --z: calc(100% - var(--ab-base) * .62); --d: calc(var(--z) - var(--a));
   background: linear-gradient(180deg, rgba(10, 7, 4, .36), transparent 17%), linear-gradient(180deg, transparent var(--a), rgba(10, 7, 4, .1) calc(var(--a) + var(--d) * .14), rgba(10, 7, 4, .34) calc(var(--a) + var(--d) * .32), rgba(10, 7, 4, .62) calc(var(--a) + var(--d) * .52), rgba(10, 7, 4, .83) calc(var(--a) + var(--d) * .74), rgba(10, 7, 4, .94) var(--z), rgba(10, 7, 4, .97)); }
-/* (a fire on the floor before the throne — the long one of the north, the round hearth of the first cities — burns right where the game's name is written: their floors go
-   into the dark sooner, and of the fire one sees the glow on the steps; its flame is whole again as the hall opens) */
-.ab-janela.lar::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; transition: opacity .7s; background: linear-gradient(180deg, transparent calc(var(--ab-q) * .64 - var(--ab-sobe)), rgba(14, 8, 3, .1) calc(var(--ab-q) * .67 - var(--ab-sobe)), rgba(14, 8, 3, .34) calc(var(--ab-q) * .695 - var(--ab-sobe)), rgba(14, 8, 3, .66) calc(var(--ab-q) * .72 - var(--ab-sobe)), rgba(14, 8, 3, .87) calc(var(--ab-q) * .745 - var(--ab-sobe)), rgba(14, 8, 3, .94) calc(var(--ab-q) * .77 - var(--ab-sobe))), radial-gradient(ellipse calc(var(--ab-q) * .16) calc(var(--ab-q) * .085) at 50% calc(var(--ab-q) * .775 - var(--ab-sobe)), rgba(14, 8, 3, .8), rgba(14, 8, 3, .55) 50%, transparent); }
-/* a people's name, in its own lane between the throne and the game's name: a door like the four, with its thread of gold */
-.ab-sala b { position: absolute; left: 50%; bottom: calc(var(--ab-base) + var(--ab-faixa) * .34); transform: translate(-50%, 8px); z-index: 2; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: var(--ab-n); line-height: 1.2; letter-spacing: .12em; white-space: nowrap; color: #ffe9ba; text-shadow: 0 0 10px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .9); opacity: 0; transition: opacity .4s, transform .5s; pointer-events: none; }
+/* (the hall of the north looks up at bare boards, lighter than its throne: they stay in their own shade, by day too, and deeper by night) */
+.ab-sala[data-povo="nordico"] .ab-janela::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; transition: opacity .7s; background: linear-gradient(180deg, rgba(10, 7, 4, .4), rgba(10, 7, 4, .34) calc(var(--ab-q) * .2 - var(--ab-sobe)), rgba(10, 7, 4, .1) calc(var(--ab-q) * .32 - var(--ab-sobe)), transparent calc(var(--ab-q) * .4 - var(--ab-sobe))); }
+.ab-sala[data-povo="nordico"] .ab-noite { background: linear-gradient(180deg, rgba(10, 7, 4, .46), rgba(10, 7, 4, .28) 26%, transparent 44%); }
+/* the front of the day, over the six: one soft band of light, high and wide, that goes in step with the wave — gold at dawn, the red of a low sun at dusk. It lights what is
+   under it (color-dodge: the marble and the gold shine, the shades stay dark); a veil of the same colour laid a haze over the halls */
+.ab-alva { display: none; position: absolute; z-index: 1; left: 0; top: 0; width: 50%; height: 100%; transform: translateX(-100%); will-change: transform; pointer-events: none; transition: opacity .5s; }
+@supports (mix-blend-mode: color-dodge) { .ab-alva { display: block; mix-blend-mode: color-dodge; background: radial-gradient(ellipse 50% 70% at 50% 26%, rgb(74, 66, 48), rgb(48, 42, 30) 42%, rgb(16, 14, 9) 74%, #000); }
+  .ab-alva.tarde { background: radial-gradient(ellipse 50% 70% at 50% 26%, rgb(84, 50, 22), rgb(54, 31, 14) 42%, rgb(18, 10, 4) 74%, #000); } }
+/* a people's name, in its own lane between the throne and the game's name: a door like the four, with its thread of gold. It comes with the light — the wave lights it as it
+   goes over the throne, one at a time (js/abertura.js, the opacity of its animation) —, and stays under the hand, whatever the wave does (!important: over an animation) */
+.ab-sala b { position: absolute; left: 50%; bottom: calc(var(--ab-base) + var(--ab-faixa) * .34); transform: translateX(-50%); z-index: 2; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: var(--ab-n); line-height: 1.2; letter-spacing: .12em; white-space: nowrap; color: #ffe9ba; text-shadow: 0 0 10px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .9); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .ab-sala b::after { content: ''; position: absolute; left: -6%; right: -4%; bottom: -5px; height: 1px; background: linear-gradient(90deg, transparent, #f0c469, transparent); }
 .ab-sala b::before { content: ''; position: absolute; z-index: -1; inset: -.9em -1.5em -1em; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(10, 7, 4, .66), rgba(10, 7, 4, .4) 48%, transparent); }
-.ab-sala.aberta b { opacity: 1; transform: translate(-50%, 0); }
+.ab-sala.aberta b { opacity: 1; }
 .ab-sala:focus-visible::after { content: ''; position: absolute; inset: 5px; z-index: 3; border: 2px solid rgba(255, 217, 138, .9); pointer-events: none; }
 /* one hall at a time: the six one over the other, the next one's window coming in over the one of now with its dark joint, what it shows already
    standing in its place */
 #abertura.uma .ab-salas { display: block; }
-#abertura.uma .ab-sala { position: absolute; inset: 0; width: 100%; margin: 0; overflow: visible; pointer-events: none; touch-action: none; }
+#abertura.uma .ab-sala { position: absolute; inset: 0; width: 100%; margin: 0; overflow: visible; pointer-events: none; }
 #abertura.uma .ab-janela { visibility: hidden; box-shadow: 0 0 0 3px #0a0704, 0 0 44px 6px rgba(0, 0, 0, .6); }
 #abertura.uma .agora { pointer-events: auto; z-index: 1; } #abertura.uma .vem { z-index: 2; } #abertura.uma .agora .ab-janela, #abertura.uma .vem .ab-janela { visibility: visible; }
-#abertura.uma .ab-sala b { bottom: calc(var(--ab-base) + 46px); transform: translateX(-50%); } #abertura.uma .agora b { opacity: 1; }
+#abertura.uma .ab-sala b { bottom: calc(var(--ab-base) + 46px); transform: translateX(-50%); } #abertura.uma .ab-sala b::after { content: none; } #abertura.uma .agora b { opacity: 1; } #abertura.uma .ab-alva { display: none; }
 /* (six small lozenges, the one of now lit; each a finger wide) */
-.ab-marcas { display: none; position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--ab-base) + 1px); height: 44px; justify-content: center; transition: opacity .35s; } #abertura.uma .ab-marcas { display: flex; }
+.ab-marcas { display: none; position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--ab-base) - 2px); height: 44px; justify-content: center; transition: opacity .35s; } #abertura.uma .ab-marcas { display: flex; }
+.ab-marcas::before { content: ''; position: absolute; left: 50%; top: 6px; width: 320px; height: 34px; margin-left: -160px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(10, 7, 4, .62), rgba(10, 7, 4, .4) 50%, transparent); pointer-events: none; }
 .ab-marcas button { position: relative; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
 .ab-marcas i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: #e9c98a; transform: rotate(45deg) scale(.8); opacity: .62; box-shadow: 0 0 0 1px rgba(10, 7, 4, .75), 0 0 6px rgba(0, 0, 0, .8); transition: transform .45s, opacity .45s, background .45s; }
 .ab-marcas .on i { transform: rotate(45deg) scale(1.35); opacity: 1; background: #ffdf9a; box-shadow: 0 0 0 1px rgba(10, 7, 4, .75), 0 0 12px 2px rgba(255, 180, 80, .75); }
@@ -446,19 +460,25 @@ body.has-minimap #chronicle { max-height: calc(100vh - 300px); }
 /* what it says itself: in the sentence's place while the menu is there; at the foot of the hall while a world opens behind it, with the way back under it */
 .ab-diz { position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(var(--ab-pe) + var(--ab-b) + var(--ab-v1)); min-height: var(--ab-fr); margin: 0; padding: 0 16px; font-size: var(--ab-f); line-height: 1.42; font-weight: 600; letter-spacing: .025em; text-align: center; text-wrap: balance; color: #f6e6c0; text-shadow: 0 1px 6px rgba(0, 0, 0, .95); opacity: 0; transition: opacity .5s; pointer-events: none; }
 .ab-diz.on { opacity: 1; } #menu.diz .ab-frase { opacity: 0; }
-#abertura.passa .ab-diz { bottom: calc(var(--ab-pe) + 52px); min-height: 0; font-size: clamp(16px, min(1.35vw, 2.8 * var(--vh)), 26px); }
+#abertura.passa .ab-diz { left: 50%; right: auto; bottom: calc(var(--ab-pe) * .8); width: max-content; max-width: calc(100% - 28px); min-height: 0; transform: translateX(-50%); transition: opacity .5s, transform .6s; font-size: clamp(16px, min(1.35vw, 2.8 * var(--vh)), 26px); }
+/* (a hall that waits stays whole and lit: a shade as tall as the letters, not a third of the screen — L-2319u; the way back, when it comes, comes under them) */
+.ab-diz::before { content: ''; position: absolute; z-index: -1; inset: -16px -8%; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(10, 7, 4, .72), rgba(10, 7, 4, .5) 45%, transparent); opacity: 0; } #abertura.passa .ab-diz::before { opacity: 1; }
+#abertura.volta .ab-diz { transform: translateX(-50%) translateY(-46px); }
 .ab-volta { position: absolute; z-index: 5; left: 50%; bottom: var(--ab-pe); transform: translateX(-50%); min-width: 120px; height: 46px; padding: 0 20px; border: 0; background: none; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: 16px; letter-spacing: .07em; color: #ffe6ad; text-shadow: 0 1px 6px rgba(0, 0, 0, .95); opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
 .ab-volta::after { content: ''; position: absolute; left: 16%; right: 16%; bottom: 9px; height: 1px; background: linear-gradient(90deg, transparent, #f0c469, transparent); } .ab-volta:focus-visible { outline: 2px solid #ffd98a; outline-offset: -4px; border-radius: 8px; }
 #abertura.volta .ab-volta { opacity: 1; visibility: visible; }
-/* a throne is a door: the hall over everything, the words and the shades gone, a dark at the foot for the line alone; then the photograph gives way */
+/* a throne is a door: the hall over everything, the words and the shades gone; then the photograph gives way */
 #menu.passa { opacity: 0; transition: opacity .35s; } #menu.passa * { pointer-events: none !important; }
 #abertura.passa { z-index: 95; } #abertura.passa .ab-sala { pointer-events: none; } #abertura.passa .ab-sala:not(.abriu) { z-index: 1; } #abertura .ab-sala.abriu { overflow: visible; }
-#abertura.passa:not(.fecha) .ab-janela::before, #abertura.passa:not(.fecha) .ab-janela::after, #abertura.passa:not(.fecha) .ab-noite { opacity: 0; } #abertura.passa .ab-sala b, #abertura.passa .ab-marcas { opacity: 0; }
+#abertura.passa:not(.fecha) .ab-janela::before, #abertura.passa:not(.fecha) .ab-noite, #abertura.passa:not(.fecha) .ab-frio { opacity: 0; } #abertura.passa:not(.fecha) .ab-tom { opacity: 1; }
+/* (its floor is lit last, when the photograph has come down to the foot of the screen: before, a strip of bare clay was seen under it — L-2319q) */
+#abertura.passa:not(.fecha) .ab-janela::after { opacity: 0; transition: opacity .7s ease .75s; } #abertura.passa .ab-sala b, #abertura.passa .ab-marcas { opacity: 0 !important; } #abertura.passa .ab-sala::before, #abertura.passa .ab-alva { opacity: 0; }
 #abertura .ab-olho img.ab-toda { left: 50%; right: auto; width: 316.05%; margin-left: -158.02%; }
-#abertura::after { content: ''; position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(0deg, rgba(10, 7, 4, .86), rgba(10, 7, 4, .52) 42%, transparent); opacity: 0; transition: opacity .7s; pointer-events: none; } #abertura.fala::after { opacity: 1; }
+/* (and until it comes, the tall cut alone on a screen wider than it is: it goes out into the hall's own colours, in the dark, not as a card with two edges) */
+.ab-sala.toda .ab-fixo { box-shadow: inset 0 0 0 100vmax rgba(10, 7, 4, .62); } .ab-sala.toda .ab-olho img:not(.ab-toda), .ab-sala.toda .ab-lume { -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 #abertura.foi { opacity: 0; pointer-events: none; transition: opacity 1.2s cubic-bezier(.45, 0, .55, 1); }
 #abertura.uma .ab-sala:focus-visible::after { display: none; } #abertura.uma .ab-sala:focus-visible b { outline: 2px solid rgba(255, 217, 138, .9); outline-offset: 9px; border-radius: 4px; } #abertura.uma.muda .agora b { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .ab-sala, .ab-sala b, .ab-marcas i, .ab-menu button.ouvido::before { transition: none; animation: none; } .ab-sala b { transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .ab-sala, .ab-sala b, .ab-marcas i, .ab-menu button.ouvido::before { transition: none; animation: none; } }
 /* (a screen taller than wide: the name in two lines, the lane with the six marks under the people's name) */
 @media (max-aspect-ratio: 1/1) {
   #menu, #abertura { --ab-t: min(11.6vw, 6.1 * var(--vh)); --ab-nome: calc(var(--ab-t) * 2.06); --ab-f: clamp(14px, 2.1vw, 19px); --ab-n: clamp(19px, 3.4vw, 30px); --ab-faixa: calc(var(--ab-n) * 1.55 + 46px); }
@@ -469,8 +489,14 @@ body.has-minimap #chronicle { max-height: calc(100vh - 300px); }
   #menu, #abertura { --ab-b: 112px; --ab-fr: calc(var(--ab-f) * 2.84); }
   .ab-frase { max-width: 24em; line-height: 1.42; text-wrap: balance; }
   .ab-menu { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 54px; gap: 4px 8px; width: min(100%, 420px); justify-items: center; align-items: start; }
-  .ab-menu .ab-era { display: none; }
 }
+/* (the narrowest phones: the longest of the four doors is wider than half the screen) */
+@media (max-aspect-ratio: 1/1) and (max-width: 345px) { .ab-menu { gap: 4px 0; } .ab-menu button { padding-left: 4px; padding-right: 4px; letter-spacing: .02em; font-size: 14px; } }
+@media (max-aspect-ratio: 1/1) and (max-width: 299.98px) { .ab-menu { grid-template-columns: auto auto; justify-content: space-between; } .ab-menu button { padding-left: 1px; padding-right: 1px; font-size: 13px; letter-spacing: 0; } .ab-menu button small { letter-spacing: -.02em; } }
+/* (narrow slats: «Primeiras cidades» in two lines, under its throne; on the small phones lying down, the names and the four doors closer, all in one row) */
+@media (max-width: 1100px) and (min-aspect-ratio: 1/1) { .ab-sala:last-child b { width: min-content; white-space: normal; text-align: center; line-height: 1.1; } }
+@media (max-width: 720px) and (min-aspect-ratio: 1/1) { .ab-menu { gap: 0; } .ab-menu button { padding-left: 7px; padding-right: 7px; letter-spacing: .03em; font-size: 14px; } .ab-sala b { font-size: 13px; letter-spacing: .05em; } }
+@media (max-width: 520px) and (min-aspect-ratio: 1/1) { .ab-menu button { padding-left: 1px; padding-right: 1px; letter-spacing: 0; font-size: 13px; } }
 
 /* ---------------- modal ---------------- */
 #modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(8, 8, 14, .55); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(3px); animation: fadeIn .2s ease; }
@@ -2618,7 +2644,8 @@ canvas#game3d { touch-action: none; transition: none; }
 .ps-mid { flex: 1; min-width: 0; }
 .ps-cima { display: flex; align-items: center; gap: 8px; }
 .ps-atos { flex: none; display: flex; gap: 5px; }
-.ps-tit { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; white-space: nowrap; overflow: hidden; }
+.ps-tit { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 8px; white-space: nowrap; overflow: hidden; font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ps-tit i { flex: none; align-self: center; width: 7px; height: 7px; margin: 5px 3px 0; border: solid var(--ih-mute); border-width: 2px 0 0 2px; transform: rotate(45deg); } /* (the bar folds under a touch on the name, and opens under another) */
 .ps-tit b { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: 15px; letter-spacing: .04em; color: var(--ih-gold-2); text-shadow: var(--ih-ts); overflow: hidden; text-overflow: ellipsis; }
 .ps-tit small { font-size: 11px; font-weight: 700; color: var(--ih-mute); flex: none; }
 .ps-b kbd { display: table; margin: 7px auto 0; padding: 0 3px; font-size: 9px; letter-spacing: 0; }
@@ -2633,6 +2660,11 @@ canvas#game3d { touch-action: none; transition: none; }
 .ps-chips button.on { background: rgba(245, 200, 107, .24); border-color: rgba(245, 200, 107, .7); color: #fff3d6; }
 .ps-b { flex: none; width: 38px; font-size: 26px; line-height: 1; font-weight: 700; color: var(--ih-gold-2); background: rgba(255, 255, 255, .06); border: 1px solid var(--ih-edge); border-radius: 9px; cursor: pointer; }
 .ps-b:hover { background: rgba(245, 200, 107, .2); }
+/* (folded to the palace's name, the one before and the one after: so it is born when one comes by the opening — js/passeio.js, D-1079) */
+.ps-bar.fina { width: auto; min-width: 0; max-width: calc(100vw - 20px); padding: 4px; }
+.ps-bar.fina .ps-atos, .ps-bar.fina .ps-chips, .ps-bar.fina .ps-b kbd, .ps-bar.fina .ps-tit small { display: none; }
+.ps-bar.fina .ps-mid { display: flex; } .ps-bar.fina .ps-cima { flex: 1; min-width: 0; } .ps-bar.fina .ps-tit { min-height: 34px; padding: 0 8px; align-items: center; }
+.ps-bar.fina .ps-tit i { margin: -4px 3px 0; transform: rotate(-135deg); }
 #inc-root.ps-on .ih-news { top: var(--ps-b, calc(128px + env(safe-area-inset-top, 0px))); } /* (--ps-b: under the bar as it is, measured by passeio.js) */
 #inc-root.ps-on #inc-banner { top: max(22%, calc(132px + env(safe-area-inset-top, 0px))); }
 .ps-card { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: none; animation: psIn .45s ease both; text-align: center; padding: 0 24px; }
@@ -2656,8 +2688,18 @@ canvas#game3d { touch-action: none; transition: none; }
 .ps-leg.hidden { display: none; }
 .ps-leg b { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: clamp(14px, 2vw, 21px); letter-spacing: .07em; color: #f3d79a; }
 .ps-leg span { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: rgba(244, 236, 220, .62); }
-#inc-root.ps-da-foto .ps-leg { height: 11vh; min-height: 64px; align-items: flex-end; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(8, 6, 4, .62), transparent); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
-#inc-root.ps-da-foto .ps-leg span { font-size: 13px; color: rgba(244, 236, 220, .82); }
+.ps-leg.foto { height: 11vh; min-height: 64px; align-items: flex-end; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(8, 6, 4, .62), transparent); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+.ps-leg.foto span { font-size: 13px; color: rgba(244, 236, 220, .86); opacity: 0; transition: opacity 1.1s ease; }
+.ps-leg.foto.diz span { opacity: 1; }
+.ps-leg.sai { animation: psSai .9s ease both; }
+@keyframes psSai { to { opacity: 0; } }
+@media (max-width: 640px) { .ps-leg.foto { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 3px; height: auto; padding-top: 48px; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); } }
+/* (the arrival: the hall, its name and one line, and nothing else, until the body takes a step or a few seconds go by; then the body's screen comes softly, a piece after another) */
+#inc-root.ps-chega #inc-hud > *, #inc-root.ps-chega #inc-label, #inc-root.ps-chega #inc-banner { opacity: 0 !important; }
+#inc-root.ps-chega #inc-hud * { pointer-events: none !important; }
+#inc-root.ps-vem #inc-hud > * { animation: psVem .9s ease var(--ps-d, .7s) backwards; }
+@keyframes psVem { from { opacity: 0; } }
+#inc-root.ps-vem .ih-who, #inc-root.ps-vem .ih-touch { --ps-d: 0s; } #inc-root.ps-vem .ih-clock, #inc-root.ps-vem .ih-compass { --ps-d: .3s; } #inc-root.ps-vem .ih-hotbar { --ps-d: .6s; } #inc-root.ps-vem .ih-corner { --ps-d: .9s; } #inc-root.ps-vem .ps-bar { --ps-d: 1.2s; }
 @media (max-width: 1080px) { .ps-bar { min-width: 0; width: min(440px, calc(100vw - 500px)); } .ps-b kbd { display: none; } }
 /* (a phone upright: under the two panels of the top, the whole width; lying: between them, the title alone over the chips) */
 @media (max-width: 760px) { .ps-bar { width: calc(100vw - 20px); top: var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))); padding: 6px; } #inc-root.ps-on .ih-news { top: var(--ps-b, calc(var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))) + 82px)); } #inc-root.ps-on #inc-banner { top: max(22%, calc(var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))) + 88px)); } .ps-chips { justify-content: flex-start; } .ps-atos { gap: 4px; } .ps-atos button { min-height: 38px; min-width: 38px; padding: 2px 5px; font-size: 15px; } .ps-atos button span { display: none; } .ps-atos button svg { width: 19px; height: 19px; } .ps-chips button { min-height: 36px; font-size: 13px; } .ps-tit { white-space: normal; } .ps-tit b { line-height: 1.15; text-wrap: balance; } }
