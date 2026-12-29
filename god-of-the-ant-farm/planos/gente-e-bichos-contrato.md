@@ -557,7 +557,7 @@ O «novo ganha em todas as vistas» quer dizer: nas gb-01 a gb-20 e na gb-34, qu
 | **7 As marcas** ● | o celular medido | nanismo, curvado, queimadura | olho leitoso, vitiligo, albinismo | calvas, raspados | armaduras, muletas, manga presa | o corpo que compensa | **urso, elefante, girafa, cervo, aves, cobra** | tromba, asa, luta |
 | **8 O fecho** ● | limpeza, os cinco filmes, a soma medida | — | — | — | — | — | **o dragão** | **o dragão** |
 
-● = publica. ■ = a parada do dono: **nada segue sem o sim dele.**
+● = publica. ■ = a parada do dono: **nada segue sem o sim dele.** (A da onda 1, o pai e a filha: sim, em 29/12/2026.)
 
 - **A onda 0 não se pula.** Tudo que nela se congela (a lista dos ossos, a pose, o anel, as idades, os genes, a escada, a linha, os donos)
   é o que, mudado depois, joga fora a roupa e o cabelo já feitos.
@@ -758,7 +758,7 @@ vídeo de vinte segundos, a cena para abrir no celular, e a folha com o mesmo ro
 simplificados, mais perto das estátuas dos palácios, que já convencem. **E se a dúvida for o cabelo ou o pano, eles saem do protótipo e ele
 segue:** o rosto é que decide.
 
-**O segundo tempo, só depois do sim do dono** (o que o engenheiro pedia, e que testa o **custo**): o mesmo homem inteiro, no esqueleto novo
+**O segundo tempo, só depois do sim do dono — que veio em 29/12/2026, vendo a cena no jogo («Ficou lindo… Ficou incrível, cara. Parabéns»): está livre para abrir** (o que o engenheiro pedia, e que testa o **custo**): o mesmo homem inteiro, no esqueleto novo
 — a túnica de lã em três poses (de pé, no passo, sentado), três moldes da mesma malha (magro, gordo, velho), cinco passos, parar, virar, a
 mão na caneca a < 5 mm, e **quarenta cópias com moldes diferentes**: ≤ 2 ms na placa do dono, ≤ 1 ms de processador, nenhuma costura de
 luz, nenhuma pele que fure.
