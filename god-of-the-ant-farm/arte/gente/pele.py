@@ -368,7 +368,8 @@ def pinta_bracos(R, H, pasta='', quem=''):
     # ---- the matter. The pads of a thumb and a first finger that have spun wool since childhood are polished
     dedo = R.dedo; fia = (np.isin(dedo, (1, 2)) * ponta * palma) * (1 - velho) * (R.braco == 0); oleo = np.clip(.26 + .10 * palma + .06 * no - .16 * velho * (1 - palma) + .10 * veia + .08 * ruim(8, 91) + .05 * ruim(3, 92) + .45 * fia + .30 * marca, 0, 1) * (.55 + .45 * H['oleo'] / .7) * (1 - un) + un * (.85 - .35 * velho)
     poro = np.clip(.40 + .22 * velho - .28 * palma + (.10 + .20 * velho) * (1 - mao_), 0, 1) * (1 - un) * (1 - marca); rede = np.clip(.45 + .30 * velho + .25 * dorso + .25 * no - .35 * palma - .4 * fia, 0, 1) * (1 - un) * (1 - .9 * marca); umido = un * (.66 - .40 * velho) * (1 - .3 * livre) + .35 * fia; velo = np.clip((.60 + .35 * velho) * fora * (1 - palma) * (1 - .75 * mao_), 0, 1)
-    ceu = np.clip(R.ceu * (1 - .45 * R.cavo) * (1 - .40 * vale) * (1 - .30 * cut), 0, 1); K = np.sqrt(np.clip(curvatura(R, 3.), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .55) * .55, 0, 1) * mao_
+    ceu = np.clip(R.ceu * (1 - .45 * R.cavo) * (1 - .40 * vale) * (1 - .30 * cut), 0, 1); ceu = np.maximum(ceu, .42 * mao_ * (1 - palma))   # (between two fingers, seen from the back of the hand, the light comes through the flesh of both: black, the web of a hand was a hole cut with scissors)
+    K = np.sqrt(np.clip(curvatura(R, 3.), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .55) * .55, 0, 1) * mao_
     return camadas(C, rub, rel, K, ceu, R.esp + 6 * un, oleo, poro, velo, rede, umido), C
 
 

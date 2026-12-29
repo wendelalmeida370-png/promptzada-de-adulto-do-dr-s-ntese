@@ -429,13 +429,13 @@ def torneado(prof, n, a, R, arqueia=0., relevo=None, leve=False):
     return m
 
 
-PINO = .122     # the hairpin's length, without its head
+PINO, FORA = .088, .007     # the hairpin's length, without its head; how much of its point is seen past the knot (as long as a hand, both its ends stood out: from the side, a stick behind her ear)
 def alfinete(J):
     """A pin of bone: a shaft swelling a little below its middle, the point polished by the hair, three turned rings, a small pomegranate with its crown. → (high, near, from the street)."""
-    m, ax = np.asarray(J['meio'], float), np.asarray(J['eixo'], float); a = m + ax * PINO * .50; R = eixo(a, m); L = PINO; r = [(.00045, 0), (.00085, .002), (.00135, .010), (.00185, .030), (.00205, .050), (.0019, .080), (.00165, .104), (.0016, .1125)]; anel_ = [(.0024, .1135), (.0026, .1143), (.0024, .1151), (.0018, .1156), (.0027, .1166), (.0030, .1176), (.0027, .1186), (.0019, .1192), (.0021, .1200)]
-    b = [(.0046 * math.sin(t) ** .92, .1245 - .0047 * math.cos(t)) for t in np.linspace(.32, 2.62, 26)]; coroa = [(.0021, .1287), (.0017, .1296), (.0022, .1306), (.0030, .1319), (.0026, .1319), (.0012, .1304), (.00002, .1302)]; d = fo.reparte(np.array(r), 160); prof = np.concatenate([d, fo.suave(np.array(anel_), 60), np.array(b), fo.suave(np.array(coroa), 40)]); o = Onda(31); og = o.folha(.0016, .009); oc = o.folha(.9, .0035, TAU)
-    def rel(u, v, an, y): d = .00005 * og(u, v) + .00010 * oc(an, y); g = sst(.1200, .1215, y) * sst(.1290, .1280, y); d = d + g * .00030 * (np.abs(np.cos(3 * an)) ** .5 - .8); c = sst(.1298, .1306, y); d = d - c * .0011 * (np.abs(np.sin(3 * an)) ** 1.6) * (y > .1299); return d, dict(corte=np.zeros_like(d))
-    alta = torneado(prof, 120, a, R, .0011, rel); sh = [(.0006, 0), (.00190, .034), (.00200, .060), (.0016, .1130)]; ca = [(.0016, .1130), (.0031, .1175), (.0020, .1203), (.0044, .1226), (.0047, .1250), (.0021, .1288), (.0030, .1316), (.00002, .1308)]
+    m, ax = np.asarray(J['meio'], float), np.asarray(J['eixo'], float); a = m + ax * (.032 + FORA); R = eixo(a, m); D = .122 - PINO; curto = lambda q: [(x, y * (.1125 - D) / .1125 if y <= .1125 else y - D) for x, y in q]; r = [(.00045, 0), (.00085, .002), (.00135, .010), (.00185, .030), (.00205, .050), (.0019, .080), (.00165, .104), (.0016, .1125)]; anel_ = [(.0024, .1135), (.0026, .1143), (.0024, .1151), (.0018, .1156), (.0027, .1166), (.0030, .1176), (.0027, .1186), (.0019, .1192), (.0021, .1200)]
+    b = [(.0046 * math.sin(t) ** .92, .1245 - .0047 * math.cos(t)) for t in np.linspace(.32, 2.62, 26)]; coroa = [(.0021, .1287), (.0017, .1296), (.0022, .1306), (.0030, .1319), (.0026, .1319), (.0012, .1304), (.00002, .1302)]; r, anel_, b, coroa = map(curto, (r, anel_, b, coroa)); d = fo.reparte(np.array(r), 160); prof = np.concatenate([d, fo.suave(np.array(anel_), 60), np.array(b), fo.suave(np.array(coroa), 40)]); o = Onda(31); og = o.folha(.0016, .009); oc = o.folha(.9, .0035, TAU)
+    def rel(u, v, an, y): d = .00005 * og(u, v) + .00010 * oc(an, y); y = y + D; g = sst(.1200, .1215, y) * sst(.1290, .1280, y); d = d + g * .00030 * (np.abs(np.cos(3 * an)) ** .5 - .8); c = sst(.1298, .1306, y); d = d - c * .0011 * (np.abs(np.sin(3 * an)) ** 1.6) * (y > .1299); return d, dict(corte=np.zeros_like(d))
+    alta = torneado(prof, 120, a, R, .0011, rel); sh = [(.0006, 0), (.00190, .034), (.00200, .060), (.0016, .1130)]; ca = [(.0016, .1130), (.0031, .1175), (.0020, .1203), (.0044, .1226), (.0047, .1250), (.0021, .1288), (.0030, .1316), (.00002, .1308)]; sh, ca = curto(sh), curto(ca)
     return alta, [torneado(sh, 6, a, R, .0011, leve=True), torneado(ca, 9, a, R, .0011, leve=True)], [torneado(sh[::3], 3, a, R, .0011, leve=True), torneado([ca[0], ca[3], ca[5], ca[7]], 6, a, R, .0011, leve=True)]
 
 

@@ -1,6 +1,6 @@
 // cena.js: o palco da gente nova, a luz dela e as partes, na ordem do prova.json — feito pelo arte/gente/prova/publica.py: não se escreve à mão.
 // palco · luz · pele-malha · pele · bracos · vida · fios · pano · miudezas · olho · cena
-window.__GP.lista = {"pc":[["pc-1.js",8382657],["pc-2.js",8383602],["pc-3.js",2086307]],"fone":[["fone-1.js",7250639]]}; window.__GP.selo = "46c8b7a9";
+window.__GP.lista = {"pc":[["pc-1.js",8381953],["pc-2.js",8383554],["pc-3.js",2086307]],"fone":[["fone-1.js",7250119]]}; window.__GP.selo = "c7ee77f2";
 // ================= palco.js ================= 3a5aee05459c
 // palco: o palco do protótipo «O pai e a filha» (planos/gente-e-bichos-contrato.md §10, portões 2 e 3) — duas pessoas dentro do motor do
 // jogo, com a luz, as sombras e a curva de tom dele, e, no fundo cinza, mais nada desenhado: uma foto custa segundos. Quem o chama é o
@@ -1200,7 +1200,7 @@ diffuseColor.a = 1.0 - ( 1.0 - rzS ) * ( 1.0 - rzF ); diffuseColor.rgb = mix( fi
     },
   });
 })();
-// ================= pano.js ================= ac6a8af2cf29
+// ================= pano.js ================= 1ead703057a7
 // pano: a lã da túnica de cada um, inteira, do pescoço à bainha (o pacote é do pano.py: três malhas leves, para onde o pano verdadeiro está
 // virado em cada ponto, o céu que cada ponto vê, o banho, o fio e, na dela, a barra tecida). Lã não tem brilho: tem pelo. A luz entra nela,
 // sai tingida e acende a beirada; o fundo de uma dobra é estreito, escuro e QUENTE, com a cor da própria lã; o fio se vê a um metro, e a três
@@ -1243,9 +1243,9 @@ float pnR( float x ) { float i = floor( x ), f = fract( x ); f = f * f * ( 3.0 -
 		// (how far the edge is: the neck, the sleeves, the foot; and the way along it)
 		float dg = ax < pnA.z ? cm.y : length( vec2( ax - pnA.z, cm.y ) ), dm = cm.y < pnA.w + 0.02 ? pnA.x - ax : 9.0, db = pnA.y - cm.y, d = min( dg, min( dm, db ) ), s = dg < min( dm, db ) ? cm.x : dm < db ? cm.y : cm.x;
 		if ( rolo > 0.5 && d < - 0.0030 && ! gl_FrontFacing ) discard;   // (what is turned in behind a hem looks inwards: where a tight fold pushes it out through the cloth, it is not there)
-		// (the darn: another thread half as thick again, over and under, by a hand in a hurry: a shade paler than the cloth and no more, each thread left off where it liked, and the wool round it drawn in a little)
+		// (the darn: another thread half as thick again, over and under, by a hand in a hurry: a shade paler than the cloth and no more, each thread left off where it liked, and the wool round it drawn in a little. Where its threads are too fine for the picture the cloth's own go on: smooth, it was a stain in the middle of a weave)
 		vec2 q = ( cm - pnD.xy ) / pnD.zw, gd = cm / 0.00095, gi = floor( gd ); float re = max( abs( q.x ) + ( pnH( vec2( gi.y, 5.0 ) ) - 0.3 ) * 0.42 + ( pnR( cm.y * 260.0 ) - 0.5 ) * 0.5, abs( q.y ) + ( pnH( vec2( gi.x, 9.0 ) ) - 0.3 ) * 0.46 + ( pnR( cm.x * 260.0 + 31.0 ) - 0.5 ) * 0.5 ), ce = step( re, 1.0 ) * step( vBo.y, 0.5 );
-		if ( ce > 0.5 ) { vec2 e = fract( gd ) - 0.5; float k = step( 0.5, fract( ( gi.x + gi.y ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, viz = smoothstep( 1.0, 2.6, 0.00095 / max( length( fwidth( cm ) ), 1e-6 ) ); vec2 n = k > 0.5 ? vec2( a * 1.3, b * 0.7 ) : vec2( b * 0.7, a * 1.3 ); inc = mix( vec2( 0.0 ), n * 0.8, viz ); c *= vec3( 1.11, 1.10, 1.07 ) * ( 0.95 + 0.10 * pnH( k > 0.5 ? vec2( gi.x, 1.0 ) : vec2( gi.y, 2.0 ) ) ); f2 = mix( 1.0, 1.10 - 1.1 * a * a - 0.4 * b * b, viz ); }
+		if ( ce > 0.5 ) { vec2 e = fract( gd ) - 0.5; float k = step( 0.5, fract( ( gi.x + gi.y ) * 0.5 ) ), a = k > 0.5 ? e.x : e.y, b = k > 0.5 ? e.y : e.x, viz = smoothstep( 1.0, 2.6, 0.00095 / max( length( fwidth( cm ) ), 1e-6 ) ); vec2 n = k > 0.5 ? vec2( a * 1.3, b * 0.7 ) : vec2( b * 0.7, a * 1.3 ); inc = mix( inc, n * 0.8, viz ); c *= vec3( 1.11, 1.10, 1.07 ) * ( 0.95 + 0.10 * pnH( k > 0.5 ? vec2( gi.x, 1.0 ) : vec2( gi.y, 2.0 ) ) ); f2 = mix( f2, 1.10 - 1.1 * a * a - 0.4 * b * b, viz ); }
 		else if ( vBo.y < 0.5 && re < 2.2 ) inc += q / max( length( q ), 0.2 ) * 0.10 * sin( atan( q.y, q.x ) * 7.0 + 1.3 ) * exp( - ( re - 1.0 ) * 3.2 );
 		// (the border: woven on tablets and sewn on outside, its edge laid over the neck's, all round it: along the slit on each sheet, and across the shoulder at its two ends, where it is cut to the corner)
 		float dn = max( ax - pnA.z, cm.y ), barra = 0.0;
