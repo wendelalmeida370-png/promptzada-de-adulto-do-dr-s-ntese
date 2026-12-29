@@ -4706,7 +4706,7 @@ float m3scale(float p) {
     return { pat: OUTPAT[m] || 'plaster', col: rgbOf(col), mat: m, frame: m === 'enxaimel' };
   }
   // (the homes; the walls that are limed; and the brick the work of a building took in the place of its stone — b.brick, D-075, kept from its foundation —, where who lives there could pay to show it: the corners, over the door, the foot of the wall)
-  const LAR = { hut: 1, house: 1, sobrado: 1, insula: 1, quarteirao: 1 }, CAIADA = { 'adobe-caiado': 1, 'adobe-estuque': 1, reboco: 1 }, TIJ = { tijolo: [168, 106, 82], adobe: [160, 157, 141] /* (over the red of the bricks' own picture, the mud of its wall dried in the sun: of its own colour it came out fired — L-2946m) */ }, OUTFR = { enxaimel: 1 };
+  const LAR = { hut: 1, house: 1, sobrado: 1, insula: 1, quarteirao: 1 }, CAIADA = { 'adobe-caiado': 1, 'adobe-estuque': 1, reboco: 1 }, TIJ = { tijolo: [168, 106, 82], adobe: [175, 154, 124] /* (over the red of the bricks' own picture, the mud of its wall dried in the sun: of its own colour it came out fired — L-2946m) */ }, OUTFR = { enxaimel: 1 };
   const tijoloOf = b => (b && b.built && b.brick && b.brick.n > 0 ? b.brick.k : '');
   const tijoloVisto = K => { const k = tijoloOf(K.b), C0 = k && LAR[K.b.type] ? cascaOf(K) : null; return C0 && C0.trato >= 2 ? TIJ[k] || TIJ.tijolo : null; }; // (its colour, or null: the foot of the wall — dressSide — is of it too)
   function tijolos(K, ctx, F, ws, ops, cuts, ya, yb) {
