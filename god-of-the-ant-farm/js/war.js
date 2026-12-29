@@ -223,7 +223,7 @@
       if (fid(v) !== b.fac) { if (v.task.type === 'band' && v.task.band === b.id) turned.push(v); return false; }
       if (v.task.type === 'band') return v.task.band === b.id; const pt = v.task.type === 'scene' && G.Scene && G.Scene.prevTask(v); return !!pt && pt.type === 'band' && pt.band === b.id;
     });
-    for (const v of turned) if (G.Vg.grown(v)) G.Vg.endTask(v); else G.Vg.paraCasa(v);
+    for (const v of turned) if (G.Vg.grown(v)) G.Vg.endTask(v); else { if (G.Army) G.Army.discharge(v); G.Vg.paraCasa(v); }
     for (let k = b.members.length; k < before; k++) { /* casualties counted in noteDeath */ }
     const f = G.Fac.get(b.fac), en = G.Fac.get(b.enemy), set = S.settlements.get(b.set);
     const alive = b.members.length;
@@ -532,6 +532,7 @@
   function captivesTick(dt) {
     const S = G.S;
     for (const v of S.villagers.values()) {
+      if (v.unit && !v.aboard && !G.Vg.grown(v) && G.Army) G.Army.discharge(v); // (the company's mark and its weapon, kept by a save from before the rule: laid down)
       if (!v.captive) continue;
       if (!G.Vg.grown(v)) { soltaJovem(v); continue; }
       if (v.task && (v.task.type === 'escorted' || v.task.type === 'escape' || v.task.type === 'condemned' || v.task.type === 'combat')) continue;

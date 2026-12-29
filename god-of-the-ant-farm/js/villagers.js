@@ -572,7 +572,7 @@
   // (what people do to people: the weapon, the blade, the sentence, the altar, the fist)
   const DE_GENTE = { war: 1, arrow: 1, massacre: 1, coup: 1, riot: 1, execution: 1, sacrifice: 1, homicidio: 1, brawl: 1, vinganca: 1, oil: 1 };
   // (counted for the verifier, qa/dezoito-inv.js — not of the world, not in the save —: the hands stopped here, at the last door, and the
-  // deaths that got past it, which are none)
+  // deaths that got past it, which are none; desde: the clock of the first step of the world open, before which an old save is itself)
   Vg.dezoito = { parou: 0, mortes: 0, goles: 0 };
   G.worldHooks.push(() => { Vg.dezoito = { parou: 0, mortes: 0, goles: 0 }; });
   Vg.deGente = (cause, by) => !!DE_GENTE[cause] || !!by;
@@ -2605,7 +2605,7 @@
   G.worldHooks.push(() => { sleepAcc.clear(); sleepTick = 0; });
   G.worldHooks.push(() => { Vg.alarms.clear(); Vg.fireFighters.clear(); Vg.fishSpots.clear(); Vg.nightWatch.clear(); Vg.workshopFac.clear(); roster.length = 0; }); // (a new world, or a save loaded: it starts over)
   Vg.updateAll = function (dt) {
-    const S = G.S;
+    const S = G.S; if (!(Vg.dezoito.desde <= S.clock)) Vg.dezoito.desde = S.clock;
     tAlarm -= dt; tPush -= dt;
     if (tAlarm <= 0) {
       tAlarm = 1;

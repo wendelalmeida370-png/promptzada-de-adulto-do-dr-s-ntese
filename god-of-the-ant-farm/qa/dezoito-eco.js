@@ -1,14 +1,15 @@
 // dezoito-eco: o medidor da regra dos dezoito. Não é uma prova: mede. Os mesmos mundos no jogo de antes (JOGO=PASTA) e no de depois.
-//   node qa/dezoito-eco.js [mundos=103:nordico+egipcio+asteca+romano,7:grego+egipcio+asteca+nordico,2024:nordico+romano+grego] [anos=40]
+//   node qa/dezoito-eco.js [mundos=103:nordico+asteca+romano,7:grego+egipcio+asteca,2024:nordico+romano+grego] [anos=40]
+//   (LADO=64: o lado do mapa, o de casa; LADO=128 é o do jogo, quatro vezes mais lento)
 //   node qa/dezoito-eco.js pronto:mundial [anos=6]
 // Cada mundo no salto, um ano por vez. No fim de cada um e na SOMA: a gente, a comida, os guerreiros, as guerras, os mortos de guerra e de
 // fome, os cativos, as noites de taverna — e quantos não tinham dezoito anos entre os que a regra guarda (cativos, presos, condenados,
 // chamados às armas, mortos por mão de gente, servidos de bebida), que depois tem de dar zero.
 const path = require('path');
 const M = require('./nodemundo.js'); const G = M.load({ qa: true, root: process.env.JOGO ? path.resolve(process.env.JOGO) : undefined });
-const A2 = process.argv[2] || '103:nordico+egipcio+asteca+romano,7:grego+egipcio+asteca+nordico,2024:nordico+romano+grego';
+const A2 = process.argv[2] || '103:nordico+asteca+romano,7:grego+egipcio+asteca,2024:nordico+romano+grego';
 const PRONTO = /^pronto:/.test(A2); const WORLDS = PRONTO ? [{ pronto: A2.slice(7) }] : A2.split(',').map(w => { const [s, c] = w.split(':'); return { seed: +s, civs: c.split('+') }; });
-const YEARS = +(process.argv[3] || (PRONTO ? 6 : 40)); const r1 = x => Math.round(x * 10) / 10;
+const LADO = +(process.env.LADO || 64); const YEARS = +(process.argv[3] || (PRONTO ? 6 : 40)); const r1 = x => Math.round(x * 10) / 10;
 const jovem = v => !!v && v.age < 18; let C = {}; const add = (k, n) => { C[k] = (C[k] || 0) + (n === undefined ? 1 : n); };
 const HAND = { war: 1, arrow: 1, massacre: 1, execution: 1, riot: 1, coup: 1, homicidio: 1, brawl: 1, sacrifice: 1, vinganca: 1 };
 const wrap = (o, k, fn) => { const f0 = o && o[k]; if (f0) o[k] = function () { fn.apply(this, arguments); return f0.apply(this, arguments); }; };
@@ -21,7 +22,7 @@ wrap(G.Act, 'end', op => { if (op && op.def === 'taverna' && op.data && op.st !=
 if (G.Tutela) wrap(G.Tutela, 'adota', () => add('adocoesPedidas'));
 const SOMA = {}; let bad = false; const T0 = process.hrtime();
 for (const w of WORLDS) {
-  if (PRONTO) M.pronto(w.pronto); else M.novo({ seed: w.seed, type: 'continente', size: 128, tribes: w.civs.length, civs: w.civs, clima: 'variado' });
+  if (PRONTO) M.pronto(w.pronto); else M.novo({ seed: w.seed, type: 'continente', size: LADO, tribes: w.civs.length, civs: w.civs, clima: 'variado' });
   C = {}; const seen = {}; const once = (k, id) => { const s = seen[k] || (seen[k] = new Set()); if (!s.has(id)) { s.add(id); add(k); } };
   let gw = 0, ad = 0, com = 0; let n = 0;
   for (let y = 1; y <= YEARS; y++) {
@@ -33,6 +34,7 @@ for (const w of WORLDS) {
     });
     for (const v of G.S.villagers.values()) if (v.age >= 18 && v.age < 62 && !v.captive) { ad++; if (v.role === 'guerreiro') gw++; }
     for (const f of G.S.factions.values()) if (f.alive !== false) com += (f.stock.food || 0) / Math.max(1, G.S.villagers.size);
+    if (y % 10 === 0 && y < YEARS) console.log(`  (ano ${y}: gente ${G.S.villagers.size}, cidades ${G.S.settlements.size}, guerras ${C.guerras || 0}, cativos ${C.cativos || 0}, mortos de guerra ${C.mortosGuerra || 0}, noites ${C.noites || 0}; ${process.hrtime(T0)[0]} s)`);
   }
   const S = G.S; add('gente', S.villagers.size); add('cidades', S.settlements.size); add('guerreirosPorCem', r1(100 * gw / Math.max(1, ad))); add('comidaPorPessoa', r1(com / YEARS)); add('nascidos', (S.stats && S.stats.births) || 0);
   let so = 0, ju = 0; for (const v of S.villagers.values()) if (v.age < 18 && !v.captive) { ju++; if (![...S.villagers.values()].some(o => o.age >= 18 && !o.captive && o.set === v.set && ((v.home && o.home === v.home) || o.id === v.mother || o.id === v.father || o.id === v.tutor))) so++; } add('jovens', ju); add('jovensSemAdultoPerto', so);
