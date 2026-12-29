@@ -225,8 +225,21 @@ if (want('a27')) {
   ok('a27 o fogo das cozinhas onde ele arde: a cama de brasas sobre as do móvel, a chama nascida dela, nenhuma através da panela; apagado, cinza', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + [...new Set(bad)].slice(0, 6).join('; ') : ''}`);
 }
 
+// (a lamp burns where somebody is up, and in the hall and its ways while the seat is kept — L-2349h: at two in the morning, the house asleep and one person up in a chamber; then in the kitchen; then nobody; and nothing
+// is laid again for it)
+if (want('a28')) {
+  const bad = [], info = [], L3 = G.Luz3D, t0 = S().time, CAM = { trono: 1, audiencia: 1, corredor: 1, galeria: 1, escada: 1, patio: 1, varanda: 1 }, vis = At.visita; const P0 = G.Interiors.placeOf, vela = At.vela;
+  for (const b of pals()) { const c = povo(b), p = plan(b), eu = livres()[0], inn = [...S().villagers.values()].filter(v => v.inside === b.id), era = inn.map(v => v.sleeping), onde = eu.inside; for (const v of inn) v.sleeping = true; eu.inside = b.id; eu.sleeping = false; S().time = 0.95; let em = null; G.Interiors.placeOf = v => (v === eu && em ? { lv: em.lv || 0, x: (em.r[0] + em.r[2]) / 2, z: (em.r[1] + em.r[3]) / 2 } : P0(v));
+    const conta = () => { fresh(); const L = D.plan(b, p, true), F = L3.sources(b, p), R = new Set(); for (const s of F) { const m = p.rooms.find(q => q.id === s.sala) || p.rooms.find(q => (q.lv || 0) === (s.lv || 0) && s.x >= q.r[0] - 0.1 && s.x <= q.r[2] + 0.1 && s.z >= q.r[1] - 0.1 && s.z <= q.r[3] + 0.1); if (m) R.add(m); } return { L, R, n: F.length }; }; const pinta = []; let posto = null;
+    for (const [fn, guarda] of [['aposento', true], ['cozinha', true], ['cozinha', false]]) { em = p.rooms.find(m => m.fn === fn); if (!em) continue; At.vela = guarda ? vela : () => false; const q = conta(); if (posto && posto !== q.L.posto) bad.push(`${c}: mudou de sala e a casa foi posta outra vez`); posto = q.L.posto; const fogo = fn === 'cozinha' && At.fire(b); if (!q.R.has(em) && At.within(b).luz && !fogo) bad.push(`${c}: ${fn} às escuras com alguém acordado nela`);
+      for (const m of q.R) if (m !== em && !(guarda && vela(b) && (m.circ || CAM[m.fn]))) bad.push(`${c}: ${m.fn} acesa com o único acordado em ${fn}${guarda ? '' : ', sem vigia'}`); pinta.push(q.n); }
+    At.vela = vela; em = null; eu.sleeping = true; const z = conta(); if (z.L.list.some(t => t.lit)) bad.push(`${c}: luz acesa com todos dormindo`); const cheia = (() => { At.visita = () => true; eu.sleeping = false; const n = conta().n; At.visita = vis; return n; })();
+    G.Interiors.placeOf = P0; eu.inside = onde; eu.sleeping = false; inn.forEach((v, k) => { v.sleeping = era[k]; }); info.push(`${c} ${pinta.join('/')} chamas em vez de ${cheia}`); if (Math.max(...pinta) >= cheia) bad.push(`${c}: tantas chamas com um acordado como com a casa inteira`); }
+  S().time = t0; fresh(); ok('a28 a lamparina arde onde há alguém acordado, e no salão e nos caminhos enquanto a sede é guardada; ninguém põe a casa outra vez por uma luz', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
+}
+
 if (want('a11')) {
-  const bad = [], info = []; const L3 = G.Luz3D, t0 = S().time; const FORA = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 };
+  const bad = [], info = []; const L3 = G.Luz3D, t0 = S().time, vis0 = At.visita; At.visita = () => true; /* (every room asked for at once, as when the house is shown; the rooms one by one: a28) */ const FORA = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 };
   for (const b of pals()) { const c = povo(b), p = plan(b); let inn = [...S().villagers.values()].filter(v => v.inside === b.id), hosp = null; if (!inn.length) { hosp = livres()[0]; hosp.inside = b.id; inn = [hosp]; } const era = inn.map(v => v.sleeping); S().time = 0.95; const nomes = {}; let longe = 0;
     const acesas = sono => { for (const v of inn) v.sleeping = sono; fresh(); const L = D.plan(b, p, true); const F = L3.sources(b, p); const por = new Map(); for (const s of F) { const m = p.rooms.find(q => q.id === s.sala) || p.rooms.find(q => (q.lv || 0) === (s.lv || 0) && s.x >= q.r[0] && s.x <= q.r[2] && s.z >= q.r[1] && s.z <= q.r[3]); if (m) por.set(m.id, (por.get(m.id) || 0) + 1); } return { por, lit: L.list.filter(t => t.lit).length, F }; };
     const n = acesas(false), W1 = At.within(b); if (!W1.luz) { bad.push(`${c}: nada que queimar`); S().time = t0; continue; } for (const m of p.rooms) { if (m.open || m.circ || FORA[m.fn]) continue; if (!n.por.get(m.id)) bad.push(`${c}: ${m.fn} às escuras com alguém acordado`); else nomes[m.fn] = 1; }
@@ -240,6 +253,7 @@ if (want('a11')) {
     // (the oil, the wax and the wood taken by the god's hand: no small light)
     const refs = ['f:' + fac(b).id, 'h:' + b.id, 'b:' + b.id], keep = []; deus(() => { for (const r of refs) for (const k of ['azeite', 'oleo', 'cera', 'sebo', 'wood']) { const q = Dp.get(r, k); if (q > 0) { keep.push([r, k, q]); Dp.use(r, k, q, { code: 'prova' }); } } }); const s = acesas(false); if (s.lit) bad.push(`${c}: ${s.lit} acesas sem o que queimar`); deus(() => { for (const [r, k, q] of keep) Dp.make(r, k, q, { code: 'prova' }); });
     inn.forEach((v, k) => { v.sleeping = era[k]; }); if (hosp) hosp.inside = 0; S().time = t0; fresh(); info.push(`${c} ${Object.keys(nomes).length} cômodos com luz, ${n.lit} chamas pequenas, o canto mais longe de uma numa sala simples a ${longe.toFixed(1)} m`); }
+  At.visita = vis0; fresh();
   ok('a11 a luz: nenhuma sala às escuras com alguém acordado, nenhuma acesa para ninguém, nem sem o que queimar', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
 }
 

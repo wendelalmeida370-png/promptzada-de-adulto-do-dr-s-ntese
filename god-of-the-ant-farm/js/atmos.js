@@ -120,6 +120,18 @@
   const moram = b => { const h = census().homes.get(b.id); return !!h && h.vs.some(v => v.age >= 14 && !v.captive && !v.jail && !(v.aboard > 0)); };
   At.vela = b => !!G.Casa && G.Casa.isSeat(b) && !dark(b) && ((census().vig.get(b.set) || NONE).some(v => Math.hypot(v.x - b.x, v.y - b.y) < At.WATCH) || moram(b));
   At.guarda = b => !!b && !!b.built && (b.type === 'temple' ? !dark(b) && census().sac.has(b.set) : At.vela(b));
+  // the rooms of a seat whose lamps burn now, by their ids in its plan: where somebody is awake — where the plan puts them, G.Interiors.placeOf; the god's body, where it stands —, and the hall and the ways to it while
+  // the seat is kept (At.vela). null: the house is lit as one — a house of the people, with its two or three rooms; a palace shown to a visitor (At.visita, the tour's: who shows the house lights it) —, and where
+  // nobody awake can be placed. One guard up at two in the morning burnt the oil of a whole palace, twenty-six flames in rooms where nobody was: L-2349h
+  const CAMINHO = { trono: 1, audiencia: 1, corredor: 1, galeria: 1, escada: 1, patio: 1, varanda: 1 }, sal = new Map(); let salK = -1; At.drops.push(() => sal.clear()); At.visita = null;
+  At.salas = function (b) {
+    const S = G.S; if (!b || !b.built || !b.ip || !G.Casa || !G.Casa.isSeat(b) || !G.Interiors || (At.visita && At.visita(b)) || !At.awake(b)) return null;
+    if (salK !== S.clock) { sal.clear(); salK = S.clock; } let q = sal.get(b.id); if (q !== undefined) return q; q = null; const p = G.Interiors.plan(b), corpo = G.Possess && G.Possess.body ? G.Possess.body() : null;
+    if (p && p.rooms) { q = new Set(); for (const v of S.villagers.values()) { if (v.inside !== b.id || v.sleeping) continue; const eu = v === corpo && G.Space, o = eu ? { lv: (S.avatar && S.avatar.lv) || 0, x: (v.x - b.x) * G.Space.TILE, z: (v.y - b.y) * G.Space.TILE } : G.Interiors.placeOf(v); const m = o && p.rooms.find(e => (e.lv || 0) === (o.lv || 0) && o.x >= e.r[0] - 0.1 && o.x <= e.r[2] + 0.1 && o.z >= e.r[1] - 0.1 && o.z <= e.r[3] + 0.1); if (m) q.add(m.id); }
+      if (!q.size) q = null; else { if (At.vela(b)) for (const m of p.rooms) if (m.circ || CAMINHO[m.fn]) q.add(m.id); } }
+    sal.set(b.id, q); return q;
+  };
+  At.naSala = (b, id) => { const q = At.salas(b); return !q || q.has(id); };
 
   // ------------------------------ what lies about a building ------------------------------
   // only what its people and their trades have: the woodcutter's wood (a house keeps none of its own in the world, D-163),

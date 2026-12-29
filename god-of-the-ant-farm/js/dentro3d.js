@@ -308,20 +308,26 @@
   const memo = new Map(); G.worldHooks.push(() => memo.clear());
   // the signature of what a building shows: the cause (G.Atmos.within), the plan, what its pieces are made of, and where each one
   // with a cup or a plate sits (the share-out of the places, In.placeOf: derived from the world)
-  D.sig = function (b, p) {
-    const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; let s = W.sig + '#' + (p ? p.sig : '') + '#' + (look ? look.sig : ''); const nt = topoNobre(look, 'mesa-conselho'); if (nt && G.Atmos.usoOf(b) === 'palacio') s += '#n' + nt; if (W.poder && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b.id)) s += '#v' + G.Sala3D.vez(b.id); // (and the rooms dressed, whose pieces the things stand on: D-1101)
+  // (in a seat, which of its lamps burn is told apart from where its things lie: somebody going from one room to the next puts one lamp out and lights another, and nothing is laid again — L-2349h)
+  const sigLuz = (b, W) => { if (!W.poder) return ''; const q = G.Atmos.salas ? G.Atmos.salas(b) : null; return `#z${W.luz ? W.luz.acesa : '-'}${W.conselho ? 'c' : ''}${W.festa ? W.festa.acesa : ''}:${q ? [...q].sort((a, z) => a - z).join('.') : '*'}`; };
+  D.sig = (b, p) => sigBase(b, p) + sigLuz(b, G.Atmos.within(b));
+  function sigBase(b, p) {
+    const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; let s = W.sig; if (W.poder) { s = s.replace('|conselho:1', ''); if (W.luz) { const k = W.luz.comb.join('') + W.luz.mat; s = s.replace(k + W.luz.acesa, k); } if (W.festa) s = s.replace(`:${W.festa.acesa}|`, ':|'); } s += '#' + (p ? p.sig : '') + '#' + (look ? look.sig : ''); const nt = topoNobre(look, 'mesa-conselho'); if (nt && G.Atmos.usoOf(b) === 'palacio') s += '#n' + nt; if (W.poder && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b.id)) s += '#v' + G.Sala3D.vez(b.id); // (and the rooms dressed, whose pieces the things stand on: D-1101)
     for (const q of W.mesa) { const v = G.S.villagers.get(q.id); const pl = v && G.Interiors.placeOf ? G.Interiors.placeOf(v) : null; s += '#' + q.id + (pl ? `@${pl.x},${pl.z}` : ''); }
     return s;
-  };
+  }
+  // (each lamp of a seat lit or out by who is up in its room: t.lit, what the builder says there is to burn; dia: burnt by day too, in a hall its windows leave dim)
+  function acende(L, b, p, W) {
+    const q = G.Atmos.salas ? G.Atmos.salas(b) : null, on = !!(W.luz && W.luz.acesa); return L.map(t => { if (t.lit === undefined) return t; const m = q ? p.rooms[comodoDe(p, t)] : null, ha = !q || !m || q.has(m.id), lit = ha && (t.festa ? !!(W.festa && W.festa.acesa) : on || !!(t.dia && W.conselho)) ? 1 : 0;
+      return Object.assign({}, t, { lit, why: String(t.why).replace(/; (acesa|apagada): [^;]*$/, '') + (lit ? `; acesa: alguém acordado nesta sala${on || t.festa ? ', no escuro' : ', de dia também'}` : ha ? '; apagada: de dia as janelas bastam' : '; apagada: ninguém acordado nesta sala') }); });
+  }
   // the things of a building and its lights: { sig, list, fontes } — kept while the signature is the same
   D.plan = function (b, p, near) {
     if (!b || !p || !p.items || !p.levels || !p.levels.length || !G.Atmos || !G.Atmos.within) return { sig: '', list: [], fontes: [] };
-    const sig = D.sig(b, p) + (near === false ? '#far' : '');
-    const m = memo.get(b.id); if (m && m.sig === sig && m.p === p) return m;
-    const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null;
-    const ctx = Ctx(b, p, W, look, near !== false);
-    build(ctx);
-    const out = { sig, p, list: ctx.out, fontes: lightsOf(ctx) };
+    const longe = near === false ? '#far' : '', W = G.Atmos.within(b), base = sigBase(b, p) + longe, sig = D.sig(b, p) + longe;
+    const m = memo.get(b.id); if (m && m.sig === sig && m.p === p) return m; let posto = m && m.p === p && m.base === base ? m.posto : null;
+    if (!posto) { const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null, ctx = Ctx(b, p, W, look, near !== false); build(ctx); posto = ctx.out; }
+    const list = W.poder ? acende(posto, b, p, W) : posto, out = { sig, base, p, posto, list, fontes: lightsOf({ out: list }) };
     memo.set(b.id, out); if (memo.size > 64) memo.delete(memo.keys().next().value);
     return out;
   };
@@ -844,7 +850,7 @@
     const m = p.rooms.find(z => z.id === it.room); const dim = !!m && !!G.Luz3D && !!G.Luz3D.clara && G.Luz3D.clara(p, m) < SOMBRIA; const lit = W.luz.acesa || (dim && W.conselho) ? 1 : 0;
     const why = `${q.why.replace(/; (acesa|apagada): [^;]*$/, '')}; à mesa do conselho${dim ? ', numa sala que as janelas deixam sombria' : ''}; ${lit ? `acesa: alguém acordado no palácio${W.luz.acesa ? ', no escuro' : ', de dia também'}` : `apagada: ${W.conselho ? 'de dia as janelas bastam' : 'ninguém acordado no palácio'}`}`;
     const F = G.Mapa3D && G.Mapa3D.mede ? G.Mapa3D.mede(it) : { w: it.w * 0.45 }; const a = Math.min(it.w / 2 - r - 0.06, F.w / 2 + r + 0.08), n = Math.min(it.d / 2 - r - 0.06, (F.d || it.d * 0.6) / 2 - 0.05); if (!(a > r)) return;
-    for (const sd of [-1, 1]) for (const [j, na] of (n > r + 0.03 ? [-n, n] : [0]).entries()) { const P = frame(it)(sd * a, na); ctx.put(q.k, P[0], s.y, P[1], (it.ry || 0) - sd * Math.PI / 2, Object.assign({ lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/conselho/${(sd < 0 ? 0 : 1) + 2 * j}`, why, lit, lmat: q.mat, luz: q.luz, c: q.c, conselho: 1 }, q.burn || {})); }
+    for (const sd of [-1, 1]) for (const [j, na] of (n > r + 0.03 ? [-n, n] : [0]).entries()) { const P = frame(it)(sd * a, na); ctx.put(q.k, P[0], s.y, P[1], (it.ry || 0) - sd * Math.PI / 2, Object.assign({ lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/conselho/${(sd < 0 ? 0 : 1) + 2 * j}`, why, lit, dia: dim ? 1 : 0, lmat: q.mat, luz: q.luz, c: q.c, conselho: 1 }, q.burn || {})); }
   }
   const OCOTE_Y = 1.3; // (the holder of the ocote on the wall: its foot over the floor — the flame a little over the heads)
   // (the one light of a household on a wall, by where it eats or by its fire. In a house whose picture the door shows — plan.quadro, D-1493 — it hangs where that

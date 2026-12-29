@@ -214,6 +214,8 @@
   function visita() { return !!Pa.on && Pa.vitrine(); }
   G.linger('passeio', () => Pa.PASSO, visita, true);
   // (h: the hour of the clock; without it, the day's turned into the night and back)
+  // (the house being shown is lit by who shows it, every room of it: G.Atmos.salas)
+  if (G.Atmos) G.Atmos.visita = b => !!Pa.on && b.id === Pa.b;
   Pa.hora = function (h) { if (!Pa.vitrine()) return; G.S.time = (h >= 0 ? h : Pa.noite() ? Pa.sol(G.S.buildings.get(Pa.b), Pa.onde) : NOITE) / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
   const amanhece = (b, id) => { if (Pa.vitrine() && !Pa.noite()) Pa.hora(Pa.sol(b, id)); }; // (going to a place by day: its hour, behind the dark)
   const passo = d => { const L = Pa.lugares(G.S.buildings.get(Pa.b)); const i = L.findIndex(q => q.id === Pa.onde); Pa.vai(Pa.k, L[(i + d + L.length) % L.length].id); };
