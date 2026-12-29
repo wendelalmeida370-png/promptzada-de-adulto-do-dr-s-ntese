@@ -263,7 +263,7 @@ debruçado na outra metade do poço, com uma parede no meio e o melhor pretexto 
 **A surpresa.** De fora é um poço encostado na parede. Só quem entra na cozinha vê que a parede é uma ponte, e escuta o pátio inteiro sair do chão. E, de dia, o que a noite esconde: ela passa cal na parede toda primavera e contorna os riscos. Dentro de cada um ficou a cal velha,
 amarelada; a mais antiga é a mais amarela.
 
-**O que o mundo escreve.** O contorno de quem vinha sempre (três noites ou mais) e morreu, os três que mais vieram. Riscado com o carvão do fogo, falhado, borrado de dedo, e **cada um com a cara de quem foi**: a barba, o coque, o gorro, a corcunda. *(Nove caras, da mão do pintor: [`folhas/grecia-sombras.webp`](onda-t/folhas/grecia-sombras.webp); cada parede tem no máximo três, e a sua.)* Em Corinto, no mundo pronto «mega», a parede já nasce com Creonte, 69 anos, 17 noites; Castor, 63,
+**O que o mundo escreve.** O contorno de quem vinha sempre (três noites ou mais) e morreu, os três que mais vieram. Riscado com o carvão do fogo, falhado, borrado de dedo, e **cada um com a cara de quem foi**: a barba, o coque, o chapéu largo, a flauta na boca. É retrato, nunca caricatura: quem vinha sempre tem de se reconhecer nele e gostar. *(Nove caras, da mão do pintor: [`folhas/grecia-sombras.webp`](onda-t/folhas/grecia-sombras.webp); cada parede tem no máximo três, e a sua.)* Em Corinto, no mundo pronto «mega», a parede já nasce com Creonte, 69 anos, 17 noites; Castor, 63,
 8 noites; e Nestor, 77, 7 noites [contado]. **Em metade das casas ninguém morreu ainda** (três das seis tavernas gregas contadas): a parede está nua, só com as duas sombras vivas e o vão aceso, e a primeira sombra a carvão pode ser a sua.
 
 **A cor.** Lua branca na cal, e uma chama só, que balança. Sem fumaça: o céu é o teto. **Com 5:** dois no poço, três no banco da varanda. **Com 12:** seis na varanda, em dois bancos de três, cada um com a sua mesa; três na mesa do jogo, no pátio; dois no poço; quem toca. **Vazia, de dia:** a parede e os amarelos.
@@ -522,7 +522,7 @@ não há nenhum lugar de sentar dentro desse raio, menos o da própria casa.
 1. **A madeira nunca está muda.** Quem encosta no ouvido da casa ouve sempre alguma coisa, desde o primeiro segundo e em qualquer hora: o refrão que sobe pela tábua, a chuva no casco, um passo, o tom de duas vozes. *Um murmúrio, tão perto como se estivesse no seu ombro.* É assim que se descobre o lugar: por acaso, com a mão, sem promessa.
 2. **De longe, o tom.** Duas cabeças juntas, um balão pontilhado sem palavras, e um cochicho de verdade no som, no lugar deles.
 3. **Mais perto, meia frase.** O começo ou o fim, quebrado. A palavra que falta nunca é um nome trocado: ou ouviu, ou não ouviu.
-4. **No ouvido da casa, a frase inteira, para quem fica.** Os dois têm o relógio deles: uma frase, quatro a seis segundos de silêncio, a resposta. Quem chega no meio apanha a próxima, do começo ao fim. Se você não vê quem fala, ela aparece embaixo na tela, sem rosto: *— … e mais gente, em Mênfis.* Se vê, no balão dele.
+4. **No ouvido da casa, a frase inteira, para quem fica.** Os dois têm o relógio deles: uma frase, quatro a seis segundos de silêncio, a resposta. Quem chega no meio pega a próxima, do começo ao fim. Se você não vê quem fala, ela aparece embaixo na tela, sem rosto: *— … e mais gente, em Mênfis.* Se vê, no balão dele.
 5. **No diário, o fato, mesmo sem palavra nenhuma.** *«Torvald e Gunnar falaram baixo na proa, muito tempo. Calaram quando Helga passou.»* Quem, com quem, quanto, na frente de quem se calaram, quem saiu primeiro. Se ouviu a frase, ela vem junto, com quem disse, onde e quando: *«Ouvi dizer, na proa da taverna de Birka, de Torvald: executaram Menkaure e mais gente em Mênfis.»* O nome só aparece se o seu corpo o conhece;
    senão, *«alguém de barba grisalha, na proa»*. **É isto que os livros e as missões vão buscar: não a frase, o fato.**
 6. **Eles também percebem você.** Quem fica parado, de pé, a menos de 2,5 m e sem nada nas mãos, faz os dois se calarem: as bocas param, um deles muda de assunto alto. Quem bebe, come, joga, toca ou dorme não é ninguém. **Nenhum sinal sobre a cabeça, nenhum aviso na tela.**
@@ -549,7 +549,7 @@ do par (os dois com 18 ou mais; palavra e gesto de carinho, nada mais); a ordem 
 - **O relógio dos dois:** `d.par = { a, c, t, n }`, no livro da noite. O passo da taverna diz uma frase, espera de 4 a 6 s do `S.clock`, diz a resposta. **Nunca começa por causa do corpo**: começa quando os dois se sentam, e o corpo chega no meio, como na vida. (Hoje uma frase dessas sai por sorte, de 15 a 20 em cada 100, a cada 9 a 14 s do relógio: quem ficasse no ouvido esperaria até cinquenta segundos, e quase
   nunca a ouviria — `js/act-taverna.js` 1654, 1746–1757.) *Mede-se:* em cem entradas com um par sentado, quantas dão uma frase inteira em trinta segundos do jogador; a meta é nove em dez.
 - **Uma porta só decide o entender:** `T.entende(b, corpo, par)` → `nada | tom | meia | inteira`, no passo do mundo (o `T.OUVE` de hoje é um número, 0,8 casa a partir da porta: sai). Lê a distância de verdade (`In.posOf`, mesma sala e mesmo andar, da frente r18), as paredes e as peças altas na linha, o barulho (quantos falam, se há música, pelo livro da noite, nunca pelo volume do aparelho) e o `P.ouvido`. A conta é a do
-  [L §4.2]: sinal 0,25 × (1 − d/3,8)² × min(1, 1,6/d) × 0,35 por parede ou peça de 1,2 m ou mais; barulho 0,14 da sala + 0,06 por voz que se ouve ali, a cair com a distância como o som de hoje; inteira com o sinal acima de 0,3 do barulho, meia com metade disso.
+  [L §4.2]: sinal 0,25 × (1 − d/3,8)² × min(1, 1,6/d) × 0,35 por parede ou peça de 1,2 m ou mais; barulho 0,14 da sala + 0,06 por voz que se ouve ali, caindo com a distância como o som de hoje; inteira com o sinal acima de 0,3 do barulho, meia com metade disso.
 - **Só `inteira` ensina** (`B.ensina(me, r, 'ouviu', B.deQuem(v, r))`): a versão de quem fala, torta se ele a tem torta. O **fato** (quem, com quem, quanto) grava-se com `tom` ou mais.
 - **A tela não sabe mais que o corpo:** a fala leva o que o corpo ouviu; o balão pinta o resto com reticências. O deus continua vendo tudo.
 - **O caderno do corpo:** doze linhas `[boato ou nada, quem, com quem, prédio, dia, quanto, quem os calou, versão]`, no save. É o que acaba com o defeito de hoje: `v.sabe` tem seis lugares, e quem ouve tudo esquece tudo.
@@ -646,7 +646,7 @@ Nas duas, o mesmo retrato: **três em quatro têm 8 m, e quase todas são pobres
 
 ### 6.3 Por fora, em todas
 
-A luz da porta cai na rua e tem um banco dentro dela; a fumaça sai por onde a casa respira e apanha essa luz; a música se ouve da esquina e cresce quando a porta abre (o motor do som já faz isto [L §4.2]).
+A luz da porta cai na rua e tem um banco dentro dela; a fumaça sai por onde a casa respira e passa por essa luz; a música se ouve da esquina e cresce quando a porta abre (o motor do som já faz isto [L §4.2]).
 
 **O sinal de que ali se bebe, sem letra nenhuma, é a própria casa:** os sete olhos do norte, a oliveira acesa por baixo, a festa no telhado, o tambor aceso atrás do portão, a caixa de luz, a tampa na boca do jarro. O escudo pendurado com a caneca, de hoje (`innSign`), sai destas seis; de dia, um **ramo verde** amarrado na porta diz que há bebida nova
 (costume conhecido em Roma [de memória, a conferir]; nas outras é nosso) e só está ali se há bebida no livro.
@@ -760,7 +760,7 @@ simples**, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres 
 | chão pisado e reboco | os seis | os da casca (já na placa, 0 MB) | a barra de cada povo é da frente B4 |
 
 **Nada é copiado:** o entalhe e a figura são nossos, na língua de cada povo. Nenhum sinal que se leia como letra, como cruz ou como sinal proibido. Lições já pagas nos estudos: gente de braços abertos em fila lê-se como cruzes, e gente igual em fila, como boneco de papel (os braços caem, as mãos se dão na altura do quadril, um joelho sobe, cada um é outro); cúpula lisa com bico não se lê
-como jarro (é jarro enterrado: ombro, pescoço, lábio virado, a tampa na vara); portão de dois paus e uma travessa lê-se como templo de outro povo (são pilares grossos, em talude); a onda do portão, com gancho de ângulo reto ou sozinha e de perto, lê-se como letra, ou pior (nos pilares, só degraus; na verga, um friso corrido, de crista aberta e redonda); proa enrolada lê-se como caracol (ela segue a crista do casco e desce ao chão); contorno a carvão muito limpo lê-se como desenho de tela de celular (é riscado de mão, falha, borra); cinco pessoas iguais num banco
+como jarro (é jarro enterrado: ombro, pescoço, lábio virado, a tampa na vara); portão de dois paus e uma travessa lê-se como templo de outro povo (são pilares grossos, em talude); a onda do portão, com gancho de ângulo reto ou sozinha e de perto, lê-se como letra, ou pior (nos pilares, só degraus; na verga, um friso corrido, de crista aberta e redonda); proa enrolada lê-se como caracol (ela segue a crista do casco e desce ao chão); contorno a carvão muito limpo lê-se como desenho de tela de celular (é riscado de mão, falha, borra); cara com nariz ou queixo exagerado lê-se como caricatura, e aqui ninguém é motivo de riso (o que distingue uma pessoa é o cabelo, a barba, o chapéu e o gesto; o rosto tem medida de gente); cinco pessoas iguais num banco
 leem-se como fotografia de time (cada lugar tem a sua pose).
 
 ### 7.3 A luz: poucos pontos, e o escuro é uma regra
@@ -964,7 +964,7 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 
 | Passo | O que fica pronto | Pelo que espera |
 |---|---|---|
-| **1. O lugar** | a planta; **o casco, feito por código** (as três coisas com nome: as paredes, `P.teto`, o desenho); a viga com a folha do pintor em cima; o fogo em dois trechos que obedece ao ato; as taças que pousam na pedra (`P.pousos`); quem toca, a mesa do jogo, a tábua de dançar; a luz e o escuro; o lugar vago. **Sem pacote nenhum**: é a casa do celular. *Se não der vontade de ficar, para aqui* | a r18 (que tem o `js/act-taverna.js`) e a B2 (que tem o `js/interiors.js`), as duas já entregues e a serem lidas em 29/12 |
+| **1. O lugar** | a planta; **o casco, feito por código** (as três coisas com nome: as paredes, `P.teto`, o desenho); a viga com a folha do pintor em cima; o fogo em dois trechos que obedece ao ato; as taças que pousam na pedra (`P.pousos`); quem toca, a mesa do jogo, a tábua de dançar; a luz e o escuro; o lugar vago. **Sem pacote nenhum**: é a casa do celular. *Se não der vontade de ficar, para aqui* | a r18 (que tem o `js/act-taverna.js`) e a B2 (que tem o `js/interiors.js`), as duas já entregues, e com os leitores em 29/12 |
 | **2. A mão e a rua** | as peças da oficina: a tábua com enxó, o breu, o relevo do bicho, a viga polida; a forma de fora, com os furos acesos | a forma por variante, da B4; o pacote que vem sozinho, da B5 (§10.3) |
 | **3. O ouvido** | a proa, o rabo do bicho, a madeira que nunca está muda, o relógio dos dois, o diário, o sinal; os cinco defeitos do §4.5 | nada: a r18 já mede a distância de onde a pessoa está |
 | **4. O chifre** | o assunto, a linha verdadeira, o brinde por um morto, o compasso batido no banco; os entalhes e o lugar vazio | nada |
@@ -1024,7 +1024,7 @@ r18, B2 ─ T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e diz)
 | `js/secrets.js` | o nome do esconderijo, por povo (110, 583) | T1, passo 3 | r18 |
 | `js/save.js`; o `SHAPE` do `js/villagers.js` | `d.par`, `b.vazios`, o caderno, `b.mural` | T1; T2, uma linha | — |
 | `js/passeio.js` e os palcos da vitrine | a taverna nas seis cidades | T1; T7 | — |
-| `arte/blender/moveis_taverna.py`, `js/movelmesh-taverna.js` (gerado) | os móveis simples das seis | T1 os do norte; T3 a T6 cada uma os seus, **uma de cada vez a gerar** | B5 tem `moveis.py`, que ninguém toca |
+| `arte/blender/moveis_taverna.py`, `js/movelmesh-taverna.js` (gerado) | os móveis simples das seis | T1 os do norte; T3 a T6 cada uma os seus, **uma frente de cada vez gera** | B5 tem `moveis.py`, que ninguém toca |
 | `arte/nobre/povos/<povo>_taverna.py`, `js/nobre-<povo>-taverna.js` | as peças | a frente do povo | — |
 | `index.html` | a linha de cada arquivo novo | cada frente a sua, no fim do bloco das tavernas | todos |
 | `qa/guard.js`, `qa/qa.js` | as regras (§10.6), uma linha no `QA.check` | cada frente as suas, no fim | todos |
