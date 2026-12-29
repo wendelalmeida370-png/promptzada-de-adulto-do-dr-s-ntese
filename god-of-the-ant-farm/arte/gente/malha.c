@@ -1,9 +1,11 @@
-/* malha.c: what the mesh of the game asks of the sculpture (malha.py builds it after cabeca.c, so the field is the very same one): the skin
+/* malha.c: what the mesh of the game asks of the sculpture (malha.py builds it after cabeca.c, bracos.py after mao.c, so the field is the very same one): the skin
    alone — without hair, cloth or globe —, the bent frame where the eye, the mouth and the ear are written, rays, and the bakes. Millimetres. */
 
 /* where a point falls in the frame of the numbers (the head unturned, unbent, of the size of the master) */
+#ifndef SO_BRACO                                          /* (the arms are cut by these same tools, over mao.c: there is no bent frame there, no globe) */
 void dobra(const F *p, long n, F *o) { for (long i = 0; i < n; i++) { DOBRA = o + 3 * i; campo_(p[3 * i], p[3 * i + 1], p[3 * i + 2], 0); } DOBRA = 0; }
 void modos(long so_pele, long sem_globo) { SO_PELE = so_pele; SEM_GLOBO = sem_globo; }
+#endif
 void tabela(long i, const F *x, long n, F *y) { for (long k = 0; k < n; k++) y[k] = tb(i, x[k]); }
 
 /* along a way from each point: the first place where the field turns from out to in (sinal 1) or from in to out (-1); -1 when it never does */
@@ -13,6 +15,24 @@ void raios(const F *p, const F *u, long n, F ate, F passo, long sinal, F *t) {
     while (s < ate) { F h = mx(mn(d0 * .6f, 3), passo), s1 = s + h, d1 = sinal * campo_(a[0] + s1 * w[0], a[1] + s1 * w[1], a[2] + s1 * w[2], 0);
       if (d1 < 0) { F lo = s, hi = s1; for (int k = 0; k < 14; k++) { F m = (lo + hi) / 2; if (sinal * campo_(a[0] + m * w[0], a[1] + m * w[1], a[2] + m * w[2], 0) < 0) hi = m; else lo = m; } r = (lo + hi) / 2; break; }
       s = s1; d0 = d1; } t[i] = r; }
+}
+
+/* the sculpture through a lens, straight from the field, no net between: for each point of a picture how far the skin is along its ray (mm; -1: nothing there), the skin's way out, how much of the
+   lamp reaches it, how open it lies. o: the eye; E: the camera's right, up and back; luz: the way to the lamp, mole: how wide it is. Bundles of eight by eight go first, as far as a whole one is in
+   the air; then each ray alone. What the mesh loses is measured against this, and a face is judged by it in seconds */
+void retrato(const F *o, const F *E, F foc, long w, long h, F t0, F t1, const F *luz, F mole, F *S) {
+  enum { B = 8 };
+#pragma omp parallel for collapse(2) schedule(dynamic, 2) num_threads(2)
+  for (long J = 0; J < (h + B - 1) / B; J++) for (long I = 0; I < (w + B - 1) / B; I++) { F tb = t0, larg = .72f * B / foc; int fora = 0;
+#define RAIO(i, j, u) F u[3]; { F a = ((i) - w * .5f) / foc, b = (h * .5f - (j)) / foc, l = 1 / sqrtf(1 + a * a + b * b); for (int k = 0; k < 3; k++) u[k] = (a * E[k] + b * E[3 + k] - E[6 + k]) * l; }
+#define EM(u, t) campo_(o[0] + (t) * u[0], o[1] + (t) * u[1], o[2] + (t) * u[2], 0)
+    { RAIO(I * B + B * .5f, J * B + B * .5f, u) while (1) { F d = EM(u, tb) * .62f - larg * tb; if (d < .4f) break; tb += d; if (tb > t1) { fora = 1; break; } } }
+    for (long j = J * B; j < (J + 1) * B && j < h; j++) for (long i = I * B; i < (I + 1) * B && i < w; i++) { F *s = S + 6 * (j * w + i); s[0] = -1; for (int k = 1; k < 6; k++) s[k] = 0; if (fora) continue; RAIO(i + .5f, j + .5f, u)
+      F t = tb, a = tb; int bate = 0; for (int n = 0; n < 200 && t < t1; n++) { F d = EM(u, t); if (d < .012f) { if (d < 0) { F lo = a, hi = t; for (int k = 0; k < 9; k++) { F m = .5f * (lo + hi); if (EM(u, m) < 0) hi = m; else lo = m; } t = lo; } bate = 1; break; } a = t; t += mx(d * .7f, .03f); }
+      if (!bate) continue; F p[3], g[3] = {0, 0, 0}, q[3]; for (int k = 0; k < 3; k++) p[k] = o[k] + t * u[k]; for (int c = 0; c < 4; c++) { F e[3] = {c == 0 || c == 3 ? .22f : -.22f, c == 1 || c == 3 ? .22f : -.22f, c == 2 || c == 3 ? .22f : -.22f}, d = campo_(p[0] + e[0], p[1] + e[1], p[2] + e[2], 0); for (int k = 0; k < 3; k++) g[k] += e[k] * d; }
+      F l = 1 / mx(len3(g[0], g[1], g[2]), 1e-9f); s[0] = t; for (int k = 0; k < 3; k++) { s[1 + k] = g[k] *= l; q[k] = p[k] + .6f * g[k]; }
+      F c = g[0] * luz[0] + g[1] * luz[1] + g[2] * luz[2], v = c > 0; if (c > 0) for (F r = .8f; r < 170 && v > .01f;) { F d = campo_(q[0] + r * luz[0], q[1] + r * luz[1], q[2] + r * luz[2], 0); v = mn(v, .5f + .5f * d / (mole * r)); r += cl(d * .8f, .5f, 14); } s[4] = mx(v, 0);
+      static const F H[4] = {1.6f, 4.5f, 10, 20}, W[4] = {.28f, .30f, .26f, .16f}; F oc = 0; for (int k = 0; k < 4; k++) oc += W[k] * cl(1 - campo_(p[0] + H[k] * g[0], p[1] + H[k] * g[1], p[2] + H[k] * g[2], 0) / H[k], 0, 1); s[5] = 1 - oc; } }
 }
 
 /* a point laid on the skin along its own way out (so that it keeps its place over the mesh): the bakes look there. ate: how far it may go */
