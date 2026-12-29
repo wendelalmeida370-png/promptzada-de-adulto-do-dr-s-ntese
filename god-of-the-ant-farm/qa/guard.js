@@ -4229,6 +4229,12 @@ for (const [d, L] of [[['arte', 'blender'], ['moveis_mao.py', 'moveis_lar.py', '
   if (a && !/if \(f\.b === b \|\| aberta\(f\.b\)\) continue; larga\(f\)/.test(a)) fails.push('o que a família deixou na casa fica: a folha pintada de um prédio aberto pode ser largada (js/casa-assina.js; regra 986)');
   if (c && !/\[nova \|\| deCasa\(v\) \? G\.Lar\.veio\(b, v\) : hoje, 0,/.test(c)) fails.push('o que a família deixou na casa fica: quem nasce em casa já não chega no dia em que nasceu (riscos, js/act-casa.js; regra 986)'); }
 
+// 987. "a pintura é da parede" (L-2959l): o larário pintado do romano e as mãos das primeiras cidades são tinta na parede da casa — multiplicada pelo que está atrás, a um dedo dela (As.RENTE) —, nunca uma placa do pacote posta à
+// frente, com borda, sombra e outra cal; e a cal que se desconta de cada pintura é a do seu pintor (As.CAL é o MAOS do atelier)
+{ const a = (src['casa-assina.js'] || []).map(semC).join('\n'), at = path.join(__dirname, '..', 'arte', 'nobre', 'povos', 'casas.py'); if (a) { if (/K\.(item|modelo)\([^)]*'(quadro-larario|parede-maos)'/.test(a) || !/'quadro-larario' && [^\n]*K\.toma\(q\)/.test(a) || !/'parede-maos'\) K\.toma\(q\)/.test(a)) fails.push('a pintura é da parede: a receita põe uma placa no lugar do larário pintado ou das mãos (js/casa-assina.js; regra 987)');
+    const r = /As\.RENTE = ([\d.]+);/.exec(a); if (!r || !(+r[1] > 0.001 && +r[1] < 0.008)) fails.push('a pintura é da parede: a tinta longe da parede (As.RENTE; regra 987)'); if (!/blending: THREE\.MultiplyBlending/.test(a)) fails.push('a pintura é da parede: a folha já não multiplica a parede (materia, js/casa-assina.js; regra 987)');
+    const c = (/As\.CAL = \[([^\]]*)\]/.exec(a) || ['', ''])[1].match(/#[0-9a-f]{6}/g) || [], m = fs.existsSync(at) ? (fs.readFileSync(at, 'utf8').match(/^MAOS = [\s\S]*?\n(?=PELOS)/m) || [''])[0].match(/cor='#[0-9a-f]{6}'/g) || [] : null; if (m && m.map(x => x.slice(5, 12)).join() !== c.join()) fails.push(`a pintura é da parede: a cal dos pintores no jogo (${c.join()}) não é a do atelier (regra 987)`); } }
+
 // === o manual por assunto (562; D-1239) ===
 // 562. "o manual não se perde": as portas e as provas do projeto moram em regras/FUNDACOES.md e regras/PROVAS.md, e cada mão lê só o que o qa/regras.js acha pelo nome do arquivo que vai tocar — um parágrafo
 // que não diz arquivo nem porta nunca seria achado, e um que fala de um arquivo que já não há mente; e a página que todos leem (o CLAUDE.md) continua curta: o que é de um arquivo só vai para os livros

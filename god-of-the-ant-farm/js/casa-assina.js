@@ -123,10 +123,17 @@
     for (let i = 0; i < 150; i++) { m.globalAlpha = 0.25 + 0.5 * r(300 + i); const x = (r(i) - 0.5) * 0.9, y = (r(500 + i) - 0.45) * 1.0, k = 0.004 + 0.011 * r(800 + i) ** 2; gota(x, y, k, k * (0.6 + r(900 + i)), i); }
     m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; g.save(); g.globalAlpha = o.k * 0.94; g.drawImage(c, o.x * P - s / 2, (As.FAIXA.h - o.y) * P - s / 2); g.restore();
   }
+  // the net of lozenges a grandmother painted at the foot of it, between two lines, worn through: under every hand
+  function rede(g, P, q) {
+    if (!q.rede) return; const k = 0.045, Y = y => (q.h - y) * P; g.save(); g.lineJoin = 'round'; g.strokeStyle = 'rgb(150,56,36)';
+    for (let i = 0; i < 14; i++) for (let j = 0; j < 2; j++) { const x = q.w / 2 + (i - 6.5) * 0.09, y = 0.055 + j * 1.8 * k, e = i * 2 + j; g.globalAlpha = 0.20 + 0.30 * dado(q.id, 700 + e); g.lineWidth = (0.0085 + 0.004 * dado(q.id, 740 + e)) * P; g.beginPath(); g.moveTo(x * P, Y(y)); g.lineTo((x + k) * P, Y(y + k * 0.9)); g.lineTo(x * P, Y(y + 1.8 * k)); g.lineTo((x - k) * P, Y(y + k * 0.9)); g.closePath(); g.stroke(); }
+    for (const [y, w] of [[0.035, 0.010], [0.238, 0.008]]) for (let i = 0; i < 26; i++) { const a = q.w / 2 - 0.68 + 1.36 * i / 26, y1 = y + 0.004 * Math.sin(i * 0.9 + y * 40); g.globalAlpha = 0.18 + 0.42 * dado(q.id, 780 + i); g.lineWidth = w * P; g.beginPath(); g.moveTo(a * P, Y(y1)); g.lineTo((a + 1.36 / 26) * P, Y(y + 0.004 * Math.sin((i + 1) * 0.9 + y * 40))); g.stroke(); }
+    g.restore();
+  }
   // L: As.maos | As.colunas; q: { w, h (metres), y (its foot over the floor), ppm, povo, modo: 'maos' | 'riscos' } → the canvas, or null
   As.pinta = function (L, q) {
     const P = q.ppm, f = folha(Math.max(8, Math.round(q.w * P)), Math.max(8, Math.round(q.h * P))); if (!f) return null; const [c, g] = f; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-    if (q.modo === 'maos') { for (const o of L) umaMao(g, P, o); return c; }
+    if (q.modo === 'maos') { rede(g, P, q); for (const o of L) umaMao(g, P, o); return c; }
     // (a column a child, a stroke a year: a knife's cut in the north's wood and the stone towns', a stroke of the scribe's red on the Nile, a finger of paint by the lake and in the first cities)
     const n = Math.max(L.length, 3), lw = c.width / n, dedo = q.povo === 'asteca' || q.povo === 'classico', cor = q.povo === 'egipcio' ? '#a5452c' : q.povo === 'classico' ? '#96301e' : q.povo === 'asteca' ? '#3a2a24' : '#57402e';
     L.forEach((o, i) => { const x0 = lw * (i + 0.5 + (n - L.length) / 2), larg = lw * (0.58 + 0.14 * dado(o.id, 5)), incl = (dado(o.id, 6) - 0.5) * 0.18; g.globalAlpha = o.saiu ? 0.62 : 0.95; g.strokeStyle = g.fillStyle = cor; g.lineCap = dedo ? 'round' : 'butt';
@@ -138,10 +145,12 @@
   // ------------------------------ where they are ------------------------------
   // the places of a plan the family writes on: [{ modo, x, y, z, ry, w, h, y0 (its foot over the floor), fam, rua (the first door) }] — the lot's frame, y over the plinth
   // (a post of a tall room is a stouter one too: the carving drawn out by half as much)
+  As.RENTE = 0.004; // (metres off the wall: a paint on it, not a board before it — L-2959l)
   As.gordo = h => (h > 2.3 ? Math.sqrt(h / 1.85) : 1);
   As.lugares = function (b, p) {
     const out = []; if (!p || !p.items || !b || !G.Sala3D || !G.Sala3D.MORADAS.has(b.type)) return out; const nv = lv => { const l = p.levels.find(q => q.lv === lv); return l ? l.y : 0; }; let poste = null;
-    for (const it of p.items) { if (it.kind === 'parede-maos') { const s = Math.sin(it.ry || 0), c = Math.cos(it.ry || 0), z = -(it.d || 0.07) / 2 + 0.017; out.push({ modo: 'maos', x: it.x + s * z, y: nv(it.lv) + (it.y || 0), z: it.z + c * z, ry: it.ry || 0, w: As.FAIXA.w, h: Math.min(As.FAIXA.h, it.h || 9), y0: As.FAIXA.y }); }
+    for (const it of p.items) { if (it.kind === 'parede-maos') { const s = Math.sin(it.ry || 0), c = Math.cos(it.ry || 0), z = -(it.d || 0.07) / 2 + 0.017; out.push({ modo: 'maos', it: it.id, x: it.x + s * z, y: nv(it.lv) + (it.y || 0), z: it.z + c * z, ry: it.ry || 0, w: As.FAIXA.w, h: Math.min(As.FAIXA.h, it.h || 9), y0: As.FAIXA.y }); }
+      if (it.kind === 'quadro-larario') { const s = Math.sin(it.ry || 0), c = Math.cos(it.ry || 0), z = As.RENTE - (it.d || 0.12) / 2; out.push({ modo: 'larario', it: it.id, x: it.x + s * z, y: nv(it.lv) + (it.y || 0) + 0.012, z: it.z + c * z, ry: it.ry || 0, w: it.w, h: it.h, y0: it.y || 0 }); }
       if (it.kind === 'poste-entalhado' && (!p.quadro || !p.quadro.postos || p.quadro.postos.riscos === undefined || p.quadro.postos.riscos === it.id)) poste = poste || it; }
     const Q = G.Lar && G.Lar.comodos ? G.Lar.comodos(b) : NADA, y0 = 0.62, h = 1.06;
     if (poste) { const s = Math.sin(poste.ry || 0), c = Math.cos(poste.ry || 0), g = As.gordo(poste.h || 0), z = -(poste.d || 0.15) / 2 * g - 0.0025; out.push({ modo: 'riscos', x: poste.x + s * z, y: nv(poste.lv) + y0, z: poste.z + c * z, ry: (poste.ry || 0) + Math.PI, w: 0.12, h, y0, fam: null }); return out; }
@@ -165,7 +174,7 @@
 
   // ------------------------------ the sheets, on the walls of an inside open ------------------------------
   // (each building's own, kept while its inside is open: the ones of who is seen no more go first, never one still on a wall — L-2959k)
-  const FOLHAS = new Map(); As.GUARDA = 12; const larga = f => { f.tex.dispose(); f.geo.dispose(); f.mat.dispose(); };
+  const FOLHAS = new Map(); As.GUARDA = 12; const larga = f => { if (f.tex) f.tex.dispose(); f.geo.dispose(); f.mat.dispose(); }; // (tex: its own; the painted altar's is the pack's)
   G.worldHooks.push(() => { for (const f of FOLHAS.values()) larga(f); FOLHAS.clear(); });
   const aberta = id => !!(G.Build3D && G.Build3D.isOpen && G.Build3D.isOpen(id));
   function sobra(b) { if (FOLHAS.size <= As.GUARDA) return; for (const [k, f] of FOLHAS) { if (f.b === b || aberta(f.b)) continue; larga(f); FOLHAS.delete(k); if (FOLHAS.size <= As.GUARDA) return; } }
@@ -175,12 +184,45 @@
     if (B3 && B3.eyeGLSL) { m.defines = { M3FADE: '' }; m.onBeforeCompile = sh => { const E = B3.eyeGLSL(); Object.assign(sh.uniforms, E.u); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPP;').replace('#include <project_vertex>', '#include <project_vertex>\nvPP = (modelMatrix * vec4(transformed, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPP;\n' + E.pars).replace('#include <clipping_planes_fragment>', E.frag + '#include <clipping_planes_fragment>'); }; m.customProgramCacheKey = () => 'casa-assina'; }
     return m;
   }
+  // ---- the altar painted over the hearth (Rome): the pack's picture as paint on this very wall. On a canvas of its own, with a rim, a shadow and a shelf under it, it was a poster hung there (L-2959l): of the
+  // picture only the paint is taken — what it holds back of its own lime —, so its ground is the wall's lime, with the wall's light and its smoke, and it wears away towards its edges
+  const LARARIO = `
+	vec4 laT = texture2D( map, vMapUv );
+	vec2 laG = ( vLar - uGen.xy ) / max( uGen.zw, vec2( 1e-4 ) );
+	vec4 laH = texture2D( map, uGuv.xy + clamp( laG, 0.0, 1.0 ) * uGuv.zw );
+	if ( uGen.z > 0.0 && laG.x > 0.0 && laG.x < 1.0 && laG.y > 0.0 && laG.y < 1.0 ) laT = laH;
+	vec2 laE = min( vLar - uTela.xy, uTela.zw - vLar );
+	float laN = laR( vLar * 31.0 + uTela.z ) * 0.6 + laR( vLar * 97.0 ) * 0.4;
+	float laK = smoothstep( 0.0, 0.050, min( laE.x, laE.y ) + ( laN - 0.70 ) * 0.075 ) * ( 0.90 + 0.10 * smoothstep( 0.30, 0.46, laN ) );
+	diffuseColor = vec4( mix( vec3( 1.0 ), pow( min( laT.rgb * 1.05 / uCal, vec3( 1.0 ) ), vec3( 1.55 ) ), laK ), 1.0 ); // (two coats: lit from as near as the hearth, one of them was a ghost)
+`, RUIDO = `
+varying vec2 vLar;
+uniform vec4 uTela; uniform vec4 uGen; uniform vec4 uGuv; uniform vec3 uCal;
+float laH2( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1030 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x ); }
+float laR( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( laH2( i ), laH2( i + vec2( 1.0, 0.0 ) ), f.x ), mix( laH2( i + vec2( 0.0, 1.0 ) ), laH2( i + vec2( 1.0, 1.0 ) ), f.x ), f.y ); }
+`;
+  As.CAL = ['#e9dfca', '#e7dabd', '#ebe3d0', '#e3d5ba']; // (each painter's own lime: MAOS, arte/nobre/povos/casas.py — what is not of it is paint)
+  // (the front of a flat model of the pack: where it is, in metres, and where in its picture — u and v at its left foot, and how far they go to its right top)
+  const frente = (povo, nome) => { const N = G.Nobre3D, M = N.modelo(povo, nome), g = M && N.geo(povo, nome, 0); if (!g) return null; const P = g.attributes.position.array, Q = g.attributes.normal.array, U = g.attributes.uv.array; let z = -9, a = -1, b = -1; for (let i = 2; i < P.length; i += 3) z = Math.max(z, P[i]);
+    for (let i = 0; i < P.length / 3; i++) { if (Q[i * 3 + 2] < 0.98 || P[i * 3 + 2] < z - 0.0005) continue; const s = P[i * 3] + P[i * 3 + 1]; if (a < 0 || s < P[a * 3] + P[a * 3 + 1] - 1e-6) a = i; if (b < 0 || s > P[b * 3] + P[b * 3 + 1] + 1e-6) b = i; }
+    return a < 0 ? null : { set: M.set, x: P[a * 3], y: P[a * 3 + 1], w: P[b * 3] - P[a * 3], h: P[b * 3 + 1] - P[a * 3 + 1], u: U[a * 2], v: U[a * 2 + 1], du: U[b * 2] - U[a * 2], dv: U[b * 2 + 1] - U[a * 2 + 1] }; };
+  As.larario = function (THREE, b, q) {
+    const N = G.Nobre3D, mao = As.forma(b, 4), g = cabelo(b), F = frente('romano', 'casa-tela-' + mao), H = g ? frente('romano', `casa-genio-${mao}-${g}`) : null, T = F && N.tex('romano', F.set); if (!T) return null; const kx = q.w / 1.1, ky = q.h;
+    const geo = new THREE.PlaneGeometry(F.w * kx, F.h * ky); geo.translate((F.x + F.w / 2) * kx, (F.y + F.h / 2) * ky, 0); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, F.u + uv.getX(i) * F.du, F.v + uv.getY(i) * F.dv); const lar = new Float32Array(uv.count * 2), P = geo.attributes.position; for (let i = 0; i < uv.count; i++) { lar[i * 2] = P.getX(i) / kx; lar[i * 2 + 1] = P.getY(i) / ky; } geo.setAttribute('lar', new THREE.BufferAttribute(lar, 2));
+    const mat = materia(THREE, T.a), antes = mat.onBeforeCompile, U = { uTela: { value: new THREE.Vector4(F.x, F.y, F.x + F.w, F.y + F.h) }, uGen: { value: H ? new THREE.Vector4(H.x, H.y, H.w, H.h) : new THREE.Vector4(0, 0, 0, 0) }, uGuv: { value: H ? new THREE.Vector4(H.u, H.v, H.du, H.dv) : new THREE.Vector4(0, 0, 0, 0) }, uCal: { value: new THREE.Color(As.CAL[mao]) } };
+    mat.onBeforeCompile = (sh, r) => { if (antes) antes(sh, r); Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 lar;\nvarying vec2 vLar;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvLar = lar;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', () => '#include <common>\n' + RUIDO).replace('#include <map_fragment>', () => LARARIO); }; mat.customProgramCacheKey = () => 'casa-larario'; mat.userData.u = U;
+    return { tex: null, geo, mat };
+  };
   As.malhas = function (o, at) {
     const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || (typeof window !== 'undefined' && window.THREE), b = o && o.b, p = o && o.p, out = []; if (!THREE || !b || !p) return out;
-    const sig = As.sig(b, p); if (!sig) return out; const povo = b.style || (b.ip && b.ip.c) || 'classico';
+    const base = As.sig(b, p), povo = b.style || (b.ip && b.ip.c) || 'classico';
     As.lugares(b, p).forEach((q, i) => {
-      const L = q.modo === 'maos' ? As.maos(b) : As.colunas(b, q.fam, q.rua); if (!L.length) return; const k = b.id + '/' + i, v = FOLHAS.get(k); let f = v && v.sig === sig ? v : null;
-      if (!f) { const c = As.pinta(L, { modo: q.modo, w: q.w, h: q.h, y: q.y0, povo, ppm: q.modo === 'maos' ? 640 : 980 }); if (!c) return; const tex = new THREE.CanvasTexture(c); if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const geo = new THREE.PlaneGeometry(q.w, q.h); geo.translate(0, q.h / 2, 0); if (v) larga(v); f = { sig, tex, geo, mat: materia(THREE, tex), b: b.id }; } FOLHAS.delete(k); FOLHAS.set(k, f); // (the last looked at, at the end)
+      // (rente: the noble room took the piece and draws nothing for it — the paint is the wall's own. Without it, the workshop's board stands there, and what is written is on the board)
+      const rente = q.it !== undefined && !!G.Sala3D.owns(o, { id: q.it }), lar = q.modo === 'larario'; if (lar && !rente) return; const L = lar ? NADA : q.modo === 'maos' ? As.maos(b) : As.colunas(b, q.fam, q.rua); if (!lar && !L.length && !(rente && q.modo === 'maos')) return;
+      if (q.modo === 'maos' && rente) { const e = As.RENTE - 0.017; q.x += Math.sin(q.ry) * e; q.z += Math.cos(q.ry) * e; }
+      const sig = lar ? 'l' + As.forma(b, 4) + cabelo(b) + '|' + G.Nobre3D.gen('romano', 'casa') : base + (rente ? '|r' : ''); const k = b.id + '/' + i, v = FOLHAS.get(k); let f = v && v.sig === sig ? v : null;
+      if (!f && lar) { const n = As.larario(THREE, b, q); if (!n) return; if (v) larga(v); f = Object.assign(n, { sig, b: b.id }); }
+      if (!f) { const c = As.pinta(L, { modo: q.modo, w: q.w, h: q.h, y: q.y0, povo, id: b.id, rede: rente, ppm: q.modo === 'maos' ? 640 : 980 }); if (!c) return; const tex = new THREE.CanvasTexture(c); if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; const geo = new THREE.PlaneGeometry(q.w, q.h); geo.translate(0, q.h / 2, 0); if (v) larga(v); f = { sig, tex, geo, mat: materia(THREE, tex), b: b.id }; } FOLHAS.delete(k); FOLHAS.set(k, f); // (the last looked at, at the end)
       const m = new THREE.Mesh(f.geo, f.mat); m.name = 'dentro:assina/' + q.modo; m.matrixAutoUpdate = false; m.matrix.makeRotationY(q.ry); m.matrix.setPosition(at[0] + q.x, at[1] + q.y, at[2] + q.z); m.renderOrder = 2; out.push(m);
     });
     sobra(b.id); return out;
@@ -193,12 +235,13 @@
   const cabelo = b => { const a = As.mestre(b); return a > 60 ? 2 : a > 45 ? 1 : 0; };
   Sa.estilo('romano', { casa: casa(['quadro-larario', 'edicula'], (S, K) => {
     const mao = As.forma(S.b, 4), g = cabelo(S.b); // (one of the street's four painters; the Genius has the age of who rules the house)
-    for (const q of S.itens) { const ed = q.kind === 'edicula'; if (!ed && q.kind !== 'quadro-larario') continue; if (!K.item(q, ed ? 'edicula' : 'quadro-larario', { ajusta: 1, k: [1, q.h / (ed ? 1.1 : 1), 1], y: 0 })) continue; const kx = q.w / 1.1 * (ed ? 0.815 : 1), ky = q.h / (ed ? 1.1 : 1) * (ed ? 0.815 : 1), at = loc(q, 0, ed ? 0.055 : 0.012, ed ? -0.055 : 0.0035 - q.d / 2);
+    for (const q of S.itens) { if (q.kind === 'quadro-larario' && K.tem('modelo', 'casa-tela-' + mao)) K.toma(q); // (painted on the wall itself: As.larario. The niche of who did well is a piece of wood and lime, and has its picture inside)
+      if (q.kind !== 'edicula' || !K.item(q, 'edicula', { ajusta: 1, k: [1, q.h / 1.1, 1], y: 0 })) continue; const kx = q.w / 1.1 * 0.815, ky = q.h / 1.1 * 0.815, at = loc(q, 0, 0.055, -0.055);
       K.modelo('casa-tela-' + mao, { p: at, ry: q.ry, k: [kx, ky, 1] }); if (g) K.modelo(`casa-genio-${mao}-${g}`, { p: at, ry: q.ry, k: [kx, ky, 1], sombra: false }); } }, b => 'g' + cabelo(b)) });
   const barro = b => { const l = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; return !l || !!l.barro; }; // (has its people potters: no ware on the peg nor over the fire where none ever was — D-440)
   Sa.estilo('grego', { casa: casa(['lareira-redonda', 'regua-tacas'], (S, K) => {
-    for (const q of S.itens) { if (q.kind === 'lareira-redonda') K.item(q, 'lareira-redonda', { ajusta: 1, y: 0 }); if (q.kind !== 'regua-tacas' || !K.item(q, 'regua-tacas', { ajusta: 1, y: 0 })) continue; if (!barro(S.b)) continue; const M = G.Nobre3D.modelo(S.povo, 'regua-tacas'), A = (M && M.anc) || {}, kx = M ? q.w / (M.box[3] - M.box[0]) : 1, cada = kx < 0.85 ? 2 : 1; // (a narrow rail: every other peg)
-      As.tacas(S.b).forEach((t, i) => { const a = A['gancho' + (i * cada + 1)]; if (a) K.modelo('casa-taca-' + t.k, { p: loc(q, a[0] * kx, a[1], a[2]), ry: q.ry + (t.fora ? Math.PI : 0) + (dado(t.id, 9) - 0.5) * 0.24 }); }); } }, b => (barro(b) ? 'b' : '') + As.tacas(b).map(t => t.id + t.k[0] + (t.fora ? 1 : 0)).join()) });
+    for (const q of S.itens) { if (q.kind === 'lareira-redonda') K.item(q, 'lareira-redonda', { ajusta: 1, y: 0 }); if (q.kind !== 'regua-tacas' || !K.item(q, 'regua-tacas', { ajusta: 1, y: 0 })) continue; if (!barro(S.b)) continue; const M = G.Nobre3D.modelo(S.povo, 'regua-tacas'), A = (M && M.anc) || {}, kx = M ? q.w / (M.box[3] - M.box[0]) : 1, T = As.tacas(S.b), n = kx < 0.85 ? 4 : 8, L = T.slice(0, n), passo = L.length * 2 <= n + 1 && kx > 0.85 ? 2 : 1, i0 = Math.max(0, Math.floor((n - 1 - (L.length - 1) * passo) / 2)), cada = kx < 0.85 ? 2 : 1; // (a narrow rail: every other peg; from its middle out, and where they are few, a peg between: the row was a cluster at one end — L-2959l)
+      L.forEach((t, i) => { const a = A['gancho' + ((i0 + i * passo) * cada + 1)]; if (a) K.modelo('casa-taca-' + t.k, { p: loc(q, a[0] * kx, a[1], a[2]), ry: q.ry + (t.fora ? Math.PI : 0) + (dado(t.id, 9) - 0.5) * 0.24 }); }); } }, b => (barro(b) ? 'b' : '') + As.tacas(b).map(t => t.id + t.k[0] + (t.fora ? 1 : 0)).join()) });
   // (a cup each, by its handle: the man's and the woman's of the house as they chose them, a child's its own; eight pegs. Turned to the wall, who is away and comes back)
   As.tacas = b => { const S = G.S, L = []; for (const f of familias(b)) for (const id of f.gente) { const v = S.villagers.get(id); if (v && v.age >= 3) L.push({ id, k: v.age < 12 ? 'crianca' : dado(id, 12) < 0.5 ? 'alta' : 'funda', fora: As.fora(v) }); } return L.slice(0, 8); };
   Sa.estilo('egipcio', { casa: casa(['cama-altar', 'nicho-bustos', 'tronco'], (S, K) => {
@@ -211,9 +254,10 @@
   for (const [t, L] of [['machado', 'lenhador'], ['escudo', 'guerreiro cacador arqueiro vigia carcereiro'], ['rede', 'pescador marinheiro mergulhador estivador'], ['fuso', 'tecelao pastor'], ['pote', 'oleiro cozinheiro taverneiro cervejeiro acougueiro curandeiro'], ['martelo', 'construtor mineiro ferreiro ourives foguista'], ['coa', 'agricultor coletor lavrador']]) for (const o of L.split(' ')) FERRAMENTA[o] = t;
   const ferramenta = q => FERRAMENTA[q.oficio] || TODAS[Math.floor(dado(q.id, 31) * TODAS.length)];
   Sa.estilo('asteca', { casa: casa(['tres-pedras', 'altar-miniaturas'], (S, K) => {
-    for (const q of S.itens) { if (q.kind === 'tres-pedras' && K.item(q, 'tres-pedras', { ajusta: 1, y: 0 }) && barro(S.b)) K.modelo('casa-comal', { p: loc(q, 0, 0, 0), ry: q.ry + dado(S.id, 6) * TAU }); if (q.kind !== 'altar-miniaturas' || !K.item(q, 'altar-miniaturas', { y: 0 })) continue; const M = G.Nobre3D.modelo(S.povo, 'altar-miniaturas'), A = (M && M.anc) || {}, N = As.nascidos(S.b), L = N.length ? N : [As.dono(S.b)], LUGAR = [2, 1, 3, 4, 5, 6, 7];
+    for (const q of S.itens) { if (q.kind === 'tres-pedras' && K.item(q, 'tres-pedras', { ajusta: 1, y: 0 }) && barro(S.b)) K.modelo('casa-comal', { p: loc(q, 0.02 * (dado(S.id, 5) - 0.5), 0, -0.055), ry: q.ry + dado(S.id, 6) * TAU }); // (a little to the back: the embers and the stones are seen before it)
+      if (q.kind !== 'altar-miniaturas' || !K.item(q, 'altar-miniaturas', { y: 0 })) continue; const M = G.Nobre3D.modelo(S.povo, 'altar-miniaturas'), A = (M && M.anc) || {}, N = As.nascidos(S.b), L = N.length ? N : [As.dono(S.b)], LUGAR = [2, 1, 3, 4, 5, 6, 7];
       L.forEach((c, i) => { const a = A['apoio' + LUGAR[i]], v = pessoa(c.id); if (a) K.modelo('casa-miniatura-' + ferramenta(c), { p: loc(q, a[0], a[1] + 0.0005, a[2]), ry: q.ry + (dado(c.id, 8) - 0.5) * 0.5, k: 0.74 + 0.26 * Math.min(1, (v ? v.age : 20) / 20) + 0.10 * dado(c.id, 7) }); }); } }, b => { const N = As.nascidos(b); return (barro(b) ? 'b' : '') + (N.length ? N : [As.dono(b)]).map(q => q.id + ferramenta(q)[0]).join(); }) });
   Sa.estilo('nordico', { casa: casa(['poste-entalhado'], (S, K) => { let i = As.forma(S.b, 4); const P = S.p.quadro && S.p.quadro.postos, outro = 1 + As.forma(S.b, 3, 1); let n = 0; // (the two posts never the same carving)
     for (const q of S.itens) if (q.kind === 'poste-entalhado') { const j = (i + (n++ ? outro : 0)) % 4; if (K.item(q, 'poste-entalhado-' + j, { k: [As.gordo(q.h), q.h / 1.85, As.gordo(q.h)], y: 0 }) && (P ? P.ganchos === q.id : n === 2)) K.modelo('casa-ganchos', { p: loc(q, 0, 0, 0), ry: q.ry, k: [As.gordo(q.h), 1, As.gordo(q.h)] }); } }) });
-  Sa.estilo('classico', { casa: casa(['plataforma', 'parede-maos'], (S, K) => { for (const q of S.itens) { if (q.kind === 'plataforma') K.item(q, 'plataforma', { ajusta: 1, y: 0 }); if (q.kind === 'parede-maos') K.item(q, 'parede-maos', { ajusta: 1, y: 0 }); } }) });
+  Sa.estilo('classico', { casa: casa(['plataforma', 'parede-maos'], (S, K) => { for (const q of S.itens) { if (q.kind === 'plataforma') K.item(q, 'plataforma', { ajusta: 1, y: 0 }); if (q.kind === 'parede-maos') K.toma(q); } }) }); // (the hands are on the wall, not on a white plate stood before it: L-2959l)
 })(window.G);
