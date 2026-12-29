@@ -152,7 +152,7 @@
     const dono = S.itens.filter(i => i.kind === 'lampadario').sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0]; return dono ? { x, z, g, dono } : null;
   }
   // the plan's pieces with the group's models; what it has none for, as the halls of state draw it. Wool only where the people have it. (The griffins' chair is his who
-  // governs, in the study: at the table he sits in the house's own. The guests' lampstand is against the wall between two beds: its bowl threw on it a black triangle as wide as both, so it throws none.) → the room with what is left
+  // governs, in the study: at the table he sits in the house's own. The guests' lampstand and the treasury's are against a wall: the bowl threw there, by its own light, a black triangle — across the bull's field, or as wide as two beds —, so these two throw none.) → the room with what is left
   const SEU = new Set(['cofre', 'estante-arquivo', 'oratorio', 'mesa-gabinete', 'mesa-mapa', 'mesa-escriba', 'mesa-casa', 'cama-casal', 'cama', 'berco', 'armario', 'arca', 'bau', 'estante-tesouro', 'parede-tacas', 'aparador-tacas', 'estrado-musico', 'mesa-banquete', 'banquinho', 'cadeira', 'banco', 'tear', 'esteira-comer', 'lampadario']);
   const LA = { 'cama-casal': ['cama-casal-roupa'], cama: ['cama-roupa', 'cama-roupa-2'], berco: ['berco-roupa'], banquinho: ['banquinho-almofada'], tear: ['tear-pano'] };
   function pecas(S, K) {
@@ -163,7 +163,7 @@
       if (!SEU.has(nome) || !M || (k === 'banco' && Math.abs(it.w / 1.10 - 1) > 0.12)) { resto.push(it); continue; }
       if (k === 'mesa-casa' && it.d > 1.9) { const n = Math.round(it.d / 0.93), p = it.d / n, c = Math.cos(it.ry), s = Math.sin(it.ry); K.toma(it); for (let i = 0; i < n; i++) { const e = (i + 0.5) * p - it.d / 2; K.modelo(k, { p: [it.x + e * s, it.y + 0.012, it.z + e * c], ry: it.ry, k: [it.w / 1.25, 1, p] }); } continue; }
       if (k === 'cadeira') { const F = LADOS.map(l => S.lados[l]).find(F => parede(S, F.lado) && (it.x - F.o[0]) * F.n[0] + (it.z - F.o[1]) * F.n[1] < it.d / 2 + 0.03 && Math.sin(it.ry) * F.n[0] + Math.cos(it.ry) * F.n[1] > 0.7); if (F) { K.modelo(nome, { p: [it.x + F.n[0] * 0.022, it.y + 0.012, it.z + F.n[1] * 0.022], ry: it.ry }); K.toma(it); continue; } } // (its back leans out behind its own box: into the plaster)
-      K.item(it, nome, nome === 'mesa-casa' ? { ajusta: 1 } : alto && it === alto.dono ? { outra: candeia(S, K, alto.x, alto.z, alto.g) } : k === 'parede-tacas' ? { cor: LUZ_TACAS } : k === 'lampadario' && S.fn === 'hospedes' ? { sombra: false } : {}); conta[k] = (conta[k] || 0) + 1; if (la && LA[k]) { const r = LA[k][k === 'cama' ? camas++ % 2 : 0]; if (K.tem('modelo', r)) K.item(it, r); } if (k === 'mesa-mapa') K.mapa(it, { y: 0.863, margem: 0.12, modelo: 'mesa-mapa' }); }
+      K.item(it, nome, nome === 'mesa-casa' ? { ajusta: 1 } : k === 'lampadario' ? { outra: alto && it === alto.dono ? candeia(S, K, alto.x, alto.z, alto.g) : null, sombra: !/^(hospedes|tesouro)$/.test(S.fn) } : k === 'parede-tacas' ? { cor: LUZ_TACAS } : {}); conta[k] = (conta[k] || 0) + 1; if (la && LA[k]) { const r = LA[k][k === 'cama' ? camas++ % 2 : 0]; if (K.tem('modelo', r)) K.item(it, r); } if (k === 'mesa-mapa') K.mapa(it, { y: 0.863, margem: 0.12, modelo: 'mesa-mapa' }); }
     return Object.assign({}, S, { itens: resto });
   }
   const mobilia = (S, K) => { portas(S, K); O.pecas(pecas(S, K), K); };

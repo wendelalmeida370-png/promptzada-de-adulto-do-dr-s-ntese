@@ -415,4 +415,4 @@ mostra em cada pedaço de parede uma cena inteira. Uma andorinha é a sua silhue
 (0,18) contam as rosas: um número inteiro de cada lado, um quadrado com uma só em cada canto (`K.moldura`, `inteiras: 20`); onde não cabe uma rosa (menos de 12 cm até ao canto), a faixa das ondas pequenas. Os países pintados (`ondas-*`, `jardim`) correm seguidos à volta dos cantos;
 o canto em que não fecham é o que fica atrás de quem entra. **As portas** (`SINAL`): uma figura por porta, cortada de uma pintura da casa, na medida dela; por dentro, a que dá
 para o pátio ou para um corredor leva os `discos` (`FORA`); o grifo (`folha-dentro`) só no gabinete, a `folha-tesouro` só no tesouro. **Um quadro não se pendura atrás de um móvel alto** (`vagas`). **A noite:** a candeia da festa e a do tesouro
-ardem com o lampadário mais perto delas (`outra`); o dos hóspedes, encostado à parede, não faz sombra; o quarto das crianças não tem lampadário na planta e vive da luz das janelas.
+ardem com o lampadário mais perto delas (`outra`); o do tesouro e o dos hóspedes, encostados a uma parede, não fazem sombra; o quarto das crianças não tem lampadário na planta e vive da luz das janelas.
