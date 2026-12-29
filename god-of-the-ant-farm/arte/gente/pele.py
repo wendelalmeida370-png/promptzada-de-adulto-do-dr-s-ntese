@@ -4,7 +4,8 @@
 # melanin over it have taken their share (three absorptions, one a pigment) — so red, tan, bruise and beard shadow all stay skin.
 #   python arte/gente/pele.py BAKES OUT [pai|filha …]        BAKES: assado-*.npz and linhas-*.json (of the head, and of the arms if they are there); writes OUT/pele-fig-<pessoa>.js, OUT/pele-fig-braco-<pessoa>.js and OUT/pele-poro.js
 #   python arte/gente/pele.py BAKES OUT ver                  the same, and OUT/ver-pele-fig-<pessoa>.png (and -braco-) to look at
-#   python arte/gente/pele.py BAKES OUT bracos [pai|filha]   the arms alone
+#   python arte/gente/pele.py BAKES OUT bracos [pai|filha]   the arms alone;  poro: the grain again
+# The pictures of a head, or of a pair of arms, are a pile of four, sixteen numbers a point (camadas). What is finer than their half millimetre — the pits, the net of lines — is not in them: two small pictures that repeat, the same for everybody, laid by the place in space.
 import base64, io, json, os, sys, time
 import numpy as np
 from PIL import Image
@@ -16,16 +17,18 @@ sst = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a),
 
 # ------------------------------------------------------------------ the numbers of a person ------------------------------------------------------------------
 # melanina, sangue: how much of each in the quiet skin (0.2 a northern girl … 3 the deepest); oleo: the shine; sol: the sums of the sun: tan by place, spots;
-# idade: the unevenness, the vessels, the dryness; barba: days of beard under the skin (0 none, 1 dark and close); sarda: freckles; lado: which side is redder
+# idade: the unevenness, the vessels, the dryness, the lines; barba: days of beard under the skin (0 none, 1 dark and close); sarda: freckles; labio: how full of blood the lips are; rubor: the cheeks and the nose; lado: which side is redder;
+# manso: how wide a passage the bridge of the nose has between its two faces (mm); marcas: the spots the sun has left that one could name (x, y from the eyes, breadth: mm); corte: an old cut across the root of a thumb
 GENTE = dict(
-    pai=dict(melanina=.66, sangue=.38, oleo=.7, sol=.85, idade=62, barba=.62, sarda=0., pelo=(.55, .5, .42), ralo=.55, tom=0., prega=0., pescoco=dict(largo=1.07, musculo=3., osso=2.4, corda=2.2, covinha=2.8, maca=2.6, prega=.6, linhas=3), labio=.2, rubor=.48, lado=1, semente=62),
-    filha=dict(melanina=.38, sangue=.34, oleo=.7, sol=.22, idade=30, barba=0., sarda=.35, pelo=(1.5, 1.7, 1.9), ralo=0., tom=.36, prega=.9, pescoco=dict(largo=1., musculo=2.3, osso=2., corda=0., covinha=2.8, maca=0., prega=.3, linhas=2), labio=.52, rubor=.78, lado=-1, semente=30))
+    pai=dict(melanina=.75, sangue=.40, oleo=.62, sol=.85, idade=62, barba=.62, sarda=0., pelo=(.55, .5, .42), ralo=.55, tom=0., prega=.55, manso=1.6, marcas=((-41, 50, 4.6), (52, 31, 3.4), (-49, -17, 3.8)), corte='e', pescoco=dict(largo=1.07, musculo=4.4, osso=3.6, corda=3., covinha=4.2, maca=3.2, prega=.8, linhas=3), labio=.30, rubor=.80, lado=1, semente=62),
+    filha=dict(melanina=.38, sangue=.34, oleo=.70, sol=.22, idade=30, barba=0., sarda=.30, pelo=(1.5, 1.7, 1.9), ralo=0., tom=.18, prega=.55, manso=2.7, marcas=(), corte='', pescoco=dict(largo=1., musculo=3.5, osso=3.2, corda=0., covinha=4.2, maca=0., prega=.35, linhas=2), labio=.55, rubor=.74, lado=-1, semente=30))
+PAR = dict(pai='filha', filha='pai')   # (who touches whom, as mao.LUGAR has set them side by side)
 
 # ------------------------------------------------------------------ the light the pigments take ------------------------------------------------------------------
 DERME = np.array([.85, .750, .655], F)          # (collagen, bloodless and pale: a warm white)
 MELANINA = np.array([.64, 1.00, 1.36], F)      # (more of the short waves: a power of the wavelength)
 SANGUE = np.array([.13, .62, .52], F)          # (blood full of air: green and blue)
-VENOSO = np.array([.42, .52, .24], F)          # (blood that has given its air, deep under: what is left is blue)
+VENOSO = np.array([.50, .42, .26], F)          # (blood that has given its air, deep under: it takes the red too, and what is left is a cool grey — never lilac)
 PELO = np.array([.78, .60, .50], F)            # (hair cut under the skin: grey, a little green over the red of the face)
 
 
@@ -47,6 +50,10 @@ class Rosto:
         q = rosto & (np.abs(s.x) < 8) & (s.y < s.boca[1] - 18) & (s.y > s.boca[1] - 45); i = np.argmax(np.where(q, s.z, -1e9)); s.queixo = s.p.reshape(-1, 3)[i]
         s.asa = [s.p[(s.zona == 4) & (s.x * k > 0)].mean(0) + np.array([k * 8, 4, -3.]) for k in (1, -1)]; s.testa_y = max(s.lin['sobrancelha_e'][:, 1].max(), s.lin['sobrancelha_d'][:, 1].max())
         s.arvore = None; s.sem_risco(); s.sem_costura(); s.sem_cicatriz()
+
+    def base(s):
+        """The mesh's tangent and bitangent, as the relief is told in them: x along u, y the way of cross(n, t) that v goes."""
+        t = nrm(s.du - s.n * (s.du * s.n).sum(-1, keepdims=True)); b = np.cross(s.n, t); return t, b * np.sign((b * s.dv).sum(-1, keepdims=True))
 
     def sem_risco(s):
         """Between nose and lip two strips of the cage meet, and the bake leaves a scratch there, one texel wide and alone between two sides that agree: the sides speak for it."""
@@ -130,13 +137,13 @@ def curvatura(R, borra):
 def relevo(R, h):
     """The fine relief h (mm) added to the sculpture's own, in the mesh's tangent: x along u, y the mesh's bitangent (cross(n, t) * w)."""
     hu, hv = np.gradient(h, axis=1), np.gradient(h, axis=0); E, G, X = (R.du ** 2).sum(-1), (R.dv ** 2).sum(-1), (R.du * R.dv).sum(-1); D = np.maximum(E * G - X * X, 1e-4); g = ((G * hu - X * hv) / D)[..., None] * R.du + ((E * hv - X * hu) / D)[..., None] * R.dv
-    t = nrm(R.du - R.n * (R.du * R.n).sum(-1, keepdims=True)); b = np.cross(R.n, t); b *= np.sign((b * R.dv).sum(-1, keepdims=True)); q = R.rel.copy(); q[..., 2] = np.maximum(q[..., 2], .05); q[..., :2] /= q[..., 2:]; q[..., 2] = 1
+    t, b = R.base(); q = R.rel.copy(); q[..., 2] = np.maximum(q[..., 2], .05); q[..., :2] /= q[..., 2:]; q[..., 2] = 1
     gx, gy = np.clip((g * t).sum(-1), -.8, .8), np.clip((g * b).sum(-1), -.8, .8); q[..., 0] -= gx; q[..., 1] -= gy; return nrm(q)
 
 
 # ------------------------------------------------------------------ the folds ------------------------------------------------------------------
 def dobras(R, lab):
-    """Where a face folds or grows a hair, as a painter sees it. The line of the mouth: deep in the middle, thinner on its way, gone before the corner, which has its own dimple; and the red of the lips dies before it too (tinta). The nostril: how far
+    """Where a face folds or grows a hair, as a painter sees it. The line of the mouth: deep in the middle, thinner on its way, gone before the corner, which has its own dimple; and the red of the lips dies before it too (morre). The nostril: how far
     within it a point lies (0 at the rim, 1 in the depth). Under a brow: the tone of the short hairs that its strokes leave out. Over an eye: the fold where the lid goes in, a thread deeper and redder than the skin."""
     b = R.lin['boca']; lin = np.abs(R.y - np.interp(R.x, b[:, 0], b[:, 1])); u = np.abs(R.x - .5 * (R.canto[0][0] + R.canto[1][0])) / (.5 * (R.canto[0][0] - R.canto[1][0])); some = 1 - sst(.50, .98, u)
     tom = np.zeros_like(R.x)
@@ -146,16 +153,16 @@ def dobras(R, lab):
     prega = np.zeros_like(R.x)
     for lado, k in (('e', 1), ('d', -1)):
         q = R.lin['cilio_cima_' + lado]; x = q[:, 0] * k; o = np.argsort(x); X = R.x * k; dy = R.y - np.interp(X, x[o], q[o, 1]); prega += sst(.10, .34, nd.gaussian_filter(R.cavo, 1.)) * sst(1.6, 2.8, dy) * sst(10, 7, dy) * sst(x.min() - 3, x.min() + 5, X) * sst(x.max() + 8, x.max(), X) * (R.zona == 0)
-    return dict(prega=prega, lin=lin, fundo=np.exp(-(lin / 2.6) ** 2) * (.45 + .55 * some), fenda=np.exp(-(lin / (.45 + .40 * some)) ** 2) * lab * some, canto=sum(R.perto(c, 2.3) for c in R.canto) * (R.zona < 2), nariz=sst(0, 2.4, nd.distance_transform_edt(R.zona == 4) * .25), tom=tom, tinta=lab * (1 - .75 * sst(.78, 1., u)))
+    return dict(prega=prega, lin=lin, fundo=np.exp(-(lin / 2.6) ** 2) * (.45 + .55 * some), fenda=np.exp(-(lin / (.45 + .40 * some)) ** 2) * lab * some, canto=sum(R.perto(c, 2.3) for c in R.canto) * (R.zona < 2), nariz=sst(0, 2.4, nd.distance_transform_edt(R.zona == 4) * .25), tom=tom, morre=1 - .75 * sst(.78, 1., u))
 
 
 def oco(R, D):
     """How much of the sky and of the room a point sees. The bake says it; a nostril is painted (a round rim, a soft shade within, never a hole: where the rim folds upon itself the bake finds no light at all)."""
     z = R.zona; dentro = z == 4; chao = np.maximum(nd.gaussian_filter(R.ceu, 4) * .8, .3) * ((z == 0) | (z == 6))
-    return np.clip(np.where(dentro, .42 - .30 * D['nariz'], np.maximum(R.ceu * (1 - .45 * R.cavo), chao) * (1 - .45 * nd.gaussian_filter(dentro.astype(F), 4)) * (1 - .8 * D['fenda']) * (1 - .25 * D['canto']) * (1 - .45 * D['prega'])), 0, 1)
+    return np.clip(np.where(dentro, .42 - .30 * D['nariz'], np.maximum(R.ceu * (1 - .45 * R.cavo), chao) * (1 - .45 * nd.gaussian_filter(dentro.astype(F), 4)) * (1 - .8 * D['fenda']) * (1 - .25 * D['canto']) * (1 - .22 * D['prega'])), 0, 1)
 
 
-LINHA, COVA, PREGA, NARIZ = np.array([.52, .58, .58], F), np.array([.08, .13, .13], F), np.array([.26, .42, .44], F), .20   # what the line of the mouth, its corner and the fold of a lid take of the colour; how much blood a nostril's skin shows less
+LINHA, COVA, PREGA, VALE, NARIZ = np.array([.50, .60, .62], F), np.array([.08, .12, .12], F), np.array([.27, .33, .32], F), np.array([.22, .32, .33], F), .20   # what the line of the mouth, its corner, the fold of a lid and the bottom of any line take of the colour; how much blood a nostril's skin shows less
 
 
 # ------------------------------------------------------------------ the neck ------------------------------------------------------------------
@@ -177,114 +184,202 @@ def colo(R, H):
     for j, (a, forca) in enumerate(((.40, 1.), (.66, .75), (.80, .5))[:N['linhas']]): xk = np.linspace(-46, 46, 47); h -= N['prega'] * forca * fio(np.c_[xk, y0 + a * (yq - y0) + .0042 * xk ** 2 + 1.2 * np.sin(xk * .11 + j * 2.1)], (0, .7, 1., .6, .9, .7, 0), (1.2,) * 2)
     fora = np.maximum(sst(yq + 30, yq - 6, y + .9 * np.maximum(z - 20, 0)), sst(40, 52, np.abs(x))); H_ = np.zeros_like(R.x); H_[onde] = h * fora * sst(-45, -30, z); H_ = nd.gaussian_filter(H_, 1.5); return H_, 1 - .055 * np.clip(-nd.gaussian_filter(H_, 4), 0, 3)
 
+def vales(R, rel):
+    """How deep in a crease each point lies (0 … 1), read from the relief itself: where its slopes run into one another."""
+    g = rel[..., :2] / np.maximum(rel[..., 2:], .25); lu, lv = (np.linalg.norm(d, axis=-1).clip(.08) for d in (R.du, R.dv)); q = np.gradient(nd.gaussian_filter(g[..., 0], .8), axis=1) / lu + np.gradient(nd.gaussian_filter(g[..., 1], .8), axis=0) / lv
+    c = np.clip(R.cavo - nd.gaussian_filter(R.cavo, 7), 0, 1); return np.maximum(np.clip((-q - .06) / .46, 0, 1), sst(.04, .22, c)) * (R.zona != 4)   # (the sculpture's own hollow only where it is narrow: under the tip of a nose it is wide, and was a stain)
+
+
+def riscas(fi, psi, passo, corre, semente, fino=.17):
+    """Fine lines of a skin: they run along psi and lie side by side along fi (mm), each some `corre` long and none of them whole. 0 … 1, how deep in a line."""
+    um = np.ones_like(fi); n = ruido(np.dstack([fi / passo, psi / corre, 0 * um]), 1., semente); f = .55 + .6 * ruido(np.dstack([fi / (3 * passo), psi / (1.7 * corre), um]), 1., semente + 1); return np.exp(-(n / fino) ** 2) * np.clip(f, 0, 1)
+
+
+def rugas(R, H, velho):
+    """What a face has done every day of its life and its skin remembers, finer than the sculpture: the lines round and round under an eye, the ones that leave its outer corner, those of a cheek along the fold of its smile, those between the great ones of a brow, the net
+    of a neck. In mm, a depth; at thirty hardly a breath of the first."""
+    s = H['semente'] + 300; h = np.zeros_like(R.x); rosto = np.isin(R.zona, (0, 5, 7))
+    for i, k in enumerate((1, -1)):
+        o = R.olho[i]; q = R.lin['cilio_cima_' + 'ed'[i]]; c = q[np.argmax(q[:, 0] * k)]; dx, dy = (R.x - o[0]) * k, R.y - o[1]; r, a = np.hypot(dx / 1.5, dy), np.arctan2(dy, dx / 1.5)
+        h += (.012 + .060 * velho) * R.perto(o + np.array([k * 2, -14, 12]), (15, 6, 14)) * sst(-5, -8, dy) * riscas(r, a * 18, .75, 6., s + i)
+        ex, ey = (R.x - c[0]) * k, R.y - c[1]; r, a = np.hypot(ex, ey), np.arctan2(ey, ex); h += .075 * velho * sst(3, 9, r) * sst(30, 13, r) * sst(1.2, .6, np.abs(a + .15)) * riscas(a * 15, r, 1.5, 9., s + 4 + i)
+        ex, ey = R.x * k - 46, R.y + 52; h += .055 * velho * R.perto((k * 47, -50, 56), (14, 22, 26)) * riscas(ex * .92 + ey * .38, ey * .92 - ex * .38, 1.15, 7., s + 8 + i)
+    X = np.arctan2(R.x, R.z + 35) * 58; no = sst(R.queixo[1] - 14, R.queixo[1] - 34, R.y); y = R.y + 2.5 * ruido(R.p, 15., s + 12)
+    h += no * ((.022 + .075 * velho) * riscas(y + .10 * X, X, 1.7, 13., s + 13) + .055 * velho * (riscas(y * .8 + .6 * X, X * .8 - .6 * y, 1.5, 6., s + 15) + riscas(y * .8 - .6 * X, X * .8 + .6 * y, 1.5, 6., s + 17)))
+    h += .045 * velho * sst(R.testa_y + 4, R.testa_y + 14, R.y) * sst(20, 45, R.z) * riscas(R.y + .003 * R.x ** 2, R.x, 1.3, 13., s + 19); return h * rosto
+
+
+def manso(R, w, s):
+    """Between the planes of a nose the sculptor left a ruled edge, and the light a straight line on it; flesh has a loin there. Where w says so, the form becomes its own mean over s mm — the mesh's normal and the relief together, for the edge is in both."""
+    t, b = R.base(); q = w > .004; j, i = np.where(q); k = s / max(float(np.median(R.passo[q])), .1); f = int(3 * k) + 3; B = (slice(max(j.min() - f, 0), j.max() + f), slice(max(i.min() - f, 0), i.max() + f)); r = R.rel[B]
+    N = t[B] * r[..., :1] + b[B] * r[..., 1:2] + R.n[B] * r[..., 2:]; v = np.isin(R.zona[B], (0, 5, 7)).astype(F); M = np.stack([nd.gaussian_filter(N[..., c] * v, k) for c in range(3)], -1); N = nrm(N + (nrm(M) - N) * w[B][..., None] * (v > .5)[..., None])
+    r = np.stack([(N * a[B]).sum(-1) for a in (t, b, R.n)], -1); r[..., 2] = np.maximum(r[..., 2], .05); R.rel[B] = nrm(r)
+
 
 # ------------------------------------------------------------------ the painter ------------------------------------------------------------------
+def faixas(R, ruim):
+    """The three bands a painter lays before anything else: gold over the brow, blood across the middle, cool about the mouth and under it. Each goes into the next over four to five centimetres, nowhere with an edge. Returns the part of the first and of the last."""
+    a, b = R.testa_y, R.boca[1]; y = R.y + 4 * ruim(26, 41); return sst(a - 27, a + 22, y), sst(b + 27, b - 21, y)
+
+
+def camadas(C, rub, rel, K, ceu, esp, oleo, poro, velo, rede, umido, lombo=0.):
+    """The pictures as they go: colour (its root) and where the blood can rise; the relief, how tight the form is, the sky it sees; how thick the flesh, the oil, the pits, the down; the net of fine lines, the wet, and where the flesh is rounder than the mesh."""
+    u8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8); return [u8(np.dstack(t)) for t in ((np.sqrt(np.clip(C, 0, 1)), rub), (rel[..., 0] * .5 + .5, rel[..., 1] * .5 + .5, K, ceu), (np.clip(esp, 0, 20) / 20, oleo, poro, velo), (rede, umido, np.zeros_like(rede) + lombo))]
+
+
 def pinta(R, H):
-    """The three pictures of a person: the colour, the relief and the matter."""
-    s = H['semente']; velho = sst(35, 70, H['idade']); p = R.p; zona = R.zona; lab = nd.gaussian_filter((zona == 1).astype(F), 1.7); r = np.random.default_rng(s); ruim = lambda e, k: ruido(p, e, s + k)
-    ol = R.olho; meio = [(a + np.array([0, 0, 14.])) for a in ol]; y0 = ol[0][1]; ybo = R.boca[1]; ma = [R.pousa(k * 43, y0 + (ybo - y0) * .47) for k in (1, -1)]; orelha = R.ate(zona == 6, 14.)
-    couro = sst(-6, 5, R.beira(zona == 5)); pescoco = sst(R.queixo[1] - 4, R.queixo[1] - 34, R.y + .25 * np.maximum(60 - R.z, 0) * (R.y < ybo)); sob = nd.gaussian_filter(sst(.1, -.55, R.n[..., 1]) * sst(ybo - 10, ybo - 42, R.y), 3)   # (sob: what looks down, under the jaw)
-    testa = sst(R.testa_y - 2, R.testa_y + 14, R.y) * sst(-10, 25, R.z) * (1 - couro)
-    # ---- the blood: more where the flesh is thin and cold, less on the bone; a side is never the other
-    L = np.array([1 + .16 * H['lado'], 1 - .16 * H['lado']]); b = np.ones_like(R.x); k1 = .85 * H['rubor']
+    """The pictures of a head: the colour, the relief and the matter."""
+    s = H['semente']; velho = sst(35, 70, H['idade']); p = R.p; zona = R.zona; r = np.random.default_rng(s); ruim = lambda e, k: ruido(p, e, s + k); sua = lambda a, k: nd.gaussian_filter(np.asarray(a, F), k); lab = sua(zona == 1, 1.7)
+    ol = R.olho; meio = [(a + np.array([0, 0, 14.])) for a in ol]; y0 = ol[0][1]; ybo = R.boca[1]; ma = [R.pousa(k * (39 + 4 * velho), y0 + (ybo - y0) * (.43 + .04 * velho)) for k in (1, -1)]; orelha = R.ate(zona == 6, 14.); fonte = [R.pousa(k * 60, R.testa_y + 6) for k in (1, -1)]
+    couro = sst(-6, 5, R.beira(zona == 5)); pescoco = sst(R.queixo[1] - 4, R.queixo[1] - 34, R.y + .25 * np.maximum(60 - R.z, 0) * (R.y < ybo)); sob = sua(sst(.1, -.55, R.n[..., 1]) * sst(ybo - 10, ybo - 42, R.y), 3)   # (sob: what looks down, under the jaw)
+    testa = sst(R.testa_y - 2, R.testa_y + 14, R.y) * sst(-10, 25, R.z) * (1 - couro); alto, baixo = faixas(R, ruim); medio = np.clip(1 - alto - baixo, 0, 1)
+    # ---- the blood: hardly any on the bone of the brow, most where the flesh is thin and cold; a side is never the other
+    L = np.array([1 + .13 * H['lado'], 1 - .13 * H['lado']]); k1 = H['rubor']; b = (.24 * alto + .92 * medio + .48 * baixo) * (1 - .28 * sst(50, 68, np.abs(R.x)))
     for i in (0, 1):
-        b += k1 * L[i] * R.perto(ma[i], (17, 13, 20)) + .30 * H['rubor'] * L[1 - i] * R.perto(ma[i] + np.array([(6, -6)[i], -14, -3]), (13, 11, 16)); b += (.36 + .24 * velho) * R.perto(R.asa[i], (6.5, 7, 7)); b += .22 * R.perto(meio[i] + np.array([0, 7, 3]), (13, 6, 12)); b += .30 * R.perto(R.canto[i], (5, 5, 7))
-    b += .72 * R.perto(R.nariz, (10, 9, 9)) + .16 * R.perto(R.queixo, (13, 10, 12)) + .42 * orelha - .30 * testa - .20 * sob - .20 * pescoco * (1 - .3 * velho) - .12 * R.perto(R.boca + [0, 16, 0], (12, 5, 9)) + .10 * R.perto((0, R.testa_y, 90), (7, 9, 12))
-    b += .10 * ruim(17, 1) + (.09 + .02 * velho) * ruim(6, 2) + (.05 + .03 * velho) * ruim(2.3, 3) + .35 * R.cavo * (zona != 1); b += .04 * velho * H['sol'] * sst(R.queixo[1] - 30, R.queixo[1] - 75, R.y) * sst(-20, 20, R.z) * (1 + .5 * ruim(9, 4))
-    b *= H['sangue']
-    # ---- the blood without air: under the eyes, at their inner corners, at the temples, about the mouth
-    v = np.zeros_like(R.x)
-    for i in (0, 1): v += (.17 + .33 * velho) * R.perto(meio[i] + np.array([(-5, 5)[i], -12, 2]), (11, 4.6, 12)) + (.15 + .09 * velho) * R.perto(meio[i] + np.array([(-15, 15)[i], -1, 4]), (5, 8, 10)) + .10 * R.perto(meio[i] + np.array([0, 6, 2]), (13, 4, 12)) + .10 * R.perto(ol[i] + np.array([(28, -28)[i], 8, -12]), (12, 14, 18))
-    v = v * (1 + .3 * ruim(5, 5)) + .06 * R.perto(R.boca + [0, 9, 0], (22, 7, 14))
-    # ---- the melanin: what the sun has seen, and the places that make more of it
-    sol = np.clip(R.n[..., 1] * .75 + R.n[..., 2] * .5, 0, 1) * R.ceu; m = np.ones_like(R.x) + H['sol'] * (.34 * (sol - .45) + .14 * testa + .10 * R.perto(R.nariz + [0, 18, -8], (9, 16, 14)) + .15 * sum(R.perto(q + np.array([0, 9, -4]), (18, 11, 18)) for q in ma)) - .22 * sob - .10 * pescoco * (1 - H['sol'])
-    m += (.05 + .05 * velho) * ruim(24, 6) + (.04 + .06 * velho) * ruim(7, 7) + .03 * ruim(2.6, 8); m -= .10 * sum(R.perto(a + np.array([0, 5, 2]), (13, 5, 12)) for a in meio); m += .10 * sst(-4, 4, R.beira(zona == 5)) * 0
-    m *= H['melanina']
-    exposto = np.clip(.25 + sol, 0, 1.2) * (zona != 1) * (zona != 2) * (zona != 3)
-    if H['sol'] > .4: # (the spots of the sun: few large, some small, soft, on what looks up)
-        for dens, r0, r1, forca, sm in ((.0009, 1.6, 4.2, .42, 11), (.004, .5, 1.5, .40, 12)):
-            q, _ = R.pontos(np.where(exposto > .75, dens, dens * .15) * (1 + couro) * (1 - .7 * R.perto(R.boca, 30)), s + sm); rr = r.uniform(r0, r1, len(q)); a, i = pintas(R, q, rr * 1.25, .2, 4); a = np.clip(a * (1 + .55 * ruim(1.7, 13)), 0, 1.2); m += a * forca * H['sol'] * r.uniform(.25, 1, max(len(q), 1))[i] * H['melanina']
+        b += k1 * (1.12 * L[i] * R.perto(ma[i], (19, 14, 22)) + .36 * L[1 - i] * R.perto(ma[i] + np.array([(6, -6)[i], -15, -3]), (15, 12, 18))); b += (.70 + .25 * velho) * R.perto(R.asa[i], (7, 7, 8)); b += .40 * R.perto(meio[i] + np.array([0, 6.5, 3]), (15, 6.5, 12)) + .40 * R.perto(meio[i] + np.array([0, -12, 2]), (14, 6, 12)) + .15 * R.perto(R.canto[i], (5, 5, 7))
+    b += (.55 + .45 * k1) * (1.0 * R.perto(R.nariz, (9.5, 9, 10)) + .32 * R.perto(R.nariz + [0, 12, -7], (9, 13, 13))) + .24 * R.perto(R.queixo, (13, 10, 12)) - .10 * sob; b = b * (1 - pescoco) + pescoco * (.46 + .16 * velho); b = b * (1 - orelha) + orelha * (1.55 + .45 * sst(6, 2.5, R.esp))
+    b += .10 * velho * H['sol'] * sst(R.queixo[1] - 34, R.queixo[1] - 78, R.y) * sst(-20, 20, R.z) * 4   # (and the breast an old man has worn open to the sun)
+    b *= 1 + .11 * ruim(17, 1) + (.10 + .03 * velho) * ruim(6, 2) + (.06 + .05 * velho) * ruim(2.3, 3); b *= H['sangue']
+    # ---- the blood without air: at the temples, under the eyes and at their inner corners, about the mouth, in the hollow of a cheek
+    v = (.07 + .08 * velho) * baixo * (1 - pescoco)
+    for i in (0, 1):
+        k = (1, -1)[i]; v += .23 * R.perto(fonte[i] + np.array([k * 2, 0, -4]), (15, 21, 20)) + (.10 + .04 * velho) * R.perto(meio[i] + np.array([0, 6, 3]), (15, 6, 12)) + (.08 + .16 * velho) * R.perto(meio[i] + np.array([-5 * k, -12, 2]), (12, 5, 12)) + (.09 + .07 * velho) * R.perto(meio[i] + np.array([-15 * k, -1, 4]), (5, 8, 10)) + .07 * R.perto(R.pousa(k * 48, y0 + (ybo - y0) * .98), (15, 17, 24))
+    v = v * (1 + .3 * ruim(5, 5)) + .05 * R.perto(R.boca + [0, 9, 0], (22, 7, 14))
+    # ---- the melanin: what the sun has seen, and the places that make more of it: a brow, a neck; less where the blood is near
+    sol = np.clip(R.n[..., 1] * .75 + R.n[..., 2] * .5, 0, 1) * R.ceu; m = 1.20 * alto + .93 * medio + .91 * baixo - .17 * sum(R.perto(q, (18, 13, 20)) for q in ma) + .22 * H['sol'] * (sol - .5) + .05 * R.perto(R.nariz + [0, 20, -9], (8, 15, 13)); m = m * (1 - pescoco) + pescoco * (1.17 - .16 * sob); m = m * (1 - orelha) + orelha * (.72 + .17 * H['sol'])
+    m *= 1 + (.05 + .05 * velho) * ruim(24, 6) + (.04 + .07 * velho) * ruim(7, 7) + .03 * ruim(2.6, 8); m *= H['melanina']; exposto = np.clip(.25 + sol, 0, 1.2) * np.isin(zona, (0, 4, 5, 6, 7))
+    for j, (x, y, larg) in enumerate(H['marcas']): # (two or three spots of the sun that one would know him by: soft, uneven, never round)
+        q = R.pousa(x, y); d = np.linalg.norm(p - q, axis=-1) * (1 + .28 * ruim(3.1, 14 + j)) / larg; m += H['melanina'] * .30 * sst(1.5, .3, d) * (1 + .3 * ruim(1.6, 13))
+    if H['sol'] > .4: # (and the small ones that one only feels)
+        q, _ = R.pontos(np.where(exposto > .75, .0032, .0006) * (1 + couro) * (1 - .8 * R.perto(R.boca, 34)), s + 12); a, i = pintas(R, q, r.uniform(.5, 1.5, len(q)) * 1.25, .1, 4); m += np.clip(a * (1 + .5 * ruim(1.7, 13)), 0, 1.2) * .30 * H['sol'] * r.uniform(.25, 1, max(len(q), 1))[i] * H['melanina']
     if H['sarda'] > 0: # (each freckle its own threshold: more of the gene is more of them, never a grid; and so faint that one feels them)
-        onde = sum(R.perto(q + np.array([-q[0] * .1, 6, 4]), (17, 10, 18)) for q in ma) + R.perto(R.nariz + [0, 14, -5], (9, 12, 12)) + .25 * testa; q, k = R.pontos(np.clip(onde, 0, 1) * .10, s + 21, .5); lim = r.random(len(q)); q = q[lim < H['sarda'] * 1.6]; a, i = pintas(R, q, r.uniform(.35, .85, len(q)), .2); m += a * .42 * r.uniform(.3, 1, max(len(q), 1))[i] * H['melanina']
-    # ---- a mole or two, each person's own
-    q, _ = R.pontos((zona == 0) * (R.z > 0) * .00012, s + 31); q = q[:2]; a, i = pintas(R, q, r.uniform(.8, 1.3, len(q)), .25); m += a * .55
-    # ---- the vessels that broke on the nose and the cheeks
-    if velho > .3: b += vasos(R, sum(R.perto(q + np.array([0, 2, 2]), (11, 9, 14)) for q in ma) + 1.1 * sum(R.perto(a, (5, 6, 6)) for a in R.asa) + .5 * R.perto(R.nariz, 8), int(70 * velho), s + 41) * .85 * velho
-    # ---- the lips: thin skin over blood, nothing brown; paler at the rim, darker where they meet
-    D = dobras(R, lab); D['prega'] *= H['prega']; lin, fundo, fenda = D['lin'], D['fundo'], D['fenda']; riso = ruido(p * np.array([1, .16, .16], F), .85, s + 51); riso2 = ruido(p * np.array([1, .25, .25], F), 2.1, s + 52)
-    bl = (.62 + .52 * H['labio']) * (1 - .30 * fundo + .10 * riso2 + .10 * ruim(6, 53) - .10 * velho); t = D['tinta']; b = b * (1 - t) + t * bl; m = m * (1 - t) + t * H['melanina'] * (.62 + .45 * velho + .55 * fundo); v += t * (.10 + .30 * velho + .10 * fundo)
-    q = (zona == 3) | (zona == 2); u = nd.gaussian_filter((zona == 3).astype(F), 1.2); b = b * (1 - u) + u * .55; m *= 1 - .4 * u; u = nd.gaussian_filter((zona == 2).astype(F), 1.); b = b * (1 - .5 * u) + .5 * u * (.34 + .14 * velho); b *= 1 - NARIZ * nd.gaussian_filter((zona == 4).astype(F), 1.5)   # (the shade within is what darkens it: painted red, it was a wound)
-    # ---- the hair under the skin: the beard's grey bloom and its cut ends, the root of the head's hair
+        onde = sum(R.perto(q + np.array([-q[0] * .1, 6, 4]), (17, 10, 18)) for q in ma) + R.perto(R.nariz + [0, 14, -5], (9, 12, 12)) + .25 * testa; q, k = R.pontos(np.clip(onde, 0, 1) * .10, s + 21, .5); lim = r.random(len(q)); q = q[lim < H['sarda'] * 1.6]; a, i = pintas(R, q, r.uniform(.45, 1.0, len(q)), .05); m += a * .40 * r.uniform(.3, 1, max(len(q), 1))[i] * H['melanina']
+    q, _ = R.pontos((zona == 0) * (R.z > 0) * .00012, s + 31); q = q[:2]; a, i = pintas(R, q, r.uniform(.8, 1.3, len(q)), .25); m += a * .55   # (a mole or two, each person's own)
+    # ---- the vessels that broke on the nose and the cheeks: threads half felt, in a soft flush of their own
+    if velho > .3: f = vasos(R, sum(R.perto(q + np.array([0, 2, 2]), (12, 9, 14)) for q in ma) + 1.1 * sum(R.perto(a, (5, 6, 6)) for a in R.asa) + .5 * R.perto(R.nariz, 8), int(64 * velho), s + 41); b += velho * H['sangue'] * (.80 * f + 1.5 * sua(f, 6))
+    # ---- the lips: thin skin over blood. Their red goes out over the rim — at thirty a hair past the line, at sixty short of it, and it is lost in the lower one's own skin —, and dies before the corners
+    D = dobras(R, lab); D['prega'] *= H['prega']; lin, fundo, fenda = D['lin'], D['fundo'], D['fenda']; riso = ruido(p * np.array([1, .14, .14], F), .85, s + 51); riso2 = ruido(p * np.array([1, .25, .25], F), 2.1, s + 52); dl = sua(R.beira(zona == 1), 1.2) + (.30 + .35 * velho) * ruim(2.6, 54)
+    t = sst(-2.1 + 2.2 * velho, 1.9 + 1.4 * velho, dl) * np.isin(zona, (0, 1)) * D['morre'] * (1 - .50 * velho * sst(-2, -6.5, R.y - np.interp(R.x, R.lin['boca'][:, 0], R.lin['boca'][:, 1]))); bl = (.85 + .46 * H['labio']) * (1 - .16 * fundo + .12 * riso2 + .09 * ruim(6, 53)); ml = H['melanina'] * (.92 - .13 * velho) * (1 + .5 * fundo); b = b * (1 - t) + t * bl; m = m * (1 - t) + t * ml; v = v * (1 - t) + t * (.30 + .32 * velho)
+    q = sua(zona == 3, 1.2); b = b * (1 - q) + q * .70; m *= 1 - .45 * q; q = sua(zona == 2, 1.); b = b * (1 - .6 * q) + .6 * q * (.50 + .10 * velho); m *= 1 - .30 * q; b *= 1 - NARIZ * sua(zona == 4, 1.5)   # (the shade within a nostril is what darkens it: painted red, it was a wound)
+    # ---- the hair under the skin: the beard's grey bloom and its cut ends — full at the chin and the lip, thinning over two fingers into the cheek —, the root of the head's hair
     pl = np.zeros_like(R.x); toco = np.zeros_like(R.x); barba = np.zeros_like(R.x)
     if H['barba'] > 0 and 'barba' in R.lin:
-        reg = R.dentro('barba'); barba = sst(-2, 15, R.beira(reg)) * (1 - sst(.0, .5, nd.gaussian_filter((zona == 1).astype(F), 3))) * (zona != 6) * (zona != 4); alto = sst(y0 + (ybo - y0) * .62, ybo - 2, R.y); barba *= 1 - .75 * sst(ybo - 8, ybo + 22, R.y) * sst(24, 34, np.abs(R.x)); barba *= 1 - .55 * sst(R.queixo[1] - 22, R.queixo[1] - 45, R.y); barba *= np.clip(1 + .30 * ruim(9, 61), 0, 1.3)
-        q, k = R.pontos(np.clip(barba, 0, 1) * .42, s + 62, .75); cinza = r.random(len(q)); a, i = pintas(R, q, r.uniform(.22, .36, len(q)), .1); toco = a * np.where(cinza > .45, 1., .25)[i]; pl += H['barba'] * (.42 * barba + .85 * toco * np.clip(barba * 1.4, 0, 1))
+        reg = R.dentro('barba'); barba = sst(-4, 20, R.beira(reg) + 3 * ruim(8, 63)) * (1 - sst(.0, .5, sua(zona == 1, 3))) * (zona != 6) * (zona != 4); barba *= .58 + .42 * np.clip(R.perto(R.queixo, (24, 20, 30)) + R.perto(R.boca + [0, 14, 2], (26, 9, 20)), 0, 1); barba *= 1 - .75 * sst(ybo - 8, ybo + 22, R.y) * sst(24, 34, np.abs(R.x)); barba *= 1 - .5 * sst(R.queixo[1] - 22, R.queixo[1] - 48, R.y); barba *= np.clip(1 + .28 * ruim(9, 61), 0, 1.3)
+        q, k = R.pontos(np.clip(barba, 0, 1) * .42, s + 62, .75); cinza = r.random(len(q)); a, i = pintas(R, q, r.uniform(.22, .36, len(q)), .1); toco = a * np.where(cinza > .45, 1., .25)[i]; pl += H['barba'] * (.50 * barba + .85 * toco * np.clip(barba * 1.4, 0, 1))
     raiz = sst(-3, 15, R.beira(zona == 5) + 2 * ruim(14, 71)); dens = raiz * (1 - .55 * H['ralo'] * sst(60, 100, R.y))
     q, k = R.pontos(np.clip(dens, 0, 1) * .55, s + 72, .7); a, i = pintas(R, q, r.uniform(.2, .34, max(len(q), 1))[:len(q)], .1); escuro = np.array(H['pelo'], F); risca = np.exp(-((R.x - .0) / 2.2) ** 2) * sst(0, 6, R.beira(zona == 5)) if H['ralo'] == 0 else 0
     sombra = np.clip(dens * (.40 - .16 * H['ralo']) * (1 - .85 * risca) + a * dens * .45, 0, 1.2); m *= 1 - .18 * raiz * (H['ralo'] == 0)
-    C = cor(np.maximum(m, .02), np.maximum(b, .05), np.maximum(v, 0), pl) * np.exp(-(sombra + H['tom'] * D['tom'] * (1 + .25 * ruim(1.6, 75)))[..., None] * escuro)
-    C *= (1 - fenda[..., None] * LINHA) * (1 - D['canto'][..., None] * COVA) * (1 - D['prega'][..., None] * PREGA)   # (where the lips meet no light has come: the middle of a mouth's line is the darkest of a face)
     # ---- the fine relief: what is broader than a pore and finer than the sculpture
-    h = (.03 + .02 * velho) * ruim(3.2, 81) * (1 - lab) * (1 - .6 * couro) + (.012 + .02 * velho) * ruim(1.4, 82) + lab * ((.055 + .05 * velho) * (1 - np.abs(riso)) ** 2 + .05 * riso2 * (1 - fundo)); h -= .05 * toco; hp, sp = colo(R, H); h += hp
-    rel = relevo(R, h)
-    # ---- the matter: the thickness, the oil, the pore, the down
-    oleo = .40 + .30 * testa * (1 - .7 * velho) + .45 * R.perto(R.nariz + [0, 5, -3], (10, 14, 14)) + .18 * R.perto(R.queixo, 12) - .16 * sum(R.perto(q + np.array([(9, -9)[i], -6, -4]), (18, 16, 20)) for i, q in enumerate(ma)) + .14 * sum(R.perto(q + np.array([-q[0] * .1, 9, 3]), (12, 6, 12)) for q in ma) + .10 * couro + .06 * ruim(8, 91) - .12 * pescoco - .10 * orelha - .10 * velho * (1 - testa)
-    oleo += lab * (.30 * (R.y < R.boca[1]) + .06 - .22 * velho) + .5 * nd.gaussian_filter((q3 := (zona == 3)).astype(F), 1.5) + .3 * nd.gaussian_filter((zona == 2).astype(F), 1.2); oleo = np.clip(oleo * (.55 + .45 * H['oleo']), 0, 1)
-    poro = np.clip(.42 + .55 * R.perto(R.nariz, (13, 15, 16)) + .32 * sum(R.perto(q + np.array([-q[0] * .35, 0, 6]), (12, 12, 14)) for q in ma) + .12 * testa + .22 * velho + .10 * R.perto(R.queixo, 13) - .30 * pescoco - .15 * orelha, 0, 1) * (1 - lab) * (1 - nd.gaussian_filter(((zona == 2) | q3).astype(F), 2)) * (1 - .5 * sum(R.perto(a + np.array([0, 0, 2]), (15, 11, 12)) for a in meio).clip(0, 1))
-    velo = np.clip(.45 + .55 * sum(R.perto(q + np.array([(14, -14)[i], -14, -14]), (22, 24, 26)) for i, q in enumerate(ma)), 0, 1) * (1 - lab) * (1 - .75 * barba) * (1 - couro) * (1 - .5 * velho) * (1 - .6 * orelha)
-    ceu = oco(R, D) * sp; e6 = np.where(zona == 6, np.minimum(R.esp, 5.5), R.esp); esp = np.clip(e6 + 9 * lab + 14 * R.ate(zona == 4, 20.) + 9 * nd.gaussian_filter(((zona == 2) | (zona == 3)).astype(F), 2), 0, 20) / 20; K = np.sqrt(np.clip(curvatura(R, 4.5), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .8) * .7, 0, 1)
-    u8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8); T = [np.dstack([np.sqrt(np.clip(C, 0, 1)), rub]), np.dstack([rel[..., 0] * .5 + .5, rel[..., 1] * .5 + .5, K, ceu]), np.dstack([esp, oleo, poro, velo])]; return [u8(t) for t in T], C
+    lombo = np.clip(R.perto(R.nariz + [0, 24, -12], (13, 17, 24)) * 1.5, 0, 1) * (zona == 0) * sst(24, 15, np.abs(R.x)); manso(R, lombo, H['manso']); pele1 = (1 - lab) * (1 - .6 * couro); gordo = np.clip(R.perto(R.nariz, (15, 14, 16)) + .6 * sum(R.perto(q + np.array([-q[0] * .3, 0, 6]), (15, 15, 16)) for q in ma) + .5 * R.perto(R.queixo, 16), 0, 1)
+    h = pele1 * ((.034 + .016 * velho + .010 * gordo) * ruim(3.3, 81) + (.016 + .012 * velho + .008 * gordo) * ruim(1.5, 82) - rugas(R, H, velho)) + lab * ((.060 + .05 * velho) * (1 - np.abs(riso)) ** 2 + .05 * riso2 * (1 - fundo)); h -= .05 * toco; hp, sp = colo(R, H); h += hp; rel = relevo(R, h); vale = vales(R, rel) * (1 - lab) * (zona != 6)
+    C = cor(np.maximum(m, .02), np.maximum(b, .05), np.maximum(v, 0), pl) * np.exp(-(sombra + H['tom'] * D['tom'] * (1 + .25 * ruim(1.6, 75)))[..., None] * escuro)
+    C *= (1 - fenda[..., None] * LINHA) * (1 - D['canto'][..., None] * COVA) * (1 - D['prega'][..., None] * PREGA) * (1 - ((.45 + .22 * velho) * (1 - .62 * pescoco) * vale)[..., None] * VALE)   # (where the lips meet no light has come: the middle of a mouth's line is the darkest of a face; and the bottom of a line is a small dark brown, with red in it)
+    # ---- the matter: the thickness, the oil, the pore, the down, the net, the wet
+    oleo = .22 + .52 * testa * (1 - .30 * velho) * (1 - .5 * sst(30, 55, np.abs(R.x))) + .62 * R.perto(R.nariz + [0, 1, 0], (10, 9, 12)) + .30 * R.perto(R.nariz + [0, 22, -12], (8, 15, 16)) + .34 * R.perto(R.queixo, (13, 11, 14)) + .20 * sum(R.perto(q + np.array([-q[0] * .1, 11, 3]), (13, 7, 13)) for q in ma) - .10 * sum(R.perto(q + np.array([(9, -9)[i], -10, -4]), (18, 17, 22)) for i, q in enumerate(ma)) + .10 * sum(R.perto(a + np.array([0, 7, 3]), (13, 5, 12)) for a in meio) + .22 * couro + .08 * ruim(8, 91) + .05 * ruim(3, 92) - .10 * pescoco
+    oleo = np.clip(oleo * (.55 + .45 * H['oleo'] / .7), 0, 1) * (1 - .8 * barba * (1 - R.perto(R.queixo, 12))); q3 = sua(zona == 3, 1.3); baixo_l = R.y < np.interp(R.x, R.lin['boca'][:, 0], R.lin['boca'][:, 1]); umido = np.clip(lab * (.72 - .42 * velho) * (.62 + .38 * baixo_l) * (.75 + .25 * riso2) + q3 + .40 * sua(zona == 2, 1.1), 0, 1)
+    poro = np.clip(.46 + .62 * R.perto(R.nariz, (13, 16, 16)) + .36 * sum(R.perto(q + np.array([-q[0] * .35, 0, 6]), (13, 13, 15)) for q in ma) + .14 * testa + .20 * velho + .14 * R.perto(R.queixo, 13) - .20 * pescoco - .20 * orelha, 0, 1) * (1 - lab) * (1 - sua((zona == 2) | (zona == 3), 2)) * (1 - .6 * sum(R.perto(a + np.array([0, 0, 2]), (15, 11, 12)) for a in meio).clip(0, 1))
+    rede = np.clip(.10 + .22 * velho + (.42 + .28 * velho) * pescoco + (.35 + .25 * velho) * sum(R.perto(a + np.array([0, 0, 2]), (17, 13, 12)) for a in meio) + (.10 + .15 * velho) * testa - .3 * R.perto(R.nariz, 14), 0, 1) * (1 - lab) * (1 - .7 * orelha)
+    velo = np.clip(.40 + .60 * sum(R.perto(q + np.array([(14, -14)[i], -14, -14]), (22, 24, 26)) for i, q in enumerate(ma)) + .35 * R.perto(R.boca + [0, 12, 0], (24, 7, 14)), 0, 1) * (1 - lab) * (1 - .75 * barba) * (1 - couro) * (1 - .5 * velho) * (1 - .4 * orelha)
+    ceu = oco(R, D) * sp * (1 - .38 * vale * (1 - .6 * pescoco)); fina = np.clip(sua(zona == 6, 2.) + .7 * sum(R.perto(a, (6, 7, 7)) for a in R.asa) * (zona != 4), 0, 1); esp = 20 + (np.where(zona == 6, np.minimum(R.esp, 5.5), np.clip(R.esp, 4.5, 20)) - 20) * fina;   # (an ear, the wing of a nose. A lid is as thin, but it lies on its globe: nothing shines through it)
+    K = np.sqrt(np.clip(curvatura(R, 4.5), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .55) * .55, 0, 1)
+    return camadas(C, rub, rel, K, ceu, esp, oleo, poro, velo, rede, umido, lombo), C
 
 
 # ------------------------------------------------------------------ the arms and the hands ------------------------------------------------------------------
 class Bracos(Rosto):
     """The two arms read from their bakes (bracos.py): the same questions as to a face, and where on a hand a point is — how far to the palm (palma), on a knuckle (no), on a vein (veia), along a finger (ao: 0 its root … 3 its tip)."""
     def __init__(s, pasta, quem):
-        z = np.load(os.path.join(pasta, f'assado-braco-{quem}.npz')); s.quem = quem; s.p = z['lugar'].astype(F); s.n = nrm(z['normal'].astype(F)); s.rel = z['relevo'].astype(F); s.zona = z['zona']; s.dedo = z['dedo']
+        z = np.load(os.path.join(pasta, f'assado-braco-{quem}.npz')); s.quem = quem; s.p = z['lugar'].astype(F); s.n = nrm(z['normal'].astype(F)); s.rel = z['relevo'].astype(F); s.zona = z['zona']; s.dedo = z['dedo']; s.braco = z['braco']
         s.ceu, s.cavo, s.curva, s.esp, s.palma, s.no, s.veia, s.ao = (np.nan_to_num(z[k].astype(F)) for k in ('ceu', 'cavo', 'curva', 'esp', 'palma', 'no', 'veia', 'ao_longo')); s.x, s.y, s.z = s.p[..., 0], s.p[..., 1], s.p[..., 2]
         s.du = np.gradient(s.p, axis=1); s.dv = np.gradient(s.p, axis=0); s.passo = np.clip(.5 * (np.linalg.norm(s.du, axis=-1) + np.linalg.norm(s.dv, axis=-1)), .05, 2.5)
-        L = json.load(open(os.path.join(pasta, f'linhas-braco-{quem}.json'))); mm = lambda q: (np.asarray(q, F) - [0, 1.7, 0]) * 1000; qual = z['braco']; s.dentro_da_manga = np.zeros_like(s.x)
+        L = s.L = json.load(open(os.path.join(pasta, f'linhas-braco-{quem}.json'))); mm = lambda q: (np.asarray(q, F) - [0, 1.7, 0]) * 1000; s.dentro_da_manga = np.zeros_like(s.x)
         for i, k in enumerate('de'):   # (how far up from the elbow, along the upper arm: what the sleeve hides from the sun)
-            o, c = mm(L[k]['juntas']['ombro']), mm(L[k]['juntas']['cotovelo']); u = (o - c) / np.linalg.norm(o - c); s.dentro_da_manga[qual == i] = ((s.p - c) @ u)[qual == i]
+            o, c = mm(L[k]['juntas']['ombro']), mm(L[k]['juntas']['cotovelo']); u = (o - c) / np.linalg.norm(o - c); s.dentro_da_manga[s.braco == i] = ((s.p - c) @ u)[s.braco == i]
 
 
-def pinta_bracos(R, H):
-    """The same three pictures as a face has, by the same pigments: one person, one skin. The hands and the forearms have had more of the sun, the arm in the sleeve less; the palm has little melanin and more blood; the blood shows at the
-    knuckles and at the ends of the fingers, and through the back of the hand the veins."""
-    s = H['semente'] + 400; velho = sst(35, 70, H['idade']); p, zona = R.p, R.zona; r = np.random.default_rng(s); ruim = lambda e, k: ruido(p, e, s + k); sua = lambda a, k=1.2: nd.gaussian_filter(a.astype(F), k)
-    unha, lua = sua(zona == 8, .8), sua(zona == 9, .8); un = np.clip(unha + lua, 0, 1); mao = np.clip(sua(zona >= 8, 6), 0, 1); palma = R.palma * mao; no = sua(R.no, 1.5); veia = sua(R.veia, 1.); ponta = sst(2.0, 2.9, R.ao) * mao; fora = 1 - sst(20, 75, R.dentro_da_manga)
-    b = 1 + (.34 + .10 * velho) * no * (1 - palma) + .42 * ponta + .30 * palma + .45 * R.cavo * (1 - un) + .16 * sst(-60, 10, R.dentro_da_manga) * sst(60, 10, R.dentro_da_manga) * .5 + .10 * ruim(17, 1) + (.09 + .03 * velho) * ruim(6, 2) + (.05 + .03 * velho) * ruim(2.3, 3)
-    b *= H['sangue']; v = (.20 + .16 * velho) * veia * (1 - palma) + .05 * mao * (1 - palma) + .03 * ruim(9, 5).clip(0)
-    cima = np.clip(R.n[..., 1] * .6 + .5, 0, 1); m = np.ones_like(R.x) + H['sol'] * (.42 * fora * (.55 + .45 * cima) * (1 - .8 * palma) + .10 * no) - (.30 + .25 * H['sol']) * palma + (.05 + .05 * velho) * ruim(24, 6) + (.04 + .06 * velho) * ruim(7, 7) + .03 * ruim(2.6, 8); m *= H['melanina']
-    if H['sol'] > .4: # (the spots of the sun, on the back of an old hand and up the forearm)
-        onde = fora * (1 - palma) * (1 - un) * (.35 + .65 * mao) * cima
-        for dens, r0, r1, forca, sm in ((.0022, 1.2, 3.4, .50, 11), (.008, .5, 1.3, .42, 12)):
-            q, _ = R.pontos(onde * dens, s + sm); a, i = pintas(R, q, r.uniform(r0, r1, len(q)) * 1.25, .2, 4); m += np.clip(a * (1 + .55 * ruim(1.7, 13)), 0, 1.2) * forca * H['sol'] * r.uniform(.25, 1, max(len(q), 1))[i] * H['melanina']
-    b = b * (1 - un) + un * (.62 - .10 * velho) * (1 - .55 * lua); m = m * (1 - .85 * un); v = v * (1 - un) + un * .03   # (a nail: a clear plate over blood, paler at its moon)
-    C = cor(np.maximum(m, .02), np.maximum(b, .05), np.maximum(v, 0), np.zeros_like(R.x)) * (1 - un * (.03 + .05 * velho))[..., None]
-    h = ((.03 + .03 * velho) * ruim(3.2, 81) + (.012 + .02 * velho) * ruim(1.4, 82)) * (1 - un) + .10 * veia * (1 - palma); rel = relevo(R, h)
-    oleo = np.clip(.30 + .10 * palma + .10 * no - .12 * velho * (1 - palma) + .06 * ruim(8, 91) + un * (.45 - .10 * velho), 0, 1) * (.55 + .45 * H['oleo']); poro = np.clip(.40 + .22 * velho - .20 * palma, 0, 1) * (1 - un); velo = np.clip(.55 * fora * (1 - palma) * (1 - .8 * mao) * (1 - .4 * velho), 0, 1)
-    ceu = np.clip(R.ceu * (1 - .45 * R.cavo), 0, 1); esp = np.clip(R.esp + 6 * un, 0, 20) / 20; K = np.sqrt(np.clip(curvatura(R, 3.), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .8) * .7, 0, 1) * mao
-    u8 = lambda a: np.clip(np.round(a * 255), 0, 255).astype(np.uint8); T = [np.dstack([np.sqrt(np.clip(C, 0, 1)), rub]), np.dstack([rel[..., 0] * .5 + .5, rel[..., 1] * .5 + .5, K, ceu]), np.dstack([esp, oleo, poro, velo])]; return [u8(t) for t in T], C
+def aperto(R, quem, pasta):
+    """How far each point of this arm is from the other's hand (mm), as mao.LUGAR sets the two side by side: a skin that is held goes white round the fingers and a hair redder beside them."""
+    import mao; f = os.path.join(pasta, f'assado-braco-{PAR[quem]}.npz'); nome = dict(pai='um', filha='dois')
+    if not os.path.exists(f): return np.full(R.x.shape, 99., F)
+    z = np.load(f); m = (z['zona'] >= 8); q = z['lugar'].astype(F)[m][::3]; gira = lambda P, a: np.stack([P[..., 0] * np.cos(a) + P[..., 2] * np.sin(a), P[..., 1], P[..., 2] * np.cos(a) - P[..., 0] * np.sin(a)], -1); (x0, a0), (x1, a1) = mao.LUGAR[nome[quem]], mao.LUGAR[nome[PAR[quem]]]
+    q = gira(gira(q, a1) + np.array([x1 - x0, 0, 0], F), -a0); d, _ = cKDTree(q).query(R.p.reshape(-1, 3), distance_upper_bound=26., workers=2); return np.where(np.isfinite(d), d, 99.).reshape(R.x.shape).astype(F)
 
 
-# ------------------------------------------------------------------ the pore: one small picture for everybody, that repeats ------------------------------------------------------------------
+def unhas(R):
+    """Where a point lies on its nail: along it from the root to the tip (0 … 1, past 1 the free edge) and across it (mm); and which finger's."""
+    ao, tr, qual = np.full(R.x.shape, -9., F), np.zeros_like(R.x), np.full(R.x.shape, -1)
+    for i, k in enumerate('de'):
+        for u in R.L[k]['unhas']:
+            c, n, a = np.array(u['c'], F) * 1000 - [0, 1700, 0], np.array(u['n'], F), np.array(u['ao'], F); d = R.p - c; m = (np.linalg.norm(d, axis=-1) < 13) & (R.braco == i) & np.isin(R.zona, (0, 8, 9, 11, 12)) & (R.n @ n > .2); s = (d @ a) * 1000 / 1000
+            ao[m] = ((s + u['da_raiz'] * 1000) / ((u['da_raiz'] + u['da_ponta']) * 1000))[m]; tr[m] = (d @ np.cross(n, a))[m]; qual[m] = u['dedo'] + 10 * i
+    return ao, tr, qual
+
+
+def pinta_bracos(R, H, pasta='', quem=''):
+    """The same pictures as a head has, by the same pigments: one person, one skin. The hands and the forearms have had more of the sun, the arm in the sleeve less; the palm has little melanin and more blood; the blood shows at the knuckles and at the ends of the
+    fingers, and through the back of the hand the veins, more felt than seen."""
+    s = H['semente'] + 400; velho = sst(35, 70, H['idade']); p, zona = R.p, R.zona; r = np.random.default_rng(s); ruim = lambda e, k: ruido(p, e, s + k); sua = lambda a, k=1.2: nd.gaussian_filter(np.asarray(a, F), k)
+    lua, unha = sua(zona == 9, .8), sua(zona == 8, .8); un = np.clip(unha + lua, 0, 1); mao_ = np.clip(sua(zona >= 8, 6), 0, 1); palma = sst(.15, .85, R.palma) * mao_; dorso = mao_ * (1 - palma); no = sua(R.no, 4.); veia = sua(R.veia, 1.6); ponta = sst(1.9, 2.9, R.ao) * mao_; fora = 1 - sst(18, 62, R.dentro_da_manga + 5 * ruim(15, 40)); cot = sst(-55, 6, R.dentro_da_manga) * sst(52, 8, R.dentro_da_manga)
+    # ---- the blood
+    b = (.60 + .06 * velho) * (1 - palma) + 1.32 * palma + (.72 + .10 * velho) * no * (1 - palma) + (.62 - .22 * velho) * ponta * (1 - .4 * palma) + .22 * cot + .35 * sst(.02, .2, R.cavo) * (1 - un)
+    b *= 1 + .11 * ruim(17, 1) + (.08 + .02 * velho) * ruim(6, 2) + (.06 + .05 * velho) * ruim(2.3, 3); v = (.05 + .08 * velho) * veia * (1 - palma) + .04 * dorso * (1 - no)
+    d = aperto(R, quem, pasta) if quem else np.full(R.x.shape, 99., F); b *= 1 - .50 * sst(5.5, 1., d) + .30 * np.exp(-((d - 11) / 4.5) ** 2); b *= H['sangue']   # (she is really holding him)
+    # ---- the melanin
+    cima = np.clip(R.n[..., 1] * .6 + .5, 0, 1); m = 1.02 + (.10 + .38 * H['sol']) * fora * (.55 + .45 * cima) + .10 * dorso; m = m * (1 - palma) + palma * (.68 - .06 * velho); m += .14 * H['sol'] * no * (1 - palma) - .10 * ponta * (1 - palma); m *= 1 + (.05 + .04 * velho) * ruim(24, 6) + (.04 + .02 * velho) * ruim(7, 7) + (.03 + .03 * velho) * ruim(2.6, 8); m *= H['melanina']
+    if H['sol'] > .4: # (the spots of the sun, on the back of an old hand and up the forearm: a few that one sees, more that one feels)
+        onde = fora * (1 - palma) * (1 - un) * (.30 + .70 * mao_) * cima
+        for dens, r0, r1, forca, sm in ((.0013, 1.4, 3.1, .46, 11), (.006, .5, 1.3, .34, 12)): q, _ = R.pontos(onde * dens, s + sm); a, i = pintas(R, q, r.uniform(r0, r1, len(q)) * 1.25, .1, 4); m += np.clip(a * (1 + .55 * ruim(1.7, 13)), 0, 1.2) * forca * H['sol'] * r.uniform(.3, 1, max(len(q), 1))[i] * H['melanina']
+    # ---- the nails: a clear plate over blood, paler at its moon and past the flesh of the finger; an old one is yellow and ridged
+    ao, tr, qual = unhas(R); livre = sst(.86, .95, ao + .03 * np.abs(tr) / 3) * un; bn, mn, vn = (.60 - .36 * velho), (.42 + .62 * velho) * H['melanina'], .05 + .05 * velho; bn = bn * (1 - .66 * lua) * (1 - .72 * livre) * (1 + .10 * ruim(2.5, 45)); mn = mn * (1 - .45 * lua) * (1 + .30 * velho * livre) * (1 + .22 * velho * ruido(np.dstack([tr / .8, ao * .5 + qual * 3., 0 * ao]), 1., s + 47)); b = b * (1 - un) + un * bn; m = m * (1 - un) + un * mn; v = v * (1 - un) + un * (vn + .05 * lua)
+    cut = sst(1.5, .2, np.abs(R.beira(un > .5))) * (un < .6) * dorso
+    # ---- the relief: the unevenness, the veins, the lines of the joints, the ridges of an old nail; the cut
+    h = ((.036 + .035 * velho) * ruim(3.3, 81) + (.016 + .024 * velho) * ruim(1.5, 82)) * (1 - un) + (.08 + .16 * velho) * veia * (1 - palma) - .10 * cut; w = ruido(np.dstack([tr / .75, ao * .8 + qual * 3., 0 * ao]), 1., s + 46); h += un * ((.004 + .046 * velho) * w - .05 * livre)
+    marca = np.zeros_like(R.x)
+    if H['corte']: # (a pruning knife, thirty years ago, across the root of the thumb of the hand that held the vine)
+        k = H['corte']; J = (np.array(R.L[k]['juntas']['dedos'][0], F) - [0, 1.7, 0]) * 1000; M = {a: np.array(c, F) for a, c in R.L[k]['mao'].items()}; e = nrm(J[2] - J[1]); f = nrm(M['para_as_costas'] + .55 * M['para_o_polegar']); f = nrm(f - e * (f @ e)); g = np.cross(e, f); c = J[1] + .34 * (J[2] - J[1]); q = p - c; u, w = q @ g + 1.2, q @ e - .34 * (q @ g) + .02 * (q @ g) ** 2; m0 = (R.braco == 'de'.index(k)) & (R.n @ f > -.1) & (np.linalg.norm(q, axis=-1) < 24)
+        larg = .75 * sst(11.5, 5, np.abs(u)) + .12; marca = np.exp(-(w / larg) ** 2) * sst(12, 9.5, np.abs(u)) * m0; h -= .11 * marca; h += .07 * np.exp(-((np.abs(w) - 1.5) / .55) ** 2) * sst(12, 8, np.abs(u)) * m0
+    b = b * (1 - .72 * marca); m = m * (1 - .62 * marca); rel = relevo(R, h); vale = vales(R, rel) * (1 - un)
+    C = cor(np.maximum(m, .02), np.maximum(b, .05), np.maximum(v, 0), np.zeros_like(R.x)) * (1 - (.6 + .4 * velho) * vale[..., None] * VALE) * (1 - (.30 + .30 * velho) * cut[..., None] * VALE)
+    # ---- the matter. The pads of a thumb and a first finger that have spun wool since childhood are polished
+    dedo = R.dedo; fia = (np.isin(dedo, (1, 2)) * ponta * palma) * (1 - velho) * (R.braco == 0); oleo = np.clip(.26 + .10 * palma + .06 * no - .16 * velho * (1 - palma) + .10 * veia + .08 * ruim(8, 91) + .05 * ruim(3, 92) + .45 * fia + .30 * marca, 0, 1) * (.55 + .45 * H['oleo'] / .7) * (1 - un) + un * (.85 - .35 * velho)
+    poro = np.clip(.40 + .22 * velho - .28 * palma + (.10 + .20 * velho) * (1 - mao_), 0, 1) * (1 - un) * (1 - marca); rede = np.clip(.45 + .30 * velho + .25 * dorso + .25 * no - .35 * palma - .4 * fia, 0, 1) * (1 - un) * (1 - .9 * marca); umido = un * (.66 - .40 * velho) * (1 - .3 * livre) + .35 * fia; velo = np.clip((.60 + .35 * velho) * fora * (1 - palma) * (1 - .75 * mao_), 0, 1)
+    ceu = np.clip(R.ceu * (1 - .45 * R.cavo) * (1 - .40 * vale) * (1 - .30 * cut), 0, 1); K = np.sqrt(np.clip(curvatura(R, 3.), 0, .5) / .5); rub = np.clip((b / H['sangue'] - .55) * .55, 0, 1) * mao_
+    return camadas(C, rub, rel, K, ceu, R.esp + 6 * un, oleo, poro, velo, rede, umido), C
+
+
+# ------------------------------------------------------------------ the grain: two small pictures for everybody, that repeat ------------------------------------------------------------------
+def tijolo(h, mm, fundo, var):
+    """A height that repeats, as a picture: x, y the relief; z how deep; w a slow unevenness."""
+    gx, gy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * mm), (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * mm); N = nrm(np.dstack([-gx, -gy, np.ones_like(h)])); return np.clip(np.round(np.dstack([N[..., 0] * .5 + .5, N[..., 1] * .5 + .5, np.clip(-h / fundo, 0, 1), var]) * 255), 0, 255).astype(np.uint8)
+
+
+def espalha(r, n, d, w):
+    """Darts on a torus w wide: n of them, none nearer than d to another."""
+    q = np.zeros((0, 2))
+    for _ in range(40):
+        q2 = np.vstack([q, r.uniform(0, w, (n, 2))]); t = cKDTree(q2, boxsize=w); mau = {max(a, b) for a, b in t.query_pairs(d)}; q = np.delete(q2, sorted(mau), 0)
+        if len(q) >= n: break
+    return q[:n]
+
+
 def poro(lado=512, semente=7):
-    """47 mm of skin, a tile: the pores (pits of every size, never in rows) in the net of fine lines that joins them. x, y the relief; z how deep; w a slow unevenness."""
-    r = np.random.default_rng(semente); mm = 47. / lado; w = 47.
-    def espalha(n, d): # (darts on a torus)
-        q = np.zeros((0, 2)); 
-        for _ in range(40):
-            c = r.uniform(0, w, (n, 2)); q2 = np.vstack([q, c]); t = cKDTree(q2, boxsize=w); mau = {max(a, b) for a, b in t.query_pairs(d)}; q = np.delete(q2, sorted(mau), 0)
-            if len(q) >= n: break
-        return q[:n]
-    Y, X = np.mgrid[0:lado, 0:lado]; g = np.stack([X, Y], -1).reshape(-1, 2) * mm + mm / 2; h = np.zeros(lado * lado)
-    q = espalha(1500, .78); rr = r.gamma(6, .032, len(q)) + .05; f = r.uniform(.35, 1, len(q)); d, i = cKDTree(q, boxsize=w).query(g, k=2); h -= .075 * f[i[:, 0]] * np.exp(-(d[:, 0] / (rr[i[:, 0]] * 1.15)) ** 2)
-    linhas = 0
-    for n, dd, a in ((2600, .55, .022), (9000, .28, .012)): q2 = espalha(n, dd); d2, _ = cKDTree(q2, boxsize=w).query(g, k=2); linhas = linhas - a * np.exp(-((d2[:, 1] - d2[:, 0]) / (dd * .22)) ** 2)
-    h = (h + linhas).reshape(lado, lado); B = lambda a, s: nd.gaussian_filter(a, s, mode='wrap'); h = B(h, .55); f = B(r.normal(size=(lado, lado)), 9); f /= np.abs(f).max(); f2 = B(r.normal(size=(lado, lado)), 3); f2 /= np.abs(f2).max(); h += .012 * f2
-    gx, gy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * mm), (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * mm); N = nrm(np.dstack([-gx, -gy, np.ones_like(h)])); fundo = np.clip(-h / .09, 0, 1)
-    return np.clip(np.round(np.dstack([N[..., 0] * .5 + .5, N[..., 1] * .5 + .5, fundo, f * .35 + f2 * .3 + .5]) * 255), 0, 255).astype(np.uint8)
+    """47 mm of a cheek: the pores (pits of every size, never in rows) in the net of fine lines that joins them."""
+    r = np.random.default_rng(semente); w = 47.; mm = w / lado; Y, X = np.mgrid[0:lado, 0:lado]; g = np.stack([X, Y], -1).reshape(-1, 2) * mm + mm / 2; B = lambda a, s: nd.gaussian_filter(a, s, mode='wrap')
+    q = espalha(r, 1500, .78, w); rr = r.gamma(6, .032, len(q)) + .05; f = r.uniform(.35, 1, len(q)); d, i = cKDTree(q, boxsize=w).query(g, k=2); h = -.075 * f[i[:, 0]] * np.exp(-(d[:, 0] / (rr[i[:, 0]] * 1.15)) ** 2)
+    for n, dd, a in ((2600, .55, .022), (9000, .28, .012)): q2 = espalha(r, n, dd, w); d2, _ = cKDTree(q2, boxsize=w).query(g, k=2); h = h - a * np.exp(-((d2[:, 1] - d2[:, 0]) / (dd * .22)) ** 2)
+    f = B(r.normal(size=(lado, lado)), 9); f /= np.abs(f).max(); f2 = B(r.normal(size=(lado, lado)), 3); f2 /= np.abs(f2).max(); h = B(h.reshape(lado, lado), .55) + .012 * f2; return tijolo(h, mm, .09, f * .35 + f2 * .3 + .5)
+
+
+def rede(lado=512, semente=11):
+    """47 mm of the back of a hand, or of a neck: the net of lines the skin folds along — small fields longer one way than the other, each line of its own depth and many of them hardly there (all as deep, they were the crackle of a glaze) —, and over
+    it a few long ones that cross it aslant."""
+    r = np.random.default_rng(semente); w = 47.; mm = w / lado; Y, X = np.mgrid[0:lado, 0:lado]; B = lambda s: (lambda f: f / f.std())(nd.gaussian_filter(r.normal(size=(lado, lado)), s / mm, mode='wrap')); h = np.zeros((lado, lado)); torto = [B(1.1) * .16 + B(3.) * .35 for _ in (0, 1)]
+    for n, dd, a, larg, longe in ((560, 1.25, .050, .12, 1.7), (2100, .66, .022, .15, 1.4), (6200, .38, .008, .20, 1.)):
+        q2 = espalha(r, n, dd, w) / (longe, 1); g = np.stack([(X * mm + torto[0]) % w / longe, (Y * mm + torto[1]) % w], -1).reshape(-1, 2); d, i = cKDTree(q2 % (w / longe, w), boxsize=(w / longe, w)).query(g, k=2); u, v = np.sort(i, 1).T; seu = np.modf(np.sin(u * 12.9898 + v * 78.233) * 43758.5453)[0] % 1; e = d[:, 1] - d[:, 0]
+        h -= (a * (.10 + 1.0 * seu ** 1.5) * np.exp(-(e / (dd * larg)) ** 2) - .22 * a * np.minimum(e / dd, 1)).reshape(lado, lado) * np.clip(.8 + .3 * B(4.), .2, 1.4)
+    for kx, ky in ((14, 9), (13, -10)):   # (so many times across and up the picture, so that it closes upon itself)
+        f = kx * X / lado + ky * Y / lado + .55 * B(3.) + .14 * B(1.); d = np.abs(f - np.round(f)) * w / np.hypot(kx, ky); h -= .030 * np.exp(-(d / .17) ** 2) * np.clip(.20 + .5 * B(2.2), 0, 1.2)
+    f, f2 = B(4.), B(1.); h = nd.gaussian_filter(h, .6, mode='wrap') + .004 * f2; return tijolo(h - np.percentile(h, 85), mm, .08, np.clip(f * .11 + f2 * .09 + .5, 0, 1))
 
 
 # (a picture of four channels goes as two of three, whole and without loss: a browser spoils the colour under a clear alpha)
@@ -298,17 +393,17 @@ def escreve(arq, nome, d): open(arq + '.t', 'w').write(f'window.__GP.pacote({jso
 def faz(assados, saida, quem, ver=False, so=''):
     sr = lambda c: np.round(255 * np.where(c < .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)).astype(int)
     def poe(nome, chave, T, C):
-        A = np.concatenate(T, -1); escreve(os.path.join(saida, f'{nome}-{quem}.js'), f'{chave}:{quem}', dict(lado=LADO, f=[rgb(A[..., i:i + 3].copy()) for i in range(0, 12, 3)]))
+        A = np.concatenate(T, -1); escreve(os.path.join(saida, f'{nome}-{quem}.js'), f'{chave}:{quem}', dict(lado=LADO, f=[rgb(A[..., i:i + 3].copy()) for i in range(0, 15, 3)]))
         if ver: c = lambda a: np.dstack([a] * 3); Image.fromarray(np.vstack([np.hstack([np.clip(sr(C), 0, 255).astype(np.uint8), np.dstack([T[1][..., :2], np.full_like(T[1][..., 0], 255)])]), np.hstack([T[2][..., :3], c(T[1][..., 2])])])).save(os.path.join(saida, f'ver-{nome}-{quem}.png'))
     if so != 'bracos':
         t = time.time(); R = Rosto(assados, quem); T, C = pinta(R, GENTE[quem]); poe('pele-fig', 'pelefig', T, C); q = R.zona == 0
         print(f'{quem}: {time.time() - t:.0f} s; a pele quieta', sr(C[q].mean(0)), 'a maçã', sr(C[np.unravel_index(np.argmin(((R.p - R.pousa(43, -32)) ** 2).sum(-1)), q.shape)]), 'o lábio', sr(C[R.zona == 1].mean(0)), flush=True)
     if not os.path.exists(os.path.join(assados, f'assado-braco-{quem}.npz')): return   # (a table with no arms yet)
-    t = time.time(); R = Bracos(assados, quem); T, C = pinta_bracos(R, GENTE[quem]); poe('pele-fig-braco', 'pelefigbraco', T, C); z = R.zona
+    t = time.time(); R = Bracos(assados, quem); T, C = pinta_bracos(R, GENTE[quem], assados, quem); poe('pele-fig-braco', 'pelefigbraco', T, C); z = R.zona
     print(f'{quem}, os braços: {time.time() - t:.0f} s; o antebraço', sr(C[(z == 0) & (R.dentro_da_manga < 0)].mean(0)), 'as costas da mão', sr(C[z == 11].mean(0)), 'a palma', sr(C[z == 10].mean(0)), 'a unha', sr(C[z == 8].mean(0)), flush=True)
 
 
 if __name__ == '__main__':
     A, S, *Q = sys.argv[1:]; os.makedirs(S, exist_ok=True); ver, so = 'ver' in Q, 'bracos' if 'bracos' in Q else ''; Q = [q for q in Q if q in GENTE] or list(GENTE)
-    if not os.path.exists(os.path.join(S, 'pele-poro.js')) or 'poro' in sys.argv: P = poro(); escreve(os.path.join(S, 'pele-poro.js'), 'peleporo', dict(lado=P.shape[0], f=[rgb(P[..., :3].copy()), rgb(np.dstack([P[..., 3]] * 3))]))
+    if not os.path.exists(os.path.join(S, 'pele-poro.js')) or 'poro' in sys.argv: P, N = ([rgb(q[..., :3].copy()), rgb(np.dstack([q[..., 3]] * 3))] for q in (poro(), rede())); escreve(os.path.join(S, 'pele-poro.js'), 'peleporo', dict(lado=512, f=P, r=N))
     for q in Q: faz(A, S, q, ver, so)
