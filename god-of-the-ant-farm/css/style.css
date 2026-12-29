@@ -441,7 +441,7 @@ body.has-minimap #chronicle { max-height: calc(100vh - 300px); }
 .ab-sala b { position: absolute; left: 50%; bottom: calc(var(--ab-base) + var(--ab-faixa) * .34); transform: translateX(-50%); z-index: 2; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: var(--ab-n); line-height: 1.2; letter-spacing: .12em; white-space: nowrap; color: #ffe9ba; text-shadow: 0 0 10px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .9); opacity: 0; transition: opacity .4s; pointer-events: none; }
 .ab-sala b::after { content: ''; position: absolute; left: -6%; right: -4%; bottom: -5px; height: 1px; background: linear-gradient(90deg, transparent, #f0c469, transparent); }
 .ab-sala b::before { content: ''; position: absolute; z-index: -1; inset: -.9em -1.5em -1em; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(10, 7, 4, .66), rgba(10, 7, 4, .4) 48%, transparent); }
-.ab-sala.aberta b { opacity: 1 !important; }
+.ab-sala.aberta b { opacity: 1; }
 .ab-sala:focus-visible::after { content: ''; position: absolute; inset: 5px; z-index: 3; border: 2px solid rgba(255, 217, 138, .9); pointer-events: none; }
 /* one hall at a time: the six one over the other, the next one's window coming in over the one of now with its dark joint, what it shows already
    standing in its place */
@@ -489,15 +489,14 @@ body.has-minimap #chronicle { max-height: calc(100vh - 300px); }
   #menu, #abertura { --ab-b: 112px; --ab-fr: calc(var(--ab-f) * 2.84); }
   .ab-frase { max-width: 24em; line-height: 1.42; text-wrap: balance; }
   .ab-menu { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 54px; gap: 4px 8px; width: min(100%, 420px); justify-items: center; align-items: start; }
-  .ab-menu .ab-era { display: none; }
 }
 /* (the narrowest phones: the longest of the four doors is wider than half the screen) */
 @media (max-aspect-ratio: 1/1) and (max-width: 345px) { .ab-menu { gap: 4px 0; } .ab-menu button { padding-left: 4px; padding-right: 4px; letter-spacing: .02em; font-size: 14px; } }
-@media (max-aspect-ratio: 1/1) and (max-width: 299.98px) { .ab-menu button { font-size: 13px; letter-spacing: 0; } }
+@media (max-aspect-ratio: 1/1) and (max-width: 299.98px) { .ab-menu { grid-template-columns: auto auto; justify-content: space-between; } .ab-menu button { padding-left: 1px; padding-right: 1px; font-size: 13px; letter-spacing: 0; } .ab-menu button small { letter-spacing: -.02em; } }
 /* (narrow slats: «Primeiras cidades» in two lines, under its throne; on the small phones lying down, the names and the four doors closer, all in one row) */
 @media (max-width: 1100px) and (min-aspect-ratio: 1/1) { .ab-sala:last-child b { width: min-content; white-space: normal; text-align: center; line-height: 1.1; } }
 @media (max-width: 720px) and (min-aspect-ratio: 1/1) { .ab-menu { gap: 0; } .ab-menu button { padding-left: 7px; padding-right: 7px; letter-spacing: .03em; font-size: 14px; } .ab-sala b { font-size: 13px; letter-spacing: .05em; } }
-@media (max-width: 520px) and (min-aspect-ratio: 1/1) { .ab-menu button { padding-left: 3px; padding-right: 3px; letter-spacing: 0; font-size: 13px; } }
+@media (max-width: 520px) and (min-aspect-ratio: 1/1) { .ab-menu button { padding-left: 1px; padding-right: 1px; letter-spacing: 0; font-size: 13px; } }
 
 /* ---------------- modal ---------------- */
 #modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(8, 8, 14, .55); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(3px); animation: fadeIn .2s ease; }

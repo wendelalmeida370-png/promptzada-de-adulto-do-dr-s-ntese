@@ -26,7 +26,7 @@
   const cria = (t, c, pai) => { const e = document.createElement(t); e.className = c; if (pai) pai.appendChild(e); return e; };
   const quer = q => (typeof window.matchMedia === 'function' ? window.matchMedia(q) : { matches: false }), ouve = (m, f) => { if (m.addEventListener) m.addEventListener('change', f); };
   const agoraMs = () => performance.now();
-  // which set of pictures (the same words as in the head of index.html, which asks for the first one), and whether the screen shows the slats or one hall at a time
+  // which set of pictures (the same words as in index.html, which asks for the first one), and whether the screen shows the slats or one hall at a time
   const PEQUENA = quer('(max-width: 599.98px), (max-height: 599.98px)'), EMPE = quer('(max-aspect-ratio: 1/1)'), QUIETO = quer('(prefers-reduced-motion: reduce)');
   const conjunto = Ab.conjunto = PEQUENA.matches ? 'alta' : 'larga'; let uma = EMPE.matches, quieto = QUIETO.matches;
   // (on: it is before the eye; cobre: over a world that is still on its way)
@@ -58,12 +58,20 @@
     for (const par of [0, 1]) { const l = cria('i', 'ab-lume', olho); l.style.background = c ? lume(c.fogo, par) : 'none'; f.lumes.push(l); }
     f.luz = cria('span', 'ab-dia', olho); f.dia = figura(f.luz); const tom = cria('i', 'ab-tom', f.luz); if (c && c.veu) tom.style.backgroundImage = `url(${c.veu})`; cria('i', 'ab-frio', f.luz); figs[i] = f;
   }
-  // (the first picture is on its way since the page's head, a preload: an <img> that took it up while it comes would make the page's load wait for it — it is
-  // taken up when it is here, or once the page has loaded without it)
-  const PRE = [...document.querySelectorAll('link[rel="preload"][as="image"]')];
+  // (two may be on their way since before this file: the first hall's, which stands in the page itself, and in its head, a preload, the one of the people whose turn it is. An <img>
+  // that took one up while it comes would make the page's load wait for it — it is taken up when it is here, or once the page has loaded without it)
+  const PAGINA = $('#ab-primeira img'), PRE = [...document.querySelectorAll('link[rel="preload"][as="image"]')].map(l => [l, l.getAttribute('href')]); if (PAGINA) PRE.push([PAGINA, Ab.figura(POVOS[0], 'noite')]);
   function poeSrc(im, src) {
-    const l = PRE.find(l => l.getAttribute('href') === src); let foi = false; const vai = () => { if (!foi) { foi = true; im.src = src; } };
-    if (!l || l.dataset.v || document.readyState === 'complete' || performance.getEntriesByName(l.href).length) { vai(); return; } l.addEventListener('load', vai); l.addEventListener('error', vai); window.addEventListener('load', vai);
+    const [l] = PRE.find(x => x[1] === src) || []; let foi = false; const vai = () => { if (!foi) { foi = true; im.src = src; } };
+    if (!l || document.readyState === 'complete' || l.dataset.v || l.complete || (l.href && performance.getEntriesByName(l.href).length)) { vai(); return; } l.addEventListener('load', vai); l.addEventListener('error', vai); window.addEventListener('load', vai);
+  }
+  // (the one in the page does hold the load: PACIENCIA, and it is let go, to be asked for again by its hall. And with it here, the hall whose turn it is may still be on its way —
+  // a browser that knows no haste, a picture that hangs —: a moment more, and the first hall is the one that is seen, and the round goes on from it)
+  const PACIENCIA = 6000, MOMENTO = 900;
+  function primeira() {
+    const l = PAGINA; if (!l || !l.closest) return; const acode = () => setTimeout(() => { if (!uma || !agora || vem || Ab.vai || figs[agora].noite.classList.contains('veio')) return; agora = 0; poeUma(); const j = fila.findIndex(x => x[0] === figs[0].noite); if (j >= 0) vem1(fila.splice(j, 1)[0]); }, MOMENTO);
+    if (l.complete) acode(); else l.addEventListener('load', acode);
+    setTimeout(() => { const veio = l.complete, e = l.closest('picture'); e.querySelectorAll('source, img').forEach(x => { x.removeAttribute('srcset'); x.removeAttribute('src'); }); e.remove(); if (!veio) setTimeout(() => l.dispatchEvent(new Event('error')), 200); }, PACIENCIA); // (200: asked for again in the same breath, it is the same request that goes on, and goes on holding)
   }
   // (the first of them all is lit at once, the others slower; and the clock of the day waits for the first day there is to show — or for the news that there is none)
   let algum = false, temDia = false;
@@ -136,7 +144,13 @@
 
   // ------------------------------ the hand and the keys ------------------------------
   let aberta = -1, dedo = null, mudo = -1e9, dedos = false; // (mudo: when a slide of the finger ended — it is no touch on the hall it ends on; dedos: the hand of now is a finger)
-  function abre(k) { if (Ab.vai || uma) k = -1; aberta = k; raiz.classList.toggle('mao', k >= 0); SALAS.forEach((e, j) => e.classList.toggle('aberta', j === k)); }
+  function abre(k) { if (Ab.vai || uma) k = -1; aberta = k; raiz.classList.toggle('mao', k >= 0); SALAS.forEach((e, j) => { voz(figs[j], k < 0 ? null : +(j === k)); e.classList.toggle('aberta', j === k); }); }
+  // (one name at a time: with a hand over a slat, its own is lit and the wave says no other — two were, and the longest did not fit in a slat made narrow. From what is seen to
+  // 1, to 0, or back to the wave's own, null, softly: a name the wave is animating takes no transition from the page)
+  function voz(f, alvo) {
+    if (!f || quieto || !f.nome.animate || alvo === (f.alvo === undefined ? null : f.alvo)) return; const ve = () => +getComputedStyle(f.nome).opacity || 0, o = ve(); if (f.voz) f.voz.cancel();
+    f.alvo = alvo; f.voz = f.nome.animate([{ opacity: o }, { opacity: alvo === null ? ve() : alvo }], { duration: 400, easing: 'ease-out', fill: alvo === null ? 'none' : 'forwards' });
+  }
   Ab.abre = abre;
   const visto = e => { try { return e.matches(':focus-visible'); } catch (x) { return true; } };
   function mao() {
@@ -276,9 +290,14 @@
   // note, and has its picture on the way)
   const VEZ = 'gotaf-abertura';
   function vez() { if (!uma) return; try { agora = (POVOS.indexOf(localStorage.getItem(VEZ)) + 1) % N; localStorage.setItem(VEZ, POVOS[agora]); } catch (e) { agora = 0; } }
-  // (the state of «Continuar» before the game can tell it: the note js/save.js keeps beside the world)
+  // (what is read beside «Continuar» is said here alone: at first from the note js/save.js keeps beside the world, then from what the game has read of it (main.js). The same
+  // words: with the age of the world after them, the four doors moved aside under the hand that was going to one — L-2319ag)
   const NOTA = 'gotaf-save-v1:info';
-  function nota() { let i = null; try { i = JSON.parse(localStorage.getItem(NOTA)); } catch (e) { i = null; } const b = $('#btn-continue'), t = $('#continue-info'); if (!b || !t) return; b.disabled = !i; t.textContent = i ? `Dia ${i.day} · ${i.pop} ${i.pop === 1 ? 'habitante' : 'habitantes'}` : 'Nenhum mundo salvo'; Ab.porta(); }
+  Ab.guardado = function (i) {
+    const b = $('#btn-continue'), t = $('#continue-info'); if (!b || !t) return; b.disabled = !i;
+    t.textContent = !i ? 'Nenhum mundo salvo' : i.day >= 0 && i.pop >= 0 ? `Dia ${i.day} · ${i.pop} ${i.pop === 1 ? 'habitante' : 'habitantes'}` : 'Um mundo guardado'; Ab.porta();
+  };
+  function nota() { let s = null, i = null; try { s = localStorage.getItem(NOTA); i = JSON.parse(s); } catch (e) { i = null; } Ab.guardado(s ? i || {} : null); }
   Ab.nasce = function () {
     if (Ab.viva || !N) return; Ab.viva = true; if (typeof MutationObserver === 'function') { const m = new MutationObserver(pausa); for (const e of [menu, $('#modal-bg')]) if (e) m.observe(e, { attributes: true, attributeFilter: ['class'] }); }
     const b = ouvido; ouvido = null; if (b) { b.classList.remove('ouvido'); Ab.diz(''); if (Ab.on() && !b.disabled) b.click(); } if (Ab.vai && !Ab.vai.foi) mundo(Ab.vai);
@@ -288,7 +307,7 @@
   function forma() { if (Ab.vai || uma === EMPE.matches) return; acabaVem(); uma = EMPE.matches; raiz.classList.toggle('uma', uma); abre(-1); apaga(); pedeTodas(); acende(); }
   function comeca() {
     raiz.classList.toggle('alta', conjunto === 'alta'); raiz.classList.toggle('uma', uma); SALAS.forEach(arma); poeMarcas(); faixas.push(cria('i', 'ab-alva', raiz), cria('i', 'ab-alva tarde', raiz)); linha = cria('p', 'ab-diz', raiz); linha.setAttribute('role', 'status'); botao = cria('button', 'ab-volta', raiz); botao.type = 'button'; botao.textContent = 'Voltar'; botao.addEventListener('click', () => Ab.volta());
-    vez(); poeUma(); nota(); mao(); pedeTodas(); acende(); document.addEventListener('click', ouveAntes, true); window.addEventListener('keydown', teclas, true); document.addEventListener('visibilitychange', pausa);
+    vez(); poeUma(); nota(); mao(); pedeTodas(); primeira(); acende(); document.addEventListener('click', ouveAntes, true); window.addEventListener('keydown', teclas, true); document.addEventListener('visibilitychange', pausa);
     ouve(EMPE, forma); ouve(QUIETO, () => { quieto = QUIETO.matches; if (Ab.vai) return; apaga(); pedeTodas(); acende(); });
     // (a phone turned while a hall waits: the hall covers the screen as it is now)
     window.addEventListener('resize', () => { const v = Ab.vai, f = v && figs[v.i]; if (!f || v.volta) return; for (const a of v.anda) a.cancel(); v.anda = []; solo(v); toda(v, f); f.janela.style.left = -f.e.getBoundingClientRect().left + 'px'; f.janela.style.right = 'auto'; f.janela.style.width = raiz.clientWidth + 'px'; f.q.style.transform = noFim(f); });

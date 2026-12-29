@@ -105,11 +105,7 @@
     G.speed = 1;
   }
   function refreshMenu() {
-    const info = G.Save.info();
-    const b = $('#btn-continue');
-    b.disabled = !info; const era = info && G.ERAS[info.era];
-    $('#continue-info').innerHTML = info ? `Dia ${+info.day} · ${+info.pop} ${info.pop === 1 ? 'habitante' : 'habitantes'}${era ? `<span class="ab-era"> · ${era}</span>` : ''}` : 'Nenhum mundo salvo'; // (the age: where there is room for it)
-    G.Abertura && G.Abertura.porta();
+    const info = G.Save.info(); $('#btn-continue').disabled = !info; if (G.Abertura) G.Abertura.guardado(info);
   }
   M.newGame = function (opts) {
     G.Audio.init(); M.visita = false; vez++; if (G.Abertura) G.Abertura.solta();
