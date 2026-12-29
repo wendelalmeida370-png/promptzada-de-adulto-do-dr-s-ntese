@@ -28,7 +28,7 @@
   const STATUS = { voltou: 'Voltou', perdida: 'Perdida — ninguém sabe', naufragada: 'Naufragou', cancelada: 'Cancelada', colonia: 'Fundou uma colônia', ativa: '' };
   const SCALE = { so: 'Sozinho no mar', media: 'Expedição de patrono', grande: 'Expedição do Estado' };
   const SPONSOR = { proprio: 'por conta própria', mercador: 'patrocínio de mercador', mestre: 'patrocínio do mestre pescador', patrono: 'patrocínio particular', governante: 'patrocínio do governante' };
-  const WHY = { ferro: 'procurar ferro', ouro: 'procurar ouro', terra: 'achar terra para viver', pesqueiro: 'achar pesqueiros', povo: 'achar um povo de que se fala', monstro: 'ver o monstro de que se fala', curiosidade: 'ver o que há além do horizonte', rival: 'não ficar atrás dos vizinhos', gloria: 'glória para quem governa', busca: 'procurar quem se perdeu', expansao: 'ocupar boa terra', porto: 'ter um porto perto do inimigo' };
+  const WHY = { ferro: 'procurar ferro', cobre: 'procurar cobre', estanho: 'procurar estanho', prata: 'procurar prata', ouro: 'procurar ouro', terra: 'achar terra para viver', pesqueiro: 'achar pesqueiros', povo: 'achar um povo de que se fala', monstro: 'ver o monstro de que se fala', curiosidade: 'ver o que há além do horizonte', rival: 'não ficar atrás dos vizinhos', gloria: 'glória para quem governa', busca: 'procurar quem se perdeu', expansao: 'ocupar boa terra', porto: 'ter um porto perto do inimigo' };
   const DISC = { r: 'map', o: 'star', sp: 'paw', f: 'eye', w: 'wave' };
 
   // ------------------------------ expeditions ------------------------------
@@ -135,7 +135,7 @@
     const rum = K().rumorsOf(f.id).slice(0, 10);
     const ores = (G.S.ores || []).filter(o => K().knowsOre(f.id, o.id));
     const taboo = p.taboo && p.taboo.until > G.S.day ? p.taboo : null;
-    const pr = X().pressure(f); const prTxt = Object.keys(pr).filter(k => pr[k] > 0.15).map(k => ({ ferro: 'falta ferro', ouro: 'quer ouro', terra: 'a terra ficou pequena', comida: 'fome', madeira: 'falta madeira', pesca: 'pesqueiros esgotados', rival: 'os vizinhos navegam', gloria: 'governante ambicioso' })[k]).filter(Boolean);
+    const pr = X().pressure(f); const prTxt = Object.keys(pr).filter(k => pr[k] > 0.15).map(k => ({ ferro: 'falta ferro', cobre: 'falta cobre', estanho: 'falta estanho', prata: 'falta prata', ouro: 'quer ouro', terra: 'a terra ficou pequena', comida: 'fome', madeira: 'falta madeira', pesca: 'pesqueiros esgotados', rival: 'os vizinhos navegam', gloria: 'governante ambicioso' })[k]).filter(Boolean);
     return `<div class="sea-facs">${fs.map(o => `<button class="${o.id === f.id ? 'on' : ''}" data-m="sea-fac" data-id="${o.id}">${flag(o.id)}${esc(o.name)}</button>`).join('')}</div>
       <div class="sea-know">
         <canvas class="sea-kmap" id="sea-kmap" width="560" height="300"></canvas>

@@ -291,7 +291,7 @@
   const VESSEL = { vinho: 'anforeta', cerveja: 'jarra', mel: 'pote', pulque: 'cabaca', azeite: 'anforeta', oleo: 'anforeta' };
   const vesselOf = (W, k) => { const v = k === 'cerveja' && W.civ === 'egipcio' ? 'jarra-alta' : VESSEL[k] || 'jarra'; return v === 'cabaca' || W.barro ? v : 'jarro-madeira'; };
   // (the colour of each drink in a cup and in an open jar)
-  const DRINK = { vinho: [92, 24, 34], cerveja: [150, 96, 34], mel: [176, 124, 44], pulque: [222, 214, 190], azeite: [150, 130, 40], oleo: [120, 100, 40] };
+  const DRINK = { vinho: [92, 24, 34], cerveja: [150, 96, 34], mel: [176, 124, 44], pulque: [222, 214, 190], azeite: [150, 130, 40], oleo: [120, 100, 40], sebo: [226, 216, 186] };
   // (the dish each part of the food makes, and its colour: what was served on a plate, in a bowl)
   const DISH = { trigo: ['prato', [168, 112, 60]], cevada: ['tigela', [150, 112, 62]], sorgo: ['tigela', [188, 150, 102]], arroz: ['tigela', [232, 226, 206]], milho: ['tortilhas', null],
     peixe: ['prato-peixe', null], marisco: ['prato', [204, 124, 92]], carne: ['prato', [126, 60, 38]], leite: ['tigela', [236, 232, 218]], ovos: ['prato', [232, 202, 124]],
@@ -756,22 +756,23 @@
   // candles; the tavern's hall lit on its walls, a lamp on its little shelf or the ocote of the lake in its holder; the ocote on the wall by
   // where a household of the lake sits, the brazier of clay on the floor by it, the lantern of horn hung by the door. Lit with someone awake
   // inside in the dark (W.luz.acesa), out otherwise; nothing where there is nothing to burn — and nothing a people never lit itself with
-  // (the lamp a thing of a room is lit by, for whoever puts one where they work — KIT.luzDe: the kind, its words, what is left of it, its oil, its light)
+  // (the lamp a thing of a room is lit by, for whoever puts one where they work — KIT.luzDe: the kind, its words, what is left of it, its oil, its light; and `parede`, the same of the one on the walls)
   function luzDe(ctx) {
     const { b, W } = ctx; const L = W.luz, A = G.Atmos; if (!L) return { kind: null };
-    // (the lamp of the people's — none for the lake's —, or its candle: one or the other, by the building's id, where it has both)
-    const kind = L.k && L.oleo && (!L.cera || hv(b, 11) < 0.6) ? L.k : L.cera ? 'vela' : null;
+    // (the lamp of the people's — none for the lake's —, or its candle: one or the other, by the building's id, where it has both. A tavern
+    // burns both by the ledger, and shows both: the candle on its tables, the lamp on its walls, L-2425)
+    const both = b.type === 'taverna' && !!L.k && !!L.oleo && !!L.cera && !!COISA(L.k) && !!COISA('vela');
+    const kind = both ? 'vela' : L.k && L.oleo && (!L.cera || hv(b, 11) < 0.6) ? L.k : L.cera ? 'vela' : null;
     const what = k => (k === 'vela' ? A.LUZ_NOME.vela : `${A.LUZ_NOME[k] || k} ${A.MAT_NOME[L.mat] || ''}`.trim());
-    const why = kind ? `${what(kind)}: ${L.why}` : '';
     // (as much of the candle as the night has left — its stage, cera0 whole … cera3 a stub —, the oil left in the lamp: D-749; the light of
     // the flame by what burns in it — G.Luz3D.LAMPS: the olive's, the seal's, the oil with salt —; the oil seen in an open lamp)
-    const burn = kind === 'vela' ? { vs: Math.min(3, Math.floor((1 - L.vela) * 4 + 1e-6)) } : { oil: L.azeite };
-    const oilC = kind && kind !== 'vela' ? { liquido: DRINK[L.oleo] || DRINK.azeite } : null; const luzK = kind === 'vela' ? 'vela' : L.luz;
-    return { kind, what, why, burn, oilC, luzK };
+    const de = k => ({ kind: k, why: k ? `${what(k)}: ${L.why}` : '', burn: k === 'vela' ? { vs: Math.min(3, Math.floor((1 - L.vela) * 4 + 1e-6)) } : { oil: L.azeite },
+      oilC: k && k !== 'vela' ? { liquido: DRINK[L.oleo] || DRINK.azeite } : null, luzK: k === 'vela' ? 'vela' : L.luz });
+    return Object.assign({ what, parede: de(both ? L.k : kind) }, de(kind));
   }
   function lamps(ctx) {
     const { b, p, W, S } = ctx; const L = W.luz; if (!L) return; const A = G.Atmos;
-    const { kind, what, why, burn, oilC, luzK } = luzDe(ctx);
+    const { kind, what, why, burn, oilC, luzK, parede: M } = luzDe(ctx), kw = M.kind;
     const lit = L.acesa ? 1 : 0;
     // (a seat's rooms have each its own light, laid with what is on its tables: js/dentro-poder3d.js)
     if (kind && COISA(kind) && !W.poder) {
@@ -808,18 +809,18 @@
     // four at most, a hand over the heads of who sits, clear of the windows, the doors and what stands against the wall; the first by the
     // tables, the others as far from each other as the walls allow: the people's lamp on its little shelf, or the ocote of the lake)
     if (b.type === 'taverna') {
-      const wallK = pine ? pine.k : kind && COISA(kind) && COISA('suporte') ? kind : null;
+      const wallK = pine ? pine.k : kw && COISA(kw) && COISA('suporte') ? kw : null;
       const hall = wallK ? p.rooms.filter(m => m.lv === lv && !m.open && !m.circ).sort((a, c) => (c.r[2] - c.r[0]) * (c.r[3] - c.r[1]) - (a.r[2] - a.r[0]) * (a.r[3] - a.r[1]))[0] : null;
       if (hall) {
         const area = (hall.r[2] - hall.r[0]) * (hall.r[3] - hall.r[1]); const n = G.clamp(Math.round(area / 18), 1, 4);
         const tabs = p.items.filter(it => it.lv === lv && TABLES[it.kind]);
         if (pine) { const m = COISA(pine.k); const got = wallSpots(ctx, lv, n, q => inR(hall.r, q.x, q.z, 0.4), tabs, OCOTE_Y, m.h);
           got.forEach((q, i) => onWall(ctx, pine.k, q, lv, l.y + OCOTE_Y, { key: `parede-luz/${i}/${pine.k}`, why: `${A.LUZ_NOME.ocote} do salão (${area.toFixed(0)} m²): ${pine.why} — ${L.why}`, lit, lmat: L.mat, luz: 'tocha' })); }
-        else { const sm = COISA('suporte'); const lm = COISA(kind); const got = wallSpots(ctx, lv, n, q => inR(hall.r, q.x, q.z, 0.4), tabs, 1.45, sm.h + lm.h);
+        else { const sm = COISA('suporte'); const lm = COISA(kw); const got = wallSpots(ctx, lv, n, q => inR(hall.r, q.x, q.z, 0.4), tabs, 1.45, sm.h + lm.h);
           got.forEach((q, i) => {
             const ry = Math.atan2(q.r.nx, q.r.nz); const y = l.y + 1.45; const o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
             ctx.put('suporte', q.x + q.r.nx * o, y, q.z + q.r.nz * o, ry, { lv, on: 'parede', key: `parede-luz/${i}`, why: `o suporte de uma lamparina do salão (${area.toFixed(0)} m²): ${L.why}` });
-            ctx.put(kind, q.x + q.r.nx * (o + 0.012), y + sm.h, q.z + q.r.nz * (o + 0.012), ry, Object.assign({ lv, on: 'parede', key: `parede-luz/${i}/${kind}`, why, lit, lmat: L.mat, luz: luzK, c: oilC }, burn));
+            ctx.put(kw, q.x + q.r.nx * (o + 0.012), y + sm.h, q.z + q.r.nz * (o + 0.012), ry, Object.assign({ lv, on: 'parede', key: `parede-luz/${i}/${kw}`, why: M.why, lit, lmat: L.mat, luz: M.luzK, c: M.oilC }, M.burn));
           }); }
       }
     }

@@ -69,9 +69,9 @@
     // (the lamp of the people's own — its model the one its people makes, At.LUZ — with the oil there is; the candle where it lights candles;
     // the ocote of the lake, the brazier, the lantern of horn by their causes: D-1012)
     lamparina: W => lamp(W, 'lamparina'), 'lamparina-pires': W => lamp(W, 'lamparina-pires'), 'lamparina-pedra': W => lamp(W, 'lamparina-pedra'), 'lamparina-pe': W => lamp(W, 'lamparina-pe'),
-    vela: W => (!!W.luz && W.luz.cera) || festa(W, 'vela') || 'vela sem cera, ou de um povo que não acende velas (nem a cera da festa)',
+    vela: W => (!!W.luz && W.luz.cera) || festa(W, 'vela') || 'vela sem cera nem sebo, ou de um povo que não acende velas (nem a cera da festa)',
     ocote: W => (!!W.luz && !!W.luz.tocha) || 'tocha de ocote sem madeira ou de um povo que não a acende', braseira: W => (!!W.luz && !!W.luz.braseira) || 'braseiro sem frio nem casa rica, sem lenha ou de um povo que não o usa',
-    lanterna: W => (!!W.luz && !!W.luz.lanterna) || 'lanterna de chifre sem chifre, sem casa rica ou sem o que queimar',
+    lanterna: W => (!!W.luz && !!W.luz.lanterna) || 'lanterna de chifre sem o chifre do boi, sem casa rica ou sem o que queimar',
     'pano-dobrado': W => W.weave || W.bens.some(q => q.k === 'tecido') || 'pano onde o povo não tece',
     // (the rug and the hanging of whoever paid for them: a household, a building whose use says whose wealth it shows — L-2251)
     tapete: (W, t, b) => (!!W.pano && (W.pano.tapete || W.weave) && dono(b)) || 'tapete sem tecelagem, sem riqueza ou sem casa que o pagou', tapecaria: (W, t, b) => (!!W.pano && W.pano.tapecaria && dono(b)) || 'tapeçaria sem tecelagem, sem riqueza ou sem casa que a pagou',
