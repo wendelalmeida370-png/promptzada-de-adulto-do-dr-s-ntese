@@ -33,6 +33,8 @@
 //         material, or a far picture, sees of it)
 //    C.VIGAS              the joists each people lays under it
 //    C.le(code)           what a code says (for the proofs)
+//    C.raio(THREE, q)     the cold light that comes down from the smoke's
+//         mouth of a house over its fire (q: G.Luz3D.fumeiro)
 //    C.PAREDE             each people's wall, by name: for whoever
 //         draws the same people elsewhere (a tavern, a hall)
 //  Only seen: pure, nothing read of the world here — who asks says the
@@ -226,5 +228,32 @@ void cascaTinta(float code, vec3 wp, vec3 pn, vec3 pt, float dist, vec3 base, ou
   alb *= sombra;
 }
 `;
+  };
+  // ------------------------------ the ray of the smoke's mouth ------------------------------
+  // the cold light that comes down from the hole over the fire (q: one of G.Luz3D.fumeiro's), and the smoke that climbs through it: one box round the column, as wide as the opening at the rim and wider at the hearth; what the eye looks through of it is summed
+  // at some points of its way. The sky's own colour (ceu: nothing by night), and near the flame the flame's (fogo). → a mesh, its foot at the middle of the floor under the mouth; .diz(eye, ceu, fogo, fumo, t) once a frame
+  C.raio = function (THREE, q) {
+    const H = q.y1 - q.base - 0.02, a = (q.r[2] - q.r[0]) / 2, w0 = a * 0.9, w1 = Math.min(0.5, a + H * 0.06), M = w1 * 1.6; const U = { uE: { value: new THREE.Vector3() }, uCeu: { value: new THREE.Color(0) }, uFogo: { value: new THREE.Color(0) }, uM: { value: new THREE.Vector4(w0, w1, H, M) }, uT: { value: 0 }, uFumo: { value: 0 } };
+    const geo = new THREE.BoxGeometry(M * 2, H, M * 2); geo.translate(0, H / 2, 0);
+    const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide, uniforms: U,
+      vertexShader: 'varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform vec3 uE; uniform vec3 uCeu; uniform vec3 uFogo; uniform vec4 uM; uniform float uT; uniform float uFumo; varying vec3 vP;
+float rH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float rN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0);
+  return mix(mix(mix(rH(i), rH(i + e.yxx), f.x), mix(rH(i + e.xyx), rH(i + e.yyx), f.x), f.y), mix(mix(rH(i + e.xxy), rH(i + e.yxy), f.x), mix(rH(i + e.xyy), rH(i + e.yyy), f.x), f.y), f.z); }
+void main() {
+  vec3 lo = vec3(-uM.w, 0.0, -uM.w), hi = vec3(uM.w, uM.z, uM.w); bool dentro = all(greaterThan(uE, lo)) && all(lessThan(uE, hi)); if (gl_FrontFacing == dentro) discard;
+  vec3 r = normalize(vP - uE); r += vec3(lessThan(abs(r), vec3(1e-5))) * 1e-5; vec3 a = (lo - uE) / r, b = (hi - uE) / r, m = min(a, b), n = max(a, b); float t0 = max(0.0, max(m.x, max(m.y, m.z))), t1 = min(n.x, min(n.y, n.z)), l = t1 - t0; if (l <= 0.0) discard;
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); vec3 s = vec3(0.0);
+  for (int i = 0; i < 16; i++) { vec3 p = uE + r * (t0 + l * (float(i) + j) / 16.0); float y = p.y / uM.z, w = mix(uM.y, uM.x, smoothstep(0.0, 0.95, y)), d = dot(p.xz, p.xz) / (w * w); if (d > 2.6) continue;
+    float nv = 0.65 * rN(vec3(p.x * 3.4, p.y * 1.7 - uT * 0.42, p.z * 3.4)) + 0.35 * rN(vec3(p.x * 7.3 + 3.0, p.y * 4.1 - uT * 0.8, p.z * 7.3)), fu = mix(0.45, 0.3 + 1.9 * smoothstep(0.3, 0.85, nv), uFumo);
+    float k = (exp(-d * 1.7) - 0.012) * fu * smoothstep(0.0, 0.12, y); s += uCeu * k * mix(0.16, 1.0, y) + uFogo * k * uFumo * exp(-max(0.0, p.y - 0.35) * 3.2); }
+  gl_FragColor = vec4(max(vec3(0.0), s) * l / 16.0, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}` });
+    const m = new THREE.Mesh(geo, mat); m.name = 'casca:raio'; m.renderOrder = 3; m.visible = false; const E = new THREE.Vector3();
+    m.diz = function (olho, ceu, fogo, fumo, t) { m.updateWorldMatrix(true, false); U.uE.value.copy(m.worldToLocal(E.copy(olho))); U.uCeu.value.setRGB(ceu[0], ceu[1], ceu[2]); U.uFogo.value.setRGB(fogo[0], fogo[1], fogo[2]); U.uFumo.value = fumo; U.uT.value = t; m.visible = Math.max(ceu[0], ceu[1], ceu[2], fogo[0]) > 0.002; };
+    m.larga = function () { geo.dispose(); mat.dispose(); }; return m;
   };
 })(window.G);
