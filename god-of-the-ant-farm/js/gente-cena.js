@@ -54,7 +54,7 @@
   };
   // everything of the scene taken out of the game: the two, their pictures and their light, the doors held
   function larga(eu) {
-    desmonta(eu); if (eu.motor) { const r = R3(), cam = r.camera(); r.palco = null; r.cala(false); G.People3D.cena = null; G.Atmos.cena = 0; if (cam) cam.layers.disable(9); if (eu.casa || !eu.dentro) { G.People3D.clear(); refaz3x3(eu); } }
+    desmonta(eu); if (eu.motor) { const r = R3(), cam = r.camera(); r.palco = null; r.cala(false); G.People3D.cena = null; G.Atmos.cena = 0; if (G.Audio) G.Audio.ouvido = null; if (cam) cam.layers.disable(9); if (eu.casa || !eu.dentro) { G.People3D.clear(); refaz3x3(eu); } }
     for (const [o, n, f] of eu.ouve || []) o.removeEventListener(n, f, true); eu.ouve = []; if (eu.quer) { eu.quer.no(new Error('saiu')); eu.quer = null; }
   }
   // (what a graphics card holds of them, given back: the pictures and the matters the stage listed, those the shades and the neck made besides, the shapes and their lighter twins)
@@ -194,7 +194,7 @@
   }
 
   // ------------------------------ the eye ------------------------------
-  const FOV = 34.5, PERTO = 0.6, LONGE = 6, CABECA = 1.655, ALTO = 1.80; // (metres: how near, how far; where a face is, and the top of the taller one's hair)
+  const FOV = 34.5, PERTO = 0.6, LONGE = 6, CABECA = 1.655, ALTO = 1.85; // (metres: how near, how far; where a face is, and the top of the taller one's hair)
   // from how far the two are whole in this screen
   const cabe = () => { const t = Math.tan(FOV * RAD / 2), a = window.innerWidth / Math.max(1, window.innerHeight); return prende(Math.max(2.1 / (2 * t), 1.24 / (2 * t * a)), 3.38, LONGE); };
   // HOW FAR THE EYE MAY GO each way before a wall, a column or what stands on the floor comes between: the place's own depth, seen once from the middle of the two into four small pictures. [side][height] → metres, and it is never lost at once: the eye comes in before a column, not at it
@@ -231,14 +231,17 @@
   // where the eye is and where it looks: g round them, standing at d, e over them, f to whose face. By where it stands, never by where it was sent: with a wall at its back, or near by the hand, what is cut is below — the heads
   // stay in the picture (L-2898). On a screen that stands their feet are over the words and the buttons
   function mira(eu, g, d, e, f) {
-    const x = f * 0.26 * (1 - suave(0.9, 2.3, d)), y = prende(ALTO - 0.86 * (d - (0.26 - Math.abs(x)) * Math.abs(Math.sin(g))) * Math.tan(FOV * RAD / 2), window.innerWidth < window.innerHeight * 0.62 ? 0.80 : 0.91, CABECA), r = eu.vira, // (seen from the side one of them is nearer)
+    const x = f * 0.26 * (1 - suave(0.9, 2.3, d)), y = prende(ALTO - 0.9 * (d - (0.26 - Math.abs(x)) * Math.abs(Math.sin(g))) * Math.tan(FOV * RAD / 2), window.innerWidth < window.innerHeight * 0.62 ? 0.80 : 0.91, CABECA), r = eu.vira, // (seen from the side one of them is nearer)
       a = r + g, A = [eu.pe[0] + Math.cos(r) * x + Math.sin(r) * 0.02, eu.chao + y, eu.pe[2] - Math.sin(r) * x + Math.cos(r) * 0.02];
     return [[A[0] + Math.sin(a) * Math.cos(e) * d, Math.max(eu.chao + 0.22, A[1] + Math.sin(e) * d), A[2] + Math.cos(a) * Math.cos(e) * d], A];
   }
+  // WHAT IS HEARD is the game's own (js/audio-src.js, F141): the ear is this eye, where it stands and turned as it is, in the hall or under the sky; the sources are the place's — the brazier that burns for the two, the room that answers it, a dog outside
+  C.soa = () => !!c && c.fase === 'viva' && !c.perdeu;
+  function ouve(eu, rdt) { const A = G.Audio, t = G.Space.TILE, e = eu.ve.e, m = R3().camera().matrixWorld.elements; if (!A || !A.earOf) return; A.ouvido = A.earOf({ x: e[0] / t, y: e[2] / t, rx: m[0], ry: m[2], inside: eu.onde === 'salao' ? eu.b.id : 0 }); const v = G.speed; G.speed = v || 1; try { A.update(rdt); } finally { G.speed = v; } } // (a game that was paused when one came in: its places are silent, and here the fire burns)
   // a picture of the scene as it lives
   function desenha(eu, rdt) { anda(eu, rdt); eu.GP.raiz.visible = !eu.antes; if (!eu.antes) { vive(eu, rdt); luz(eu); } else eu.t += rdt; mundo(eu, rdt, false); }
   C.frame = function (rdt) {
-    const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } desenha(eu, rdt); chegouTarde(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
+    const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } desenha(eu, rdt); chegouTarde(eu, rdt); ouve(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
   };
   // (for whoever photographs or proves: the eye held as the stage's photographer holds it — { quem, grau, dist, fov, alto, tomba } —, the second t and the pose vida; null lets it go)
   C.posa = p => { if (c) c.posa = p; };
@@ -254,7 +257,7 @@
   function tela() {
     clearTimeout(tFim); const velha = gid('gente-cena'); if (velha) velha.remove(); const e = document.createElement('div'); e.id = 'gente-cena'; e.className = 'gc-fechada'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'A gente nova');
     e.innerHTML = '<div class="gc-cortina"><div class="gc-foto"></div><div class="gc-diz"><b>A gente nova</b><span></span><i class="gc-fio"><u></u></i><div class="gc-erro"><button data-g="outra">Tentar outra vez</button></div></div></div><p class="gc-dica"></p><div class="gc-botoes"><button data-g="lugar"></button><button data-g="antes"></button><button data-g="volta">Voltar</button></div>';
-    document.body.appendChild(e); e.addEventListener('click', q => { const b = q.target.closest('[data-g]'); if (!b || !c) return; if (G.Audio) G.Audio.play('click'); const g = b.dataset.g; if (g === 'volta') C.sai(); else if (g === 'lugar') C.vaiPara(c.onde === 'salao' ? 'rua' : 'salao'); else if (g === 'antes') C.antes(!c.antes); else if (g === 'outra') abre(c); });
+    document.body.appendChild(e); e.addEventListener('click', q => { const b = q.target.closest('[data-g]'); if (!b || !c) return; if (G.Audio) { G.Audio.init(); G.Audio.play('click'); } const g = b.dataset.g; if (g === 'volta') C.sai(); else if (g === 'lugar') C.vaiPara(c.onde === 'salao' ? 'rua' : 'salao'); else if (g === 'antes') C.antes(!c.antes); else if (g === 'outra') abre(c); });
     maos(e);
   }
   function fecha() { const e = gid('gente-cena'); clearTimeout(tDica); if (!e) return; e.classList.add('gc-sai'); tFim = setTimeout(() => e.remove(), 500); }
@@ -270,7 +273,7 @@
     const meio = eu => { const P = [...eu.dedos.values()]; return P.length < 2 ? null : { x: (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2, l: Math.max(20, Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y)) }; };
     // (whose side of the picture the hand is on: the two change sides when seen from behind. In the middle, the one already looked at; at first, the one who stands nearer the eye — never the gap between the two)
     const manda = (eu, x) => { const k = (x / window.innerWidth - 0.5) * 2, o = eu.olho; if (Math.abs(k) >= 0.06) o.af = Math.sign(k) * (Math.cos(o.g) < 0 ? -1 : 1); else if (!o.af) o.af = Math.sin(o.g) > 0 ? 1 : -1; }, chega = (eu, k) => { eu.olho.ad = prende(eu.olho.ad * k, PERTO, LONGE); eu.parado = 0; };
-    e.addEventListener('pointerdown', q => { const eu = c; if (!eu || eu.fase !== 'viva' || q.target.closest('button')) return; q.preventDefault(); if (e.setPointerCapture) e.setPointerCapture(q.pointerId); eu.dedos.set(q.pointerId, { x: q.clientX, y: q.clientY }); eu.par = meio(eu); if (eu.par) manda(eu, eu.par.x); eu.olho.vg = 0; eu.parado = 0; });
+    e.addEventListener('pointerdown', q => { const eu = c; if (!eu || eu.fase !== 'viva' || q.target.closest('button')) return; q.preventDefault(); if (G.Audio) G.Audio.init(); /* (a browser gives a voice only to a page that was touched: by the address, this is the first touch) */ if (e.setPointerCapture) e.setPointerCapture(q.pointerId); eu.dedos.set(q.pointerId, { x: q.clientX, y: q.clientY }); eu.par = meio(eu); if (eu.par) manda(eu, eu.par.x); eu.olho.vg = 0; eu.parado = 0; });
     e.addEventListener('pointermove', q => { const eu = c, p = eu && eu.dedos.get(q.pointerId); if (!p) return; const dx = q.clientX - p.x, dy = q.clientY - p.y, t = performance.now(); p.x = q.clientX; p.y = q.clientY; eu.parado = 0; const k = Math.PI * 1.15 / Math.max(420, Math.min(1100, window.innerWidth)); if (eu.dedos.size === 1) { eu.olho.ag -= dx * k; eu.olho.ae = prende(eu.olho.ae + dy * k * 0.6, -0.3, 0.75); const s = Math.max(1, t - (p.t || t - 16)) / 1000; eu.olho.vg = prende(mix(eu.olho.vg, -dx * k / s, 0.4), -3, 3); p.t = t; } else { const m = meio(eu); if (m && eu.par) { chega(eu, eu.par.l / m.l); eu.olho.ag -= (m.x - eu.par.x) * k * 0.6; } eu.par = m; } });
     const solta = q => { const eu = c; if (!eu || !eu.dedos.delete(q.pointerId)) return; eu.par = meio(eu); eu.parado = 0; for (const p of eu.dedos.values()) p.t = 0; }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(n, solta);
     e.addEventListener('wheel', q => { q.preventDefault(); const eu = c; if (!eu || eu.fase !== 'viva') return; if (q.deltaY < 0) manda(eu, q.clientX); chega(eu, Math.exp(prende(q.deltaY * (q.deltaMode ? 30 : 1), -240, 240) * (q.ctrlKey ? 0.01 : 0.0014))); }, { passive: false }); e.addEventListener('contextmenu', q => q.preventDefault());
