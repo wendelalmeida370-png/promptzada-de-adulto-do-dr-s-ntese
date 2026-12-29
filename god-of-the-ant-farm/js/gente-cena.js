@@ -128,10 +128,10 @@
     if (acende || Math.abs(S.time * 24 - L.hora) > 0.01) { G.Passeio.hora(L.hora); if (casa) G.Build3D.insideClear(); refaz3x3(eu); } R3().palco = { b: casa, nitido: eu.nitido }; R3().escala(); await quadro(); vivo();
   }
   function refaz3x3(eu) { if (!eu.pe) return; const t = G.Space.TILE, x = eu.pe[0] / t, y = eu.pe[2] / t; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) R3().refreshAt(x + i * 16, y + j * 16); } // (the windows are the hour's, and the clock stands still)
-  // what is still missing of the place, in the order it comes: { n: how many of the steps are done, de } (of the noble rooms, the one they stand in: the chambers of the court, behind its shut doors, come while one looks — waiting for them all was half of the wait)
+  // what is still missing of the place, in the order it comes: { n: how many of the steps are done, de } (of the noble rooms, the one they stand in: the chambers of the court, behind its shut doors, come while one looks — waiting for them all was half of the wait. The light of its flames is baked a little at each frame: back from the street the hall was shown before it was done, grey and blue, the two in the light of nobody's fire)
   function andamento(eu) {
     const B3 = G.Build3D, N = G.Nobre3D, Sa = G.Sala3D, Fa = G.Fachada3D, P = G.Movel3D.packs(), perto = R3().chunkCount().near, firme = perto === eu.perto; eu.perto = perto; const L = [];
-    if (eu.onde === 'salao') { const nobre = !!N && N.on() && N.FEITOS.includes(POVO); L.push(!!B3.isOpen(eu.b.id), !nobre || N.ready(POVO), !!B3.isOpen(eu.b.id) && !B3.emObra() && !(P.busy || P.queue.length), !nobre || Sa.pronta(eu.b, eu.p, 'trono'), !nobre || N.nivel() < 2 || N.sondaPronta(eu.b.id)); }
+    if (eu.onde === 'salao') { const nobre = !!N && N.on() && N.FEITOS.includes(POVO), fogo = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(eu.b.id) : null; L.push(!!B3.isOpen(eu.b.id), !nobre || N.ready(POVO), !!B3.isOpen(eu.b.id) && !B3.emObra() && !(P.busy || P.queue.length), !nobre || Sa.pronta(eu.b, eu.p, 'trono'), !fogo || (fogo.sig !== null && !fogo.jsig), !nobre || N.nivel() < 2 || N.sondaPronta(eu.b.id)); }
     else L.push(!Fa || Fa.pronta(eu.b), !(P.busy || P.queue.length), firme); let n = 0; while (n < L.length && L[n]) n++; return { n, de: L.length };
   }
   // (the frames go on behind the curtain, nothing painted, until the place holds still for four of them)

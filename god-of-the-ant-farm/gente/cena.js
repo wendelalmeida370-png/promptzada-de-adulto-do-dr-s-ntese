@@ -1,6 +1,6 @@
 // cena.js: o palco da gente nova, a luz dela e as partes, na ordem do prova.json — feito pelo arte/gente/prova/publica.py: não se escreve à mão.
 // palco · luz · pele-malha · pele · bracos · vida · fios · pano · miudezas · olho · cena
-window.__GP.lista = {"pc":[["pc-1.js",8381953],["pc-2.js",8383554],["pc-3.js",2086307]],"fone":[["fone-1.js",7250119]]}; window.__GP.selo = "c7ee77f2";
+window.__GP.lista = {"pc":[["pc-1.js",8384061],["pc-2.js",8381798],["pc-3.js",2081335]],"fone":[["fone-1.js",7250267]]}; window.__GP.selo = "124ba29f";
 // ================= palco.js ================= 3a5aee05459c
 // palco: o palco do protótipo «O pai e a filha» (planos/gente-e-bichos-contrato.md §10, portões 2 e 3) — duas pessoas dentro do motor do
 // jogo, com a luz, as sombras e a curva de tom dele, e, no fundo cinza, mais nada desenhado: uma foto custa segundos. Quem o chama é o
@@ -518,7 +518,7 @@ vec3 gpSopro( vec3 p, float cinto ) {
     cada(c) { c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); },
   });
 })();
-// ================= pele.js ================= cbbe84d03f10
+// ================= pele.js ================= 07bb5eaa354c
 // pele: a matéria da pele do protótipo — a parte «pele» do palco (palco.js), no lugar da de barro da pele-malha.js. As figuras são do
 // arte/gente/pele.py: a cor (o sangue debaixo da melanina), o relevo e a matéria de cada um (uma pilha de quatro, `pelefig:<pessoa>`) e o
 // grão, um só para todos (`peleporo`: os poros e a rede das linhas finas). Quatro imagens nossas ao todo, com a da segunda sombra. Os braços e as mãos têm a sua pilha
@@ -561,6 +561,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	vec3 w = normalize( ( vec4( L, 0.0 ) * viewMatrix ).xyz ); gpQuer = true; gpSs = gpSombra( p + gpNo * gpLombo * 0.002, normalize( gpNo + 0.22 * w ) ) * mix( smoothstep( - 0.24, 0.12, dot( gpNw, w ) ), 1.0, gpLombo ) * smoothstep( 0.12, 0.45, gpOco ); gpQuer = false;
 	// (the edge of a shade is the reddest place of a face: the red has walked furthest under the skin — a few millimetres, whatever the width of the edge. A band at the edge and no more: as a power of the shade it let the red into the deep of it, and the shadow of a nose was a pink stain)
 	gpSv = gpSs + gpSs * ( 1.0 - gpSs ) * mix( vec3( 0.42, 0.0, - 0.08 ), vec3( 0.10, 0.0, - 0.02 ), smoothstep( 0.004, 0.030, gpAberta ) );
+	if ( gpOlho.y < - 1.0 ) gpSv = max( gpSv, vec3( 0.17, 0.055, 0.03 ) * ( 1.0 - smoothstep( 0.004, 0.030, gpAberta ) ) );   // (a hand: the shade one finger throws on the next has the red of both in it, and is a fold, not a hole)
 	gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
 	if ( gpVinco > 0.01 ) gpVf = gpVinco * gpSombra( p + normalize( cameraPosition - p ) * 0.004, gpNw ) * smoothstep( - 0.05, 0.35, dot( gpNo, w ) );   // (the lamp as it stands four millimetres before the lips — before the side of them that is turned to it: the far corner of a mouth had an ember in it)
 }
