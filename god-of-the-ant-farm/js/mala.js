@@ -10,6 +10,8 @@
 //  provas) recebe o mesmo texto de sempre. Quem aperta é o node
 //  (qa/mala.js), nunca o jogo.
 //    G.Mala.abre(letras, n)   os n bytes, ou null se veio danificado
+//    G.Mala.bytes(s)          um campo de um pacote de formas (os bichos, os corpos: D-1288c): «~n~letras» veio
+//                             apertado, sem o til veio em claro; danificado, um erro, e o módulo que o lê diz que não abriu
 //    G.Mala.texto(letras, n)  o texto (n: os seus bytes); danificado,
 //                             um texto que não é mundo nenhum, e quem
 //                             o lê diz que veio danificado
@@ -83,6 +85,7 @@
     return out;
   }
   const cru = b => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b); const s = atob(b), u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); return u; };
+  Ma.bytes = function (s) { if (s.charCodeAt(0) !== 126) return cru(s); const k = s.indexOf('~', 1); return infla(cru(s.slice(k + 1)), +s.slice(1, k)); };
   Ma.abre = function (letras, n) { try { return infla(cru(letras), n); } catch (e) { return null; } };
   Ma.texto = function (letras, n) { const u = Ma.abre(letras, n); try { if (u) return new TextDecoder('utf-8', { fatal: true }).decode(u); } catch (e) { /* (letras que não são texto: danificado também) */ } return '(danificado)'; };
 })(window.G);

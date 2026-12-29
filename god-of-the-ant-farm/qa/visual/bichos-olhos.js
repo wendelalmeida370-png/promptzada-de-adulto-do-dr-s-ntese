@@ -15,7 +15,7 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..', '..')); 
 global.window = global; global.G = { worldHooks: [] }; window.G = G;
 const run = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
 run('js/lib/three.min.js'); global.THREE = THREE;
-run('js/faunamesh.js'); run('js/fauna-anim.js'); run('js/fauna3d.js');
+run('js/mala.js'); run('js/faunamesh.js'); run('js/fauna-anim.js'); run('js/fauna3d.js');
 const D = G.FAUNAMESH, Z = D.zones; const OLHO = +process.env.OLHO || 0.08;
 const BUDGET = [6000, 2000, 420];
 // (the kinds of the land, the water's edge and the air, and which fly: read from js/animals.js — the world's list)

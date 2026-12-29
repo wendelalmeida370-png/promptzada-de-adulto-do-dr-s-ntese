@@ -1,13 +1,18 @@
 // mala: o que viaja apertado com o jogo abre-se igual ao que se fechou (js/mala.js, D-1288b).
 //   node qa/mala.js            a prova: o deflate de cada feitio, os mundos prontos letra por letra, o que veio danificado, o peso da página
 //   node qa/mala.js aperta     põe na mala os mundos de worlds/ que ainda viajam em claro (os geradores — qa/prontos.js, qa/visual/palco.js — já os escrevem assim)
+//                              e os campos compridos das malhas dos bichos e dos corpos (js/faunamesh.js, js/bodymesh.js): rode-o depois do arte/fauna.py e do arte/corpo.py (D-1288c)
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..'), W = path.join(ROOT, 'worlds');
 // um mundo pronto, como vai no arquivo: apertado, com os seus bytes
 const letras = str => { const u = Buffer.from(str, 'utf8'); return [zlib.deflateRawSync(u, { level: 9, memLevel: 9 }).toString('base64'), u.length]; };
 const linha = (key, str) => { const [z, n] = letras(str); return `G.Ready.got(${JSON.stringify(key)}, G.Mala.texto("${z}", ${n}));\n`; };
-module.exports = { letras, linha };
+// um campo de uma malha: «~bytes~letras» apertado, ou como estava, se o aperto não lhe tira nada; e o caminho de volta, pelo zlib do Node (as provas que leem as malhas)
+const FORMAS = ['js/faunamesh.js', 'js/bodymesh.js'], CAMPO = /"(~\d+~[A-Za-z0-9+/=]+|[A-Za-z0-9+/=]{200,})"/g;
+const campo = s => { if (s[0] === '~') return s; const u = Buffer.from(s, 'base64'), z = `~${u.length}~${zlib.deflateRawSync(u, { level: 9, memLevel: 9 }).toString('base64')}`; return z.length < s.length * 0.97 ? z : s; };
+const bytes = s => { const k = s[0] === '~' ? s.indexOf('~', 1) : -1; return new Uint8Array(k < 0 ? Buffer.from(s, 'base64') : zlib.inflateRawSync(Buffer.from(s.slice(k + 1), 'base64'))); };
+module.exports = { letras, linha, bytes };
 if (require.main !== module) return;
 
 const G = {}; vm.runInThisContext('(function (window) {' + fs.readFileSync(path.join(ROOT, 'js/mala.js'), 'utf8') + '\n})')({ G });
@@ -20,7 +25,9 @@ if (process.argv[2] === 'aperta') {
     const str = le(f), i = t.indexOf('G.Ready.got('); const novo = t.slice(0, i) + linha(f.slice(0, -3), str);
     fs.writeFileSync(path.join(W, f + '.t'), novo); fs.renameSync(path.join(W, f + '.t'), path.join(W, f)); d += novo.length; if (le(f) !== str) throw new Error(f + ' não abriu igual');
   }
-  console.log(`worlds/: ${(a / 1e6).toFixed(1)} MB → ${(d / 1e6).toFixed(1)} MB`); process.exit(0);
+  console.log(`worlds/: ${(a / 1e6).toFixed(1)} MB → ${(d / 1e6).toFixed(1)} MB`);
+  for (const f of FORMAS) { const g = path.join(ROOT, f), t = fs.readFileSync(g, 'utf8'), z = t.replace(CAMPO, (m, s) => `"${campo(s)}"`); if (z !== t) { fs.writeFileSync(g + '.t', z); fs.renameSync(g + '.t', g); } console.log(`${f}: ${(t.length / 1e6).toFixed(2)} MB → ${(z.length / 1e6).toFixed(2)} MB`); }
+  process.exit(0);
 }
 let mau = 0; const diz = (ok, q, n) => { console.log(`${ok ? 'PASSOU' : 'FALHOU'} | ${q}${n ? ' | ' + n : ''}`); if (!ok) mau++; };
 let sem = 7; const R = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
@@ -50,6 +57,9 @@ const igual = (a, b) => !!a && a.length === b.length && Buffer.compare(Buffer.fr
   const t = G.Mala.texto('AAAA', 9); let mundo = true; try { JSON.parse(t); } catch (e) { mundo = false; }
   diz(!caiu && !calado && !mundo && typeof t === 'string' && Date.now() - t0 < 20000, 'm3 uma mala danificada não derruba nada', `600 malas; ${caiu} erros, ${calado} com o tamanho errado`);
 }
+{ // m5: as malhas dos bichos e dos corpos: cada campo apertado abre igual ao do zlib, e nenhum que o aperto encurte viaja em claro (os geradores escrevem em claro: node qa/mala.js aperta)
+  let n = 0, mal = 0, claro = 0, kb = 0, pior = 0; for (const f of FORMAS) for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(CAMPO)) { const s = m[1]; kb += s.length; if (s[0] !== '~') { if (campo(s) !== s) claro++; continue; } n++; const t = process.hrtime.bigint(), u = G.Mala.bytes(s); pior = Math.max(pior, Number(process.hrtime.bigint() - t) / 1e6); if (u.buffer.byteLength !== u.length || !igual(u, bytes(s))) mal++; }
+  diz(n > 2000 && !mal && !claro, 'm5 as malhas dos bichos e dos corpos abrem iguais', `${n} campos, ${(kb / 1e6).toFixed(1)} MB; ${mal} diferentes, ${claro} em claro; o mais demorado, ${pior.toFixed(1)} ms`); }
 { // m4: a página inteira cabe no artefato (256 MB por versão, 511 arquivos): a casa para antes
   let b = fs.statSync(path.join(ROOT, 'index.html')).size, q = 1; const p = {};
   const anda = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) anda(f); else { const s = fs.statSync(f).size; b += s; q++; const k = path.relative(ROOT, f).split(path.sep)[0]; p[k] = (p[k] || 0) + s; } } };

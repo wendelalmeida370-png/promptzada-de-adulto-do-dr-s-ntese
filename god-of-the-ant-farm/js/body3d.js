@@ -51,7 +51,7 @@
   const CAP = [0.016, -0.05, 0], SEAT = [0.072, 0.873, -0.052];
 
   // ------------------------------ the data ------------------------------
-  function bytes(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  const bytes = s => G.Mala.bytes(s); // (the long fields travel packed: js/mala.js, D-1288c)
   function geometryOf(m) {
     const g = new THREE.InstancedBufferGeometry(); const n = m.n;
     const q = new Uint16Array(bytes(m.pos).buffer); const pos = new Float32Array(n * 3);

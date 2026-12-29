@@ -30,7 +30,7 @@
   const FORM = {}; // mesh name → { J: Float32Array(NB*3) the bind joints, box, meta }
 
   // ------------------------------ the data ------------------------------
-  function bytes(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  const bytes = s => G.Mala.bytes(s); // (the long fields travel packed: js/mala.js, D-1288c)
   // a mesh unpacked: format 3 (arte/fauna.py encode — octahedral normals, three weights, zone and occlusion in a byte, seven
   // regions in 4 bits and the one along the body whole, the corners in variable-length bytes) or the first, plain one
   function unpack(m) {

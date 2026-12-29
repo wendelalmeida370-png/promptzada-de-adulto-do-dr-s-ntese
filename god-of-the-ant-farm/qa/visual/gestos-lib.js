@@ -9,7 +9,7 @@ const run = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8')
 { const u = fs.readFileSync(path.join(ROOT, 'js/util.js'), 'utf8'); const m = u.match(/G\.hash = \(i\) => \{[\s\S]*?\n {2}\};/); vm.runInThisContext(m[0]); G.clamp = (v, a, b) => (v < a ? a : v > b ? b : v); }
 run('js/lib/three.min.js'); global.THREE = THREE;
 run('js/fauna-gestos.js'); try { run('js/animals.js'); } catch (e) { /* (only its DEF is wanted: the rest needs the world) */ }
-run('js/faunamesh.js'); run('js/fauna-anim.js'); run('js/fauna3d.js'); run('js/fauna-gesto3d.js'); run('js/fauna-receitas.js');
+run('js/mala.js'); run('js/faunamesh.js'); run('js/fauna-anim.js'); run('js/fauna3d.js'); run('js/fauna-gesto3d.js'); run('js/fauna-receitas.js');
 const FA = G.FaunaAnim, FG = FA.Gest, D = G.FAUNAMESH, B = FA.B, NB = FA.BONES.length, Ge = G.Gestos;
 FA.ready3(THREE);
 const forms = {}, meshes = {};

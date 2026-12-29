@@ -118,9 +118,10 @@ const TOON = [eval(tm[1]), eval(tm[2])]; // (two string literals of the game's o
   if (MODE === 'folha' || MODE === 'tudo' || MODE === 'corpo') {
     // (the things on a body of 1.75 m — the game's two bodies, in clay, in their bind pose: what is worn on its bone, what is
     // stowed where G.ItemArt.stow puts it — from the front and from behind)
+    await page.addScriptTag({ path: path.join(ROOT, 'js/mala.js') });
     await page.addScriptTag({ path: path.join(ROOT, 'js/bodymesh.js') });
     const png = await page.evaluate(() => {
-      const THREE = window.THREE; const BM = G.BODYMESH; const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+      const THREE = window.THREE; const BM = G.BODYMESH; const b64 = s => G.Mala.bytes(s);
       const bodyGeo = n => { const m = BM.meshes[n]; const q = new Uint16Array(b64(m.pos).buffer); const P = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = m.lo[k] + q[i * 3 + k] * m.sc[k];
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); const ib = b64(m.idx); g.setIndex(new THREE.BufferAttribute(m.i32 ? new Uint32Array(ib.buffer) : new Uint16Array(ib.buffer), 1)); g.computeVertexNormals(); return g; };
       const cv = document.createElement('canvas'); cv.width = 280; cv.height = 420; const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, preserveDrawingBuffer: true }); R.setClearColor(0, 0); R.toneMapping = THREE.NeutralToneMapping;

@@ -114,7 +114,7 @@ const DAILY = {
   ok('quadro', !bad.length, bad.length ? bad.slice(0, 10).join('; ') : `o punho na origem, dentro do cabo, em todas; a parte que trabalha para +Y, a frente para +Z; o que pende para +Z; a corda do arco atrás; a outra mão dentro da coisa em ${[...new Set(lines)].join(', ')}`); }
 
 // ---------------- 4. the worn things fit the bodies of both shapes (D-387) ----------------
-const BM = G.BODYMESH; const bb = s => new Uint8Array(Buffer.from(s, 'base64'));
+const BM = G.BODYMESH; const bb = require('../mala.js').bytes;
 const dec = m => { const q = new Uint16Array(bb(m.pos).buffer.slice(0)); const pos = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++) for (let k = 0; k < 3; k++) pos[i * 3 + k] = m.lo[k] + q[i * 3 + k] * m.sc[k]; return { n: m.n, pos, bi: bb(m.bi), bw: bb(m.bw), zone: bb(m.zone) }; };
 const BODIES = ['corpoM', 'corpoF'].map(n => dec(BM.meshes[n])); const B = BM.bones; const iHead = B.indexOf('head'), iChest = B.indexOf('chest');
 const bindY = n => BM.bind[n][1];

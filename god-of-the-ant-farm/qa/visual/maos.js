@@ -20,7 +20,7 @@ G.worldHooks = G.worldHooks || []; G.mapHooks = G.mapHooks || [];
 let night = 0;
 G.W = G.W || {}; G.Render = { nightness: () => night }; G.Art = { CLOTH: {}, icon: () => null }; G.Fac = { ofV: v => (v._fac ? { civ: v._fac, id: 1, leader: 0 } : null), idOfV: v => (v._fac ? 1 : null), get: () => null, hex: () => '#884422' }; // (idOfV: the kit asks for the people of each one — 20h)
 try { run('js/civs.js'); } catch (e) { } // (the peoples' colours, for the clothes)
-run('js/esqueleto.js'); run('js/bodymesh.js'); run('js/body3d.js'); run('js/niveis3d.js'); run('js/people3d.js'); run('js/feras3d.js');
+run('js/esqueleto.js'); run('js/mala.js'); run('js/bodymesh.js'); run('js/body3d.js'); run('js/niveis3d.js'); run('js/people3d.js'); run('js/feras3d.js');
 // (20a: what the hands hold is the inventory's — G.Inv.held, D-336 —, and the body's animation is in the anim-*.js after people3d.js)
 run('js/itens.js');
 // (20c: the inventory is a module of the world — as it loads it hangs on the Depot's doors and the acts' hooks; here, with no world,
@@ -141,7 +141,7 @@ function measure(H, R) {
 // (every load the game's own tables give — each good, each mark the load's reader looks at, each gear, in the hands of each people —, on the
 // thinnest, the stoutest, the tallest, the smallest body of a people's founders and a woman's, standing and at four moments of the walk and
 // of the run; with every hair, beard, hat and helmet there is. The shapes are the ones drawn: the thing's own triangles, the skin's own points)
-{ const B3 = G.Body3D, BM = G.BODYMESH, bytes = s => new Uint8Array(Buffer.from(s, 'base64'));
+{ const B3 = G.Body3D, BM = G.BODYMESH, bytes = require('../mala.js').bytes;
   if (!G.Rosto) run('js/rosto.js'); if (!G.Genoma) run('js/genoma.js'); if (!G.ItemArt) { run('js/itemforma.js'); run('js/itemarte.js'); }
   const TR = new THREE.Triangle(), Q1 = V();
   // the thing: its triangles; what of it is over a point — inside (its winding number, by a ray) and how far the skin of it is

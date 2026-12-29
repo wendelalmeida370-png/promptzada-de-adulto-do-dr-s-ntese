@@ -13,7 +13,7 @@ const pedido = JSON.parse(fs.readFileSync(PED, 'utf8'));
 const L = require(path.join(ROOT, 'qa/visual/corpo-rig.js')); const { G, THREE, P3, B3, A } = L;
 const run = f => vm.runInThisContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), { filename: f });
 let FA = null; const forms = {};
-function fauna() { if (FA) return; for (const f of ['faunamesh', 'fauna-anim', 'fauna3d', 'fauna-gestos', 'fauna-gesto3d', 'fauna-receitas']) run('js/' + f + '.js'); FA = G.FaunaAnim; }
+function fauna() { if (FA) return; for (const f of ['mala', 'faunamesh', 'fauna-anim', 'fauna3d', 'fauna-gestos', 'fauna-gesto3d', 'fauna-receitas']) run('js/' + f + '.js'); FA = G.FaunaAnim; }
 const I4 = new THREE.Matrix4(); const sp0 = { browse: false, swish: 1 };
 
 function bicho(q) {
