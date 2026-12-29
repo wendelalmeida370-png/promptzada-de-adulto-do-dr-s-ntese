@@ -5,7 +5,7 @@
 # colour of a people's coin, of its cloth, and the game lays it over the picture. No writing is anybody's: strokes and blocks.
 #   python povos/bens.py moeda_disco ver      sculpts, bakes and paints a set, and a sheet of each model     (the drafts: NOBRE_RASCUNHO)
 #   python povos/bens.py pacote              writes js/nobre-bens-<form>.js, a group for each money: a people asks only for its own
-import math, os, sys
+import math, os, re, sys
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.dirname(AQUI), AQUI]
 from scipy import ndimage as nd
@@ -333,7 +333,9 @@ def guarda_(set_, r, tex, A=A):
         if so_: far = [copy.copy(p) for p in ps]; [setattr(q, 'vezes', so_.get(q.nome, q.vezes)) for q in far]; L = [L[0], f.lods(far, 1)[1]]
         L = L[:1] if anc[k][1] == 0 or len(L[0][3]) <= 120 or (len(L[0][3]) <= 400 and len(L[1][3]) > teto) else L; out[k] = dict(lods=L, anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None, **(dict(duplo=1) if len(anc[k]) > 2 else {}))   # (duplo: b.monta's — a sheet alone, seen from both sides; lost here once, and a banner was not there for whoever passed behind it: T-2245)
         for p in ps: p.longe = feito_.get(p.nome)
-    ne = sorted((*sombrio(o['lods'][0], tex[2][..., 0]), k) for k, o in out.items()); print('  o lado mais escuro:', ', '.join('%s %.2f' % (k, v) for v, _, _, k in ne[:6])); ne = [q for q in ne if q[0] < .45 and not q[3].startswith(JUNTOS)]
+    def inteiro(k):   # (an arm in its shapes laid one on another — wood and hide, '-cor', '-m': bens_armas — is looked at whole: a helmet's lining alone is all in the dark)
+        L = [out[q]['lods'][0] for q in (lambda b, z: (b, b + '-cor', b + z))(re.sub('-(cor|m|r)$', '', k), '-r' if k.endswith('-r') else '-m') if q in out] if k + '-m' in out or re.search('-(cor|m|r)$', k) else [out[k]['lods'][0]]; n0 = np.cumsum([0] + [len(q[0]) for q in L]); return (*(np.concatenate([q[j] for q in L]) for j in range(3)), np.concatenate([q[3] + a for q, a in zip(L, n0)]))
+    ne = sorted((*sombrio(inteiro(k), tex[2][..., 0]), k) for k in out); print('  o lado mais escuro:', ', '.join('%s %.2f' % (k, v) for v, _, _, k in ne[:6])); ne = [q for q in ne if q[0] < .45 and not q[3].startswith(JUNTOS)]
     if ne: raise ValueError('%s: um lado às escuras, a sombra de quem estava ao lado no forno (casas=): %s' % (set_, ne))   # (T-2247)
     A.guarda(set_, {set_: dict(t=tex)}, out); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
 

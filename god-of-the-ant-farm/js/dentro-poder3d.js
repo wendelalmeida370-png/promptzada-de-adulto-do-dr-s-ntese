@@ -25,9 +25,18 @@
   // (a metal is what it throws back — silver, gold, copper, bronze, tin —, laid over the picture's own bright and beaten grey; a cloth or a clay takes
   // the world's colour over the picture's neutral one. All throw back more than is theirs, silver and tin the most: in a strongroom with one small
   // window true silver is as dark as the boards it lies on, and the eye, that knows silver, takes it for iron)
-  const BRILHO = { prata: [1.42, 1.39, 1.30], ouro: [1.32, 0.90, 0.35], cobre: [0.98, 0.59, 0.43], bronze: [0.96, 0.69, 0.40], estanho: [1.12, 1.13, 1.14], ferro: [0.46, 0.45, 0.44] };
+  const BRILHO = { prata: [1.42, 1.39, 1.30], ouro: [1.32, 0.90, 0.35], cobre: [0.98, 0.59, 0.43], bronze: [0.96, 0.69, 0.40], estanho: [1.12, 1.13, 1.14], ferro: [0.46, 0.45, 0.44], aco: [0.66, 0.65, 0.64], vidro: [0.075, 0.08, 0.085] }; // (aco: iron that is scoured — a guard's arm, never a bar in the store; vidro: the black glass of the volcano)
   const deQue = h => { const [r, g, b] = cor(h), M = Math.max(r, g, b), d = M - Math.min(r, g, b); if (d < 0.17 * M) return 'prata'; const m = (r === M ? (g - b) / d : 2) * 60; return m < 24 ? 'cobre' : m < 37 ? 'bronze' : 'ouro'; }; // (which metal a colour of the world's says)
   const luzes_ = nome => BRILHO[nome].map(v => v / 0.83), metal = t => luzes_(t.mt || deQue((t.c && t.c.metal) || [178, 98, 58])), moeda = t => luzes_(deQue((t.c && t.c.moeda) || [214, 210, 200]));
+  // (the arms, each people's own — D-1105b; arte/nobre/povos/bens_armas.py. esc: how broad and how high its shield is; copa: how far up into its helmet a post or a peg goes; beira: how high its lowest edge is, 0 where not said; fio: where its spear
+  // wears the dyed thread; arco: its bow, and where between the string and the limb a peg goes; laco: how far under its peg a sword's pommel hangs. haste: a shaft of its own; folha: how broad its
+  // spear's head is, where a rack's notches may be closer than that; vidro: a spear without metal set with black glass; atado: its sword's own thong, not a dyed cord; semcor: a helmet with nothing dyed; semcru: a shield with nothing in the metal's place)
+  const TEIXO = ['arco', 1.42, -0.0791], DOBRADO = ['arco-dobrado', 1.2854, -0.0849], ARMA = P.ARMA = {
+    grego: { esc: [0.88, 0.88], copa: 0.268, fio: 2.03, arco: DOBRADO, laco: 0.048, haste: 1 }, egipcio: { esc: [0.54, 0.98], copa: 0.24, beira: 0.008, fio: 1.885, arco: DOBRADO, laco: 0.048 },
+    romano: { esc: [0.645, 1.042], copa: 0.252, fio: 1.47, arco: TEIXO, laco: 0.048, haste: 1 }, asteca: { esc: [0.67, 0.826], copa: 0.262, fio: 1.74, arco: TEIXO, laco: 0.1, haste: 1, folha: 0.14, vidro: 1, atado: 1, semcru: 1 },
+    nordico: { esc: [0.865, 0.862], copa: 0.256, beira: 0.02, fio: 1.84, arco: TEIXO, laco: 0.048, semcor: 1 }, classico: { esc: [0.75, 1.164], copa: 0.262, fio: 1.86, arco: DOBRADO, laco: 0.048 } };
+  const COPA = 0.255, LACO = -0.01, CLAVA = 0.088, COURO = 0.238; // (the same of the workshop's own arms, that have no cord — a pommel right at its peg —; the club's thong; the hide cap's crown)
+  const povoDe = W => (ARMA[W.civ] ? W.civ : 'classico'), armaDe = W => ARMA[povoDe(W)];
   if (D.gemeo) {
     const eu = (k, c) => [k, [[k, c === undefined ? null : c]]];
     for (const [k, L] of [['saco-selado', [['saco', null]]], eu('lingote', metal), eu('lingotes', metal), eu('lingote-boi', metal), ['cofrinho', [['cofrinho', null], ['cofrinho-metal', metal]]], ['tigela-contas', [['tigela', null], ['contas', 'tinto']]], eu('presas'),
@@ -49,10 +58,21 @@
     D.gemeo('lamparina', [['lucerna', t => (t.lmat === 'bronze' ? false : null)], ['lucerna-bronze', deMat('bronze')]], 'miudo', 1); for (const k of ['lamparina-pires', 'lamparina-pedra', 'lamparina-pe']) D.gemeo(k, [[k, null], [k + '-oleo', oleo]], 'miudo', 1);
     D.gemeo('vela', [['castical-bronze', deMat('bronze', 'ferro')], ['castical-madeira', deMat('madeira', 'pedra', 'pedra-sabao')], ['castical-barro', deMat('barro')], ...[0, 1, 2, 3].map(n => ['cera-' + n, t => ((t.vs | 0) === n ? null : false)])], 'miudo', 1);
     for (const k of ['taca', 'copo', 'caneca']) D.gemeo(k, [[k, 'louca'], [k + '-vinho', bebida]], 'miudo', 1); for (const k of ['cavilha', 'suporte']) D.gemeo(k, [[k, null]], 'miudo', 1); for (const m of ['couro', 'vime']) D.gemeo('it:bola.' + m, [['bola-' + m, null]], 'miudo', 1);
+    // (the arms: of the shapes of the six the house's own people's; its wood and hide as they are, what is painted or dyed in the people's colour, what is of metal of the arm's own)
+    { const so = (p, f) => (t, W) => (povoDe(W) === p ? (f ? f(t, W) : null) : false), tingida = (t, W) => G.Realm.lin(tinge(W.poder.cor)).map(v => v / D.NEUTRO), de = m => () => luzes_(m === 'ferro' ? 'aco' : m), T = Object.entries(ARMA), arma = (k, L) => D.gemeo('it:' + k, L, 'armas', 1), med = t => D.medida(t.k) || { h: 0, d: 0 };
+      for (const m of ['bronze', 'ferro', 'pedra']) { const pau = m === 'pedra'; arma('lanca.' + m, [['lanca', (t, W) => { const a = armaDe(W); return a.vidro || (a.haste && !pau) ? false : null; }], ...T.filter(([, a]) => a.haste && (!pau || a.vidro)).map(([p]) => ['lanca-' + p, so(p)]),
+        ...T.filter(([, a]) => !pau || a.vidro).map(([p]) => [`lanca-${p}-m`, so(p, de(pau ? 'vidro' : m))]), ...(pau ? [['lanca-pedra', (t, W) => (armaDe(W).vidro ? false : null)]] : []), ['lanca-cor', tingida, (t, W) => { const a = armaDe(W); return [0, pau && !a.vidro ? 1.85 : a.fio, 0, 1]; }]]); }
+      for (const m of ['bronze', 'ferro']) arma('espada.' + m, [...T.flatMap(([p]) => { const em = (t, W) => (t.pino ? [0, armaDe(W).laco - LACO, 0, 1] : null); return [['espada-' + p, so(p), em], [`espada-${p}-m`, so(p, de(m)), em]]; }), ['espada-cor', (t, W) => (armaDe(W).atado ? false : tingida(t, W)), (t, W) => (t.pino ? [0, armaDe(W).laco - LACO, 0, 1] : null)]]);
+      // (a shield's top where the workshop's was — on a wall —, its middle on a rack; its back to what it leans on)
+      for (const m of ['madeira', 'bronze']) arma('escudo.' + m, T.flatMap(([p, a]) => { const em = t => { const M = med(t); return [0, (M.h - a.esc[1]) * (t.on === 'parede' ? 1 : t.on === 'armeiro' ? 0.5 : 0), -M.d / 2, 1]; }; return [['escudo-' + p, so(p), em], [`escudo-${p}-cor`, so(p, tingida), em], ...(m === 'madeira' ? (a.semcru ? [] : [[`escudo-${p}-r`, so(p), em]]) : [[`escudo-${p}-m`, so(p, de(m)), em]])]; }));
+      // (a helmet on a peg or on a post: its crown on it)
+      const suba = (c, y0) => t => [0, t.pino ? COPA - c : -(y0 || 0), 0, 1]; /* (by its crown on a peg, by its edge on a table) */ for (const m of ['bronze', 'ferro']) arma('elmo.' + m, T.flatMap(([p, a]) => [['elmo-' + p, so(p), suba(a.copa, a.beira)], ...(a.semcor ? [] : [[`elmo-${p}-cor`, so(p, tingida), suba(a.copa, a.beira)]]), [`elmo-${p}-m`, so(p, de(m)), suba(a.copa, a.beira)]])); arma('elmo.couro', [['elmo-couro', null, suba(COURO, 0.022)], ['elmo-couro-cor', tingida, suba(COURO, 0.022)]]);
+      const bom = (q, f) => (t, W) => (armaDe(W).arco === q ? (f ? f(t, W) : null) : false), noPino = q => t => (t.pino ? [0, TEIXO[1] - q[1], TEIXO[2] - q[2], 1] : null); for (const k of ['arco', 'arco.madeira']) arma(k, [TEIXO, DOBRADO].flatMap(q => [[q[0], bom(q), noPino(q)], [q[0] + '-cor', bom(q, tingida), noPino(q)]]));
+      for (const k of ['clava', 'clava.madeira']) arma(k, [['clava', null], ['clava-cor', tingida]].map(q => [...q, t => (t.pino ? [0, CLAVA - LACO, 0, 1] : null)])); }
     // (the fire carried to where people sit: the brazier's coals alive while it burns, else gone out in their ash; the pine splinters' ends alight or charred)
     for (const k of ['braseira', 'ocote']) D.gemeo(k, [[k, null], [k + '-viva', t => (t.lit ? [2.2, 1.9, 1.7] : false)], [k + '-morta', t => (t.lit ? false : null)]], 'fogo', 1);
     for (const u of P.USOS) D.porComodo(u).arruma(u, 'despensa', 'mesa-escriba').parte(u, b => { const p = G.Space.planNow(b), W = p && p.ok && p.items.some(it => it.kind === 'anforeira') ? G.Atmos.within(b) : null; return W ? grade(b, p, W).partes : null; }); // (a palace has many rooms of few things: one mesh a room; its larder and its scribes' desks bare, but for what it has)
-    const N = G.Nobre3D, PRONTOS = ['bens', 'bens/disco', 'bens/anel', 'bens/barra', 'bens/fio', 'bens/grao', 'bens/mesa', 'bens/cozinha', 'bens/miudo', 'bens/fogo']; if (N && N.FEITOS) for (const c of PRONTOS) if (!N.FEITOS.includes(c)) N.FEITOS.push(c); // (the packs written: js/nobre-bens*.js)
+    const N = G.Nobre3D, PRONTOS = ['bens', 'bens/disco', 'bens/anel', 'bens/barra', 'bens/fio', 'bens/grao', 'bens/mesa', 'bens/cozinha', 'bens/miudo', 'bens/fogo', 'bens/armas']; if (N && N.FEITOS) for (const c of PRONTOS) if (!N.FEITOS.includes(c)) N.FEITOS.push(c); // (the packs written: js/nobre-bens*.js)
   }
 
   // ------------------------------ the builder ------------------------------
@@ -213,35 +233,47 @@
   function luz(ctx, K, s, tag, lado, F) { // (F: the side of the table who sits at it is on)
     const Lz = K.luzDe(ctx); if (!Lz.kind || !D.has(Lz.kind)) return 0; const q = ctx.W.luz; return espalha(ctx, K, s, [{ k: Lz.kind, key: 'luz-' + tag, why: Lz.why, at: [-s.w * 0.4 * (lado || 1), s.d * 0.2 * (F || -1)], c: Lz.oilC, o: Object.assign({ lit: q.acesa ? 1 : 0, lmat: q.mat, luz: Lz.luzK }, Lz.burn) }]).length;
   }
-  // (things on the pegs of the walls of one room, by a piece of it)
+  // (things on the pegs of the walls of one room, by a piece of it. box: how broad and how high, where its people's is not as the workshop's; pe: how far its foot is under the top of its peg — a helmet, over it —;
+  // sobe: the peg right over it — a shield, by the thong at its back)
+  const PINO = 0.0276; // (the peg's top over its own foot, where a cord lies on it: 56 mm out. A helmet's peg is three times as long, its button under the crown, 222 mm out: the crest's tail is clear of the wall)
   function cabides(ctx, K, m, perto, itens) {
     const { p } = ctx; const l = K.lvOf(p, m.lv); if (!l || !itens.length) return itens; const r = m.r; const left = []; let k = 0; const pts = K.wallPoints(ctx, m.lv, q => K.inR(r, q.x, q.z), perto);
-    for (const q of itens) { k = 0; const M = D.medida(q.k); if (!M) continue; const w = Math.max(M.w, 0.14); let at = null; while (k < pts.length && !at) { const s = pts[k++]; const y1 = l.y + (q.y1 || 1.9); if (s.s1 - s.s0 < w || s.s - w / 2 < s.s0 || s.s + w / 2 > s.s1 || !ctx.wallFree(s.x, s.z, w, y1 - M.h, y1)) continue; at = s; at.y = y1; }
-      if (!at) { left.push(q); continue; } ctx.wallTake(at.x, at.z, w, at.y - M.h, at.y); const ry = Math.atan2(at.r.nx, at.r.nz), out = M.d / 2 + 0.012; const kk = `${K.r3(at.x)},${K.r3(at.z)}`;
-      if (q.peg !== 0) ctx.put('cavilha', at.x + at.r.nx * 0.04, at.y - 0.02, at.z + at.r.nz * 0.04, ry, { lv: m.lv, on: 'parede', key: `poder/cavilha/${kk}`, why: 'a cavilha de onde pende' });
-      ctx.put(q.k, at.x + at.r.nx * out, at.y - M.h, at.z + at.r.nz * out, ry, Object.assign({ lv: m.lv, on: 'parede', key: `poder/pende/${kk}`, why: q.why, c: q.c || null }, q.o || {})); }
+    for (const q of itens) { k = 0; const M = D.medida(q.k); if (!M) continue; const [bw, bh] = q.box || [M.w, M.h], w = Math.max(bw, 0.14), longo = q.pe ? 3 : 1, baixo = q.pe ? 0.009 - q.pe : -bh, cimo = baixo + bh; let at = null; while (k < pts.length && !at) { const s = pts[k++]; const y1 = l.y + (q.y1 || 1.9); if (s.s1 - s.s0 < w || s.s - w / 2 < s.s0 || s.s + w / 2 > s.s1 || !ctx.wallFree(s.x, s.z, w, y1 + baixo, y1 + cimo)) continue; at = s; at.y = y1; }
+      if (!at) { left.push(q); continue; } ctx.wallTake(at.x, at.z, w, at.y + baixo, at.y + cimo); const ry = Math.atan2(at.r.nx, at.r.nz), out = q.pe ? 0.222 : M.d / 2 + 0.012; const kk = `${K.r3(at.x)},${K.r3(at.z)}`;
+      if (q.peg !== 0) ctx.put('cavilha', at.x + at.r.nx * 0.04 * longo, at.y - 0.02 + (q.sobe || 0), at.z + at.r.nz * 0.04 * longo, ry, Object.assign({ lv: m.lv, on: 'parede', key: `poder/cavilha/${kk}`, why: 'a cavilha de onde pende' }, q.pe ? { s: [1, 1, longo] } : null));
+      ctx.put(q.k, at.x + at.r.nx * out, at.y + (q.pe ? baixo : -M.h), at.z + at.r.nz * out, ry, Object.assign({ lv: m.lv, on: 'parede', key: `poder/pende/${kk}`, why: q.why, c: q.c || null }, q.pe ? { pino: [K.r3(at.x + at.r.nx * out), K.r3(at.y + 0.009), K.r3(at.z + at.r.nz * out)] } : {}, q.o || {})); }
     return left;
   }
-  // (the arms of the house onto its racks; the shields and the helmets given back, for the walls and the bench)
+  // (the arms of the house onto its racks: a spear with its foot on the ground and its shaft against the rail; what is short hung from a peg, point down, and the bow by its string — nothing leans on nothing: L-2340b —.
+  // A rack that says its places — a trough, pegs, ledges, posts: its anchors — is served by them; the plain one, two posts and three rails, has one every 21 cm for whatever comes. The shields and the helmets
+  // that find no place there are given back, for the walls and the bench)
+  const viraY = g => { const c = Math.cos(g), n = Math.sin(g); return [c, 0, -n, 0, 0, 1, 0, 0, n, 0, c, 0, 0, 0, 0, 1]; }, VIRA_Y = [0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]; // (an arm is made broad along Z: a quarter turn, and its breadth runs along the rail)
   function armeiros(ctx, K, racks) {
-    const { b, p, W } = ctx; const haste = [], escudos = [], elmos = [];
-    for (const q of W.arsenal) for (let i = 0; i < q.n; i++) (/^escudo/.test(q.k) ? escudos : /^(elmo|couraca)/.test(q.k) ? elmos : haste).push(q.k);
+    const { b, p, W } = ctx, MV = G.Movel3D, eu = armaDe(W); const lancas = [], curtas = [], escudos = [], elmos = [];
+    for (const q of W.arsenal) for (let i = 0; i < q.n; i++) (/^escudo/.test(q.k) ? escudos : /^(elmo|couraca)/.test(q.k) ? elmos : /^lanca/.test(q.k) ? lancas : curtas).push(q.k);
     const nome = k => { const d = G.Itens.def(k); return d ? d.nome : k; }; const why = k => `${nome(k)}: das armas que o povo forjou e tem no armazém (a parte desta casa)`;
-    // (the rack: the long ones leaning on its rails, foot on the floor, one a place; what is short stands between)
-    const vagas = []; for (const it of racks) { const n = Math.max(3, Math.floor(it.w / 0.22)); for (let j = 0; j < n; j++) vagas.push([it, j, n]); } vagas.sort((a, z) => K.hv(b, 960 + a[1] + (a[0].k | 0) * 17) - K.hv(b, 960 + z[1] + (z[0].k | 0) * 17));
-    { const n = {}, q = {}; for (const k of haste) n[k] = (n[k] || 0) + 1; const r = haste.map(k => [k, ((q[k] = (q[k] || 0) + 1) - 0.5) / n[k]]); r.sort((a, z) => a[1] - z[1] || (a[0] < z[0] ? -1 : 1)); haste.length = 0; for (const x of r) haste.push(x[0]); } // (a few of each kind before the last of one)
-    haste.slice(0, vagas.length).forEach((k, i) => { const [it, j, n] = vagas[i], l = K.lvOf(p, it.lv); const M = D.medida('it:' + k); if (!M || !l) return; const a = -it.w / 2 + 0.16 + (it.w - 0.32) * j / (n - 1), z0 = -it.d / 2 + 0.24, H = it.h - 0.12, z1 = -it.d / 2 + 0.115; const curta = M.h < H; const alto = curta ? Math.min(M.h, it.h * 0.55) : H;
-      const ang = Math.atan2(z0 - z1, alto); const P0 = K.frame(it)(a, z0); const c = Math.cos(-ang), s = Math.sin(-ang); const esp = /^espada/.test(k); // (a sword stands on its point, its grip at the rail)
-      const vira = esp ? [1, 0, 0, 0, 0, -1, 0, 0, 0, 0, -1, 0, 0, M.h, 0, 1] : null; const lean = [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; const pre = vira ? mul(lean, vira) : lean;
-      ctx.put('it:' + k, P0[0], l.y + (it.y || 0) + K.FLOOR_UP, P0[1], it.ry || 0, { lv: it.lv, on: 'armeiro', it: it.id, key: `${it.id}/armeiro/${j}`, why: why(k), pre }); });
-    return { escudos, elmos, why };
+    const pe = it => { const l = K.lvOf(p, it.lv); return l ? l.y + (it.y || 0) + K.FLOOR_UP : 0; }, medida = k => D.medida('it:' + k);
+    const poe = (it, j, k, x, y, z, pre, o) => { const P = K.frame(it)(x, z); ctx.put('it:' + k, P[0], pe(it) + y, P[1], it.ry || 0, Object.assign({ lv: it.lv, on: 'armeiro', it: it.id, key: `${it.id}/armeiro/${j}`, why: why(k) }, pre ? { pre } : {}, o)); };
+    const apruma = (it, j, k, x, y, z, hi, tras, vira) => { const g = Math.atan2(tras, hi), c = Math.cos(g), s = -Math.sin(g); poe(it, j, k, x, y, z, mul([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1], vira || VIRA_Y)); }; // (its foot there, its shaft so much further back so high over it)
+    const suspende = (it, j, k, x, y, z) => { const M = medida(k), P = K.frame(it)(x, z), pino = [K.r3(P[0]), K.r3(pe(it) + y), K.r3(P[1])]; if (/^arco/.test(k)) poe(it, j, k, x - TEIXO[2], y - TEIXO[1], z, VIRA_Y, { pino }); else poe(it, j, k, x, y - LACO - M.h, z, [0, 0, 1, 0, 0, -1, 0, 0, 1, 0, 0, 0, 0, M.h, 0, 1], { pino }); }; // (from the peg whose top is there)
+    const vagas = []; for (const it of racks) { const mv = MV && MV.pick ? MV.pick(it.kind, MV.look(b).civ, it.w, it.d, it.h) : null, A = mv ? MV.anchorsOf(mv).filter(a => /^(lanca|espada|escudo|elmo)$/.test(a.k)) : []; const n = A.length || Math.max(3, Math.floor(it.w / 0.22)); for (let j = 0; j < n; j++) vagas.push({ it, j, a: A[j] || null, x: A[j] ? A[j].x : -it.w / 2 + 0.16 + (it.w - 0.32) * j / (n - 1) }); }
+    vagas.sort((q, t) => K.hv(b, 960 + q.j + (q.it.k | 0) * 17) - K.hv(b, 960 + t.j + (t.it.k | 0) * 17)); const vaga = (tipo, cabe) => { const i = vagas.findIndex(v => (v.a ? v.a.k === tipo && (!cabe || cabe(v.a, v.it)) : tipo === 'lanca' || tipo === 'espada')); return i < 0 ? null : vagas.splice(i, 1)[0]; };
+    const haste = [...lancas, ...curtas]; { const n = {}, q = {}; for (const k of haste) n[k] = (n[k] || 0) + 1; const r = haste.map(k => [k, ((q[k] = (q[k] || 0) + 1) - 0.5) / n[k]]); r.sort((a, z) => a[1] - z[1] || (a[0] < z[0] ? -1 : 1)); haste.length = 0; for (const x of r) haste.push(x[0]); } // (a few of each kind before the last of one)
+    const varas = []; for (const k of haste) { const longa = /^lanca/.test(k), v = medida(k) && vaga(longa ? 'lanca' : 'espada'); if (!v) continue; const { it, j, x, a } = v, zt = -it.d / 2 + 0.09, yt = it.h - 0.09; // (the plain rack's upper rail: its face, its middle)
+      if (longa) { varas.push(it.id, x); if (a) apruma(it, j, k, x, a.y, a.z, 1.2, a.d, a.w < (eu.folha || 0.08) + 0.012 ? viraY(0.96) : null); /* (broad heads in close notches: each turned the same way, as the leaves of a shutter) */ else apruma(it, j, k, x, 0, -it.d / 2 + 0.24, yt, 0.135); continue; }
+      if (a) { suspende(it, j, k, x, a.y, a.z); continue; } const xc = /^arco/.test(k) ? x + TEIXO[2] : x, P = K.frame(it)(xc, zt + 0.04), y0 = yt - 0.015; // (the bow in the middle of its place, its peg to one side)
+      ctx.put('cavilha', P[0], pe(it) + y0, P[1], it.ry || 0, { lv: it.lv, on: 'armeiro', it: it.id, key: `${it.id}/cavilha/${j}`, why: 'a cavilha de onde pende' }); suspende(it, j, k, xc, y0 + PINO, zt + 0.056); }
+    const sobram = (L, tipo, cabe, fn) => L.filter(k => { const v = medida(k) && vaga(tipo, cabe); if (!v) return true; fn(v, k, medida(k)); return false; });
+    const E = sobram(escudos, 'escudo', a => a.w > eu.esc[0] - 0.03, ({ it, j, a }, k, M) => { const g = Math.atan2(a.d, eu.esc[1]), c = Math.cos(g), s = -Math.sin(g), m = M.h / 2; poe(it, j, k, a.x, a.y - m, a.z, [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, m - c * m, -s * m, 1]); });
+    const C = sobram(elmos, 'elmo', (a, it) => !varas.some((x, i) => i % 2 && varas[i - 1] === it.id && Math.abs(x - a.x) < 0.17), ({ it, j, a }, k) => { const P = K.frame(it)(a.x, a.z); poe(it, j, k, a.x, a.y - COPA, a.z, null, { pino: [K.r3(P[0]), K.r3(pe(it) + a.y), K.r3(P[1])] }); });
+    return { escudos: E, elmos: C, why }; // (a post with a spear before or behind it is no place for a helmet)
   }
   function salaGuarda(ctx, K, R, m) {
-    const { b, W } = ctx, Q = W.poder; const racks = R.pecas(m, ['armeiro']); const { escudos, elmos, why } = armeiros(ctx, K, racks);
+    const { b, W } = ctx, Q = W.poder, eu = armaDe(W); const racks = R.pecas(m, ['armeiro']); const { escudos, elmos, why } = armeiros(ctx, K, racks);
     const perto = racks.length ? racks : R.pecas(m);
-    cabides(ctx, K, m, perto, escudos.slice(0, 4).map(k => ({ k: 'it:' + k, why: why(k), y1: 1.72, o: {} })));
+    cabides(ctx, K, m, perto, escudos.slice(0, 4).map(k => { const M = D.medida('it:' + k) || { w: 0, h: 0 }; return { k: 'it:' + k, why: why(k), box: [Math.max(eu.esc[0], M.w), Math.max(eu.esc[1], M.h)], y1: 0.84 + eu.esc[1], sobe: 0.024 }; })); // (its middle at the breast of who takes it down)
     if (Q.mantos) { const Mw = W.weave ? { tinto: tinge(Q.cor) } : { tinto: [122, 92, 62] }; cabides(ctx, K, m, perto, Array.from({ length: Q.mantos }, () => ({ k: 'manto', why: 'o manto de um guarda que está de serviço', c: Mw, o: { pt: W.weave ? 'wool' : 'fur' }, y1: 1.85 }))); }
-    const ban = R.tops(m, ['banco', 'mesa', 'arca'])[0]; if (ban) elmos.slice(0, 2).forEach((k, i) => espalha(ctx, K, ban, [{ k: 'it:' + k, key: 'elmo' + i, why: why(k), ry: (K.hv(b, 990 + i) - 0.5) * 0.9 }])); else cabides(ctx, K, m, perto, elmos.slice(0, 2).map(k => ({ k: 'it:' + k, why: why(k), y1: 1.78 })));
+    const ban = R.tops(m, ['banco', 'mesa', 'arca'])[0]; if (ban) elmos.slice(0, 2).forEach((k, i) => espalha(ctx, K, ban, [{ k: 'it:' + k, key: 'elmo' + i, why: why(k), ry: (K.hv(b, 990 + i) - 0.5) * 0.9 }])); else cabides(ctx, K, m, perto, elmos.slice(0, 2).map(k => ({ k: 'it:' + k, why: why(k), box: [0.32, 0.42], y1: 1.78, pe: COPA })));
     const mesa = R.tops(m, ['mesa', 'mesa-casa'])[0]; if (mesa && Q.mantos) espalha(ctx, K, mesa, Array.from({ length: Math.min(3, Q.mantos) }, (_, i) => ({ k: K.cupOf(W), key: 'caneca' + i, why: 'a caneca de um guarda de serviço', c: { liquido: [42, 30, 24] }, o: { guarda: 1 } })));
     catres(ctx, K, R, m, Q.mantos, 'um guarda de serviço');
   }
