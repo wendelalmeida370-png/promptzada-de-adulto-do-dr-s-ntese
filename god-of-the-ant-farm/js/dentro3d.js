@@ -46,7 +46,8 @@
   function deFora(k) {
     const N = G.Nobre3D, IA = G.ItemArt; const g = N && N.gen ? N.gen() : 0; if (g !== foraG) { foraG = g; for (const q of [...FORA.keys()]) if (q[0] === 'n') FORA.delete(q); } let m = FORA.get(k); if (m) return m;
     if (k[0] === 'n') { const [povo, nome] = k.slice(3).split('/'); const M = N && N.modelo ? N.modelo(povo, nome) : null; if (!M) return null; const B = M.box; m = { kind: k, w: B[3] - B[0], h: B[4] - B[1], d: B[5] - B[2], o: [-(B[0] + B[3]) / 2, -B[1], -(B[2] + B[5]) / 2], anc: [], nobre: [povo, nome] }; }
-    else { const q = IA && IA.info ? IA.info(k.slice(3)) : null; if (!q) return null; m = { kind: k, w: q.hi[0] - q.lo[0], h: q.hi[1] - q.lo[1], d: q.hi[2] - q.lo[2], o: [-(q.lo[0] + q.hi[0]) / 2, -q.lo[1], -(q.lo[2] + q.hi[2]) / 2], anc: [], item: k.slice(3) }; }
+    else { const vira = k.endsWith('^'), ik = vira ? k.slice(3, -1) : k.slice(3), q = IA && IA.info ? IA.info(ik) : null; if (!q) return null; m = { kind: k, w: q.hi[0] - q.lo[0], h: q.hi[1] - q.lo[1], d: q.hi[2] - q.lo[2], o: [-(q.lo[0] + q.hi[0]) / 2, -q.lo[1], -(q.lo[2] + q.hi[2]) / 2], anc: [], item: ik }; if (vira) { m.vira = m.d > m.w * 1.5 ? 1 : 2; m.o = [m.o[0] * (m.vira === 1 ? 1 : -1), q.hi[1], m.o[2] * (m.vira === 1 ? -1 : 1)]; } // (^: head down, turned about the wall's normal)
+      if (k[1] === 's') m.sombra = m.d > m.w * 1.5 ? 1 : 2; }
     FORA.set(k, m); return m;
   }
   const deOutra = k => k[2] === ':' && (k[0] === 'n' || k[0] === 'i');
@@ -1238,15 +1239,20 @@
   // ---- the things of another library (D-1102): a small thing of a noble pack in its own noble stuff, when its pictures are in; a thing of the hands'
   // catalogue in the inside's own material — its metal and its wood by the pattern of each point —, so it takes the light of the room, and gives
   // way before the eye, as every thing there. Their shapes are shared: never disposed here
-  const ITGEO = new Map();
-  function itemGeo(THREE, key, lod) {
-    const id = key + '/' + lod; let g = ITGEO.get(id); if (g) return g; const s = G.ItemArt.geo(key, lod); if (!s) return null; const n = s.attributes.position.count; g = new THREE.BufferGeometry();
+  const ITGEO = new Map(), LIMPA = [0.73, 0.645, 0.479], LIMPO = 1.45; // (cal: the wall's own paint, G.Build3D.paredeDe, that much clearer there; a wall with none, plain lime)
+  const calDe = (o, M) => (M.sombra && o && o.p && G.Build3D && G.Build3D.paredeDe ? G.Build3D.paredeDe(o.b, o.p, (o.p.quadro && o.p.quadro.lv) || 0, ondeDe(o)[1]) : null);
+  // (so: the place a tool leaves on the wall — 'is:<tipo.material>', the same shape pressed flat, the clean lime of the wall under it, D-1551; 1: it lies along its own depth)
+  function itemGeo(THREE, key, lod, so, cal, vira) {
+    const id = key + '/' + lod + (so ? 's' + (cal ? cal.pat : 0) : '') + (vira ? '^' : ''); let g = ITGEO.get(id); if (g) return g; const s = G.ItemArt.geo(key, lod); if (!s) return null; const n = s.attributes.position.count; g = new THREE.BufferGeometry();
     for (const k of ['position', 'normal', 'color']) g.setAttribute(k, s.attributes[k]); g.setIndex(s.index); const P = PAT(), sh = s.attributes.shine; const aP = new Float32Array(n), uv = new Float32Array(n * 2); const me = /ferro$/.test(key) ? P.iron : P.bronze || P.iron;
     for (let i = 0; i < n; i++) { aP[i] = sh.getX(i) > 0.5 ? me || 0 : 0; uv[i * 2] = s.attributes.position.getX(i); uv[i * 2 + 1] = s.attributes.position.getY(i); }
-    g.setAttribute('aP', new THREE.BufferAttribute(aP, 1)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.computeBoundingSphere(); ITGEO.set(id, g); return g;
+    g.setAttribute('aP', new THREE.BufferAttribute(aP, 1)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    if (so) { const clara = cal ? new THREE.Color().setRGB(cal.cor[0] / 255, cal.cor[1] / 255, cal.cor[2] / 255, THREE.SRGBColorSpace).toArray().map(x => x * LIMPO) : LIMPA, c = new Float32Array(n * 3), N = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c.set(clara, i * 3); N[i * 3] = so === 1 ? -1 : 0; N[i * 3 + 2] = so === 1 ? 0 : 1; } aP.fill(cal ? cal.pat : 0); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); }
+    if (vira) for (const k of ['position', 'normal']) { if (k === 'normal' && so) continue; const A = g.attributes[k], a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = A.getX(i) * (vira === 1 ? 1 : -1); a[i * 3 + 1] = -A.getY(i); a[i * 3 + 2] = A.getZ(i) * (vira === 1 ? -1 : 1); } g.setAttribute(k, new THREE.BufferAttribute(a, 3)); }
+    g.computeBoundingSphere(); ITGEO.set(id, g); return g;
   }
   function malhaFora(THREE, o, q, lod) {
-    const geo = q.M.item ? itemGeo(THREE, q.M.item, lod + (q.list.length > 6 ? 1 : 0)) : null, mat = o.MI; // (a few arms in their finest shape; the many of a barracks one step down)
+    const geo = q.M.item ? itemGeo(THREE, q.M.item, lod + (q.list.length > 6 ? 1 : 0), q.M.sombra, calDe(o, q.M), q.M.vira) : null, mat = o.MI; // (a few arms in their finest shape; the many of a barracks one step down)
     if (!geo || !mat) return null; // (a small thing of a noble pack is drawn with the doubles: gemeosDe)
     const m = new THREE.InstancedMesh(geo, mat, q.list.length); m.name = 'dentro:' + q.k; m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = false; const MT = new THREE.Matrix4(), CL = new THREE.Color(1, 1, 1);
     q.list.forEach((e, k) => { MT.fromArray(e); m.setMatrixAt(k, MT); m.setColorAt(k, CL); }); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); if (o.shade) o.shade(m); return m;
@@ -1325,7 +1331,7 @@
     const por = new Map(); for (const t of list) { const k = comodoDe(o.p, t); let L = por.get(k); if (!L) por.set(k, L = []); L.push(t); } const malhas = [], steam = [], words = [];
     for (const [room, ts] of por) { const GR = groupsOf({ list: ts }, o.b, at, lod); for (const q of GR.steam) steam.push(q); for (const q of GR.words) words.push(q); const L = [];
       for (const g of GR) { const geo = G.Movel3D.partGeo(g.name, g.pt, g.pat); if (geo) for (const [e, col] of g.list) L.push({ geo, e, c: G.Realm.lin(col), pat: g.pat }); }
-      for (const q of GR.fora) { const geo = q.M.item ? itemGeo(THREE, q.M.item, lod) : null; if (geo) for (const e of q.list) L.push({ geo, e, c: [1, 1, 1] }); }
+      for (const q of GR.fora) { const geo = q.M.item ? itemGeo(THREE, q.M.item, lod, q.M.sombra, calDe(o, q.M), q.M.vira) : null; if (geo) for (const e of q.list) L.push({ geo, e, c: [1, 1, 1] }); }
       if (!L.length) continue; const mk = `c${room}|${lod}|${marcaDe(L)}`, v = velhas && velhas.get(mk); if (v && v.material === o.MI) { malhas.push(v); continue; }
       const O = L[0].e.slice(12, 15).map(z => Math.round(z)), geo = yield* funde(THREE, L, O, 1), m = new THREE.Mesh(geo, o.MI); NOVAS++; m.name = 'dentro:sala/' + room; m.matrixAutoUpdate = false; m.matrix.makeTranslation(O[0], O[1], O[2]); m.receiveShadow = true; m.dispose = () => geo.dispose(); m.userData.room = room; m.userData.marca = mk; if (o.shade) o.shade(m); malhas.push(m); }
     return { malhas, steam, words };

@@ -7,10 +7,11 @@
 //   o3  quem sai da casa leva o seu sinal, quem muda de ofício muda-o; o save e o load no meio dão a mesma parede; nenhum sorteio do mundo
 //   o4  sem metal não há serra nem forja, e as pontas são de pedra; sem lã não há meadas
 //   o5  um ofício novo traz o seu sinal por G.DentroCasa.sinal, sem tocar na casa, e a porta desfaz-se
+//   o6  o prego de cada um (D-1551): em casa, a ferramenta pende dele e não das costas; quem sai leva-a e fica o lugar dela; nada se cruza com nada
 'use strict';
 const path = require('path'); const ROOT = path.resolve(__dirname, '..'); process.chdir(ROOT);
 const { G, M } = require('./visual/tres-node.js').load({ extra: [], qa: false });
-const so = (process.env.ONLY || 'o1,o2,o3,o4,o5').split(','), MUNDO = process.env.MUNDO || 'metropole'; let falhas = 0;
+const so = (process.env.ONLY || 'o1,o2,o3,o4,o5,o6').split(','), MUNDO = process.env.MUNDO || 'metropole'; let falhas = 0;
 const diz = (id, ok, txt, n) => { if (!ok) falhas++; console.log(`${ok ? 'PASSOU' : 'FALHOU'} | casa-oficio ${id} ${txt} | ${n}`); };
 M.pronto(MUNDO); for (const f of Object.keys(G.MOVEIS.packs)) G.Movel3D.pacote('movel', f); for (const f of new Set(Object.values(G.DECO.of))) G.Movel3D.pacote('deco', f);
 const DC = G.DentroCasa, D = G.Dentro3D; let S = G.S; const papel = v => v.roleBack || v.role;
@@ -49,5 +50,14 @@ if (so.includes('o4')) {
 if (so.includes('o5')) {
   const [b] = casas().find(([q]) => DC.de(q)), d = DC.de(b), v = S.villagers.get(d.v), r = [v.role, v.roleBack]; v.role = 'cartografo'; v.roleBack = null; S.clock += 0.001; if (G.Atmos.flush) G.Atmos.flush(); const nada = DC.de(b), tira = DC.sinal('cartografo', [{ k: 'sinal-tabuas', de: 'as pranchas do mapa' }]), novo = DC.de(b); tira(); const fim = DC.SINAIS.has('cartografo'); [v.role, v.roleBack] = r;
   diz('o5', (!nada || nada.v !== v.id) && novo && novo.oficio === 'cartografo' && novo.k === 'sinal-tabuas' && !fim, 'um ofício novo traz o seu sinal por uma porta, e ela desfaz-se', `antes ${nada ? nada.oficio : 'nenhum'}, com a porta ${novo && novo.k}, desfeita ${!fim}`);
+}
+if (so.includes('o6')) {
+  const ruim = []; let f1 = 0, l1 = 0, sem = 0; const pregos = (b, p) => D.plan(b, p, true).list.filter(t => t.prego), anda = (v, onde) => { v.inside = onde; }; // (só a prova põe à mão quem está dentro)
+  for (const [b, p] of casas()) { const G1 = DC.pregos(b, p); if (!G1.length) continue; const era = G1.map(o => [S.villagers.get(o.v), S.villagers.get(o.v).inside, S.villagers.get(o.v).act]);
+    for (const [v] of era) { anda(v, b.id); v.act = ''; } const s1 = DC.sig(b, p), A = pregos(b, p); if (!A.length) sem++; f1 += A.length; for (const t of A) { const v = S.villagers.get(t.prego), h = G.Inv.held(v), k = DC.ferramenta(v), n = DC.semPrego(v, h); if (t.k[1] !== 't') ruim.push(`#${b.id} ${t.k} com o dono em casa`); if (!h.real && Object.values(h).includes(k) && Object.values(n).includes(k)) ruim.push(`#${b.id} ${k} no prego e nas costas`); }
+    if (new Set(A.map(t => t.prego)).size !== A.length) ruim.push(`#${b.id} dois pregos de um só`); for (const q of A) for (const r of A) if (q !== r && q.x === r.x && q.z === r.z) ruim.push(`#${b.id} duas coisas num prego`);
+    for (const [v] of era) anda(v, null); const B = pregos(b, p); l1 += B.length; if (A.length && s1 === DC.sig(b, p)) ruim.push(`#${b.id} a casa não vê quem saiu`); if (B.some(t => t.k[1] !== 's')) ruim.push(`#${b.id} a ferramenta ficou e o dono saiu com ela`); for (const [v] of era) if (Object.values(DC.semPrego(v, G.Inv.held(v))).includes(DC.ferramenta(v)) === false && !G.Inv.held(v).real && Object.values(G.Inv.held(v)).includes(DC.ferramenta(v))) ruim.push(`#${b.id} sem a ferramenta na rua`);
+    for (const [v, onde, act] of era) { anda(v, onde); v.act = act; } }
+  diz('o6', f1 > 0 && l1 > 0 && !ruim.length, 'em casa a ferramenta está no prego e não nas costas; quem sai leva-a e deixa o lugar dela', `${f1} ferramentas, ${l1} lugares, ${sem} casas sem lugar para nenhuma; ${ruim.length ? ruim.length + ' faltas: ' + ruim.slice(0, 6).join(' · ') : 'nenhuma falta'}`);
 }
 console.log(falhas ? `${falhas} FALHA(S)` : 'PASSOU'); process.exit(falhas ? 1 : 0);

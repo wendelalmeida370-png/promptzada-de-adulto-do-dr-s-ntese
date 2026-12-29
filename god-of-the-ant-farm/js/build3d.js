@@ -107,6 +107,8 @@
   const LENQ = 1048576;
   const lencolPat = (pat, n) => { if (!(pat > 0 && pat < 64)) return pat; const l = Math.hypot(n[0], n[1], n[2]) || 1, az = Math.round(Math.atan2(n[2], n[0]) / Math.PI * 64), al = Math.round(Math.asin(G.clamp(n[1] / l, -1, 1)) / Math.PI * 64); return LENQ + pat + 64 * ((az + 128) % 128) + 8192 * (al + 32); };
   B3.lencolPat = lencolPat;
+  // (the paint of a house's own wall at a storey — its code and its colour —, as the day it was limed: what a tool's place on it is drawn with, D-1551)
+  B3.paredeDe = function (b, plan, lv, y0) { const l = plan.levels.find(q => q.lv === lv); if (!l || !G.Casca3D) return null; const w = plan.walls.find(q => q.lv === lv && q.outer) || {}, K = { b, st: styleOf(b), y0 }, C0 = cascaOf(K); if (!C0) return null; K.casca = Object.assign({}, C0, { gasto: 0 }); const q = innerMat(K, w.mat || plan.shell.mat, l.y, w.h || 0); return G.Casca3D.e(q[0]) ? { pat: q[0], cor: q[1] } : null; };
   B3.rodaPat = rodaPat; B3.patOf = q => (q >= RODAQ && q < DOORQ ? (q - RODAQ) % 64 : q >= LENQ && q < RODAQ ? (q - LENQ) % 64 : q); // (the pattern itself, whatever it carries)
   // what each people builds with: the walls of a house, its base, its roofs
   const STUFF = {
