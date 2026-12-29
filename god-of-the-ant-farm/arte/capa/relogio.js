@@ -18,7 +18,8 @@ function salas() {
   return { povos: out, capa: G.CAPA };
 }
 (async () => {
-  const { povos, capa } = salas(), { chromium } = require(process.env.PLAYWRIGHT || 'playwright'), nav = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] }), page = await nav.newPage({ viewport: { width: 860, height: 740 } }); let mau = 0; page.on('pageerror', e => { mau++; console.log('ERRO ' + e.message); });
+  const { povos, capa } = salas(), NOMES = Object.keys(povos).flatMap(p => [p + '-dia', p + '-noite']).filter(n => !SO.length || SO.includes(n)); if (NOMES.length !== (SO.length || 12)) { console.log('uso: relogio.js [grego-dia grego-noite …]'); process.exit(1); }
+  const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'), nav = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] }), page = await nav.newPage({ viewport: { width: 860, height: 740 } }); let mau = 0; page.on('pageerror', e => { mau++; console.log('ERRO ' + e.message); });
   const grade = (/const GXGRADE = `uniform vec4 gxGr; uniform vec4 gxTn;([\s\S]*?)`;/.exec(le('ceu3d.js')) || [])[1]; await page.setContent('<body style="margin:0;background:#000"></body>'); for (const f of ['lib/three.min.js', 'util.js']) await page.addScriptTag({ path: path.join(JOGO, 'js', f) });
   await page.evaluate(() => { G.worldHooks = G.worldHooks || []; G.S = { time: 0.9 }; G.W = {}; G.Fila = { pede: (k, o) => { let n = 0; while (!o.passo(60) && n++ < 9999); } }; G.Medidor = { peca() { } }; }); await page.addScriptTag({ content: le('fogo3d.js') });
   await page.evaluate(grade => {
@@ -41,8 +42,8 @@ function salas() {
         return ts => { mira(); return pinta(g, ts).map(s => { let k = -1; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) k = Math.max(k, igual(s, f, M, dx, dy)); return k; }); }; }); };
     window.nota = ts => { const N = L.map(f => f(ts)); return ts.map((t, i) => [N.reduce((a, q) => a + q[i], 0) / N.length, N.map(q => +q[i].toFixed(2))]); };
   }, grade);
-  for (const p of Object.keys(povos)) for (const h of ['dia', 'noite']) {
-    const nome = `${p}-${h}`; if (SO.length && !SO.includes(nome)) continue; const t = (capa.povos[p].chama || {})[h]; if (!(t >= 0)) { mau++; console.log(`FALHOU ${nome}: o js/capa.js não diz o segundo dos seus fogos`); continue; }
+  for (const nome of NOMES) {
+    const [p, h] = nome.split('-'), t = (capa.povos[p].chama || {})[h]; if (!(t >= 0)) { mau++; console.log(`FALHOU ${nome}: o js/capa.js não diz o segundo dos seus fogos`); continue; }
     await page.evaluate(a => abreFoto(...a), [povos[p], figura(nome), figura(`${p}-${h === 'dia' ? 'noite' : 'dia'}`)]);
     const [N, O] = await page.evaluate(([t, q, V]) => [nota(Array.from({ length: 21 }, (_, i) => Math.max(0, t + (i - 10) * q))), nota(Array.from({ length: 48 }, (_, i) => (i + 0.37) * V / 48))], [t, QUADRO, VOLTA]);
     const md = O.reduce((a, q) => a + q[0], 0) / O.length, k = N.reduce((a, q, i) => q[0] > N[a][0] ? i : a, 0) - 10, certo = Math.abs(k) < 2 && N[10][0] > md + 0.15; if (!certo) mau++;
