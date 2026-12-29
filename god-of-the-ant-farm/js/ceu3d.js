@@ -952,7 +952,7 @@ ${GXAIR}`;
       const jump = EYE.at ? Math.hypot(cp.x - EYE.at[0], cp.y - EYE.at[1], cp.z - EYE.at[2]) : 1e9; EYE.at = [cp.x, cp.y, cp.z];
       EYE.cur = EYE.fora > 0 ? 1 + (want - 1) * (1 - EYE.fora) : jump > 6 ? want : EYE.cur + (want - EYE.cur) * (1 - Math.exp(-rdt * (want > EYE.cur ? EYE.dark : EYE.light)));
       if (!EYE.pede) EYE.abre = 1 + (EYE.abre - 1) * Math.exp(-rdt * 0.9); EYE.fora = EYE.pede = 0; L.expEye = EYE.cur * EYE.abre; }
-    renderer.toneMappingExposure = Math.min(2.9, L.exp * L.expPlace * L.expEye);
+    renderer.toneMappingExposure = Math.min(2.9 * G.clamp(EYE.abre, 1, 1.12), L.exp * L.expPlace * L.expEye); // (a little past the ceiling while a hall takes its photograph's light: Ce3.recem)
     G.Build3D && G.Build3D.night(G.clamp((night - 0.25) * 1.6, 0, 1)); // (the windows light up as the dark comes)
     // the dome and the stars go with the eye; the key light's picture of the shadows over the ground round the body
     skyMesh.position.copy(camera.position); stars.position.copy(camera.position);

@@ -24,6 +24,8 @@ if (on('n1')) {
   console.log(`n1: ${T} s o dia, ${muda} salas de seis a mudar ao mesmo tempo, a manhã chega à última ${(5 * Ab.PASSO).toFixed(1)} s depois da primeira`);
 }
 if (on('n2') || on('n3') || on('n4') || on('n5') || on('n6')) M.pronto('vitrine');
+// (nothing comes from the net here: what the parts ask for stays asked, one file holding the queue of all; n6, which is about that queue, lets it fall first)
+const PENDE = []; if (G.Movel3D) G.Movel3D.script = (f, done) => { PENDE.push(done); };
 const EST0 = G.Nobre3D && G.Nobre3D.estado; const PALACIO = {}; if (Pa) for (const b of Pa.sedes ? (G.S && G.S.buildings ? Pa.sedes() : []) : []) PALACIO[Pa.povo(b)] = PALACIO[Pa.povo(b)] || b;
 
 if (on('n2')) { let pior = 0, onde = '';
@@ -92,7 +94,7 @@ if (on('n5')) { FINGE(); const Main = G.Main, M3 = G.Modes; let vivos = 0, desen
   // (the opening before the eye: said by it — in Node there is no page —; and nothing of the world is lived nor drawn)
   const on0 = Ab.on; Ab.on = () => true; G.Render.update = () => { vivos++; }; G.Render.frame = () => { desenhos++; }; const c0 = G.S.clock; for (let i = 0; i < 20; i++) Main.frameFor(33); ok(!vivos && !desenhos && G.S.clock === c0, `n5: atrás da abertura o mundo vive (${vivos} passos, ${desenhos} desenhos)`); Ab.on = on0; G.Render.update = u; G.Render.frame = f; }
 // (the art that did not come, and the hand that asks again — L-2319r: the net down, said; two seconds later, the net back, another touch, and the hall is asked for anew and awaited)
-if (on('n6')) { FINGE(); const N = G.Nobre3D, V = G.Movel3D, s0 = V.script, p0 = performance.now, e0 = console.error, m0 = Object.assign({}, G.modErr); let agora = p0.call(performance) + 1e6; performance.now = () => agora; console.error = () => { }; const espera = []; let rede = false, pedidos = 0; N.init(THREE, G.Realm); V.script = (f, done) => { if (/nobre-/.test(f)) { pedidos++; espera.push(() => { if (rede) G.Nobre3D.receive(povo, { v: 1 }); done(rede); }); } else done(false); };
+if (on('n6')) { FINGE(); const N = G.Nobre3D, V = G.Movel3D, s0 = V.script, p0 = performance.now, e0 = console.error, m0 = Object.assign({}, G.modErr); let agora = p0.call(performance) + 1e6; performance.now = () => agora; console.error = () => { }; const espera = []; let rede = false, pedidos = 0; while (PENDE.length) PENDE.shift()(false); N.init(THREE, G.Realm); V.script = (f, done) => { if (/nobre-/.test(f)) { pedidos++; espera.push(() => { if (rede) G.Nobre3D.receive(povo, { v: 1 }); done(rede); }); } else done(false); };
   const povo = N.FEITOS.find(q => !q.includes('/') && !N.pack(q)), chega = () => { for (const f of espera.splice(0)) f(); }, est = EST0; ok(N.on() && povo, `n6: nenhum povo por pedir (${povo}, ${N.on()})`);
   Pa.chama(povo); ok(pedidos === 1 && est(povo) === 'vindo', `n6: o primeiro toque pediu ${pedidos} vezes, «${est(povo)}»`); chega(); ok(est(povo) === 'falhou', `n6: a rede falhou e a arte está «${est(povo)}»`); const p1 = pedidos; est(povo); ok(pedidos === p1, 'n6: cada quadro pede outra vez o que acabou de falhar');
   agora += 2000; rede = true; Pa.chama(povo); ok(pedidos === p1 + 1 && est(povo) === 'vindo', `n6: a rede voltou, e o segundo toque pediu ${pedidos - p1} vezes, «${est(povo)}»`); chega(); ok(est(povo) !== 'falhou' && !!N.pack(povo), `n6: a arte veio e está «${est(povo)}»`);

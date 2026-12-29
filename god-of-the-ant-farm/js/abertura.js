@@ -61,8 +61,8 @@
   // (two may be on their way since before this file: the first hall's, which stands in the page itself, and in its head, a preload, the one of the people whose turn it is. An <img>
   // that took one up while it comes would make the page's load wait for it — it is taken up when it is here, or once the page has loaded without it)
   const PAGINA = $('#ab-primeira img'), PRE = [...document.querySelectorAll('link[rel="preload"][as="image"]')].map(l => [l, l.getAttribute('href')]); if (PAGINA) PRE.push([PAGINA, Ab.figura(POVOS[0], 'noite')]);
-  function poeSrc(im, src) {
-    const [l] = PRE.find(x => x[1] === src) || []; let foi = false; const vai = () => { if (!foi) { foi = true; im.src = src; } };
+  function poeSrc(im, src, posta) {
+    const [l] = PRE.find(x => x[1] === src) || []; let foi = false; const vai = () => { if (!foi) { foi = true; im.src = src; posta(); } };
     if (!l || document.readyState === 'complete' || l.dataset.v || l.complete || (l.href && performance.getEntriesByName(l.href).length)) { vai(); return; } l.addEventListener('load', vai); l.addEventListener('error', vai); window.addEventListener('load', vai);
   }
   // (the one in the page does hold the load: PACIENCIA, and it is let go, to be asked for again by its hall. And with it here, the hall whose turn it is may still be on its way —
@@ -77,7 +77,9 @@
   let algum = false, temDia = false;
   function vem1([im, src]) {
     emvoo++; let solta = false; const larga = () => { if (!solta) { solta = true; emvoo--; if (!temDia && im.parentNode.className === 'ab-dia') { temDia = true; pausa(); } anda(); } }, veio = () => { if (!algum) { algum = true; im.style.transitionDuration = '.35s'; } im.classList.add('veio'); if (im.nextSibling && im.nextSibling.className === 'ab-noite') setTimeout(() => im.parentNode.classList.add('aceso'), 300); larga(); }; // (aceso: the fires' glow, after the hall they light)
-    im.onload = () => { if (im.decode) im.decode().then(veio, veio); else veio(); }; im.onerror = () => { im.dataset.f = 1; larga(); }; poeSrc(im, src); setTimeout(larga, 6000); // (one that hangs gives its place in the queue)
+    // (the very first, already here when this file runs, is seen with the letters: the news of it would wait its turn among the game's three hundred files)
+    const ja = () => { if (!algum && im.complete && im.naturalWidth) veio(); };
+    im.onload = () => { if (im.classList.contains('veio')) return; if (im.decode) im.decode().then(veio, veio); else veio(); }; im.onerror = () => { im.dataset.f = 1; larga(); }; poeSrc(im, src, ja); setTimeout(larga, 6000); // (one that hangs gives its place in the queue)
   }
   const anda = () => { while (emvoo < 3 && fila.length) vem1(fila.shift()); };
   function pede(im, src, ja) { if (im.dataset.p) return; im.dataset.p = 1; if (ja) vem1([im, src]); else { fila.push([im, src]); anda(); } }

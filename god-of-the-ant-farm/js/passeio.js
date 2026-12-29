@@ -374,7 +374,7 @@
   function iguala(fi, F) {
     const alvo = F.o.luz ? F.o.luz() : 0, L = F.lidas, u = L[L.length - 1], v = L.length > 1 && L[0]; if (!alvo || !G.Realm.clareza || u && Math.abs(u[1]) < 0.02) return true;
     if (u) { const ganha = v ? (u[1] - v[1]) / (u[0] - v[0]) : 0.75; if (L.length === 2 && !(ganha > 0.15)) { fi.abre = 1; return true; }
-      fi.abre = Math.exp(G.clamp(u[0] - u[1] / G.clamp(ganha, 0.3, 1.2), -0.7, 0.7)); if (L.length >= LEITURAS) return true; }
+      fi.abre = Math.exp(G.clamp(u[0] - u[1] / G.clamp(ganha, 0.3, 1.2), -0.7, 0.8)); if (L.length >= LEITURAS) return true; }
     G.Realm.clareza(c => { L.push([Math.log(fi.abre), Math.log(Math.max(1, c) / alvo)]); }); return false;
   }
   // and then nothing over the hall but its name and one line, what the hands do — said since the eye turned back —, until the body takes a step or CALADO seconds go by; then the
