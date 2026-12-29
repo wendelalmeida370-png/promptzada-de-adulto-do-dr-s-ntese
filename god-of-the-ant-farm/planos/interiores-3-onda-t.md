@@ -853,6 +853,19 @@ lado de quem chegou logo antes; *primeiras cidades*, o banquinho de quem acabou 
 | **T3 a T6** | `qa/taverna-casa.js` com a planta do povo; o juiz da primeira vista; as fotografias da casa: de dia, cheia, no fim, vazia, pobre |
 | **T7** | as dezoito plantas (seis povos, três tamanhos); as duas cidades; as 46 de pé trocadas numa noite; um save de antes; `qa/catalogo.js gera taverna` |
 
+**O que a lente do jogo vê nestes desenhos.** A câmera de quem joga fica 0,95 m atrás de quem parou na soleira e 0,60 m para um lado, com a parede da frente já cortada; é dela que o juiz olha (`qa/casa-olho.js`). A mesma conta, feita nas seis casas de 8 m deste contrato, com o corpo de quem entra no meio do quadro, de um lado e do outro:
+
+| | O que se procura | Quanto se vê |
+|---|---|---|
+| **Norte** | o fogo; o buraco no banco | 41 a 65 %; inteiro |
+| **Grécia** | o contorno a carvão; o lugar embaixo dele | inteiro; 76 a 100 % |
+| **Egito** | as quinze pessoas pintadas; a escada | inteiras; 63 a 97 % |
+| **Astecas** | o tambor; a falha na roda | 81 a 84 %; 75 % |
+| **Roma** | o balcão, visto da calçada | 21 a 30 %, que já é um sétimo do quadro: o resto está atrás das costas de quem come |
+| **Primeiras cidades** | o jarro; o banquinho | 68 %; inteiro |
+
+É a marca de partida do juiz: a casa construída não pode mostrar menos do que o desenho.
+
 **O ouvido, em dez perguntas** [N §7]: 1. sentado ao lado ouve-se, da porta não. 2. Parede e andar contam. 3. A música encurta. 4. Ninguém fala do que os dois não sabem. 5. A tela só tem o texto que o passo do mundo deu. 6. Salvar no meio do cochicho. 7. Um dos dois morre, é preso ou briga no meio. 8. O deus sai do corpo no meio. 9. O corpo é um dos dois.
 10. **O mundo com o corpo e sem ele senta igual.**
 

@@ -98,6 +98,7 @@
 <g fill="#27578a"><title>lugar: cano, olha a 270°</title><circle cx="7.88" cy="2.52" r=".15"/><circle cx="7.74" cy="2.52" r=".06"/></g>
 <g fill="#27578a"><title>lugar: cano, olha a 270°</title><circle cx="7.88" cy="3.14" r=".15"/><circle cx="7.74" cy="3.14" r=".06"/></g>
 <circle cx="7.75" cy="8.40" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.0</title></circle>
+<circle cx="1.80" cy="1.38" r=".18" fill="none" stroke="#c23a24" stroke-width=".04"><title>o lugar vago</title></circle>
 </g>
 <g id="E12t" transform="translate(31.50 1)"><title>Egito, 12 m: o terraço em dois níveis</title><text x="0" y="-.35" font-size=".5" font-weight="600">12 m, em cima</text>
 <rect width="12" height="12" fill="#faf6ec" stroke="#cbbfa8" stroke-width=".03"/>
@@ -208,6 +209,7 @@
 <g fill="#27578a"><title>lugar: cano, olha a 270°</title><circle cx="9.13" cy="4.86" r=".15"/><circle cx="8.99" cy="4.86" r=".06"/></g>
 <circle cx="8.85" cy="10.80" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.0</title></circle>
 <circle cx="8.85" cy="12.90" r=".07" fill="#ffd34d" stroke="#c07a10" stroke-width=".02"><title>luz 1.0</title></circle>
+<circle cx="1.98" cy="1.48" r=".18" fill="none" stroke="#c23a24" stroke-width=".04"><title>o lugar vago</title></circle>
 </g>
 <g id="E16t" transform="translate(61.50 1)"><title>Egito, 16 m: o terraço</title><text x="0" y="-.35" font-size=".5" font-weight="600">16 m, em cima</text>
 <rect width="16" height="16" fill="#faf6ec" stroke="#cbbfa8" stroke-width=".03"/>
