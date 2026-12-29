@@ -1716,6 +1716,9 @@ if (want('l10c')) {
   if (!l) ok(name, false, `nenhuma casa de sociedade secreta com quatro dos seus ao alcance (${socs.length} sociedade(s))`);
   else {
     for (const s of S.secrets.socs) for (const lo of s.lodges) lo.next = lo === l ? S.day : Math.max(lo.next, S.day + 3);
+    // (a quiet night, by the test's hand: in the Hedeby of today one of the two that went was called to the square for bread — Po.crowd — and a wolf put
+    // the other to flight, and nobody was left at the meeting to go hungry, T-2735)
+    const calma = () => { for (const s of S.settlements.values()) for (const f of [G.Fac.get(s.fac)]) for (const k in (f && f.grp) || {}) { const g = f.grp[k]; if (g) { g.sat = Math.max(60, g.sat || 0); g.press = 0; } } for (const o of [...S.animals.values()]) { const d = G.Animals.DEF[o.kind]; if (d && !d.dom && !d.town && G.dist(o.x, o.y, l.x, l.y) < 40) G.Animals.remove(o); } }; calma();
     const feed = v => D.make('f:' + G.Fac.idOfV(v), 'food', 40, { code: 'teste', part: true });
     const hungry = (v, eat) => { v.hunger = 100; v.hp = 30; v._noStore = 0; v._hungerT = 0; if (eat) { G.Vg.endTask(v); v.sleeping = false; G.Vg.setTask(v, { type: 'eat', pri: 2.5 }); } };
     const H = go.filter(v => v.age >= 18 && v.age < 60 && store(v) < Infinity).sort((a, c) => store(c) - store(a) || a.id - c.id)[0];
@@ -1736,7 +1739,7 @@ if (want('l10c')) {
     // (b) one gathered at it, at the top of hunger with the life going
     const at = () => { const mm = Sc.meetOfLodge(l.id); return mm ? mm.ids.map(id => S.villagers.get(id)).filter(o => o && o.id !== H.id && o.task && o.task.type === 'conclave' && o.task.m === mm.id && o.task.st === 2) : []; };
     let B = null, left = false, how = '', rest = 0, ateB = false;
-    if (m) { live(60, () => at().length >= 2); const here = at(); B = here.find(o => o.id !== q.master) || here[0] || null; }
+    if (m) { calma(); live(60, () => at().length >= 2); const here = at(); B = here.find(o => o.id !== q.master) || here[0] || null; }
     if (B) {
       feed(B); hungry(B, false);
       // (out of the meeting to the store, or eating what it had in its hands — the same choice of a meal as anyone's)

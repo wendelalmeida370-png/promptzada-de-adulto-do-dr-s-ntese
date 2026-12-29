@@ -235,7 +235,7 @@
     else if (A && L.length && (daCasa({ quem: A[0] }, L) || G.Lar.ano(S.day) - G.Lar.ano(n && n.quem ? n.dia : A[1]) >= K.ANTES)) b.antes = null; // (they came back; or the wall has been painted over)
     if (!L.length) { if (m) b.mora = null; if (b.fartura) b.fartura = null; return; }
     const q = mora(L); if (!m || outra || q.length !== m.length || q.some((x, i) => x !== m[i])) b.mora = q;
-    const ja = !outra && Array.isArray(b.fartura); b.fartura = G.Lar.conta(b, ja ? b.fartura : null, L); if (!ja && G.Interiors && G.Interiors.wealthNow) G.Interiors.wealthNow(b, G.Lar.degrau(b));
+    const ja = !outra && Array.isArray(b.fartura); b.fartura = G.Lar.conta(b, ja ? b.fartura : null, L); if ((!ja || (b.ip && b.ip.q === undefined)) && G.Interiors && G.Interiors.wealthNow) G.Interiors.wealthNow(b, G.Lar.degrau(b));
   }
   // (the first step of a world whose houses were never judged — a new one, a save of before —: every one of them judged by what it has, at once. Until its
   // town's day came every house of an old save was drawn poor, the merchant's too, and at midnight half the town changed its walls: L-2918)

@@ -746,7 +746,9 @@ const fairPrice = c => Math.max(12, r2(c)); // (what the trade pays: at least th
       const free = (v, hl, hs) => v.age >= 30 && v.home && v.home !== hl.id && v.home !== hs.id && !v.captive && !v.jail && !v.aboard && !taken.has(v.id);
       const all = () => [...S.villagers.values()].sort((x, y) => x.id - y.id);
       // (1) the owner kin of neither family: the family that sold rents the house
-      const a = part((hl, hs, city) => all().find(v => v.set === city.id && free(v, hl, hs) && ![...residents(hl), ...residents(hs)].some(o => kinOf(o, v))));
+      // (of the town, or else of another: Birka of today has nobody of thirty who is of neither family's blood and lives in a third house, T-2735)
+      const fora = (hl, hs, city) => all().filter(v => free(v, hl, hs) && ![...residents(hl), ...residents(hs)].some(o => kinOf(o, v))).sort((x, y) => (y.set === city.id) - (x.set === city.id) || x.id - y.id)[0];
+      const a = part(fora);
       // (2) the owner kin of the family that sells — a father, a mother, a brother who lives elsewhere —: it lives there for nothing
       const k = part((hl, hs) => all().find(v => free(v, hl, hs) && residents(hs).some(o => kinOf(o, v)) && !residents(hl).some(o => kinOf(o, v))));
       fine19 = !!a.fine && a.rents && !a.kin && (k.none || (!!k.fine && k.kin));
