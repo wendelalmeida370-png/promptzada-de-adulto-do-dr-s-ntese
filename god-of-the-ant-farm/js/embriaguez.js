@@ -131,6 +131,7 @@
   // a drink taken: a round of k (or n of the good, by the tavern's dose) into the stomach — the blood has it as it goes in
   E.dose = function (v, k, n) {
     if (!G.inSim || !v || !E.ALC[k] || v.ebrioD > 0) return 0;
+    if (!G.Vg.grown(v)) { G.Vg.dezoito.goles++; return 0; } // (the last door: no drink enters a body not grown — counted, for whoever let it come so far: D-2140)
     const dz = (G.Taverna && G.Taverna.DOSE && G.Taverna.DOSE[k]) || 0.25; const u = n === undefined ? 1 : n / dz;
     if (!(u > 0) || !Number.isFinite(u)) return 0;
     const a = r4(E.ALC[k] * u); v.ebrioG = r4((v.ebrioG > 0 ? v.ebrioG : 0) + a); return a;

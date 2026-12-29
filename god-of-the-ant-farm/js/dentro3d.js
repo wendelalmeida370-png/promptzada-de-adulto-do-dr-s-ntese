@@ -111,10 +111,10 @@
   // faces of a wall between two), the stretches clear of its openings — a window only where it is between those heights, a door
   // always — and of every piece standing against it taller than y0, and of the stairs along it: [{ x, z (the face at its start),
   // tx, tz (along it), nx, nz (into the room), s0, s1 (the stretch, along it), wall }]
-  function runs(p, lv, y0, y1, look) {
-    if (!look) return runsOf(p, lv, y0, y1, look); const m = visto(look).runs, k = `${lv}|${y0}|${y1}`; let q = m.get(k); if (!q || q.p !== p) m.set(k, q = { p, R: runsOf(p, lv, y0, y1, look) }); return q.R; // (read, never changed)
+  function runs(p, lv, y0, y1, look, parte) {
+    if (!look) return runsOf(p, lv, y0, y1, look, parte); const m = visto(look).runs, k = `${lv}|${y0}|${y1}${parte ? '|parte' : ''}`; let q = m.get(k); if (!q || q.p !== p) m.set(k, q = { p, R: runsOf(p, lv, y0, y1, look, parte) }); return q.R; // (read, never changed)
   }
-  function runsOf(p, lv, y0, y1, look) {
+  function runsOf(p, lv, y0, y1, look, parte) {
     const C = G.Interiors.CELL; const out = []; const l = lvOf(p, lv); if (!l) return out;
     // (what is before a wall, a span off its face. A cell is a quarter metre: before a wall whose face falls early in its own, a span off is the wall's cell still, and the whole
     // wall was taken for one with no room to it, nothing ever hung there — in a small house, three walls of four. In a house with a picture, D-1493, it is asked half a cell
@@ -140,8 +140,9 @@
         for (const [a, c2] of cut) { const nf = []; for (const [s0, s1] of free) { if (c2 <= s0 || a >= s1) { nf.push([s0, s1]); continue; } if (a > s0) nf.push([s0, a]); if (c2 < s1) nf.push([c2, s1]); } free = nf; }
         for (const [s0, s1] of free) if (s1 - s0 > 0.2) {
           // (the face over the storey's floor all along: no wall standing in front of it — the corner of another room)
-          let ok = true; for (let s = s0; s <= s1 && ok; s += 0.25) { const c2 = diante(fx + tx * s + nx * 0.14, fz + tz * s + nz * 0.14, nx, nz); if (c2 === C.WALL || c2 === C.OUT || c2 === C.VOID) ok = false; }
-          if (ok) out.push({ x: fx, z: fz, tx, tz, nx, nz, s0, s1, wall: w.id, outer: !!w.outer });
+          // (parte: and a long face is not lost whole for one bad point in it: its good stretches, for who asks for them — the lamps of a long portico, which had half its length dark: L-2349p)
+          const poe = (a, c) => out.push({ x: fx, z: fz, tx, tz, nx, nz, s0: a, s1: c, wall: w.id, outer: !!w.outer }); let ok = true, a0 = s0; for (let s = s0; s <= s1 && (ok || parte); s += 0.25) { const c2 = diante(fx + tx * s + nx * 0.14, fz + tz * s + nz * 0.14, nx, nz); if (c2 === C.WALL || c2 === C.OUT || c2 === C.VOID) { ok = false; if (parte && s - 0.25 - a0 > 0.6) poe(a0, s - 0.25); a0 = s + 0.25; } }
+          if (ok) poe(s0, s1); else if (parte && s1 - a0 > 0.6) poe(a0, s1);
         }
       }
     }
@@ -870,9 +871,9 @@
   // (n points on the walls of a storey for a light — a hand over the heads, clear of what is on the wall between y0 and y0 + h —: the first
   // nearest the pieces near (the tables, the place of the family), the others as far from each other as the walls allow; inside: which count —
   // of { x, z, r: the stretch of wall it is on, whose nx, nz look into the room })
-  function wallSpots(ctx, lv, n, inside, near0, y0, h) {
+  function wallSpots(ctx, lv, n, inside, near0, y0, h, parte) {
     const { b, p } = ctx; const l = lvOf(p, lv); const cand = [];
-    for (const r of runs(p, lv, 1.3, 1.85, ctx.look)) for (let s = r.s0 + 0.15; s <= r.s1 - 0.15 + EPS; s += 0.25) { const x = r.x + r.tx * s, z = r.z + r.tz * s; if (!inside({ x, z, r })) continue; cand.push({ r, x, z, d: near0.length ? Math.min(...near0.map(t => Math.hypot(t.x - x, t.z - z))) : 0 }); }
+    for (const r of runs(p, lv, 1.3, 1.85, ctx.look, parte)) for (let s = r.s0 + 0.15; s <= r.s1 - 0.15 + EPS; s += 0.25) { const x = r.x + r.tx * s, z = r.z + r.tz * s; if (!inside({ x, z, r })) continue; cand.push({ r, x, z, d: near0.length ? Math.min(...near0.map(t => Math.hypot(t.x - x, t.z - z))) : 0 }); }
     const got = []; cand.sort((a, c) => a.d - c.d || hv(b, Math.round(a.x * 40 + a.z * 7)) - hv(b, Math.round(c.x * 40 + c.z * 7)));
     for (let i = cand.length - 1; i >= 0; i--) if (!ctx.wallFree(cand[i].x, cand[i].z, 0.22, l.y + y0 - 0.03, l.y + y0 + h)) cand.splice(i, 1);
     while (got.length < n && cand.length) { let best = null, bs = -1; for (const q of cand) { const s = got.length ? Math.min(...got.map(g => Math.hypot(g.x - q.x, g.z - q.z))) : 1e9 - q.d; if (got.length && s < 2.4) continue; if (s > bs) { bs = s; best = q; } } if (!best) break; got.push(best); }
@@ -1211,7 +1212,21 @@
     const centro = ponto(0, sobe(0, 0), 0, [0, 127, 0]), A = [], B = [], C = []; for (let i = 0; i < N; i++) { const [x, z] = aro(i), l = Math.hypot(x, z); A.push(ponto(x * 0.6, sobe(x * 0.6, z * 0.6), z * 0.6, [0, 127, 0])); B.push(ponto(x, sobe(x, z), z, [0, 127, 0])); C.push(ponto(x * 1.004, 0, z * 1.004, [Math.round(127 * x / l), 0, Math.round(127 * z / l)])); }
     for (let i = 0; i < N; i++) { const j = (i + 1) % N; idx.push(centro, A[j], A[i], A[i], A[j], B[i], B[i], A[j], B[j], B[i], B[j], C[i], C[i], B[j], C[j]); }
     const b64 = t => { const u = new Uint8Array(t.buffer); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, box = [9, 9, 9, -9, -9, -9]; pos.forEach((v, i) => { box[i % 3] = Math.min(box[i % 3], v); box[i % 3 + 3] = Math.max(box[i % 3 + 3], v); });
-    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), idx: b64(new Uint16Array(idx)), i32: false, parts: [[parte, 0, idx.length]], w, d, h: box[4], lod: 0, anc: [], kind: k, pousa: 'mesa' };
+    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), idx: b64(new Uint16Array(idx)), i32: false, parts: [[parte, 0, idx.length]], w, d, h: box[4], lod: 0, anc: [], kind: k, pousa: 'mesa', tecido: 1 }; // (tecido: made here, in no file of the library: the budget's proof, d8, measures it apart)
+  };
+  // (a thing woven here, by our own hand, of sheets: faz(m) lays them — m.pano: a grid of points f(u, v) → [x, y, z], both its faces, its normals its own; m.fita: a strip along a line, so wide —; → its mesh as a pack would bring it)
+  D.tece = function (k, faz) {
+    const nome = 'deco-' + k; if (!G.MESH3D || G.MESH3D[nome] || typeof btoa !== 'function') return; const pos = [], nor = [], uv = [], por = new Map();
+    const pano = (parte, nu, nv, f, lados) => { // (lados: 2, both faces — a cloth —; 1, the one its corner turns to)
+      const I = por.get(parte) || por.set(parte, []).get(parte), P = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) P.push(f(i / nu, j / nv)); const at = (i, j) => P[Math.max(0, Math.min(nv, j)) * (nu + 1) + Math.max(0, Math.min(nu, i))];
+      for (const s of lados === 1 ? [1] : [1, -1]) { const b = pos.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const a = at(i + 1, j), c = at(i - 1, j), d = at(i, j + 1), e = at(i, j - 1), U = [0, 1, 2].map(q => a[q] - c[q]), V = [0, 1, 2].map(q => e[q] - d[q]), n = [U[1] * V[2] - U[2] * V[1], U[2] * V[0] - U[0] * V[2], U[0] * V[1] - U[1] * V[0]], l = Math.hypot(...n) || 1, p = at(i, j); pos.push(...p); nor.push(...n.map(q => Math.round(127 * s * q / l))); uv.push(p[0] + p[2], p[1]); }
+        for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = b + j * (nu + 1) + i, r = q + nu + 1; if (s > 0) I.push(q, r, q + 1, q + 1, r, r + 1); else I.push(q, q + 1, r, q + 1, r + 1, r); } }
+    };
+    const fita = (parte, L, w, n) => pano(parte, 1, L.length - 1, (u, v) => { const j = Math.round(v * (L.length - 1)), a = L[Math.max(0, j - 1)], c = L[Math.min(L.length - 1, j + 1)], d = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], N = n || [0, 0, 1], t = [d[1] * N[2] - d[2] * N[1], d[2] * N[0] - d[0] * N[2], d[0] * N[1] - d[1] * N[0]], l = Math.hypot(...t) || 1, e = (typeof w === 'function' ? w(v) : w) * (u - 0.5) / l; return [0, 1, 2].map(q => L[j][q] - t[q] * e); });
+    const vara = (parte, a, b, r, lados) => pano(parte, lados || 7, 1, (u, v) => { const d = [0, 1, 2].map(q => b[q] - a[q]), l = Math.hypot(...d), e = d.map(q => q / l), x = Math.abs(e[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], s = [e[1] * x[2] - e[2] * x[1], e[2] * x[0] - e[0] * x[2], e[0] * x[1] - e[1] * x[0]], m = Math.hypot(...s), S = s.map(q => q / m), T = [e[1] * S[2] - e[2] * S[1], e[2] * S[0] - e[0] * S[2], e[0] * S[1] - e[1] * S[0]], g = -u * Math.PI * 2, R = typeof r === 'function' ? r(v) : r; return [0, 1, 2].map(q => a[q] + d[q] * v + (S[q] * Math.cos(g) + T[q] * Math.sin(g)) * R); }, 1);
+    faz({ pano, fita, vara }); const idx = [], parts = []; for (const [p, I] of por) { parts.push([p, idx.length, I.length]); for (const q of I) idx.push(q); }
+    const b64 = t => { const u = new Uint8Array(t.buffer); let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, box = [9, 9, 9, -9, -9, -9]; pos.forEach((v, i) => { box[i % 3] = Math.min(box[i % 3], v); box[i % 3 + 3] = Math.max(box[i % 3 + 3], v); });
+    G.MESH3D[nome] = { n: pos.length / 3, t: idx.length / 3, box, pos: b64(new Float32Array(pos)), nor: b64(new Int8Array(nor)), uv: b64(new Float32Array(uv)), idx: b64(new Uint16Array(idx)), i32: false, parts, w: box[3] - box[0], d: box[5] - box[2], h: box[4], lod: 0, anc: [], kind: k, pousa: 'parede', tecido: 1 };
   };
   // ---- the doubles (D-1107): a thing of a house of power has, beside the workshop's model, its double in the noble pack of the goods — the same
   // thing in the same box, sculpted and painted (js/nobre-bens*.js, arte/nobre/povos/bens.py). The workshop's says where it lies, and is what the plan,

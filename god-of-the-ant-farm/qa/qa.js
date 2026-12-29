@@ -4078,7 +4078,7 @@
     'rolo-aberto': W => doc(W, 'rolos'), 'tabuleta-aberta': W => doc(W, 'tabuletas'), 'livro-aberto': W => doc(W, 'livros'), 'tabua-barro': W => doc(W, 'tabuas-barro'), tinteiro: W => (!!W.poder && !!W.poder.arq.esc) || 'tinta de quem não escreve', estilete: W => (!!W.poder && !!W.poder.arq.esc) || 'estilete de quem não escreve',
     'folha-couro': W => (!!W.poder && !!W.couro && !!G.DentroPoder.escreve(W.civ, W.poder.arq.tipos[0]).couro) || 'a pele sob a escrita de quem não escreve em tábuas, ou não tem couro',
     selo: (W, t, b) => (!!W.poder && W.poder.selo > 0 && W.poder.selo === fc(b).leader) || 'selo sem quem governe',
-    mastro: (W, t, b) => (t.de === 'luto' ? !!G.TavernaContexto.luto(fc(b).id) : ((G.S.wz && G.S.wz.wars || []).some(w => (w.end && w.treaty && w.treaty.winner === fc(b).id && (w.treaty.loser ? w.treaty.loser === t.de : w.a.includes(t.de) || w.b.includes(t.de))) || (w.peaces || []).some(q => q.winner === fc(b).id && (q.a === t.de || q.b === t.de))) || (G.S.factions.get(t.de) || {}).conq === fc(b).id) && (!t.civ || t.civ === (G.S.factions.get(t.de) || {}).civ)) || 'estandarte de um povo que não foi vencido, ou luto por ninguém',
+    mastro: (W, t, b) => (t.de === 'luto' ? !!G.TavernaContexto.luto(fc(b).id) : ((G.S.wz && G.S.wz.wars || []).some(w => (w.end && w.treaty && w.treaty.winner === fc(b).id && (w.treaty.loser ? w.treaty.loser === t.de : w.a.includes(t.de) || w.b.includes(t.de))) || (w.peaces || []).some(q => q.winner === fc(b).id && (q.a === t.de || q.b === t.de))) || (G.S.factions.get(t.de) || {}).conq === fc(b).id) && (!t.civ || t.civ === ((G.S.factions.get(t.de) || {}).civ || 'classico'))) || 'estandarte de um povo que não foi vencido, ou luto por ninguém',
     manto: (W, t, b) => (W.weave || W.couro) && [...G.S.villagers.values()].some(v => v.inside === b.id && v.role === 'guerreiro' && !v.sleeping && v.task && G.Atmos.POST.has(v.task.type) && G.Fac.idOfV(v) === fc(b).id) || 'manto sem guarda da casa, ao seu posto', trouxa: W => (!!W.poder && W.poder.ajuda + W.poder.mantos > 0) || 'trouxa de ninguém', 'manta-dobrada': W => W.weave || W.couro || 'manta sem lã nem couro',
     'roupa-dobrada': W => W.weave || W.couro || 'roupa sem pano nem couro', brinquedo: W => (!!W.poder && W.poder.filhos > 0) || 'brinquedo sem criança', 'vaso-flores': W => (!!W.poder && !!W.poder.flor && W.barro && !W.poder.luto) || 'flores no frio, sem jarro ou em luto', pimentas: W => has(W, 'comida', 'horta') || 'pimentas sem a horta', 'carne-tiras': W => has(W, 'comida', 'carne') || has(W, 'bens', 'carne_seca') || 'tiras de carne sem carne', cebolas: W => has(W, 'comida', 'horta') || 'cebolas sem a horta', 'tabua-corte': W => has(W, 'comida', 'horta') || 'legumes sem a horta',
   };
@@ -4096,6 +4096,8 @@
   // (the hands' catalogue: an arm of those the people forged — no more of a kind than its share —, a ball of a child's, the knife that notches the tallies; a noble pack's small thing has the cause of the workshop's)
   const PODER = t => (/^it:bola/.test(t.k) ? DP.brinquedo : /^it:faca/.test(t.k) ? (W, q, b) => (!!W.poder && 'it:' + W.poder.arq.faca === q.k && G.Origem.matOK(fc(b).id, q.k.split('.')[1], fc(b).tech.known)) || 'faca de entalhar num povo que escreve, ou de um metal que não tem' : /^it:/.test(t.k) ? (W, q, b) => (tem(b, 'armas') && W.arsenal.some(a => 'it:' + a.k === q.k)) || 'arma que o povo não tem no armazém' : /^nb:.*\/taca$/.test(t.k) ? CAUSA.taca : /^nb:.*\/(?:prato|jarra|copinho|pilha-copinhos)$/.test(t.k) ? (W, q) => (!!W.poder && W.barro && (!!q.aparador || (!!q.banq && !!W.poder.banquete))) || 'louça do salão fora do aparador e da mesa posta, ou sem a olaria do povo' : /^nb:.*\/rhyton$/.test(t.k) ? (W, q, b) => (!!q.aparador && ['ouro', 'prata', 'bronze'].some(x => G.Origem.matOK(fc(b).id, x, fc(b).tech.known))) || 'uma cabeça de metal precioso num povo que não o tem' : /^nb:.*\/(?:selo|sinete)$/.test(t.k) ? DP.selo : /^nb:.*\/varas$/.test(t.k) ? DP['varas-conta'] : /^nb:.*\/tabletes-prateleira$/.test(t.k) ? DP['tabuas-barro'] : /^nb:.*\/cacau$/.test(t.k) ? bem(['cacau'], 'cacau') : null);
   for (const c of ['asteca', 'classico', 'egipcio', 'grego', 'nordico', 'romano']) { const f = CAUSA['estandarte-' + c]; CAUSA['estandarte-' + c] = (W, t, b) => (t.de ? (W.poder ? DP.mastro(W, t, b) : 'troféu ou luto fora de uma sede') : f(W, t, b)); } // (hung in a chief's house, where no pole stands: L-2349k)
+  for (const c of ['asteca', 'classico', 'egipcio', 'grego', 'nordico', 'romano']) { CAUSA['bandeira-' + c] = (W, t, b) => (!W.poder ? 'troféu fora de uma sede' : t.civ !== c ? `a bandeira de um povo ${c} num troféu de outro (${t.civ})` : DP.mastro(W, t, b)); CAUSA['manto-' + c] = (W, t, b) => (!W.weave ? 'manto de pano de um povo que não tece' : W.civ !== c && G.DentroPoder.ARMA[W.civ] ? `o manto de um povo ${c} em casa de outro` : DP.manto(W, t, b)); CAUSA['guirlanda-gomo-' + c] = (W, t, b) => (W.civ !== c && G.DentroPoder.ARMA[W.civ] ? `a guirlanda de um povo ${c} em casa de outro` : CAUSA['guirlanda-gomo'](W, t, b)); } // (each people's own: L-2349m, L-2349n, L-2349q)
+  CAUSA['tabua-corte-asteca'] = (W, t, b) => (W.civ !== 'asteca' ? 'a tábua da terra do milho noutra cozinha' : CAUSA['tabua-corte'](W, t, b)); // (its own food, its own glass: L-2349o)
   QA.dentroCausa = CAUSA; // (for the guard: every thing of the file has its cause here — rule 296)
   // (two things in one place — each box as it lies, the round things by their circles —: a bar of gold inside the cloth, a cup inside another. What a hand heaps
   // is not that: coins run together, the bags' feet in them. [[how far one goes into the other, the one, the other], …], the worst first — T-2246)
@@ -4190,6 +4192,8 @@
         } else if (t.on === 'festao') { // (a garland: over the heads, under the ceiling, in a room, through no piece but the column it is tied to)
           const m2 = p.rooms.find(r => (r.lv || 0) === t.lv && t.x > r.r[0] - 0.05 && t.x < r.r[2] + 0.05 && t.z > r.r[1] - 0.05 && t.z < r.r[3] + 0.05), alto = (p.shell && Number.isFinite(p.shell.eave) && !(p.abertos || []).length ? p.shell.eave : 1e9) - l.y; if (!m2) out.push([3, `${what} fora de toda sala`, b.id]); if (t.y - l.y < 1.95 || t.y - l.y > alto - 0.1) out.push([3, `${what} fora da altura (${(t.y - l.y).toFixed(2)} m do chão)`, b.id]);
           for (const it of p.items) if (it.lv === t.lv && it.kind !== 'coluna' && t.x > it.r[0] && t.x < it.r[2] && t.z > it.r[1] && t.z < it.r[3] && t.y - 0.12 < l.y + (it.y || 0) + it.h) { out.push([3, `${what} dentro de ${it.kind}`, b.id]); break; }
+        } else if (t.on === 'mastro') { // (a people's banner: by its own mast, its rod at the cross-bar, that mast without a cloth of its own — L-2349m)
+          const q = pl.list.find(o => o.k === 'mastro' && o.lv === t.lv && Math.hypot(o.x - t.x, o.z - t.z) < 0.06); if (!q || !q.semPano || q.de !== t.de) out.push([3, `${what} sem o seu mastro, ou por cima de outro pano`, b.id]); else if (Math.abs(t.y + 1.3 - q.y - 2.135) > 0.03) out.push([3, `${what} fora da travessa do mastro (${(t.y + 1.3 - q.y).toFixed(2)} m)`, b.id]);
         } else if (t.on === 'cama') { // (what lies on a cot: over it, on its top)
           const it = p.items.find(q => q.id === t.it); if (!it || !(t.x > it.r[0] - 0.06 && t.x < it.r[2] + 0.06 && t.z > it.r[1] - 0.06 && t.z < it.r[3] + 0.06)) out.push([3, `${what} fora da cama`, b.id]); else if (t.y < l.y + (it.y || 0) + 0.15 || t.y > l.y + (it.y || 0) + it.h + 0.12) out.push([3, `${what} longe do leito (${(t.y - l.y).toFixed(2)} m)`, b.id]);
         } else if (t.on === 'chao') {
@@ -5083,6 +5087,60 @@
     for (const b of new Set(olha)) for (const q of QA.casaComodos(b, mora.get(b.id))) add('casa', 2, `${b.type}#${b.id}: ${q} (D-1501)`);
   };
   QA.more.push(regra); QA.casa = regra; QA.more.push(sabe); QA.casaSabeRegra = sabe;
+})();
+  // ---- qa/dezoito-inv.js ----
+// dezoito-inv: a regra dos dezoito (D-2140 a D-2142) — carregado depois do qa/qa.js (QA.more) e juntado nele (qa/junta-inv.js). Lê; nenhuma
+// pergunta muda o mundo. Quem ainda não tem dezoito anos (G.Vg.grown, a única conta):
+//   · não é cativo nem está em cela; não é condenado, preso, levado, chamado à noite de uma ordem nem levado amarrado;
+//   · não está em guerra, em tropa, em bando, em chamada às armas, em luta com gente (nem no convés de uma abordagem), em motim, em levante
+//     nem em conjura; não é de ordem secreta; e não segue a bordo de um navio de guerra de quem tomou o seu;
+//   · não tem bebida das mesas nas mãos nem no corpo, não está à mesa da taverna nem num jogo dela — o corpo do deus senta-se e come;
+//   · e nenhuma mão de gente o matou, nenhuma dose lhe foi dada (o que o motor conta: G.Vg.dezoito).
+// Tudo S1. O que um save de antes da regra traz, o passo do mundo desfaz logo que o mundo anda (a ordem secreta, no dia dela): conta-se do
+// primeiro passo do mundo aberto (G.Vg.dezoito.desde), e por isso uma olhada só basta.
+(function () {
+  if (!window.QA || !QA.more) return;
+  const PENA = { condemned: 'condenado', jail: 'preso à espera', cela: 'numa cela', levado: 'levado preso', escorted: 'levado cativo', escape: 'a fugir do cativeiro', lured: 'chamado por uma ordem', captive: 'cativo' };
+  const ARMAS = { muster: 'chamado às armas', praia: 'num desembarque', reembarque: 'num desembarque' };
+  const LEVANTE = { riot: 'num motim', riotguard: 'na guarda contra um motim', furto: 'a furtar' };
+  const VIVA = { plan: 1, rsv: 1, on: 1, wait: 1 };
+  const BEBIDA = { vinho: 1, mel: 1, cerveja: 1, pulque: 1 };
+  const FOLGA = 10, FOLGA_ORDEM = 120, FOLGA_COPO = 500; // (segundos do mundo aberto: o passo mais lento dos que soltam, o dos cativos, cada 5 s; o dia de uma ordem; e o corpo a limpar-se)
+  const regra = function (add, s) {
+    const Vg = G.Vg; if (!Vg || !Vg.grown) return; const dz = Vg.dezoito || { desde: -1e9 };
+    if (!Vg.dezoito) add('dezoito', 1, 'o motor não guarda a regra dos dezoito (G.Vg.dezoito)');
+    if (dz.mortes) add('dezoito', 1, `${dz.mortes} mortos por mão de gente antes dos 18 anos`);
+    if (dz.goles) add('dezoito', 1, `${dz.goles} doses de bebida chegaram a quem não tem 18 anos`);
+    const vivido = dz.desde >= 0 ? s.clock - dz.desde : 0; const corpo = s.avatar ? s.avatar.id : 0;
+    const mesas = new Map(), dias = new Set(); for (const op of s.acts || []) if (op.def === 'taverna' && VIVA[op.st] && op.data) { dias.add(op.id); for (const id in op.data.mesa || {}) mesas.set(+id, op); }
+    const navios = new Map(); for (const n of s.ships || []) navios.set(n.id, n);
+    const ordens = new Map(); if (s.secrets && Array.isArray(s.secrets.socs)) for (const q of s.secrets.socs) if (!q.gone) for (const m of q.members || []) ordens.set(m.id, q);
+    for (const v of s.villagers.values()) {
+      if (Vg.grown(v)) continue;
+      const nm = `${v.name} #${v.id}, ${Math.floor(v.age)} anos,`; const t = v.task;
+      if (vivido >= FOLGA) {
+        if (v.captive) add('dezoito', 1, `${nm} em cativeiro`, v.id);
+        if (v.jail) add('dezoito', 1, `${nm} na cadeia`, v.id);
+        if (t && PENA[t.type]) add('dezoito', 1, `${nm} ${PENA[t.type]}`, v.id);
+        if (t && (t.type === 'band' || t.type === 'escort') && !v.aboard) add('dezoito', 1, `${nm} num bando de guerra`, v.id);
+        if (t && (ARMAS[t.type] || (t.type === 'embark' && t.army)) && !v.aboard) add('dezoito', 1, `${nm} ${ARMAS[t.type] || 'a embarcar para a guerra'}`, v.id);
+        if (v.aboard) {
+          const n = navios.get(v.aboard); if (n && n.grapple && v.act === 'fight') add('dezoito', 1, `${nm} a lutar no convés do navio #${n.id}`, v.id);
+          if (n && n.fleet && v.guestOf && v.guestOf.fac === n.fac) add('dezoito', 1, `${nm} levado num navio de guerra de quem tomou o seu (#${n.id})`, v.id);
+        }
+        if (v.unit && !v.aboard) add('dezoito', 1, `${nm} numa tropa`, v.id);
+        if (mesas.has(v.id) && v.id !== corpo) add('dezoito', 1, `${nm} à mesa da taverna #${mesas.get(v.id).at}`, v.id);
+      }
+      if (vivido >= FOLGA_ORDEM && (v.secret || ordens.has(v.id))) add('dezoito', 1, `${nm} numa ordem secreta`, v.id);
+      if (t && LEVANTE[t.type]) add('dezoito', 1, `${nm} ${LEVANTE[t.type]}`, v.id);
+      if (v.rebel || v.coup) add('dezoito', 1, `${nm} num levante`, v.id);
+      if (t && t.type === 'combat' && s.villagers.has(t.id) && vivido > 1) add('dezoito', 1, `${nm} em luta com gente`, v.id);
+      if (vivido >= FOLGA_COPO && v.ebrio > 0) add('dezoito', 1, `${nm} com bebida no corpo`, v.id);
+      if (vivido >= FOLGA && v.carry && v.carry.n > 1e-6 && BEBIDA[v.carry.k] && dias.has(v.carry.op) && !(t && t.type === 'atender')) add('dezoito', 1, `${nm} com ${v.carry.k} da taverna nas mãos`, v.id);
+      const jogo = (G.JogoDados && G.JogoDados.joga && G.JogoDados.joga(v)) || (G.Cartas && G.Cartas.vivoDe && G.Cartas.vivoDe(v)); if (jogo && vivido >= FOLGA) add('dezoito', 1, `${nm} num jogo da taverna`, v.id);
+    }
+  };
+  QA.more.push(regra); QA.dezoito = regra;
 })();
   // ---- qa/assina-inv.js ----
 // assina-inv: as regras do verificador para o que uma família assina na sua casa (js/casa-assina.js; os interiores 3, a onda B, a frente

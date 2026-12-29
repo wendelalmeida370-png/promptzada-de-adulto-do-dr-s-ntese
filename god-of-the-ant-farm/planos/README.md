@@ -76,7 +76,7 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   rica continua rica pelo que dura nela, e não pelo que se comprou ontem); a abertura que se põe a arder (o fogo da fotografia pega e se mexe);
   a moeda que acena sem se rasgar; **os mundos prontos apertados** (a página pesa trinta megabytes a menos).
 - **O que a 32.4 trouxe:** **o pai e a filha dentro do jogo** (a primeira gente nova, no salão do palácio grego ao fogo e na rua ao meio-dia, com a
-  vida do rosto e das mãos; `#gente-nova` leva direto à cena; é ela que espera o «sim» do dono); **a decoração com causa dos palácios** (o tesouro, as
+  vida do rosto e das mãos; `#gente-nova` leva direto à cena; o dono viu e disse sim no mesmo dia: «Ficou lindo… Ficou incrível, cara. Parabéns»); **a decoração com causa dos palácios** (o tesouro, as
   armas, a despensa e a mesa mostram o que o livro da cidade guarda, a guirlanda só pende em dia de festa e o pano escuro no luto); **a luz que se
   compra** (o óleo de peixe, o sebo, o chifre, o ocote e o copal: cada taverna acende o que o seu povo sabe fazer); a página dos **doze folhetos de
   cordel** com as histórias do caderno.
@@ -85,7 +85,7 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   retrato do dia, parte a parte, está no `roadmap/dados.js` (a página do dono).
 - **A seguir, com o pedido escrito:** a luz e o olho da porta das casas (a B4); o cavalo dentro do jogo (o pelo, o potro, os hábitos); o templo egípcio por
   dentro, «do branco ao escuro»; a cozinha, a guarda e o serviço dos palácios; a casa do chefe e o paço; o pano que cai; o assento de verdade; as cores do
-  pano (`as-cores.md`). As ondas de verdade do patch G esperam o «sim» do dono.
+  pano (`as-cores.md`). As ondas de verdade do patch G estão livres: o dono disse sim ao pai e à filha em 29/12/2026; começam pelo segundo tempo do contrato (`gente-e-bichos-contrato.md` §10).
 - **Desenhado e à espera de vez:** a lei (a onda C, com o livro já nas mãos do dono), o porto (D, idem) e as oficinas (F). Por desenhar: o comércio
   (E), a fé e o saber (G), o espetáculo (H), os prédios sem interior (I).
 - **Depois:** G → N → o calendário → o 23.

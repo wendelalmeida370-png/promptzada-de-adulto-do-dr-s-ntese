@@ -101,7 +101,7 @@
   };
   function vencidos(fid) {
     const out = [], ja = new Set(); for (const q of P.batidos(fid)) { const f = G.Fac.get(q.x); if (!f || ja.has(q.x) || out.length >= 4) continue; ja.add(q.x);
-      out.push(fz({ fid: q.x, civ: f.civ || '', cor: G.Fac.hex(q.x), why: `o estandarte de ${f.name}, ${q.w ? `tomado n${q.w.name.replace(/^a /i, 'a ')} (vencida no dia ${q.d})` : `que este povo conquistou inteiro no dia ${q.d}`}` })); }
+      out.push(fz({ fid: q.x, civ: f.civ || 'classico', cor: G.Fac.hex(q.x), why: `o estandarte de ${f.name}, ${q.w ? `tomado n${q.w.name.replace(/^a /i, 'a ')} (vencida no dia ${q.d})` : `que este povo conquistou inteiro no dia ${q.d}`}` })); }
     return fz(out);
   }
   const banquetes = []; P.banquete = fn => { banquetes.push(fn); return () => { const i = banquetes.indexOf(fn); if (i >= 0) banquetes.splice(i, 1); }; };

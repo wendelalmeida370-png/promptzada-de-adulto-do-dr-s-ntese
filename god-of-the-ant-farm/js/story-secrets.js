@@ -500,7 +500,7 @@
           const h = q && Sc.membersOf(q).filter(v => v.id !== p.id && v.age >= 18 && v.age < 56 && !v.captive && !v.ug && !v.aboard && G.dist(v.x, v.y, p.x, p.y) < 45).sort((a, b) => G.dist(a.x, a.y, p.x, p.y) - G.dist(b.x, b.y, p.x, p.y))[0];
           s.data.aw = 'fim'; s.phase = 'aguarda';
           const lost = `${p.name} contou tudo a quem governa — e quem governa era um deles. O inquérito foi encerrado no dia seguinte, sem explicação.`;
-          if (!h || !St.scene(s, 'iq-silencio', { h: h.id }, { at: [p.x, p.y], onEnd: res => { if (res === 'fugiu') St.finish(s, 'fracassada', 'sombrio', `${p.name} contou tudo a quem governa — e quem governa era um deles. Escapou de uma faca no escuro, e nunca mais tocou no assunto.`, { log: true, big: 1 }); else if (res !== 'morto' && s.st === 'ativa') St.finish(s, 'fracassada', 'sombrio', lost); } })) St.finish(s, 'fracassada', 'sombrio', lost);
+          if (!h || !G.Vg.grown(p) || !St.scene(s, 'iq-silencio', { h: h.id }, { at: [p.x, p.y], onEnd: res => { if (res === 'fugiu') St.finish(s, 'fracassada', 'sombrio', `${p.name} contou tudo a quem governa — e quem governa era um deles. Escapou de uma faca no escuro, e nunca mais tocou no assunto.`, { log: true, big: 1 }); else if (res !== 'morto' && s.st === 'ativa') St.finish(s, 'fracassada', 'sombrio', lost); } })) St.finish(s, 'fracassada', 'sombrio', lost);
         }
         return;
       }

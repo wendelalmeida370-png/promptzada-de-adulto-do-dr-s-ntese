@@ -367,8 +367,11 @@
     return !!op || !openedToday(b);
   };
   // the tavern this person would go to now, by the wish — or none: it only reads
+  // (whom the house serves no drink nor lets to its games, by age — D-2140 —: the words of the house; '' for the grown. The food, the
+  // song and the talk are everybody's)
+  T.menor = (v, k) => (G.Vg.grown(v) ? '' : `${v.name} tem ${Math.floor(v.age)} anos: ${k === 'jogo' ? 'aqui não joga' : `aqui não se lhe serve ${k ? T.nome(k) : 'bebida'}`}.`);
   T.pick = function (v) {
-    const S = S_(); if (v.captive || v.age < 16 || (v.carry && v.carry.n > EPS)) return null;
+    const S = S_(); if (v.captive || (!G.Vg.grown(v) && !A.isBody(v)) || (v.carry && v.carry.n > EPS)) return null;
     // (the tavern of one's own streets: the way there from where one is, and half the way from it home after — of two in
     // reach, the one by home, not the one by the workplace across the town: the nights of a quarter are its residents',
     // Bairros Vivos, D-157. A sailor ashore today drinks where he landed: the tavern of the port, D-155. The one with friends
@@ -408,7 +411,7 @@
     // tavern, D-816)
     const storm = !v.inside && S.weather && S.weather.storm > 0 && S.weather.rain > 0.3;
     if (cur && (cur.pri || 0) >= T.PRI && !(S.time < T.EVE && plainWork(v, cur)) && !(storm && (cur.pri || 0) < 1.06)) return 0; // (an errand under way that weighs as much: the cup waits — a plain task of the day before its end is put down)
-    if (v.tavDay === S.day || v.age < 16 || v.captive || v.jail || v.aboard || v.ug || v.held || v.air || (v.carry && v.carry.n > EPS)) return 0;
+    if (v.tavDay === S.day || !G.Vg.grown(v) || v.captive || v.jail || v.aboard || v.ug || v.held || v.air || (v.carry && v.carry.n > EPS)) return 0;
     if ((v.energy < T.SPENT && !storm) || v.hunger > 85 || A.isBody(v) || keeps(v)) return 0; // (worn out and caught in the storm: in out of it all the same — the table holds a doze, D-816)
     if (!E.byType(v.set, 'taverna').length) return 0;
     if (G.Vg.handsBusy(v) || (G.Lar && (G.Lar.bedrest(v) || G.Lar.minder(v)))) return 0;
@@ -538,6 +541,7 @@
     if (self && coin(b) && T.fiado(b, c)) { T.cobra(b, c, keeperOf(b)); if (T.caloteiro(b, c)) return { ok: false, why: 'Primeiro paga o que deve.' }; }
     const src = from0 || 'b:' + b.id;
     const item = from0 ? brought(b, k0, n0) : pickItem(b, m); if (item && dish0) item.dish = dish0;
+    if (item && item.k !== 'food' && !G.Vg.grown(c)) { d.fila = d.fila.filter(id => id !== c.id); m.out = 1; return { ok: false, why: T.menor(c, item.k) }; } // (the drink never reaches the hands of one not grown: D-2140)
     if (item && !of0 && item.of) of0 = item.of; // (the feast's plate: of the part it is of, D-820)
     if (!item) { d.faltas++; say(v, 'acabou', { bem: m.want === 'food' ? 'a comida' : 'a bebida' }); m.out = 1; return { ok: false, why: 'Acabou.' }; }
     const key = 'tv:' + op.id + ':' + d.q;
@@ -605,7 +609,9 @@
     const c = v.carry; if (!c || c.op !== op.id || !(c.n > EPS)) return null;
     // (not the server's: the cups carried to the tables are the shelf's until they are handed over)
     if (v.task && v.task.type === 'atender' && v.task.op === op.id) return null;
-    const k = c.k; const r = D.use('v:' + v.id, k, c.n, { op: op.id, code: k === 'food' ? 'refeicao' : 'bebida', by: v.id, mine: true });
+    const k = c.k;
+    if (k !== 'food' && !G.Vg.grown(v)) { D.move('v:' + v.id, 'b:' + op.at, k, c.n, { op: op.id, code: 'taverna-volta', by: v.id, mine: true }); return null; } // (back to the shelf, not drunk: D-2140)
+    const r = D.use('v:' + v.id, k, c.n, { op: op.id, code: k === 'food' ? 'refeicao' : 'bebida', by: v.id, mine: true });
     if (!r.ok) return null;
     taste(v, k, S_().buildings.get(op.at), r.n); return k;
   }
@@ -685,6 +691,7 @@
     const S = S_(); const b = S.buildings.get(t.id); const op = t.op ? A.get(t.op) : null;
     if (!b || !b.built || !op || !live(op)) return v.ebrioD > 0 && G.Ebrio ? G.Ebrio.aoChao(v) : leave(v, t, op, H); // (out of drink as the day ended: down at the door — T2)
     const d = op.data;
+    if (!G.Vg.grown(v)) return t.st === 0 ? H.end(v) : leave(v, t, op, H); // (of a save from before the rule: up from the table and home — D-2140)
     if (t.st === 0) {
       if (!T.aberta(b)) return H.end(v);
       const r = walkB(v, t, b, dt, H); if (r < 0) return H.end(v); if (r === 0) return;
@@ -831,7 +838,7 @@
     if (ebLife(v, t, b, op, dt)) return; // (what the drink has one do at the tables, by who one is — T2, below)
     // (a fight has a cause: how quarrelsome the drunk one is, and whom of the drunk at the tables he dislikes — G.Convivio, 22b D-581)
     const cv = G.Convivio;
-    if (G.Ebrio && G.Ebrio.bebado(v) && night && G.R() < dt * 0.006 * (cv ? cv.briga(v) : 1) && v.age >= 18) {
+    if (G.Ebrio && G.Ebrio.bebado(v) && night && G.R() < dt * 0.006 * (cv ? cv.briga(v) : 1) && G.Vg.grown(v)) {
       let o = null;
       if (cv) o = cv.rival(v, Object.keys(op.data.mesa).filter(id => !brawls.has(+id) && !op.data.mesa[id].body));
       else for (const id of Object.keys(op.data.mesa)) { const q = S.villagers.get(+id); if (q && q !== v && G.Ebrio.bebado(q) && !brawls.has(q.id) && !op.data.mesa[id].body) { o = q; break; } }
@@ -1036,6 +1043,8 @@
         // (nobody waiting: the body's order cold on a table taken back; a table left with its cups and plates cleared and wiped; the
         // empty cups of a table taken up — D-800, D-806)
         if (t.wt > T.CHORE_WAIT) { const ch = choreOf(b, op); if (ch) { t.ch = ch; t.nc = t.n || 0; walkTo(v, t, b, ch.near); t.st = 20; return; } }
+        // (the house without a light, or without a log: he does not wait for a slow evening — at the first lull he looks whether the store has it, once a wait: T-2324)
+        if (!t.viu && t.wt > T.ESPIA) { t.viu = 1; if (T.semLuz(b) || !T.temLenha(b)) { const f = G.Fac.ofV(v), n = f && restockPick(b, f, v); if (n) { H.setTask(v, { type: 'abastecer', id: b.id, k: n.k, n: n.n, of: n.of || undefined, pri: 1, st: 0 }); return; } } }
         if (t.wt > (t.idle ? 25 : 8)) { const f = G.Fac.ofV(v); if (!(f && T.task(v, b, f, H, true))) return H.end(v); } return;
       }
       const c = S.villagers.get(id || body); if (!c) { d.fila = d.fila.filter(q => q !== (id || body)); return; }
@@ -1304,7 +1313,7 @@
       hold: c ? { k: c.k, n: c.n, food: c.k === 'food', nome: (m && m.prato) || (c.k === 'food' ? T.dish(b) : drinkName(c.k)), dose: c.k === 'food' ? 1 : T.DOSE[c.k] || c.n } : null,
       keeper: k ? k.id : 0, can, serving: serving(b, op), counter: counterAt(b), atCounter: atCounter(v, b), moeda: !!coin(b), mine: k === v, cup: m ? m.cup || 0 : 0 };
   };
-  T.carta = function (v) { const s = T.corpo(v); if (!s) return null; const b = S_().buildings.get(s.b); s.items = cartaOf(b); s.price = n => money(b, n); return s; };
+  T.carta = function (v) { const s = T.corpo(v); if (!s) return null; const b = S_().buildings.get(s.b); s.items = cartaOf(b); if (!G.Vg.grown(v)) s.items = s.items.map(x => (x.k === 'food' ? x : Object.assign({}, x, { ok: false, idade: T.menor(v, x.k) }))); s.price = n => money(b, n); return s; };
   T.holds = v => { const c = v && v.carry; const op = c && c.op ? A.get(c.op) : null; return !!(op && op.def === 'taverna' && live(op) && c.n > EPS && op.data.mesa[v.id] && op.data.mesa[v.id].corpo); };
   // (a fresh entry of the body at the tables: seated — u, the place its hands hold — or standing at the counter)
   function corpoEntry(op, b, v, u) {
@@ -1420,6 +1429,7 @@
     if (!m || !m.corpo || m.cv !== 'carta') return { ok: false, why: 'Ninguém está anotando o pedido agora.' };
     const ofKey = x => (Array.isArray(x) ? x.join('+') : x || '');
     const it = cartaOf(b).find(x => x.k === k && ofKey(x.of) === ofKey(of)); if (!it) return { ok: false, why: 'Isso a casa não tem.' };
+    if (it.k !== 'food' && !G.Vg.grown(v)) return { ok: false, why: T.menor(v, it.k) };
     if (!it.ok) return { ok: false, why: `Não há ${it.nome.replace(/^(um|uma|o|a) /, '')} agora.` };
     if (v.carry && v.carry.n > EPS) return { ok: false, why: 'Suas mãos estão ocupadas.' };
     if (coin(b) && !canPay(v, it.p)) return { ok: false, why: `Falta dinheiro: ${it.nome} custa ${money(b, it.p)}.` };
@@ -1478,6 +1488,7 @@
     if (!op || op.def !== 'taverna' || !live(op) || !(c.n > EPS)) return { ok: false, why: 'Não há o que beber nem comer.' };
     const m = op.data.mesa[v.id]; if (!m || !m.corpo) return { ok: false, why: '' };
     const k = c.k, food = k === 'food'; const b = S_().buildings.get(op.at);
+    if (!food && !G.Vg.grown(v)) { finishCup(v, op); return { ok: false, why: T.menor(v, k) }; }
     if (food && !bodyUse(b)) return { ok: false, why: 'Sente-se a uma mesa para comer.' };
     const one = food ? 1 / T.BITES : (T.DOSE[k] || c.n) / T.SIPS; const n = c.n <= one * 1.5 ? c.n : one;
     const r = D.use('v:' + v.id, k, n, { op: op.id, code: food ? 'refeicao' : 'bebida', by: v.id, mine: true, part: true });
@@ -1580,7 +1591,7 @@
   T.acende = (b, n, k) => { const L = LUZES.find(q => q.n === n); return !!L && D.get('b:' + b.id, k) >= L.um() * T.RESTO - EPS; };
   // whether the house has nothing to light tonight by: no light of tonight's lit yet, and none on the shelf to light. Pure
   T.semLuz = function (b) { const op = T.dia(b), d = op ? op.data : null; if (d && (d.velaT || d.oleoT || d.ocoteT)) return false; const Q = G.Atmos.queima(b); return !Q.velas.some(k => T.acende(b, 'vela', k)) && !Q.oleos.some(k => T.acende(b, 'oleo', k)) && !(Q.ocote && T.acende(b, 'ocote', 'wood')); };
-  T.IDA = 0.1; // (of the day: a trip to the store and back, before the closing)
+  T.IDA = 0.1; T.ESPIA = 2; // (of the day: a trip to the store and back, before the closing; the seconds of a lull at the counter)
   // the wood by the fire of the hearth: none, and nothing burns in it (G.Atmos.fire, L-2428). Pure
   T.temLenha = b => D.get('b:' + b.id, 'wood') > 0.02;
   function burn(op, b) {
@@ -1643,7 +1654,7 @@
   function outOf(o, op) { const d = op.data; finishCup(o, op); delete d.mesa[o.id]; d.fila = d.fila.filter(id => id !== o.id); if (d.mus === o.id) d.mus = 0; if (o.task && o.task.type === 'tavern' && o.task.op === op.id) G.Vg.endTask(o); }
   // (the keeper who puts a brawler out: grown, not old, with arms, not hurt, and of the índole for it — not nervous, quick to anger)
   T.BRAVO = 0.45; T.EXPULSA = 1.6;
-  const brave = k => !A.isBody(k) && k.age >= 16 && k.age < 66 && D.strength(k) > 0 && (k.hp === undefined || k.hp > 40) && (1 - ax(k, 'neu')) * 0.6 + (G.Indole && G.Indole.faceta ? G.Indole.faceta(k, 'agressivo') : 0.5) * 0.4 >= T.BRAVO;
+  const brave = k => !A.isBody(k) && G.Vg.grown(k) && k.age < 66 && D.strength(k) > 0 && (k.hp === undefined || k.hp > 40) && (1 - ax(k, 'neu')) * 0.6 + (G.Indole && G.Indole.faceta ? G.Indole.faceta(k, 'agressivo') : 0.5) * 0.4 >= T.BRAVO;
   T.brave = brave;
 
   // ------------------------------ the tables' own life (D-806, D-810) ------------------------------
@@ -1684,7 +1695,7 @@
     const h = G.hash(Math.imul(v.id | 0, 113) + Math.imul(d.sets | 0, 433) + 61); const lit = (G.Ebrio && G.Ebrio.alegre(v)) || (v.drinks || 0) >= 1 || !!(v.carry && v.carry.k !== 'food' && v.carry.op);
     let a = '';
     const fe = d.festa ? 1 : 0; // (the feast's night: more dance, the tired too — the ring of it, D-822)
-    if (ax(v, 'ext') >= T.DANCA_X - 0.1 * fe && v.energy > T.DANCA_E - 8 * fe && v.age >= 14 && v.age < 60 && h < 0.4 + (lit ? 0.25 : 0) + 0.2 * fe) a = 'danca';
+    if (ax(v, 'ext') >= T.DANCA_X - 0.1 * fe && v.energy > T.DANCA_E - 8 * fe && G.Vg.grown(v) && v.age < 60 && h < 0.4 + (lit ? 0.25 : 0) + 0.2 * fe) a = 'danca';
     else if (lit && h < 0.75) a = 'cantar-junto';
     else if (h < 0.3 + 0.5 * ax(v, 'abe')) a = 'palmas';
     m.ma = a; m.mw = a === 'palmas' ? 'musica' : lit ? 'bebida' : 'indole'; return a;
@@ -1750,10 +1761,17 @@
     if (G.JogoDados && G.JogoDados.atMesa(op.at, g)) return; // (the table at the dice: no bones there now — T4)
     if (!OR() || !OR().matOK(op.fac, 'osso')) return; // (no bone had — no beast slaughtered, hunted or offered —: no knucklebones)
     const k = Math.floor(S.clock / T.JOGO); const jk = d.jk || (d.jk = {}); if (jk[g] === k) return; jk[g] = k; // (a look a game's while)
-    const quem = L.filter(([v, m]) => (m.st === 5 || m.st === 2) && !(v.carry && v.carry.n > EPS) && !m.zz && v.age >= 12 && !brawls.has(v.id) && gamer(v) >= T.JOGA).map(([v]) => v.id).slice(0, 4);
+    const quem = L.filter(([v, m]) => (m.st === 5 || m.st === 2) && !(v.carry && v.carry.n > EPS) && !m.zz && G.Vg.grown(v) && !brawls.has(v.id) && gamer(v) >= T.JOGA).map(([v]) => v.id).slice(0, 4);
     if (quem.length < 2 || G.hash(Math.imul(op.id | 0, 31) + Math.imul(gk(g), 7) + Math.imul(k, 977) + 5) >= T.JOGO_P) return;
     (d.jogo || (d.jogo = {}))[g] = { t0: r1(S.clock), ate: r1(S.clock + T.JOGO), quem, n: 0 }; tally(d, 'jogo-ossos', 'indole');
   }
+  // (what is said at a table is heard from where each one is — the seat, not the door's point the world keeps in v.x, v.y for who is
+  // inside —: on the same storey, with no wall between, T.OUVE tiles off at the most. Measured from the door, who sat across the room
+  // from it heard no table, and who stood by it heard them all: L-3552)
+  T.escuta = function (me, v) {
+    const In = G.Interiors, p = In.posOf(me), q = In.posOf(v);
+    return G.dist(p[0], p[1], q[0], q[1]) <= T.OUVE && G.SocVerbos.veem(me, v);
+  };
   // the talk of a table (D-810): one of it speaks now and then — the turn by the ids and the clock —, of what one knows of the world:
   // a rumour one knows (G.Boatos: by name, or by the talk of one's town), the town's feast today, the people's war, the store running
   // low, the jokes of who drank; never a word with no cause. The body near the table hears it: the rumour is its own now, by name — the
@@ -1768,7 +1786,7 @@
     const w = wordOf(v, set, f, n, b); if (!w) return;
     d.falaN = n + 1; const fa = d.falas || (d.falas = {}); fa[w.why] = (fa[w.why] || 0) + 1;
     if (!(G.Skip && G.Skip.on) && G.Talk) G.Talk.say(v, w.txt, { dur: Math.min(6, 1.8 + w.txt.length / 14), style: lu ? 'whisper' : undefined });
-    const me = bodyOf(); if (w.r && me && me.inside === b.id && G.dist(me.x, me.y, v.x, v.y) <= T.OUVE && G.Boatos && G.Boatos.ensina && G.Boatos.ensina(me, w.r, 'ouviu', G.Boatos.deQuem(v, w.r))) d.ouviu = (d.ouviu || 0) + 1;
+    const me = bodyOf(); if (w.r && me && me.inside === b.id && T.escuta(me, v) && G.Boatos && G.Boatos.ensina && G.Boatos.ensina(me, w.r, 'ouviu', G.Boatos.deQuem(v, w.r))) d.ouviu = (d.ouviu || 0) + 1;
   }
   T.WHY_FALA = Object.freeze(['boato', 'festa', 'guerra', 'colheita', 'bebida', 'luto']);
   function wordOf(v, set, f, n, b) {
@@ -1909,13 +1927,13 @@
     { const quem = []; if (at && me.g) for (const id of Object.keys(d.mesa).sort((a, c) => a - c)) { const m = d.mesa[id]; const o = S.villagers.get(+id); if (!o || o === v || m.body || m.g !== me.g || m.st === 6 || m.st === 9 || m.paga || m.zz) continue; if (quem.length < T.RODADA) quem.push(o); }
       const k = drinkOn(b); const free = !(v.carry && v.carry.n > EPS) && !!me && (me.cv === 'entre' || me.cv === 'chama');
       const n = quem.length + (free && k ? 1 : 0); const p = r2(n * T.PRICE.drink);
-      out.rodada = !at ? { ok: false, why: 'Sente-se a uma mesa primeiro.' } : !quem.length ? { ok: false, why: 'Não há ninguém à sua mesa.' } : !k ? { ok: false, why: 'Não há o que beber agora.' }
+      out.rodada = !at ? { ok: false, why: 'Sente-se a uma mesa primeiro.' } : !G.Vg.grown(v) ? { ok: false, why: T.menor(v, k) } : !quem.length ? { ok: false, why: 'Não há ninguém à sua mesa.' } : !k ? { ok: false, why: 'Não há o que beber agora.' }
         : !T.atHand(b) || keeperOf(b) === v ? { ok: false, why: 'Não há quem sirva a mesa agora.' } : D.free('b:' + b.id, k) + EPS < n * T.DOSE[k] ? { ok: false, why: 'Não há bebida para tantos.' }
           : coin(b) && !canPay(v, p) ? { ok: false, why: `Falta dinheiro: a rodada custa ${money(b, p)}.` } : { ok: true, quem, k, n, p, mine: free && k ? { k, nome: drinkName(k) } : null }; }
     { const mu = musicianFor(op); const asked = d.pedida && d.pedida.by === v.id;
       out.musica = !mu ? { ok: false, why: 'Ninguém aqui toca esta noite.' } : mu === v ? { ok: false, why: '' } : asked ? { ok: false, why: 'Você já pediu uma: espere.' } : coin(b) && !canPay(v, T.MUSICA) ? { ok: false, why: `Falta dinheiro: ${money(b, T.MUSICA)} ao músico.` } : { ok: true, mu, p: coin(b) ? T.MUSICA : 0 }; }
     { const j = at && me.g && d.jogo ? d.jogo[me.g] : null; const dentro = !!j && j.quem.includes(v.id);
-      out.jogo = !at ? { ok: false, why: 'Sente-se a uma mesa primeiro.' } : !j ? { ok: false, why: 'Ninguém joga ossinhos à sua mesa.' } : !dentro && d.fecha ? { ok: false, why: 'A taverna está fechando: nenhum jogo novo.' } : dentro && j.quem.length < 2 ? { ok: false, why: 'Não há com quem jogar.' }
+      out.jogo = !at ? { ok: false, why: 'Sente-se a uma mesa primeiro.' } : !G.Vg.grown(v) ? { ok: false, why: T.menor(v, 'jogo') } : !j ? { ok: false, why: 'Ninguém joga ossinhos à sua mesa.' } : !dentro && d.fecha ? { ok: false, why: 'A taverna está fechando: nenhum jogo novo.' } : dentro && j.quem.length < 2 ? { ok: false, why: 'Não há com quem jogar.' }
         : dentro && coin(b) && !canPay(v, T.APOSTA) ? { ok: false, why: `Falta dinheiro para a aposta (${money(b, T.APOSTA)}).`, dentro } : { ok: true, j, dentro, aposta: coin(b) ? T.APOSTA : 0 }; }
     return out;
   }
@@ -1965,6 +1983,7 @@
     const b = S.buildings.get(v.inside); const op = b && b.type === 'taverna' && b.built ? T.dia(b) : null; if (!op || !live(op) || !T.aberta(b)) return { ok: false, why: '' };
     const d = op.data; const m = d.mesa[o.id]; const nm = G.Possess.knows.call(v, o);
     if (!m || m.body || m.corpo || o.inside !== b.id) return { ok: false, why: `${G.cap(nm)} não está às mesas.` };
+    if (!G.Vg.grown(v) || !G.Vg.grown(o)) return { ok: false, why: T.menor(G.Vg.grown(v) ? o : v, drinkOn(b)) };
     if (m.st === 1) return { ok: false, why: `${G.cap(nm)} ainda está chegando à mesa.` };
     if (m.st === 6) return { ok: false, why: `${G.cap(nm)} está tocando.` };
     if (m.st === 9) return { ok: false, why: `${G.cap(nm)} está dançando.` };
@@ -2062,19 +2081,19 @@
         // (a tavern with seats in its plan: the body goes in and sits down, and the keeper comes to its table — D-767; ordering from the
         // door is the way of a tavern with no plan)
         { const tb = G.Interiors && G.Interiors.table ? G.Interiors.table(b) : null; if (tb && tb.byUse && SEAT_USES.some(u => (tb.byUse.get(u) || []).length)) continue; }
-        for (const it of T.menu(b)) out.push({ id: 'taverna.pedir:' + op.id + ':' + it.k, act: 'pedir', op: op.id, k: it.k, label: `Sentar e pedir ${T.nome(it.k)}${coin(b) ? ` (${money(b, it.p)})` : ''}`, at, anim: 'apontar', hands: 0, ok: !full(b, op) && (!coin(b) || E.purse(v) + EPS >= it.p), why: full(b, op) ? 'A taverna está cheia.' : 'Falta dinheiro.' });
+        for (const it of T.menu(b)) out.push({ id: 'taverna.pedir:' + op.id + ':' + it.k, act: 'pedir', op: op.id, k: it.k, label: `Sentar e pedir ${T.nome(it.k)}${coin(b) ? ` (${money(b, it.p)})` : ''}`, at, anim: 'apontar', hands: 0, ok: (it.k === 'food' || G.Vg.grown(v)) && !full(b, op) && (!coin(b) || E.purse(v) + EPS >= it.p), why: it.k !== 'food' && !G.Vg.grown(v) ? T.menor(v, it.k) : full(b, op) ? 'A taverna está cheia.' : 'Falta dinheiro.' });
       }
       return out;
     },
     acts: {
       pedir: {
-        can(v, o) { const op = A.get(o.op); if (!op || !live(op)) return { ok: false, why: 'A taverna fechou.' }; const b = S_().buildings.get(op.at); if (!T.aberta(b)) return { ok: false, why: 'A taverna está fechada.' }; if (op.data.mesa[v.id]) return { ok: false, why: 'Você já está à mesa.' }; if (full(b, op)) return { ok: false, why: 'A taverna está cheia.' }; if (coin(b) && E.purse(v) + EPS < T.PRICE[o.k === 'food' ? 'food' : 'drink']) return { ok: false, why: 'Falta dinheiro.' }; return { ok: true }; },
+        can(v, o) { const op = A.get(o.op); if (!op || !live(op)) return { ok: false, why: 'A taverna fechou.' }; const b = S_().buildings.get(op.at); if (!T.aberta(b)) return { ok: false, why: 'A taverna está fechada.' }; if (o.k !== 'food' && !G.Vg.grown(v)) return { ok: false, why: T.menor(v, o.k) }; if (op.data.mesa[v.id]) return { ok: false, why: 'Você já está à mesa.' }; if (full(b, op)) return { ok: false, why: 'A taverna está cheia.' }; if (coin(b) && E.purse(v) + EPS < T.PRICE[o.k === 'food' ? 'food' : 'drink']) return { ok: false, why: 'Falta dinheiro.' }; return { ok: true }; },
         run(v, o) { const op = A.get(o.op); const S = S_(); op.data.mesa[v.id] = { t: Math.round(S.clock * 10) / 10, r: 0, want: o.k === 'food' ? 'food' : 'drink', st: 2, body: 1 }; op.data.fila.push(v.id); const b = S.buildings.get(op.at); say(v, 'pedir_taverna', { bem: T.nome(o.k) }); return { ok: true, msg: keeperOf(b) && !A.isBody(keeperOf(b)) ? 'Você senta e pede. Agora é esperar ser servido.' : 'Você senta e pede — mas não há ninguém para servir agora.' }; },
       },
       consumir: {
         deed: 'comer',
         can(v, o) { const op = A.get(o.op); return op && v.carry && v.carry.op === op.id ? { ok: true } : { ok: false, why: 'Você não tem nada para beber.' }; },
-        run(v, o) { const op = A.get(o.op); const k = finishCup(v, op); const m = op.data.mesa[v.id]; if (m) { m.r++; m.st = 2; } return k ? { ok: true, msg: k === 'food' ? 'Você come.' : 'Você bebe.' } : { ok: false, why: 'Não deu.' }; },
+        run(v, o) { const op = A.get(o.op); const c0 = v.carry; if (c0 && c0.k !== 'food' && !G.Vg.grown(v)) { const why = T.menor(v, c0.k); finishCup(v, op); return { ok: false, why }; } const k = finishCup(v, op); const m = op.data.mesa[v.id]; if (m) { m.r++; m.st = 2; } return k ? { ok: true, msg: k === 'food' ? 'Você come.' : 'Você bebe.' } : { ok: false, why: 'Não deu.' }; },
       },
       sair: {
         can(v, o) { const op = A.get(o.op); return op && op.data.mesa[v.id] ? { ok: true } : { ok: false, why: 'Você não está à mesa.' }; },
@@ -2082,11 +2101,11 @@
       },
       servir: {
         deed: 'trabalho',
-        can(v, o) { const op = A.get(o.op); if (!op || !live(op)) return { ok: false, why: 'A taverna fechou.' }; const c = S_().villagers.get(o.cust); return c && op.data.mesa[c.id] ? { ok: true } : { ok: false, why: 'Não está mais à mesa.' }; },
+        can(v, o) { const op = A.get(o.op); if (!op || !live(op)) return { ok: false, why: 'A taverna fechou.' }; if (!G.Vg.grown(v) && G.isNight()) return { ok: false, why: `${v.name} tem ${Math.floor(v.age)} anos: não trabalha na taverna depois de escurecer.` }; const c = S_().villagers.get(o.cust); return c && op.data.mesa[c.id] ? { ok: true } : { ok: false, why: 'Não está mais à mesa.' }; },
         run(v, o) { const op = A.get(o.op); const c = S_().villagers.get(o.cust); op.data.fila = op.data.fila.filter(id => id !== c.id); const r = serve(op, v, c); return r.ok ? { ok: true, n: r.n, msg: `Você serve ${T.nome(r.k)} a ${c.name}${r.p ? ` e recebe ${money(S_().buildings.get(op.at), r.p)}` : ''}.` } : r; },
       },
       abrir: {
-        can(v, o) { const b = S_().buildings.get(o.b); if (!b || v.job !== b.id) return { ok: false, why: 'A taverna não é sua.' }; if (!inHours(b)) return { ok: false, why: 'Não é hora de abrir.' }; if (openedToday(b) || T.dia(b)) return { ok: false, why: 'Hoje a taverna já abriu.' }; return T.menu(b).length ? { ok: true } : { ok: false, why: 'Não há o que servir.' }; },
+        can(v, o) { const b = S_().buildings.get(o.b); if (!b || v.job !== b.id) return { ok: false, why: 'A taverna não é sua.' }; if (!G.Vg.grown(v)) return { ok: false, why: `${v.name} tem ${Math.floor(v.age)} anos: quem abre a taverna é gente crescida.` }; if (!inHours(b)) return { ok: false, why: 'Não é hora de abrir.' }; if (openedToday(b) || T.dia(b)) return { ok: false, why: 'Hoje a taverna já abriu.' }; return T.menu(b).length ? { ok: true } : { ok: false, why: 'Não há o que servir.' }; },
         run(v, o) { const b = S_().buildings.get(o.b); const op = open(b); return op ? { ok: true, msg: 'Você abre a taverna.' } : { ok: false, why: 'Não deu para abrir.' }; },
       },
       fechar: {

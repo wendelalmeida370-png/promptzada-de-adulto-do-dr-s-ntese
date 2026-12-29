@@ -61,7 +61,7 @@
     const S = S_(); let best = null, bs = 0;
     for (const q of m) {
       const w = CALL[q[0]]; if (!w) continue;
-      const o = S.villagers.get(q[1]); if (!o || o.set !== v.set || L.kin(v, o) === 'par') continue;
+      const o = S.villagers.get(q[1]); if (!o || !G.Vg.grown(o) || o.set !== v.set || L.kin(v, o) === 'par') continue; // (nobody settles a score with one not grown)
       const t = L.find(v, o.id); if (t && t[5] === S.day) continue; // (already faced today)
       const s = w * q[3]; if (s > bs) { bs = s; best = [q, o]; }
     }
@@ -107,7 +107,7 @@
     const S = S_(); const sv = L.sente(v, o); const af = sv ? sv.afeto : 0;
     const a = I.faceta(v, 'agressivo'), kindO = I.ax(o, 'ama') / 99, kindV = I.ax(v, 'ama') / 99;
     const mood = I.humor(v); const r = G.R();
-    const fight = Math.max(0, (a - 0.42) * 1.4 + (-af - 40) / 120 - mood * 0.15);
+    const fight = !G.Vg.grown(v) || !G.Vg.grown(o) ? 0 : Math.max(0, (a - 0.42) * 1.4 + (-af - 40) / 120 - mood * 0.15);
     const peace = mark === 'matou' ? 0 : Math.max(0, (kindV + kindO - 1.1) * 0.8);
     L.ato(v, o, 'discussao');
     if (r < peace) {
@@ -127,7 +127,7 @@
   // the hunt and the law), and a fight of the world — the combat of the world's own step, which stops at the first blood (cause
   // 'brawl'), or, for the rare one that means to kill, goes to the end (cause 'homicidio')
   C.agride = function (v, o, letal) {
-    if (!G.inSim || !v || !o || isBody(v)) return false;
+    if (!G.inSim || !v || !o || isBody(v) || !G.Vg.grown(v) || !G.Vg.grown(o)) return false; // (D-2140)
     G.Crime.assault(v, o, false);
     L.ato(v, o, 'agressao'); L.marca(o, 'bateu', v.id, letal ? 80 : 60);
     if (F) F.feito(v, 'agrediu');

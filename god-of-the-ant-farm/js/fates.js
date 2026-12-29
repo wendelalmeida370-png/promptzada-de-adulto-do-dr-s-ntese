@@ -51,7 +51,7 @@
   }
 
   // ------------------------------ who fights for each side ------------------------------
-  const fighter = v => !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !v.air && v.age >= 16 && v.age < 62 && v.hp > 40 && (v.role === 'guerreiro' || (v.task && (v.task.type === 'band' || v.task.type === 'combat')));
+  const fighter = v => !v.captive && !v.jail && !v.aboard && !v.ug && !v.held && !v.air && G.Vg.grown(v) && v.age < 62 && v.hp > 40 && (v.role === 'guerreiro' || (v.task && (v.task.type === 'band' || v.task.type === 'combat')));
   const prowess = v => (v.chosen ? 100 : 0) + (v.hero ? 60 : 0) + (v.elite ? 30 : 0) + (v.kills || 0) * 4 + v.hp * 0.2 + (v.courage || 0) * 20;
   function champions(x, y) {
     const S = G.S; const by = new Map();

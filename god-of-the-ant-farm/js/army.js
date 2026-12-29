@@ -161,7 +161,7 @@
   // ------------------------------ reading the enemy and the ground ------------------------------
   function scout(set, f) {
     const S = G.S; let warriors = 0, adults = 0, archers = 0;
-    for (const v of S.villagers.values()) { if (v.set !== set.id || v.captive || v.age < 16 || v.age >= 62) continue; adults++; if (v.role === 'guerreiro') { warriors++; if (v.arm === 'arco') archers++; } }
+    for (const v of S.villagers.values()) { if (v.set !== set.id || v.captive || !G.Vg.grown(v) || v.age >= 62) continue; adults++; if (v.role === 'guerreiro') { warriors++; if (v.arm === 'arco') archers++; } }
     const w = G.Siege && G.Siege.wallOf(set.id); const walls = !!(w && w.fac === set.fac && (w.done || w.built > w.tiles.length * 0.6));
     let towers = 0; for (const b of S.buildings.values()) if (b.set === set.id && b.built && b.type === 'torre') towers++;
     const en = G.Fac.get(set.fac);
@@ -567,7 +567,7 @@
     const tired = b.campaign ? (sg.t > G.DAY_LEN * 1.2 && b.members.length > (b.scout ? b.scout.adults : 10) * 2.2) || (Wa && G.Wars.supplyDays(Wa) < 0.6 && sg.t > G.DAY_LEN * 0.4) || sg.impatient || sg.t > G.DAY_LEN * 4 : sg.t > 150;
     // a general short of bread before a town that can still fight lifts the siege rather than throw his men at the walls
     if (tired && !breach && !starving && b.campaign && !sg.assault) {
-      let inside = 0; for (const v of S.villagers.values()) if (v.set === set.id && !v.captive && v.age >= 16 && v.age < 62) inside++;
+      let inside = 0; for (const v of S.villagers.values()) if (v.set === set.id && !v.captive && G.Vg.grown(v) && v.age < 62) inside++;
       if (inside * 0.9 > b.members.length) {
         endSiege(set, 'fim'); G.War.retreat(b);
         G.Wars && G.Wars.siegeEnd(set, 'levantado', b.fac);
@@ -621,7 +621,7 @@
     // the kingdom's own host marches to the rescue: the whole region is levied
     const near = new Set(); for (const o of S.settlements.values()) if (o.fac === f.id && dist(o.cx, o.cy, set.cx, set.cy) < 55) near.add(o.id);
     for (const v of S.villagers.values()) {
-      if (!near.has(v.set) || v.captive || v.age < 16 || v.age >= 58 || v.hp < 50 || v.preg > 0 || v.held || v.air || v.aboard) continue;
+      if (!near.has(v.set) || v.captive || !G.Vg.grown(v) || v.age >= 58 || v.hp < 50 || v.preg > 0 || v.held || v.air || v.aboard) continue;
       // those hiding or running are called back to the ranks
       if (v.task && (v.task.type === 'band' || v.task.type === 'muster' || (v.task.pri >= 4 && !RECALL[v.task.type]))) continue;
       const w = v.role === 'guerreiro' ? 3 : (v.role === 'cacador' ? 1.5 : 0) + v.courage;
@@ -791,7 +791,7 @@
       for (const o of G.War.fightersNear(v.x, v.y, reach)) { if (o.captive || o.inside || o.air || o.held || !G.Fac.atWar(b.fac, fid(o)) || G.War.dueling(o, v)) continue; const d = G.dist2(v.x, v.y, o.x, o.y); if (d < bd) { bd = d; best = o.id; } }
       if (!best && phase === 'cerco' && co.kind !== 'arqueiro' && k % 3 === 0) {
         // anyone of the enemy who ventures outside the walls near the camp
-        for (const o of S.villagers.values()) { if (o.captive || o.inside || o.age < 14 || !G.Fac.atWar(b.fac, fid(o))) continue; const d = G.dist2(v.x, v.y, o.x, o.y); if (d < 36 && d < bd * 9) { bd = d; best = o.id; } }
+        for (const o of S.villagers.values()) { if (o.captive || o.inside || !G.Vg.grown(o) || !G.Fac.atWar(b.fac, fid(o))) continue; const d = G.dist2(v.x, v.y, o.x, o.y); if (d < 36 && d < bd * 9) { bd = d; best = o.id; } }
       }
       t.foe = best;
     }

@@ -83,7 +83,7 @@
     if (id === 'liberate') { let n = 0; for (const v of S.villagers.values()) if ((v.captive || (v.task && v.task.type === 'condemned')) && G.dist(v.x, v.y, x, y) < p.r) n++; if (!n) { P.why = 'Não há cativos nem condenados aqui.'; return false; } }
     if (id === 'discord') { let ok = false; for (const s of S.settlements.values()) if (G.dist(x, y, s.cx, s.cy) < 14) ok = true; if (!ok) { P.why = 'A discórdia precisa de uma vila por perto.'; return false; } }
     if (id === 'peace') { let war = false; for (const f of G.Fac.all()) if (G.Fac.enemiesOf(f.id).length) war = true; if (!war) { P.why = 'Não há nenhuma guerra para encerrar.'; return false; } }
-    if (id === 'fury') { let n = 0; for (const v of S.villagers.values()) if (!v.captive && v.age >= 16 && G.dist(v.x, v.y, x, y) < p.r) n++; if (!n) { P.why = 'Não há ninguém aqui para enfurecer.'; return false; } }
+    if (id === 'fury') { let n = 0; for (const v of S.villagers.values()) if (!v.captive && G.Vg.grown(v) && G.dist(v.x, v.y, x, y) < p.r) n++; if (!n) { P.why = 'Não há ninguém crescido aqui para enfurecer.'; return false; } }
     // the newer miracles (terra, mar, palavra...) check their own targets
     if (P.check && !P.check(p, x, y)) return false;
     return true;
@@ -388,7 +388,7 @@
   P.fury = function (x, y) {
     const S = G.S; const r = 5; const facs = new Map();
     for (const v of S.villagers.values()) {
-      if (v.captive || v.age < 16 || G.dist(v.x, v.y, x, y) > r) continue;
+      if (v.captive || !G.Vg.grown(v) || G.dist(v.x, v.y, x, y) > r) continue;
       v.fury = 45; v.courage = Math.max(v.courage, 0.9); v.fear = 0; G.Vg.emote(v, 'angry', 3);
       const f = G.Fac.idOfV(v); facs.set(f, (facs.get(f) || 0) + 1);
     }

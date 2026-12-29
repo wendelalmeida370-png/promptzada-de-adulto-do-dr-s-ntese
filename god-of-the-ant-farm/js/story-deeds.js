@@ -317,7 +317,7 @@
         c.face(guard, 'p');
         yield c.say(guard, pick([`ALARME! UM INTRUSO!`, `PEGUEM! TEM ALGUÉM AQUI!`]), { style: 'shout' });
         guard.holdTorch = false;
-        if (guard.role === 'guerreiro' && G.R() < 0.6) { c.release(guard); c.release('p'); St.beat(s, 'rs-pego', { GUARD: guard.name }, { x: p.x, y: p.y, log: true, big: 1 }); G.War.capture(p, guard); s.phase = 'plano'; c.snap('Pego'); return 'pego'; }
+        if (guard.role === 'guerreiro' && G.Vg.grown(p) && G.R() < 0.6) { c.release(guard); c.release('p'); St.beat(s, 'rs-pego', { GUARD: guard.name }, { x: p.x, y: p.y, log: true, big: 1 }); G.War.capture(p, guard); s.phase = 'plano'; c.snap('Pego'); return 'pego'; }
         c.release(guard); c.release('p'); St.beat(s, 'rs-fugiu', { GUARD: guard.name }, { x: p.x, y: p.y, big: 1 }); s.phase = 'plano'; G.Vg.fleeFrom(p, guard.x, guard.y, 10, 'war'); return 'fugiu';
       }
       c.sfx('owl'); guard.holdTorch = false; c.release(guard);

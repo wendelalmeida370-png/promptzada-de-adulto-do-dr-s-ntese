@@ -230,7 +230,7 @@
     },
     ludi(fe, c) {
       fe.C = c.S0('teatro'); if (!fe.C) return false;
-      const glad = c.take(c.adults.slice().sort((a, b) => (b.role === 'guerreiro') - (a.role === 'guerreiro') || b.courage - a.courage), 2); if (glad.length < 2) return false;
+      const glad = c.take(c.adults.filter(v => G.Vg.grown(v)).sort((a, b) => (b.role === 'guerreiro') - (a.role === 'guerreiro') || b.courage - a.courage), 2); if (glad.length < 2) return false;
       glad.forEach(v => enlist(fe, v, 'gladiator'));
       fe.plan = [['gather', 0.16], ['duel', 0.5], ['feast', 0.34]];
       return true;
@@ -240,8 +240,8 @@
       const gen0 = c.ruler && free(c.ruler) ? c.ruler : c.adults.find(v => v.role === 'guerreiro');
       if (!gen0) return false;
       enlist(fe, gen0, 'leader');
-      for (const v of c.crowd) if (v.role === 'guerreiro' && free(v) && !fe.parts.includes(v.id)) enlist(fe, v, 'soldier');
-      for (const v of c.pop) if (v.captive && free(v) && !fe.parts.includes(v.id)) enlist(fe, v, 'chained');
+      for (const v of c.crowd) if (v.role === 'guerreiro' && G.Vg.grown(v) && free(v) && !fe.parts.includes(v.id)) enlist(fe, v, 'soldier');
+      for (const v of c.pop) if (v.captive && G.Vg.grown(v) && free(v) && !fe.parts.includes(v.id)) enlist(fe, v, 'chained');
       if ((fe.roles.soldier || []).length < 2) return false;
       fe.plan = [['gather', 0.18], ['march', 0.46], ['rite', 0.12], ['feast', 0.24]];
       return true;
@@ -269,7 +269,7 @@
     },
     toxcatl(fe, c) {
       fe.A = c.S0('from'); fe.T = c.S0('templeB'); fe.B = c.S0('altar'); if (!fe.A || !fe.B) return false; fe.C = fe.A;
-      const cap = c.pop.find(v => v.captive && v.age >= 14 && v.age < 45 && free(v));
+      const cap = c.pop.find(v => v.captive && G.Vg.grown(v) && v.age < 45 && free(v)); // (nobody not grown is offered: D-2140)
       enlist(fe, c.priest, 'leader');
       const aides = c.take(c.adults, 2, v => v.role === 'sacerdote' || v.age >= 30); aides.forEach(v => enlist(fe, v, 'priest'));
       if (cap) { enlist(fe, cap, 'victim'); fe.victimV = cap.id; }
@@ -289,8 +289,8 @@
     },
     tlacaxipe(fe, c) {
       fe.C = c.S0('praca'); if (!fe.C) return false;
-      const cap = c.pop.find(v => v.captive && v.age >= 16 && v.age < 50 && free(v)); if (!cap) return false;
-      const w = c.take(c.adults, 4, v => v.role === 'guerreiro'); if (w.length < 2) return false;
+      const cap = c.pop.find(v => v.captive && G.Vg.grown(v) && v.age < 50 && free(v)); if (!cap) return false;
+      const w = c.take(c.adults, 4, v => v.role === 'guerreiro' && G.Vg.grown(v)); if (w.length < 2) return false;
       enlist(fe, cap, 'victim'); fe.victimV = cap.id;
       w.forEach(v => enlist(fe, v, 'gladiator'));
       enlist(fe, c.priest, 'leader');
@@ -484,7 +484,7 @@
     const at = fe.T ? G.Village.center(fe.T) : fe.B || fe.C;
     const blood = (x, y, z) => { G.FX && G.FX.ring(x, y, 0.2, 2.2, 1.2, 'rgba(210,40,30,0.9)', 2, true); for (let k = 0; k < 12; k++) G.FX && G.FX.spawn({ x: x + G.vrr(-0.3, 0.3), y: y + G.vrr(-0.3, 0.3), z: z || 6, vz: G.vrr(15, 40), vx: G.vrr(-0.4, 0.4), vy: G.vrr(-0.4, 0.4), g: -8, life: G.vrr(0.7, 1.4), s0: 1.1, s1: 0.2, c: '#c8281e', k: 4, layer: 1 }); };
     if (fe.victimV) {
-      const v = S.villagers.get(fe.victimV); if (!v) return;
+      const v = S.villagers.get(fe.victimV); if (!v || !G.Vg.grown(v)) return;
       const name = v.name; const from = v.captive && G.Fac.get(v.captive.from);
       blood(v.x, v.y, (v.z || 0) + 6);
       G.Village.kill(v, 'sacrifice', false);
