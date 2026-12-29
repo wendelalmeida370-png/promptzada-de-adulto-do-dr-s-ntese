@@ -18,7 +18,8 @@
 //  f10 a expedição procura o metal que falta (T-2312, o furo J do ORIGEM.md): o povo do bronze, o cobre e o estanho; o da prata, a prata;
 //     o ferro só de quem sabe o ferro; com o metal no armazém ou uma jazida conhecida em casa, nada; e as palavras de cada um
 //  f11 os casos ruins: o save no meio da escuma e da sangria; quem escuma morre no meio; o cais cai; a árvore queima no meio; a mão do
-//     deus tira o óleo da taverna acesa; o save de antes destas fontes abre, com a noite dele a acabar no que a acendeu
+//     deus tira o óleo da taverna acesa; o save de antes destas fontes abre, com a noite dele a acabar no que a acendeu; o resto de óleo da
+//     véspera, menos do que uma lamparina cheia, acende-a na mesma (L-2424)
 //  f12 a ordem das compras (L-2423): com a despensa só abaixo do que se quer e a lamparina vazia, a primeira ida ao armazém é pela luz; sem
 //     nada que servir, é pela comida; com a luz da noite na prateleira, a despensa outra vez; de portas abertas, nunca pela luz
 //  e nenhum erro de módulo nem aviso no console, e o verificador limpo no que é destas fontes.
@@ -132,8 +133,10 @@ if (on('f5')) {
 
 // a tavern of a people, its keeper with coins, its store full of everything that burns (and the shelf with the day's food, drink and firewood: what is
 // left to buy is the light): the evening, by the ledger
-function noite(civ, stock) {
+const casaDeBanda = set => [...S().buildings.values()].filter(q => q.set === set.id && q.built && G.BDEF[q.type].housing).sort(byId)[0];
+function noite(civ, stock, rica) {
   const f = fac(civ), set = cap(f), b = casa(set, 'taverna', G.Escala.n0('taverna')); if (!b) return null; let k = T.keeperOf(b); if (!k) { k = one(set); works(k, 'taverneiro', b); }
+  const lar = rica ? S().buildings.get(k.home) || casaDeBanda(set) : null; if (lar) { k.home = lar.id; lar.elite = 1; } // (a rich keeper: the wax before the tallow, the resin on the embers)
   for (const g of goods) { clear(FF(f), g); clear('b:' + b.id, g); } clear('b:' + b.id, 'wood'); clear(FF(f), 'wood'); if (stock) { for (const g of goods) give(FF(f), g, 4); give(FF(f), 'wood', 60); give('b:' + b.id, 'food', 9, 'trigo'); give('b:' + b.id, 'wood', 3); for (const g of ['cerveja', 'vinho', 'mel', 'pulque']) if (E.GOODS[g]) give('b:' + b.id, g, 1); /* (a small shelf holds twenty) */ } give(FF(f), 'food', 60, 'trigo'); if (E.coinage(f.id)) give(E.coinRef(k), 'moedas', 200);
   S().time = 0.3; const n0 = led.length; const ref = 'b:' + b.id; let luz = null, dark = null, x = null;
   const seen = {}; live(G.DAY_LEN * 0.58, j => { well(k); if (k.role !== 'taverneiro' || k.job !== b.id) { k.role = 'taverneiro'; k.job = b.id; }
@@ -149,6 +152,7 @@ if (on('f6')) {
   for (const civ of ['asteca', 'nordico', 'romano', 'egipcio']) { open(); const r = noite(civ, true); if (!r) { bad.push(`${civ}: nenhuma taverna`); continue; } const ks = Object.keys(r.seen).sort();
     say.push(`${civ}: queimou ${ks.map(k => `${r.seen[k]} ${k}`).join(', ') || 'nada'}`); const errado = ks.filter(k => !own[civ].test(k)); if (errado.length) bad.push(`${civ} queima ${errado.join(', ')}, que o seu povo não acende`); if (!ks.some(k => /lamparina|vela|ocote/.test(k))) bad.push(`${civ}: nenhuma luz na noite`);
     if (civ === 'asteca' && !(r.x && r.x.tocha)) bad.push('asteca: nenhum ocote aceso na sala'); if (civ === 'nordico' && !(r.x && r.x.oleo === 'oleo')) bad.push('nórdico: a pedra-sabão sem o óleo do peixe'); }
+  open(); { const r = noite('asteca', true, true), ks = r ? Object.keys(r.seen).sort() : []; say.push(`a asteca do taverneiro rico: queimou ${ks.map(k => `${r.seen[k]} ${k}`).join(', ') || 'nada'}, o braseiro ${r && r.x && r.x.braseira ? 'com ' + r.x.braseira.resina : 'apagado'}`); if (!ks.includes('copal «resina-queimada»') || !ks.includes('wood «ocote»') || ks.some(k => !own.asteca.test(k)) || !(r.x && r.x.braseira && r.x.braseira.resina === 'copal')) bad.push('asteca rica: o copal do braseiro'); }
   open(); const z = noite('nordico', false); if (z) { const ks = Object.keys(z.seen); say.push(`o nórdico sem nada no armazém: queimou ${ks.join(', ') || 'nada'}, a sala: ${z.why || 'nada que queimar'}`); if (ks.length || (z.x && (z.x.oleo || z.x.cera || z.x.acesa))) bad.push('uma luz sem nada que queimar'); }
   FIM('f6 a taverna de cada povo queima o que o seu povo acende (L-2255)', bad, say.join('; '));
 }
@@ -216,7 +220,10 @@ if (on('f11')) {
         // (the hand of the god empties the shelf with the lamp alight: it goes out, nothing is burnt that is not there)
         const ref = 'b:' + b.id; d.oleo = T.OLEO; d.oleoK = 'oleo'; for (const k of goods) clear(ref, k); const n3 = led.length; S().time = 0.8; live(T.QUEIMA * 3, () => { for (const k of goods) if (D.get(ref, k) > 0) clear(ref, k); }, () => !(T.luz(b) && T.luz(b).azeite > 0)); const g = T.luz(b), q = led.slice(n3).filter(e => e.from === ref && e.c === 'lamparina').length; say.push(`o deus esvazia a prateleira com a lamparina acesa: ${g && !(g.azeite > 0) ? 'apaga-se' : 'CONTINUA'}, queimado ${q}`); if (!g || g.azeite > 0 || q) bad.push('a lamparina acesa sem óleo');
         // (and the store of the people full, the shelf empty, in the dark: nobody went for it, and the lamp is not drawn burning)
-        give(FF(r.f), 'oleo', 4); d.oleoT = undefined; d.oleoK = undefined; S().time = 0.76; live(T.QUEIMA * 1.3, () => clear(ref, 'oleo')); if (At.flush) At.flush(); const w = At.within(b).luz, dito = w ? w.why : 'nada'; say.push(`o armazém cheio de óleo e a prateleira vazia, no escuro: a lamparina ${w && w.oleo ? 'ACESA' : 'apagada'}, a conta da noite ${JSON.stringify(T.luz(b))}`); if (!T.luz(b) || (w && w.oleo)) bad.push('a lamparina desenhada acesa sem ter sido cheia: ' + dito); } else say.push('a taverna já fechou'); }
+        give(FF(r.f), 'oleo', 4); d.oleoT = undefined; d.oleoK = undefined; S().time = 0.76; live(T.QUEIMA * 1.3, () => clear(ref, 'oleo')); if (At.flush) At.flush(); const w = At.within(b).luz, dito = w ? w.why : 'nada'; say.push(`o armazém cheio de óleo e a prateleira vazia, no escuro: a lamparina ${w && w.oleo ? 'ACESA' : 'apagada'}, a conta da noite ${JSON.stringify(T.luz(b))}`); if (!T.luz(b) || (w && w.oleo)) bad.push('a lamparina desenhada acesa sem ter sido cheia: ' + dito);
+        // (what last night left, less than a whole lamp of it, and nobody went to the store: it is put in the lamp, and burns down; a drop of it is not, L-2424)
+        const resto = n => { for (const k of goods) clear(ref, k); give(ref, 'oleo', n); d.oleoT = undefined; d.oleoK = undefined; d.oleo = 0; S().time = 0.76; const n5 = led.length; live(T.QUEIMA * 1.6); return [T.luz(b) ? T.luz(b).azeite : null, r2(led.slice(n5).filter(e => e.from === ref && e.c === 'lamparina').reduce((t, e) => t + e.n, 0) * 100) / 100]; };
+        const R1 = resto(0.19), R2 = resto(0.02); say.push(`o resto da véspera, 0,19 de óleo: a lamparina a ${R1[0]}, queimado ${R1[1]}; uma gota, 0,02: ${R2[0]}, queimado ${R2[1]}`); if (!(R1[0] > 0.3 && R1[0] < 0.77 && R1[1] > 0) || R2[0] !== 0 || R2[1]) bad.push('o resto da véspera'); } else say.push('a taverna já fechou'); }
   }
   FIM('f11 os casos ruins', bad, say.join('; '));
 }

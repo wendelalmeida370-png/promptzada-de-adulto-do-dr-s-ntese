@@ -934,7 +934,7 @@
     // before the doors open, never leaving the counter in the evening for it)
     if (!T.aberta(b)) {
       const Q = G.Atmos.queima(b); const lenha = T.LENHA_N + Q.ocote;
-      if (D.get(ref, 'wood') < lenha && D.free('f:' + f.id, 'wood') >= 4) cands.push({ k: 'wood', n: lenha + 1 - D.get(ref, 'wood'), ja: D.get(ref, 'wood') < 1 ? 1 : 0 });
+      if (D.get(ref, 'wood') < lenha && D.free('f:' + f.id, 'wood') >= 4) cands.push({ k: 'wood', n: lenha + 1 - D.get(ref, 'wood'), ja: D.get(ref, 'wood') < lenha * 0.7 ? 1 : 0 }); // (a night burns seven tenths of it)
       // (the best of the custom that there is, on the shelf or in the store: the tallow bought for the candle does not stand for the oil of the lamp)
       for (const [L, min] of [[Q.velas, VELA() * 2], [Q.oleos, T.OLEO * 2], [Q.resinas, T.RESINA * 2]]) { const k = L.find(q => D.get(ref, q) >= min || D.free('f:' + f.id, q) >= 1); if (k && D.get(ref, k) < min && !cands.some(c => c.k === k)) cands.push({ k, n: 1, ja: D.get(ref, k) < min / 2 - EPS ? 1 : 0 }); }
     }
@@ -1555,10 +1555,10 @@
   // G.Atmos.VELA of wax or of tallow off the shelf — and burns down by the night (T.VELA_S), the lamp is filled with T.OLEO of oil and burns
   // it (T.OLEO_S), the torches of the lake take their splinters off the wood (T.OCOTE, T.OCOTE_S) and a pinch of resin goes on the embers
   // of the rich keeper's brazier (T.RESINA, T.RESINA_S); each burnt a share at a time (every T.QUEIMA seconds, «lenha», «vela»,
-  // «lamparina», «ocote», «resina-queimada»). What is not on the shelf is not lit: the room is darker. The 3D reads what is left by
+  // «lamparina», «ocote», «resina-queimada»). What is not on the shelf is not lit: the room is darker; a rest, from T.RESTO of one up, is. The 3D reads what is left by
   // G.Taverna.luz(b) → { vela 0..1 (the candle of tonight), azeite 0..1 (the lamp's oil), ocote 0..1, resina 0..1, lenha (the wood by the
   // fire), velaK, oleoK, resinaK (the good of each) } (P5, T-1782)
-  T.LENHA_N = 2; T.LENHA_S = 0.025; T.VELA_S = 0.0016; T.OLEO = 0.25; T.OLEO_S = 0.004; T.OCOTE = 0.4; T.OCOTE_S = 0.0064; T.RESINA = 0.1; T.RESINA_S = 0.0016; T.QUEIMA = 10;
+  T.LENHA_N = 2; T.LENHA_S = 0.025; T.VELA_S = 0.0016; T.OLEO = 0.25; T.OLEO_S = 0.004; T.OCOTE = 0.4; T.OCOTE_S = 0.0064; T.RESINA = 0.1; T.RESINA_S = 0.0016; T.RESTO = 0.2; T.QUEIMA = 10;
   const VELA = () => (G.Atmos && G.Atmos.VELA) || 0.1;
   // (the lights of a night: [what is left of it, the good, when it was lit] in the day's record — the same fields as ever for the candle and
   // the lamp —, what burns, how much one is, how much of it a second, the ledger's cause. An old save's candle, with no good said, is of wax,
@@ -1576,10 +1576,11 @@
     // (the fire: its wood all evening)
     { const n = Math.min(D.get(ref, 'wood'), T.LENHA_S * dt); if (n > EPS) D.use(ref, 'wood', r4(n), Object.assign({ code: 'lenha' }, c)); }
     if (!dark()) return;
-    // (each light of the house, by the custom of its people: lit in the dark when none of it burns and the shelf has one whole; down by the night)
+    // (each light of the house, by the custom of its people: lit in the dark when none of it burns and the shelf has one whole — or, with none whole of
+    // any, what last night left, from a fifth of one up: a lamp burns the oil it has, L-2424 —; down by the night)
     const Q = G.Atmos.queima(b); d.escuro = 1; // (from here on, a light that is not lit is out, whatever the store of the people has: T.luz)
     for (const L of LUZES) {
-      if (!(d[L.n] > EPS) && !d[L.t]) { const um = L.um(), k = L.de(Q).find(q => D.get(ref, q) >= um - EPS); if (k) { d[L.n] = um; d[L.k] = k; d[L.t] = r1(S.clock); } }
+      if (!(d[L.n] > EPS) && !d[L.t]) { const um = L.um(), ks = L.de(Q), k = ks.find(q => D.get(ref, q) >= um - EPS) || ks.find(q => D.get(ref, q) >= um * T.RESTO); if (k) { d[L.n] = r4(Math.min(um, D.get(ref, k))); d[L.k] = k; d[L.t] = r1(S.clock); } }
       if (d[L.n] > EPS) { const k = d[L.k] || L.antes; const n = Math.min(d[L.n], T[L.s] * dt, D.get(ref, k)); if (n > EPS) { const r = D.use(ref, k, r4(n), Object.assign({ code: L.code }, c)); if (r.ok) d[L.n] = r4(Math.max(0, d[L.n] - r.n)); } else d[L.n] = 0; }
     }
   }

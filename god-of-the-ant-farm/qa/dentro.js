@@ -19,7 +19,8 @@
 //      bocados à vista), o vapor só enquanto quente e some ao esfriar (At.COOL), um save no meio da refeição igual, o prato vazio na
 //      mesa ao acabar; e o que fica na mesa depois que o freguês levanta (o registro da P7, plantado) até recolher
 //   d10 as velas e as lamparinas gastam a noite (D-749): a vela no tanto que resta (a conta da P7, plantada), a chama no topo dela;
-//      acabada, nenhuma; a lamparina com pouco azeite, a luz mais fraca; de manhã, a vela nova só com cera no armazém
+//      acabada, nenhuma; a lamparina com pouco azeite, a luz mais fraca; de manhã, a vela nova só com cera no armazém; e a taverna
+//      que queima as duas mostra as duas: a vela nas mesas, a lamparina nas paredes (L-2425)
 //   d11 a lenha junto do fogo: a pilha pelo que há (a conta da taverna, plantada; e o lugar do prédio no livro — trazida, queimada)
 //   d12 depois da briga: os cacos (a caneca de madeira não quebra) e a poça de vinho no chão, até alguém limpar (o registro, plantado)
 //   d13 a lousa da porta: o prato do dia pelo que a cozinha tem (o cardápio), o porte da casa, por fora na parede da frente
@@ -253,13 +254,16 @@ if (want('d10')) {
     const read = (vela, azeite) => { T0.luz = vela === undefined ? was : () => ({ vela, azeite }); fresh(); const pl = D.plan(b, plan(b), true); const c = pl.list.filter(t => t.k === 'vela'); const l = pl.list.filter(t => t.k === 'lamparina');
       return { c: c.length, vs: c.length ? c[0].vs | 0 : -1, l: l.length, fy: pl.fontes.filter(s => s.kind === 'vela').map(s => s.y), fl: pl.fontes.filter(s => s.kind === 'lamparina').map(s => s.forca), qa: dentroQA(b).length }; };
     const whole = read(1, 0), half = read(0.45, 0), stub = read(0.1, 0), out = read(0, 0), oilFull = read(0, 1), oilLow = read(0, 0.12);
+    // (both burning by the ledger, both seen: the candle on the tables, the lamp on the walls — Rome's of clay, the soapstone of the north —, L-2425)
+    const duas = (st, k) => { b.style = st; T0.luz = () => ({ vela: 1, azeite: 1, velaK: 'cera', oleoK: st === 'nordico' ? 'oleo' : 'azeite' }); fresh(); const L = D.plan(b, plan(b), true).list; const r = [L.filter(t => t.k === 'vela' && t.on !== 'parede').length, L.filter(t => t.k === k && t.on === 'parede').length, L.filter(t => t.k === 'vela' && t.on === 'parede').length, dentroQA(b).length]; b.style = roma({ style: st0 }) ? st0 : 'romano'; return r; };
+    const dr = duas('romano', 'lamparina'), dn = duas('nordico', 'lamparina-pedra'), duasOk = [dr, dn].every(r => r[0] > 0 && r[1] > 0 && r[2] === 0 && r[3] === 0);
     // (the morning, uncounted: the candle stands only with wax in the store)
     // (no count of tonight's: the house's real one — P7's T.luz, D-811 — lit by an earlier part's evening, left out here, T-1830)
     T0.luz = () => ({}); inSim(() => { for (const k of ['cera', 'sebo']) G.Depot.use('f:' + f.id, k, f.stock[k] || 0, { code: 'prova' }); }); fresh(); const noWax = D.plan(b, plan(b), true).list.filter(t => t.k === 'vela').length;
     inSim(() => { G.Depot.make('f:' + f.id, 'cera', 2, { code: 'prova' }); G.Depot.make('f:' + f.id, 'sebo', Math.max(2, sb0), { code: 'prova' }); }); fresh(); const wax = D.plan(b, plan(b), true).list.filter(t => t.k === 'vela' || t.k === 'lamparina').length;
     if (guest) guest.inside = 0;
-    info = `taverna#${b.id} ${st0 === b.style ? b.style : st0 + ' lida como romana'}: a vela inteira → ${whole.c} vela(s) no tanto ${whole.vs}, chama a ${whole.fy[0] && whole.fy[0].toFixed(3)}; 55% gasta → ${half.vs}, chama a ${half.fy[0] && half.fy[0].toFixed(3)}; um toco → ${stub.vs}; acabou → ${out.c} vela(s), ${out.l} lamparina(s); o azeite cheio → luz ${oilFull.fl[0]}, quase no fim → ${oilLow.fl[0]}; de manhã sem cera no armazém → ${noWax} vela(s), com cera → ${wax} luz(es) na mesa`;
-    good = whole.c > 0 && whole.vs === 0 && half.vs === 2 && stub.vs === 3 && half.fy[0] < whole.fy[0] && stub.fy[0] < half.fy[0] && out.c === 0 && out.l === 0 && oilFull.l > 0 && oilLow.fl[0] < oilFull.fl[0] && noWax === 0 && wax > 0 && [whole, half, stub, out, oilFull, oilLow].every(r => !r.qa);
+    info = `taverna#${b.id} ${st0 === b.style ? b.style : st0 + ' lida como romana'}: a vela inteira → ${whole.c} vela(s) no tanto ${whole.vs}, chama a ${whole.fy[0] && whole.fy[0].toFixed(3)}; 55% gasta → ${half.vs}, chama a ${half.fy[0] && half.fy[0].toFixed(3)}; um toco → ${stub.vs}; acabou → ${out.c} vela(s), ${out.l} lamparina(s); o azeite cheio → luz ${oilFull.fl[0]}, quase no fim → ${oilLow.fl[0]}; de manhã sem cera no armazém → ${noWax} vela(s), com cera → ${wax} luz(es) na mesa; as duas acesas: em Roma ${dr[0]} vela(s) nas mesas e ${dr[1]} lamparina(s) nas paredes, no norte ${dn[0]} e ${dn[1]} de pedra-sabão`;
+    good = whole.c > 0 && whole.vs === 0 && half.vs === 2 && stub.vs === 3 && half.fy[0] < whole.fy[0] && stub.fy[0] < half.fy[0] && out.c === 0 && out.l === 0 && oilFull.l > 0 && oilLow.fl[0] < oilFull.fl[0] && noWax === 0 && wax > 0 && duasOk && [whole, half, stub, out, oilFull, oilLow].every(r => !r.qa);
   }
   if (b) b.style = st0; T0.luz = was; S0.time = t0; fresh();
   ok('d10 as velas e as lamparinas gastam a noite: a vela pelo que resta, a chama no topo dela, a lamparina pelo azeite; a vela nova só com cera ou sebo', good, info);
