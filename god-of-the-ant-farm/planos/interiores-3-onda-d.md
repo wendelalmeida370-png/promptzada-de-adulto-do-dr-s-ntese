@@ -8,7 +8,8 @@ desta onda: as regras do guard 1090 a 1169, as decisões D-1650 a D-1729, os def
 A onda D é a doca com o seu cais, o armazém do porto e dois tipos novos, a alfândega e o estaleiro, feitos como **um lugar só**, ao ar
 livre, à beira d'água. O farol não entra: fica marcado o lugar dele.
 
-**O pedido do dono:** «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 … eu quero que ela seja o mínimo»; «quero
+**O pedido do dono:** «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 … eu quero que ela seja o mínimo» (desde 29/12/2026 a régua são os seis
+palácios: D-1217b); «quero
 detalhes»; «lembrando sempre da regra do nada vem do nada, e fazendo tudo com muita qualidade, dando suporte e infraestrutura para os
 próximos ofícios»; «Me surpreende. Eu quero uma coisa linda.» E sobre portos: «É um porto de uma cidade rica, um porto desenvolvido …
 vai ser um pouquinho mais luxuosa… É um porto pobre, de uma cidade mais pobre, mais pobrinho então, né?»
@@ -644,7 +645,7 @@ apreendido `i:`. Tudo puro.
 |---|---|---|---|
 | 1 | **Ler a tábua** | a tela mostra a mesma tábua, com os nomes que a pessoa sabe (`G.Possess.knows`) e **o porquê** quando não se sai | não muda nada |
 | 2 | **Sentar e olhar o mar** | o sol se demora; quem está ao lado pode falar | o lugar, pelo `In.hold` |
-| 3 | **Saber das novas** | os boatos de quem desceu hoje | não |
+| 3 | **Saber das novas** | os boatos de quem desceu hoje; o cais é um dos três lugares onde as histórias começam ([`missoes.md`](missoes.md) §3b): dois ou três cantos onde se fala baixo, à vista de quem chega | não |
 | 4 | **Pegar a caixa / ajudar com a caixa** | o que já existe, com a paga de sempre | sim, pelo livro |
 | 5 | **Apanhar a corda** (um barco a chegar) **/ Puxar o barco** (um barco na areia) | o barco encosta, ou desce, mais depressa; nunca dá peixe a mais | sim |
 | 6 | **Trabalhar no casco** | uma mão a mais no `s.prog`, como a de qualquer um | sim |

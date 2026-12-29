@@ -104,7 +104,7 @@ def worst(): return f"os 16 bits: o ponto mais longe a {WORST['pos'] * 1000:.3f}
 FAMILIA = {
     'base': 'what the shell and the street draw at first sight — the leaf of a door, the pieces of a yard: never waiting for a pack',
     'comum': "every inside's: to sit, to set down, to keep, to light — the pack every inside asks for",
-    'casa': 'to sleep and to cook at home: the houses, and the rooms of whoever lives in a building (the seat, the inn)',
+    'casa': 'to sleep and to cook at home: the houses, and the rooms of whoever lives in a building (the seat, the inn); in the decoration, what a household hangs, rolls up and signs its house with',
     'mesa': 'what is served at a table and held in the hands: the dishes by their part of the food, the drinks in their cups (D-748)',
     'taverna': "the tavern's own: the bar and the brew, the hall's tables, the musician, its hearths, its nights, its door, its feast, its games",
 }
@@ -113,7 +113,11 @@ CEDO = {'movel': ['comum', 'casa'], 'deco': ['comum']}  # (asked a few seconds a
 # the family's pack at once, in the background — before the body comes near one, so the first of them it walks into is drawn by its
 # models, never by the boxes. The front that makes a family says its types here, with the family (the proof p10 of
 # qa/visual/pacotes.js: every family a building of the ready worlds draws is early or has the building's type here)
-TIPOS = {'movel': {'taverna': ['taverna']}, 'deco': {'mesa': ['taverna'], 'taverna': ['taverna']}}
+# (the houses' decoration, D-1490: only where a household lives — the common pack keeps what a tavern shows too)
+MORADIAS = ['hut', 'house', 'sobrado', 'insula', 'quarteirao', 'barraco']
+# (the tavern's furniture, the palaces' too: the hearth and the rack of amphorae of their kitchen, the stage of their banquet, the
+# long fire of a northern hall — L-2905)
+TIPOS = {'movel': {'taverna': ['taverna', 'palacio', 'grande_palacio', 'palacio_colossal']}, 'deco': {'mesa': ['taverna'], 'taverna': ['taverna'], 'casa': MORADIAS}}
 MOVEL = {
     # (the shell and the street)
     'folha': 'base', 'mesa-terreiro': 'base',
@@ -123,6 +127,16 @@ MOVEL = {
     'balcao': 'comum', 'barril': 'comum', 'pipas': 'comum', 'talha': 'comum', 'jarros': 'comum',
     # (to sleep and to cook at home)
     'cama': 'casa', 'cama-casal': 'casa', 'esteira': 'casa', 'esteira-casal': 'casa', 'lar': 'casa', 'fogao': 'casa',
+    # (the houses of ordinary people — the wave B, D-1490; their boxes and places in js/int-moveis.js, by the same names: the fires, where
+    # they eat, sit and grind, what they keep things in, the piece of each people — its plain model, till the noble art's comes —, what
+    # hangs on a wall, the ladder, the court. 'fogo-comprido', the house's too now, stays the tavern's until it is made again: with its
+    # new model it comes here, or a northern house would ask for the tavern's whole pack)
+    'fogareiro': 'casa', 'lareira-redonda': 'casa', 'tres-pedras': 'casa', 'forno-cupula': 'casa', 'lareira-baixa': 'casa', 'fogo-canto': 'casa',
+    'mesa-parede': 'casa', 'banco-fundo': 'casa', 'banco-comer': 'casa', 'esteira-comer': 'casa', 'mo-banco': 'casa', 'metate': 'casa', 'tear': 'casa',
+    'banco-cama': 'casa', 'berco': 'casa', 'tabua-trouxa': 'casa', 'cesto': 'casa', 'cesto-pendurado': 'casa', 'nicho': 'casa', 'prateleira-parede': 'casa',
+    'cama-altar': 'casa', 'altar-miniaturas': 'casa', 'plataforma': 'casa', 'poste-entalhado': 'casa', 'tronco': 'casa',
+    'parede-oficio': 'casa', 'quadro-larario': 'casa', 'edicula': 'casa', 'regua-tacas': 'casa', 'nicho-bustos': 'casa', 'parede-maos': 'casa', 'varal': 'casa',
+    'escada-mao': 'casa', 'parapeito': 'casa', 'poco': 'casa',
     # (the tavern's own)
     'mesa-redonda': 'taverna', 'mesa-taverna': 'taverna', 'balcao-alvenaria': 'taverna', 'prateleira-bar': 'taverna', 'anforeira': 'taverna', 'anfora': 'taverna',
     'cuba': 'taverna', 'estrado-musico': 'taverna', 'lareira': 'taverna', 'forno-barro': 'taverna', 'fogao-comal': 'taverna', 'fogo-comprido': 'taverna',
@@ -147,12 +161,19 @@ DECO = {
     'poca': 'taverna', 'lousa': 'taverna', 'quadro': 'taverna', 'placa': 'taverna', 'pano-ombro': 'taverna', 'guirlanda-flores': 'taverna', 'guirlanda-horta': 'taverna',
     'bandeirolas': 'taverna', 'pano-festa': 'taverna', 'petalas': 'taverna', 'tranca': 'taverna', 'porta-caida': 'taverna', 'lascas': 'taverna',
     'dado': 'taverna', 'copo-dados': 'taverna', 'cartas': 'taverna', 'monte': 'taverna',
+    # (a household's own — the wave B, D-1490 —: the mats rolled up, the blanket and the bundle of who came with little, the child's bowl
+    # and toys, the swaddling drying, the mourning's colourless cloth, the branch and the ribbon at the door of a birth; and, by their
+    # names below, the signs of the trades (sinal-…) and any other of a house (casa-…))
+    'rolo-esteira': 'casa', 'manta-dobrada': 'casa', 'trouxa': 'casa', 'tigela-crianca': 'casa', 'boneca': 'casa', 'bicho-barro': 'casa', 'piao': 'casa',
+    'barquinho': 'casa', 'faixas': 'casa', 'pano-cru': 'casa', 'ramo-oliveira': 'casa', 'fita-la': 'casa', 'cipreste': 'casa', 'ramo-festa': 'casa', 'bula': 'casa',
+    'taca-alta': 'casa', 'taca-funda': 'casa', 'taca-crianca': 'casa',
 }
 def familia(lib, kind):
     """the family a kind's models are in (lib 'movel' or 'deco'), and whether a line of this module said it"""
     if lib == 'movel': return (MOVEL[kind], True) if kind in MOVEL else ('comum', False)
     if kind.startswith('comida-festa-') or kind.startswith('estandarte-'): return 'taverna', True
     if kind.startswith('comida-') or kind.startswith('bebida-'): return 'mesa', True
+    if kind.startswith('sinal-') or kind.startswith('casa-'): return 'casa', True
     return (DECO[kind], True) if kind in DECO else ('comum', False)
 
 KIND = re.compile(r'"kind":"([^"]+)"')

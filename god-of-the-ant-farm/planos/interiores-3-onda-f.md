@@ -5,7 +5,7 @@ de 4 m. Os seis povos. Foi escrito a partir de quatro leituras do jogo e da hist
 
 Números desta onda: regras do guard **1250 a 1329**, decisões **D-1810 a D-1889**, defeitos **L-3220 a L-3299**, limites de prova **T-3040 a T-3119** (dez de cada por frente, §8.4).
 
-O pedido do dono: «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 […] eu quero que ela seja o mínimo»; «quero detalhes»; «lembrando sempre da regra do nada vem do nada, e fazendo tudo com
+O pedido do dono: «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7 […] eu quero que ela seja o mínimo» (desde 29/12/2026 a régua são os seis palácios: D-1217b); «quero detalhes»; «lembrando sempre da regra do nada vem do nada, e fazendo tudo com
 muita qualidade, dando suporte e infraestrutura para os próximos ofícios»; «Me surpreende. Eu quero uma coisa linda.» E a lei de 23/12 (D-1226): **a mesma mão, outra bolsa**.
 
 *As siglas entre colchetes dizem de onde veio cada coisa (§12). As medidas são em metros. «Nada muda no mundo» quer dizer: o mundo sem o corpo sai igual ao de antes. Os desenhos foram feitos por programa, das

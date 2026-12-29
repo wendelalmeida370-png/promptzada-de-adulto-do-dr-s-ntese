@@ -9,7 +9,8 @@ dos levantamentos está marcado como **proposta**.*
 
 **O que vamos fazer.**
 
-- **Levar todo interior ao padrão da taverna nova** (a nota 10): espaço para respirar e corredor de 1 m; móveis modelados de cada
+- **Levar todo interior ao padrão dos seis palácios** (a régua desde 29/12/2026, D-1217b; até ali era a taverna nova, e ela própria é
+  refeita: a onda T): espaço para respirar e corredor de 1 m; móveis modelados de cada
   povo; decoração com causa, nunca sorteio; luz com fonte e escuro de verdade; gente que entra pela porta e usa o lugar; pelo menos
   três arranjos diferentes por povo e tamanho; a câmera e o corpo funcionando lá dentro.
 - **Deixar cada prédio pronto para os ofícios que vêm** (a regra nova, D-971): a sala do conselho com a mesa grande, a cela de espera,
@@ -25,6 +26,7 @@ dos levantamentos está marcado como **proposta**.*
 | Fundações | Fase 0 (as bases que não mudam o que se vê), Fase 1 (o mundo pela porta), Fase 2 (os prédios grandes, junto com o palácio) | barateiam tudo o que vem depois |
 | **A** | o palácio (os quatro degraus) e a casa rica | o que o dono mais cobra |
 | **B** | as casas do povo | o que o jogador mais vê; o Patch 23 (As Vidas) mora nelas |
+| **T** | a taverna, outra vez | o dono pediu (29/12/2026): é onde se bebe, se canta, se dança, se joga e se ouve a primeira linha de uma história |
 | **C** | a lei: a cadeia, o quartel, a torre, o cercado | o dono pediu a prisão; prepara os patches 33, 34 e 36 |
 | **D** | o porto: a doca e o cais, o armazém do porto, a alfândega e o estaleiro (novos) | o dono pediu o porto; prepara os patches 35 e 36 |
 | **E** | o comércio: o mercado, a feira, o armazém, o celeiro, o mercado clandestino; o mercado de escravos e a casa de prazer (novos) | têm o espaço e não têm a vida |
@@ -46,6 +48,8 @@ dos levantamentos está marcado como **proposta**.*
 4. **As perguntas que o levantamento achou:** valem as propostas do plano (D-982) — o guarda no Patch 34, as lojas pequenas e
    arrumadas, as paredes na cor de cada povo até o pintor e a cal do forno da olaria; e as outras, pela história de cada povo.
 5. **O padrão sobe:** «a taverna atualmente é nota 10, mas ela em breve vai ser nota 7» — a taverna de hoje é o mínimo de cada prédio.
+   **Em 29/12/2026 subiu outra vez** («o sarrafo subiu absurdamente»): a régua são os seis palácios, com a mesma mão e outra bolsa, e a
+   própria taverna é refeita nesse padrão ([`interiores-3-onda-t.md`](interiores-3-onda-t.md), D-1217b).
 
 ## 2. O pedido do dono
 
@@ -168,6 +172,9 @@ B achou uns 30. A saída mais barata pode ser um tipo novo, um degrau novo ou um
 | o mercado de escravos, a casa de prazer | o pirata, o estivador; o dono (24/11/2026) | **onda E**, tipos novos (D-980, D-981) |
 
 ## 4. O padrão da taverna
+
+**Desde 29/12/2026 a régua do que se vê são os seis palácios (D-1217b).** O que segue é o motor e a receita que a taverna deixou: continuam a
+valer, como o chão de onde se parte, nunca como o teto.
 
 A taverna deixou duas coisas (C). A primeira é **o motor de todo interior** — a luz, a câmera, as pessoas que andam pela planta, a
 porta —, que já vale para os 31 tipos com planta. A segunda é **a receita** — a planta da taverna, os seus móveis, a decoração, a vida
@@ -366,6 +373,7 @@ algo que depende de um patch futuro. O apêndice (§12.1) traz cada fundação e
 | Fase 2 | (com a onda A) | o palácio é o primeiro prédio grande | todos os grandes | G |
 | **A** | o paço, o palácio, o grande palácio, o colossal; a casa rica | o que o dono mais cobra; o motor já tem quase tudo | 40 (o poder), 24 (a corte é um grupo), 27 (o banquete), 34, 38, 39 | GG |
 | **B** | a cabana, a casa, o sobrado, a ínsula, o quarteirão, o barraco | o que o jogador mais vê (60% dos prédios) | 23 (As Vidas), 25, 28, 34 (o ladrão), 38 | GG |
+| **T** | a taverna, outra vez, por fora e por dentro ([`interiores-3-onda-t.md`](interiores-3-onda-t.md)) | o dono pediu (29/12/2026): no padrão dos palácios, com carinho; usa o que as casas deixam pronto | 23 e M (os boatos e as missões), 27 (o taverneiro), 39 (o bardo), 39b (as Tabuletas) | GG |
 | **C** | a cadeia, o quartel, a torre, o cercado | o dono citou a prisão; as três prisões | 34 (o preso, o juiz, o carrasco), 33, 36 — e o guarda, sem patch | G–GG |
 | **D** | a doca e o cais, o armazém do porto, a alfândega, o estaleiro | o dono citou o porto; a doca é nota 0 | 35 (o estivador, o marinheiro, o itinerário), 36 (o pirata), 34 | GG |
 | **E** | o mercado, a feira, o armazém, o celeiro, o mercado clandestino; o mercado de escravos e a casa de prazer (novos) | o mundo usa outros lugares; o dono pediu os dois tipos novos | 37 (o mercador), 34 (o fiscal, o ladrão, o guarda), 35 (a noite do estivador), 36 (o pirata), 28 | GG |
@@ -695,6 +703,11 @@ porta. **Em aberto:** o tempo da planta (a planta aos pedaços, da Fase 2, serve
 
 **Hoje** (nota 2). Quem não tem casa o levanta: um cômodo de 8,5 a 10,5 m² com as esteiras, o braseiro e a prateleira; nenhum nos mundos
 prontos. **O novo:** a esteira que se pisa e o que a família tem, com causa — nada mais (B). **A casa pronta:** o mendigo. Tamanho: **P**.
+
+### Onda T — a taverna, outra vez
+
+O pedido do dono, a direção e os números estão num papel só dela: [`interiores-3-onda-t.md`](interiores-3-onda-t.md). Vem logo depois das casas
+do povo e antes da lei.
 
 ### Onda C — a lei
 

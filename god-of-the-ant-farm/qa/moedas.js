@@ -81,7 +81,9 @@ live(30, () => people().filter(o => o.sleeping).length * 4 <= people().length);
 // m1 the tax round: the houses with coins near the tax office, by the economy's own errand
 // (one rested and fed, and the round given again when the world cuts it short — a beast by the road, a storm, a bed —, up to five times: the
 // case is the coin of the tax, not the walk. In the ready metropole, opened with the silver in the ground, Axayácatl, the first of the town,
-// had 16 of energy and a beast at the door: he fled at the first step, and then slept — «0 portas pagaram», T-2316)
+// had 16 of energy and a beast at the door: he fled at the first step, and then slept — «0 portas pagaram», T-2316. And given from where it
+// was cut, never over from the first door: under a storm of five bolts Cuetlachtli knocked at nine doors in the day, 14.94 in his hands, and
+// came to the treasury with none of it)
 let tax = null, taxRoute = [], giveTax = null, taxDone = () => true;
 {
   const b = of(set).find(o => o.type === 'coletoria'); tax = pick(o => o.energy > 45 && o.hunger < 55 && !o.sleeping) || pick();
@@ -90,7 +92,7 @@ let tax = null, taxRoute = [], giveTax = null, taxDone = () => true;
   let gave = 0; const paid1 = () => linesOf('imposto', e => e[4] === F && e[9] === tax.id).length > 0;
   if (tax && homes.length) giveTax = () => {
     if (gave >= 5 || paid1() || (tax.task && (tax.task.type === 'taxes' || tax.task.pri >= 4))) return; gave++;
-    if (tax.carry && !(tax.carry.k === 'moedas' && tax.carry.to === F)) D.use('v:' + tax.id, tax.carry.k, tax.carry.n, { code: 'teste', mine: true, part: true }); Vg.setTask(tax, { type: 'taxes', id: b.id, route: taxRoute.slice(), k: 0, bag: 0, pri: 4 });
+    if (tax.carry && !(tax.carry.k === 'moedas' && tax.carry.to === F)) D.use('v:' + tax.id, tax.carry.k, tax.carry.n, { code: 'teste', mine: true, part: true }); const falta = taxRoute.filter(id => !linesOf('imposto', e => e[3] === 'h:' + id && e[9] === tax.id).length); Vg.setTask(tax, { type: 'taxes', id: b.id, route: falta, k: 0, bag: 0, pri: 4 });
   };
   if (giveTax) { giveTax(); taxDone = () => paid1() || (gave >= 5 && !(tax.task && tax.task.type === 'taxes')); }
 }
@@ -210,6 +212,8 @@ live(150, () => {
     // generation 19 the feast of Tenochtitlan began at 0,75 and took Moctezuma from the counter until 0,85, with the guests left at
     // the tables)
     const noFeast = () => { if (!set.festPlan || set.festPlan.day !== S.day || set.festPlan.key || !set.festPlan.done) set.festPlan = { day: S.day, key: null, done: true }; };
+    // (and he comes to the counter rested, fed: the day's cases may have lasted into the evening and worn him — Coatlicue, 0 of energy, T-2316)
+    if (keeper) { keeper.energy = Math.max(keeper.energy, 80); keeper.hunger = Math.min(keeper.hunger, 20); }
     noFeast(); const tired3 = keeper ? `energia ${Math.round(keeper.energy)}, fome ${Math.round(keeper.hunger)}${keeper.sleeping ? ', dormindo' : ''}` : '';
     let open3 = null, most3 = 0, fest3 = !!(G.Fest && G.Fest.active(set.id));
     // (sent when the tavern's errand can take him — ashore, awake, at nothing above it —, and a send counted when it took: the
@@ -222,8 +226,11 @@ live(150, () => {
     // his arms when the tavern opened, the errand given from where he stood ended at its first step, five times in five steps,
     // and he went down a cave for the rest of the evening)
     const toDoor = () => { Vg.endTask(drinker); if (drinker.ug && G.Caves) G.Caves.exitNow(drinker); drinker.inside = 0; if (drinker.carry && drinker.carry.n > 1e-6 && drinker.carry.k !== 'water') Vg.toStore(drinker, G.Fac.idOfV(drinker), 'teste'); const [fx, fy] = V.frontTile(tv0); drinker.x = fx + 0.5; drinker.y = fy + 0.5; drinker.path = null; };
+    // (and one the tavern's door lets go tonight: each has a lot of the night and a wish — T.pick —, and the one of the morning may have
+    // drawn an evening at home. Axayácatl did, and nobody was sent: another with coins at home who would go, T-2316)
+    const outro = () => { const o = people().filter(q => !used.has(q.id) && (E.homeOf(q).coin || 0) >= 3 && !q.aboard && !q.sleeping && !(q.task && (q.task.pri || 0) > 4) && D.strength(q) > 0 && G.Taverna.pick(q)).sort((a, b) => a.id - b.id)[0]; if (o) { used.add(o.id); drinker = o; } };
     let sent = 0;
-    live(150, () => { keep(); noFeast(); if (G.Fest && G.Fest.active(set.id)) fest3 = true; const dia3 = G.Taverna && G.Taverna.dia(tv0); if (dia3) { if (open3 === null) open3 = S.time; most3 = Math.max(most3, dia3.data.servidos); } if (!paid3() && !(drinker.task && drinker.task.type === 'tavern') && sent < 5 && free3()) { toDoor(); const t = E.tavernTask(drinker, Vg.H); if (t && drinker.task === t) { t.pri = 4; sent++; } } return paid3() && !(drinker.task && drinker.task.type === 'tavern'); });
+    live(150, () => { keep(); noFeast(); if (G.Fest && G.Fest.active(set.id)) fest3 = true; const dia3 = G.Taverna && G.Taverna.dia(tv0); if (dia3) { if (open3 === null) open3 = S.time; most3 = Math.max(most3, dia3.data.servidos); } if (!paid3() && !(drinker.task && drinker.task.type === 'tavern') && sent < 5 && free3()) { toDoor(); const t = E.tavernTask(drinker, Vg.H); if (t && drinker.task === t) { t.pri = 4; sent++; } else if (!sent && dia3) outro(); } return paid3() && !(drinker.task && drinker.task.type === 'tavern'); });
     // (what the evening was, told when nothing was paid: the keeper, the day of the tavern, the sends, the drinker)
     { const tk = v => (v ? `${v.name} (${v.task ? v.task.type + '/' + v.task.st : 'sem afazer'}${v.aboard ? ', a bordo' : ''}${G.Expe && G.Expe.memberOf(v.id) ? ', da tripulação de uma viagem' : ''}${v.sleeping ? ', dormindo' : ''}${D.strength(v) > 0 ? '' : ', sem força nas mãos'})` : 'ninguém'); why3 = `o taverneiro ${tk(keeper)}, à hora da taverna com ${tired3}; o dia da taverna ${open3 !== null ? 'abriu às ' + r2(open3) + ', ' + most3 + ' servidos' : 'não abriu'}${fest3 ? '; uma festa da cidade no meio da noite' : ''}; ${sent} envio(s); quem bebe: ${tk(drinker)}`; }
   }

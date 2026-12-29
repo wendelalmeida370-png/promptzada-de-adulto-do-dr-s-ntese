@@ -10,7 +10,7 @@ levantamentos dizem de cada degrau e de cada povo (`planos/levantamentos/`: o B 
 
 **O pedido do dono** (24/11/2026): «o palácio é muito importante, ele tem que ser majestoso por dentro, tem que ser lindo, tem que ser
 incrível, perfeito, bonito esteticamente, artístico»; «no palácio não vive só o governante, vivem outros burocratas»; a reunião com os
-aristocratas na mesa gigante; o banquete. E o padrão: **a taverna de hoje é o mínimo** — o palácio tem de ficar acima dela em cada
+aristocratas na mesa gigante; o banquete. E o padrão: **a taverna de hoje é o mínimo** (e, desde 29/12/2026, a régua são os próprios seis palácios: D-1217b) — o palácio tem de ficar acima dela em cada
 critério da prova padrão (`qa/padrao.js`), e cada degrau maior mais majestoso pelo uso, não pelo vazio.
 **Nada vem do nada** (o lembrete do dono, 24/11/2026): o ouro do trono, as moedas do tesouro, a comida do banquete, as armas do armeiro,
 as tapeçarias, o material de escrever — cada um só onde o povo o tem, pelo livro e pela origem; e **a estrutura dos ofícios fica

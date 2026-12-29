@@ -33,13 +33,16 @@ ${VIEW}
 #ifndef NS
 #define NS 8
 #endif
+// (every place is read at the middle of a point of the depth picture, and stands there: at half the size ours fall where four of its points
+// meet, and which one answered was the rounding's to say — one column in five had its neighbour's depth, and a plain wall seen askance came
+// out in stripes, L-2699c)
+vec3 ponto(vec2 uv) { vec2 s = vec2(textureSize(tDepth, 0)); uv = (floor(uv * s - 0.25) + 0.5) / s; return vpos(uv, vz(uv)); }
 void main() {
-  float z = vz(vUv);
+  vec3 P = ponto(vUv); float z = P.z;
   if (-z > uFar) { gl_FragColor = vec4(1.0, -z, 0.0, 1.0); return; }
-  vec3 P = vpos(vUv, z);
   // (the surface's slope from the neighbours: on each axis the side that is nearer, so an edge does not bend it)
   vec2 dx = vec2(uTexel.x, 0.0), dy = vec2(0.0, uTexel.y);
-  vec3 Pr = vpos(vUv + dx, vz(vUv + dx)), Pl = vpos(vUv - dx, vz(vUv - dx)), Pu = vpos(vUv + dy, vz(vUv + dy)), Pd = vpos(vUv - dy, vz(vUv - dy));
+  vec3 Pr = ponto(vUv + dx), Pl = ponto(vUv - dx), Pu = ponto(vUv + dy), Pd = ponto(vUv - dy);
   vec3 ex = abs(Pr.z - P.z) < abs(P.z - Pl.z) ? Pr - P : P - Pl; vec3 ey = abs(Pu.z - P.z) < abs(P.z - Pd.z) ? Pu - P : P - Pd;
   vec3 N = normalize(cross(ex, ey)); if (dot(N, P) > 0.0) N = -N;
   // (the disc on the screen: a world radius seen at this depth; turned a different way at each pixel, the noise blurred later)
@@ -48,8 +51,7 @@ void main() {
   for (int i = 0; i < NS; i++) {
     float a = (float(i) + 0.5) / float(NS); float th = a * 6.2831853 * 2.62 + ang;
     vec2 o = vec2(cos(th), sin(th)) * a * rs;
-    vec2 su = vUv + o * uTexel;
-    vec3 Q = vpos(su, vz(su)); vec3 v = Q - P; float vv = dot(v, v); float vn = dot(v, N);
+    vec3 Q = ponto(vUv + o * uTexel); vec3 v = Q - P; float vv = dot(v, v); float vn = dot(v, N);
     // (only what is in front of the surface and within the radius; a far wall behind does not count)
     sum += max(0.0, vn + z * 0.002) / (vv + 0.01) * max(0.0, 1.0 - vv / (uR * uR));
   }

@@ -8,6 +8,9 @@ apaga. **A taverna é onde a cidade se encontra**, e o taverneiro ouve tudo. Usa
 fundação dos ofícios ([`oficios-fundacao.md`](oficios-fundacao.md)), a economia ([`economia-oficios.md`](economia-oficios.md)) e o
 grupo ([`grupos.md`](grupos.md)). Os números são propostas para começar.
 
+**A casa vai ser refeita antes deste ofício** (o dono, 29/12/2026; a onda T, [`interiores-3-onda-t.md`](interiores-3-onda-t.md)): seis tavernas, uma
+de cada povo, no padrão dos seis palácios, com o posto do taverneiro pronto e os cantos onde se cochicha.
+
 ## As bases e as perícias
 
 **As bases** (as leis do mundo que valem para todos, de qualquer ofício — [`pericias.md`](pericias.md)): a lei e a gente (a fama, os

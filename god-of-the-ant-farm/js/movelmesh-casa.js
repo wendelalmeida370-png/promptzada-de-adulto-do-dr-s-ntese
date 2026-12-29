@@ -1,5 +1,5 @@
 'use strict';
-// movelmesh-casa: the furniture of the family «casa» — to sleep and to cook at home: the houses, and the rooms of whoever lives in a building (the seat, the inn) — made in Blender by arte/blender/moveis.py
+// movelmesh-casa: the furniture of the family «casa» — to sleep and to cook at home: the houses, and the rooms of whoever lives in a building (the seat, the inn); in the decoration, what a household hangs, rolls up and signs its house with — made in Blender by arte/blender/moveis.py
 // (the shapes moveis_forma.py, the pieces moveis_pecas.py, the families pacotes.py) and written by it: do not edit by hand, make it
 // again. Each model a G.MESH3D entry 'movel-<kind>-<people>-<w>x<d>x<h>' (cm; '@1' its middle level of detail), in the 16-bit form
 // G.Mesh3D reads (v 2, D-1021): metres, Y up, the front toward +Z, its foot at y = 0, centred on its rectangle; the parts by material;

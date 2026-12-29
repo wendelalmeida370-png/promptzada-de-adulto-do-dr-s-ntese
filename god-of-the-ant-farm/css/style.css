@@ -2857,3 +2857,23 @@ html.tem-moeda #tab-panel .tb-coins { width: 30px; height: 44px; } html.tem-moed
 #dados-panel .bo-ag { flex-basis: 100%; text-align: center; } #dados-panel .bo-ag::before { display: none; } @media (max-width: 640px) { .bo-ag { flex-basis: 100%; text-align: center; } .bo-ag::before { display: none; } } /* (on a line of its own: no dot before it) */
 @media (prefers-reduced-motion: reduce) { .bo-voo .up, .bo-voo .down { animation: bo-fica 1.9s linear forwards; } .bo-chip .bo-n, .bo-f .mo-fig, .bo-chip.bo-muito::before { animation: none; } @keyframes bo-fica { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }
 @media (max-width: 640px) { #inc-card.diario { background: rgba(14, 12, 18, .955); } } /* (on a phone the page lies over the portrait and the talk of the room: it is read, not looked through) */
+
+/* ============================== a moeda viva: a peça que se vira nos dedos (js/cunho-vivo.js — D-1073 a D-1076) ============================== */
+/* the cloth it lies on: woven, lit from where the metal is lit (above, to the left), of a colour the money stands out from */
+.cv-palco { --p1: #6b2f28; --p2: #3a1917; --p3: #1a0b0b; position: relative; display: flex; flex-direction: column; align-items: center; padding: 19px 12px 9px; border-radius: 14px; overflow: hidden; text-align: center; box-shadow: inset 0 0 0 1px rgba(255, 226, 170, .13), inset 0 0 0 5px rgba(0, 0, 0, .16), inset 0 -22px 44px rgba(0, 0, 0, .38), 0 1px 0 rgba(255, 255, 255, .05);
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .13) 0 1px, transparent 1px 3px), radial-gradient(95% 88% at 36% 26%, var(--p1) 0%, var(--p2) 52%, var(--p3) 100%); }
+.cv-palco[data-forma="anel"] { --p1: #2b5752; --p2: #17322f; --p3: #0a1817; } .cv-palco[data-forma="barra"] { --p1: #3a4a60; --p2: #1f2937; --p3: #0d131b; } .cv-palco[data-forma="grao"] { --p1: #2c5d4d; --p2: #17352b; --p3: #0a1914; }
+moeda-viva { --d: 204px; position: relative; display: block; flex: none; width: var(--d); height: var(--d); border-radius: 50%; outline: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+moeda-viva.cv-dedo { cursor: grabbing; } moeda-viva:focus-visible { box-shadow: 0 0 0 2px rgba(255, 223, 149, .75); }
+moeda-viva > canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+moeda-viva > img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } moeda-viva > img.cv-vai { opacity: 0; transition: opacity .4s; } moeda-viva > canvas.cv-vem { animation: cv-vem .4s ease-out; }
+@keyframes cv-vem { from { opacity: 0; } }
+/* what each face shows, in the page's words: they change as the piece turns — the ones that leave go first, so that two names never lie one over the other */
+.cv-diz { position: relative; display: grid; align-items: center; width: 100%; margin-top: 9px; } .cv-diz > span { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 1px; transition: opacity .26s .12s, transform .26s .12s; }
+.cv-diz b { font: 700 16px/1.25 'Cinzel', Georgia, serif; color: var(--ih-gold-2, #ffdf95); text-wrap: balance; } .cv-diz small { font-size: 12px; line-height: 1.35; font-weight: 700; color: rgba(244, 232, 212, .74); text-wrap: balance; }
+.cv-diz > span:last-child, .cv-verso .cv-diz > span:first-child { opacity: 0; transform: translateY(5px); transition: opacity .13s, transform .13s; } .cv-verso .cv-diz > span:last-child { opacity: 1; transform: none; transition: opacity .26s .12s, transform .26s .12s; }
+.cv-dica { display: block; margin-top: 5px; font-style: normal; font-size: 10px; line-height: 1.2; font-weight: 700; letter-spacing: .05em; color: rgba(244, 232, 212, .5); transition: opacity .5s; } .cv-sabe .cv-dica { opacity: 0; }
+.bo-topo.vivo { flex-direction: column; align-items: stretch; gap: 10px; text-align: center; padding-bottom: 12px; }
+.rm-moeda summary { cursor: pointer; padding: 3px 0; font-size: 11.5px; font-weight: 800; color: var(--gold-2); } .rm-moeda .cv-palco { margin-top: 5px; }
+@media (min-width: 641px) { .bo-topo.vivo moeda-viva { --d: 220px; } .bo-topo.vivo .cv-diz b { font-size: 17.5px; } }
+@media (prefers-reduced-motion: reduce) { .cv-palco .cv-diz > span:nth-child(n), .cv-dica, moeda-viva > img.cv-vai { transition: none; } moeda-viva > canvas.cv-vem { animation: none; } }

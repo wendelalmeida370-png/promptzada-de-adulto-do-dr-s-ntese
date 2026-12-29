@@ -13,6 +13,20 @@
 //  quem está fora está fora pela causa que o mundo tem — o
 //  trabalho, o mar, a guerra, a festa, a cadeia —, lida, nunca
 //  inventada (G.Lar.why, G.Lar.roster).
+//
+//  O que uma casa sabe de si (os interiores 3, a onda B; puro, e
+//  cada um com o seu vazio num save de antes):
+//    L.comodos(b)  [{ id, andar, porta, fam: [ids], camas: [[peça,
+//                  lugar]] }] — de quem é cada cômodo; até haver o
+//                  lote (b.lote), um só, de todos;
+//    L.nasceu(b)   { como, dia, quem } ou null — como a casa nasceu:
+//                  'povo', 'maos', 'comprada', 'dada', 'aluguel';
+//    L.riscos(b)   { id: [o ano em que chegou, o ano em que saiu ou 0] }
+//                  — as alturas das crianças no batente, até doze;
+//    L.lote(b)     { família: cômodo };
+//    L.uso(b)      { bem: [quanto, o dia] } — o que se gastou;
+//    L.mudou(v)    o código da última mudança de alguém, ou ''.
+//  Quem os escreve é só o act-casa.js; quem os lê lê por aqui.
 // ============================================================
 (function (G) {
   const A = G.Act, D = G.Depot; if (!A || !D) return;
@@ -370,6 +384,28 @@
     out.sort((a, c) => (c.lives - a.lives) || (c.age >= 16) - (a.age >= 16) || c.age - a.age || a.id - c.id);
     return out;
   };
+
+  // ------------------------------ whose each room is, and what a house knows of itself (the interiors 3, wave B) ------------------------------
+  // the rooms of a building where people live, each with whose it is: [{ id, andar (its storey), porta (the door that shuts it, the
+  // plan's id), fam: [ids], camas: [[piece, place]] }]. Until the lots are drawn (b.lote, { family: room }: the wave's front B1) a
+  // house is one room, everybody's: with every bed of its plan. Pure, asked of the plan as it is
+  L.comodos = function (b) {
+    const S = G.S, In = G.Interiors; if (!S || !b || !b.built) return []; const fam = [];
+    for (const v of S.villagers.values()) if (v.home === b.id) fam.push(v.id);
+    const p = In && b.ip ? In.plan(b) : null; const camas = p && p.ok ? In.beds(b).places.map(q => [q.it.id, q.q]) : [];
+    return [{ id: 0, andar: p && p.ok ? p.entryLv || 0 : 0, porta: p && p.entrance ? p.entrance.door : null, fam: fam.sort((x, y) => x - y), camas }];
+  };
+  // (what a house keeps of its own life, each with the empty value a save of before has — nothing is shown of it —: how it was born,
+  // { como: 'povo' | 'maos' | 'comprada' | 'dada' | 'aluguel', dia, quem }; the marks of the children on its door post,
+  // { id: [the year they came, the year they left or 0] }, twelve at the most; whose room each family's is, { family: room }; what was
+  // used of each good, { good: [how much, the day] }. Written by the wave's front B1 — js/act-casa.js —, read by everyone here)
+  const NADA = Object.freeze({});
+  L.nasceu = b => (b && b.nasceu) || null;
+  L.riscos = b => (b && b.riscos) || NADA;
+  L.lote = b => (b && b.lote) || NADA;
+  L.uso = b => (b && b.uso) || NADA;
+  // (the code of a person's last move — v.moves[i][2] —, never its prose; '' where none was kept)
+  L.mudou = v => { const M = v && v.moves; const m = M && M.length ? M[M.length - 1] : null; return (m && m[2]) || ''; };
 
   // ------------------------------ the place at home: what each one wants of the plan ------------------------------
   // (for the interiors' one share-out of places, In.places: the rule of the houses and of the temple — pure, asked only of

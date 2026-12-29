@@ -8,6 +8,37 @@ Os nomes das portas são propostas: a Fase 0 os fixa no `SOCIEDADE.md`.
 **Vem depois do calendário** ([`calendario.md`](calendario.md), aprovado em 19/11/2026): todo número de tempo deste patch (o
 esquecer das memórias, a duração dos pedidos, a vida que muda) é contado no ano de quatro estações — em dias ou em anos, dito.
 
+## 0. A mira: a ilusão de um cérebro em cada pessoa (o dono, 29/12/2026)
+
+> «Eu miro sempre no teto, né? … A minha ideia é fazer os NPCs mais com comportamento mais realista da história dos videogames. … que tenha a
+> ilusão, né? O player tem a ilusão de que cada pessoa carrega uma IA, um cérebro de IA. … de tão bem feita que é a parte comportamental, a
+> memória, né? As falas, as reações, as interações, as animações, entendeu? As emoções, a lógica, as decisões, de tão bem feita.»
+
+A regra de 18/11 continua: **nenhuma IA roda dentro do jogo**. A ilusão é feita de regras, de falas escritas por nós e de gestos, e tem oito
+faces. Este patch só está pronto quando as oito aguentam ser olhadas de perto:
+
+| Face | O que se vê quando está certa | O que a quebra (cada um vira uma prova) |
+|---|---|---|
+| **A memória** | lembra, e a lembrança muda o que faz: atravessa a rua para não cruzar com quem a enganou | esquecer em um minuto; lembrar de tudo com o mesmo peso |
+| **As falas** | o que aconteceu, no jeito dela, medido por quem está ouvindo | a frase repetida; a resposta fora do assunto; saber o que não podia saber |
+| **As reações** | na hora certa e na medida certa: um grito ali perto não é um grito longe | todas as cabeças virando juntas; ninguém reparar |
+| **As interações** | começa a conversa, interrompe, convida, dá um lugar na mesa, vai embora quando tem pressa | esperar parada que o jogador a procure |
+| **As animações** | o corpo diz antes da boca: olha, hesita, vira-se | dois vizinhos no mesmo gesto, no mesmo segundo; o corpo mudo enquanto fala |
+| **As emoções** | têm causa, demoram a passar, vazam no rosto, no passo e na voz | trocar de humor num instante, ou sem porquê |
+| **A lógica** | age pelo que sabe, e erra quando foi enganada | agir pelo que o jogo sabe |
+| **As decisões** | escolhe entre o que quer e o que pode, faz planos, muda de ideia, e conta o porquê a quem tem a confiança dela | a escolha que ninguém entende; todos escolhendo igual |
+
+**O rosto já foi pedido:** as dezesseis coisas que um rosto tem de dizer para se ler um cérebro ali dentro, com os cinco movimentos que faltam ao
+de hoje, estão no contrato da gente ([`gente-e-bichos-contrato.md`](gente-e-bichos-contrato.md) §4.7b), para que a cabeça nova já nasça com eles.
+
+**A prova do cérebro** (a que fecha o patch): alguém que não o fez escolhe um desconhecido na rua, segue-o um dia inteiro sem abrir ficha
+nenhuma e conta a vida dele: quem ama, do que tem medo, por que fez o que fez. O jogo confere. **E a prova cega:** cinco minutos de uma praça
+em vídeo, para quem não conhece o jogo dizer o que cada um está fazendo e por quê; quem parecer um boneco volta para a oficina.
+
+**Antes de começar, o contrato estuda** (e o dono recebe o livro): como se decide entre vontades e se planeja em passos; o que cada um sabe
+e de quem ouviu; a emoção que nasce do que o fato significa para aquela pessoa; a atenção (quem olha para o quê); a memória da conversa; e
+quanto tudo isso custa com mil pessoas, sempre pela importância e nunca pelo olhar (§2, a regra 1).
+
 ## 1. O que já existe (a base que este patch usa)
 
 - **Quem a pessoa é:** a índole (`v.indole`: seis eixos e três valores, metade dos pais), a fama (`v.fama`), a memória da
@@ -186,13 +217,18 @@ sentar e deitar, apoiar no balcão, encostar na parede, tirar água do poço, ca
 
 ### 23d — Os pedidos (a iniciativa e as missões, sobre o motor de histórias)
 
+**A régua subiu (29/12/2026): a qualidade e a estrutura do The Witcher 3 são o mínimo a buscar.** Por isso as missões têm um patch só delas,
+o M, depois do 24 ([`missoes.md`](missoes.md): as dez perguntas, a estrutura de um episódio, a oficina). Aqui ficam a máquina e **o piloto: o
+bode sumido**, uma missão só, perfeita; os outros quatro esqueletos entram quando ele tiver passado nas dez perguntas.
+
 **A ideia do dono: as histórias viram missões.** O motor de histórias já faz quase tudo o que uma missão precisa: os fatos
 com a causa e quem sabe, o julgamento de quem tem laço para carregar a história, o diretor que escolhe poucas e varia, a
 máquina de estados que acaba como o mundo decide. O que falta é **um papel para o corpo**:
 1. **O pedido:** quando uma história chega ao ponto em que alguém que tem laço com o corpo (parente, amigo, devedor) — ou
    que ouviu a fama dele — precisaria de ajuda e não consegue sozinho, ela pode pedir. A personalidade pesa (o orgulhoso não
    pede); o pedido é um chamado ao corpo (`G.Possess.ask`), num momento escolhido (no túmulo, na taverna de noite), com a
-   câmera de conversa e as falas da 23b. Recusar é uma marca do laço.
+   câmera de conversa e as falas da 23b. Recusar é uma marca do laço. **E nem tudo se pede:** muito se ouve de passagem, na taverna, no porto e no
+   mercado — os boatos ditos em voz alta por quem os sabe, e o corpo por perto ([`missoes.md`](missoes.md) §3b, a ideia do dono de 29/12/2026).
 2. **O corpo na história:** o que o corpo faz vira fato da história; a história continua com ele como participante; o
    Diário de Vida mostra a missão escrita como relato, na voz de quem pediu, atualizado com o que ele descobre.
 3. **As pistas verdadeiras:** as pegadas, as testemunhas (que podem mentir, pela índole), as versões do boato, a coisa no

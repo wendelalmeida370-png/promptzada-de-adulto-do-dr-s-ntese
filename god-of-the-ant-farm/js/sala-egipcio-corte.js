@@ -30,7 +30,7 @@
   const parede = (S, k) => !S.lados[k].aberto, giro = F => Math.atan2(F.n[0], F.n[1]), em = (F, u, y, d) => [F.o[0] + F.u[0] * u + F.n[0] * d, y, F.o[1] + F.u[1] * u + F.n[1] * d], uDe = (F, it) => (it.x - F.o[0]) * F.u[0] + (it.z - F.o[1]) * F.u[1], longeDe = (F, it) => (it.x - F.o[0]) * F.n[0] + (it.z - F.o[1]) * F.n[1];
   const mol = v => (v.tipo === 'janela' ? MJ : MP);
   // (the free runs of a side between two heights, the frames of its openings out)
-  function livres(S, K, k, y0, y1) { const L = S.lados[k].len / 2; let out = [[-L, L]]; for (const v of K.vaos(k)) { const m = mol(v); if (v.y1 + m < y0 || (v.y0 > 0.1 ? v.y0 - m : 0) > y1) continue; out = out.flatMap(([a, b]) => [[a, Math.min(b, v.u0 - m)], [Math.max(a, v.u1 + m), b]]).filter(q => q[1] - q[0] > 0.02); } return out; }
+  function livres(S, K, k, y0, y1) { const L = S.lados[k].len / 2; let out = [[-L, L]]; for (const v of K.vaos(k)) { const m = K.larguraDe(k, v, mol(v)); if (v.y1 + m < y0 || (v.y0 > 0.1 ? v.y0 - m : 0) > y1) continue; out = out.flatMap(([a, b]) => [[a, Math.min(b, v.u0 - m)], [Math.max(a, v.u1 + m), b]]).filter(q => q[1] - q[0] > 0.02); } return out; }
   // the frames: a window's plain; a door's under its own roll and cavetto, where there is room for them under y
   function vaos(S, K, y) {
     for (const k of LADOS) if (parede(S, k)) for (const v of K.vaos(k)) { K.moldura(k, v, { trim: 'batente', w: mol(v), sai: 0.07 }); const L = S.lados[k].len / 2, w = Math.min(MP, L - Math.abs(v.u0) - 0.03, L - Math.abs(v.u1) - 0.03); /* (the frame's own width near a corner: K.moldura) */ if (v.tipo === 'janela' || w < 0.05 || v.y1 + w + 0.31 > y) continue; const a = Math.max(-L + 0.01, v.u0 - w - 0.02), b = Math.min(L - 0.01, v.u1 + w + 0.02); if (K.vaos(k, 'janela').some(j => j.u1 + MJ > a && j.u0 - MJ < b && j.y0 - MJ < v.y1 + w + 0.3)) continue;
@@ -89,7 +89,9 @@
   // the crown: khekers, the roll and the cavetto, their top at y; behind them the night, to the ceiling. → the khekers' foot
   function coroa(S, K, y, q) { q = q || {}; const g = q.gola === undefined ? 0.24 : q.gola, t = 0.085, hk = q.kheker === undefined ? 0.42 : q.kheker, yk = y - g - t - hk; if (g) K.linha('gola', { y: y - g, perfil: GOLA(g, 0.17) }); K.linha('toro', { y: y - g - t, perfil: TORO(t, 0.075) }); if (hk) K.linha('kheker', { y: yk, h: hk, sai: 0.035 });
     for (const k of LADOS) if (parede(S, k)) K.parede(k, { de: yk, ate: S.H - 0.004, tile: 'reboco', sai: 0.014, cor: q.ceu || NOITE }); return yk; }
-  const cal = (S, K, k, y0, y1, cor) => { K.parede(k, { de: y0, ate: y1, tile: 'reboco', sai: 0.012, cor: cor || CLARO }); for (const q of atras(S)[k] || []) K.parede(k, { u0: q.u0, u1: q.u1, de: 0.01, ate: y0, tile: 'reboco', sai: 0.012, cor: cor || CLARO }); };
+  // (behind a tall piece the foot of the wall has no painted dado: plaster — on a side with a picture too: beside a press it was seen that there was nothing, L-2691d)
+  const porTras = (S, K, k, y0, cor) => { for (const q of atras(S)[k] || []) K.parede(k, { u0: q.u0, u1: q.u1, de: 0.01, ate: y0, tile: 'reboco', sai: 0.012, cor: cor || CLARO }); };
+  const cal = (S, K, k, y0, y1, cor) => { K.parede(k, { de: y0, ate: y1, tile: 'reboco', sai: 0.012, cor: cor || CLARO }); porTras(S, K, k, y0, cor); };
   // the stems of papyrus that carry the arbour's poles, half out of the wall, from y0 up to y1, as thick as an arm
   function hastes(S, K, y0, y1) { const n = Math.max(1, Math.round(S.D / 1.5)), p = S.D / n, h = y1 - y0; if (h < 0.7) return; for (const k of ['esq', 'dir']) if (parede(S, k)) { const F = S.lados[k]; for (let i = 1; i < n; i++) { const z = -S.D / 2 + p * i, u = (z - F.o[1]) * F.u[1]; if (F.vaos.some(v => v.u1 + mol(v) + 0.1 > u && v.u0 - mol(v) - 0.1 < u && v.y1 + mol(v) + (v.tipo === 'janela' ? 0 : 0.34) > y0)) continue; const q = em(F, u, y0, 0.03);
       K.torno([[0, 0], [0.085, 0], [0.090, 0.03], [0.070, 0.055], [0.048, 0.07], [0.066, 0.15], [0.062, 0.26], [0.052, h * 0.6], [0.044, h - 0.25]], { p: q, n: 14, tile: 'liso-fora', cor: '#24503c' });
@@ -192,7 +194,7 @@
   // the ruler's chamber: the stars low over the bed, the ducks rising from the reeds on the sides the day comes in by, the others white, with their mats
   function aposento(S, K) {
     const cc = S.itens.some(q => q.kind === 'cama-casal'), yV = noite(S, K, 0.78, CEU), yk = coroa(S, K, yV, { gola: 0, kheker: 0.38 }), y0 = PE + DADO, e = Math.min(1, Math.max(0.6, (yk + 0.02 - y0) / 3.3)); pe(S, K); const luz = LADOS.filter(k => parede(S, k) && K.vaos(k, 'janela').length); if (!luz.length) luz.push('fundo');
-    const postos = []; LADOS.forEach(k => { if (!parede(S, k)) return; if (luz.includes(k)) corrido(S, K, k, 'pantano', y0, yk + 0.02, rumo(S, K, k, e, postos), { cor: DIA, escala: e }); else { cal(S, K, k, y0, yk + 0.02); juncos(S, K, k, y0 + 0.2, yk - 0.2, tapados(S, k)); } }); vaos(S, K, yk); K.pedra({ tile: 'reboco', cor: CLARO }); if (cc) lua(S, K, yV);
+    const postos = []; LADOS.forEach(k => { if (!parede(S, k)) return; if (luz.includes(k)) { corrido(S, K, k, 'pantano', y0, yk + 0.02, rumo(S, K, k, e, postos), { cor: DIA, escala: e }); porTras(S, K, k, y0); } else { cal(S, K, k, y0, yk + 0.02); juncos(S, K, k, y0 + 0.2, yk - 0.2, tapados(S, k)); } }); vaos(S, K, yk); K.pedra({ tile: 'reboco', cor: CLARO }); if (cc) lua(S, K, yV);
     pecas(S, K); chao(S, K, 0.12, 0.34); const b = S.itens.find(q => q.kind === 'cama-casal'); if (b) { const v = Math.abs(Math.sin(b.ry)) > 0.7, n = [Math.sin(b.ry), Math.cos(b.ry)], w = (v ? b.d : b.w) / 2 + 0.42, d = (v ? b.w : b.d) / 2 + 0.42; tapete(S, K, [b.x - w + n[0] * 0.3, b.z - d + n[1] * 0.3, b.x + w + n[0] * 0.3, b.z + d + n[1] * 0.3]); } K.fachos({ k: 1 });
   }
   aposento.grupo = 'corte';

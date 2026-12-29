@@ -548,6 +548,19 @@ float m3scale(float p) {
     mat.needsUpdate = true;
   };
   B3.glassMat = () => glass;
+  // (the plants on a building — the grass of a turf roof, the pots of a terrace, a field's crop — give way in the town's cut like its walls and its panes: a
+  // material of their own, the grass of the world pays nothing. Left whole, the tufts of a Nordic eave hung before the eye at the door, green spikes in the
+  // air, the log they grow on cut away: L-2904t)
+  B3.plantMat = M => {
+    const m = M.clone();
+    m.onBeforeCompile = (sh, rn) => {
+      M.onBeforeCompile(sh, rn); Object.assign(sh.uniforms, { uCutA: CUTU.a, uCutB: CUTU.b, uCutN: CUTU.n, uCutLo: CUTU.lo, uCutHi: CUTU.hi });
+      sh.vertexShader = 'varying vec3 vGW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vGW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = 'varying vec3 vGW;\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n' + sh.fragmentShader
+        .replace('#include <clipping_planes_fragment>', CUTFRAG.replace(/vPP/g, 'vGW').replace('#ifdef M3CUT', '#if 1') + '#include <clipping_planes_fragment>');
+    };
+    return m;
+  };
   // (the windows light up at night: the hour's light, only seen)
   B3.night = k => { if (glass) glass.emissiveIntensity = k * 0.9; if (k > 0.02) { const t = performance.now(); if (t - paneT > 250 || t < paneT) { paneT = t; B3.paneStep(); } } };
   // the panes of the chunks drawn near, by building: a window is lit at night only with someone awake behind it (G.Atmos.lit,
@@ -3511,6 +3524,18 @@ float m3scale(float p) {
         if (yb + 0.08 < H) { const c = P(h.at, yb, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.16, 0.08, 0.04, IDARK, ry); }
         if (ya <= 0.001) { const c = P(h.at, FLOOR_UP, 0); K.box(c[0], c[1], c[2], h1 - h0, 0.02, t, IDARK, ry); } else { const c = P(h.at, ya - 0.04, o); K.box(c[0], c[1], c[2], h1 - h0 + 0.12, 0.04, 0.08, IWOOD, ry); } } });
   }
+  // a wall under a storey (sobre: the storeys over its own): the joists stand on it and the boards are a hand over their feet, so it goes on between
+  // the joists up to the boards, a hair behind its face. Ended at the joists' feet, it left a strip of 7 cm open all round the room, and the street
+  // or the sky in it as a line of light under the ceiling: L-2906
+  function wallUp(K, plan, w, l, sobre) {
+    if (w.kind === 'borda' || w.kind === 'guarda-corpo') return; const ax = w.b[0] - w.a[0], az = w.b[1] - w.a[1], L = Math.hypot(ax, az); if (L < 0.02) return;
+    const tx = ax / L, tz = az / L, H = w.h, t = w.t, P = (s, y, o) => [w.a[0] + tx * s - tz * o, l.y + y, w.a[1] + tz * s + tx * o], k = Math.abs(tx) > 0.99 ? 0 : Math.abs(tz) > 0.99 ? 1 : -1;
+    for (const q of sobre) { const S = slabOf(K, q, l); if (!S.jh || Math.abs(l.y + H - S.yb) > 0.03) continue;
+      const [pat, col] = innerMat(K, w.mat || plan.shell.mat), sg = w.outer && !roomsBoth(plan, w) ? sideIn(plan, w, l) : 0, y0 = H - 0.01, y1 = S.yb + S.jh + 0.004 - l.y;
+      for (const r of [q.area, ...(q.areas || []).filter(e => !clipR(e, q.area))]) { let s0 = 0, s1 = L; // (only along what of it is under that storey)
+        if (k >= 0) { const m = t + 0.06, c = w.a[1 - k], d = k ? tz : tx; if (c < r[1 - k] - m || c > r[3 - k] + m) continue; const u = (r[k] - m - w.a[k]) / d, v = (r[2 + k] + m - w.a[k]) / d; s0 = Math.max(0, Math.min(u, v)); s1 = Math.min(L, Math.max(u, v)); if (s1 - s0 < 0.02) continue; }
+        K.as(pat, () => { for (const e of sg ? [sg] : [1, -1]) { const o = e * (t / 2 - 0.003); K.quad(P(s0, y0, o), P(s1, y0, o), P(s1, y1, o), P(s0, y1, o), col, [-tz * e, 0, tx * e]); } }); } }
+  }
   // the ring of a round hut: its inner face from the floor to the eaves, open where the straight piece with the door stands
   function inRing(K, plan, l) {
     const sh = plan.shell; const ri = sh.r - sh.t; const [pat, col] = innerMat(K, sh.mat); const H = sh.eave - l.y; if (H <= 0) return;
@@ -3546,6 +3571,8 @@ float m3scale(float p) {
       const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1; const tx = (w.b[0] - w.a[0]) / L, tz = (w.b[1] - w.a[1]) / L;
       K.box(w.a[0] + tx * h.at, l.y, w.a[1] + tz * h.at, h.w, FLOOR_UP + 0.008, w.t + 0.02, IDARK, Math.atan2(-tz, tx)); } });
   }
+  // (the slab of a storey over another: the feet of its joists — the ceiling of the room below — and how much higher the boards between them are)
+  const slabOf = (K, l, below) => { const th = l.slab > 0 ? l.slab : G.clamp(l.y - (below.y + below.h), 0.1, 0.3); return { yb: l.y - th, jh: K.fine ? Math.min(0.07, th - 0.03) : 0 }; };
   // a storey's floor over its area less the holes of the ladders and stairs that come up through it; where another storey
   // is under it, its slab — the underside (the ceiling of the room below), the edges (a loft's front, a hatch's sides), the
   // joists under it
@@ -3573,7 +3600,7 @@ float m3scale(float p) {
     if (!below) return;
     // (the slab the plan gives the storey — from y − slab to y —, the joists within it, their feet at the ceiling of the room
     // below — the boards between them a hand higher: the headroom drawn is the plan's)
-    const th = l.slab > 0 ? l.slab : G.clamp(l.y - (below.y + below.h), 0.1, 0.3), yb = l.y - th; const A = below.area; const more = (l.areas || []).filter(r => !clipR(r, l.area)); const wd = l.kind === 'jirau' ? IWOOD : dim(ICEIL, 0.95); const jh = K.fine ? Math.min(0.07, th - 0.03) : 0;
+    const { yb, jh } = slabOf(K, l, below); const A = below.area; const more = (l.areas || []).filter(r => !clipR(r, l.area)); const wd = l.kind === 'jirau' ? IWOOD : dim(ICEIL, 0.95);
     K.as('tabuado', () => {
       for (const r of pieces) { const q = clipR(r, A); if (q) flatQ(K, q, yb + jh, wd, -1); }
       // (the edges: of the storey's own area where it stands free over the room, and round each hole)
@@ -3744,7 +3771,8 @@ float m3scale(float p) {
   // the stairs between the storeys, the ladders up to a loft and down to a cellar, the steps from the ground to the door
   // (into a sunken floor, up to a house on stilts): each over its footprint, from its foot to its top as Interiors.floorY has it
   function inStair(K, plan, s) {
-    const lv = lv => plan.levels.find(l => l.lv === lv); const r = s.r; const dx = s.dir[0], dz = s.dir[1];
+    if (s.volta) { voltaStair(K, plan, s); return; }
+    const lv = lv => plan.levels.find(l => l.lv === lv) || (s.ys && { y: s.ys[lv === s.lv0 ? 0 : 1] }); const r = s.r; const dx = s.dir[0], dz = s.dir[1];
     const len = dx ? r[2] - r[0] : r[3] - r[1], wid = dx ? r[3] - r[1] : r[2] - r[0];
     // (a point along it — from the end it starts at — and across it, at a height)
     const at = (t, a, y) => { const sx0 = dx > 0 ? r[0] : r[2], sz0 = dz > 0 ? r[1] : r[3]; return dx ? [sx0 + dx * t, y, (r[1] + r[3]) / 2 + a] : [(r[0] + r[2]) / 2 + a, y, sz0 + dz * t]; };
@@ -4031,6 +4059,16 @@ float m3scale(float p) {
     'braseiro-estado'(F, it) { const { w, h } = it; for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.5; F.log(Math.cos(a) * w * 0.4, 0, Math.sin(a) * w * 0.4, Math.cos(a) * w * 0.26, h - 0.22, Math.sin(a) * w * 0.26, 0.03, IIRON, 'iron'); }
       F.cyl(0, h * 0.35, 0, w * 0.3, 0.03, IIRON, 'iron'); F.cyl(0, h - 0.26, 0, w * 0.36, 0.1, IIRON, 'iron'); F.cyl(0, h - 0.16, 0, w * 0.48, 0.13, IIRON, 'iron'); F.cyl(0, h - 0.05, 0, w * 0.4, 0.05, IASH); F.cyl(0, h - 0.02, 0, w * 0.26, 0.03, IEMBER); },
     'banco-corte'(F, it) { const { w, d, h } = it; F.box(0, h - 0.07, 0, w, 0.07, d, IWOOD, 'plankH'); for (const e of [-1, 0, 1]) F.box(e * (w / 2 - 0.16), 0, 0, 0.1, h - 0.07, d - 0.06, IDARK, 'plankV'); },
+    // (the low hearths of the small houses, till their models come — the interiors 3, B5 —: open, the ash seen in them and the flame over it. By the box of what has no drawing
+    // the light of the evening came out of a closed lid, and a flame was seen in the north's houses only: L-2904l)
+    'lareira-redonda'(F, it) { const r = Math.min(it.w, it.d) / 2, n = 12; F.cyl(0, 0, 0, r - 0.1, 0.05, IASH, 'soil'); for (let k = 0; k < n; k++) { const a = TAU * k / n; F.box(Math.cos(a) * (it.w / 2 - 0.07), 0, Math.sin(a) * (it.d / 2 - 0.07), 0.14, it.h * (0.5 + F.hv(k) * 0.12), TAU * r / n + 0.01, dim(ICLAY, 0.8 + F.hv(k + 5) * 0.14), 'mud', -a); } },
+    'lareira-baixa'(F, it) { FURN['lareira-redonda'](F, it); }, 'fogo-canto'(F, it) { FURN['lareira-redonda'](F, it); },
+    'forno-cupula'(F, it) { FURN.forno(F, it); }, // (the game's oven, its dome and its mouth to the room)
+    // (the north's long fire where its model, made for the hall's three metres, does not reach — a house's metre —: a kerb of stones, the ash and the embers between them)
+    'fogo-comprido'(F, it) { const { w, d, h } = it, m = Math.max(3, Math.round(w / 0.3)), q = Math.max(1, Math.round((d - 0.28) / 0.3)); F.box(0, 0, 0, w - 0.2, h * 0.38, d - 0.2, IASH, 'soil'); F.box(0, h * 0.38, 0, w * 0.6, 0.03, d * 0.34, IEMBER);
+      for (const s of [0, 1]) { for (let k = 0; k < m; k++) F.box(w * ((k + 0.5) / m - 0.5), 0, (s - 0.5) * (d - 0.14), w / m - 0.012, h * (0.84 + F.hv(k + s * 13) * 0.16), 0.14, dim(ISTONE, 0.8 + F.hv(k + s * 13 + 5) * 0.2), 'stone');
+        for (let k = 0; k < q; k++) F.box((s - 0.5) * (w - 0.14), 0, (d - 0.28) * ((k + 0.5) / q - 0.5), 0.14, h * (0.84 + F.hv(k + s * 13 + 40) * 0.16), (d - 0.28) / q - 0.012, dim(ISTONE, 0.8 + F.hv(k + s * 13 + 45) * 0.2), 'stone'); } },
+    'tres-pedras'(F, it) { const r = Math.min(it.w, it.d) / 2; F.cyl(0, 0, 0, r - 0.06, 0.03, IASH, 'soil'); for (let k = 0; k < 3; k++) { const a = TAU * (k / 3 + 0.0833 + F.hv(k) * 0.03); F.box(Math.cos(a) * (r - 0.13), 0, Math.sin(a) * (r - 0.13), 0.19, it.h * 0.78, 0.22, dim(ISTONE, 0.82 + F.hv(k + 3) * 0.16), 'stone', -a); } },
     'lar-redondo'(F, it) { const { w, h } = it; const r = w / 2; F.cyl(0, 0, 0, r - 0.12, h * 0.4, IASH, 'soil'); const n = 16; for (let k = 0; k < n; k++) { const a = TAU * k / n; F.box(Math.cos(a) * (r - 0.16), 0, Math.sin(a) * (r - 0.16), 0.3, h * (0.92 + F.hv(k) * 0.08), TAU * (r - 0.16) / n - 0.02, dim(ISTONE, 0.92 + F.hv(k + 5) * 0.14), 'stone', -a); }
       F.cyl(0, h * 0.4, 0, r * 0.42, 0.05, IEMBER); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4 + 0.3; F.log(Math.cos(a) * r * 0.5, h * 0.4 + 0.06, Math.sin(a) * r * 0.5, -Math.cos(a) * r * 0.5, h * 0.4 + 0.1 + k * 0.03, -Math.sin(a) * r * 0.5, 0.06, IDARK, 'bark'); } },
     // ---- the hall of the council: its table on trestles, its high-backed seats
@@ -4098,14 +4136,56 @@ float m3scale(float p) {
   // it comes up to, but at its far end, where the flight comes up, and where a wall stands along it. The plan's rule, one for the
   // plan's grid — its void there —, the 3D and the body: Interiors.grandWell, L-562)
   const grandWell = s => !!(G.Interiors && G.Interiors.grandWell && G.Interiors.grandWell(s));
-  function wellRail(K, plan, s, l) {
-    const r = s.hole, dx = s.dir[0], dz = s.dir[1]; const y = l.y + FLOOR_UP, H = 0.95; const g = plan.grid, C = G.Interiors.CELL; const lg = g && g.lv[l.lv];
+  // (the rail round a turning stair's well on the storey it comes up to: on the sides no wall stands along, but the mouth of the lane one comes out
+  // of — and, where the stair goes on from here in the same well, the mouth of the next one's first lane)
+  function voltaLados(plan, s, l) {
+    const r = s.hole; const g = plan.grid, C = G.Interiors.CELL, lg = g && g.lv[l.lv]; const segue = plan.stairs.some(q => q !== s && q.volta && q.lv0 === l.lv && Math.abs(q.r[0] - s.r[0]) + Math.abs(q.r[1] - s.r[1]) < 0.05);
+    const cega = (x, z) => { if (!lg) return false; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return true; const k = lg[j * g.n + i]; return k === C.WALL || k === C.OUT; };
+    const [dx, dz] = s.dir, L1 = s.volta.l1, borda = dx ? (dx > 0 ? r[0] : r[2]) : dz > 0 ? r[1] : r[3]; const T = [];
+    for (const [a, b2, o] of [[[r[0], r[1]], [r[2], r[1]], [0, -1]], [[r[2], r[1]], [r[2], r[3]], [1, 0]], [[r[2], r[3]], [r[0], r[3]], [0, 1]], [[r[0], r[3]], [r[0], r[1]], [-1, 0]]]) {
+      if (o[0] * dx + o[1] * dz < -0.5) { if (!segue) T.push(dx ? [[borda, L1[1]], [borda, L1[3]], o] : [[L1[0], borda], [L1[2], borda], o]); }
+      else if (!cega((a[0] + b2[0]) / 2 + o[0] * 0.15, (a[1] + b2[1]) / 2 + o[1] * 0.15)) T.push([a, b2, o]);
+    }
+    return T;
+  }
+  function voltaRail(K, plan, s, l) {
+    const T = voltaLados(plan, s, l), y = l.y + FLOOR_UP, H = 0.95; K.as('beam', () => { for (const [a, b2, o] of T) { const A = [a[0] + o[0] * 0.04, a[1] + o[1] * 0.04], B = [b2[0] + o[0] * 0.04, b2[1] + o[1] * 0.04]; const len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+      K.log([A[0], y + H, A[1]], [B[0], y + H, B[1]], 0.03, IWOOD); K.log([A[0], y + 0.1, A[1]], [B[0], y + 0.1, B[1]], 0.022, IDARK);
+      const n = Math.max(2, Math.round(len / (K.fine ? 0.2 : 0.6))); for (let q = 0; q <= n; q++) { const f = q / n, e = q === 0 || q === n; const p = [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; K.log([p[0], y, p[1]], [p[0], y + H, p[1]], e ? 0.035 : 0.016, e ? IDARK : IWOOD); } } });
+  }
+  // a turning stair (Interiors' P.volta, D-1494): its two lanes as two open stairs of wood, the landing between them on its own posts and joists, the
+  // newel where they turn and the rail between the lanes
+  function voltaStair(K, plan, s) {
+    const y = l => (plan.levels.find(q => q.lv === l) || { y: 0 }).y; const V = s.volta, y0 = y(s.lv0), y1 = y(s.lv1), ym = (y0 + y1) / 2; const WD = (G.Movel3D && G.Movel3D.WOOD[K.st]) || [IWOOD, IDARK];
+    const lance = (r, dir, a, c) => inStair(K, { levels: [], grid: null }, { kind: 'escada', lv0: 100, lv1: 101, ys: [a, c], r, dir, hole: null });
+    lance(V.l1, s.dir, y0, ym); lance(V.l2, V.dt, ym, y1);
+    const p = V.pat, c = [(p[0] + p[2]) / 2, (p[1] + p[3]) / 2], sx = p[2] - p[0], sz = p[3] - p[1], de = sx > sz; // (the landing's boards lie across the way one comes, its joists under their ends)
+    const put = (x, yb, z, w, h, d, col, ch) => K.g.put(bevelGeo(w, h, d, ch), R3.mat(K.x0 + x, K.y0 + yb, K.z0 + z, 0), K.c(col));
+    K.as('plankH', () => { const n = Math.max(3, Math.round((de ? sz : sx) / 0.17)); for (let k = 0; k < n; k++) { const f = (k + 0.5) / n; put(de ? c[0] : p[0] + sx * f, ym - 0.045, de ? p[1] + sz * f : c[1], de ? sx : sx / n - 0.004, 0.045 + FLOOR_UP, de ? sz / n - 0.004 : sz, WD[0], 0.006); } });
+    K.as('beam', () => {
+      for (const f of [0.06, 0.94]) put(de ? p[0] + sx * f : c[0], ym - 0.16, de ? c[1] : p[1] + sz * f, de ? 0.07 : sx, 0.115, de ? sz : 0.07, WD[1], 0.006);
+      for (const [x, z] of [[p[0], p[1]], [p[2], p[1]], [p[0], p[3]], [p[2], p[3]]]) put(x + Math.sign(c[0] - x) * 0.045, y0, z + Math.sign(c[1] - z) * 0.045, 0.075, ym - y0 - 0.05, 0.075, WD[1], 0.008);
+      // (the newel at the turn, and the rail from it down the first lane and up the second)
+      const A = V.via, nx = (A[1][0] + A[4][0]) / 2, nz = (A[1][1] + A[4][1]) / 2, ex = (A[0][0] + A[5][0]) / 2, ez = (A[0][1] + A[5][1]) / 2; const H = 0.86, t = 0.86; // (to near the lanes' ends)
+      put(nx, y0, nz, 0.08, ym - y0 + H + 0.1, 0.08, WD[1], 0.01); const lx = nx + (ex - nx) * t, lz = nz + (ez - nz) * t;
+      K.log([lx, y0 + (ym - y0) * (1 - t) + H, lz], [nx, ym + H, nz], 0.024, WD[0]); K.log([lx, y0, lz], [lx, y0 + (ym - y0) * (1 - t) + H + 0.02, lz], 0.03, WD[1]);
+      const q = Math.min(t, (y1 - 0.25 - H - ym) / (y1 - ym)); if (q > 0.15) K.log([nx, ym + H + 0.02, nz], [nx + (ex - nx) * q, ym + (y1 - ym) * q + H, nz + (ez - nz) * q], 0.022, WD[0]);
+    });
+  }
+  // (the sides of a well that ask for a rail on the storey l it comes up to: [[a, b, out], …] in the plan's metres, end to end where they meet. One
+  // answer for the engine's own posts and for a noble room that builds its own there — Sala3D, K.guarda: D-1095g)
+  B3.guardaDe = (plan, s, l) => (!s.hole || !grandWell(s) ? [] : s.volta ? voltaLados(plan, s, l) : wellLados(plan, s, l));
+  function wellLados(plan, s, l) {
+    const r = s.hole, dx = s.dir[0], dz = s.dir[1]; const g = plan.grid, C = G.Interiors.CELL; const lg = g && g.lv[l.lv];
     const blocked = (x, z) => { if (!lg) return false; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); if (i < 0 || j < 0 || i >= g.n || j >= g.n) return true; const k = lg[j * g.n + i]; return k === C.WALL || k === C.SOLID || k === C.OUT; };
     // (its sides — N, E, S, W —, each [a, b, out]; the far end along the climb left open)
     const sides = [[[r[0], r[1]], [r[2], r[1]], [0, -1]], [[r[2], r[1]], [r[2], r[3]], [1, 0]], [[r[2], r[3]], [r[0], r[3]], [0, 1]], [[r[0], r[3]], [r[0], r[1]], [-1, 0]]];
     const far = dx > 0 ? 1 : dx < 0 ? 3 : dz > 0 ? 2 : 0;
-    K.as('beam', () => { for (let k = 0; k < 4; k++) { if (k === far) continue; const [a, b2, o] = sides[k];
-      if (blocked((a[0] + b2[0]) / 2 + o[0] * 0.15, (a[1] + b2[1]) / 2 + o[1] * 0.15)) continue;
+    return sides.filter(([a, b2, o], k) => k !== far && !blocked((a[0] + b2[0]) / 2 + o[0] * 0.15, (a[1] + b2[1]) / 2 + o[1] * 0.15));
+  }
+  function wellRail(K, plan, s, l) {
+    if (s.volta) { voltaRail(K, plan, s, l); return; }
+    const y = l.y + FLOOR_UP, H = 0.95; K.as('beam', () => { for (const [a, b2, o] of wellLados(plan, s, l)) {
       const len = Math.hypot(b2[0] - a[0], b2[1] - a[1]); const A = [a[0] + o[0] * 0.04, a[1] + o[1] * 0.04], B = [b2[0] + o[0] * 0.04, b2[1] + o[1] * 0.04];
       K.log([A[0], y + H, A[1]], [B[0], y + H, B[1]], 0.035, IWOOD); if (K.fine) K.log([A[0], y + 0.1, A[1]], [B[0], y + 0.1, B[1]], 0.025, IDARK);
       const n = Math.max(1, Math.round(len / (K.fine ? 0.2 : 0.9)));
@@ -4169,7 +4249,7 @@ float m3scale(float p) {
     // (o.part: 'shell' — the floors, the walls, the stairs, the roof, the leaves —, or 'items' — the furniture —: made in two frames, and
     // the furniture made again alone when what it keeps changes, D-708; neither: both)
     const shellOn = o.part !== 'items', itemsOn = o.part !== 'shell';
-    const out = { lv: {}, roof: null, leaf: [], hatch: [], item: {}, inst: [], light: [], cut: null, box: null, tris: 0, look: null };
+    const out = { lv: {}, roof: null, leaf: [], hatch: [], guarda: [], item: {}, inst: [], light: [], cut: null, box: null, tris: 0, look: null }; // (guarda: with o.guardas, the rail round each open well, apart from its storey: a noble room may have its own)
     // (what this building's pieces are made of: its people, its metals, its cloth, its wealth — Movel3D.look, read from the world)
     const MVL = itemsOn && G.Movel3D && G.Movel3D.look && G.MESH3D ? G.Movel3D.look(b) : null; out.look = MVL ? MVL.sig : null;
     const Ks = {}; let K0 = null;
@@ -4190,10 +4270,11 @@ float m3scale(float p) {
       const K = Ks[l.lv]; const g = out.lv[l.lv];
       if (shellOn) {
         if (CP) closedFloor(K, plan, l, CP); else inFloor(K, plan, l, under(l)); yield;
-        if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) { inWall(K, plan, w, l); yield; }
+        const sobre = levels.filter(q => under(q) === l);
+        if (!CP) for (const w of plan.walls) if (w.lv === l.lv && l.kind !== 'terraco' && !formWall(b, plan, w)) { inWall(K, plan, w, l); wallUp(K, plan, w, l, sobre); yield; }
         if (round && l.lv === levels[0].lv) inRing(K, plan, l);
         for (const s of plan.stairs) if ((s.kind === 'degraus' ? s.lv1 : s.lv0) === l.lv && !outSteps.has(s) && inCP(l.lv, s.r)) { inStair(K, plan, s); yield; }
-        for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) { wellRail(K, plan, s, l); yield; }
+        for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) { if (o.guardas) { const gr = R3.Geo(), Kr = kit(gr, b, undefined, undefined, fine); gr.ao = null; gr.ao3 = g.ao3; wellRail(Kr, plan, s, l); if (!gr.empty) out.guarda.push({ id: s.id, lv: l.lv, g: gr }); } else wellRail(K, plan, s, l); yield; }
       }
       if (itemsOn) for (const it of plan.items) {
         if (it.lv !== l.lv || (it.form && Fm) || !inCP(it.lv, it.r) || (o.sem && o.sem(it))) continue; const from = g.p.length / 3; const foot = l.y + (it.y || 0) + FLOOR_UP; const F = piece(K, it, foot);
@@ -4262,7 +4343,7 @@ float m3scale(float p) {
     const X0 = b.x * TLm, Z0 = b.y * TLm, Y0 = K0.y0;
     if (round) { const ri = sh.r - sh.t; out.cut = { round: 1, at: [X0 + sh.cx, Z0 + sh.cz], r: ri - 0.02, y: [Y0 + ylo, Y0 + sh.eave + 0.05] }; out.box = [X0 + sh.cx - sh.r, Y0 + ylo, Z0 + sh.cz - sh.r, X0 + sh.cx + sh.r, Y0 + yhi, Z0 + sh.cz + sh.r]; }
     else { const I = [sh.r[0] + sh.t, sh.r[1] + sh.t, sh.r[2] - sh.t, sh.r[3] - sh.t]; out.cut = { at: [X0 + I[0] + 0.02, Y0 + ylo, Z0 + I[1] + 0.02, X0 + I[2] - 0.02, Y0 + sh.eave + 0.05, Z0 + I[3] - 0.02] }; out.box = [X0 + sh.r[0], Y0 + ylo, Z0 + sh.r[1], X0 + sh.r[2], Y0 + yhi, Z0 + sh.r[3]]; }
-    for (const k in out.lv) out.tris += out.lv[k].p.length / 9; out.tris += out.roof.p.length / 9; for (const f of out.leaf.concat(out.hatch)) out.tris += f.g.p.length / 9;
+    for (const k in out.lv) out.tris += out.lv[k].p.length / 9; out.tris += out.roof.p.length / 9; for (const f of out.leaf.concat(out.hatch, out.guarda)) out.tris += f.g.p.length / 9;
     for (const q of out.inst) out.tris += q.tris;
     return out;
   };
@@ -5356,13 +5437,13 @@ float m3scale(float p) {
     // (the shell in the inside's material — cut by the eye, M3EYE —; the furniture and the decoration in their own, never cut — o.MI:
     // the makeItems', the Dentro3D's —, L-1872)
     const q = R3.Q(); const MI = q.shine && R3.mats().innerHi ? R3.mats().innerHi : R3.mats().inner; const MF = q.shine && R3.mats().innerFHi ? R3.mats().innerFHi : R3.mats().innerF || MI;
-    const out = yield* B3.interiorG(p, b, { fine: q.detail ? undefined : false, part: 'shell' }); if (!out) return null;
+    const out = yield* B3.interiorG(p, b, { fine: q.detail ? undefined : false, part: 'shell', guardas: true }); if (!out) return null;
     const grp = new THREE.Group(); grp.matrixAutoUpdate = false; const geos = [];
     // (its meshes cast the shadows of the flames' lights inside — on the insides' own layer, G.Luz3D.LAYER, which only those lights'
     // pictures read — and the sun's through its windows: D-707)
     const LY = G.Luz3D ? G.Luz3D.LAYER : 6; const shade = m => { m.castShadow = true; m.layers.enable(LY); };
-    const add = g => { if (!g || g.empty) return; const geo = g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, MI); m.receiveShadow = true; shade(m); m.matrixAutoUpdate = false; grp.add(m); };
-    for (const k in out.lv) { yield; add(out.lv[k]); } yield; add(out.roof); yield;
+    const add = g => { if (!g || g.empty) return; const geo = g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, MI); m.receiveShadow = true; shade(m); m.matrixAutoUpdate = false; grp.add(m); return m; };
+    for (const k in out.lv) { yield; add(out.lv[k]); } yield; add(out.roof); yield; const guardas = out.guarda.map(f => ({ id: f.id, m: add(f.g) })).filter(q => q.m);
     const piece = (f, order) => { const geo = f.g.build(true); geos.push(geo); const m = new THREE.Mesh(geo, MI); m.receiveShadow = true; shade(m); m.rotation.order = order || 'XYZ'; m.position.set(f.at[0], f.at[1], f.at[2]); m.rotation.y = f.yaw; grp.add(m); return m; };
     const leaves = [], lids = [];
     for (const f of out.leaf) { leaves.push({ f, m: piece(f), cur: 0, was: undefined }); yield; }
@@ -5372,7 +5453,7 @@ float m3scale(float p) {
     // (the floors under the street — a sunken one, a cellar: the ground over them given way, from their floor to the plinth's top)
     const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = G.Space.plinth(b).y0; const sunk = [];
     for (const l of p.levels) if (l.y < -0.05 && l.area) sunk.push([X0 + l.area[0] + 0.02, Y0 + l.y - 0.1, Z0 + l.area[1] + 0.02, X0 + l.area[2] - 0.02, Y0 - 0.01, Z0 + l.area[3] - 0.02]);
-    return { b, p, out, grp, geos, leaves, lids, cuts, sunk, homeT: -1, home: false, fill: null, fillT: G.S.clock, items: null, itemsDue: true, MI: MF, MS: MI, shade, lod: -1, look: null };
+    return { b, p, out, grp, geos, leaves, lids, guardas, cuts, sunk, homeT: -1, home: false, fill: null, fillT: G.S.clock, items: null, itemsDue: true, MI: MF, MS: MI, shade, lod: -1, look: null };
   }
   // the furniture of an inside open — in a frame of its own after its shell, and made again alone when what its keeping pieces hold,
   // what it is made of or the level it is wanted at changes (the old one drawn until the new one is in: D-708, D-712)

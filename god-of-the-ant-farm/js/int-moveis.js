@@ -14,7 +14,13 @@
 //    wall: stands with its back to a wall; places: sleepers;
 //    job: a work station of the building's trade; chao: one at a
 //    place by it sits on the ground (the fire on the ground, the
-//    mat one eats round); min: its least places of a use.
+//    mat one eats round); min: its least places of a use;
+//    noite: may be laid as a piece of the night (P.noite);
+//    mount 'parede': hangs on a wall, y its height, and takes no
+//    floor; it.casa (given to spots): laid by a composed house
+//    (P.quadro), where a piece has places it has not elsewhere.
+//  The pieces of the houses of ordinary people are one block, at
+//  the end: every name the wave B lays, with its measure.
 // ============================================================
 (function (G) {
   const In = G.Interiors;
@@ -40,11 +46,13 @@
     cama: { name: 'Cama', w: 0.9, d: 1.95, h: 0.5, lie: 0.5, low: 1, wall: 1, rot: 1, places: 1, spots: lie(1) },
     // (leva: what a household takes with it when it leaves — its mats, the cradle, the stove and the brazier; the house left
     // behind keeps the rest, its chests, baskets and jars among them: what the world left in them is still there)
-    esteira: { name: 'Esteira', w: 0.72, d: 1.8, h: 0.06, low: 1, wall: 1, rot: 1, places: 1, leva: 1, flex: 1, spots: lie(1) },
+    esteira: { name: 'Esteira', w: 0.72, d: 1.8, h: 0.06, low: 1, wall: 1, rot: 1, places: 1, leva: 1, flex: 1, noite: 1, spots: lie(1) },
+    // (noite: a piece of the night — laid as one, by P.noite, it is a place to lie and nothing else: no obstacle, nobody's way
+    // stopped, the pieces of the day where they are; laid as before, by P.place, a piece as any — D-1491)
     // (the couple's mat, or the pallet two share where there are no beds)
-    'esteira-casal': { name: 'Esteira de casal', w: 1.25, d: 1.85, h: 0.08, low: 1, wall: 1, rot: 1, places: 2, leva: 1, flex: 1, spots: lie(2) },
+    'esteira-casal': { name: 'Esteira de casal', w: 1.25, d: 1.85, h: 0.08, low: 1, wall: 1, rot: 1, places: 2, leva: 1, flex: 1, noite: 1, spots: lie(2) },
     // (the sleeping bench along the long wall of a northern house: one sleeper every 0.7 m of it)
-    'banco-cama': { name: 'Banco-cama', w: 0, d: 0.85, h: 0.45, low: 1, wall: 1, per: 0.7, spots: it => { const k = Math.max(1, Math.floor(it.w / 0.7 + 1e-6)); return lie(k, 1)(it); } },
+    'banco-cama': { name: 'Banco-cama', w: 0, d: 0.85, h: 0.45, low: 1, wall: 1, per: 0.7, spots: it => { const k = Math.max(1, Math.floor(it.w / 0.7 + 1e-6)); const out = lie(k, 1)(it); if (it.casa) for (let q = 0; q < k; q++) out.push({ use: 'sentar', a: -it.w / 2 + it.w * (q + 0.5) / k, n: it.d / 2 - 0.2, on: 1 }); return out; } },
     berco: { name: 'Berço', w: 0.55, d: 0.95, h: 0.5, low: 1, wall: 1, places: 0, leva: 1, spots: front('cuidar') },
     // ---- fire and food ----
     // (the long hearth of the open hall: stone-lined, along the room; one cooks at either end of it)
@@ -52,7 +60,7 @@
     fogao: { name: 'Fogão de parede', w: 1.2, d: 0.6, h: 0.9, solid: 1, fire: 1, wall: 1, tall: 1, spots: front('cozinhar') },
     forno: { name: 'Forno de pão', w: 0.9, d: 0.9, h: 1.1, solid: 1, fire: 1, wall: 1, tall: 1, spots: front('assar') },
     // (the small clay stove of a poor house: a pot over the coals)
-    fogareiro: { name: 'Fogareiro de barro', w: 0.6, d: 0.6, h: 0.5, solid: 1, fire: 1, wall: 1, leva: 1, spots: front('cozinhar', 0.4) },
+    fogareiro: { name: 'Fogareiro de barro', w: 0.6, d: 0.6, h: 0.5, solid: 1, fire: 1, wall: 1, leva: 1, spots: it => (it.casa ? beira(it) : front('cozinhar', 0.4)(it)) },
     // (chao: who warms himself by it sits on the ground before it — as round the fire on the ground: D-196)
     braseiro: { name: 'Braseiro', w: 0.5, d: 0.5, h: 0.6, solid: 1, fire: 1, wall: 1, leva: 1, chao: 1, spots: front('aquecer', 0.4) },
     // (the round hut's fire, on the ground in its middle: a ring of stones, the embers in it, the smoke out by the cone's top —
@@ -157,7 +165,7 @@
     lareira: { name: 'Lareira', w: 1.4, d: 0.6, h: 1.2, solid: 1, fire: 1, wall: 1, tall: 1, spots: front('cozinhar', 0.45) },
     'forno-barro': { name: 'Forno de barro', w: 1.0, d: 1.0, h: 1.1, solid: 1, fire: 1, wall: 1, tall: 1, spots: front('cozinhar', 0.45) },
     'fogao-comal': { name: 'Fogão com comal', w: 1.2, d: 0.7, h: 0.6, solid: 1, fire: 1, wall: 1, spots: front('cozinhar', 0.45) },
-    'fogo-comprido': { name: 'Fogo comprido', w: 3.0, d: 0.9, h: 0.3, solid: 1, fire: 1, free: 1, spots: it => [{ use: 'cozinhar', a: it.w / 2 + 0.45, n: 0 }, { use: 'cozinhar', a: -(it.w / 2 + 0.45), n: 0 }] },
+    'fogo-comprido': { name: 'Fogo comprido', w: 3.0, d: 0.9, h: 0.3, solid: 1, fire: 1, free: 1, spots: it => (it.casa ? roda(it) : [{ use: 'cozinhar', a: it.w / 2 + 0.45, n: 0 }, { use: 'cozinhar', a: -(it.w / 2 + 0.45), n: 0 }]) },
     // (the musician's corner: a low stage one plays on — the musician on it, got onto from its front or its sides. Not the
     // harbour's loading floor, 'estrado': its own name)
     'estrado-musico': { name: 'Estrado do músico', w: 1.6, d: 1.2, h: 0.25, low: 1, wall: 1, spots: it => [{ use: 'tocar', a: 0, n: 0, on: 1 }, { use: 'acesso', a: 0, n: it.d / 2 + 0.35 }, { use: 'acesso', a: -(it.w / 2 + 0.35), n: 0 }, { use: 'acesso', a: it.w / 2 + 0.35, n: 0 }] },
@@ -203,4 +211,65 @@
     // ---- what a ruin keeps of a house ----
     entulho: { name: 'Entulho', w: 1.0, d: 0.8, h: 0.4, low: 1, free: 1, spots: () => [] },
   });
+
+  // ============================================================
+  //  The houses of ordinary people (the interiors 3, wave B, D-1490; the measures: planos/interiores-3-onda-b.md §5.1, §5.2,
+  //  §11). Every name the wave lays, here once, so nobody else writes in this file: what a piece is — its box, where one
+  //  stands to use it, what it keeps —; how each people makes it is the model's (arte/blender, arte/nobre), what lies on it
+  //  the decoration's. A piece of the list above laid by a composed house (P.quadro) says so — it.casa, in what spots() is
+  //  given —: the places of use it has there and has not elsewhere, so no plan of before changes by a line of this one.
+  // ============================================================
+  // (the fire of a small house: one cooks before it, the others warm themselves about it, on the ground — round an open
+  // hearth at its other three sides, before a wall's at either side of who cooks)
+  const roda = it => [{ use: 'cozinhar', a: 0, n: it.d / 2 + 0.4 }, { use: 'aquecer', a: it.w / 2 + 0.4, n: 0 }, { use: 'aquecer', a: -(it.w / 2 + 0.4), n: 0 }, { use: 'aquecer', a: 0, n: -(it.d / 2 + 0.4) }];
+  const beira = it => [{ use: 'cozinhar', a: 0, n: it.d / 2 + 0.4 }, { use: 'aquecer', a: 0.66, n: it.d / 2 + 0.4 }, { use: 'aquecer', a: -0.66, n: it.d / 2 + 0.4 }];
+  // (side by side on a low seat along its front, one every step of it)
+  const sentados = (use, passo) => it => { const k = Math.max(1, Math.floor(it.w / passo + 1e-6)); const out = []; for (let q = 0; q < k; q++) { const a = -it.w / 2 + it.w * (q + 0.5) / k; out.push({ use, a, n: 0, on: 1 }, { use: 'acesso', a, n: it.d / 2 + 0.35 }); } return out; };
+  const nada = () => [], reza = it => [{ use: 'rezar', a: 0, n: it.d / 2 + Math.max(0.45, (it.frente || 0) + 0.4) }];
+  In.addItems({
+    // ---- the fire of each people (the front of a fire is where one cooks) ----
+    'lareira-redonda': { name: 'Lareira redonda', w: 0.7, d: 0.7, h: 0.27, solid: 1, fire: 1, free: 1, chao: 1, spots: roda },
+    'tres-pedras': { name: 'Três pedras e a chapa', w: 0.7, d: 0.7, h: 0.3, solid: 1, fire: 1, free: 1, chao: 1, spots: it => [{ use: 'cozinhar', a: 0, n: it.d / 2 + 0.4 }, { use: 'cozinhar', a: it.w / 2 + 0.4, n: 0 }, { use: 'cozinhar', a: -(it.w / 2 + 0.4), n: 0 }] },
+    'forno-cupula': { name: 'Forno de cúpula', w: 0.9, d: 0.9, h: 0.85, solid: 1, fire: 1, wall: 1, spots: front('cozinhar') },
+    'lareira-baixa': { name: 'Lareira baixa', w: 0.7, d: 0.55, h: 0.2, solid: 1, fire: 1, free: 1, chao: 1, spots: roda },
+    // (the fire of a room with no space for one: the tight hut, the room of an insula, the shack — a niche of clay by the wall)
+    'fogo-canto': { name: 'Fogo de canto', w: 0.5, d: 0.5, h: 0.3, solid: 1, fire: 1, wall: 1, chao: 1, spots: beira },
+    // ---- where a household eats, sits and grinds ----
+    // (the Roman's narrow table against the wall and its bench: two sit on the bench along its front, facing the board, one at
+    // the board's end — hand −1: the end on the other side)
+    'mesa-parede': { name: 'Mesa de parede', w: 1.1, d: 0.85, h: 0.73, seat: 0.45, solid: 1, wall: 1, min: { comer: 2 }, spots: it => { const s = it.hand === -1 ? -1 : 1, nb = it.d / 2 - 0.18; return [
+      { use: 'comer', a: -0.32 * s, n: nb, on: 1, back: 1 }, { use: 'comer', a: 0.17 * s, n: nb, on: 1, back: 1 }, { use: 'comer', a: (it.w / 2 - 0.18) * s, n: -it.d / 2 + 0.25, on: 1, along: 'a', back: s > 0 ? 1 : 0 },
+      { use: 'acesso', a: -0.32 * s, n: it.d / 2 + 0.35 }, { use: 'acesso', a: 0.17 * s, n: it.d / 2 + 0.35 }, { use: 'acesso', a: (it.w / 2 + 0.35) * s, n: 0 }]; } },
+    // (the Greek's bench at the back, in the door's line: the master's place, the loom's in a house that weaves)
+    'banco-fundo': { name: 'Banco do fundo', w: 1.3, d: 0.5, h: 0.45, seat: 0.45, low: 1, wall: 1, spots: sentados('sentar', 0.65) },
+    'mo-banco': { name: 'Mó no seu banco', w: 0.9, d: 0.5, h: 0.55, solid: 1, wall: 1, spots: front('moer', 0.4) },
+    metate: { name: 'Metate', w: 0.6, d: 0.4, h: 0.3, solid: 1, wall: 1, chao: 1, spots: front('moer', 0.4) },
+    // (what a family that lost its house brought with it, on a board over two stones: the shack's)
+    'tabua-trouxa': { name: 'Tábua com a trouxa', w: 0.9, d: 0.45, h: 0.4, solid: 1, wall: 1, store: { dep: 'casa', key: 'pantry', cap: 12 }, spots: front('guardar') },
+    // ---- the piece of each people, in the door's line (§5.2) ----
+    // (the box-bed of the Nile: one sleeps on it, up its two steps; one prays before it, and a woman gives birth on it)
+    'cama-altar': { name: 'Cama-altar', w: 1.7, d: 0.85, h: 0.67, lie: 0.67, low: 1, wall: 1, places: 1, spots: it => [{ use: 'deitar', a: 0, n: 0, on: 1, along: 'a' }, { use: 'parir', a: 0, n: 0, on: 1 }, { use: 'acesso', a: 0, n: it.d / 2 + 0.35 }, { use: 'acesso', a: it.w / 2 + 0.35, n: 0 }, { use: 'acesso', a: -(it.w / 2 + 0.35), n: 0 }, { use: 'rezar', a: -0.45, n: it.d / 2 + 0.45 }, { use: 'rezar', a: 0.45, n: it.d / 2 + 0.45 }] },
+    'altar-miniaturas': { name: 'Altar das miniaturas', w: 1.1, d: 0.45, h: 0.62, solid: 1, wall: 1, spots: front('rezar', 0.4) },
+    // (the white platform of the first cities: the couple sleeps on it, by day one sits on its edge)
+    plataforma: { name: 'Plataforma', w: 1.9, d: 0.95, h: 0.3, low: 1, wall: 1, places: 2, chao: 1, spots: it => [{ use: 'deitar', a: 0, n: -it.d / 4, on: 1, along: 'a' }, { use: 'deitar', a: 0, n: it.d / 4, on: 1, along: 'a' }, { use: 'sentar', a: -it.w / 4, n: it.d / 2 - 0.2, on: 1 }, { use: 'sentar', a: it.w / 4, n: it.d / 2 - 0.2, on: 1 }, { use: 'acesso', a: -it.w / 4, n: it.d / 2 + 0.35 }, { use: 'acesso', a: it.w / 4, n: it.d / 2 + 0.35 }] },
+    'poste-entalhado': { name: 'Poste entalhado', w: 0.15, d: 0.15, h: 1.85, solid: 1, free: 1, spots: nada },
+    // (the painted trunk that carries the beam of an Egyptian's room)
+    tronco: { name: 'Tronco pintado', w: 0.18, d: 0.18, h: 2.4, solid: 1, free: 1, spots: nada },
+    // ---- on a wall, taking no floor: the plan keeps the wall for them (mount 'parede') ----
+    'parede-oficio': { name: 'Parede do ofício', w: 1.1, d: 0.08, h: 1.0, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: nada },
+    // (the house's spirits: one prays before them — before what stands under them, the stove, the brazier: frente, how deep that is —; where the body does not stand there, nobody: P.quadro)
+    'quadro-larario': { name: 'Larário pintado', w: 1.1, d: 0.12, h: 1.0, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: reza },
+    edicula: { name: 'Edícula', w: 1.1, d: 0.19, h: 1.1, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: reza },
+    'regua-tacas': { name: 'Régua das taças', w: 1.4, d: 0.07, h: 0.3, y: 1.45, solid: 1, wall: 1, mount: 'parede', spots: nada },
+    'nicho-bustos': { name: 'Nicho dos que foram', w: 1.25, d: 0.08, h: 0.8, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: nada },
+    'parede-maos': { name: 'As mãos da casa', w: 1.8, d: 0.07, h: 1.3, y: 0.6, solid: 1, wall: 1, mount: 'parede', spots: nada },
+    varal: { name: 'Varal', w: 1.2, d: 0.08, h: 0.1, y: 1.8, solid: 1, wall: 1, mount: 'parede', spots: nada },
+    // ---- the court and the gallery of a tall block ----
+    parapeito: { name: 'Parapeito', w: 1.0, d: 0.1, h: 0.95, solid: 1, free: 1, spots: nada },
+    poco: { name: 'Poço', w: 0.8, d: 0.8, h: 0.66, solid: 1, free: 1, spots: it => [[0, 1], [0, -1], [1, 0], [-1, 0]].map(([a, n]) => ({ use: 'tirar', a: a * (it.w / 2 + 0.4), n: n * (it.d / 2 + 0.4) })) },
+  });
+  // (what who uses them does, for whoever draws them: the quern and the well worked standing or kneeling over them)
+  Object.assign(In.USE_ST, { moer: 'low', tirar: 'low', parir: 'rest' });
+  // (and whose work it is, for the posts of int-postos.js: the household's — a mill's own rule says its miller)
+  for (const use of ['moer', 'tirar', 'parir']) In.postoUso(use, { papel: 'morador' });
 })(window.G);
