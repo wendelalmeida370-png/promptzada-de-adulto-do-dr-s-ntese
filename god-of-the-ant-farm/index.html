@@ -125,6 +125,10 @@
   <!-- ================= MODAL ================= -->
   <div id="modal-bg" class="hidden"><div id="modal" class="panel"></div></div>
 
+  <!-- the game's own files, thirty-five megabytes, in their order. They wait in here, where nobody reads them, for the few lines after them to call them. On its own the page calls them
+       at once, and its load waits for them, as ever. Inside another page (the owner plays it there), whoever holds the frame shows nothing before the load: so the load is the page's own,
+       with the first hall in it, and the game comes behind the picture (L-2319ba) -->
+  <template id="ab-jogo">
   <script src="js/util.js"></script>
   <script src="js/civs.js"></script>
   <script src="js/world.js"></script>
@@ -402,6 +406,7 @@
   <script src="js/sala-classico.js"></script>
   <script src="js/sala-classico-fora.js"></script>
   <script src="js/sala-classico-templo.js"></script>
+  <script src="js/sala-classico-corte.js"></script>
   <!-- 22: os canais do rosto — a palavra entre a animação (22c) e o corpo (22a); puro -->
   <script src="js/rosto.js"></script>
   <script src="js/bodymesh.js"></script>
@@ -522,5 +527,13 @@
   <!-- the tour of the palaces: the bar that steps from one to the next, the place one stands to see each room from, the film (D-1241) -->
   <script src="js/passeio.js"></script>
   <script src="js/medida.js"></script>
+  </template>
+  <script>
+    (function (L, dentro, pagina, jogo) {
+      function sobe() { if (pagina && jogo) dispatchEvent(new Event('jogo')); } // (js/main.js begins the game on this: the page and all its files are there)
+      function vem() { L.forEach(function (f, i) { var e = document.createElement('script'); e.src = f; e.async = false; if (i === L.length - 1) e.onload = e.onerror = function () { jogo = 1; sobe(); }; document.body.appendChild(e); }); }
+      addEventListener('load', function () { pagina = 1; if (dentro) setTimeout(vem, 250); else sobe(); }); if (!dentro) vem(); // (a breath: the hall is painted, and whoever holds the frame hears that the page is there, before three hundred files want the thread)
+    })([].map.call(document.getElementById('ab-jogo').content.querySelectorAll('script'), function (s) { return s.getAttribute('src'); }), window.parent !== window, 0, 0);
+  </script>
 </body>
 </html>

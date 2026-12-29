@@ -26,7 +26,7 @@
   const mol = v => (v.tipo === 'janela' ? MJ : MP);
   function molduras(S, K, q) { for (const k of LADOS) if (parede(S, k)) for (const v of K.vaos(k)) if (!(q && q.sem && q.sem(v))) K.moldura(k, v, { trim: 'batente', w: mol(v), sai: 0.07 }); }
   // (the free runs of a side between two heights, the frames of its openings out)
-  function livres(S, K, k, y0, y1) { const L = S.lados[k].len / 2; let out = [[-L, L]]; for (const v of K.vaos(k)) { const m = mol(v); if (v.y1 + m < y0 || (v.y0 > 0.1 ? v.y0 - m : 0) > y1) continue; out = out.flatMap(([a, b]) => [[a, Math.min(b, v.u0 - m)], [Math.max(a, v.u1 + m), b]]).filter(q => q[1] - q[0] > 0.02); } return out; }
+  function livres(S, K, k, y0, y1) { const L = S.lados[k].len / 2; let out = [[-L, L]]; for (const v of K.vaos(k)) { const m = K.larguraDe(k, v, mol(v)); if (v.y1 + m < y0 || (v.y0 > 0.1 ? v.y0 - m : 0) > y1) continue; out = out.flatMap(([a, b]) => [[a, Math.min(b, v.u0 - m)], [Math.max(a, v.u1 + m), b]]).filter(q => q[1] - q[0] > 0.02); } return out; }
   const topo = (S, K, tipo, ate) => { let t = 0; for (const k of LADOS) if (parede(S, k)) for (const v of K.vaos(k)) if ((v.tipo === 'janela') === (tipo === 'janela') && v.y1 + mol(v) < ate) t = Math.max(t, v.y1 + mol(v)); return t; };
 
   // ------------------------------ the stairs' wells ------------------------------
@@ -37,7 +37,7 @@
 
   // ------------------------------ the walls ------------------------------
   // (a dado of drafted marble under a red-leaved cap, to y; the plinth)
-  function lambri(S, K, y, cor) { K.linha('rodape', { y: 0, h: 0.2, perfil: 'rodape', sai: 0.06 }); for (const k of LADOS) if (parede(S, k)) K.parede(k, { de: 0.17, ate: y - 0.1, tile: 'muro', sai: 0.035, cor: cor || MARMORE });
+  function lambri(S, K, y, cor) { K.linha('rodape', { y: 0, h: 0.2, perfil: 'rodape', sai: 0.06 }); for (const k of LADOS) if (parede(S, k)) K.parede(k, { de: 0.17, ate: y - 0.01, tile: 'muro', sai: 0.035, cor: cor || MARMORE }); /* (up behind the cap: under a low window's frame the cap stops — L-2691d) */
     K.linha('moldura', { y: y - 0.13, h: 0.13, perfil: [[0, 0], [0.045, 0.005], [0.062, 0.025, 0.12], [0.062, 0.105, 0.92], [0.05, 0.125], [0, 0.13]] }); }
   // (a line of paint along a rectangle of a wall, w wide)
   const filete = (K, k, u0, u1, y0, y1, w, sai) => K.moldura(k, { tipo: 'janela', u0: u0 + w, u1: u1 - w, y0: y0 + w, y1: y1 - w }, { trim: 'ovos', w, perfil: sai || [[0.024, 0, 0.04], [0.034, w * 0.12, 0.1], [0.034, w * 0.88, 0.9], [0.024, w, 0.96]] });

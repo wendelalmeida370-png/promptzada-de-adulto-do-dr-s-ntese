@@ -13,6 +13,7 @@
 //   · K.arco(side, { u, y, raio, trim, ... }): an archivolt;
 //   · K.trave(a, b, [w, h], { trim | tile }): a beam at any slant;
 //   · K.grade(side, window, { cor, passo, faixa }): bars across a window;
+//   · K.cortina(side, window, { tile, cor, laco, sem }): the cloth of one;
 //   · S.telhado (null under a ceiling) and K.aguas({ tile, ... }),
 //     K.caibros({ passo, sec, ... }): the hall open to its rafters;
 //   · S.lanternas: the openings to the sky over the hearth (none: []),
@@ -44,6 +45,12 @@
     return (p.lanternas || []).filter(q => q.room === m.id).map(q => { const a = loc(q.r[0], q.r[1]), b = loc(q.r[2], q.r[3]); return { x0: Math.min(a[0], b[0]), z0: Math.min(a[1], b[1]), x1: Math.max(a[0], b[0]), z1: Math.max(a[1], b[1]), y: q.y - l.y, y1: q.y1 - l.y, yc: q.yc - l.y, aba: q.aba || 0 }; });
   };
 
+  // the wells of the stairs in a room, in its frame: the ones that come up through its floor, or (teto) go up through its ceiling: [[x0, z0, x1, z1, stair], …]
+  Sa.pocos = function (S, teto) {
+    const r = S.area, cx = (r[0] + r[2]) / 2, cz = (r[1] + r[3]) / 2, ez = [Math.sin(S.yaw), Math.cos(S.yaw)], ex = [ez[1], -ez[0]], loc = (x, z) => [(x - cx) * ex[0] + (z - cz) * ex[1], (x - cx) * ez[0] + (z - cz) * ez[1]], W = S.W / 2, D = S.D / 2;
+    return ((S.p && S.p.stairs) || []).filter(s => s.hole && (teto ? s.lv0 : s.lv1) === S.lv).map(s => { const a = loc(s.hole[0], s.hole[1]), b = loc(s.hole[2], s.hole[3]); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), s]; }).filter(q => q[0] < W - 0.05 && q[2] > 0.05 - W && q[1] < D - 0.05 && q[3] > 0.05 - D);
+  };
+
   Sa.MAIS.push(function (K, S, ob, f) {
     const { faz, malha, pinta, secao, cortes, lim, mix, linCor, pt, nor, lado } = f;
     const metros = (T, w, h) => (T.tile ? [T.tile.m[0], T.tile.m[1]] : T.mural ? [w, h] : [T.trim.len, T.trim.h]);
@@ -54,6 +61,21 @@
       if (!q || !q.m) return deitado(nome, q); if (!deitado(nome, Object.assign({}, q, { p: [0, 0, 0], ry: 0, k: 1 }))) return false;
       const I = ob.inst.get(nome + '|' + (q.corte === undefined ? 'trama' : q.corte) + '|' + (q.lod === undefined ? '' : q.lod) + (q.sombra === false ? '|s' : '')); I.list[I.list.length - 1].m = q.m; return true;
     };
+    // ---- the guard round the well of a stair that comes up through this floor, in the place of the house's posts and rails (build3d.js: B3.guardaDe — the
+    // same sides —; Sa.entra hides them, D-1095g). q: a function of its own — f(lances, poco), lances [{ a, b, n, segue }]: from a to b [x, z] at the well's edge, n
+    // out of it, segue when the next begins where this one ends —; or a low wall: { alto, grosso, tile, cor, faixa (a strip on its faces, at y), hFaixa,
+    // capa (the coping's tile), corCapa, hCapa, beira (how far the coping stands out) }
+    K.guarda = function (q) {
+      const l = S.p && S.p.levels.find(e => e.lv === S.lv), B3 = G.Build3D; if (!l || !B3 || !B3.guardaDe) return false; let n = 0; const r = S.area, ez = [Math.sin(S.yaw), Math.cos(S.yaw)], ex = [ez[1], -ez[0]], gira = (x, z) => [x * ex[0] + z * ex[1], x * ez[0] + z * ez[1]], loc = p => gira(p[0] - (r[0] + r[2]) / 2, p[1] - (r[1] + r[3]) / 2);
+      for (const poco of Sa.pocos(S)) { const L = B3.guardaDe(S.p, poco[4], l).map(([a, b, o]) => ({ a: loc(a), b: loc(b), n: gira(o[0], o[1]) })); if (!L.length) continue; for (const t of L) t.segue = L.some(e => e !== t && Math.hypot(e.a[0] - t.b[0], e.a[1] - t.b[1]) < 0.02);
+        if (typeof q === 'function') q(L, poco); else mureta(L, q || {}); (ob.guardas = ob.guardas || new Set()).add(poco[4].id); n++; }
+      return n > 0; };
+    function mureta(L, q) {
+      const g = q.grosso || 0.1, H = q.alto || 0.94, hc = q.hCapa === undefined ? 0.07 : q.hCapa, e = q.beira === undefined ? 0.022 : q.beira, O = 0.004;
+      for (const t of L) { const d = [t.b[0] - t.a[0], t.b[1] - t.a[1]].map(c => (Math.abs(c) < 0.01 ? 0 : Math.sign(c))), ao = Math.abs(d[0]) > 0.5, fim = t.segue ? g : 0; const p = [t.a, [t.b[0] + d[0] * fim, t.b[1] + d[1] * fim]].flatMap(c => [c, [c[0] + t.n[0] * g, c[1] + t.n[1] * g]]); const x0 = Math.min(...p.map(c => c[0])), x1 = Math.max(...p.map(c => c[0])), z0 = Math.min(...p.map(c => c[1])), z1 = Math.max(...p.map(c => c[1]));
+        const caixa = (y0, y1, s, o) => K.bloco([x0 - (ao ? 0 : s), y0, z0 - (ao ? s : 0), x1 + (ao ? 0 : s), y1, z1 + (ao ? s : 0)], Object.assign({ corte: 'trama', faces: 'xXzZ' }, o));
+        caixa(O, H - hc, 0, { tile: q.tile, cor: q.cor }); if (q.faixa) { const h = q.hFaixa || 0.15, y = q.y === undefined ? (H - hc - h) / 2 : q.y; caixa(y, y + h, 0.006, { trim: q.faixa, cor: q.corFaixa, faces: ao ? 'zZ' : 'xX' }); } if (hc) caixa(H - hc, H, e, { tile: q.capa || q.tile, cor: q.corCapa, faces: 'xXzZyY' }); }
+    }
     // (its matrix: standing at p, its front (+Z) toward z, its head (+Y) as near y as it goes, k times its size)
     K.posto = function (p, q) { q = q || {}; const z = un(q.z || [0, 0, 1]); let x = cruz(q.y || [0, 1, 0], z); if (Math.hypot(...x) < 1e-4) x = cruz([0, 0, 1], z); x = un(x); const y = cruz(z, x), k = q.k === undefined ? [1, 1, 1] : Array.isArray(q.k) ? q.k : [q.k, q.k, q.k];
       return [x[0] * k[0], x[1] * k[0], x[2] * k[0], 0, y[0] * k[1], y[1] * k[1], y[2] * k[1], 0, z[0] * k[2], z[1] * k[2], z[2] * k[2], 0, p[0], p[1], p[2], 1]; };
@@ -140,6 +162,19 @@
       const bar = (u0, u1, y0, y1, r, faces) => { const a = pt(F, u0, y0, -f - r), b = pt(F, u1, y1, -f + r), x = Math.abs(F.n[0]) > 0.5; K.bloco([Math.min(a[0], b[0]), y0, Math.min(a[2], b[2]), Math.max(a[0], b[0]), y1, Math.max(a[2], b[2])], { tile: q.tile || 'liso', cor: q.cor, corte: 'olho', faces: faces === 'alto' ? 'xXzZ' : x ? 'xXyY' : 'zZyY' }); };
       for (let i = 1; i < n; i++) { const u = v.u0 + L * i / n; bar(u - e, u + e, v.y0, v.y1, e, 'alto'); } for (let j = 1; j < m; j++) { const y = v.y0 + H * j / m; bar(v.u0, v.u1, y - e * 1.5, y + e * 1.5, e * 0.6); }
       (ob.grades = ob.grades || []).push({ lado: lf, vao: v, fundo: f, sec: e * 3 }); return true;
+    };
+    // ---- the cloth of a window somebody sleeps under (a window alone, never a door; whoever asks for it has the wool: S.tem('la')): a valance caught up in swags at the lintel and, on each
+    // side, a fall of the same, gathered in folds and tied back to the jamb — all of it inside the opening, whose middle half stays free to the light. q: tile and cor, the cloth; escala: how
+    // many times smaller its figure is than on a wall; ate: how low the falls come; laco: the strip of the tie; sem: the sides with no fall (-1, 1), where a flame stands (D-1095n)
+    K.cortina = function (f, v, q) {
+      const F = lado(f); q = Object.assign({ escala: 1.9, ate: 0.92 }, q); const T = pinta(q); if (!F || !v || v.tipo !== 'janela' || !T || !T.tile) return false;
+      const L = v.u1 - v.u0 - 0.03, y1 = v.y1 - 0.012, pe = Math.max(v.y0 + 0.02, q.ate), h = y1 - pe, uv = (l, y) => [l * q.escala / T.tile.m[0], y * q.escala / T.tile.m[1]], n = Math.max(2, Math.round(L / 0.5)), cai = a => Math.abs(Math.sin(Math.PI * n * a));
+      K.superficie({ tile: q.tile, cor: q.cor, nu: n * 12, nv: 7, dupla: true, f: (a, b) => pt(F, v.u0 + 0.015 + a * L, y1 - (0.17 + 0.17 * cai(a) ** 0.7) * (1 - b), -0.038 + 0.030 * Math.sin(Math.PI * (1 - b) * 0.8) * cai(a) + 0.005 * Math.sin((1 - b) * 17 + cai(a) * 3) * cai(a)), uv: (a, b) => uv(a * L * 1.15, b * 0.42) });
+      const no = pe + h * 0.27, w1 = Math.min(0.33, L * 0.22), w0 = w1 * 0.4, larga = y => w0 + (y > no ? (w1 - w0) * ((y - no) / (y1 - no)) ** 0.8 : w0 * 0.7 * ((no - y) / (no - pe)) ** 0.7);
+      if (h > 0.8) for (const d of [1, -1]) { if (q.sem && q.sem.includes(-d)) continue; const u0 = d > 0 ? v.u0 + 0.012 : v.u1 - 0.012, u = a => (d > 0 ? a : 1 - a); // (d: which way the fall comes out of its jamb)
+        K.superficie({ tile: q.tile, cor: q.cor, nu: 40, nv: 12, dupla: true, f: (a, b) => { const y = pe + b * h, w = larga(y); return pt(F, u0 + d * u(a) * w, y, -0.085 + (0.008 + 0.055 * w) * Math.sin(a * Math.PI * 11 + (y > no ? 0 : 0.5))); }, uv: (a, b) => uv(a * w1 * 1.9, b * h) });
+        if (q.laco) K.superficie({ trim: q.laco, nu: 6, nv: 1, f: (a, b) => pt(F, u0 + d * u(a) * w0 * 1.09, no - 0.022 + b * 0.044 + 0.03 * (1 - u(a)), -0.079 + 0.034 * Math.sin(Math.PI * a)), uv: (a, b) => { const t = pinta({ trim: q.laco }).trim; return [a * 0.142 / t.len, mix(t.v[0], t.v[1], 0.35 + b * 0.3)]; } }); }
+      (ob.cortinas = ob.cortinas || []).push({ lado: F.lado, vao: v }); return true;
     };
 
     // ---- the hall open to its rafters: the two slopes from the walls to the ridge, the walls' faces taken up to them over the eaves
