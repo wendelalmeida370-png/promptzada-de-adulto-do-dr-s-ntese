@@ -364,9 +364,10 @@
     if (!scene) return; const n = lampsOf(q); const ns = Math.min(n, (q && q.shadows ? q.lshadow | 0 : 0));
     // (the lights with their pictures first — three.js orders them so: the masks follow its order — and as many as the quality says,
     // always: a picture more or less makes every material again)
-    if (lamps.length !== n || lamps.filter(l => l.castShadow).length !== ns) { while (lamps.length) { const l = lamps.pop(); scene.remove(l); l.dispose(); } }
+    // (its side: at five hundred points a face, the shade of a chest a metre from the flame came out on the wall in steps as wide as a thumb: L-2691g)
+    const lm = (q && q.lshmap) || 512; if (lamps.length !== n || lamps.filter(l => l.castShadow && l.shadow.mapSize.x === lm).length !== ns) { while (lamps.length) { const l = lamps.pop(); scene.remove(l); l.dispose(); } }
     while (lamps.length < n) { const l = new THREE.PointLight(0xffa04a, 0, 16, LAMP.decay); l.userData = { key: '', cur: 0, want: 0, X: 0, Y: -1e4, Z: 0, sh: lamps.length < ns };
-      if (l.userData.sh) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.camera.near = 0.05; l.shadow.camera.far = 14; l.shadow.bias = -0.003; l.shadow.normalBias = 0.02; l.shadow.radius = 2; l.shadow.autoUpdate = false; l.shadow.needsUpdate = false;
+      if (l.userData.sh) { l.castShadow = true; l.shadow.mapSize.set(lm, lm); l.shadow.camera.near = 0.05; l.shadow.camera.far = 14; l.shadow.bias = -0.003; l.shadow.normalBias = 0.02; l.shadow.radius = 2; l.shadow.autoUpdate = false; l.shadow.needsUpdate = false;
         l.shadow.camera.layers.set(G.Luz3D ? G.Luz3D.LAYER : 6); }
       l.position.set(0, -1e4, 0); scene.add(l); lamps.push(l); }
   };

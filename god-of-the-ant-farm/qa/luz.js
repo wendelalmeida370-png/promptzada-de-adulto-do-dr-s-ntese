@@ -31,7 +31,8 @@
 //      palácios da vitrine, a sala do conselho de janelas pequenas ao menos meia vez mais clara sobre a mesa
 //  l15 a vista de cada chama (D-1197, L-2586): o que cada casa da planta vê de cada uma, com todas acesas — com as portas fechadas, nada nos
 //      cômodos que um vão aberto não liga ao dela; no próprio cômodo, inteira onde a reta até ela é livre; a porta aberta deixa-a passar, e só
-//      por ela; no salão alto, também acima do andar de cima, e a lamparina de cima nunca no salão atrás da parede; pura e de poucos milésimos
+//      por ela; no salão alto, também acima do andar de cima, e a lamparina de cima nunca no salão atrás da parede; pura e de poucos milésimos;
+//      e nenhum risco preto a prumo num canto (L-2691f: o quadrado da grade que a parede de fora só ocupa em parte lia o cômodo do outro lado)
 //  l16 as paredes devolvem a luz das chamas (L-2539): o quarto que tem uma, claro por igual pelo que elas gastam — até o teto do FOGO_SALA —, também
 //      na face virada para longe dela; nada no cômodo que nenhum vão aberto liga a uma; o céu e o seu rebate, os de antes
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
@@ -284,14 +285,16 @@ function juntas(p, janelas) {
 if (want('l15')) {
   // ---- l15: what each flame sees (D-1197, L-2586)
   M.pronto('vitrine'); const At = G.Atmos, a0 = [At.lit, At.fire, At.luzPeca]; At.lit = () => true; At.fire = () => 1; At.luzPeca = (b, k) => a0[2](b, k) || k;
-  let n = 0, fora = 0, dentro = 0, portas = 0, altos = 0, cima = 0; const bad = [], ts = [];
+  let n = 0, fora = 0, dentro = 0, portas = 0, altos = 0, cima = 0, cantos = 0; const bad = [], ts = [];
+  // (a black thread at a corner: along each wall of a room, two hands out of it, from the corner on — nothing of the flame, and two millimetres further more than a third of it)
+  const risco = (v, m, y) => { const [x0, z0, x1, z1] = m.r, e = 0.22, r = []; for (const [f, a, c] of [[q => [x0 + e, q], z0, z1], [q => [x1 - e, q], z0, z1], [q => [q, z0 + e], x0, x1], [q => [q, z1 - e], x0, x1]]) for (const [q0, d] of [[a, 1], [c, -1]]) { const ve = t => { const p = f(q0 + d * t); return L.viu(v, p[0], y, p[1]); }; cantos++; let u0 = ve(0.001); if (u0 === null) continue; for (let t = 0.003; t < 0.2; t += 0.002) { const u = ve(t); if (u === null) continue; if (u0 < 0.12 && u - u0 > 0.3) { r.push((t * 100).toFixed(1) + ' cm'); break; } u0 = u; } } return r; };
   try {
     const alvo = [...G.S.buildings.values()].filter(q => /palacio$|temple|taverna|casa_do_chefe/.test(q.type) && q.built).sort((a, c) => a.id - c.id);
     for (const b of alvo) { const p = Sp.planNow(b); if (!p || !p.ok || !p.grid) continue; const g = p.grid, cs = g.cs, tag = `${b.type}#${b.id}`, soma = JSON.stringify(p.walls).length + ':' + JSON.stringify(p.items).length;
       const { quarto, lados, raiz } = juntas(p), celula = (lv, x, z) => { const i = Math.floor(x / cs), j = Math.floor(z / cs); return !g.lv[lv] || i < 0 || j < 0 || i >= g.n || j >= g.n ? C.OUT : g.lv[lv][j * g.n + i]; };
       for (const s of L.sources(b, p)) { const t0 = performance.now(), v = L.vista(p, s, new Set()); ts.push(performance.now() - t0); if (!v) { bad.push(`${tag} ${s.id}: sem vista`); continue; } n++; const r1 = quarto(s.lv, s.x, s.z), l = p.levels.find(q => q.lv === s.lv); if (r1 < 0) continue; const meu = raiz(r1);
         if (L.vista(p, s, new Set()).d.some((q, i) => q !== v.d[i])) bad.push(`${tag} ${s.id}: duas vistas diferentes`);
-        for (const m of p.rooms) { if (m.lv !== s.lv) continue; const ele = raiz(m.id) === meu; let pior = 0, falta = 0, livres = 0;
+        for (const m of p.rooms) { if (m.lv !== s.lv) continue; const ele = raiz(m.id) === meu; let pior = 0, falta = 0, livres = 0; if (ele && !m.open) { const r = risco(v, m, l.y + 1.6); if (r.length) bad.push(`${tag} ${s.id}: risco preto no canto do ${m.fn} (${r.join(', ')})`); }
           for (let x = m.r[0] + 0.15; x < m.r[2] - 0.1; x += 0.5) for (let z = m.r[1] + 0.15; z < m.r[3] - 0.1; z += 0.5) { const q = L.viu(v, x, l.y + 1, z); if (!ele) { pior = Math.max(pior, q || 0); continue; } if (m.id !== r1 || Math.hypot(x - s.x, z - s.z) > 15) continue;
             // (a straight line with nothing solid within a cell of it)
             const reta = cellsOn(g, x, z, s.x, s.z); const pe = Math.min(3, reta.length); if (reta.slice(0, reta.length - pe).some(([i, j]) => { for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) { const k = celula(s.lv, (i + a + 0.5) * cs, (j + c + 0.5) * cs); if (k !== C.FLOOR && k !== C.LOW && k !== C.STAIR) return true; } return false; })) continue; livres++; if (!(q > 0.6)) falta++; }
@@ -305,7 +308,7 @@ if (want('l15')) {
       if (soma !== JSON.stringify(p.walls).length + ':' + JSON.stringify(p.items).length) bad.push(`${tag}: a planta mudou`); }
   } finally { [At.lit, At.fire, At.luzPeca] = a0; }
   const med = ts.slice().sort((a, c) => a - c)[ts.length >> 1] || 0;
-  ok('l15 a vista de cada chama: a do seu cômodo, nunca através da parede nem da porta fechada', n > 60 && fora > 100 && dentro > 1000 && portas > 5 && altos > 5 && cima > 5 && med < 12 && !bad.length, `${n} chamas (${med.toFixed(1)} ms cada): ${fora} cômodos fechados às escuras, ${dentro} lugares à vista, ${portas} portas abertas, ${altos} no alto de um salão, ${cima} de cima fora dele${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
+  ok('l15 a vista de cada chama: a do seu cômodo, nunca através da parede nem da porta fechada', n > 60 && fora > 100 && dentro > 1000 && portas > 5 && altos > 5 && cima > 5 && med < 12 && cantos > 1000 && !bad.length, `${n} chamas (${med.toFixed(1)} ms cada): ${fora} cômodos fechados às escuras, ${dentro} lugares à vista, ${portas} portas abertas, ${altos} no alto de um salão, ${cima} de cima fora dele, ${cantos} pontas de parede sem risco${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
 }
 
 if (want('l16')) {

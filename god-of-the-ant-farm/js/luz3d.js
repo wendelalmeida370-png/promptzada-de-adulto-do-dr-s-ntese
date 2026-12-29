@@ -41,6 +41,8 @@
   // shadows (one in the Alta, two in the Ultra: fixed by the quality, or every material is made again)
   G.Realm.qualAdd('shine', { baixa: 0, media: 0, alta: 1, ultra: 1 });
   G.Realm.qualAdd('lshadow', { baixa: 0, media: 0, alta: 1, ultra: 2 });
+  // (and lshmap, how many points a side that picture has: the edge of a horn's shadow on a wall was a staircase — L-2691g)
+  G.Realm.qualAdd('lshmap', { baixa: 512, media: 512, alta: 1024, ultra: 1024 });
   // the atlas: three slots of 64 × 32 × 64 voxels one after the other along Z (one sampler for all, D-700)
   const AX = 64, AY = 32, AZ = 64, SLOTS = 3;
   const AV = AY + 8; // (and, in the first picture, eight rows over the voxels': the sight of each of the scene's real lights, D-1197)
@@ -267,6 +269,11 @@
     for (let r = 1, R = Math.ceil(VR / cs); r <= R; r++) { for (let k = -r; k <= r; k++) { casa(ci + k, cj - r); casa(ci + k, cj + r); } for (let k = 1 - r; k < r; k++) { casa(ci - r, cj + k); casa(ci + r, cj + k); } }
     const up = porCima(p, l), ug = up && g.lv[up.lv], d = new Uint8Array(VN * VN);
     for (let j = k0; j <= k1; j++) for (let i = i0; i <= i1; i++) { const c = at(i, j), q = (j - k0) * VN + i - i0, v = V[q]; if (cego(c) || (c && !v)) continue; const u = ug ? ug[j * n + i] : K.VOID; d[q] = 1 + Math.round(Math.min(1, v) * 126) + (u === K.VOID || u === K.OUT ? 128 : 0); }
+    // (a cell of masonry whose middle is past the face of a wall, inside a room: its strip there is the room's, and sees what the room's own next cell does — left as
+    // masonry, the strip took the sight of the room beyond the wall, and a thread as black as ink ran down the corner: L-2691f)
+    for (const m of p.rooms) { if (m.lv !== s.lv) continue; const [x0, y0, x1, y1] = m.r, da = q => Math.floor(q / cs), beira = (i, j) => { if (i < i0 || j < k0 || i > i1 || j > k1 || at(i, j) !== 1) return; const x = (i + 0.5) * cs, z = (j + 0.5) * cs; if (x < x0 || x > x1 || z < y0 || z > y1) return;
+        const a = x - x0 < cs / 2 ? 1 : x1 - x < cs / 2 ? -1 : 0, c = z - y0 < cs / 2 ? 1 : y1 - z < cs / 2 ? -1 : 0; if (!a && !c) return; const u = i + a, w = j + c; if (u >= i0 && w >= k0 && u <= i1 && w <= k1 && !at(u, w)) d[(j - k0) * VN + i - i0] = d[(w - k0) * VN + u - i0]; };
+      for (let j = da(y0); j <= da(y1); j++) { beira(da(x0), j); beira(da(x1), j); } for (let i = da(x0) + 1; i < da(x1); i++) { beira(i, da(y0)); beira(i, da(y1)); } }
     const chao = p.levels.some(q => q.y < l.y - 0.5); // (the lowest storey's light goes down its steps and its pools)
     return { d, i0, k0, cs, lv: s.lv, y0: l.y - (chao ? 0.05 : 3), y1: up ? up.y - 0.02 : 1e4 };
   };
