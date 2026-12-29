@@ -26,6 +26,16 @@ ordem em que o dono pede os PDFs é a do que ele acha divertido de ler; a de faz
 | 37 a 40 | O comércio, a fé, o saber e o passado, a arte, o poder |
 | 41 e 42 | **O mundo grande** (quando o PC novo chegar) e **a montanha** de dias |
 
+## O mapa do jogo, a página do dono (pedido de 29/12/2026)
+
+«Eu queria ver o projeto todo. Onde a gente está, qual o caminho. Aí a gente vai sempre atualizando esse roadmap, conforme for avançando. É só para
+me manter atualizado, informado, para não ficar perdido. Acho que é importante para estruturar o projeto.»
+
+A página é um formigueiro cortado ao meio: as etapas do jogo em camadas de terra, do que já está no ar até o que ainda vem, com uma formiga por mão
+que trabalha agora. Mora em `roadmap/`; os fatos dela estão num arquivo só, `roadmap/dados.js`, e nada mais se escreve à mão. **A cada marco** — uma
+versão no ar, uma etapa ou uma parte que começa ou acaba, uma mão que entrega, uma ideia nova do dono — muda-se o `dados.js`, roda-se
+`node planos/roadmap/confere.js` (a página contra o `roteiro.md` e o `oficios.md`) e atualiza-se a página do dono. O passo a passo: `roadmap/LEIA.md`.
+
 ## A ordem do dono em vigor (28/12/2026)
 
 «Não é para economizar token, não é para diminuir o nível, não é para ficar medíocre. É só uma maneira otimizada e mais inteligente de não

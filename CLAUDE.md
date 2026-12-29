@@ -84,3 +84,4 @@ Três famílias inteiras de bugs foram eliminadas reconstruindo a base; código 
 
 - Desenvolva no branch indicado pela sessão; commit e push só depois do protocolo acima.
 - O dono acompanha o jogo pelo artefato publicado (claude.ai); atualize a página nos marcos, com as provas rápidas do que mudou (a regressão inteira, só quando ele pedir: D-666). A página leva a pasta `capa/` (as fotografias da abertura).
+- **O mapa do jogo** (`planos/roadmap/`) é a página do dono com o projeto inteiro à vista: ele pediu para não se perder (29/12/2026). A cada marco — uma versão no ar, uma etapa ou uma parte que começa ou acaba —, mude `dados.js`, rode `node god-of-the-ant-farm/planos/roadmap/confere.js` e atualize a página (o passo a passo: o `LEIA.md` de lá).
