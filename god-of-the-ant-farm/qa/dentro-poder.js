@@ -238,6 +238,18 @@ if (want('a28')) {
   S().time = t0; fresh(); ok('a28 a lamparina arde onde há alguém acordado, e no salão e nos caminhos enquanto a sede é guardada; ninguém põe a casa outra vez por uma luz', !bad.length, `${info.join('; ')}${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
 }
 
+// (who was truly beaten, by the world's own doors — L-2349i: a war of three with a peace apart, won; the people conquered whole, with no treaty; and the one who only stood on the losing side, whose peace nobody won)
+if (want('a29')) {
+  M.pronto('vitrine'); const bad = [], b = pals()[0], f = fac(b), O = pals().map(fac).filter(q => q && q.id !== f.id), [g, h, k] = O, L = () => { fresh(); return At.within(b).poder.vencidos; }, era = L().map(q => q.fid);
+  deus(() => { for (const q of [g, h, k]) { const r = G.Fac.rel(f.id, q.id); r.st = 'guerra'; } }); const s = S(); if (!s.wz) s.wz = { wars: [], n: 0 }; const lado = q => ({ pop0: 100, dead: 0, won: 0, lost: 0, taken: 0, lostSets: 0, deserted: 0 });
+  const w = { id: 990001, name: 'a Guerra dos Quatro', a: [f.id], b: [g.id, h.id, k.id], start: 1, end: 0, t0: s.clock - 100, side: { [f.id]: lado(), [g.id]: lado(), [h.id]: lado(), [k.id]: lado() }, sieges: [], battles: [], cause: { txt: 'a prova' }, events: [], treaty: null }; s.wz.wars.push(w);
+  const paz = (x, win) => deus(() => { G.Wars.onPeace(f, x, null, win); const r = G.Fac.rel(f.id, x.id); r.st = 'paz'; }); paz(g, f); if (w.end) bad.push('a guerra acabou com a primeira paz'); const v1 = L().map(q => q.fid); if (!v1.includes(g.id)) bad.push('a paz em separado que este povo venceu não deu estandarte');
+  paz(h, null); if (L().some(q => q.fid === h.id)) bad.push('um estandarte de uma paz sem vencedor'); paz(k, k); const v2 = L().map(q => q.fid); if (!w.end) bad.push('a guerra não acabou com a última paz'); if (v2.includes(k.id) || v2.includes(h.id)) bad.push('um estandarte de quem não foi vencido');
+  deus(() => G.Politics.extinct(h, f)); const v3 = L(); const q3 = v3.find(q => q.fid === h.id); if (!q3) bad.push('um povo conquistado inteiro não deu estandarte'); else if (q3.civ !== h.civ) bad.push(`o estandarte de ${h.name} sem o povo dele (${q3.civ})`);
+  if (!v3.every(q => q.civ && q.why)) bad.push('estandarte sem povo ou sem porquê'); const M_ = coisas(b).filter(t => t.k === 'mastro' && t.de !== 'luto'); if (!M_.length || M_.some(t => !t.civ)) bad.push(`${M_.length} mastro(s), algum sem o povo do vencido`); const x = limpo([b]); if (x.length) bad.push(x[0]);
+  ok('a29 quem foi mesmo vencido: a paz em separado, o povo conquistado inteiro; e não quem só estava do lado que perdeu', !bad.length, `${povo(b)}: ${era.length} antes, ${v1.length} com a paz em separado, ${v3.length} com a conquista; ${v3.map(q => q.why).join(' / ')}${bad.length ? ' — ' + bad.join('; ') : ''}`); M.pronto('vitrine');
+}
+
 if (want('a11')) {
   const bad = [], info = []; const L3 = G.Luz3D, t0 = S().time, vis0 = At.visita; At.visita = () => true; /* (every room asked for at once, as when the house is shown; the rooms one by one: a28) */ const FORA = { patio: 1, galeria: 1, corredor: 1, escada: 1, varanda: 1 };
   for (const b of pals()) { const c = povo(b), p = plan(b); let inn = [...S().villagers.values()].filter(v => v.inside === b.id), hosp = null; if (!inn.length) { hosp = livres()[0]; hosp.inside = b.id; inn = [hosp]; } const era = inn.map(v => v.sleeping); S().time = 0.95; const nomes = {}; let longe = 0;

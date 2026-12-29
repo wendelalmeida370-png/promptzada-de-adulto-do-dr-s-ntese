@@ -1013,11 +1013,11 @@
     // the rest of the war goes on if there are others still fighting (the record keeps every side)
     const still = (x, y) => G.Fac.atWar(x, y) && !((x === from.id && y === to.id) || (x === to.id && y === from.id));
     const ends = !w.a.some(x => w.b.some(y => still(x, y)));
-    if (!ends) (w.peaces || (w.peaces = [])).push({ a: from.id, b: to.id, d: S.day, name: tname });
+    if (!ends) (w.peaces || (w.peaces = [])).push({ a: from.id, b: to.id, d: S.day, name: tname, winner: winner ? winner.id : 0 });
     const total = Object.values(w.side).reduce((s, q) => s + q.dead, 0);
     if (ends) {
       w.end = S.day; w.t1 = S.clock;
-      w.treaty = { name: tname, d: S.day, terms: lines, winner: winner ? winner.id : 0 };
+      w.treaty = { name: tname, d: S.day, terms: lines, winner: winner ? winner.id : 0, loser: winner ? (winner.id === from.id ? to.id : from.id) : 0 };
       w.dead = total;
       const days = Math.max(1, Math.round((w.t1 - w.t0) / DAY()));
       const res = winner ? `vitória de ${winner.name}` : 'ninguém venceu';

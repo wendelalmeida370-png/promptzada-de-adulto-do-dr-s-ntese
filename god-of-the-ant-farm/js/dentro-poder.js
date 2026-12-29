@@ -91,11 +91,17 @@
     return (C0 = { sedes, quarteis, g, hortas });
   }
   P.conta = conta; At.drops.push(() => { C0 = null; cS = null; });
-  // (the wars a people truly won: the treaty says who — G.S.wz —, and the peoples it beat, the last ones first)
+  // (the peoples a people truly beat, the last ones first: who signed the treaty it won, or the peace apart it won while the war went on — G.S.wz —, and who it conquered whole, which signs nothing: G.Politics.extinct.
+  // A war of an old save says only who won: all the other side, as before. Each with its civilization, whose emblem its banner bears — L-2349i)
+  P.batidos = function (fid) {
+    const out = [], poe = (x, d, w) => { if (x && x !== fid) out.push({ x, d, w }); };
+    for (const w of (G.S.wz && G.S.wz.wars) || NONE) { const t = w.end && w.treaty; if (t && t.winner === fid) for (const x of t.loser ? [t.loser] : w.a.includes(fid) ? w.b : w.a) poe(x, w.end, w); for (const q of w.peaces || NONE) if (q.winner === fid) poe(q.a === fid ? q.b : q.a, q.d, w); }
+    for (const f of G.S.factions.values()) if (!f.alive && f.conq === fid) poe(f.id, f.died || 0, null);
+    return out.sort((a, z) => z.d - a.d || a.x - z.x);
+  };
   function vencidos(fid) {
-    const L = G.S.wz && G.S.wz.wars; if (!L) return NONE; const out = [], ja = new Set();
-    for (let i = L.length - 1; i >= 0 && out.length < 4; i--) { const w = L[i]; if (!w.end || !w.treaty || w.treaty.winner !== fid) continue; const lado = w.a.includes(fid) ? w.b : w.a;
-      for (const x of lado) { if (x === fid || ja.has(x) || out.length >= 4) continue; const f = G.Fac.get(x); if (!f) continue; ja.add(x); out.push(fz({ fid: x, cor: G.Fac.hex(x), why: `o estandarte de ${f.name}, tomado n${w.name.replace(/^a /i, 'a ')} (vencida no dia ${w.end})` })); } }
+    const out = [], ja = new Set(); for (const q of P.batidos(fid)) { const f = G.Fac.get(q.x); if (!f || ja.has(q.x) || out.length >= 4) continue; ja.add(q.x);
+      out.push(fz({ fid: q.x, civ: f.civ || '', cor: G.Fac.hex(q.x), why: `o estandarte de ${f.name}, ${q.w ? `tomado n${q.w.name.replace(/^a /i, 'a ')} (vencida no dia ${q.d})` : `que este povo conquistou inteiro no dia ${q.d}`}` })); }
     return fz(out);
   }
   const banquetes = []; P.banquete = fn => { banquetes.push(fn); return () => { const i = banquetes.indexOf(fn); if (i >= 0) banquetes.splice(i, 1); }; };

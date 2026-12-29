@@ -679,7 +679,7 @@
   P.extinct = function (f, by) {
     const S = G.S; if (!f.alive) return;
     P.endReign(f, 'queda');
-    f.alive = false; f.died = S.day; f.diedT = S.clock; f.fate = by ? 'conquistad' + G.Fac.oa(f) + ' por ' + by.name : 'desapareceu';
+    f.alive = false; f.died = S.day; f.diedT = S.clock; f.conq = by ? by.id : 0; /* (who conquered it, kept: the banner in the victor's hall — L-2349i) */ f.fate = by ? 'conquistad' + G.Fac.oa(f) + ' por ' + by.name : 'desapareceu';
     for (const o of S.factions.values()) { const r = o.rel[f.id]; if (r) { r.st = 'paz'; r.envoy = 0; } }
     G.War && G.War.onExtinct(f);
     // (its armies, fleets and expeditions end with it at once, as its bands do — not at their next look: L-733)
