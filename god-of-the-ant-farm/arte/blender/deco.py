@@ -28,6 +28,7 @@ import deco_coisas as C
 import deco_comida as C2  # (its colours of each point hook the shapes: imported before any is made)
 import deco_festa as C3   # (the fourth wave's: the feast, the door, the games — T7)
 import deco_poder as C5   # (the seats of power: the treasury, the study, the rooms — the front A3, D-1100)
+import deco_casa as C6   # (the houses of the people: the signs of the trades, the strings, what is a child's — the front B5, D-1546)
 import deco_luz as C4     # (the light of each people — the interiors 3, the front L, D-1012)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -45,7 +46,7 @@ PARTS = ['louca', 'barro', 'tampa', 'madeira', 'madeira2', 'pano', 'pano2', 'cor
          'chifre', 'brasa',
          # (the seats of power — the front A3, D-1102: the coin, a metal, a people's cloth, a page, painted by the game; and what is of its own colours)
          'moeda', 'metal', 'tinto', 'papel', 'x-cor']
-BIG = {'tapete', 'tapecaria', 'caldeirao', 'lenha', 'guirlanda-flores', 'guirlanda-horta', 'bandeirolas', 'pano-festa', 'porta-caida', 'cartas', 'monte'} | {'estandarte-' + c for c in ('classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca')} | C5.GRANDES
+BIG = {'tapete', 'tapecaria', 'caldeirao', 'lenha', 'guirlanda-flores', 'guirlanda-horta', 'bandeirolas', 'pano-festa', 'porta-caida', 'cartas', 'monte'} | {'estandarte-' + c for c in ('classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca')} | C5.GRANDES | C6.GRANDES
 BUDGET = {'coisa': 700, 'grande': 1400, 'prato': 1600, 'meio': 0.7, 'meioMin': 200, 'arquivo': 3.5, 'indice': 0.1, 'todos': 64}
 SERVED = ('comida-', 'bebida-')  # (the dishes and the drinks: named as they are, their budget a dish's)
 # (kind, w, d, h, the builder, how it rests)
@@ -117,6 +118,7 @@ TABLE = [
     ('cartas', 0.3, 0.26, 0.02, C3.cartas, 'base'), ('monte', 0.09, 0.1, 0.035, C3.monte, 'base'),
 ]
 TABLE += C5.TABLE  # (the seats of power — the treasury, the study, the guards, the hall, the rooms: D-1100)
+TABLE += C6.TABLE  # (the houses of the people: D-1546)
 # (the colours of the sheet's pictures — near what the game paints: js/dentro3d.js; linear, for Cycles)
 DCOR = {'louca': (0.46, 0.18, 0.08), 'barro': (0.46, 0.18, 0.08), 'tampa': (0.30, 0.20, 0.12), 'madeira': (0.30, 0.17, 0.085), 'madeira2': (0.17, 0.095, 0.05),
         'pano': (0.62, 0.56, 0.45), 'pano2': (0.42, 0.14, 0.10), 'corda': (0.40, 0.30, 0.16), 'palha': (0.52, 0.40, 0.18), 'saco': (0.42, 0.34, 0.22),
