@@ -204,8 +204,8 @@ ${[['gpNr', 0.45], ['gpNg', 0.7], ['gpNb', 0.9], ['gpNm', 0.6]].filter(q => tem(
   function pulsos(L, dura, f) { return t => { let x = 0; for (const e of L) for (const v of [-dura, 0, dura]) { const a = t - e[0] - v; if (a > -2 && a < 6) x += f(a, ...e.slice(1)); } return x; }; }
   const D3 = (e, n, d) => (e[n] === undefined ? d : e[n]);
 
-  function partitura(q) {
-    const P = GP.cena || PADRAO, dura = P.dura, E = P.linhas.filter(e => e[0] === q).map(e => e.slice(1)).sort((a, b) => a[0] - b[0]), de = n => E.filter(e => e[1] === n), R = (GP.cena && GP.cena.repouso && GP.cena.repouso[q]) || {}, M = { dura, R, olha: de('olha').map(e => ({ t: e[0], alvo: e[2], pressa: D3(e, 3, 1) })) };
+  function partitura(q, D) { // (D: the quiet between two times of the scene, cena.js, descanso)
+    const P = GP.cena || PADRAO, dura = P.dura, E = (D ? P.descanso : P.linhas).filter(e => e[0] === q).map(e => e.slice(1)).sort((a, b) => a[0] - b[0]), de = n => E.filter(e => e[1] === n), R = (GP.cena && GP.cena.repouso && GP.cena.repouso[q]) || {}, M = { dura, R, olha: de('olha').map(e => ({ t: e[0], alvo: e[2], pressa: D3(e, 3, 1) })) };
     if (!M.olha.length) M.olha.push({ t: 0, alvo: 'fogo', pressa: 1 });
     // the smile: the eyes a quarter of a second before the mouth, one corner two frames before the other; it leaves the mouth first and the eyes last
     const S = { olhos: [], forte: [], fraco: [] }; let ant = R.sorriso || 0; for (const e of de('sorri')) { const v = e[2], d = D3(e, 3, 1.1), sobe = v > ant; S.olhos.push([e[0] + (sobe ? 0 : 0.7), v * D3(e, 4, 1), sobe ? d * 0.75 : d * 1.6]); S.forte.push([e[0] + (sobe ? 0.25 : 0), v, d]); S.fraco.push([e[0] + (sobe ? 0.335 : 0.05), v * 0.86, d * 1.05]); ant = v; }
@@ -220,8 +220,8 @@ ${[['gpNr', 0.45], ['gpNg', 0.7], ['gpNb', 0.9], ['gpNm', 0.6]].filter(q => tem(
   }
 
   // everything a person's life is made of, found once and kept in c.memoria: the tracks; each look with who gives it, and the little leaps on what it rests on; the blinks
-  function memoria(c) {
-    if (c.memoria) return c.memoria; const q = c.quem, M = c.memoria = partitura(q), ele = M.dela = c.quemOutro ? null : partitura(QUEM[q].outro), dura = M.dura;
+  function memoria(c, D) {
+    const G = c.memoria || (c.memoria = {}); if (G[D ? 1 : 0]) return G[D ? 1 : 0]; const q = c.quem, M = G[D ? 1 : 0] = partitura(q, D), ele = M.dela = c.quemOutro ? null : partitura(QUEM[q].outro, D), dura = M.dura;
     for (const [K, w] of [[M, q], [ele, QUEM[q].outro]]) if (K) {
       let n = 0; const N = K.olha.length; K.olha.forEach((l, i) => { l.ate = i + 1 < N ? K.olha[i + 1].t : K.olha[0].t + dura; let y = 0, p = 0; for (let k = 0; k < 3; k++) { const r = reparte(y, p), H = [r.pescoco + r.ombros, r.alto, 0]; [y, p] = graus(menos(alvoDe(c, w, l.alvo, H, [w === 'pai' ? -VIRADO : VIRADO, 0, 0]), olhoDe(H))); } l.y = y; l.p = p; Object.assign(l, reparte(y, p)); });
       K.olha.forEach((l, i) => { const a = K.olha[(i + N - 1) % N]; l.salto = Math.abs(l.pescoco + l.ombros - a.pescoco - a.ombros); l.dura = Math.min(0.74, 0.46 + 0.0042 * l.salto) * l.pressa;
@@ -252,7 +252,8 @@ ${[['gpNr', 0.45], ['gpNg', 0.7], ['gpNb', 0.9], ['gpNm', 0.6]].filter(q => tem(
 
   const curvaPisca = (t, k) => k * (t < 0 ? 0 : t < 0.10 ? sst(0, 1, t / 0.10) : t < 0.14 ? 1 : t < 0.33 ? 1 - min(Math.pow((t - 0.14) / 0.19, 0.8)) : 0);
   GP.vive = function (c, t) {
-    const q = c.quem, M = memoria(c), B = tronco(M, q, t); let r = null; const tudo = () => r || (r = rosto(c, M, B));
+    const q = c.quem, vez = GP.descansa ? Math.floor(t / GP.cena.dura) : -1, M = memoria(c, vez > 0), B = tronco(M, q, t); if (vez === 0 || vez === 1) B.antes = memoria(c, !vez); // (GP.descansa, the game's scene says it: from the end of the score on it is the quiet, and another as long, and another)
+    let r = null; const tudo = () => r || (r = rosto(c, M, B));
     // (the head and the shoulders at once; the rest only if somebody asks)
     return new Proxy(B, { get: (o, n) => (n === 'cabeca' || n === 'ombros' || n === 'respira' || n === 'peso' ? o[n] : tudo()[n]), has: (o, n) => n in tudo(), ownKeys: () => Reflect.ownKeys(tudo()), getOwnPropertyDescriptor: (o, n) => ({ value: tudo()[n], enumerable: true, configurable: true }) });
   };
@@ -263,8 +264,16 @@ ${[['gpNr', 0.45], ['gpNg', 0.7], ['gpNb', 0.9], ['gpNm', 0.6]].filter(q => tem(
     const quer = (L, x) => { const d = graus(desgira(menos(alvoDe(c, q, L.alvo, B.cabeca, Bo && Bo.cabeca, Bo && Bo.peso), eu), B.cabeca)); let j = L.saltos.length - 1; while (j > 0 && L.saltos[j][0] > x) j--; const s = L.saltos[j], a = L.saltos[Math.max(0, j - 1)], w = sst(0, 0.032, x - s[0]); return [d[0] + mix(a[1], s[1], w), d[1] + mix(a[2], s[2], w), d[2]]; };
     const teto = l.salto > 12 ? mix(22, 16, sst(0.10, 0.30, u)) : 16, A = quer(l, u), Z = u < 0.12 && N > 1 ? quer(ant, 99) : A, w = sst(0, Math.min(0.075, 0.03 + 0.0014 * l.salto), u), y = mix(macio(Z[0], 16), macio(A[0], teto), w), p = mix(Z[1], A[1], w); v.olhar = [y, Math.max(-30, Math.min(20, p))]; v.olha_a = mix(Z[2], A[2], w); v.converge = Math.atan(0.031 / v.olha_a) / rad;
     v.pisca = 0; for (const e of M.pisca) for (const d of [0, dura]) v.pisca = Math.max(v.pisca, curvaPisca(t + d - e.t, e.k));
-    const piso = M.R.sorriso || 0, f = piso + (1 - piso) * M.forte(t), z = piso + (1 - piso) * M.fraco(t), esq = q === 'filha'; v.sorriso = Math.max(f, z, 1e-4); v.lados = esq ? [f / v.sorriso, z / v.sorriso] : [z / v.sorriso, f / v.sorriso]; v.olhos = 1 - (1 - M.olhos(t)) * (1 - (M.R.olhos || 0)); v.testa = M.testa(t) + 1.05 * M.reconhece(t); v.dentro = M.dentro(t) + 0.5 * M.reconhece(t); v.mole = M.mole(t);
+    const S = B.antes && t < 2.8 ? B.antes : M, piso = M.R.sorriso || 0, f = piso + (1 - piso) * S.forte(t), z = piso + (1 - piso) * S.fraco(t), esq = q === 'filha'; v.sorriso = Math.max(f, z, 1e-4); v.lados = esq ? [f / v.sorriso, z / v.sorriso] : [z / v.sorriso, f / v.sorriso]; v.olhos = 1 - (1 - S.olhos(t)) * (1 - (M.R.olhos || 0)); /* (the last of a smile leaves the eyes after the sixteenth second: in the quiet that comes after, and not in a scene that begins) */ v.testa = M.testa(t) + 1.05 * M.reconhece(t); v.dentro = M.dentro(t) + 0.5 * M.reconhece(t); v.mole = M.mole(t);
     v.narinas = M.narinas(t); v.engole = M.engole(t); v.rubor = M.rubor(t); v.polegar = M.polegar(t); v.caneca = M.caneca(t); v.dedos = v.caneca / 6; return v;
+  }
+
+  // WHO COMES NEAR IS SEEN. c.visita, which the game's scene gives (js/gente-cena.js; on the stage nobody does) = { olhos, cabeca, cara: 0 to 1, t: seconds }: the eyes go to who looks (c.olho), the head after them and never all the way, the face is that of
+  // `visto`; the breath, the blinks, the weight and the smile of that second stay the score's
+  function recebe(c, v) {
+    const k = c.visita, s = QUEM[c.quem].s, R = (GP.cena && GP.cena.repouso && GP.cena.repouso[c.quem]) || {}, V = R.visto || {}, p = c.olho.clone().applyMatrix4(c.grupo.matrixWorld.clone().invert()), T = [p.x, p.y, p.z], H0 = v.cabeca, [y, a] = graus(menos(T, olhoDe(H0, v.peso))), r = reparte(y, a, 9), H = [r.pescoco + r.ombros, r.alto, H0[2] * 0.6].map((x, i) => mix(H0[i], x, k.cabeca));
+    const d = graus(desgira(menos(T, olhoDe(H, v.peso)), H)), n = Math.floor(k.t / 0.85), anda = i => (h(n, s + i) - 0.5) * 1.5, y0 = v.olhar[0] + H0[0] - H[0], p0 = v.olhar[1] + H0[1] - H[1]; // (while the head turns the eyes stay where they were; and on a face they go from one eye to the other)
+    v.cabeca = H; v.olhar = [macio(mix(y0, d[0] + anda(40), k.olhos), 20), Math.max(-30, Math.min(20, mix(p0, d[1] + anda(41), k.olhos)))]; v.olha_a = mix(v.olha_a, d[2], k.olhos); v.converge = Math.atan(0.031 / v.olha_a) / rad; for (const m of ['dentro', 'testa', 'olhos', 'mole']) if (V[m] !== undefined) v[m] = (v[m] || 0) + (V[m] - (R[m] || 0)) * k.cara;
   }
 
   // a pose asked for with the photograph («vida=» of the foto.js): the same laws, with some of the numbers held
@@ -284,7 +293,7 @@ ${[['gpNr', 0.45], ['gpNg', 0.7], ['gpNb', 0.9], ['gpNm', 0.6]].filter(q => tem(
     ordem: 90,
     faz(c) { c.memoria = null; return GP.semPescoco ? null : corpo(c); },
     cada(c) {
-      const e = GP.partes.ensaio; c.vida = e && e.pose ? { pisca: 0, olhar: [0, 0], converge: 0, sorriso: 0, testa: 0, respira: 0, cabeca: [0, 0, 0], ...e.pose(c) } : GP.pose ? posa(c, GP.pose) : { ...GP.vive(c, c.t || 0) }; const v = c.vida, d = c.pac('pele:' + c.quem); v.palpebra = d && d.palpebra;
+      const e = GP.partes.ensaio; c.vida = e && e.pose ? { pisca: 0, olhar: [0, 0], converge: 0, sorriso: 0, testa: 0, respira: 0, cabeca: [0, 0, 0], ...e.pose(c) } : GP.pose ? posa(c, GP.pose) : { ...GP.vive(c, c.t || 0) }; const v = c.vida, d = c.pac('pele:' + c.quem); if (c.visita && c.olho) recebe(c, v); v.palpebra = d && d.palpebra;
       const y = v.cabeca[0] - (v.ombros || 0) / rad; v.cordas = [sst(8, 58, -y), sst(8, 58, y)]; if (c.move) c.move(v);   // (the cord on the side the face leaves)
       // (and every mesh that has the forms wears them now: whoever reads the lids in this same picture — the tear, the shade of the lashes — finds them where they are)
       c.grupo.traverse(o => { if (o.isMesh && o.geometry.morphAttributes.position) GP.vidaDaPele(o, v); }); },

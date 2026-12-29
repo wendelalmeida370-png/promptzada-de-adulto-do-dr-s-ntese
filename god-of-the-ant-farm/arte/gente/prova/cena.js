@@ -1,7 +1,7 @@
 // cena: o pai e a filha ao pé do fogo, dezasseis segundos que se fecham sobre si mesmos. É uma partitura: lê-se de cima para baixo e muda-se aqui; quem a toca é o vida.js (as leis do olhar, do sorriso e do fôlego são dele).
 //   Uma linha é [quem, quando (segundos), o quê, quanto, em quanto tempo (segundos), …]. O segundo zero vem depois do dezasseis: o que uma linha deixou fica até à linha seguinte da mesma coisa, dando a volta.
 //     olha       para onde: 'fogo', 'outro', 'caneca' ou [graus para a esquerda dela, graus para cima]; o número a seguir é a pressa: 1 como quem quer ver, 1,3 devagar, 1,6 sem querer
-//     sorri      0 a 1 (uma ternura é 0,4; nunca mais de meio); depois do tempo, quanto os olhos sorriem por cada pouco da boca (1). Os olhos vêm um quarto de segundo antes e ficam depois
+//     sorri      0 a 1 (uma ternura é um quarto: dali para cima o canto da boca salta, e lê-se troça); depois do tempo, quanto os olhos sorriem por cada pouco da boca (1). Os olhos vêm um quarto de segundo antes e ficam depois
 //     dentro     0 a 1, as pontas de dentro das sobrancelhas: bondade            mole      0 a 1, a pálpebra de cima que amolece (menos que 0: mais acordada)
 //     testa      0 a 1, a sobrancelha inteira mais alta: quem recebe, em vez de quem julga
 //     reconhece  1: a sobrancelha sobe e desce num quinto de segundo, e o queixo com ela        acena     graus: um sim pequeno, e o eco dele
@@ -33,18 +33,18 @@
       ['filha', 3.18, 'pisca', 1],
       ['filha', 3.24, 'olha', 'outro', 1.15],
       ['pai', 3.75, 'pisca', 1],
-      ['filha', 4.20, 'sorri', 0.18, 1.3, 2],
+      ['filha', 4.20, 'sorri', 0.13, 1.3, 2.6],
       // he feels it: his eyes come off the fire toward her side, and he is in no hurry to turn
       ['pai', 4.75, 'olha', [24, -12], 1.6],
       ['pai', 5.42, 'pisca', 1],
       ['pai', 5.50, 'olha', 'outro', 1.3],
       ['pai', 6.10, 'caneca', 0, 1.6],
-      ['filha', 6.15, 'sorri', 0.46, 1.1],
+      ['filha', 6.15, 'sorri', 0.27, 1.1, 1.9],
       ['filha', 6.20, 'queixo', -1.6, 1.0],
       // there she is. The brow of one who knows her, and half of her smile
       ['pai', 6.55, 'reconhece', 0.65],
       ['filha', 6.95, 'pisca', 1],
-      ['pai', 6.70, 'sorri', 0.45, 1.3, 1.1],
+      ['pai', 6.70, 'sorri', 0.25, 1.3, 2],
       ['pai', 6.80, 'testa', 0.50, 1.0],
       ['pai', 7.10, 'dentro', 0.32, 1.4],
       ['pai', 7.10, 'mole', 0.35, 1.3],
@@ -67,12 +67,12 @@
       ['pai', 12.30, 'olha', 'fogo', 1.45],
       ['pai', 12.35, 'testa', 0.34, 1.8],
       ['pai', 12.45, 'mole', 0, 1.6],
-      ['pai', 12.50, 'sorri', 0.15, 1.6, 1.8],
+      ['pai', 12.50, 'sorri', 0.10, 1.6, 2.6],
       ['pai', 12.70, 'dentro', 0, 2],
       // she stays on him a moment more, and goes last
       ['filha', 12.60, 'tomba', 0, 1.9],
       ['filha', 12.90, 'mole', -0.3, 1.4],
-      ['filha', 13.10, 'sorri', 0.18, 1.7, 1.7],
+      ['filha', 13.10, 'sorri', 0.13, 1.7, 2.3],
       ['filha', 13.32, 'pisca', 1],
       ['filha', 13.40, 'olha', 'fogo', 1.25],
       ['filha', 13.60, 'queixo', 0, 1.2],
@@ -82,6 +82,31 @@
       ['pai', 14.60, 'pisca', 1],
       ['filha', 14.90, 'sorri', 0, 2.2],
       ['filha', 15.30, 'pisca', 1],
+    ],
+    // between one time and the next, as long as the scene and with the same breath: the two by the fire, and nothing happens. (The game's scene plays it, js/gente-cena.js; the stage does not)
+    descanso: [
+      ['pai', 0, 'olha', 'fogo', 1.4],
+      ['pai', 2.30, 'pisca', 1],
+      ['pai', 4.40, 'caneca', 5, 1.8],
+      ['pai', 5.60, 'peso', 3, 1.9],
+      ['pai', 6.70, 'pisca', 1],
+      ['pai', 8.60, 'olha', [7, -11], 1.6],
+      ['pai', 9.90, 'caneca', 0, 1.9],
+      ['pai', 10.80, 'pisca', 1],
+      ['pai', 11.00, 'olha', 'fogo', 1.5],
+      ['pai', 11.90, 'engole'],
+      ['pai', 12.20, 'peso', 0, 1.8],
+      ['pai', 14.70, 'pisca', 1],
+      ['filha', 0, 'olha', 'fogo', 1.4],
+      ['filha', 1.30, 'pisca', 1],
+      ['filha', 3.30, 'peso', -3, 1.8],
+      ['filha', 5.10, 'pisca', 1],
+      ['filha', 6.30, 'olha', [-8, -10], 1.5],
+      ['filha', 8.90, 'olha', 'fogo', 1.4],
+      ['filha', 9.40, 'pisca', 1],
+      ['filha', 10.20, 'polegar', 6, 2.4],
+      ['filha', 12.40, 'peso', 0, 1.9],
+      ['filha', 13.40, 'pisca', 1],
     ],
     // the second of each portrait
     fotos: { fogo: 0.30, caneca: 1.75, ela_olha: 5.15, chega: 7.20, encontro: 7.95, ternura: 9.10, sim: 9.75, guarda: 11.60, ela_fica: 13.10, volta: 14.90 },

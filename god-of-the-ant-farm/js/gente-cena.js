@@ -162,13 +162,25 @@
   // (the lamps come up in a few frames, the eye gets used to the place: then the light round them is looked at, once for the place; and the first pictures, that make every programme, are painted behind the curtain)
   async function acostuma(eu, vivo) {
     diz(eu, eu.onde === 'salao' ? 'Acendendo o fogo' : 'Olhando o céu'); const r = R3(), GP = eu.GP; eu.fase = 'luz'; for (let k = 0; k < 8; k++) { r.folga = FOLGA; primeiroOlhar(eu); mundo(eu, 0.033, true); if (k === 3) { await quadro(); vivo(); } }
-    vive(eu, 0); GP.raiz.visible = true; luz(eu); andou(eu, 'luz', 0.4); await quadro(); vivo(); tateia(eu); eu.olho.g = eu.olho.ag = LUGARES[eu.onde].de * RAD; eu.olho.d = eu.olho.dl = eu.olho.ad = cabe(); eu.olho.f = eu.olho.af = eu.olho.e = eu.olho.ae = eu.olho.vg = 0; eu.parado = 0;
+    vive(eu, 0); GP.raiz.visible = true; luz(eu); andou(eu, 'luz', 0.4); await quadro(); vivo(); tateia(eu); eu.olho.g = eu.olho.ag = LUGARES[eu.onde].de * RAD; eu.olho.d = eu.olho.dl = eu.olho.ad = cabe(); eu.olho.f = eu.olho.af = eu.olho.e = eu.olho.ae = eu.olho.vg = 0; eu.parado = 0; eu.s = 0; eu.visitas = null;
     for (let k = 0; k < 2; k++) { const a = eu.antes; eu.antes = a && k > 0; try { desenha(eu, 0.02); } finally { eu.antes = a; } andou(eu, 'luz', 0.7 + 0.3 * k); await quadro(); vivo(); } if (eu.antes) eu.vestidos = eu.onde; // (whoever is before the eye, the new ones are made ready too: «Agora» answers at once)
   }
-  // THE LIFE is the parts' own: each is asked with the second (c.t) and with the eye that looks at them. The scene's length is its own (cena.js, dura); without one it is the twenty seconds of vida.js
+  // THE LIFE is the parts' own: each is asked with the second (c.t), with the eye that looks at them, and with how much each has seen it
   function vive(eu, dt) {
-    const GP = eu.GP, T = R3().three(), P = eu.posa; eu.t += dt; const dura = (GP.cena && GP.cena.dura) || 20, t = P && P.t !== undefined ? P.t : eu.t % dura, olho = eu.ve ? new T.Vector3(...eu.ve.e) : null; GP.pose = (P && P.vida) || '';
-    for (const q of Object.values(GP.grupos)) { q.t = t; q.olho = olho; } GP.U.gpT.value = P && P.t !== undefined ? P.t : eu.t; for (const d of Object.values(GP.partes)) if (d.cada) for (const q of Object.values(GP.grupos)) d.cada(q);
+    const GP = eu.GP, T = R3().three(), P = eu.posa; eu.t += dt; const t = P && P.t !== undefined ? P.t : relogio(eu, dt), olho = eu.ve ? new T.Vector3(...eu.ve.e) : null; GP.pose = (P && P.vida) || ''; GP.descansa = true;
+    for (const n in GP.grupos) { const q = GP.grupos[n]; q.t = t; q.olho = olho; q.visita = visita(eu, n, q, dt); } GP.U.gpT.value = P && P.t !== undefined ? P.t : eu.t; for (const d of Object.values(GP.partes)) if (d.cada) for (const q of Object.values(GP.grupos)) d.cada(q);
+  }
+  // THE SCENE'S CLOCK: its sixteen seconds run from the moment one arrives. Then the two rest by the fire for as long (cena.js, descanso), round and round, and whoever has let go of them for a while sees it again, from the first second.
+  // (Both begin and end in the same place, with the same breath.) Without a score it is the twenty seconds of vida.js
+  function relogio(eu, dt) { const C = eu.GP.cena, dura = (C && C.dura) || 20; eu.s = (eu.s || 0) + dt; if (!C || !C.descanso) eu.s %= dura; else if (eu.s >= 2 * dura && eu.parado > 5 && Math.floor(eu.s / dura) > Math.floor((eu.s - dt) / dura)) eu.s %= dura; return eu.s; }
+  // THE EYES THAT FIND WHO COMES NEAR: the one whose face the hand came to finds the visitor after a moment — the eyes at once, the head after them —, holds the look some seconds, goes back to what it was, and finds one again. From behind, or too far to the
+  // side, nobody turns. (For a photograph: posa, visita: 'pai' or 'filha')
+  const VE = { perto: 1.6, largo: 54, demora: 0.35, olha: 6.4, larga: 3.4 }; // (metres; degrees from the way the breast faces; seconds)
+  function visita(eu, n, q, dt) {
+    const V = eu.visitas || (eu.visitas = {}), w = V[n] || (V[n] = { olhos: 0, cabeca: 0, cara: 0, v: 0, ha: 0, t: 0 }), P = eu.posa, o = eu.olho; if (P) return P.visita === n ? { olhos: 1, cabeca: 1, cara: 1, t: P.t || 0 } : null; if (!eu.ve) return null;
+    const folga = w.ha ? 1.18 : 1, a = Math.atan2(eu.ve.e[0] - eu.pe[0], eu.ve.e[2] - eu.pe[2]) - eu.vira - q.grupo.rotation.y, g = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / RAD; w.ha = o.dl < VE.perto * folga && g < VE.largo * folga && (n === 'filha' ? o.af > 0 : o.af < 0) ? w.ha + dt : 0;
+    const k = w.ha - VE.demora, quer = k > 0 && k % (VE.olha + VE.larga) < VE.olha ? 1 : 0; w.t += dt; w.olhos += (quer - w.olhos) * (1 - Math.exp(-(quer ? 30 : 12) * dt)); w.cara += (quer - w.cara) * (1 - Math.exp(-3.2 * dt));
+    const m = quer ? 4.8 : 3.9; for (let r = dt; r > 0; r -= 0.02) { const d = Math.min(r, 0.02); w.v += ((quer - w.cabeca) * m * m - 2 * m * w.v) * d; w.cabeca += w.v * d; } return w.olhos + w.cabeca + w.cara > 1e-3 ? w : null; // (a head is heavy: it starts slowly and stops slowly)
   }
   // THE FIRE MOVES ON THEM: the light part lays the flames still; each trembles here as the game's own burn, by a slow noise of three waves (js/fx3d.js shakes its lamps by a chance a frame, that on a face is a grain)
   function treme(eu) {
@@ -247,7 +259,7 @@
   C.frame = function (rdt) {
     const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } folego(eu); desenha(eu, rdt); chegouTarde(eu); ouve(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
   };
-  // (for whoever photographs or proves: the eye held as the stage's photographer holds it — { quem, grau, dist, fov, alto, tomba } —, the second t and the pose vida; the flames are held still, as hers are, but for treme: 1, a film's; null lets it go)
+  // (for whoever photographs or proves: the eye held as the stage's photographer holds it — { quem, grau, dist, fov, alto, tomba } —, the second t, the pose vida and who looks at the eye, visita; the flames are held still, as hers are, but for treme: 1, a film's; null lets it go)
   C.posa = p => { if (c) { c.posa = p; if (p) nitidez(c, cheio()); } };
   C.vaiPara = async function (lugar) {
     const eu = c; if (!eu || eu.fase !== 'viva' || !LUGARES[lugar] || lugar === eu.onde) return; eu.onde = lugar; const vez = eu.vez = (eu.vez || 0) + 1, vivo = () => { if (c !== eu || eu.vez !== vez) throw new Error('saiu'); }; eu.fase = 'abre'; eu.passos = { arquivos: 1, mundo: 1, motor: 1, pai: 1, filha: 1 }; cortina(eu, true); diz(eu, LUGARES[lugar].vai); andou(eu, 'motor', 1);
@@ -302,7 +314,7 @@
     if (eu.casa) { const some = () => G.Passeio.relogio(eu.hora), volta = () => { if (c === eu) G.Passeio.hora(LUGARES[eu.onde].hora); }; poe(window, 'pagehide', some); poe(window, 'visibilitychange', () => (document.hidden ? some() : volta())); }
   }
 
-  C.prova = { destrama, remete, deHoje, outra: () => abre(c), ate: g => mira(c, g, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0], mira, alto, cabe, FOV, nitida: on => { if (c) { c.presa = !!on; if (on) nitidez(c, cheio()); } } }; // (qa/visual/gente-cena.js asks them in Node)
+  C.prova = { destrama, remete, deHoje, relogio, visita, VE, outra: () => abre(c), ate: g => mira(c, g, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0], mira, alto, cabe, FOV, nitida: on => { if (c) { c.presa = !!on; if (on) nitidez(c, cheio()); } } }; // (qa/visual/gente-cena.js asks them in Node)
   // the address with #gente-nova goes straight there: as the game starts (after the opening's own birth, main.js), or with the game already open; and the way back of the browser, or of the phone, leaves it
   const chama = () => { if (location.hash === '#gente-nova') C.entra('link'); else if (c && c.de === 'link') C.sai(); };
   window.addEventListener('jogo', chama); window.addEventListener('hashchange', chama);
