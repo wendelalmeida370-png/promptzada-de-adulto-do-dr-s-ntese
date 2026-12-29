@@ -3321,7 +3321,8 @@ float m3scale(float p) {
       // (its wear and what lies about it are the world's — G.Atmos: drawn again when a step of them is crossed; what lies
       // about it, only where its picture has room for things — one drawn from its plan fills its lot: Props3D.yardOf)
       if (b.built && G.Atmos && G.Atmos.sig) s = (s * 5 + G.Atmos.sig(b, !!formOf(b), !fine || !(G.Props3D && G.Props3D.yardOf && G.Props3D.yardOf(b))) * 43) | 0;
-      if (G.Fachada3D) s = (s + G.Fachada3D.codigo(b) * 37) | 0; } // (what a noble front takes over it)
+      if (G.Fachada3D) s = (s + G.Fachada3D.codigo(b) * 37) | 0; // (what a noble front takes over it)
+      if (b.built && LAR[b.type]) s = (s + ferroSig(b) * 47) | 0; } // (and the metal of its hinges and grilles, the day its people learn it: D-1536c)
     // (the arches standing in this chunk: one built across the map does not change it)
     for (const a of G.S.aqueducts || []) for (let k = 0; k < a.built; k++) { const t = a.tiles[k]; if (t[0] >= x0 && t[1] >= y0 && t[0] < x0 + n && t[1] < y0 + n) s = (s + (k + 1) * 23 + (a.dead ? 5 : 0)) | 0; }
     // (a chunk with buildings or ways the body comes near is drawn again, finer — its walks of planks too; one without has
@@ -3668,6 +3669,7 @@ float m3scale(float p) {
         K.as(pat, () => { for (const e of sg ? [sg] : [1, -1]) { const o = e * (t / 2 - 0.003); K.quad(P(s0, y0, o), P(s1, y0, o), P(s1, y1, o), P(s0, y1, o), col, [-tz * e, 0, tx * e]); } }); } }
   }
   // the ring of a round hut: its inner face from the floor to the eaves, open where the straight piece with the door stands
+  const redondo = pat => (typeof pat === 'number' && G.Casca3D ? G.Casca3D.redonda(pat) : pat);
   function inRing(K, plan, l) {
     const sh = plan.shell; const ri = sh.r - sh.t; const H = sh.eave - l.y; if (H <= 0) return; const [pat, col] = innerMat(K, sh.mat, l.y, H);
     const seg = plan.walls.find(w => w.kind === 'anel' && w.lv === l.lv); const n = 22; const pts = [];
@@ -3680,8 +3682,12 @@ float m3scale(float p) {
       const d = md(aA - aB); const sw = md(e - aB) < d ? d - TAU : d;
       pts.push(B); for (let k = 1; k < n; k++) pts.push(on(aB + sw * k / n)); pts.push(A);
     } else for (let k = 0; k <= n; k++) pts.push(on(TAU * k / n));
-    K.as(pat, () => { for (let k = 0; k + 1 < pts.length; k++) { const p = pts[k], q = pts[k + 1]; const mx = (p[0] + q[0]) / 2, mz = (p[1] + q[1]) / 2;
-      K.quad([p[0], l.y, p[1]], [q[0], l.y, q[1]], [q[0], l.y + H, q[1]], [p[0], l.y + H, p[1]], col, [sh.cx - mx, 0, sh.cz - mz]); } });
+    // (one sheet, its light and its drawing going round without a joint: twenty flat panels showed as slices — L-2946j)
+    const m = pts[pts.length >> 1], P = []; for (let j = 0; j <= 1; j++) for (const p of pts) P.push([p[0], l.y + j * H, p[1]]);
+    K.as(redondo(pat), () => K.sheet(P, pts.length - 1, 1, col, [sh.cx - m[0], 0, sh.cz - m[1]]));
+    // (and in its masonry, seen by nobody, the face for the sun's picture of the shadows that a straight wall has — L-2909 —, up to the straw's underside: the sun came through the ring and under its eaves, L-2946k)
+    const rise = (sh.roof && sh.roof.h) || 2.4, H2 = l.y + H + rise * (1 - (ri + sh.t * 0.7) / sh.r), Q = []; for (let j = 0; j <= 1; j++) for (const p of pts) { const dx = p[0] - sh.cx, dz = p[1] - sh.cz, d = Math.hypot(dx, dz) || 1, k = (d + sh.t * 0.7) / d; Q.push([sh.cx + dx * k, j ? H2 : l.y, sh.cz + dz * k]); }
+    K.as(0, () => K.sheet(Q, pts.length - 1, 1, col, [sh.cx - m[0], 0, sh.cz - m[1]]));
   }
   // (a round as rows of the plan's cells: in each row, the cells whose middle is in it — one rectangle a row)
   function discRows(cx, cz, r) {
@@ -4288,6 +4294,9 @@ float m3scale(float p) {
     const O = G.Origem, V = G.Village; if (!b || !O || !O.forged || !V || !V.facOfSet) return null; const f = V.facOfSet(b.set), rico = G.Atmos && G.Atmos.rich ? G.Atmos.rich(b) : 1; if (!f) return null;
     if (rico >= 1 && O.forged(f, 'ferro')) return [IIRON, 'iron', 0.62, 0.04]; if (rico >= 1 && O.forged(f, 'bronze')) return [[146, 108, 58], 'bronze', 0.5, 0.045]; return O.matOK(f, 'couro') ? [[98, 66, 42], 'leather', 0.22, 0.085] : [[158, 130, 88], 'rope', 0.14, 0.06];
   }
+  // (what the metal of a people says of its homes, a small number, kept a day: nothing asked twice while a town is drawn)
+  const FESIG = new Map(); let feDia = -1; G.worldHooks.push(() => { FESIG.clear(); feDia = -1; });
+  function ferroSig(b) { const O = G.Origem, V = G.Village; if (!O || !O.forged || !V || !V.facOfSet) return 0; if (feDia !== G.S.day) { feDia = G.S.day; FESIG.clear(); } const f = V.facOfSet(b.set) || 0; let k = FESIG.get(f); if (k === undefined) FESIG.set(f, k = f ? (O.forged(f, 'ferro') ? 1 : 0) + (O.forged(f, 'bronze') ? 2 : 0) + (O.matOK(f, 'couro') ? 4 : 0) : 0); return k; }
   function leafParts(w, h, col, fer) {
     const lw = w - 0.03, lh = h - 0.02; const out = [[lw / 2 + 0.015, 0.01, 0, lw, lh, 0.05, col, 'plankV']];
     for (const y of [0.25, lh / 2, lh - 0.35]) out.push([lw / 2 + 0.015, y, 0.04, lw - 0.1, 0.1, 0.03, dim(col, 0.85), 'plankH']);
@@ -4555,9 +4564,11 @@ float m3scale(float p) {
   function leafModel(w, h, K, look, lod) {
     const MV = G.Movel3D; if (!MV || !look || !G.Mesh3D) return null; const p = MV.pick('folha', look.civ, 1, 0.14, 2); if (!p) return null;
     const name = lod ? p.lod1 : p.name; const g = R3.Geo(); const door = pinta(K, (K.P && K.P.door) || '#5a3b25');
-    const sx = (w - 0.03) / 0.97, sy = (h - 0.02) / 1.98; const m = R3.mat(w / 2, 0.01 - 0.01 * sy, 0, 0, sx, sy, 1).clone();
+    const sx = (w - 0.03) / 0.97, sy = (h - 0.02) / 1.98; const m = R3.mat(w / 2, 0.01 - 0.01 * sy, 0, 0, sx, sy, 1).clone(), fe = ferragemOf(K.b);
     for (const pt of MV.parts(p.name)) { const geo = G.Mesh3D.part(name, pt); const pp = MV.paint(pt, look, 7); if (!geo || !pp) continue;
-      const col = pt === 'madeira' ? rgbOf(door) : pt === 'madeira2' ? dim(door, 0.78) : pp.c; g.pat = PAT[pp.p] || 0; g.put(geo, m, K.c(col)); }
+      const col = pt === 'madeira' ? rgbOf(door) : pt === 'madeira2' ? dim(door, 0.78) : fe && (pt === 'ferro' || pt === 'bronze') ? fe[0] : pp.c; g.pat = PAT[fe && (pt === 'ferro' || pt === 'bronze') ? fe[1] : pp.p] || 0; g.put(geo, m, K.c(col)); }
+    // (its two hinges, on both its faces, of what the house has — the street's leaf has them, and near to, the modelled one had none, or iron nobody forged: D-1536c)
+    if (fe) for (const [x, y, , a, b, , c, pat] of leafParts(w, h, door, fe).slice(-2)) for (const z of [-1, 1]) { g.pat = PAT[pat] || 0; g.put(SH.box, R3.mat(x, y, z * 0.045, 0, a, b, 0.034), K.c(c)); }
     g.pat = 0; return g.empty ? null : g;
   }
   B3.leafModel = leafModel; // (for the proofs)
@@ -5458,7 +5469,7 @@ float m3scale(float p) {
       K.quad([p[0], 0, p[2]], [q[0], 0, q[2]], on(TAU * (k + 1) / N2, r, 0), on(TAU * k / N2, r, 0), dim(base[1], 0.86), UP); } });
     // (the wall: a smooth ring, darker where the rain splashes at its foot)
     { const pts = []; for (let j = 0; j <= 1; j++) for (let i = 0; i <= N2; i++) { const a = a0 + sw * i / N2; pts.push(on(a, r, j ? eave : 0)); }
-      const am = a0 + sw * (N2 >> 1) / N2; K.as(typeof st.pat === 'number' ? st.pat : rodaPat(PAT[st.pat] || 0, r), () => K.sheet(pts, N2, 1, (X, Y) => { const f = 0.78 + 0.22 * G.clamp((Y - K.y0) / 0.7, 0, 1); return qc([st.col[0] * f, st.col[1] * f, st.col[2] * f]); }, [Math.cos(am), 0, Math.sin(am)])); }
+      const am = a0 + sw * (N2 >> 1) / N2; K.as(typeof st.pat === 'number' ? redondo(st.pat) : rodaPat(PAT[st.pat] || 0, r), () => K.sheet(pts, N2, 1, (X, Y) => { const f = 0.78 + 0.22 * G.clamp((Y - K.y0) / 0.7, 0, 1); return qc([st.col[0] * f, st.col[1] * f, st.col[2] * f]); }, [Math.cos(am), 0, Math.sin(am)])); }
     if (seg && F) sideFace(g, gw, K, ctx, F, 0, Math.min(eave, l0.y + (seg.h || eave)), [], false);
     // (the straw: a cone from a hand past the wall at the eaves up to the top, its edge thick, its underside, the knot)
     const th = rgbOf((P.thatch && P.thatch[0]) || '#c8a85a'), th2 = rgbOf((P.thatch && P.thatch[1]) || '#a3843f'); const R0 = r + 0.45, T = 0.35;
@@ -5612,7 +5623,7 @@ float m3scale(float p) {
   B3.lumeDe = function (b, p) {
     const CA = G.Casca3D, In = G.Interiors, sh = p.shell, fogos = [], vias = []; if (!CA || !sh || sh.kind === 'aberta') return { fogos, vias }; const L = TL(), X0 = b.x * L, Z0 = b.y * L, Y0 = G.Space.plinth(b).y0, w = b.built ? wornBy(b) : null, anos = w ? Math.min(1, 0.64 + 0.12 * w.ageLv) : 0.8; // (by its years: a first winter already smokes a wall, a house of many is black over its fire)
     for (const it of p.items) { const F = CA.FUMO[it.kind], m = p.rooms[it.room], l = p.levels.find(q => q.lv === it.lv); if (!F || !m || m.open || !l) continue; const cima = p.levels.some(q => q.lv === it.lv + 1 && (q.kind === 'andar' || q.kind === 'terraco')) || !sh.roof || sh.roof.kind === 'plano';
-      fogos.push([X0 + it.x, Y0 + l.y + (it.y || 0) + F[2], Z0 + it.z, Y0 + (cima ? l.y + l.h + 0.04 : sh.eave + sh.roof.h + 0.1), F[0] * anos, F[1]]);
+      fogos.push([X0 + it.x, Y0 + l.y + (it.y || 0) + F[2], Z0 + it.z, Y0 + (cima ? l.y + l.h + 0.04 : sh.eave + sh.roof.h + 0.1), F[0] * anos, F[1], X0 + m.r[0], Z0 + m.r[1], X0 + m.r[2], Z0 + m.r[3]]); // (and the room it is in: the smoke goes through no wall, L-2948b)
       if (vias.length || it.lv !== (p.entryLv || 0)) continue; const s = (it.spots || [])[0], w = s && In.pathIn(b, { b, lv: it.lv, x: s.x, z: s.z, y: 0, ry: 0, use: '', item: null, it: null, q: -1 });
       if (w) for (let i = 1; i < w.pts.length; i++) { const u = w.pts[i - 1], v = w.pts[i]; if (u[2] === it.lv && v[2] === it.lv) vias.push([X0 + u[0], Z0 + u[1], X0 + v[0], Z0 + v[1]]); } }
     return { fogos, vias };
