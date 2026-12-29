@@ -116,7 +116,9 @@ quando. O que não é boato (a dívida, a mágoa, o amor escondido) vê-se como 
 de taverneiro é do Patch 27 e o do bardo, do 39. E as pessoas ainda são as de hoje até o patch da gente: por isso a beleza da casa está na madeira, na cal, na luz e
 no lugar de cada um, nunca no rosto delas.
 
-**A régua da onda:** pôr as seis primeiras vistas lado a lado, em cinza, do tamanho de um selo, e ninguém trocar uma pela outra. Depois, entrar numa delas pobre e
+![As seis, em cinza e do tamanho de um selo: da porta, em cima; da rua, embaixo](onda-t/portas-cinza.webp)
+
+**A régua da onda:** pôr as seis primeiras vistas lado a lado, em cinza, do tamanho de um selo, como aqui, e ninguém trocar uma pela outra. Depois, entrar numa delas pobre e
 vazia, às três da tarde, e ter vontade de ficar.
 
 ---
@@ -186,12 +188,14 @@ estreito, mais baixa a voz. Cabem dois, num banco atravessado, a 3 m da chama. Q
 pregada na proa e no batente da porta.** Quem está indo embora, com a mão no batente, ouve o que ninguém no salão ouviu.
 
 **A surpresa.** Os furos têm sentido. Um aceso a noite toda com uma lamparina: há barco da cidade no mar. **Um tapado: um barco que não voltou.** Ninguém diz; pergunta-se a quem serve. E, à tarde, o sol
-entra pelos sete furos e desenha sete sóis deitados na parede da popa. Eles vão subindo e se endireitando até apagar, às cinco e meia.
+entra pelos sete furos e desenha sete sóis deitados na parede da popa. Eles vão subindo e se endireitando até apagar, às cinco e meia (com a porta ao sul, como quase todas: §7.3).
 
 **O que o mundo escreve.** Na viga da porta, onde a sua mão passa, há **um entalhe por pessoa que é da casa** (três noites ou mais). Os de quem morreu estão tapados com breu. Quem segue os entalhes com o dedo chega ao
 lugar onde a madeira fala.
 
 **Com 5 pessoas:** três no banco do fundo, com o buraco no meio, e dois na proa. **Com 12:** seis no fundo, duas no banco de cá, duas na proa, a lira na popa, quem serve. **Vazia:** as costelas, a cinza, os sóis na parede.
+
+![A casa do norte por dentro: cheia, com cinco pessoas, e quase vazia às quatro da tarde](onda-t/norte-dentro.webp)
 
 **De onde vem o casco.** São três casos, e o mais comum é o do meio. *Naufrágio no livro do mundo:* é o casco dele, com o nome guardado. *Porto sem naufrágio:* foi feito pelos carpinteiros do porto, do único jeito
 que sabem fazer uma coisa que não deixa entrar água. *Terra firme* (como Birka): a mesma curva é só telhado, os furos são de fumaça, e ninguém diz que aquilo é um navio. Nos cinco mundos prontos ainda não há naufrágio
@@ -303,7 +307,7 @@ inteira olha para você: o silêncio também denuncia. Aqui o sinal trai em vez 
 ![Roma, da porta e da rua](onda-t/roma.webp)
 
 **Da rua.** De noite, uma parede escura e, no meio dela, **uma caixa de luz de quase quatro metros**. Cinco chamas pequenas em fila à altura do peito; três ou quatro costas pretas; de frente, a cara de quem serve, acesa de baixo para cima. À esquerda, uma janelinha com duas cabeças. Ouvem-se a concha na boca do jarro, os dados, a água fervendo. Ao meio-dia a casa está
-fechada: dez tábuas em pé no trilho, e alguém lava a laje da calçada. Quando abre, o sol bate de chapa nas pedras do balcão até se pôr.
+fechada: dez tábuas em pé no trilho, e alguém lava a laje da calçada. Quando abre, o sol bate de chapa nas pedras do balcão, e fica nelas até se pôr.
 
 **Da porta.** Aqui a porta é o meio-fio. *Perto:* duas costas pretas cortadas pela luz nos ombros, e **um vão entre elas: o seu**. *No meio:* o balcão de cacos de pedra, com as bocas dos jarros como olhos pretos, e a fileira de chamas atrás. *Longe:* a parede ocre com a barra vermelha, uma mesa, os dados. O olho cai no vão, sobe para as mãos de quem serve e escorrega pelo L para
 dentro. O caminho dobra à esquerda, por uma passagem de um metro.
@@ -340,9 +344,9 @@ sobem e escurecem. Não há canto onde o olho descanse: ele roda e volta ao jarr
 
 **Só ali.** Beber do mesmo jarro que cinco desconhecidos, sem ter para onde olhar a não ser para eles. Quem se levanta passa o canudo, ainda molhado, a quem esperava há mais tempo no banco: está apresentado. E fingir que dorme.
 
-**O segredo.** É o único dito no centro, debaixo da lâmpada, testa com testa. O ouvido é o próprio jarro. Cheio, o canudo tem a ponta na cerveja e não diz nada. **Quando o nível passa das pontas, o bojo oco traz a voz até a sua boca.** No fim da noite ficam dois debruçados sobre a boca do jarro e, no banco da parede, um terceiro que dorme sentado com o canudo entre os dentes.
+**O segredo.** É o único dito no centro, debaixo da lâmpada, testa com testa. O ouvido é o próprio jarro. Cheio, o canudo tem a ponta na cerveja e não diz nada. **Quando o nível passa das pontas, o bojo oco traz a voz até a sua boca.** No fim da noite ficam dois debruçados sobre a boca do jarro e, num banquinho ao lado, um terceiro que dorme sentado com o canudo entre os dentes.
 
-**A surpresa.** Levantar a cabeça. No pescoço da casa mora outro polvo, enorme, e oito braços descem pelas voltas de barro, um para cada lugar do banco: quem entrou já estava debaixo da mão dele. E, no meio da noite, com lua, ela passa pela boca da casa e deita um disco de luz no banco do fundo, em cima de quem finge que dorme.
+**A surpresa.** Levantar a cabeça. No pescoço da casa mora outro polvo, enorme, e oito braços descem pelas voltas de barro, um para cada lugar do banco: quem entrou já estava debaixo da mão dele. E, nas noites de lua, ela entra pela boca da casa, desce a parede do fundo e, às oito e meia, está no banco, em cima de quem dormiu de verdade.
 
 **O que o mundo escreve.** Junto da venda, uma cortina de fios com fichas de barro: um fio por pessoa que vem, uma ficha por noite, uma ficha escura para cada dívida. Numa cidade de trinta almas estão todos ali. Você acha o fio de quem procurava; na quarta noite, o seu. O de quem morreu tem um nó na ponta.
 
@@ -393,7 +397,7 @@ oito e dez, e ficam pelo menos três minutos de sala quase vazia.
 |---|---|---|---|---|
 | **Norte** | os sete sóis na parede da popa; fogo numa ponta só; o chifre no prego | lenha nos três metros de fogo; bancos batidos; **o chifre atravessa a chama** | a casa rema; dois vão para a proa; um dorme no estrado | cinza na brasa, o teto some, e **os furos se fecham um por um, da popa para a proa: na rua, o navio fecha os olhos**. Fica um, se há barco no mar |
 | **Grécia** | a sombra do telhado sobe a parede branca a tarde inteira | acende-se a lamparina da corda; a parede vira multidão; cada ânfora apaga tudo por vinte segundos | dança-se com a própria sombra; **alguém pede a quarta bacia**; os dois do poço baixam a luz um palmo | tampa no poço com a luz embaixo: leques de claridade pelas frestas, até ela subir pela última vez |
-| **Egito** | bebe-se embaixo, no fresco; o último sol acende as três últimas cabeças pintadas | **todos se levantam e sobem**; o sol se põe de um lado e a lua nasce do outro; harpa e palmas | uma fila dança no terraço; embaixo, pó no compasso e dois vultos | a última corda da harpa; quem serve desce com a última luz, e **as pessoas pintadas acendem e apagam uma por uma** |
+| **Egito** | bebe-se embaixo, no fresco; o sol que cai pelo buraco acende seis cabeças pintadas, depois três, depois a última: **sobe a escada antes das pessoas** | **todos se levantam e sobem**; o sol se põe de um lado e a lua nasce do outro; harpa e palmas | uma fila dança no terraço; embaixo, pó no compasso e dois vultos | a última corda da harpa; quem serve desce com a última luz, e **as pessoas pintadas acendem e apagam uma por uma** |
 | **Astecas** | o tambor coberto com um pano, o sol nele; os velhos chegam primeiro | tira-se o pano, vem a brasa, o som afina, **a roda se abre** | a quarta cuia; a roda se desfaz em duas; o cacau de alto | a pá leva a brasa, **o tambor se apaga, e o silêncio dói**; saem aos pares, um moço e um velho de braço |
 | **Roma** | duas chamas; come-se de pé, com o sol nas pedras | quem serve acende a fileira com um pavio só, da direita para a esquerda; as costas fecham o balcão; dança-se na calçada | a chama do canto da janelinha se apaga, e ninguém enche: o óleo custa; os dados | **as dez tábuas entram no trilho**; a rua some em tiras; quem serviu senta |
 | **Primeiras cidades** | quebra-se a tampa de barro do jarro; a boca da casa vai de azul a cobre e a preto | seis testas, um leque, uma lâmpada; os do banco esperam a vez | **o jarro passa da metade**: os canudos ficam curtos, as testas se juntam, e o bojo começa a falar | os canudos roncam no fundo; o dedo dela no fio das fichas; com a vara, **tampa a casa: a claridade fecha como um olho** |
@@ -414,7 +418,7 @@ os patches 23 e 39 perguntam a ela; ninguém refaz a conta. *Um caso só volta a
 
 | O que houve | O que se vê |
 |---|---|
-| **A manhã seguinte** | a casa fechada, a porta de quem mora ali aberta. Quem serve varre. No norte, a cinza e os furos abertos; na Grécia, a cal e os contornos amarelos; no Egito, os jarros de boca para baixo no parapeito; na casa da roda, o anel branco no chão varrido; em Roma, dez riscos de sol entre as tábuas e quem pinta a tira; nas primeiras cidades, o jarro virado no meio dos banquinhos |
+| **A manhã seguinte** | a casa fechada, a porta de quem mora ali aberta. Quem serve varre. No norte, a cinza e os furos abertos; na Grécia, a cal e os contornos amarelos; no Egito, os jarros de boca para baixo no parapeito; na casa da roda, o anel branco no chão varrido; em Roma, dez riscos de luz entre as tábuas e quem pinta a tira; nas primeiras cidades, o jarro virado no meio dos banquinhos |
 | **A festa** (`G.TavernaFesta`, com a sua causa) | a casa acende tudo o que tem e pendura o que é da época (só do que o povo tem). A roda, o chifre, o jarro repetem-se. A fartura vai à mesa pelo livro |
 | **O luto** (morreu alguém da casa nos últimos três dias) | ninguém toca. O lugar da pessoa fica vazio e a taça dela está posta, cheia (sai do livro, meia medida). As seis marcas do lugar vazio (§2.1) nascem na manhã seguinte |
 | **Morreu quem servia** | a casa não abre até haver outro. Na porta, a taça virada. Se o herdeiro tem menos de 18 anos, quem serve é um parente adulto, e ele só ajuda de dia (água, lenha, vassoura); sem parente adulto, a casa fica fechada até alguém crescido tomar o ofício (a frente r18 já não o dá a quem tem menos de 18) |
@@ -440,7 +444,7 @@ reconhece de longe como «o canto do segredo».
 | **Egito** | banco debaixo do cano, 3,2 m da lamparina | nenhuma | no terraço, na esteira ao lado da harpa | de 4 m com o teto no meio para 0,9 | a harpa: 44 s toca, 33 s cala |
 | **Astecas** | duas esteiras atrás do tambor | contraluz da brasa | ao lado do tambor, tocando junto ou aquecendo as mãos | nada: 1,2 m de verdade | o tambor: 44 s, 33 s |
 | **Roma** | banco da janelinha, por dentro, 3,1 m da última chama | nenhuma | na calçada, no banco de fora | de 0,75 m com parede para 0,75 | carroça e gente que passa |
-| **Primeiras cidades** | dois banquinhos lado a lado no jarro | a única da casa | no banco da parede, ou no banquinho ao lado, com o canudo na boca | de 2,3 m para 0,9, **só depois que o jarro passa de dois terços** | o ronco dos canudos |
+| **Primeiras cidades** | dois banquinhos lado a lado no jarro | a única da casa | num banquinho do jarro, com o canudo na boca | de 2 m para 0,9, **só depois que o jarro passa de dois terços** | o ronco dos canudos |
 
 **A escuta no ar livre** (fora desses pontos) continua valendo, e a festa a encurta: com doze vozes entende-se a 1,45 m; com oito, 1,65; com quatro, 1,95; no fim da noite, com duas, 2,2; em silêncio, quase a 3,8 [L §4.2, conta]. A música encurta mais.
 
@@ -467,7 +471,7 @@ do par (os dois com 18 ou mais; palavra e gesto de carinho, nada mais); a ordem 
 
 - **A planta diz:** `P.ouvido = { de: [peça e lugar, dois], para: { lv, u, v, z, raio }, alcance, cobre }`. `cobre` é o nome do que apaga a palavra (o refrão, a roldana, a harpa, o tambor, a rua, o jarro cheio).
 - **Uma porta só decide o entender:** `T.entende(b, corpo, par)` → `nada | tom | meia | inteira`, no passo do mundo (o `T.OUVE` de hoje é um número, 0,8 casa a partir da porta: sai). Lê a distância de verdade (`In.posOf`, mesma sala e mesmo andar, da frente r18), as paredes e as peças altas na linha, o barulho (quantos falam, se há música, pelo livro da noite, nunca pelo volume do aparelho) e o `P.ouvido`. A conta é a do
-  [L §4.2]: sinal 0,25 × (1 − d/3,8)² × min(1, 1,6/d) × 0,35 por parede ou peça de 1,2 m ou mais; barulho 0,14 + 0,06 por voz; inteira com o sinal acima de 0,3 do barulho, meia com metade disso.
+  [L §4.2]: sinal 0,25 × (1 − d/3,8)² × min(1, 1,6/d) × 0,35 por parede ou peça de 1,2 m ou mais; barulho 0,14 da sala + 0,06 por voz que se ouve ali, a cair com a distância como o som de hoje; inteira com o sinal acima de 0,3 do barulho, meia com metade disso.
 - **Só `inteira` ensina** (`B.ensina(me, r, 'ouviu', B.deQuem(v, r))`): a versão de quem fala, torta se ele a tem torta.
 - **A tela não sabe mais que o corpo:** a fala leva o que o corpo ouviu; o balão pinta o resto com reticências. O deus continua vendo tudo.
 - **O caderno do corpo:** doze linhas `[boato, quem, prédio, dia, versão]`, no save. É o que acaba com o defeito de hoje: `v.sabe` tem seis lugares, e quem ouve tudo esquece tudo.
@@ -539,6 +543,10 @@ E três desempates pequenos: no mesmo prego, na mesma viga ou na mesma parede, *
 | **Astecas** | cerca de esteira em vez de muro, canoas encostadas, peixe do lago, tambor menor | cuias de cabaça; milho batido de alto no lugar do cacau | a roda de duas cores, cacau, copal no braseiro, flores no banco dos velhos |
 | **Roma** | concha e seixo na cal, ânfora quebrada; vela velha por toldo em dois paus tortos; peixe secando no beiral | caco de telha e umas trinta pedras; dois jarros com comida e três tampados | menos pedras, maiores e retas; lamparina de bronze; a tira com azul; nos 12 m, a parreira atrás |
 | **Primeiras cidades** | jarro sem pintura, canudo de junco do rio, fichas com furo de concha | o jarro do polvo; quatro canudos quando falta cana | dois jarros, coadores de osso, a lâmpada de pé alto de pedra, taças rasas para quem não divide |
+
+![A casa do norte nas três bolsas, da rua, quando escurece](onda-t/bolsas-norte.webp)
+
+*A mesma casa, o mesmo navio, a mesma porta: o que muda é o que se pendura nela, de que é feita a porta e quanto fogo se pode gastar do lado de fora.*
 
 **Por fora, em todas:** a luz da porta cai na rua e tem um banco dentro dela; a fumaça sai por onde a casa respira e apanha essa luz; a música se ouve da esquina e cresce quando a porta abre (o motor do som já faz isto [L §4.2]).
 
@@ -635,6 +643,21 @@ Hoje a casa ganha uma lamparina a cada 18 m², onde calhar (`lamps(ctx)`, `js/de
 - **O lugar de dois** fica a 3 m ou mais da última chama no norte, no Egito e em Roma. Na Grécia, na casa da roda e nas primeiras cidades ele está à vista de propósito: o que esconde é o poço, o barulho, o canudo. *Prova:* a luz no rosto de quem cochicha é no máximo 0,35 da luz do balcão nas três primeiras (`G.Luz3D.sample`).
 - **O olho habitua-se** em um segundo (`js/ceu3d.js` 858): quem se senta no escuro passa a enxergar o escuro.
 - **Raio de luz sobre um objeto no eixo da porta: em nenhuma casa.**
+
+**O sol e a lua do jogo, nas quatro frentes.** O texto das casas fala da porta ao sul, que é quase sempre a verdade: 29 das 34 contadas; 4 dão para leste, 1 para oeste, nenhuma para norte [C §4]. Contado com a conta do céu (`js/ceu.js` 27–60), entre 13h12, quando a casa abre, e 17h38, quando o sol se põe:
+
+| | Porta ao sul | Porta a oeste | Porta a leste ou ao norte |
+|---|---|---|---|
+| **Norte** | os sete sóis: no chão até as duas e meia; na parede da popa das três às cinco e meia (a 1,1 a 1,9 m do chão às quatro) | na popa também, com a casa no espelho | nenhum: os furos ficam azuis, do céu |
+| **Grécia** | a sombra do telhado sobe a parede branca: 0,46 m às 13h12, 1,75 às três, 3,0 às cinco | igual | a parede fica na claridade do céu; o sol pega na parede da frente dela, em cima do poço |
+| **Egito** | seis cabeças pintadas às 13h12, cinco às três, três às quatro, a última às quatro e meia | igual, com a casa no espelho | nenhuma: só a claridade do buraco |
+| **Astecas** | o tambor no sol até as duas; às três, a gente pintada atrás dele. No espelho, o tambor até as cinco | o tambor até as cinco | o tambor na sombra; meia roda no sol, até as duas |
+| **Roma** | o balcão no sol, de chapa, até ele se pôr | igual | na sombra; a leste, o sol é o da manhã, com a casa fechada |
+| **Primeiras cidades** | a lua (cinco noites em cada oito) entra pela boca: às oito está na parede do fundo, a 1,4 m; **às oito e meia, no banco** | no banco do lado | a leste, na cortina de fichas; ao norte, na entrada |
+
+- **O espelho escolhe o sol.** A planta sai direita ou no espelho conforme o ladrilho livre da frente, como hoje (`rec.o`, `js/int-trabalho.js` 526–547). Quando os dois estão livres, vale a que põe do lado contrário ao do pôr do sol a popa (norte), o alto da escada (Egito) e a varanda (astecas); nas outras três, o `hash`.
+- **A porta e o ladrilho.** Quem julga a entrada olha só o ladrilho da rua para onde ela dá (`js/interiors.js` 3240). As portas do norte (`u` 4,30) e dos astecas (4,75) dão para o da direita; as da Grécia (1,35) e do Egito (2,35), para o da esquerda; em Roma a calçada pega os dois. **A das primeiras cidades cai na linha entre os dois (4,00):** com um só livre, a garganta anda 0,60 m para o lado dele.
+- **O que só existe com sol é um presente, nunca uma promessa:** nenhuma lição, nenhuma frase e nenhum afazer dependem dele. A prova confere as quatro frentes e os dois espelhos.
 
 ### 7.4 O que se ouve em cada uma
 
@@ -872,9 +895,9 @@ lado de quem chegou logo antes; *primeiras cidades*, o banquinho de quem acabou 
 | Frente | A prova rápida |
 |---|---|
 | **todas** | `node qa/guard.js`; uma vida curta com o verificador |
-| **T1** | `qa/taverna-casa.js` (novo): a planta do norte nas quatro frentes e nos espelhos: peças que não se cruzam, caminho de 1 m, lugares por povo, o par a 3 m da chama, o ouvido alcançável. `qa/casa-olho.js` com o `P.quadro` da casa: **o buraco no banco tem de aparecer inteiro**. `qa/taverna-ouvido.js` (novo), as dez perguntas (abaixo). `qa/taverna-chifre.js` (novo). As que já há: `taverna-padrao`, `taverna-vida`, `taverna-corpo`, `taverna.js`. Fotografias: as doze do passo 1 (§10.1) |
+| **T1** | `qa/taverna-casa.js` (novo): a planta do norte nas quatro frentes, nos dois espelhos e com um ladrilho só livre na frente (§7.3): peças que não se cruzam, caminho de 1 m, lugares por povo, o par a 3 m da chama, o ouvido alcançável. `qa/casa-olho.js` com o `P.quadro` da casa: **o buraco no banco tem de aparecer inteiro**. `qa/taverna-ouvido.js` (novo), as dez perguntas (abaixo). `qa/taverna-chifre.js` (novo). As que já há: `taverna-padrao`, `taverna-vida`, `taverna-corpo`, `taverna.js`. Fotografias: as doze do passo 1 (§10.1) |
 | **T2** | `qa/taverna-encontro.js` (novo): trinta noites antes e depois; as sombras: seis corpos, seis sombras, nenhuma no chão; a mistura; o mural; o canudo; a subida; o velho que chega em casa ou é solto com um motivo |
-| **T3 a T6** | `qa/taverna-casa.js` com a planta do povo; o juiz da primeira vista; as fotografias da casa: de dia, cheia, no fim, vazia, pobre |
+| **T3 a T6** | `qa/taverna-casa.js` com a planta do povo, também com um ladrilho só livre na frente (nas primeiras cidades a garganta anda 0,60 m); o juiz da primeira vista; as fotografias da casa: de dia, cheia, no fim, vazia, pobre |
 | **T7** | as dezoito plantas (seis povos, três tamanhos); as duas cidades; as 46 de pé trocadas numa noite; um save de antes; `qa/catalogo.js gera taverna` |
 
 **O que a lente do jogo vê nestes desenhos.** A câmera de quem joga fica 0,95 m atrás de quem parou na soleira e 0,60 m para um lado, com a parede da frente já cortada; é dela que o juiz olha (`qa/casa-olho.js`). A mesma conta, feita nas seis casas de 8 m deste contrato, com o corpo de quem entra no meio do quadro, de um lado e do outro:
