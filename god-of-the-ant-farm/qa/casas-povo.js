@@ -14,7 +14,8 @@
 //      de metro e meio do fogo, 0,60 × 0,64 diante da peça da casa, um esconderijo; o verificador dos postos calado
 //   h6 as que guardam a planta — a redonda, o anexo baixo, a funda, a de esteios —: a roupa e os mesmos lugares
 //   h7 a noite num mundo, nas casas da receita: um só, os que a casa abriga, o dobro deles (doze na de seis), ninguém, o casal junto; cada um na sua cama, com ou sem esteiras da
-//      noite (L-2904g); ao relento só quem não cabe debaixo do telhado (D-1512); o save da noite, um save de antes, a cama que já não há, a morte na esteira, a casa
+//      noite (L-2904g); as camas tomadas uma a uma, pela escolha do jogo — a mulher a última a chegar, ou no mar; alguém sentado onde a esteira se abre (L-2904z) —; ao relento só
+//      quem não cabe debaixo do telhado (D-1512); o save da noite, um save de antes, a cama que já não há, a morte na esteira, a casa
 //      que cai
 //   h8 as famílias: a casa partida e a da oficina são a planta do salão, com o nome dele, e o gosto delas passa para ele (D-1510); quem dorme no chão não tem cama
 //      de pés (L-2900); a sonda só oferece a família que a conta da porta compõe; e as versões dos quatro tipos
@@ -119,7 +120,7 @@ if (want('h7')) {
   // (a home of the recipe on a dry lot of the town, its record the one a town would write there)
   const nova = (t, povo, f, o) => { const n = (G.BDEF[t] || {}).w || 1, b = C.ergue({ povo, t, n, W: 2.5, D: 2.5, u: 1, dw: 0.8, sub: 'terreo', slope: 1.6 }, set); if (!b) return null; b.ip = reg(t, povo, f, Object.assign({ o: (1 << n) - 1 }, o)); G.W.touchWalk(); G.Space.planNow(b); return b; };
   const poe = (v, b, dorme) => { v.inside = 0; v.saiT = 0; G.Vg.endTask(v); v.path = null; v.home = b.id; v.inside = b.id; v.x = b.x + 0.5; v.y = b.y + 0.5; v.sleeping = !!dorme; v.partner = null; v.sick = 0; }, longe = () => gente.forEach(v => { v.inside = 0; v.home = 0; v.sleeping = false; v.partner = null; }), partilha = b => { G.S.clock += 0.001; return In.places(b).by; };
-  const queixas = () => { const L = [], add = (s, v, m) => L.push(m); for (let k = 0; k < 8; k++) { QA.casa(add, G.S); QA.casas(add, G.S); } return [...new Set(L)]; }; let noites = 0, fora = 0, casasN = 0, caiu = null;
+  const queixas = () => { const L = [], add = (s, v, m) => L.push(m); for (let k = 0; k < 8; k++) { QA.casa(add, G.S); QA.casas(add, G.S); } return [...new Set(L)]; }; let noites = 0, fora = 0, casasN = 0, caiu = null, tomadas = 0, emPe = 0;
   const LISTA = [['house', 'asteca', 'integrado.terraco', { cl: 'u' }], ['house', 'egipcio', 'integrado.terraco', { cl: 'q' }], ['house', 'grego', 'integrado.andarq'], ['house', 'nordico', 'integrado.jirau'], ['hut', 'romano', 'integrado.jirau'], ['house', 'classico', 'integrado.porao-andar'], ['hut', 'classico', 'redonda.terreo', { d: 1 }], ['hut', 'asteca', 'redonda.terreo', { d: 1 }], ['barraco', 'romano', 'integrado.terreo']].filter(q => POVOS.includes(q[1]));
   for (const [t, povo, f, o] of LISTA) {
     longe(); const b = nova(t, povo, f, o), p = b && In.plan(b), nm = `${povo} ${t} ${f}`; if (!p || !p.ok) { mal.push(`${nm}: não se armou (${p ? p.errs[0] : 'sem lote'})`); continue; } casasN++; if (sobe(b.ip) && !p.quadro) mal.push(`${nm}: sem quadro`); if (partilha(b).size) mal.push(`${nm}: vazia, e com gente`);
@@ -132,6 +133,16 @@ if (want('h7')) {
     longe(); const [A, Z] = gente; poe(A, b, 1); poe(Z, b, 1); A.partner = Z.id; Z.partner = A.id; { const by = partilha(b), a = by.get(A.id), z = by.get(Z.id); if (p.items.some(i => i.places === 2) && !(a && z && a.it && z.it && (a.it.id === z.it.id || In.touching(a.it, z.it)))) mal.push(`${nm}: o casal separado`); if (a && a.it && R.has(a.it.id)) mal.push(`${nm}: o casal ao relento, sozinho em casa`); }
     // (a bed that is no longer there, of a plan of before: let go of, and another given)
     longe(); gente.slice(0, 4).forEach((v, k) => { poe(v, b, 1); v.task = { type: 'sleep', lugar: ['cama-que-nao-ha:' + k, 0] }; }); if ([...partilha(b).values()].filter(q => q.it).length < Math.min(4, seco)) mal.push(`${nm}: quem guardava uma cama que já não há ficou sem nenhuma`); gente.slice(0, 4).forEach(v => { v.task = null; });
+    // (the beds as they are taken, one by one — In.hold, by the choice of the game's own sleepers —: a load in the middle of the night, all asleep at once but the
+    // wife, who comes in later; more in the house than beds; by the ids and against them. Each on their own, the wife by her husband; and no bed of hers for a
+    // brother who has none, but that of one at sea is his for the night: L-2904z)
+    for (const n of [4, 6, 8]) for (const rev of [0, 1]) for (const mar of [0, 1]) { longe(); const L = gente.slice(0, n), W = L[1]; L.forEach(v => { poe(v, b, 1); v.task = { type: 'sleep', st: 2 }; v.aboard = 0; }); L[0].partner = W.id; W.partner = L[0].id; W.inside = 0; W.sleeping = false; W.task = null; if (mar) W.aboard = 1;
+      const deita = v => C.sim(() => In.hold(v, b, ['deitar'], G.Vg.bedChoice(v, b))); for (const v of rev ? L.slice().reverse() : L) if (v !== W) deita(v); const cama = v => { const q = In.beds(b).by.get(v.id), a = partilha(b).get(v.id); return [q ? q.it.id + '/' + q.q : 'chão', a && a.it ? a.it.id + '/' + a.q : 'chão']; }, sem = L.filter(v => v !== W && cama(v)[0] === 'chão'); tomadas++;
+      if (mar) { if (sem.length && cama(W)[0] !== 'chão' && !sem.some(v => cama(v)[1] === cama(W)[0])) mal.push(`${nm}: ${n} em casa, a cama de quem está no mar vazia, e gente no chão`); W.aboard = 0; continue; }
+      W.inside = b.id; W.task = { type: 'sleep', st: 2 }; deita(W); W.sleeping = true; for (const v of L) { const [sua, esta] = cama(v); if (sua !== esta) mal.push(`${nm}: ${n} em casa, ${v === W ? 'a mulher, a última a chegar,' : 'quem'} tem ${sua === 'chão' ? 'o chão' : sua} e está em ${esta}`); } }
+    // (and one still up, sitting where a mat is laid out: whoever that mat is of lies down elsewhere, never on another's)
+    { const T = In.table(b), s = T.spots.find(q => /^(sentar|comer|aquecer)$/.test(q.use) && T.items.some(i => i.noite && i.lv === q.lv && q.x > i.r[0] + 0.1 && q.x < i.r[2] - 0.1 && q.z > i.r[1] + 0.1 && q.z < i.r[3] - 0.1)); if (s) { longe(); const L = gente.slice(0, 6), A = L[5]; L.forEach(v => { poe(v, b, 1); v.task = { type: 'sleep', st: 2 }; }); A.sleeping = false; A.task = { type: 'lar', what: 'descansar', use: s.use, lugar: [s.it.id, s.q] }; const by = partilha(b), B = In.beds(b).by; if ((by.get(A.id) || {}).item === s.it.id) { emPe++; for (const v of L) { const a = by.get(v.id), d = a && a.it && [...B].find(([, q]) => q.it.id === a.it.id && q.q === a.q); if (v !== A && d && d[0] !== v.id) mal.push(`${nm}: com alguém sentado sobre a esteira dele, ${v.id} deita-se na de ${d[0]}`); } } } }
+    gente.forEach(v => { v.task = null; v.aboard = 0; });
     if (!caiu && p.quadro) caiu = b;
   }
   // (a save in the middle of the night, and one of before the types had their version: the load judges the records and puts nobody in a bed; the world sends them in, each to their own)
@@ -140,7 +151,7 @@ if (want('h7')) {
     // (one dies on the mat; the house falls with all in it)
     const b = G.S.buildings.get(id); if (b) { const v = gente[0]; C.sim(() => G.Village.kill(v, 'fome')); if (In.esteiras(b).some(e => e.donos.includes(v.id))) mal.push('a esteira ainda é de quem morreu'); if (partilha(b).size !== 5) mal.push(`depois da morte: ${partilha(b).size} com lugar`); C.sim(() => G.Village.destroyBuilding(b, 'fire')); M.viver(1); const r = G.S.buildings.get(id); if (r && [...G.S.villagers.values()].some(o => o.inside === id)) mal.push('a casa caiu e há gente dentro'); if (r && r.type === 'ruin' && In.CASA.rolos(In.plan(r)).length) mal.push('a ruína tem esteiras enroladas'); mal.push(...queixas()); } } else mal.push('nenhuma casa composta para o save');
   const e = M.erros(); if (Object.keys(e.mod).length || e.console.length) mal.push('erros: ' + JSON.stringify(e).slice(0, 200)); if (POVOS.length === 6 && !fora) mal.push('ninguém dormiu ao relento: a prova não provou');
-  ok('h7 a noite', !mal.length, `${noites} noites em ${casasN} casas: cada um na sua cama, ${fora} vezes alguém ao relento, nenhuma com lugar debaixo de telha; o casal, a cama que já não há, os dois saves, a morte e a casa que cai${mal.length ? ' · ' + some([...new Set(mal)]) : ''}`);
+  ok('h7 a noite', !mal.length, `${noites} noites em ${casasN} casas: cada um na sua cama, ${fora} vezes alguém ao relento, nenhuma com lugar debaixo de telha; o casal, a cama que já não há, ${tomadas} vezes as camas tomadas uma a uma — a mulher a última a chegar, ou no mar —, ${emPe} casas com alguém sentado onde a esteira se abre, os dois saves, a morte e a casa que cai${mal.length ? ' · ' + some([...new Set(mal)]) : ''}`);
 }
 // ---------------------------------------------------------------- h8
 if (want('h8')) {

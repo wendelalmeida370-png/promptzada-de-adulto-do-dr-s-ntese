@@ -2272,9 +2272,13 @@
 
   // (the bed one lies down in is one's own while one sleeps — whoever comes to bed after: In.hold, D-762. Of a house, the bed the
   // household gives one (In.bedOf); elsewhere, a free one — never a cradle)
+  // (nor the bed of one of the house who comes home to it tonight: a brother with no bed of his own took the wife's half of the couple's, and she lay on the
+  // floor. That of one at sea, at war, in a cell, asleep elsewhere, is empty the whole night: L-2904z)
+  const LONGE = { mar: 1, guerra: 1, preso: 1, cativo: 1, caverna: 1, relento: 1 };
+  const vemDormir = (id, b) => { const o = G.S.villagers.get(id); return !!o && !(o.sleeping && o.inside !== b.id) && !(G.Lar && G.Lar.why && LONGE[G.Lar.why(o).code]); };
   function bedChoice(v, b) {
     const In = G.Interiors; const own = In && In.bedOf ? In.bedOf(v) : null; const mine = own && own.b.id === b.id ? own : null;
-    return L => (mine && L.find(p => p.item === mine.item.id && p.q === mine.q)) || L.find(p => !p.crib) || null;
+    return L => (mine && L.find(p => p.item === mine.item.id && p.q === mine.q)) || L.find(p => !p.crib && !(p.dono && p.dono !== v.id && vemDormir(p.dono, b))) || null;
   }
   function holdBed(v, t) {
     const In = G.Interiors; const b = G.S.buildings.get(v.inside); if (!In || !In.hold || !b || t.hb) return; t.hb = 1; // (once a night: one on the floor is not asked again)
