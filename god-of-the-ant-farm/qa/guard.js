@@ -4137,6 +4137,16 @@ if (!/addMesh\(grp, bg\.plants, MAT\.plantB,/.test((src['realm3d.js'] || []).map
 { const t = (src['act-lar.js'] || []).map(semC).join('\n'); const corpo = h => { const i = t.indexOf(h); return i < 0 ? '' : t.slice(i, t.indexOf('\n  };', i)); };
   for (const h of ['L.noiteEmCasa = function', 'L.comodos = function', 'L.loteia = function', 'L.loteVale = function', 'L.conta = function', 'L.duram = function', 'L.uso = function', 'const FAM = function']) { const x = corpo(h); if (!x || /\bG\.(R|VR|rr|ri|pick|chance|shuffle)\(|setTask|endTask|\bG\.mod\(|\b(b|v|o|h|S)\.\w+\s*(=(?!=)|\+=|-=|\+\+|--)|\bDepot\.(move|use|make)\(/.test(x)) fails.push(`a noite em casa é uma pergunta: ${h.split(' =')[0]} sumiu, escreve ou sorteia (regra 943)`); } }
 
+// === as casas do povo: a oficina (planos/interiores-3-onda-b.md, a frente B5; D-1540 a D-1549) ===
+// 983. "a casa não traz o palácio" (D-1540, D-1541): há grupos do pacote de um povo que vêm sozinhos — o da casa, o da taverna —, numa lista só, a mesma no jogo (N.SO, nobre3d.js) e no empacotador (SO,
+// pacote.py): pedido um deles, o primeiro grupo (os salões, catorze megas) não é pedido; e uma casa comum só tem de nobre a peça do seu povo — a receita `casa` diz quais (casa.pecas) —, nunca a parede, o chão, a porta nem a luz de um salão
+{ const n = (src['nobre3d.js'] || []).map(semC).join('\n'), s = (src['sala3d.js'] || []).map(semC).join('\n'), py = path.join(__dirname, '..', 'arte', 'nobre', 'pacote.py'), lista = (t, re) => [...((re.exec(t) || [])[1] || '').matchAll(/'(\w+)'/g)].map(m => m[1]).sort().join();
+  if (n && s) { const a = lista(n, /N\.SO = new Set\(\[([^\]]*)\]\)/), b = lista(fs.existsSync(py) ? fs.readFileSync(py, 'utf8') : '', /^SO = \(([^)]*)\)/m); if (!a || a !== b) fails.push(`a casa não traz o palácio: os grupos que vêm sozinhos são «${a}» no nobre3d.js e «${b}» no pacote.py (regra 983)`);
+    if (!/const base = !g \|\| N\.SO\.has\(g\) \|\| N\.want\(povo\);/.test(n)) fails.push('a casa não traz o palácio: o N.want pede o primeiro grupo com um que vem sozinho (regra 983)');
+    if (!/if \(!so && !G\.Nobre3D\.want\(Sa\.povoDe\(o\.b\)\)\) return false;/.test(s)) fails.push('a casa não traz o palácio: o Sa.due pede o grupo dos salões para uma casa que não o usa (regra 983)');
+    const m = /Sa\.MORADAS = new Set\(\[([^\]]*)\]\)/.exec(s), c = /Sa\.CASAS = new Set\(\[([^\]]*)\]\)/.exec(s), M = m ? [...m[1].matchAll(/'(\w+)'/g)].map(x => x[1]) : [], C = c ? c[1] : ''; if (!M.length || M.some(t => C.includes(`'${t}'`))) fails.push('a casa não traz o palácio: uma casa comum entre as que se vestem de salão (Sa.MORADAS, Sa.CASAS; regra 983)');
+    if ((s.match(/for \(const f of Sa\.DEPOIS\)/g) || []).length !== (s.match(/if \(Sa\.CASAS\.has\(b\.type\)\) for \(const f of Sa\.DEPOIS\)/g) || []).length) fails.push('a casa não traz o palácio: o que se põe depois de um salão posto numa casa comum (regra 983)'); } }
+
 // === o manual por assunto (562; D-1239) ===
 // 562. "o manual não se perde": as portas e as provas do projeto moram em regras/FUNDACOES.md e regras/PROVAS.md, e cada mão lê só o que o qa/regras.js acha pelo nome do arquivo que vai tocar — um parágrafo
 // que não diz arquivo nem porta nunca seria achado, e um que fala de um arquivo que já não há mente; e a página que todos leem (o CLAUDE.md) continua curta: o que é de um arquivo só vai para os livros

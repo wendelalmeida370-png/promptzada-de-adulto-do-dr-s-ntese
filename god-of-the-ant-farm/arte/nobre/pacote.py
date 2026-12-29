@@ -21,9 +21,11 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 JS = os.path.join(ROOT, 'js')
 PARTE = 8 * 1024 * 1024    # (a file of the pack at most)
 TOTAL = 14 * 1024 * 1024   # (a people's pack at most — palace and temple: the contract's budget, D-1288)
-GRUPOS = {'corte': int(6.5 * 1024 * 1024), 'disco': 1536 * 1024, 'anel': 1536 * 1024, 'barra': 1536 * 1024, 'fio': 1536 * 1024, 'grao': 1536 * 1024, 'mesa': 2048 * 1024, 'cozinha': 3072 * 1024, 'miudo': 2048 * 1024, 'fogo': 1024 * 1024, 'armas': 3072 * 1024}  # (the pack's other groups and what each may weigh, apart from the first: 'corte', the lived palace's — the banquet, the treasury, the study —,
+GRUPOS = {'corte': int(6.5 * 1024 * 1024), 'disco': 1536 * 1024, 'anel': 1536 * 1024, 'barra': 1536 * 1024, 'fio': 1536 * 1024, 'grao': 1536 * 1024, 'mesa': 2048 * 1024, 'cozinha': 3072 * 1024, 'miudo': 2048 * 1024, 'fogo': 1024 * 1024, 'armas': 3072 * 1024, 'casa': 1536 * 1024, 'taverna': 3072 * 1024}  # (the pack's other groups and what each may weigh, apart from the first: 'corte', the lived palace's — the banquet, the treasury, the study —,
 #                            come only when a room whose recipe says «grupo» is opened: js/nobre3d.js N.want(povo, g), D-1206; and the moneys of the
 #                            pack every people shares, 'bens' — a group each form of coin —, that come only where a people of that coin shows its treasury; 'mesa', the plain things of a table and a larder, 'cozinha', what is cooked and hung in a kitchen, 'miudo', the small lamps, the cups, the pegs, and 'fogo', the brazier and the pine torch, only in a seat of power: D-1107; as 'armas', the arms of the six peoples: D-1105b)
+SO = ('casa', 'taverna')  # (the groups that come ALONE — the same list as N.SO, js/nobre3d.js, qa/visual/nobre.js n10 —: the piece of a people's poor houses, its tavern. No palace stands in
+#                            a poor street, and its fourteen megabytes are not brought down for a lararium of lime: every picture such a group is drawn with is its own, D-1540)
 Q = dict(a=88, n=90, o=84)  # (the pictures' qualities: colour in WebP; relief and ORM in JPEG 4:4:4 — WebP's halved chroma smears both)
 CONTORNO = .25   # (what a far level may lose of its outline: the good ones lose under .08, the leaves about .2)
 TETO = {'trono': 20000, 'coluna': 9000, 'estatua': 12000, 'deusa': 12000, **dict.fromkeys(('cratera', 'harpa', 'biombo', 'parede', 'aparador', 'arca', 'cofre', 'estante', 'leito', 'cama'), 9000)}  # (triangles, by the first word of a model's name; the others 6000. The nine thousand: what a room of the lived palace may have for its hero, D-1206)
@@ -159,6 +161,7 @@ class Pacote:
         for k, its in enumerate(partes):
             d = {'v': 1}
             if self.grupo: d['g'] = self.grupo
+            if self.grupo in SO: d['so'] = 1
             for kind, n, v, _ in its: d.setdefault(kind, {})[n] = v
             if k == 0 and mais: d['mais'] = mais
             f = os.path.join(pasta or JS, base + ('' if k == 0 else '-p%d' % (k + 1)) + '.js')
@@ -195,7 +198,7 @@ def le(povo, pasta=None):
     d = dict(tex={}, modelos={}, trims={}, tiles={}, murais={}); peso = 0; dois = []; de = {}; pesos = {}; fora = []
     for f in sorted(os.listdir(pasta or JS)):
         if not re.match(r'nobre-%s(-[\w-]+)?\.js$' % povo, f): continue
-        z = os.path.getsize(os.path.join(pasta or JS, f)); g = _grupo(povo, f); peso += z; pesos[g] = pesos.get(g, 0) + z; q = _json(os.path.join(pasta or JS, f)); fora += [f] if q.get('g', '') != g else []
+        z = os.path.getsize(os.path.join(pasta or JS, f)); g = _grupo(povo, f); peso += z; pesos[g] = pesos.get(g, 0) + z; q = _json(os.path.join(pasta or JS, f)); fora += [f] if q.get('g', '') != g or bool(q.get('so')) != (g in SO) else []
         for k in d: dois += ['%s %s' % (k, n) for n in q.get(k, {}) if n in d[k]]; d[k].update(q.get(k, {})); de.update({(k, n): g for n in q.get(k, {})})
     d.update(peso=peso, dois=dois, de=de, pesos=pesos, fora=fora); return d
 
@@ -233,7 +236,7 @@ def lista(povo, pasta=None):
     for g in [''] + [g for g in GRUPOS if any(_grupo(povo, f) == g for f in os.listdir(pasta or JS) if f.startswith('nobre-%s-' % povo))]:
         f = os.path.join(pasta or JS, _base(povo, g) + '.js'); out = _outros(povo, pasta, g)
         if os.path.exists(f): s = open(f, encoding='utf-8').read()
-        else: s = "// %s: made by arte/nobre — never by hand: the pictures and the shapes of the people's noble art (planos/vitrine.md §3)\nG.Nobre3D.receive(%s,{\"v\":1%s});\n" % (os.path.basename(f), json.dumps(povo), ',"g":"%s"' % g if g else '')
+        else: s = "// %s: made by arte/nobre — never by hand: the pictures and the shapes of the people's noble art (planos/vitrine.md §3)\nG.Nobre3D.receive(%s,{\"v\":1%s});\n" % (os.path.basename(f), json.dumps(povo), (',"g":"%s"' % g if g else '') + (',"so":1' if g in SO else ''))
         i, j = s.index('receive(') + 8, s.rindex(')'); nome, corpo = s[i:j].split(',', 1); d = json.loads(corpo); d.pop('mais', None)
         if out: d['mais'] = out
         with open(f, 'w', encoding='utf-8') as fo: fo.write(s[:i] + nome + ',' + json.dumps(d, separators=(',', ':'), ensure_ascii=False) + s[j:])
@@ -255,6 +258,11 @@ def contorno(perto, longe, lado=160):
     return min(1, vai.max() / .9) * max(int((x ^ y).sum()) for x, y in S) / max(1, max(int(x.sum()) for x, y in S))
 
 
+def _chega(figuras, peca):
+    """Are the pictures of one group there when a piece of another is drawn? Its own, always; the halls' too, but not for a group that comes alone (SO, D-1540)."""
+    return figuras == peca or (not figuras and peca not in SO)
+
+
 def confere(povo, pasta=None):
     d = le(povo, pasta); bad = []; say = bad.append; ped = {g: _pedidos(povo, pasta, g) for g in d['pesos']}
     for g in d['pesos']:
@@ -265,7 +273,7 @@ def confere(povo, pasta=None):
             elif _grupo(povo, f) != g: say('%s: pedido pelo grupo «%s», e é do «%s»' % (f, g or 'das salas', _grupo(povo, f) or 'das salas'))
         teto = GRUPOS.get(g, TOTAL)
         if d['pesos'][g] > teto: say('o pacote%s pesa %.1f MB, o teto é %.1f' % (' «%s»' % g if g else '', d['pesos'][g] / 1048576, teto / 1048576))
-    for f in d['fora']: say('%s: diz um grupo que não é o do nome dele' % f)
+    for f in d['fora']: say('%s: diz um grupo que não é o do nome dele, ou não diz se vem sozinho' % f)
     for n in d['dois']: say('%s: em dois arquivos do pacote — o que chega por último toma o lugar do outro (dê outro nome a um deles)' % n)  # (L-2577)
     for n, t in d['tex'].items():
         if any(v < 4 or v > 2048 or v & (v - 1) for v in (t['w'], t['h'])): say('%s: %dx%d não é potência de 2 até 2048 (a página o recusa: qa/visual/nobre.js n1)' % (n, t['w'], t['h']))
@@ -280,7 +288,7 @@ def confere(povo, pasta=None):
         if meio > 9: say('%s.o: o metal pela metade em %.1f %% dos pontos (as bordas do ouro borradas: guarde-o inteiro)' % (n, meio))
     for n, m in d['modelos'].items():
         if m['set'] not in d['tex']: say('%s: sem as figuras %s' % (n, m['set']))
-        elif d['de'][('tex', m['set'])] not in ('', d['de'][('modelos', n)]): say('%s: com as figuras %s, de um grupo que pode não ter chegado (%s)' % (n, m['set'], d['de'][('tex', m['set'])]))
+        elif not _chega(d['de'][('tex', m['set'])], d['de'][('modelos', n)]): say('%s: com as figuras %s, de um grupo que pode não ter chegado (%s)' % (n, m['set'], d['de'][('tex', m['set'])] or 'das salas'))
         teto = TETO.get(n.split('-')[0], 6000)
         for k in range(len(m['lod'])):
             V, N, UV, F = forma(m, k); L = m['lod'][k]
@@ -292,7 +300,7 @@ def confere(povo, pasta=None):
     for kind in ('trims', 'tiles', 'murais'):
         for n, t in d[kind].items():
             if t['set'] not in d['tex']: say('%s %s: sem as figuras %s' % (kind, n, t['set']))
-            elif d['de'][('tex', t['set'])] not in ('', d['de'][(kind, n)]): say('%s %s: com as figuras %s, de um grupo que pode não ter chegado (%s)' % (kind, n, t['set'], d['de'][('tex', t['set'])]))
+            elif not _chega(d['de'][('tex', t['set'])], d['de'][(kind, n)]): say('%s %s: com as figuras %s, de um grupo que pode não ter chegado (%s)' % (kind, n, t['set'], d['de'][('tex', t['set'])] or 'das salas'))
     print('%s: %.2f MB%s, %d jogos de figuras, %d modelos, %d faixas, %d ladrilhos, %d murais — %s' % (povo, d['pesos'].get('', 0) / 1048576, ''.join(' + %s %.2f' % (g, z / 1048576) for g, z in d['pesos'].items() if g), len(d['tex']), len(d['modelos']), len(d['trims']), len(d['tiles']), len(d['murais']), 'confere' if not bad else 'NÃO CONFERE'))
     for b in bad: print('   ' + b)
     return bad
@@ -316,6 +324,10 @@ def prova():
             GRUPOS['corte'] = 1000; r = quieto(confere, 'prova', D); GRUPOS.update(tudo); ok('acusa o grupo que passa do seu teto', any('«corte» pesa' in q for q in r))
             M = Pacote('prova'); M.modelo('trave', 'prata', peca); quieto(M.troca, sufixo='-2', pasta=D); r = quieto(confere, 'prova', D); ok('acusa a peça das salas com as figuras do grupo', any(q.startswith('trave: com as figuras prata') for q in r))
             M = Pacote('prova'); M.modelo('mesa', 'muro', peca); quieto(M.grava, sufixo='-3', pasta=D); r = quieto(confere, 'prova', D); ok('acusa o mesmo nome em dois grupos, e o arquivo que ninguém pede', any('mesa: em dois' in q for q in r) and any(q.startswith('nobre-prova-3.js: ninguém o pede') for q in r))
+            K = Pacote('prova', 'casa'); figs(K, 'cal'); K.modelo('larario', 'cal', peca); quieto(K.grava, pasta=D); quieto(lista, 'prova', D); q = _json(os.path.join(D, 'nobre-prova-casa.js')); r = quieto(confere, 'prova', D)
+            ok('o grupo que vem sozinho diz que vem, com as suas figuras confere, e o primeiro do povo não o pede (D-1540)', q.get('so') == 1 and q.get('g') == 'casa' and not any('larario' in x or 'casa' in x for x in r) and 'nobre-prova-casa.js' not in _json(os.path.join(D, 'nobre-prova.js')).get('mais', []))
+            K = Pacote('prova', 'casa'); figs(K, 'cal'); K.modelo('larario', 'muro', peca); quieto(K.grava, pasta=D); r = quieto(confere, 'prova', D); ok('acusa a peça da casa com as figuras dos salões, que ela não traz', any(x.startswith('larario: com as figuras muro') for x in r))
+            a = os.path.join(D, 'nobre-prova-casa.js'); q = open(a, encoding='utf-8').read(); open(a, 'w', encoding='utf-8').write(q.replace('"so":1,', '')); r = quieto(confere, 'prova', D); ok('acusa o que não diz que vem sozinho', any(x.startswith('nobre-prova-casa.js: diz') for x in r)); os.remove(a)
             f = os.path.join(D, 'nobre-prova-corte.js'); q = open(f, encoding='utf-8').read(); open(f, 'w', encoding='utf-8').write(q.replace('"g":"corte",', '')); r = quieto(confere, 'prova', D); ok('acusa o arquivo que não diz o seu grupo', any('diz um grupo que não é o do nome' in x for x in r))
             def cubo(k): v = np.array([[x, y, z] for x in (0, k) for y in (0, k) for z in (0, k)], float); return (v, np.tile([0, 0, 1.], (8, 1)), v[:, :2], np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]]))
             y, x = np.mgrid[:128, :128]; q = np.where(((x + y // 2) % 16 < 1)[..., None], (150, 40, 26), (31, 75, 102)).astype(np.uint8); perto = lambda u: float(np.abs(figura(u).astype(float) - q)[..., :3][q[..., 0] == 150].mean()); g, h = _figura(q, 60, 'webp', LUZ), _figura(q, ('fino', 60), 'webp', LUZ)

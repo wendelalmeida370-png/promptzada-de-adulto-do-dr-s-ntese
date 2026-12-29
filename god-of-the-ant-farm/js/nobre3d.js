@@ -51,7 +51,11 @@
   // A people's things come in groups (D-1206): the first, with no name — the halls, the fronts, the temples —, that every dressed building asks for,
   // and others that only some rooms draw — 'corte', the lived palace's: the banquet, the treasury, the study —, in the files js/nobre-<povo>-<g>.js,
   // each saying its g: asked for while one of those rooms is open, N.want(povo, g), and given back apart. By their names they are one people's all
-  // the same: a recipe finds a group's shape as any other)
+  // the same: a recipe finds a group's shape as any other.
+  // Some groups come ALONE (SO, D-1540): the house's, the tavern's. A poor street has no palace: its lararium, its carved posts weigh a megabyte, and the first group,
+  // of the halls, fourteen. A group that comes alone has in it all it is drawn with (pacote.py refuses one that borrows a picture), brings nothing of the halls when it is
+  // asked for, does not go when they are given back, and their being here says nothing of it)
+  N.SO = new Set(['casa', 'taverna']);
   const packs = new Map(), files = new Map(), queue = []; let GEN = 0, busy = null; const gens = new Map(); const tag = (povo, g) => (g ? povo + '/' + g : povo);
   // (what a drawing made of the noble things depends on: with no people, a number that changes when any people's pack becomes ready, is
   // read again or the quality changes; with one, that people's own — with a group, that group's, and the first group's is not moved by it)
@@ -59,7 +63,8 @@
   let QGEN = 0; const bump = c => { GEN++; if (c) gens.set(c, (gens.get(c) || 0) + 1); };
   const KEYS = ['tex', 'modelos', 'trims', 'tiles', 'murais'];
   N.receive = function (povo, d) {
-    const g = d.g || ''; let P = packs.get(povo); if (!P) packs.set(povo, P = { v: d.v, tex: {}, modelos: {}, trims: {}, tiles: {}, murais: {}, mais: [], grupos: {}, de: {}, dm: {} }); // (grupos: each group's more files; de, dm: the group of a set, of a shape, that is not the first's)
+    const g = d.g || ''; let P = packs.get(povo); if (!P) packs.set(povo, P = { v: d.v, tex: {}, modelos: {}, trims: {}, tiles: {}, murais: {}, mais: [], grupos: {}, de: {}, dm: {}, veio: new Set() }); // (grupos: each group's more files; de, dm: the group of a set, of a shape, that is not the first's; veio: the groups that came)
+    P.veio.add(g); if (g && !!d.so !== N.SO.has(g)) falha(tag(povo, g), d.so ? 'diz que vem sozinho, e o jogo o pede com o dos salões' : 'devia dizer que vem sozinho (so)', '— pacote.py SO, N.SO'); // (the two lists are one: D-1540)
     if (g) { P.grupos[g] = P.grupos[g] || []; for (const s in d.tex || {}) P.de[s] = g; for (const m in d.modelos || {}) P.dm[m] = g; } const mais = g ? P.grupos[g] : P.mais;
     // (a set or a shape that comes again — the studio reads a pack made anew — takes the old one's place, on the card too)
     let again = false; for (const s in d.tex || {}) if (P.tex[s]) { again = true; larga(povo, s); } for (const m in d.modelos || {}) if (P.modelos[m]) { again = true; largaGeo(povo, m); }
@@ -76,8 +81,8 @@
   }
   // (is there a pack made for this people? the list says which — a people without one is drawn as before, nothing asked for)
   N.FEITOS = []; // (each people whose pack exists, and each group of one — 'grego', 'grego/corte' —: the recipe's own file adds them, Sa.estilo)
-  N.want = function (povo, g) { // (each of its files that did not come is asked for again: L-2503. A group is drawn with the first one's things too, which come before it)
-    const c = tag(povo, g); if (!N.FEITOS.includes(c)) return false; const base = !g || N.want(povo); uso.set(c, VIDA); ask(povo, 'nobre-' + povo + (g ? '-' + g : '') + '.js', g);
+  N.want = function (povo, g) { // (each of its files that did not come is asked for again: L-2503. A group is drawn with the first one's things too, which come before it — one that comes alone, with its own)
+    const c = tag(povo, g); if (!N.FEITOS.includes(c)) return false; const base = !g || N.SO.has(g) || N.want(povo); uso.set(c, VIDA); ask(povo, 'nobre-' + povo + (g ? '-' + g : '') + '.js', g);
     const P = packs.get(povo); for (const f of (P && (g ? P.grupos[g] : P.mais)) || []) ask(povo, f, g); return N.ready(povo, g) && base; };
   // (the goods a house of power shows — coin, cloth, writings —: one pack for every people, 'bens', each money in a group of its own (D-1107); asked for by who
   // lays them, js/dentro3d.js, by this door alone, only where the noble material is drawn. True when what is asked can be drawn)
@@ -92,7 +97,7 @@
   // stop a frame. Until then the inside is drawn as before)
   const PRONTO = new Map(); // (povo, or povo/group → the quality it is ready at)
   N.ready = function (povo, g) {
-    g = g || ''; const c = tag(povo, g), P = packs.get(povo); if (!P || !N.on() || (g && !P.grupos[g])) return false; if (PRONTO.get(c) === N.nivel()) return true;
+    g = g || ''; const c = tag(povo, g), P = packs.get(povo); if (!P || !N.on() || !P.veio.has(g)) return false; if (PRONTO.get(c) === N.nivel()) return true;
     for (const [, q] of files) if (q.povo === povo && q.g === g && !q.ok) return false;
     let all = true, one = null; for (const s in P.tex) { if ((P.de[s] || '') !== g) continue; if (!texOf(povo, s)) all = false; else one = s; }
     if (!all || (one && !aquece(povo, one))) return false;
@@ -254,10 +259,12 @@ vec3 macia(ivec2 p, vec3 c) {
   function largaT(key, t) { if (t.st === 'abre' || t.st === 'confere') t.st = 'fora'; for (const k in t.src || {}) if (t.st !== 'fora') solta(t.src[k]); if (t.tx) for (const k in t.tx) t.tx[k].dispose(); if (t.ra) t.ra.dispose(); if (t.rn) t.rn.dispose(); TEX.delete(key); }
   function larga(povo, set) { for (const [k, t] of [...TEX]) if (t.povo === povo && (!set || t.set === set)) largaT(k, t); for (const [k, m] of [...MATS]) if (m.userData.povo === povo && (!set || m.userData.set === set)) { m.dispose(); MATS.delete(k); } }
   function largaGeo(povo, nome) { for (const [k, g] of [...GEOS]) if (k.startsWith(povo + '/' + (nome ? nome + '@' : ''))) { g.dispose(); GEOS.delete(k); } }
-  // (a people nobody draws any more: its pictures, its materials and its shapes given back; the pack itself stays, to be opened again. With g, only a group's)
-  N.devolve = function (povo, g) {
-    if (!g) { larga(povo); largaGeo(povo); for (const M of [PRONTO, uso]) for (const c of [...M.keys()]) if (c === povo || c.startsWith(povo + '/')) M.delete(c); return; }
-    const P = packs.get(povo); if (P) { for (const s in P.de) if (P.de[s] === g) larga(povo, s); for (const m in P.dm) if (P.dm[m] === g) largaGeo(povo, m); } PRONTO.delete(tag(povo, g)); uso.delete(tag(povo, g));
+  // (a people nobody draws any more: its pictures, its materials and its shapes given back; the pack itself stays, to be opened again. With g, only a group's. A group
+  // that comes alone has a minute of its own: the palace left behind and given back, the house of the same people one stands in keeps its things — D-1540 —; with tudo, all of it)
+  N.devolve = function (povo, g, tudo) {
+    const P = packs.get(povo); if (!g) { const fica = c => !tudo && N.SO.has(c); if (P && Object.keys(P.grupos).some(fica)) { for (const s in P.tex) if (!fica(P.de[s])) larga(povo, s); for (const m in P.modelos) if (!fica(P.dm[m])) largaGeo(povo, m); } else { larga(povo); largaGeo(povo); }
+      for (const M of [PRONTO, uso]) for (const c of [...M.keys()]) if (c === povo || (c.startsWith(povo + '/') && !fica(c.slice(povo.length + 1)))) M.delete(c); return; }
+    if (P) { for (const s in P.de) if (P.de[s] === g) larga(povo, s); for (const m in P.dm) if (P.dm[m] === g) largaGeo(povo, m); } PRONTO.delete(tag(povo, g)); uso.delete(tag(povo, g));
   };
   const at = (povo, kind, nome) => { const P = packs.get(povo); const d = P && P[kind][nome]; return d || null; };
   N.trim = (povo, nome) => at(povo, 'trims', nome); // { set, v: [v0, v1], h: metres, len: metres of a repeat }
@@ -617,7 +624,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   // body before it, all is still there. L-2506)
   let adeus = 0; N.sai = function () { if (THREE && !adeus) adeus = setTimeout(N.clear, N.SOLTA); };
   // (all of it given back, the packs kept: to be opened again)
-  N.clear = function () { adeus = 0; for (const p of packs.keys()) N.devolve(p); largaSonda(); SD.ped.clear(); salao.clear(); if (STILL) { STILL.dispose(); STILL = null; UN.nbS.value = null; } if (PG) { PG.dispose(); PG = null; } bump(); };
+  N.clear = function () { adeus = 0; for (const p of packs.keys()) N.devolve(p, '', true); largaSonda(); SD.ped.clear(); salao.clear(); if (STILL) { STILL.dispose(); STILL = null; UN.nbS.value = null; } if (PG) { PG.dispose(); PG = null; } bump(); };
   N.init = function (three, realm) { THREE = three; R3 = realm; };
   // (the quality changed: every picture and every material asked for again at its size; the ones in use stay until the new are in)
   N.quality = function () { if (!THREE) return; velhoT = now() + 5000; if (SD.cubo && SD.cubo.width !== ladoS()) largaSonda(); PRONTO.clear(); QGEN++; bump(); };

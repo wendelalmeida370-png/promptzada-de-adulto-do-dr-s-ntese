@@ -84,7 +84,7 @@
       dado: k => (G.hash(b.id, k, 77) % 10007) / 10007, yaw, o: [b.x * T + cx, G.Space.plinth(b).y0 + l.y, b.y * T + cz] };
   };
   // (what the drawing of a building's rooms depends on: made again when it changes)
-  Sa.sigOf = b => { const mt = G.Nobre3D.materia(b); return Sa.povoDe(b) + '|' + mt.sig + '|' + (G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b).rico | 0 : 0) + '|' + G.Nobre3D.gen(Sa.povoDe(b)) + '|' + G.Nobre3D.nivel(); };
+  Sa.sigOf = (b, so) => { const mt = G.Nobre3D.materia(b); return Sa.povoDe(b) + '|' + mt.sig + '|' + (G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b).rico | 0 : 0) + '|' + (so ? '' : G.Nobre3D.gen(Sa.povoDe(b))) + '|' + G.Nobre3D.nivel(); }; // (so: a building the halls' group is nothing to — Sa.sozinha: not made again when it comes)
 
   // ------------------------------ K: the kit a recipe builds with ------------------------------
   // Everything a recipe asks is written down as work to do (ob.fila) and done after it has run, in slices of a frame: so a frame kept
@@ -559,18 +559,32 @@ void main() {
   // wave dresses says its type here)
   Sa.CASAS = new Set(['paco', 'palacio', 'grande_palacio', 'palacio_colossal', 'temple', 'biblioteca', 'banhos']);
   Sa.rooms = (b, p) => (Sa.CASAS.has(b.type) ? p.rooms.filter(m => Sa.receita(Sa.povoDe(b), m.fn)) : []);
+  // (an ordinary home is not dressed — rule 734 stands: no palace's wall, floor nor door in it —: only the piece that is its people's own — the painted lararium, the carved posts, the
+  // altar of the fire: planos/interiores-3-onda-b.md §5.2 — is seen in its noble stuff, where the plan has it, in the workshop's place and box. Its people's recipe `casa` says the kinds
+  // (casa.pecas) and draws them, with the group that comes alone (casa.grupo: N.SO); until that is in, and at a light quality, the workshop's own model. Its doors, its light, its rugs
+  // stay the house's — D-1541)
+  Sa.MORADAS = new Set(['hut', 'house', 'sobrado', 'insula', 'quarteirao', 'barraco']);
+  const casaDe = b => (Sa.MORADAS.has(b.type) ? Sa.receita(Sa.povoDe(b), 'casa') : null);
+  Sa.pecas = (b, p) => { const f = casaDe(b), K = f && f.pecas; return K ? p.rooms.filter(m => p.items.some(it => it.room === m.id && it.lv === m.lv && K.has(it.kind))) : []; };
+  // (the rooms of a building something noble is made in, and by whose recipe: one place says it)
+  const comodos = (b, p) => { const L = Sa.rooms(b, p); return L.length ? L : Sa.pecas(b, p); };
+  const receitaDe = (b, m) => (Sa.CASAS.has(b.type) ? Sa.receita(Sa.povoDe(b), m.fn) : casaDe(b));
+  const grupoDe = (b, m) => { const f = receitaDe(b, m); return (f && f.grupo) || ''; };
   // (a building the people's art dresses: a noble room in it, or a front of its own)
-  const vestida = (b, p) => nobre(b) && (Sa.rooms(b, p).length > 0 || !!(G.Fachada3D && G.Fachada3D.veste && G.Fachada3D.veste(b)));
+  const temFrente = b => !!(G.Fachada3D && G.Fachada3D.veste && G.Fachada3D.veste(b));
+  const vestida = (b, p) => nobre(b) && (comodos(b, p).length > 0 || temFrente(b));
+  // (one all of whose noble things come in groups that come alone — a house, a tavern —: nothing of the halls is asked for it, their first group nor the great leaves that are of it — D-1540)
+  Sa.sozinha = (b, p) => { const L = comodos(b, p); return L.length > 0 && !temFrente(b) && L.every(m => G.Nobre3D.SO.has(grupoDe(b, m))); };
   const devePortas = (o, sig) => !!(o.leaves && o.leaves.length) && o.folhasErro !== sig && !(o.folhas && o.folhas.sig === sig);
   // (a room whose recipe draws with a group of the pack waits for it, and no other room does: the halls are dressed first, and that one comes in
   // when its things have — D-1206. What each room is made of, the building's and its group's; and the set of the rooms that can be made now)
-  const chegou = (b, m) => { const p = Sa.povoDe(b), g = Sa.grupo(p, m.fn); return !g || G.Nobre3D.want(p, g); };
+  const chegou = (b, m) => { const g = grupoDe(b, m); return !g || G.Nobre3D.want(Sa.povoDe(b), g); };
   // (a recipe may want a group only some nights — trono.quer(p, m) tells it: the hall's tables of the feast —: it does not wait for it, and is made again when it is in; the sign of what it draws then goes with it — D-1094)
-  const quer = (b, p, m) => { const c = Sa.povoDe(b), f = Sa.receita(c, m.fn), q = f && f.quer ? f.quer(p, m) : null; return q ? '|' + q.sinal + (G.Nobre3D.want(c, q.grupo) ? G.Nobre3D.gen(c, q.grupo) : '') : ''; };
-  const sigSala = (b, p, m, sig) => { const c = Sa.povoDe(b), g = Sa.grupo(c, m.fn); return (g ? sig + '|' + g + G.Nobre3D.gen(c, g) : sig) + quer(b, p, m); };
-  const sigSalas = (b, p, sig) => { const L = new Set(); for (const m of Sa.rooms(b, p)) if (chegou(b, m)) L.add(sigSala(b, p, m, '')); return [sig, ...L].join(''); };
-  const deveSalas = (o, sig) => { if (!Sa.rooms(o.b, o.p).length) return false; const q = sigSalas(o.b, o.p, sig); if (o.salaErro === q || !Sa.rooms(o.b, o.p).some(m => chegou(o.b, m))) return false; if (o.salaN && o.salaN.base === sig) return !o.salaN.inteira; return !o.sala || o.sala.sig !== q; }; // (a set begun goes to its end though a group comes meanwhile: the next takes its rooms over)
-  Sa.due = function (o) { if (!vestida(o.b, o.p) || !G.Nobre3D.want(Sa.povoDe(o.b))) return false; const sig = Sa.sigOf(o.b); return devePortas(o, sig) || deveSalas(o, sig); };
+  const quer = (b, p, m) => { const c = Sa.povoDe(b), f = receitaDe(b, m), q = f && f.quer ? f.quer(p, m) : null; return q ? '|' + q.sinal + (G.Nobre3D.want(c, q.grupo) ? G.Nobre3D.gen(c, q.grupo) : '') : ''; };
+  const sigSala = (b, p, m, sig) => { const c = Sa.povoDe(b), g = grupoDe(b, m); return (g ? sig + '|' + g + G.Nobre3D.gen(c, g) : sig) + quer(b, p, m); };
+  const sigSalas = (b, p, sig) => { const L = new Set(); for (const m of comodos(b, p)) if (chegou(b, m)) L.add(sigSala(b, p, m, '')); return [sig, ...L].join(''); };
+  const deveSalas = (o, sig) => { const L = comodos(o.b, o.p); if (!L.length) return false; const q = sigSalas(o.b, o.p, sig); if (o.salaErro === q || !L.some(m => chegou(o.b, m))) return false; if (o.salaN && o.salaN.base === sig) return !o.salaN.inteira; return !o.sala || o.sala.sig !== q; }; // (a set begun goes to its end though a group comes meanwhile: the next takes its rooms over)
+  Sa.due = function (o) { if (!vestida(o.b, o.p)) return false; const so = Sa.sozinha(o.b, o.p); if (!so && !G.Nobre3D.want(Sa.povoDe(o.b))) return false; const sig = Sa.sigOf(o.b, so); return (!so && devePortas(o, sig)) || deveSalas(o, sig); };
   // (does the noble room draw this piece of the plan — then the boxes and the models of the furniture leave it out: K.toma, K.item)
   Sa.owns = (o, it) => { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return !!(s && s.toma.has(it.id)); };
   // (where the room whole now has the model of a piece of the plan — for what is laid on it, js/dentro3d.js (D-1101): the model of the piece's own
@@ -586,19 +600,19 @@ void main() {
   // (a set let go: its works too, but the ones that live on in the next — fica — and the ones it only borrowed for when it would be in, s.herda)
   const larga = (s, fica) => { if (!s) return; for (const q of s.portas || []) q.l.nobre = false; s.portas = null; for (const ob of s.obras) if (!(fica && fica.has(ob)) && !(s.herda && s.herda.has(ob))) ob.larga(); if (s.grp && s.grp.parent) s.grp.parent.remove(s.grp); };
   // (a room's work begun: its recipe run — S told, K given —, nothing made yet)
-  Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); Sa.receita(S.povo, m.fn)(S, ob.K); for (const f of Sa.DEPOIS) f(S, ob.K, ob); return ob; };
+  Sa.comeca = function (b, p, m, o) { const S = Sa.sala(b, p, m), ob = Sa.obra(S.povo, S, o); receitaDe(b, m)(S, ob.K, ob); if (Sa.CASAS.has(b.type)) for (const f of Sa.DEPOIS) f(S, ob.K, ob); return ob; };
   const VIDA = new Map(); // (the insides with noble rooms, by the building: for who waits to look)
   const tenta = f => { let ok = false; G.tryRun('Sala3D', () => { f(); ok = true; }); return ok; };
   Sa.make = function (o) {
     VIDA.set(o.b.id, o);
-    const sig = Sa.sigOf(o.b); let bom = false; const luz = { sombra: (q, cast) => { if (o.shade) o.shade(q); q.castShadow = cast; }, lod: Math.max(0, o.lod) };
-    if (devePortas(o, sig)) { G.tryRun('Sala3D', () => { fazPortas(o, sig, luz); bom = true; }); if (!bom) { larga(o.folhasN); o.folhasN = null; o.folhasErro = sig; } return; } // (the leaves first: they are light, and the first thing the eye meets)
-    const qs = sigSalas(o.b, o.p, sig), povo = Sa.povoDe(o.b);
+    const so = Sa.sozinha(o.b, o.p), sig = Sa.sigOf(o.b, so); let bom = false; const luz = { sombra: (q, cast) => { if (o.shade) o.shade(q); q.castShadow = cast; }, lod: Math.max(0, o.lod) };
+    if (!so && devePortas(o, sig)) { G.tryRun('Sala3D', () => { fazPortas(o, sig, luz); bom = true; }); if (!bom) { larga(o.folhasN); o.folhasN = null; o.folhasErro = sig; } return; } // (the leaves first: they are light, and the first thing the eye meets)
+    const qs = sigSalas(o.b, o.p, sig);
     G.tryRun('Sala3D', () => {
       if (!o.salaN || o.salaN.base !== sig) { larga(o.salaN); o.salaN = null; const s = { sig: qs, base: sig, obras: [], herda: new Set(), toma: new Set(), grp: new (TR().Group)(), inteira: false, k: 0 }; s.grp.name = 'salas'; s.grp.matrixAutoUpdate = false; o.salaN = s;
         // (a recipe that breaks leaves its own room as it was, and only it: one of them had undressed the whole palace — L-2608. A room that is drawn now and
         // is made of the same as then is not made again: it goes over to the new set as the set comes in — D-1206)
-        for (const m of Sa.rooms(o.b, o.p)) if (chegou(o.b, m)) { const k = sigSala(o.b, o.p, m, sig), fn = Sa.receita(povo, m.fn), v = o.sala && o.sala.obras.find(q => q.S.m === m && q.k === k && q.fn === fn); if (v) { s.obras.push(v); s.herda.add(v); } else tenta(() => { const ob = Sa.comeca(o.b, o.p, m, luz); ob.k = k; ob.fn = fn; s.obras.push(ob); }); } }
+        for (const m of comodos(o.b, o.p)) if (chegou(o.b, m)) { const k = sigSala(o.b, o.p, m, sig), fn = receitaDe(o.b, m), v = o.sala && o.sala.obras.find(q => q.S.m === m && q.k === k && q.fn === fn); if (v) { s.obras.push(v); s.herda.add(v); } else tenta(() => { const ob = Sa.comeca(o.b, o.p, m, luz); ob.k = k; ob.fn = fn; s.obras.push(ob); }); } }
       const s = o.salaN; while (s.k < s.obras.length) { const ob = s.obras[s.k]; if (s.herda.has(ob)) { for (const id of ob.toma) s.toma.add(id); s.k++; continue; } let fim = false; if (!tenta(() => { fim = ob.anda(fatia()); })) { ob.larga(); s.obras.splice(s.k, 1); continue; } if (!fim) { bom = true; return; } for (const id of ob.toma) s.toma.add(id); if (ob.fachos) ob.ar = fazAr(ob, ob.fachos); s.grp.add(ob.grp); s.k++; if (s.k < s.obras.length) { bom = true; return; } }
       if (!s.obras.length) return; s.inteira = true; o.itemsDue = true; bom = true; });
     if (!bom) { larga(o.salaN); o.salaN = null; o.salaErro = qs; } // (counted by tryRun; the inside as before, not tried again until something changes)
@@ -624,7 +638,7 @@ void main() {
   Sa.penduradas = id => { const o = VIDA.get(id); return !!o && !!(o.folhas || o.folhasErro); };
   // (is a noble room of this building drawn now? — the flames of its lamps ask: js/fx3d.js)
   let VEZ = 0; Sa.vez = id => { const o = VIDA.get(id), s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); return s ? s.vez || (s.vez = ++VEZ) : 0; }; // (which set of rooms stands in it now: a number of its own a set)
-  Sa.vestida = id => { const o = VIDA.get(id); return !!(o && o.sala); };
+  Sa.vestida = id => { const o = VIDA.get(id); return !!(o && o.sala && Sa.CASAS.has(o.b.type)); }; // (a home with a noble piece in it is not a noble room: its light and its walls are the house's)
   // (which leaf stands at each door: a room's own before the building's — the planks' where the room wants them —; the planks' out of sight, l.nobre)
   function arruma(o) { const dono = new Map(); for (const s of [o.folhas, o.sala]) for (const q of (s && s.portas) || []) dono.set(q.l, q); for (const l of o.leaves || []) { const q = dono.get(l); l.nobre = !!(q && q.folhas); if (l.nobre) l.m.visible = false; } for (const s of [o.folhas, o.sala]) for (const q of (s && s.portas) || []) q.vale = dono.get(q.l) === q; gira(o); }
   // (on the hinges of the doors build3d turns: the first jamb's as the planks' leaf stands, the second's from the other jamb, facing it. A door
@@ -637,17 +651,17 @@ void main() {
     if (!o.sala && !o.folhas) return; if (!nobre(o.b)) { Sa.drop(o); o.itemsDue = true; return; } gira(o); if (o.folhas) o.folhas.obras[0].nivel(o.lod === 0 ? 0 : 1);
     const s = o.sala; if (!s) return;
     const perto = o.lod === 0, v = G.Possess && G.Possess.body && G.Possess.body(); const aqui = !v || v.inside === o.b.id; if (aqui) AR = null;
-    // (the hall the eye is in — or the nearest of them — is the one its gold and its marble reflect: Nobre3D's photograph of it)
-    if (perto && G.Nobre3D.sonda) { const e = G.Realm.camera().position; let q = null, d0 = 1e9; for (const { S } of s.obras) { const X = e.x - S.o[0], Z = e.z - S.o[2], c = Math.cos(S.yaw), t = Math.sin(S.yaw); const d = Math.hypot(Math.max(0, Math.abs(X * c - Z * t) - S.W / 2), Math.max(0, Math.abs(X * t + Z * c) - S.D / 2)); if (d < d0) { d0 = d; q = S; } } if (q) G.Nobre3D.sonda(o, q); }
+    // (the hall the eye is in — or the nearest of them — is the one its gold and its marble reflect: Nobre3D's photograph of it. Lime, clay and wood in a home reflect nothing: none is taken there)
+    if (perto && G.Nobre3D.sonda && Sa.CASAS.has(o.b.type)) { const e = G.Realm.camera().position; let q = null, d0 = 1e9; for (const { S } of s.obras) { const X = e.x - S.o[0], Z = e.z - S.o[2], c = Math.cos(S.yaw), t = Math.sin(S.yaw); const d = Math.hypot(Math.max(0, Math.abs(X * c - Z * t) - S.W / 2), Math.max(0, Math.abs(X * t + Z * c) - S.D / 2)); if (d < d0) { d0 = d; q = S; } } if (q) G.Nobre3D.sonda(o, q); }
     for (const ob of s.obras) { ob.nivel(perto ? 0 : 1); ob.quadro(rdt || 0, perto); if (aqui && ob.ar && ob.ar.on) { const r = ob.S.area, T = G.Space.TILE, X0 = o.b.x * T, Z0 = o.b.y * T; AR = [X0 + r[0] - 0.4, Z0 + r[1] - 0.4, X0 + r[2] + 0.4, Z0 + r[3] + 0.4, ob.ar.k]; } }
   };
   Sa.drop = function (o) { if (VIDA.get(o.b.id) === o) VIDA.delete(o.b.id); for (const k of ['sala', 'salaN', 'folhas', 'folhasN']) { larga(o[k]); o[k] = null; } guarda(o); for (const l of o.leaves || []) l.nobre = false; o.folhasErro = null; AR = null; };
   // (a building's noble rooms whole and drawn, or none to make: for who waits to look — the photos, a proof. Of the rooms that wait for a group of the
   // pack, only who says fn — a room's, or true, all of them — waits too, unless a file of it will not come)
-  Sa.pronta = function (b, p, fn) { const R = nobre(b) ? Sa.rooms(b, p) : []; if (!R.length) return true; const o = VIDA.get(b.id); if (!o || o.salaN) return false; const sig = Sa.sigOf(b), povo = Sa.povoDe(b); if (devePortas(o, sig) || deveSalas(o, sig)) return false;
-    return !fn || !R.some(m => (fn === true || m.fn === fn) && !chegou(b, m) && G.Nobre3D.estado(povo, Sa.grupo(povo, m.fn)) === 'vindo'); };
+  Sa.pronta = function (b, p, fn) { const R = nobre(b) ? comodos(b, p) : []; if (!R.length) return true; const so = Sa.sozinha(b, p), o = VIDA.get(b.id); if (!o || o.salaN) return so && !R.some(m => chegou(b, m)) && !fn; const sig = Sa.sigOf(b, so), povo = Sa.povoDe(b); if ((!so && devePortas(o, sig)) || deveSalas(o, sig)) return false;
+    return !fn || !R.some(m => (fn === true || m.fn === fn) && !chegou(b, m) && G.Nobre3D.estado(povo, grupoDe(b, m)) === 'vindo'); };
   // (does the noble room drawn leave this thing of the inside out — a rug on its pavement, a hanging over its painted wall: Dentro3D asks)
-  Sa.tira = function (o, t) { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); const estrado = t.key === 'tapete-estrado'; if (!s || !((t.k === 'tapete' && t.on === 'chao') || t.k === 'tapecaria' || estrado)) return false; return s.obras.some(ob => { const m = ob.S.m, r = m.r; if (estrado && !(ob.fn && ob.fn.estradoNu)) return false; /* (a dais painted on its top shows it: fn.estradoNu, D-1095g) */ return (m.lv || 0) === (t.lv || 0) && t.x > r[0] - 0.1 && t.x < r[2] + 0.1 && t.z > r[1] - 0.1 && t.z < r[3] + 0.1; }); };
+  Sa.tira = function (o, t) { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); const estrado = t.key === 'tapete-estrado'; if (!s || !Sa.CASAS.has(o.b.type) || !((t.k === 'tapete' && t.on === 'chao') || t.k === 'tapecaria' || estrado)) return false; return s.obras.some(ob => { const m = ob.S.m, r = m.r; if (estrado && !(ob.fn && ob.fn.estradoNu)) return false; /* (a dais painted on its top shows it: fn.estradoNu, D-1095g) */ return (m.lv || 0) === (t.lv || 0) && t.x > r[0] - 0.1 && t.x < r[2] + 0.1 && t.z > r[1] - 0.1 && t.z < r[3] + 0.1; }); };
   // (the noble rooms the eye sees nothing of are not drawn: a lived palace has a dozen, and behind its doors each is a hall's worth of carving — D-1207)
   let _VP = null; const NENHUMA = []; Sa.ocultas = 0;
   Sa.oculta = function (cam) { Sa.ocultas = 0; if (!VIDA.size || !G.Build3D.comodos) return NENHUMA; let out = NENHUMA;
