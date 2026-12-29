@@ -71,7 +71,7 @@
     const ids = [];
     for (const v of S.villagers.values()) {
       if (ids.length >= 40) break;
-      if (v.set !== set.id || v.captive || v.age < 15 || v.age > 64 || v.role === 'guerreiro' || v.role === 'sacerdote' || courtOf(v, r) || v.held || v.air || v.aboard || v.ug || v.hp < 40 || v.rebel) continue;
+      if (v.set !== set.id || v.captive || !G.Vg.grown(v) || v.age > 64 || v.role === 'guerreiro' || v.role === 'sacerdote' || courtOf(v, r) || v.held || v.air || v.aboard || v.ug || v.hp < 40 || v.rebel) continue;
       if (v.task && (v.task.pri >= 3 || v.task.j)) continue;
       const k = v.grp || 'povo'; if (!D.grp.includes(k)) continue;
       const sat = g[k] ? g[k].sat : 40; const pe = P.persona(v);
@@ -81,7 +81,7 @@
     if (ids.length < 5) return null;
     let lead = o.lead && S.villagers.get(o.lead);
     if (!lead || lead.set !== set.id || lead.captive || !ids.includes(lead.id)) {
-      if (lead && lead.set === set.id && !lead.captive && !lead.held && !(lead.task && lead.task.pri >= 3)) ids.unshift(lead.id);
+      if (lead && lead.set === set.id && G.Vg.grown(lead) && !lead.captive && !lead.held && !(lead.task && lead.task.pri >= 3)) ids.unshift(lead.id);
       else { lead = null; let bs = -1e9; for (const id of ids) { const v = S.villagers.get(id); const sc = v.courage + P.persona(v).agg + (v.hero ? 1 : 0); if (sc > bs) { bs = sc; lead = v; } } }
     }
     const at = o.at || squareOf(set);
@@ -111,7 +111,7 @@
       const max = R.resp === 'esmagar' ? 30 : 10;
       for (const v of S.villagers.values()) {
         if (R.guards.length >= max) break;
-        if (v.role !== 'guerreiro' || v.captive || v.rebel || G.Fac.idOfV(v) !== f.id || v.aboard || v.ug || v.held || v.hp < 35 || G.dist(v.x, v.y, R.x, R.y) > 45) continue;
+        if (v.role !== 'guerreiro' || !G.Vg.grown(v) || v.captive || v.rebel || G.Fac.idOfV(v) !== f.id || v.aboard || v.ug || v.held || v.hp < 35 || G.dist(v.x, v.y, R.x, R.y) > 45) continue;
         if (v.task && v.task.pri >= 4.5) continue;
         R.guards.push(v.id);
         G.Vg.setTask(v, { type: 'riotguard', r: R.id, pri: 4.3, st: 0, kind: 'riotguard', cause: 'riot' });
@@ -284,6 +284,7 @@
     if (t.type !== 'riot') return false;
     const S = G.S; const R = byId(t.r);
     if (!R) { H.end(v); return true; }
+    if (!G.Vg.grown(v)) { R.ids = R.ids.filter(id => id !== v.id); G.Vg.paraCasa(v); return true; } // (nobody not grown in a riot, whoever called: D-2140)
     // hurt: run home
     if ((v.hp < Math.min(52, (t.hp0 || 100) - 16) && !t.brave) || v.hp < 24) { R.fled++; v.rioted = S.day; G.Vg.fleeFrom(v, R.tg.x, R.tg.y, 9, 'war'); G.Vg.emote(v, 'fear', 2.5); return true; }
     // a soldier on them: the bold fight back with sticks and stones, the rest scatter

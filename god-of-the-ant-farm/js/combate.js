@@ -120,7 +120,8 @@
     const see = (x, y, r) => { const dx = (x - v.x) * TILE, dy = (y - v.y) * TILE; const d = Math.hypot(dx, dy); if (d - r > reach) return null; const ang = Math.abs(wrap(Math.atan2(dy, dx) - yaw)); const pad = d > r ? Math.asin(Math.min(1, r / d)) : Math.PI; if (ang > half + pad) return null; return { d: Math.max(0, d - r), ang }; };
     // (everyone near, by where they are this instant — not the beasts' grid of a quarter of a second: T-1350)
     const near = fn => { for (const o of S.villagers.values()) if (Math.abs(o.x - v.x) <= Rt && Math.abs(o.y - v.y) <= Rt) fn(o); };
-    near(o => { if (o === v || o.id === v.id || !alive(o) || !reachable(o)) return; const c = Cb.capsule(o); const s = see(c.x, c.y, c.r); if (s && W.losClear(v.x, v.y, o.x, o.y)) out.push({ o, d: s.d, ang: s.ang }); });
+    // (one not grown is in the way of no blow: D-2140)
+    near(o => { if (o === v || o.id === v.id || !alive(o) || !reachable(o) || !G.Vg.grown(o)) return; const c = Cb.capsule(o); const s = see(c.x, c.y, c.r); if (s && W.losClear(v.x, v.y, o.x, o.y)) out.push({ o, d: s.d, ang: s.ang }); });
     if (G.Corpo) for (const a of S.animals.values()) {
       if (Math.abs(a.x - v.x) > Rt + 1 || Math.abs(a.y - v.y) > Rt + 1 || a.dead || a.held || a.air || (a.z || 0) > 0.6) continue; const f = G.Corpo.foot(a); if (!f) continue;
       const q = G.Corpo.near(f, v.x, v.y); const s = see(q[0], q[1], f[4] * TILE); if (s && W.losClear(v.x, v.y, a.x, a.y)) out.push({ a, d: s.d, ang: s.ang });
@@ -159,6 +160,8 @@
     const reach = Cb.reachOf(w, mv); let T = Cb.targets(v, yaw, reach, mv.arc);
     // (a thrust stops at the first body; a sweep goes on through two more)
     T = T.slice(0, mv.arc <= 40 ? 1 : 3);
+    // (a body not yet grown raises no weapon at people — a beast, yes —: it guards, dodges, runs, hides; and it is said — D-2140)
+    if (!G.Vg.grown(v) && w.cls !== 'punho') { const gente = T.some(t => t.o); T = T.filter(t => t.a); if (gente && !T.length) return { ok: false, why: `${v.name} tem ${Math.floor(v.age)} anos: não ergue arma contra gente. Defenda-se, corra, esconda-se.` }; }
     stats.strikes++;
     const base = Cb.dealt(v, w, mv, sp && sp.k);
     const hits = [];
@@ -186,6 +189,7 @@
   // the answer, the crime
   const FIGHTING = { combat: 1, band: 1, army: 1, riotguard: 1, defend: 1, muster: 1 };
   function wound(v, o, amt, mv, w, yaw, how) {
+    if (!G.Vg.grown(o) || (!G.Vg.grown(v) && (how === 'arrow' || w.cls !== 'punho'))) return { id: o.id, amt: 0, killed: false, blocked: 0, down: 0 }; // (the last door of the hands: D-2140)
     const S = G.S; const h = G.Inv.held(o); const ow = Cb.weapon(o);
     const duel = Cb.dueling(v, o);
     let blocked = 0;
@@ -234,8 +238,9 @@
   // stranger at peace — the brave stand and fight back (a brawl, kept), the others run
   function answer(o, v, duel) {
     if (duel || isBody(o)) return;
+    if (!G.Vg.grown(v)) { G.Vg.emote(o, 'angry', 2); return; } // (nobody strikes back at one not grown: the guard takes them home, G.Crime)
     if (G.Fac.atWar(fid(v), fid(o)) || (o.task && FIGHTING[o.task.type])) { G.War.react(o, v); return; }
-    const brave = o.age >= 15 && o.age < 62 && o.hp > 35 && !o.captive && (o.role === 'guerreiro' || (G.Crime && G.Crime.law(o)) || o.courage > 0.55 || (o.traits || []).includes('Corajoso'));
+    const brave = G.Vg.grown(o) && o.age < 62 && o.hp > 35 && !o.captive && (o.role === 'guerreiro' || (G.Crime && G.Crime.law(o)) || o.courage > 0.55 || (o.traits || []).includes('Corajoso'));
     if (brave) { if (!(o.task && o.task.type === 'combat' && o.task.id === v.id)) { G.Vg.setTask(o, { type: 'combat', id: v.id, pri: 4.2, def: true, any: true, kind: 'combat', brawl: 1 }); const B = st().br; if (!B.some(q => q.id === o.id)) B.push({ id: o.id, foe: v.id, t: r2(G.S.clock) }); } }
     else G.Vg.fleeFrom(o, v.x, v.y, 7, 'war');
   }
@@ -323,7 +328,8 @@
     if (S.combate && S.combate.duel) return { ok: false, why: 'Já há um duelo.' };
     if (o.sleeping) return { ok: false, why: 'Está dormindo.' };
     if (G.Fac.atWar(fid(v), fid(o))) return { ok: false, why: 'Os povos de vocês estão em guerra: isso não é duelo.' };
-    if (o.age < 16) return { ok: false, why: 'Uma criança não duela.', say: 'Eu? Não!' };
+    if (!G.Vg.grown(o)) return { ok: false, why: `${o.name} tem ${Math.floor(o.age)} anos: não duela.`, say: 'Eu? Não!' };
+    if (!G.Vg.grown(v)) return { ok: false, why: `${v.name} tem ${Math.floor(v.age)} anos: ninguém aceita um duelo com quem não cresceu.`, say: 'Vá para casa.' };
     if (o.captive || o.jail) return { ok: false, why: 'Não pode lutar agora.' };
     if (o.age >= 62 || o.sick > 0 || o.hp < 60 || (o.lost && (o.lost.armL || o.lost.armR))) return { ok: false, why: 'Recusou: não está em condições.', say: 'Não estou em condições de lutar.' };
     if ((o.task && (o.task.pri || 0) >= 3) || G.Vg.handsBusy(o)) return { ok: false, why: 'Está ocupado com algo que não espera.', say: 'Agora não posso.' };
@@ -452,7 +458,7 @@
     };
     const x = f.X / TILE, y = f.Z / TILE;
     for (const o of NEAR.p) {
-      if (!alive(o) || !reachable(o) || (shooter && o.id === shooter.id && f.t < 0.25)) continue;
+      if (!alive(o) || !reachable(o) || (shooter && o.id === shooter.id && f.t < 0.25) || !G.Vg.grown(o) || (shooter && !G.Vg.grown(shooter))) continue; // (past one not grown, and past people from the bow of one: D-2140)
       const c = Cb.capsule(o); const g = W.groundH(o.x, o.y) * HM(); seg(o.x * TILE, o.y * TILE, c.r, g, g + c.h, o, false);
     }
     for (const a of NEAR.a) {

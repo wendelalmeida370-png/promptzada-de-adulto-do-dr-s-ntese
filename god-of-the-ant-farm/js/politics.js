@@ -440,7 +440,7 @@
   // ------------------------------ coups ------------------------------
   function checkCoup(f) {
     if (f.coup || f.rev || f.exec) return;
-    const ruler = P.ruler(f); if (!ruler) return;
+    const ruler = P.ruler(f); if (!ruler || !G.Vg.grown(ruler)) return; // (nobody raises a blade at a ruler not yet grown: D-2140)
     const control = f.stab + (P.tyr(f) ? f.terror * 0.5 : 0);
     if (control > 44 || G.Fac.pop(f.id) < 10) return;
     if (G.R() > (44 - control) / 44 * 0.22) return;
@@ -455,7 +455,7 @@
     if (best) P.startCoup(f, best);
   }
   P.startCoup = function (f, u) {
-    const ruler = P.ruler(f); if (!ruler || u === ruler) return;
+    const ruler = P.ruler(f); if (!ruler || u === ruler || !G.Vg.grown(ruler) || !G.Vg.grown(u)) return;
     u.coup = f.id; f.coup = { by: u.id, t: 0 };
     G.Vg.endTask(u); G.Vg.setTask(u, { type: 'combat', id: ruler.id, pri: 4.7, coup: true, any: true, cause: 'coup', kind: 'combat' });
     let k = 0;
@@ -492,13 +492,13 @@
     P.startRevolution(f);
   }
   P.startRevolution = function (f) {
-    const S = G.S; const tyrant = P.ruler(f); if (!tyrant) return;
+    const S = G.S; const tyrant = P.ruler(f); if (!tyrant || !G.Vg.grown(tyrant)) return;
     const adults = adultsOf(f.id).filter(v => v !== tyrant && !isKin(v, tyrant));
     adults.sort((a, b) => (P.persona(b).amb + b.courage) - (P.persona(a).amb + a.courage));
     const lead = adults[0]; if (!lead) return;
     const rebels = [lead];
     for (const v of adults) { if (v === lead) continue; if (v.role === 'guerreiro' && G.R() < 0.55) continue; if (G.R() < 0.55) rebels.push(v); }
-    for (const v of S.villagers.values()) if (v.captive && G.Fac.idOfV(v) === f.id && v.age >= 16 && v.hp > 50 && G.R() < 0.7) rebels.push(v);
+    for (const v of S.villagers.values()) if (v.captive && G.Fac.idOfV(v) === f.id && G.Vg.grown(v) && v.hp > 50 && G.R() < 0.7) rebels.push(v);
     f.rev = { leader: lead.id, rebels: rebels.map(v => v.id), t: 0 };
     for (const v of rebels) { v.rebel = f.id; G.Vg.setTask(v, { type: 'combat', id: tyrant.id, pri: 4.7, rebel: true, any: true, cause: 'war', kind: 'combat' }); }
     for (const v of adultsOf(f.id)) {
@@ -548,7 +548,7 @@
     if (S.day - (f.lastExec === undefined ? -9 : f.lastExec) < 1.6 - pe.cru * 0.6) return;
     if (G.R() > 0.3) return;
     const cap = G.Fac.capitalOf(f.id); if (!cap) return;
-    const caps = [...S.villagers.values()].filter(v => v.captive && v.set === cap.id && v.age >= 14 && !(v.task && v.task.pri >= 4));
+    const caps = [...S.villagers.values()].filter(v => v.captive && v.set === cap.id && G.Vg.grown(v) && !(v.task && v.task.pri >= 4));
     let victim = null, reason = '';
     if (caps.length && G.R() < 0.45) { victim = G.pick(caps); reason = G.pick(['por desobediência', 'por tentar fugir', 'para servir de exemplo aos outros cativos']); }
     else {
@@ -559,7 +559,7 @@
   }
   P.execute = function (f, victim, reason) {
     const S = G.S;
-    if (!victim || f.exec || !S.villagers.has(victim.id)) return false;
+    if (!victim || !G.Vg.grown(victim) || f.exec || !S.villagers.has(victim.id)) return false;
     const cap = G.Fac.capitalOf(f.id); if (!cap) return false;
     const cf = S.buildings.get(cap.campfire);
     const x = cf ? cf.x + 0.5 : cap.cx, y = cf ? cf.y + 0.5 : cap.cy;
@@ -575,6 +575,7 @@
     const S = G.S; e.t += dt;
     const v = S.villagers.get(e.v);
     if (!v || !v.task || v.task.type !== 'condemned') { f.exec = null; return; }
+    if (!G.Vg.grown(v)) { f.exec = null; G.Vg.paraCasa(v); return; } // (a save from before the rule: D-2142)
     if (e.t < 15 && !(v.task.st === 2 && e.t > 9)) return;
     const ruler = P.ruler(f);
     f.exec = null;
@@ -737,15 +738,16 @@
     if (!best) return;
     const dest = G.Fac.capitalOf(best.id); const r = G.Fac.rel(f.id, best.id);
     const enemy = r && r.st === 'guerra';
-    const members = [...S.villagers.values()].filter(v => G.Fac.idOfV(v) === f.id);
+    const members = [...S.villagers.values()].filter(v => G.Fac.idOfV(v) === f.id); let presos = 0;
     for (const v of members) {
       G.Vg.endTask(v);
       if (v.captive) { v.captive = null; v.role = null; }
-      if (enemy && v.age >= 14) { G.War.enslave(v, f.id, v.set); }
+      // (who is not grown is refused as a captive, and goes with the others as one of the people that takes them in: D-2140)
+      if (enemy && G.War.enslave(v, f.id, v.set)) presos++;
       v.set = dest.id; v.home = 0;
-      G.Vg.setTask(v, { type: 'migrate', pri: 1.6, kind: 'migrate' });
+      G.Vg.setTask(v, { type: 'migrate', pri: G.Vg.grown(v) ? 1.6 : 3.05, kind: 'migrate' });
     }
-    log(enemy ? `Os últimos de ${f.name} se renderam a ${best.name} e foram levados como cativos.` : `Os últimos de ${f.name} deixaram sua terra e foram acolhidos por ${best.name}.`, enemy ? 'chain' : 'settle', dest.cx, dest.cy);
+    log(enemy && presos ? `Os últimos de ${f.name} se renderam a ${best.name} e foram levados como cativos.` : `Os últimos de ${f.name} deixaram sua terra e foram acolhidos por ${best.name}.`, enemy ? 'chain' : 'settle', dest.cx, dest.cy);
     const sets = G.Fac.settlementsOf(f.id);
     P.extinct(f, enemy ? best : null);
     for (const s of sets) G.Village.abandon(s);
@@ -808,7 +810,7 @@
   P.alliesOf = fid => G.Fac.all().filter(o => o.id !== fid && G.Fac.rel(fid, o.id) && G.Fac.rel(fid, o.id).st === 'alianca');
   P.strength = function (fid) {
     let s = 0;
-    for (const v of G.S.villagers.values()) { if (v.captive || v.age < 16 || v.age >= 62 || G.Fac.idOfV(v) !== fid) continue; s += (v.role === 'guerreiro' ? 1.7 : 0.7) * (0.4 + v.hp / 170); }
+    for (const v of G.S.villagers.values()) { if (v.captive || !G.Vg.grown(v) || v.age >= 62 || G.Fac.idOfV(v) !== fid) continue; s += (v.role === 'guerreiro' ? 1.7 : 0.7) * (0.4 + v.hp / 170); }
     if (G.Fac.has(fid, 'quartel')) s *= 1.15;
     return s;
   };
@@ -1062,9 +1064,9 @@
     if (r.st !== 'paz' || r.op > -30 || !(G.Fac.touch[key(a.id, b.id)] > 0) || G.R() > 0.1) return;
     const S = G.S; let pa = null, pb = null, bd = 64;
     for (const x of S.villagers.values()) {
-      if (x.captive || x.age < 16 || x.age >= 60 || G.Fac.idOfV(x) !== a.id || (x.task && x.task.pri >= 2)) continue;
+      if (x.captive || !G.Vg.grown(x) || x.age >= 60 || G.Fac.idOfV(x) !== a.id || (x.task && x.task.pri >= 2)) continue;
       for (const y of S.villagers.values()) {
-        if (y.captive || y.age < 16 || y.age >= 60 || G.Fac.idOfV(y) !== b.id || (y.task && y.task.pri >= 2)) continue;
+        if (y.captive || !G.Vg.grown(y) || y.age >= 60 || G.Fac.idOfV(y) !== b.id || (y.task && y.task.pri >= 2)) continue;
         const d = G.dist2(x.x, x.y, y.x, y.y); if (d < bd) { bd = d; pa = x; pb = y; }
       }
     }

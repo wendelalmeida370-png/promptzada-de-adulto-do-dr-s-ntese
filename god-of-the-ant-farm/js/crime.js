@@ -99,7 +99,7 @@
   };
   function desperate(v) {
     const tr = v.traits || [];
-    if (v.age < 16 || v.age > 64 || v.captive || v.jail || LAW[v.role] || v.role === 'sacerdote' || v.officer) return 0;
+    if (!G.Vg.grown(v) || v.age > 64 || v.captive || v.jail || LAW[v.role] || v.role === 'sacerdote' || v.officer) return 0;
     let w = 0; const f = G.Fac.ofV(v); const pop = f ? G.Fac.pop(f.id) : 1;
     // (the town's store feeds the hungry for nothing: hunger leads to theft only when the store is empty)
     if (v.hunger > 62 && purse(v) < 1 && f && f.stock.food < pop * 0.4) w += 0.5;
@@ -296,7 +296,38 @@
     const r = G.Depot.move('p:' + th.id, to, 'moedas', back, { code, by: th.id });
     return r.ok ? r.n : 0;
   }
+  // who is not grown answers with no cell and no rope (D-2140): the guard walks them to their door, and the house answers — what is
+  // left of the stolen coin from their purse, the rest from the house's, in the ledger. The guard goes along to the door
+  const quem = v => { const h = v.home && G.S.buildings.get(v.home); return h && G.Village.livable(h) ? h : null; };
+  function paraCasa(g, th, c, H) {
+    const S = G.S; const set = S.settlements.get(th.set), n = Math.floor(th.age), h = quem(th);
+    let de = giveBack(th, c, 'devolvido'); const falta = Math.min((c.n || 0) - de, h ? h.coin || 0 : 0);
+    if (falta > 0 && h.id !== c.house) { const v = S.buildings.get(c.house); const to = v && G.BDEF[v.type] && G.BDEF[v.type].housing ? 'h:' + v.id : 'f:' + G.Fac.idOfV(th); const r = G.Depot.move('h:' + h.id, to, 'moedas', falta, { code: 'devolvido', by: th.id }); if (r.ok) de += r.n; }
+    c.st = 'devolvido'; c.by = g.id; c.dayArrest = S.day; c.casa = 1; c.how = `tem ${n} anos: foi levad${oa(th)} para casa`; th.caught = S.day; g.hunt = 0;
+    bio(th, `Foi peg${oa(th)} por ${deed(c) || 'roubar o dinheiro de uma casa'} em ${set ? set.name : 'sua cidade'}. Tinha ${n} anos: o guarda ${th.g === 'f' ? 'a' : 'o'} levou para casa${de > 0 ? ', e a família devolveu o que faltava' : ''}.`, null);
+    if (set && (set.tier || 0) >= 2 && newsOK(set)) log(`${g.name} pegou ${th.name}, que ${deed(c) ? `${c.kind === 'homicidio' ? 'matou' : 'agrediu'} ${c.vname || 'alguém'}` : `tinha roubado ${soma(c.n, set)} de uma casa`}${ofPlace(c, set)}: ${c.how}.`, 'theft', th.x, th.y);
+    if (h && th.inside === h.id) { G.Vg.endTask(th, { stay: h.id }); G.Vg.emote(th, 'sad', 2); return H.end(g); } // (at home already)
+    G.Vg.paraCasa(th, g.id); G.Vg.emote(th, 'sad', 2);
+    G.Vg.setTask(g, { type: 'acompanha', id: th.id, pri: 3.2, kind: 'acompanha', st: 0 });
+  }
+  // the guard at the side of the one walked home, to the door (the one the player lives goes on their own feet: the guard goes along a while)
+  function runAcompanha(v, t, dt, H) {
+    const S = G.S; const o = S.villagers.get(t.id); const body = !!(o && S.avatar && S.avatar.id === o.id);
+    if (!o || o.aboard || o.ug || (body ? t.age > 40 || (o.inside && o.inside === o.home) : !(o.task && o.task.type === 'acasa'))) return H.end(v);
+    if (G.Vg.leaving(o)) { v.moving = false; v.act = ''; return; }
+    const d = G.dist(v.x, v.y, o.x, o.y);
+    if (d > 1.2) { t.rt = (t.rt || 0) - dt; if (t.rt <= 0 || H.arrived(v)) { t.rt = 0.6; if (!H.goto(v, o.x, o.y, false, 3000) && d > 6) return H.end(v); } v.act = ''; H.move(v, dt, 1.1); }
+    else { v.moving = false; v.act = ''; G.faceTo(v, o.x - v.x, o.y - v.y); }
+  }
+  // (one not yet grown in a cell, or on the way to it, in a save from before the rule: let go by the world's step, once — D-2142)
+  function soltaJovem(v) {
+    const n = Math.floor(v.age); v.jail = 0; v.jailUntil = 0; v.sleeping = false;
+    const c = crimes().slice().reverse().find(q => q.thief === v.id && q.st === 'preso'); if (c) { c.st = 'devolvido'; c.casa = 1; c.how = `tem ${n} anos: foi levad${oa(v)} para casa`; }
+    bio(v, `Saiu da cadeia aos ${n} anos: quem não cresceu não fica em cela. Voltou para casa.`, null);
+    G.Vg.paraCasa(v); G.Vg.emote(v, 'happy', 3);
+  }
   function arrest(g, th, c, H) {
+    if (!G.Vg.grown(th)) return paraCasa(g, th, c, H);
     const S = G.S; const set = S.settlements.get(th.set); const f = G.Fac.ofV(th);
     const law = Cr.sentence(f);
     // the coin goes back to the house it was taken from (what is left of it) — with the house gone, to the people's
@@ -425,6 +456,7 @@
       case 'prender': return runPrender(v, t, dt, H), true;
       case 'fugir': return runFugir(v, t, dt, H), true;
       case 'levar': return runLevar(v, t, dt, H), true;
+      case 'acompanha': return runAcompanha(v, t, dt, H), true;
       case 'levado': return runLevado(v, t, dt, H), true;
       case 'cela': return runCela(v, t, dt, H), true;
     }
@@ -438,6 +470,7 @@
       case 'prender': return 'Procurando um ladrão';
       case 'fugir': return 'Fugindo da guarda';
       case 'levar': return 'Levando um preso para a cadeia';
+      case 'acompanha': { const o = G.S.villagers.get(t.id); return o ? `Levando ${o.name} para casa` : 'Levando alguém para casa'; }
       case 'levado': return 'Preso, levado para a cadeia';
       case 'cela': if (!t.st) return 'A caminho da cadeia'; return `Na cadeia, por mais ${Math.max(0, (v.jailUntil || 0) - G.S.day)} ${Math.max(0, (v.jailUntil || 0) - G.S.day) === 1 ? 'ano' : 'anos'}`;
     }
@@ -531,6 +564,7 @@
     // (a prisoner pulled out of the cell by some upheaval — a fire, a panic, a raid, a ship — is free: the cell is not waiting
     // for him; one whose routine was merely ended — an errand that let go of him — is still behind the bars)
     for (const v of S.villagers.values()) {
+      if (v.jail && !G.Vg.grown(v)) { soltaJovem(v); continue; }
       if (!v.jail || (v.task && HELD[v.task.type])) continue;
       const b = S.buildings.get(v.jail);
       if (b && b.type === 'cadeia' && b.built && !v.aboard && !(v.task && v.task.pri >= 5)) { jailIn(v, b); continue; }

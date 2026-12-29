@@ -133,7 +133,7 @@
         const a = G.Wars.army(f.army); const w = G.Wars.get(f.war); if (!a || !w) return null;
         let best = null, bs = 0, bk = null;
         for (const id of f.ids) {
-          const v = P(id); if (!v || v.captive || v.age < 17 || v.age > 50 || G.Fac.all().some(x => x.leader === v.id)) continue;
+          const v = P(id); if (!v || v.captive || !G.Vg.grown(v) || v.age > 50 || G.Fac.all().some(x => x.leader === v.id)) continue;
           const k = kinOf(v); if (!k) continue;
           const r = kinRel(v, k); const young = (v.kids || []).some(i => { const q = P(i); return q && q.age < 14; });
           let sc = 0.46 + (r === 'companheiro' || r === 'companheira' ? 0.12 : 0) + (young ? 0.16 : 0) + (v.role !== 'guerreiro' ? 0.08 : 0) + ((v.traits || []).some(t => t === 'Romântico' || t === 'Sociável') ? 0.04 : 0) - G.dist(k.x, k.y, v.x, v.y) / 300;

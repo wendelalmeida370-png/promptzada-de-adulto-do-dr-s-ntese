@@ -91,7 +91,7 @@
       case 'tsunami': if (!nearestCoast(x, y, 24)) { P.why = 'Não há costa perto o bastante para a onda.'; return false; } break;
       case 'kraken': if (m.krakens.length >= 2) { P.why = 'O mar já tem monstros demais.'; return false; } break;
       case 'sign': if (m.sky && m.sky.t > 0) { P.why = 'O céu ainda mostra o último sinal.'; return false; } break;
-      case 'hero': { const v = P.targetAt(x, y, 1.3); if (!v || v.captive || v.age < 16 || v.age > 60) { P.why = 'Toque um adulto livre (16 a 60 anos).'; return false; } if (v.chosen) { P.why = `${v.name} já é ${v.g === 'f' ? 'a escolhida' : 'o escolhido'}.`; return false; } break; }
+      case 'hero': { const v = P.targetAt(x, y, 1.3); if (!v || v.captive || !G.Vg.grown(v) || v.age > 60) { P.why = 'Toque um adulto livre (18 a 60 anos).'; return false; } if (v.chosen) { P.why = `${v.name} já é ${v.g === 'f' ? 'a escolhida' : 'o escolhido'}.`; return false; } break; }
       case 'vision': { const v = P.targetAt(x, y, 1.3); if (!v) { P.why = 'Toque um adulto para enviar a visão.'; return false; } if (v.prophet) { P.why = `${v.name} já é ${v.g === 'f' ? 'profetisa' : 'profeta'}.`; return false; } break; }
     }
     return true;
@@ -798,7 +798,7 @@
     const S = G.S; const v = P.targetAt(x, y, 1.3); if (!v) return;
     v.chosen = true; v.hero = true; v.courage = 1; v.hp = 100; v.fear = 0; v.sick = 0;
     const f = G.Fac.ofV(v);
-    if (v.age >= 16 && v.age <= 55 && v.role !== 'guerreiro' && f && f.leader !== v.id) { v.role = 'guerreiro'; G.Vg.endTask(v); }
+    if (G.Vg.grown(v) && v.age <= 55 && v.role !== 'guerreiro' && f && f.leader !== v.id) { v.role = 'guerreiro'; G.Vg.endTask(v); }
     if (f && f.leader === v.id) G.Politics.earn(f, v, 'escolhido', true); else v.ep = 'escolhido';
     G.FX && G.FX.anoint(v.x, v.y); G.FX && G.FX.fury(v.x, v.y, 1.5);
     G.Audio && G.Audio.play('horn');

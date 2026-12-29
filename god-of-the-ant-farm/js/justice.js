@@ -89,7 +89,8 @@
   J.sentence = function (f, victims, reason, o) {
     const S = G.S; o = o || {};
     if (!f) return false;
-    const vs = victims.filter(v => v && S.villagers.has(v.id) && !(v.task && v.task.j)).slice(0, 4);
+    // (nobody not grown is condemned, whoever asks — a riot, an order, a tyrant, a feast —: out of the list; with nobody in it, false. D-2140)
+    const vs = victims.filter(v => v && G.Vg.grown(v) && S.villagers.has(v.id) && !(v.task && v.task.j)).slice(0, 4);
     if (!vs.length) return false;
     // the scaffold is busy: to the cells, until it is free
     if (f.exec && f.exec.j) return J.jail(f, vs, reason, o);
@@ -119,6 +120,7 @@
   // the cells: held, bound, until the scaffold is free (or someone lets them go)
   J.jail = function (f, vs, reason, o) {
     const S = G.S; const set = (o && o.set && S.settlements.get(o.set)) || G.Fac.capitalOf(f.id); if (!set) return false;
+    vs = vs.filter(v => G.Vg.grown(v)); if (!vs.length) return false; // (nor to the cells)
     const at = holdSpot(f, set, { x: set.cx, y: set.cy });
     vs.forEach((v, i) => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'jail', fac: f.id, pri: 6, st: 0, x: at[0] + (i - (vs.length - 1) / 2) * 0.55, y: at[1] + 0.5, kind: 'jail' }); });
     (f.execQ || (f.execQ = [])).push({ ids: vs.map(v => v.id), reason: reason || '', o: Object.assign({}, o || {}, { set: set.id }), day: S.day });
@@ -134,6 +136,23 @@
     G.Stories && names.length && G.Stories.signal('rescued', { fac: e.fac, ids: e.ids.slice(), set: e.set, how: how || '', x: e.x, y: e.y });
     return names;
   };
+  // (one not yet grown, condemned or held in a save from before the rule: let go by the world's step, home on foot, once — D-2142. Out of
+  // the sentence and of the queue too: a save would give the errand back)
+  function soltaJovens() {
+    const S = G.S; let go = null;
+    for (const v of S.villagers.values()) if (!G.Vg.grown(v) && v.task && (v.task.type === 'condemned' || v.task.type === 'jail')) (go || (go = [])).push(v);
+    if (!go) return;
+    const ids = new Set(go.map(v => v.id));
+    for (const e of execs().slice()) {
+      if (!e.ids.some(id => ids.has(id))) continue;
+      const fica = e.ids.map((id, i) => i).filter(i => !ids.has(e.ids[i]));
+      e.ids = fica.map(i => e.ids[i]); e.names = fica.map(i => e.names[i]); e.gs = fica.map(i => e.gs[i]); e.n0 = e.ids.length;
+      e.ids.forEach((id, i) => { const v = S.villagers.get(id); if (v && v.task && v.task.j === e.id) v.task.i = i; });
+      if (!e.ids.length) cancel(e, '');
+    }
+    for (const f of G.Fac.all()) if (f.execQ) { for (const q of f.execQ) q.ids = q.ids.filter(id => !ids.has(id)); f.execQ = f.execQ.filter(q => q.ids.length); }
+    for (const v of go) { v.hood = false; v.z = 0; v.dz = 0; const n = Math.floor(v.age); G.Life && G.Life.bio(v, 'note', `Foi solt${oa(v)} aos ${n} anos: quem não cresceu não responde no cadafalso nem na cela. Voltou para casa.`); G.Vg.paraCasa(v); G.Vg.emote(v, 'happy', 3); }
+  }
   J.release = function (f, set, how) {
     const S = G.S; const out = [];
     for (const v of S.villagers.values()) if (v.task && v.task.type === 'jail' && v.task.fac === f.id && (!set || v.set === set.id || G.dist(v.x, v.y, set.cx, set.cy) < 30)) { out.push(v); G.Vg.endTask(v); G.Vg.emote(v, 'happy', 2.5); }
@@ -511,6 +530,7 @@
     }
     // scaffolds stay a while — the hanged and the crucified with them — then come down
     tS += dt; if (tS < 3) return; tS = 0;
+    soltaJovens();
     const sc = scaffolds();
     for (let k = sc.length - 1; k >= 0; k--) {
       const s = sc[k]; const e = execs().find(q => q.id === s.ex);

@@ -147,7 +147,7 @@
         for (const id of f.ids || []) {
           const c = P(id); if (!c) continue;
           for (const k of St.kin(c)) {
-            if (k.age < 16 || k.age > 62 || k.captive || inIds(f, k.id) || (k.task && (k.task.type === 'jail' || k.task.type === 'condemned'))) continue;
+            if (!G.Vg.grown(k) || k.age > 62 || k.captive || inIds(f, k.id) || (k.task && (k.task.type === 'jail' || k.task.type === 'condemned'))) continue;
             const fk = G.Fac.get(f.fac); if (fk && fk.leader === k.id) continue;
             if (f.x !== undefined && G.dist(k.x, k.y, f.x, f.y) > 45) continue;
             const rel = St.relOf(k, c); const q = pe(k);
@@ -183,7 +183,7 @@
       const crew = party(s).filter(c => near(c, v.x, v.y, 6));
       // first: raise the square
       const R = G.Riots && G.Riots.start(f, set, 'execucao', { free: e.id, lead: v.id, at: [e.x, e.y + 1.4], boost: 0.32 + crew.length * 0.07, whyTxt: 'para salvar ' + (P(s.cast.captive) || {}).name + ' do cadafalso' });
-      if (R) { s.data.riot = R.id; for (const c of crew) if (!R.ids.includes(c.id)) { R.ids.push(c.id); G.Vg.setTask(c, { type: 'riot', r: R.id, pri: 3.4, st: 0, x: e.x + G.rr(-1, 1), y: e.y + 1.6, kind: 'riot', job: '', cause: 'war', torch: false, hp0: c.hp }); } St.beat(s, 'cd-grito', cdCtx(s), { x: e.x, y: e.y, log: true, hot: 30 }); return; }
+      if (R) { s.data.riot = R.id; for (const c of crew) if (!R.ids.includes(c.id) && G.Vg.grown(c)) { R.ids.push(c.id); G.Vg.setTask(c, { type: 'riot', r: R.id, pri: 3.4, st: 0, x: e.x + G.rr(-1, 1), y: e.y + 1.6, kind: 'riot', job: '', cause: 'war', torch: false, hp0: c.hp }); } St.beat(s, 'cd-grito', cdCtx(s), { x: e.x, y: e.y, log: true, hot: 30 }); return; }
       // no crowd: only them, against the guard
       St.beat(s, 'cd-investida', cdCtx(s), { x: e.x, y: e.y, hot: 20 });
       let guards = 0; for (const o of G.S.villagers.values()) if (o.task && o.task.j === e.id && (o.task.role === 'guard' || o.task.role === 'exe')) guards++;
@@ -305,7 +305,7 @@
         for (const id of f.ids || []) {
           const d = P(id); if (!d) continue;
           for (const k of St.kin(d)) {
-            if (k.age < 17 || k.age > 60 || k.captive || inIds(f, k.id) || G.Fac.idOfV(k) !== f.fac) continue;
+            if (!G.Vg.grown(k) || k.age > 60 || k.captive || inIds(f, k.id) || G.Fac.idOfV(k) !== f.fac) continue;
             const fk = G.Fac.get(f.fac); if (fk && fk.leader === k.id) continue;
             const q = pe(k); const rel = St.relOf(k, d);
             const sc = (REL_W[rel] || 0.4) * 0.45 + q.agg * 0.3 + k.courage * 0.3 + (set.loyalty < 45 ? 0.15 : 0) - q.pie * 0.1;
@@ -316,12 +316,12 @@
       },
       'motim-fim'(f) {
         if (f.how !== 'esmagado' || !f.dead) return null; const out = [];
-        for (const id of f.ids || []) { if (alive(id)) continue; const d = P(id); if (!d) continue; for (const k of St.kin(d)) { if (k.age < 17 || k.age > 60 || k.captive || G.Fac.idOfV(k) !== f.fac) continue; const q = pe(k); const sc = 0.4 + q.agg * 0.35 + k.courage * 0.3; if (sc > 0.78) out.push(inSeed(k, f.fac, f.set, d.id, (d.g === 'f' ? 'morta' : 'morto') + ' pela guarda no motim', sc, 'im' + f.riot + '-' + id, 'motim')); } }
+        for (const id of f.ids || []) { if (alive(id)) continue; const d = P(id); if (!d) continue; for (const k of St.kin(d)) { if (!G.Vg.grown(k) || k.age > 60 || k.captive || G.Fac.idOfV(k) !== f.fac) continue; const q = pe(k); const sc = 0.4 + q.agg * 0.35 + k.courage * 0.3; if (sc > 0.78) out.push(inSeed(k, f.fac, f.set, d.id, (d.g === 'f' ? 'morta' : 'morto') + ' pela guarda no motim', sc, 'im' + f.riot + '-' + id, 'motim')); } }
         return out;
       },
       'peticao-resposta'(f) {
         if (f.ok || !f.arrest) return null; const d = P(f.a); if (!d) return null; const out = [];
-        for (const k of St.kin(d)) { if (k.age < 17 || k.age > 60 || k.captive) continue; const q = pe(k); const sc = 0.4 + q.agg * 0.3 + k.courage * 0.3; if (sc > 0.76) out.push(inSeed(k, f.fac, k.set, d.id, 'pres' + oa(d) + ' por pedir', sc, 'ip' + f.id + '-' + d.id, 'prisao')); }
+        for (const k of St.kin(d)) { if (!G.Vg.grown(k) || k.age > 60 || k.captive) continue; const q = pe(k); const sc = 0.4 + q.agg * 0.3 + k.courage * 0.3; if (sc > 0.76) out.push(inSeed(k, f.fac, k.set, d.id, 'pres' + oa(d) + ' por pedir', sc, 'ip' + f.id + '-' + d.id, 'prisao')); }
         return out;
       },
     },
@@ -335,7 +335,7 @@
         if (!f || !set || G.Village.facOfSet(set.id) !== f.id) return;
         const crew = party(s);
         const R = G.Riots && G.Riots.start(f, set, 'tirania', { lead: p.id, boost: 0.22 + crew.length * 0.05, whyTxt: 'contra quem mandou matar ' + ((P(s.cast.victim) || {}).name || 'os seus') });
-        if (R) { s.data.rose = 1; s.data.riot = R.id; s.phase = 'levante'; for (const c of crew) if (!R.ids.includes(c.id) && !c.captive && c.set === set.id) { R.ids.push(c.id); G.Vg.setTask(c, { type: 'riot', r: R.id, pri: 3.4, st: 0, x: R.x + G.rr(-1.5, 1.5), y: R.y + G.rr(-1, 1), kind: 'riot', job: '', cause: 'war', torch: true, hp0: c.hp }); } St.beat(s, 'in-levante', inCtx(s, { N: R.ids.length }), { x: R.x, y: R.y, log: true, toast: true, hot: 40 }); return; }
+        if (R) { s.data.rose = 1; s.data.riot = R.id; s.phase = 'levante'; for (const c of crew) if (!R.ids.includes(c.id) && G.Vg.grown(c) && !c.captive && c.set === set.id) { R.ids.push(c.id); G.Vg.setTask(c, { type: 'riot', r: R.id, pri: 3.4, st: 0, x: R.x + G.rr(-1.5, 1.5), y: R.y + G.rr(-1, 1), kind: 'riot', job: '', cause: 'war', torch: true, hp0: c.hp }); } St.beat(s, 'in-levante', inCtx(s, { N: R.ids.length }), { x: R.x, y: R.y, log: true, toast: true, hot: 40 }); return; }
         s.data.tries = (s.data.tries || 0) + 1; s.data.retryDay = G.S.day + 2;
         if (s.data.tries >= 3) { St.finish(s, 'abandonada', 'agridoce', St.say(s, 'in-desistiu', inCtx(s))); return; }
         St.beat(s, 'in-vazio', inCtx(s));
@@ -345,7 +345,7 @@
       if (s.phase !== 'jurar' && s.phase !== 'conspirar') return 0;
       const dusk = G.S.time > 0.62 || G.S.time < 0.04;
       if (!dusk || G.S.day === (s.data.lastMeetDay || -1) || (s.data.meet || 0) >= 4) return 0;
-      return v.age >= 17 && !v.captive ? 0.34 : 0;
+      return G.Vg.grown(v) && !v.captive ? 0.34 : 0;
     },
     task(s, v, H) {
       // a hidden place: the edge of the woods, behind the last houses

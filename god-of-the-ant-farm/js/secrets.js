@@ -146,7 +146,7 @@
     G.Stories && G.Stories.signal('secretFound', { soc: q.id, who: best.id, creed, x: lodge.x, y: lodge.y });
   }
   function join(q, v, rank, quiet) {
-    const S = G.S;
+    const S = G.S; if (!G.Vg.grown(v)) return; // (nobody not grown swears to an order: D-2140)
     v.secret = q.id;
     q.members.push({ id: v.id, rank: rank || 'iniciado', since: S.day });
     G.Life && G.Life.bio(v, 'note', rank === 'mestre' ? `Fundou em segredo ${art(q.name)}` : `Jurou lealdade, em segredo, ${art(q.name, 'a')}`);
@@ -164,6 +164,7 @@
   // ------------------------------ the order grows, across borders ------------------------------
   function recruit(q) {
     const S = G.S; if (q.gone) return;
+    for (const v of Sc.membersOf(q)) if (!G.Vg.grown(v)) leave(q, v.id); // (of a save from before the rule)
     const live = Sc.membersOf(q); if (!live.length) { q.gone = S.day; return; }
     if (q.members.length >= Math.min(16, 5 + q.lodges.length * 3)) return;
     let best = null, bs = 0;
@@ -215,7 +216,7 @@
     go.forEach((v, i) => { G.Vg.endTask(v); v.sleeping = false; const a = i / go.length * TAU; G.Vg.setTask(v, { type: 'conclave', m: m.id, pri: 2.3, st: 0, x: l.x + Math.cos(a) * 1.25, y: l.y + Math.sin(a) * 0.9, kind: 'conclave', master: v.id === q.master ? 1 : 0 }); });
     // a dark order sometimes wants blood: a captive, or someone alone, lured out at night
     if (q.creed === 'deus' && G.R() < 0.3) {
-      const vic = [...S.villagers.values()].find(v => (v.captive || (v.age >= 14 && v.age < 70 && !v.partner && standing(v) < 1.5)) && !v.secret && G.dist(v.x, v.y, l.x, l.y) < 28 && !(v.task && v.task.pri >= 3) && !v.held && !v.aboard && !v.ug && !meal(v) && G.R() < 0.4);
+      const vic = [...S.villagers.values()].find(v => G.Vg.grown(v) && (v.captive || (v.age < 70 && !v.partner && standing(v) < 1.5)) && !v.secret && G.dist(v.x, v.y, l.x, l.y) < 28 && !(v.task && v.task.pri >= 3) && !v.held && !v.aboard && !v.ug && !meal(v) && G.R() < 0.4);
       if (vic) { m.victim = vic.id; G.Vg.endTask(vic); vic.sleeping = false; G.Vg.setTask(vic, { type: 'lured', m: m.id, pri: 2.4, st: 0, x: l.x, y: l.y + 0.2, kind: 'lured' }); }
     }
     // someone who could not sleep walks out into the night — and sees
@@ -237,7 +238,8 @@
       if (G.R() < dt * 0.5 && there.length) { const who = G.pick(there); if (G.Talk) G.Talk.say(who, G.pick(CREED[q.creed].chant), { style: 'chant', col: CREED[q.creed].mark, dur: 2.8 }); else say(who, G.pick(CREED[q.creed].chant), 2.6); }
       // the blood
       const vic = person(m.victim);
-      if (vic && !m.blood && m.t > 12 && vic.task && vic.task.type === 'lured' && vic.task.st === 2) {
+      if (vic && !G.Vg.grown(vic)) { m.victim = 0; if (vic.task && vic.task.type === 'lured') G.Vg.paraCasa(vic); }
+      else if (vic && !m.blood && m.t > 12 && vic.task && vic.task.type === 'lured' && vic.task.st === 2) {
         m.blood = 1; const mst = person(q.master) && here.includes(person(q.master)) ? person(q.master) : there[0];
         if (mst) { mst.act = 'stab'; mst.actT = 0; G.faceTo(mst, vic.x - mst.x, vic.y - mst.y); }
         G.FX && G.FX.blood(vic.x, vic.y); G.Audio && G.Audio.at(vic.x, vic.y, 'gore', true);
@@ -275,6 +277,8 @@
     (q.wit || (q.wit = [])).push(w); if (q.wit.length > 12) q.wit.shift();
     log(`${v.name} saiu na noite e viu o que não devia: gente de manto e capuz ${inPlace(l)}, ${l.kind === 'fachada' ? 'entrando em silêncio, um a um' : 'cantando em volta do fogo'}.`, 'secret', v.x, v.y);
     G.Stories && G.Stories.signal('witness', { who: v.id, soc: q.id, lodge: l.id, x: l.x, y: l.y, fac: f ? f.id : 0, blood: m.blood });
+    // (one not grown may see, be afraid and tell: nobody swears, buys or silences a child — D-2140)
+    if (!G.Vg.grown(v)) { w.fate = 'fala'; w.at = S.day + 0.6; return; }
     // the order decides: swear them in, buy their silence, or make sure
     const vf = fit(v, q.creed);
     if (vf > 1 && G.R() < 0.5) { w.fate = 'jurou'; w.at = S.day + 0.4; }
@@ -288,6 +292,7 @@
       if (w.done || S.day < w.at) continue;
       const v = person(w.id); if (!v) { w.done = 1; continue; }
       const l = q.lodges.find(x => x.id === w.lodge) || q.lodges[0];
+      if (!G.Vg.grown(v)) { w.fate = 'fala'; w.hunter = 0; }
       if (w.fate === 'jurou' && investigating(v.id)) w.fate = 'fala';
       if (w.fate === 'jurou') { w.done = 1; join(q, v, 'iniciado'); log(`${v.name} recebeu uma visita à noite. No dia seguinte, não falou mais do que viu — e passou a sair nas noites sem lua.`, 'secret', v.x, v.y); continue; }
       if (w.fate === 'comprar') {
@@ -382,7 +387,7 @@
     if (r.secret === q.id) {
       // the ruler is one of them: the rumour dies — and so may whoever spread it
       log(`${v.name} foi contar a ${P.styled(f, r)} o que viu. Foi ouvid${oa(v)} com atenção, e mandad${oa(v)} para casa.`, 'secret', v.x, v.y);
-      const w = (q.wit || []).find(x => x.id === v.id); if (w && !w.hunter) { w.fate = 'calar'; w.done = 0; w.at = S.day + 0.2; }
+      const w = (q.wit || []).find(x => x.id === v.id); if (w && !w.hunter && G.Vg.grown(v)) { w.fate = 'calar'; w.done = 0; w.at = S.day + 0.2; }
       return;
     }
     startInquiry(f, q.id, 0, v.id);
@@ -440,7 +445,7 @@
   };
   // the one who saw too much, made silent
   Sc.silence = function (killer, victim, sid, iid) {
-    const q = soc(sid); if (!q || !killer || !victim) return;
+    const q = soc(sid); if (!q || !killer || !victim || !G.Vg.grown(victim)) return;
     G.FX && G.FX.blood(victim.x, victim.y); victim.lastBy = killer.id;
     const nm = victim.name, og = victim.g, ox = victim.x, oy = victim.y;
     G.Vg.damage(victim, 999, 'coup', false, killer.id); q.deeds++;
@@ -607,7 +612,7 @@
       if (leavesToEat(v, H)) return true; // (the one who follows leaves to eat as the meeting's own: L-476)
       if (leavesToSleep(v, H)) return true; // (and, worn out, for the bed: L-822)
       const o = person(t.target); const q = soc(t.soc);
-      if (!o || !q || t.age > DAY() * 1.6) { if (!o && q && t.w) { const w = (q.wit || []).find(x => x.id === t.target); if (w) w.done = 1; } H.end(v); return true; }
+      if (!o || !q || !G.Vg.grown(o) || t.age > DAY() * 1.6) { if (!o && q && t.w) { const w = (q.wit || []).find(x => x.id === t.target); if (w) w.done = 1; } H.end(v); return true; }
       // only when nobody else is near, and best at night
       const near = G.dist(v.x, v.y, o.x, o.y);
       let alone = !o.inside && !o.aboard; if (alone) for (const p of S.villagers.values()) { if (p === v || p === o || p.sleeping || p.inside) continue; if (G.dist2(p.x, p.y, o.x, o.y) < 25) { alone = false; break; } }

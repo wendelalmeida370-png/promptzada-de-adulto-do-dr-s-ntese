@@ -35,6 +35,9 @@
     caravana: { max: 1, risky: 0, kin: 0, also: ['mercador', 'feirante'], what: 'a caravana' },
   };
   Pt.KIND = KIND;
+  // (who may go: at a hunt of a beast, a pilgrimage, a road, from 15 on; against people — a vengeance, a rescue, a city to take
+  // back — only the grown: D-2140)
+  const cresceu = (c, type) => G.Vg.grown(c) || (c.age >= 15 && (type === 'cacada' || !(KIND[type] || { risky: 0 }).risky));
   Pt.player = 0; // (the incarnated person, when there is one)
 
   Pt.of = s => (s.party || []).filter(alive).map(P);
@@ -47,7 +50,7 @@
   Pt.decide = function (s, c, how) {
     const p = P(s.protag); const K = KIND[s.type] || { risky: 0 };
     if (!p || !c) return { ok: false, why: '' };
-    if (c.age < 15) return { ok: false, why: 'é criança demais para isso' };
+    if (!cresceu(c, s.type)) return { ok: false, why: 'ainda não cresceu para isso' };
     if (c.age > 63) return { ok: false, why: K.risky ? 'já não tem pernas para essa estrada' : 'não aguenta mais a estrada' };
     if (c.captive || c.held) return { ok: false, why: '' };
     const pe = G.Politics.persona(c); const rel = St.relOf(p, c);
@@ -72,7 +75,7 @@
   Pt.take = function (s, c) {
     const p = P(s.protag); if (!p) return { ok: false, why: '' };
     const pe = G.Politics.persona(p); const K = KIND[s.type] || {};
-    if (c.age < 15) return { ok: false, why: `${c.name} é criança: ficou em casa` };
+    if (!cresceu(c, s.type)) return { ok: false, why: `${c.name} ainda não cresceu: ficou em casa` };
     if (c.age > 63 && K.risky) return { ok: false, why: `não deixou: “alguém tem que ficar”` };
     if (pe.amb > 0.7 && pe.agg > 0.6 && !St.relOf(p, c)) return { ok: false, why: `prefere ir sozinh${oa(p)}` };
     return { ok: true, why: '' };
@@ -130,7 +133,7 @@
     const cast = new Set(Object.values(s.cast || {}).filter(x => typeof x === 'number'));
     // (whoever rules does not join a party against the throne's own sentence)
     const fr = s.data.fac && G.Fac.get(s.data.fac); if (fr && fr.leader && (s.type === 'cadafalso' || s.type === 'insurreicao' || s.type === 'causa')) cast.add(fr.leader);
-    const add = (v, w) => { if (!v || seen.has(v.id) || cast.has(v.id) || v.dead || v.captive || !alive(v.id) || v.age < 15 || v.age > 66 || (v.task && (v.task.j || v.task.type === 'jail' || v.task.type === 'condemned'))) return; seen.add(v.id); cands.push([v, w]); };
+    const add = (v, w) => { if (!v || seen.has(v.id) || cast.has(v.id) || v.dead || v.captive || !alive(v.id) || !cresceu(v, s.type) || v.age > 66 || (v.task && (v.task.j || v.task.type === 'jail' || v.task.type === 'condemned'))) return; seen.add(v.id); cands.push([v, w]); };
     // the family first; for a grief, also the victim's other kin
     if (K.kin || K.risky) for (const k of St.kin(p)) add(k, 2 + (St.relOf(p, k) === 'companheiro' || St.relOf(p, k) === 'companheira' ? 0.5 : 0));
     if (K.grief && s.cast[K.grief]) { const g = P(s.cast[K.grief]); if (g) for (const k of St.kin(g)) add(k, 2.2); }

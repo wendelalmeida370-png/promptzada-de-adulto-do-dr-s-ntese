@@ -191,7 +191,7 @@
       if (ruler && v.marcas && Lc && v !== ruler && Lc.holds(v, ruler.id)) hate[k] = (hate[k] || 0) + 1;
       const h = v.home && S.buildings.get(v.home);
       if (h && !houses.has(h.id)) { houses.add(h.id); q.wealth += (h.coin || 0) + (owners.get(h.id) || 0) * 6; }
-      if (v !== ruler) { const s = standing(v, k, h); if (s > q._bs) { q._bs = s; q._b = v; } }
+      if (v !== ruler && G.Vg.grown(v)) { const s = standing(v, k, h); if (s > q._bs) { q._bs = s; q._b = v; } }
     }
     let tot = 0; const pw = POW[f.gov] || {};
     for (const k of GK) {
@@ -516,22 +516,22 @@
   }
   // a revolution with a purpose: the ones who rise, the regime they want
   Po.uprising = function (f, lead, groups, goal, why) {
-    const S = G.S; const ruler = P.ruler(f); if (!ruler || f.rev || !lead) return false;
+    const S = G.S; const ruler = P.ruler(f); if (!ruler || f.rev || !lead || !G.Vg.grown(ruler) || !G.Vg.grown(lead)) return false;
     const rebels = [lead];
     for (const v of S.villagers.values()) {
-      if (v === lead || v === ruler || v.captive || v.age < 16 || G.Fac.idOfV(v) !== f.id || !groups.includes(v.grp)) continue;
+      if (v === lead || v === ruler || v.captive || !G.Vg.grown(v) || G.Fac.idOfV(v) !== f.id || !groups.includes(v.grp)) continue;
       // (and what the person feels: hatred of the ruler draws one in, fondness holds one back; a friend of the leader follows —
       // G.Lacos.sente, 22b D-583)
       const sr = G.Lacos && G.Lacos.sente(v, ruler), sl = G.Lacos && G.Lacos.sente(v, lead);
       const ties = (sr ? G.clamp(-sr.afeto / 200, -0.25, 0.3) : 0) + (sl ? G.clamp(sl.afeto / 200, -0.15, 0.25) : 0);
       const pe = P.persona(v); if (G.R() < 0.25 + v.courage * 0.35 + pe.agg * 0.2 + ties) rebels.push(v);
     }
-    if (goal === 'comuna' || goal === 'anarquia' || goal === 'democracia') for (const v of S.villagers.values()) if (v.captive && G.Fac.idOfV(v) === f.id && v.age >= 16 && v.hp > 50 && G.R() < 0.6) rebels.push(v);
+    if (goal === 'comuna' || goal === 'anarquia' || goal === 'democracia') for (const v of S.villagers.values()) if (v.captive && G.Fac.idOfV(v) === f.id && G.Vg.grown(v) && v.hp > 50 && G.R() < 0.6) rebels.push(v);
     if (rebels.length < 3) return false;
     f.rev = { leader: lead.id, rebels: rebels.map(v => v.id), t: 0, goal, why: why || '', groups };
     for (const v of rebels) { v.rebel = f.id; G.Vg.setTask(v, { type: 'combat', id: ruler.id, pri: 4.7, rebel: true, any: true, cause: 'war', kind: 'combat' }); }
     for (const v of S.villagers.values()) {
-      if (v.rebel || v.role !== 'guerreiro' || G.Fac.idOfV(v) !== f.id || v.grp === 'povo') continue;
+      if (v.rebel || v.role !== 'guerreiro' || !G.Vg.grown(v) || G.Fac.idOfV(v) !== f.id || v.grp === 'povo') continue;
       let t = null, bd = 1e9; for (const o of rebels) { const d = G.dist2(v.x, v.y, o.x, o.y); if (d < bd) { bd = d; t = o; } }
       if (t && bd < 30 * 30) G.Vg.setTask(v, { type: 'combat', id: t.id, pri: 4.6, guard: true, any: true, kind: 'combat' });
     }
