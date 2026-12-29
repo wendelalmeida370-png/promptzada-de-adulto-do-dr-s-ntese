@@ -5378,7 +5378,7 @@ float m3scale(float p) {
     const j = obras.get(k) || comeca(); obras.delete(k); const t0 = performance.now();
     for (;;) { const q = j.g.next(); if (q.done) return q; if (!(performance.now() - t0 < ms)) { obras.set(k, j); return null; } }
   }
-  B3.emObra = () => obras.size > 0 || [...opened.values()].some(o => o.itemsDue); // (is there work on an inside still to do: for who waits to look — a photo, a proof)
+  B3.emObra = () => obras.size > 0 || [...opened.values()].some(o => o.itemsDue || (G.Dentro3D && G.Dentro3D.emObra && G.Dentro3D.emObra(o))); // (is there work on an inside still to do: for who waits to look — a photo, a proof)
   B3.insideTick = function (rdt, focus) {
     if (!THREE || !focus || !R3.scene || !R3.mats().inner || !G.Space.plan) return;
     const S = G.S, L = TL(); const v0 = G.Possess && G.Possess.body && G.Possess.body();

@@ -532,16 +532,17 @@
       if (!cedo || fogos.some(it => it.kind !== 'lampadario') || veste.some(q => q.id === m.id)) continue; let far = null; for (let x = m.r[0] + 0.3; x < m.r[2] - 0.2; x += 0.5) for (let z = m.r[1] + 0.3; z < m.r[3] - 0.2; z += 0.5) { const d = Math.min(...fogos.map(it => Math.hypot(it.x - x, it.z - z))); if (!far || d > far.d) far = { x, z, d }; }
       if (far && far.d > ALCANCE) acende(m, l, [far], '/2', 'do fundo de uma sala comprida'); }
   }
-  function sede(ctx, K) {
+  function sede(ctx, K) { const g = sede.aos(ctx, K); while (!g.next().done); }
+  sede.aos = function* (ctx, K) { // (a room a step: L-2349l)
     const { W } = ctx, Q = W.poder; const R = casa(ctx, K); if (!Q) { K.casa(ctx); return; }
-    luzes(ctx, K, R, true);
+    luzes(ctx, K, R, true); yield;
     if (ctx.near) {
-      for (const m of R.salas('tesouro')) salaTesouro(ctx, K, R, m); for (const m of R.salas('gabinete')) salaGabinete(ctx, K, R, m); for (const m of R.salas('guarda')) salaGuarda(ctx, K, R, m); for (const m of R.salas('cozinha')) salaCozinha(ctx, K, R, m);
-      const sala = ['trono', 'conselho', 'audiencia'].map(f => R.salas(f)).find(L => L.length); for (const m of sala || NONE) salaTrono(ctx, K, R, m); saloes(ctx, K, R); for (const fn of ['familia', 'jantar']) for (const m of R.salas(fn)) { salaFamilia(ctx, K, R, m); if (fn === 'jantar' && W.louca) louca(ctx, K, R, m, W.louca.n, `a louça de quem mora na casa (${W.louca.n}), no aparador`, null); } for (const m of R.salas('conselho')) escribas(ctx, K, R, m); for (const m of R.salas('servico')) catres(ctx, K, R, m, Q.quem.ajuda, 'quem trabalha na casa');
+      for (const [fn, faz] of [['tesouro', salaTesouro], ['gabinete', salaGabinete], ['guarda', salaGuarda], ['cozinha', salaCozinha]]) for (const m of R.salas(fn)) { faz(ctx, K, R, m); yield; }
+      const sala = ['trono', 'conselho', 'audiencia'].map(f => R.salas(f)).find(L => L.length); for (const m of sala || NONE) { salaTrono(ctx, K, R, m); yield; } saloes(ctx, K, R); yield; for (const fn of ['familia', 'jantar']) for (const m of R.salas(fn)) { salaFamilia(ctx, K, R, m); if (fn === 'jantar' && W.louca) louca(ctx, K, R, m, W.louca.n, `a louça de quem mora na casa (${W.louca.n}), no aparador`, null); } for (const m of R.salas('conselho')) escribas(ctx, K, R, m); yield; for (const m of R.salas('servico')) catres(ctx, K, R, m, Q.quem.ajuda, 'quem trabalha na casa'); yield;
       const com = R.salas('filhos').length ? null : R.salas('aposento').find(m => R.pecas(m, ['berco', 'cama']).length); for (const m of R.salas('aposento')) salaQuarto(ctx, K, R, m, m === com); for (const m of R.salas('filhos')) salaQuarto(ctx, K, R, m, true); roupas(ctx, K, R, [...R.salas('aposento'), ...R.salas('filhos')]); // (a house with no children's room: they sleep by the cradle)
       // (a chief's house is one hall, where he rules, cooks, eats and sleeps: what other seats have in their rooms is all in it, about its few pieces)
       if (sala && !R.salas('aposento').length && !R.salas('familia').length) { const m = sala[0]; if (!R.pecas(m, ['armeiro']).length) armasDeCasa(ctx, K, R, m); if (Q.banquete) mesasPostas(ctx, K, R, m, R.tops(m, MESAS), Q.banquete, fino(ctx, 'taca', K.cupOf(W), 0.24), { n: Q.banquete.n, vez: 0 }); salaCozinha(ctx, K, R, m, true); salaFamilia(ctx, K, R, m); salaQuarto(ctx, K, R, m, true); roupas(ctx, K, R, [m]); bolsa(ctx, K, R, m); }
-      flores(ctx, K, R);
+      yield; flores(ctx, K, R);
     }
     luzes(ctx, K, R);
   }
