@@ -61,6 +61,9 @@
   // (and by night its flames the same way: a candle lights the wall it stands by, and that wall the room. FOGO_SALA: the most of it, in the fire's
   // measure. Without it the face of a doorway turned from every flame was a black hole, and a bedchamber black two paces from its candle: L-2539)
   L.FOGO_SALA = 0.06;
+  // (and twice that where the walls are near: the one room of a common house gives back two to four times the measure of a bedchamber of a palace, and held to the hall's own ceiling its ladder and its benches
+  // were as black as ink beside a fire, their dark wood turned from it: L-2946c. A: the faces of the room, in square metres — a house's room has fifty, the smallest of a palace over eighty)
+  L.fogoTeto = A => L.FOGO_SALA * (1 + G.clamp((75 - A) / 20, 0, 1));
   // ------------------------------ the sources, with their causes ------------------------------
   // (the colour of each light: the hearth's embers and flame, the oil lamp's, a candle's)
   const HEARTH = [1, 0.6, 0.3], LAMP = [1, 0.74, 0.44], CANDLE = [1, 0.8, 0.52];
@@ -446,7 +449,7 @@
         if (kind[v] === 0) { OUTV(o); continue; }
         if (kind[v] >= 2) continue; // (filled below, from its rooms)
         const b = Math.max(bnc[v] * BOUNCE + mean * BOUNCE * 0.25, sal[v] ? Math.min(L.SALA, salas[sal[v] - 1].k * L.SKY_GAIN) : 0);
-        const fg = fir[v] + (sal[v] ? Math.min(L.FOGO_SALA, salas[sal[v] - 1].kf) : 0);
+        const fg = fir[v] + (sal[v] ? Math.min(L.fogoTeto(salas[sal[v] - 1].A), salas[sal[v] - 1].kf) : 0);
         d1[o] = enc(sky[v]); d1[o + 1] = enc(fg / FIRE_REF); d1[o + 2] = enc(b); d1[o + 3] = 255;
         const fl = Math.hypot(fdx[v], fdy[v], fdz[v]); if (fl > 1e-6) { d2[o] = Math.round((fdx[v] / fl * 0.5 + 0.5) * 255); d2[o + 1] = Math.round((fdy[v] / fl * 0.5 + 0.5) * 255); d2[o + 2] = Math.round((fdz[v] / fl * 0.5 + 0.5) * 255); d2[o + 3] = Math.round(G.clamp(fl / Math.max(1e-6, fg), 0, 1) * 255); } else { d2[o] = d2[o + 1] = d2[o + 2] = 128; d2[o + 3] = 0; } }
       for (let k = k0; k < k1; k++) for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { const v = idx(i, j, k); if (kind[v] !== 3) continue; let q = -1;
