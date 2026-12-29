@@ -11,6 +11,9 @@
 // A mesa que espera (D-1552): uma tigela por pessoa que come ali, posta na hora da ceia, emborcada em pilha no resto do dia; um pano por cima
 // da de quem está longe e volta; um pano sem cor, e nenhuma tigela, no lugar de quem morreu ontem.
 //   G.DentroCasa.mesas(b, p)   [{ it, roda, posta, cheia, gente: [{ v, nome, modo, pequena, onde }], mortos }], uma por família
+// Os brinquedos e a porta (D-1554, D-1555): o que cada criança de três a sete deixou no chão, as faixas do bebê a secar perto do fogo, e o que a
+// porta conta a quem passa na rua — uma coisa só: o luto, um nascimento, a festa da cidade.
+//   G.DentroCasa.criancas(b)  { brinquedos: [{ v, nome, k }], bebe: { v, nome }|null };  G.DentroCasa.porta(b)  { modo, k, n, why }|null
 //   G.DentroCasa.poeMesas(ctx, K, L)   põe as tigelas na mesa, na esteira ou em roda do fogo;  G.DentroCasa.canto(ctx, K, L)   a pilha
 // Só lê. A aparência não decide nada: o sinal é do ofício, nunca do povo nem do rosto.
 (function (G) {
@@ -93,7 +96,7 @@
   // what hangs now from the pegs of the houses that are open: a person drawn at home is drawn without it (the look of the drawing asks, js/look3d.js)
   const NOS = new Map(); G.worldHooks.push(() => NOS.clear());
   DC.semPrego = function (v, inv) { const q = v && v.inside ? NOS.get(v.id) : null; if (!q || q.b !== v.inside || !inv || inv.real) return inv; for (const c of ['costas', 'cinto', 'mao', 'outra']) if (inv[c] === q.k) return Object.assign({}, inv, { [c]: null }); return inv; };
-  DC.sig = function (b, p) { const M = sigMesas(b, p) + DC.rolos(b, p).map(q => '#r' + q.c.room + ':' + q.n).join(''); if (!regua(p)) return M; const q = DC.de(b), D = G.Dentro3D, P = DC.pregos(b, p); return (q ? `#o${q.v}${q.oficio}${q.k || q.fios.map(k => (k ? k.slice(-3) : '-')).join('')}${q.mat || ''}${D && D.ready && D.ready('casa') ? 1 : 0}` : '') + (P.length ? '#p' + P.map(o => o.v + o.k + o.aqui).join() : '') + M; };
+  DC.sig = function (b, p) { const M = sigMesas(b, p) + DC.rolos(b, p).map(q => '#r' + q.c.room + ':' + q.n).join('') + sigPorta(b); if (!regua(p)) return M; const q = DC.de(b), D = G.Dentro3D, P = DC.pregos(b, p); return (q ? `#o${q.v}${q.oficio}${q.k || q.fios.map(k => (k ? k.slice(-3) : '-')).join('')}${q.mat || ''}${D && D.ready && D.ready('casa') ? 1 : 0}` : '') + (P.length ? '#p' + P.map(o => o.v + o.k + o.aqui).join() : '') + M; };
   DC.pendura = function (ctx, K) {
     const it = regua(ctx.p), q = it ? DC.de(ctx.b) : null; if (!it || !K.ganchos) return; const L = K.ganchos(ctx, it), D = G.Dentro3D; if (!L.length) return;
     const alto = Math.max(...L.map(a => a.y)), z = L.reduce((s, a) => s + a.z, 0) / L.length, s = Math.min(1, it.w / REGUA), fundo = -it.d / 2;
@@ -153,6 +156,7 @@
     return out;
   }
   const sigMesas = (b, p) => { const L = DC.mesas(b, p); return L.length ? '#m' + L.map(m => `${m.posta ? 'p' : 'l'}${m.cheia}:` + m.gente.map(q => q.v + q.modo[0] + (q.pequena ? 'c' : '')).join() + (m.mortos.length ? '+' + m.mortos.map(q => q.v).join() : '') + (m.posta && m.it ? ':' + abertas(b, m.it).length : '')).join('/') : ''; };
+  const sigPorta = b => { const C = DC.criancas(b), q = DC.porta(b); return (C.brinquedos.length ? '#b' + C.brinquedos.map(o => o.v + o.k[0]).join() : '') + (C.bebe ? '#f' + C.bebe.v : '') + (q ? `#d${q.k}${q.v}${q.n}` : ''); };
   // (the night's mats somebody lies on over the place where one eats: nothing is laid under a sleeper)
   const abertas = (b, it) => (G.Interiors.esteiras ? G.Interiors.esteiras(b) : NONE).filter(e => aberta(e) && e.it.lv === it.lv && e.it.r[0] < it.r[2] + 0.2 && e.it.r[2] > it.r[0] - 0.2 && e.it.r[1] < it.r[3] + 0.2 && e.it.r[3] > it.r[1] - 0.2).map(e => e.it.r);
 
@@ -199,6 +203,48 @@
       for (let i = 0; i < q; i++) { const a = (i - (q - 1) / 2) * 0.19, x = mx + f[1] * a - f[0] * 0.012, z = mz - f[0] * a - f[1] * 0.012, e = so ? 1 : 0.94 + (h(ctx.b, 70 + i + c.room * 7) % 100) / 1000;
         ctx.put(so ? 'rolo-esteira' : 'rolo-em-pe', x, l.y + 0.012, z, ry, { lv: c.lv, on: 'chao', key: `rolo/${c.room}/${i}`, why: n === 1 ? 'a esteira de dormir, enrolada: ninguém está deitado nela' : `as esteiras de dormir de ${n} deste cômodo, enroladas: ninguém está deitado nelas`, s: [e, e, e], r: so ? c.r : [x - 0.09, z - 0.09, x + 0.09, z + 0.09], rolo: n, sala: c.room, salas }); }
     }
+  };
+
+  // ------------------------------ what the children leave, and what the door tells the street (D-1554, D-1555) ------------------------------
+  // A toy for each child of three to seven: a top or a little boat of wood, an animal of clay where there is clay, a doll where there is cloth — the child's own number says which, never whether it is a boy or a girl.
+  // And the bands of a baby under two, washed, drying by the fire
+  const NADA = Object.freeze({ brinquedos: NONE, bebe: null }), criancasDe = lembra(), portaDe = lembra(), povo = b => G.Fac.get(G.Village.facOfSet(b.set));
+  DC.criancas = b => (!b || !G.S || !G.Atmos.moradores ? NADA : criancasDe(b, null, G.S.day, () => {
+    const Q = G.Atmos.moradores(b).slice().sort((x, y) => x.id - y.id), W = G.Atmos.within(b); if (!W) return NADA; const T = ['piao', 'barquinho', W.barro && 'bicho-barro', W.weave && 'boneca'].filter(Boolean), n = W.weave ? Q.find(v => v.age < 2) : null;
+    return { brinquedos: Q.filter(v => v.age >= 3 && v.age < 8).slice(0, 6).map(v => ({ v: v.id, nome: v.name, k: T[Math.floor(G.hash(v.id * 31 + 7) * T.length) % T.length] })), bebe: n ? { v: n.id, nome: n.name } : null }; }));
+  // ONE thing at the door, the gravest first (§3.3): the mourning — the Roman's branch of cypress, everyone else's cloth of no colour —; a birth of today or yesterday — by the Greek's door an olive branch for a boy and a
+  // ribbon of wool for a girl, by the Roman's a garland —; the feast of the town, where the people weeps nobody
+  DC.porta = b => (!b || !G.S || !G.Atmos.moradores ? null : portaDe(b, null, G.S.day, () => {
+    const S = G.S, Q = G.Atmos.moradores(b), W = Q.length ? G.Atmos.within(b) : null, f = povo(b); if (!W || !f) return null; const T = G.TavernaContexto || G.Taverna, sabe = k => G.Origem.matOK(f.id, k, f.tech.known);
+    const m = mortosDe(Q)[0]; if (m) return W.civ === 'romano' ? { modo: 'luto', k: 'cipreste', n: 1, v: m.v, why: `o ramo de cipreste: a casa chora ${m.nome}, que morreu ${m.onde}` } : W.weave ? { modo: 'luto', k: 'pano-cru', n: 1, v: m.v, why: `o pano sem cor: a casa chora ${m.nome}, que morreu ${m.onde}` } : null;
+    const c = Q.filter(v => v.age < 2 && S.day - v.born <= 1).sort((x, y) => y.born - x.born || y.id - x.id)[0];
+    if (c && W.civ === 'grego' && c.g === 'm') return { modo: 'nasceu', k: 'ramo-oliveira', n: 1, v: c.id, why: `o ramo de oliveira: nasceu ${c.name}` }; if (c && W.civ === 'grego' && sabe('la')) return { modo: 'nasceu', k: 'fita-la', n: 1, v: c.id, why: `a fita de lã: nasceu ${c.name}` };
+    if (c && W.civ === 'romano') return { modo: 'nasceu', k: 'ramo-festa', n: 1, v: c.id, why: `a guirlanda: nasceu ${c.name}` };
+    const set = S.settlements.get(b.set), q = set && set.festPlan; if (!set || !(set.feast > 0 || (q && q.day === S.day && q.key && !q.cancel)) || (T && T.luto && T.luto(f.id))) return null;
+    return { modo: 'festa', k: 'ramo-festa', n: (G.Atmos.rich ? G.Atmos.rich(b) : 0) > 0 ? 2 : 1, v: 0, why: `o ramo da festa de ${set.name}` }; }));
+  const dentro = (r, q, e) => r[0] < q[2] + e && r[2] > q[0] - e && r[1] < q[3] + e && r[3] > q[1] - e;
+  DC.poeCriancas = function (ctx, K, L) {
+    if (!ctx.near) return; const { b, p } = ctx, D = G.Dentro3D, C = DC.criancas(b); if (!C.brinquedos.length && !C.bebe) return; const base = (L[0] && (L[0].it || L[0].base)) || p.items.find(i => i.fire) || p.items[0]; if (!base) return;
+    const l = K.lvOf(p, base.lv), sala = p.rooms[base.room], fogo = p.items.find(i => i.fire && i.lv === base.lv) || base; if (!l) return;
+    // (left where it fell: a free bit of the floor of the family's room, out of the way of who walks, off the mats and away from the fire; in a cabin with none, on the chest or the bench; else in another of its rooms)
+    const salas = [base.room].concat(p.rooms.map((r, i) => i).filter(i => i !== base.room && !p.rooms[i].open && (!L[0] || !L[0].dela || L[0].dela({ room: i })))), livres = (i, R) => {
+      const m = p.rooms[i], V = []; if (!m) return V; for (let x = m.r[0] + R + 0.03; x < m.r[2] - R; x += 0.12) for (let z = m.r[1] + R + 0.03; z < m.r[3] - R; z += 0.12) { const r = [x - R, z - R, x + R, z + R];
+        if (K.floorFree(p, m.lv, r) && !p.items.some(o => o.lv === m.lv && (o.noite || o.mole || o.fire) && dentro(r, o.r, o.fire ? 0.25 : 0.01)) && !ctx.out.some(o => o.on === 'chao' && o.lv === m.lv && dentro(r, o.r || [o.x, o.z, o.x, o.z], 0.02))) V.push([x, z, r]); } return V; };
+    for (const q of C.brinquedos) {
+      const m = D.medida(q.k); if (!m) { if (D.want) D.want('casa'); continue; } const R = Math.max(m.w, m.d) / 2 + 0.01, why = `o brinquedo de ${q.nome}`, key = 'brinquedo/' + q.v;
+      const deixa = i => { const V = livres(i, R); if (!V.length) return false; const c = V[Math.floor(G.hash(q.v * 131 + 17) * V.length) % V.length], n = K.lvOf(p, p.rooms[i].lv); ctx.put(q.k, c[0], n.y + 0.012, c[1], G.hash(q.v * 57 + 3) * K.TAU, { lv: p.rooms[i].lv, on: 'chao', key, why, r: c[2], v: q.v, crianca: 1 }); return true; };
+      if (deixa(salas[0]) || ctx.S.some(o => /^(arca|banco-fundo|prateleira-parede|banco-cama)$/.test(o.it.kind) && o.lv === base.lv && (!L[0] || !L[0].dela || L[0].dela(o.it)) && o.room > m.h + 0.02 && K.scatter(ctx, o, [{ k: q.k, key, why, o: { v: q.v, crianca: 1 } }]).length)) continue;
+      salas.slice(1).some(deixa);
+    }
+    // (over a cord on the wall nearest to the fire that has room for them)
+    const m = C.bebe && D.medida('faixas'); if (!m) return; const y0 = 1.2, a = K.wallPoints(ctx, base.lv, q => !sala || (q.x > sala.r[0] - 0.2 && q.x < sala.r[2] + 0.2 && q.z > sala.r[1] - 0.2 && q.z < sala.r[3] + 0.2), [fogo]).find(q => q.s - q.s0 > m.w / 2 + 0.04 && q.s1 - q.s > m.w / 2 + 0.04 && ctx.wallFree(q.x, q.z, m.w, l.y + y0, l.y + y0 + m.h) && !p.items.some(i => i.lv === base.lv && (i.y || 0) + i.h > y0 && dentro([q.x - 0.28, q.z - 0.28, q.x + 0.28, q.z + 0.28], i.r, 0)));
+    if (a) K.onWall(ctx, 'faixas', a, base.lv, l.y + y0, { key: 'faixas/' + C.bebe.v, why: `as faixas de ${C.bebe.nome}, lavadas, a secar`, v: C.bebe.v, crianca: 1 });
+  };
+  DC.poePorta = function (ctx, K) {
+    const q = DC.porta(ctx.b), D = G.Dentro3D, m0 = q && D.medida(q.k); if (!m0) { if (q && D.want) D.want('casa'); return; }
+    const e = q.k === 'pano-cru' ? 1 : 1.35, m = { w: m0.w * e, d: m0.d * e, h: m0.h * e }; // (a bough, not a sprig: it is read from the street)
+    const lado = h(ctx.b, 91) < 0.5 ? -1 : 1, fim = Math.min(1.86, ((ctx.p.shell && ctx.p.shell.eave) || 9) - 0.55), L = [lado, -lado].map(s => K.naFrente(ctx, m, fim - m.h, fim, (c, w) => [0.17, 0.25, 0.4, 0.65, 0.9, 1.2].map(e => c + s * (w / 2 + e + m.w / 2)), 0.14)[0]).filter(Boolean).slice(0, q.n); // (by the door, else past the window)
+    L.forEach((o, i) => ctx.put(q.k, o.x, o.y, o.z, o.ry, { lv: o.lv, on: 'fora', key: `porta/${q.modo}/${i}`, why: q.why, s: [e, e, e], porta: q.modo, v: q.v }));
   };
 
   // ---- where each bowl stands: before the places one eats at, on the board; round the mat; against the stones of the fire, that keeps them warm

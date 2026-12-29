@@ -528,21 +528,24 @@
   // board, at the eyes of one in the street; its words what the kitchen and the shelf have today (the menu's own reading, in within)
   const SIDEO = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] };
   function slate(ctx) {
-    const { b, p, W } = ctx; const L = W.lousa; const m = L && COISA(L.k); const B3 = G.Build3D; if (!m || !B3 || !B3.shellOf || !B3.formSide) return;
-    const S0 = B3.shellOf(b); if (!S0 || !S0.shell || !S0.entrance || !S0.shell.r) return;
-    const R = S0.shell.r; const od = SIDEO[B3.formSide(b, S0)]; if (!od) return; const ax = od[1] !== 0;
-    const face = ax ? (od[1] > 0 ? R[3] : R[1]) : (od[0] > 0 ? R[2] : R[0]); const lo = ax ? R[0] : R[1], hi = ax ? R[2] : R[3];
-    const e = S0.entrance; const dA = ax ? e.x : e.z; const dw = (e.w || 1) + 0.5; const sign = B3.innSignSide ? B3.innSignSide(b) : 1;
-    const lv = e.lv | 0; const y0 = 1.72 - m.h, y1 = 1.72;
+    const { b, W } = ctx; const L = W.lousa; const m = L && COISA(L.k); if (!m) return; const sign = G.Build3D && G.Build3D.innSignSide ? G.Build3D.innSignSide(b) : 1;
+    const q = naFrente(ctx, m, 1.72 - m.h, 1.72, (c, w) => [c + sign * (w / 2 + 0.6), c - sign * (w / 2 + 0.39 + m.w / 2)], 0.08)[0]; if (!q) return;
+    ctx.put(L.k, q.x, q.y, q.z, q.ry, { lv: q.lv, on: 'fora', key: 'porta/' + L.k, why: L.why, lousa: { prato: L.prato, bebidas: L.bebidas } });
+  }
+  // (on the street's side of the front wall, by the door: a thing of the model m, from y0 to y1 over the threshold's storey, at each of the places asked — onde(where the middle of the door is, how wide its hole), along the
+  // wall — that holds it clear of the windows, their frames (margem) and the corners. → [{ x, y, z, ry, lv }]. The wall of a round house turns with its place)
+  function naFrente(ctx, m, y0, y1, onde, margem) {
+    const { b, p } = ctx, B3 = G.Build3D; if (!B3 || !B3.shellOf || !B3.formSide) return []; const S0 = B3.shellOf(b), sh = S0 && S0.shell, e = S0 && S0.entrance; if (!sh || !e || !sh.r) return [];
+    const od = SIDEO[B3.formSide(b, S0)]; if (!od) return []; const ax = od[1] !== 0, lv = e.lv | 0, dA = ax ? e.x : e.z, vao = e.w || 1;
+    if (sh.kind === 'round') return onde(0, vao).map(a => { const g = Math.atan2(od[0], od[1]) + (ax ? od[1] : -od[0]) * a / sh.r, R = sh.r + m.d / 2 + 0.004; return { x: sh.cx + Math.sin(g) * R, y: y0, z: sh.cz + Math.cos(g) * R, ry: g, lv }; });
+    const R = sh.r, face = ax ? (od[1] > 0 ? R[3] : R[1]) : (od[0] > 0 ? R[2] : R[0]); const lo = ax ? R[0] : R[1], hi = ax ? R[2] : R[3];
     // (the openings of the front wall: its walls on that face, their holes along it)
     const holes = [];
     for (const w of p.walls) { if (w.lv !== lv) continue; const A = ax ? w.a[1] : w.a[0], B = ax ? w.b[1] : w.b[0]; if (Math.abs(A - face) > w.t + 0.08 || Math.abs(B - face) > w.t + 0.08) continue;
       const a0 = ax ? w.a[0] : w.a[1], a1 = ax ? w.b[0] : w.b[1]; const len = Math.abs(a1 - a0); if (len < 0.1) continue; const l = lvOf(p, w.lv); const ly = l ? l.y : 0;
-      for (const h of p.holes) if (h.wall === w.id) { const c = a0 + Math.sign(a1 - a0) * h.at; holes.push([c - h.w / 2 - 0.08, c + h.w / 2 + 0.08, ly + (h.sill || 0), ly + (h.sill || 0) + h.h]); } }
-    const fits = a => a - m.w / 2 > lo + 0.15 && a + m.w / 2 < hi - 0.15 && !holes.some(h => a + m.w / 2 > h[0] && a - m.w / 2 < h[1] && y1 > h[2] && y0 < h[3]);
-    const a = [dA + sign * (dw / 2 + 0.35), dA - sign * (dw / 2 + 0.14 + m.w / 2)].find(fits); if (a === undefined) return;
-    const n = face + (ax ? od[1] : od[0]) * (m.d / 2 + 0.004); const x = ax ? a : n, z = ax ? n : a;
-    ctx.put(L.k, x, y0, z, Math.atan2(od[0], od[1]), { lv, on: 'fora', key: 'porta/' + L.k, why: L.why, lousa: { prato: L.prato, bebidas: L.bebidas } });
+      for (const h of p.holes) if (h.wall === w.id) { const c = a0 + Math.sign(a1 - a0) * h.at; holes.push([c - h.w / 2 - margem, c + h.w / 2 + margem, ly + (h.sill || 0), ly + (h.sill || 0) + h.h]); } }
+    const n = face + (ax ? od[1] : od[0]) * (m.d / 2 + 0.004);
+    return onde(dA, vao).filter(a => a - m.w / 2 > lo + 0.15 && a + m.w / 2 < hi - 0.15 && !holes.some(h => a + m.w / 2 > h[0] && a - m.w / 2 < h[1] && y1 > h[2] && y0 < h[3])).map(a => ({ x: ax ? a : n, y: y0, z: ax ? n : a, ry: Math.atan2(od[0], od[1]), lv }));
   }
 
   // (the dish a part of the food makes — the plate of the day where the world no longer says what the plate held —, and the cup a
@@ -767,6 +770,7 @@
       near(ctx, fire, L);
     }
     hearth(ctx, food, false); hangFood(ctx, food); if (MESAS.length) DC.canto(ctx, KIT, MESAS);
+    if (DC && DC.poeCriancas) { DC.poeCriancas(ctx, KIT, MESAS); DC.poePorta(ctx, KIT); } // (the toys on the floor, the baby's bands by the fire; and what the door tells the street)
   }
 
   // ---- the light of each people (W.luz, G.Atmos.LUZ — D-1012): its own lamp on the tables with people at them in a tavern and on its
@@ -1014,7 +1018,7 @@
   // (K.taverna, K.casa), for a use that is one of them and more (the palace: a house of who rules)
   // (the pegs of a rack, by the model that draws it: where each is, in the piece's frame; y in the building's)
   const ganchos = (ctx, it) => { const mv = pickOf(it, ctx.look), l = lvOf(ctx.p, it.lv); if (!mv || !l) return []; const y0 = l.y + (it.y || 0) + FLOOR_UP; return G.Movel3D.anchorsOf(mv).filter(a => a.k === 'gancho').map(a => ({ x: a.x, y: y0 + a.y, z: a.z, w: a.w })); };
-  const KIT = D.KIT = Object.freeze({ ganchos, pack, scatter, deitada, DEITA, beside, near, byWall, pendura, hangFood, hearth, riscos, wallSpots, wallPoints, ringSpots, onWall, runs, ceilAt, floorFree, surfaces, frame, lvOf, cellAt, inR, ovR, rectsOf, topOf,
+  const KIT = D.KIT = Object.freeze({ ganchos, pack, scatter, deitada, DEITA, beside, near, byWall, pendura, hangFood, hearth, riscos, wallSpots, wallPoints, ringSpots, onWall, naFrente, runs, ceilAt, floorFree, surfaces, frame, lvOf, cellAt, inR, ovR, rectsOf, topOf,
     hv, r3, has: D.has, TABLES, CORE, FLOOR_UP, TAU, HALF, cupOf, vesselOf, vesselName, dishOf, DRINK, DISH, FRUIT, taverna: tavern, casa: house, luzDe });
   D.builder('taverna', tavern);
   D.builder('casa', house);

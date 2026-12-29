@@ -4103,6 +4103,12 @@
     if (t.k === 'casa-fio-pimentas' && W.civ !== 'asteca') return 'pimentas fora da terra delas'; const q = FORA[t.k]; if (q) { const p = G.Origem.parts('f:' + f.id, 'food'); if (!q.some(k => (p[k] || 0) >= 0.24 || W.comida.some(c => c.k === k))) return `${t.k} sem ${q.join(' nem ')} no livro do povo nem na despensa`; } return true; };
   // (the mats of the night, rolled: as many as the room has of somebody's that nobody lies on — D-1553)
   const ROLOS = (W, t, b) => { const n = G.Interiors.esteiras(b).filter(e => !e.it.de && t.salas.includes(e.it.room) && e.donos.length && !e.deitados.length && !e.ocupada).length; return (n > 0 && t.rolo <= n + 1) || `esteira enrolada (${t.rolo}) num cômodo que tem ${n} por abrir`; };
+  // (a toy, of a child of three to seven who lives there; the bands, of a baby under two; both of a stuff the people has — D-1554)
+  const CRIANCA = (W, t, b) => { const v = G.S.villagers.get(t.v); if (!v || v.home !== b.id) return `${t.k} de quem não mora na casa`; if (t.k === 'faixas') return v.age >= 2 ? 'faixas sem bebê' : !W.weave ? 'faixas de um povo que não tece' : true; return v.age < 3 || v.age >= 8 ? `brinquedo de quem tem ${v.age | 0} anos` : t.k === 'bicho-barro' && !W.barro ? 'bicho de barro sem barro' : t.k === 'boneca' && !W.weave ? 'boneca de pano sem pano' : true; };
+  // (what the door tells: one thing — a grown one dead today or yesterday, a birth, the feast of the town — D-1555)
+  const PORTA = (W, t, b) => { const S = G.S, v = t.v ? S.villagers.get(t.v) : null; if (t.porta === 'luto') { const d = S.dead.get(t.v); if (t.k !== (W.civ === 'romano' ? 'cipreste' : 'pano-cru')) return `${t.k} por luto num povo ${W.civ}`; return (d && d.age >= 18 && S.day - d.died <= 1 && G.Atmos.moradores(b).some(q => q.widow === d.id || q.father === d.id || q.mother === d.id)) || 'luto à porta por quem não morreu ontem, ou não era dali'; }
+    if (t.porta === 'nasceu') return !v || v.home !== b.id || v.age >= 2 || S.day - v.born > 1 ? 'nascimento à porta sem quem tenha nascido ontem ou hoje' : t.k === (W.civ === 'romano' ? 'ramo-festa' : W.civ === 'grego' ? (v.g === 'm' ? 'ramo-oliveira' : 'fita-la') : '') || `${t.k} à porta de um povo ${W.civ}`;
+    return t.k !== 'ramo-festa' ? `${t.k} por festa` : !emFesta(b) ? 'ramo de festa num dia sem festa' : G.TavernaContexto && G.TavernaContexto.luto(fc(b).id) ? 'ramo de festa num povo de luto' : true; };
   // (the crockery: a bowl of who eats in the house, laid in the hours of the supper and full only when it is cooked; a cloth over the one of who is far; a cloth of no colour for a grown one dead today or yesterday, of those the house wept; the pile, of
   // as many as it says — D-1552)
   const LOUCA = (W, t, b) => { const S = G.S, L = G.Lar, As = G.CasaAssina, v = t.v ? S.villagers.get(t.v) : null, ceia = L.SUPPER(S.time); if (t.louca === 'pilha') return t.n > 0 && t.n <= G.Atmos.moradores(b).filter(q => q.age >= 2).length ? true : `pilha de ${t.n} tigelas numa casa de ${G.Atmos.moradores(b).length}`;
@@ -4174,7 +4180,7 @@
         if (!m) { out.push([3, `${what} sem modelo`, b.id]); continue; }
         // the cause
         if (!t.why) out.push([3, `${what} sem o porquê`, b.id]);
-        const c = t.sinal ? OFICIO : t.prego ? NOPREGO : t.louca ? LOUCA : t.rolo ? ROLOS : CAUSA[t.k] || PODER(t); const r = c ? c(W, t, b) : 'coisa sem regra de causa no verificador'; if (r !== true && !(r && typeof r !== 'string')) out.push([3, `${what}: ${r}`, b.id]);
+        const c = t.sinal ? OFICIO : t.prego ? NOPREGO : t.louca ? LOUCA : t.rolo ? ROLOS : t.crianca ? CRIANCA : t.porta ? PORTA : CAUSA[t.k] || PODER(t); const r = c ? c(W, t, b) : 'coisa sem regra de causa no verificador'; if (r !== true && !(r && typeof r !== 'string')) out.push([3, `${what}: ${r}`, b.id]);
         if (CLAY[t.k] && !W.barro) out.push([2, `${what} de barro onde o povo nunca teve a cerâmica (nada vem do nada)`, b.id]);
         if (t.k === 'caldeirao' && !W.metal) out.push([2, `${what} de metal onde o povo não tem metal`, b.id]);
         // (the stuff of a light: the clay where the people has had the ware, the bronze and the iron where it has had them — D-1012)
@@ -4249,9 +4255,9 @@
           for (const it of p.items) if (it.lv === t.lv && !it.fire && ovR(R, it.r, -0.02) && t.y < l.y + (it.y || 0) + it.h - 0.02) { out.push([3, `${what} dentro de ${it.kind}`, b.id]); break; }
         } else if (t.on === 'fora') {
           // (the board at the door: against the front wall, by its outer face; outside the walls; at the eyes of one in the street)
-          const d = faceDist(p, t.lv, t.x, t.z); if (d > m.d / 2 * sz + 0.1 || d < -0.01) out.push([3, `${what} solto da parede da frente (${d.toFixed(2)} m)`, b.id]);
+          const sh = p.shell, d = sh && sh.kind === 'round' ? Math.hypot(t.x - sh.cx, t.z - sh.cz) - sh.r : faceDist(p, t.lv, t.x, t.z); /* (a round house: from its ring, the one that is drawn) */ if (d > m.d / 2 * sz + 0.1 || d < -0.01) out.push([3, `${what} solto da parede da frente (${d.toFixed(2)} m)`, b.id]);
           const C = In.CELL; const cell = In.cell(b, t.lv, t.x, t.z); if (cell === C.FLOOR || cell === C.SOLID || cell === C.LOW) out.push([3, `${what} dentro da casa, não na porta`, b.id]);
-          if (t.y - l.y < 0.6 || t.y + m.h - l.y > 2.4) out.push([3, `${what} fora da altura dos olhos (${(t.y - l.y).toFixed(2)} m)`, b.id]);
+          const rua = Math.max(l.y, 0); /* (from the threshold: a house of the north has its floor under the street) */ if (t.y - rua < 0.6 || t.y + m.h * t.s[1] - rua > 2.4) out.push([3, `${what} fora da altura dos olhos (${(t.y - rua).toFixed(2)} m)`, b.id]);
         } else if (t.on === 'teto' || t.on === 'canto') {
           let ceil = p.shell && Number.isFinite(p.shell.eave) ? p.shell.eave : Infinity; for (const q of p.levels) if (q.y > l.y + 0.5 && (q.areas || [q.area]).some(r => r && t.x > r[0] && t.x < r[2] && t.z > r[1] && t.z < r[3])) ceil = Math.min(ceil, q.y);
           const top = t.y + m.h * t.s[1]; if (Math.abs(top - ceil) > 0.12) out.push([3, `${what} pendurado a ${top.toFixed(2)} m sem teto ali (${ceil === Infinity ? 'nenhum' : ceil.toFixed(2)})`, b.id]);

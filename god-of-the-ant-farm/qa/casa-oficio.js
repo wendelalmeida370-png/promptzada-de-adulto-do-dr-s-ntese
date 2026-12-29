@@ -10,11 +10,13 @@
 //   o6  o prego de cada um (D-1551): em casa, a ferramenta pende dele e não das costas; quem sai leva-a e fica o lugar dela; nada se cruza com nada
 //   o7  a mesa que espera (D-1552): na hora da ceia uma tigela por pessoa, cheia só com a ceia feita; o resto do dia, em pilha; um pano por cima da de quem está longe, e um
 //       sem cor no lugar de quem morreu; nunca duas no mesmo ponto; nenhum sorteio do mundo
+//   o9  as crianças (D-1554): um brinquedo por criança de três a sete, do que o povo tem, no chão; as faixas do bebê a secar perto do fogo; quem cresce deixa de o ter
+//   o10 a porta (D-1555): uma coisa só, o luto antes do nascimento e este antes da festa; nada numa casa vazia nem por uma criança que morreu
 //   o8  as esteiras da noite (D-1553): desenhada só a esteira em que alguém está deitado; as outras de alguém, enroladas no canto do cômodo; a de ninguém não se vê; nada em cima de nada
 'use strict';
 const path = require('path'); const ROOT = path.resolve(__dirname, '..'); process.chdir(ROOT);
 const { G, M } = require('./visual/tres-node.js').load({ extra: [], qa: false });
-const so = (process.env.ONLY || 'o1,o2,o3,o4,o5,o6,o7,o8').split(','), MUNDO = process.env.MUNDO || 'metropole'; let falhas = 0;
+const so = (process.env.ONLY || 'o1,o2,o3,o4,o5,o6,o7,o8,o9,o10').split(','), MUNDO = process.env.MUNDO || 'metropole'; let falhas = 0;
 const diz = (id, ok, txt, n) => { if (!ok) falhas++; console.log(`${ok ? 'PASSOU' : 'FALHOU'} | casa-oficio ${id} ${txt} | ${n}`); };
 M.pronto(MUNDO); for (const f of Object.keys(G.MOVEIS.packs)) G.Movel3D.pacote('movel', f); for (const f of new Set(Object.values(G.DECO.of))) G.Movel3D.pacote('deco', f);
 const DC = G.DentroCasa, D = G.Dentro3D; let S = G.S; const papel = v => v.roleBack || v.role;
@@ -92,5 +94,26 @@ if (so.includes('o8')) {
     if (desenha < 4 && ab.length && ab.length < E.length) { desenha++; const out = G.Build3D.interior(p, b, { part: 'items', fill: F }); for (const e of E) if (!!(out && out.item && out.item[e.it.id]) !== (F[e.it.id] === 1)) ruim.push(`#${b.id} o desenho não ouve a esteira ${e.it.id}`); }
     for (const [v, d, onde, act] of era) { v.sleeping = d; v.inside = onde; v.act = act; } } vira();
   diz('o8', casasN > 0 && abertas > 0 && rolos > 0 && desenha > 0 && !ruim.length, 'a esteira só está aberta com alguém deitado; as outras de alguém estão enroladas no canto do cômodo', `${casasN} casas; vazias: ${rolos} rolos, ${semCanto} cômodos sem canto; com todos a dormir: ${abertas} abertas; ${desenha} desenhos conferidos; ${ruim.length ? ruim.length + ' faltas: ' + ruim.slice(0, 6).join(' · ') : 'nenhuma falta'}`);
+}
+if (so.includes('o9')) {
+  const ruim = [], vira = () => { S.clock += 1; if (G.Atmos.flush) G.Atmos.flush(); }, coisas = (b, p) => { vira(); return D.plan(b, p, true).list.filter(t => t.crianca); }; let casasN = 0, quer = 0, tem = 0, bebes = 0, faixas = 0;
+  for (const b of S.buildings.values()) {
+    if (!b.built || !G.Urban.HOMES[b.type]) continue; const p = G.Space.planNow(b); if (!p) continue; const Q = G.Atmos.moradores(b), C = Q.filter(v => v.age >= 3 && v.age < 8), B = Q.filter(v => v.age < 2), L = coisas(b, p), J = L.filter(t => t.k !== 'faixas'), W = G.Atmos.within(b); casasN++;
+    quer += Math.min(6, C.length); tem += J.length; if (J.some(t => !C.some(v => v.id === t.v)) || new Set(J.map(t => t.v)).size !== J.length) ruim.push(`#${b.id} brinquedo a mais`); if (B.length && W.weave) { bebes++; if (L.some(t => t.k === 'faixas')) faixas++; } else if (L.some(t => t.k === 'faixas')) ruim.push(`#${b.id} faixas sem bebê ou sem pano`);
+    for (const t of J) for (const i of p.items) if (t.on === 'chao' && i.lv === t.lv && t.x > i.r[0] && t.x < i.r[2] && t.z > i.r[1] && t.z < i.r[3]) ruim.push(`#${b.id} ${t.key} dentro de ${i.kind}`);
+    if (J.length) { const v = S.villagers.get(J[0].v), era = v.age, s0 = DC.sig(b, p), k0 = J[0].k; v.age = 9; const E = coisas(b, p); if (E.some(t => t.v === v.id)) ruim.push(`#${b.id} brinquedo de quem fez nove anos`); if (DC.sig(b, p) === s0) ruim.push(`#${b.id} a casa não vê quem cresceu`); v.age = era; const F = coisas(b, p).find(t => t.v === v.id); if (!F || F.k !== k0 || F.x !== J[0].x) ruim.push(`#${b.id} o brinquedo mudou sozinho`); } } vira();
+  diz('o9', casasN > 0 && tem > 0 && faixas > 0 && !ruim.length && tem >= quer * 0.9 && faixas >= bebes * 0.9, 'cada criança de três a sete tem o seu brinquedo no chão, e as faixas do bebê secam perto do fogo', `${casasN} casas; ${tem} brinquedos para ${quer} crianças; ${faixas} casas com as faixas, de ${bebes} com bebê; ${ruim.length ? ruim.length + ' faltas: ' + ruim.slice(0, 6).join(' · ') : 'nenhuma falta'}`);
+}
+if (so.includes('o10')) {
+  const ruim = [], vira = () => { S.clock += 1; if (G.Atmos.flush) G.Atmos.flush(); }, porta = (b, p) => { vira(); return D.plan(b, p, true).list.filter(t => t.porta); }, sets = [...S.settlements.values()], antes = sets.map(q => [q, q.feast, q.festPlan]), n = { festa: 0, nasceu: 0, luto: 0 }; let casasN = 0, sem = 0;
+  const festa = on => { for (const [q] of antes) { q.feast = 0; q.festPlan = on ? { day: S.day, key: 'prova', done: false } : null; } };
+  for (const b of S.buildings.values()) {
+    if (!b.built || !G.Urban.HOMES[b.type]) continue; const p = G.Space.planNow(b); if (!p) continue; const Q = G.Atmos.moradores(b), W = Q.length ? G.Atmos.within(b) : null; festa(true); if (!Q.length) { if (porta(b, p).length) ruim.push(`#${b.id} a porta de uma casa vazia conta alguma coisa`); continue; } casasN++;
+    const era = Q.map(v => [v, v.age, v.born, v.g, v.widow]); for (const [v] of era) { v.widow = 0; v.born = -50; } const F = porta(b, p), chora = DC.porta(b); if (chora && !F.length) sem++; if (chora && chora.modo === 'festa') { n.festa += F.length; if (F.length > (G.Atmos.rich(b) > 0 ? 2 : 1) || F.some(t => t.k !== 'ramo-festa')) ruim.push(`#${b.id} festa: ${F.map(t => t.k)}`); }
+    festa(false); if (chora && chora.modo === 'festa' && porta(b, p).length) ruim.push(`#${b.id} ramo num dia sem festa`); festa(true);
+    if (chora && chora.modo === 'festa') { const v = Q[Q.length - 1]; for (const g of ['m', 'f']) { v.age = 0.5; v.born = S.day; v.g = g; const N = porta(b, p), k = W.civ === 'grego' ? (g === 'm' ? 'ramo-oliveira' : 'fita-la') : 'ramo-festa', q = DC.porta(b); if (q && q.modo === 'luto') continue; /* (a father truly dead yesterday, of who the proof made a baby) */ if (N.length && (N[0].k !== k || (/^(grego|romano)$/.test(W.civ)) !== (q.modo === 'nasceu'))) ruim.push(`#${b.id} nascimento: ${N[0].k} ${q.modo}`); if (N.length && q.modo === 'nasceu') n.nasceu++; }
+      S.dead.set(-7, { id: -7, name: 'Prova', age: 40, died: S.day, dead: true, kids: [] }); Q[0].widow = -7; const M = porta(b, p), k = W.civ === 'romano' ? 'cipreste' : 'pano-cru'; if (M.length > 1 || M.some(t => t.k !== k || t.porta !== 'luto')) ruim.push(`#${b.id} luto: ${M.map(t => t.k)}`); n.luto += M.length; S.dead.get(-7).age = 9; if (porta(b, p).some(t => t.v === -7)) ruim.push(`#${b.id} luto à porta por uma criança`); S.dead.delete(-7); }
+    for (const [v, a, d, g, w] of era) { v.age = a; v.born = d; v.g = g; v.widow = w; } } for (const [q, f, t] of antes) { q.feast = f; q.festPlan = t; } vira();
+  diz('o10', casasN > 0 && n.festa > 0 && n.nasceu > 0 && n.luto > 0 && sem <= casasN * 0.08 && !ruim.length, 'a porta conta uma coisa só: o luto, depois o nascimento, depois a festa', `${casasN} casas; ${n.festa} ramos de festa, ${n.nasceu} nascimentos, ${n.luto} lutos; ${sem} portas sem lugar; ${ruim.length ? ruim.length + ' faltas: ' + ruim.slice(0, 6).join(' · ') : 'nenhuma falta'}`);
 }
 console.log(falhas ? `${falhas} FALHA(S)` : 'PASSOU'); process.exit(falhas ? 1 : 0);

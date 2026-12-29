@@ -329,9 +329,9 @@ hoje um dia é um ano; com o calendário aprovado serão quatro dias (`calendari
 | **ofício** | `G.Atmos.oficio(b).quem[]` (pronta no `atmos.js`, e ninguém a chama), o material pelo `G.Origem` | **o sinal do ofício** da casa (§3.4); por baixo, um prego por adulto, do mais velho ao mais novo, com a ferramenta dele ou a sombra dela (`aqui`) | o lado largo do fundo | o ladrão (há alguém?), o recrutador, o mestre |
 | **filhos** | `v.age`, `mother`, `father`, os anos nesta casa (`b.riscos`) | os riscos: uma coluna por filho (6 no máximo), um traço por ano até os 14, pela altura média da idade; os de quem já saiu ficam | a madeira da porta, por dentro; no norte, o poste | o censo, o mestre, a parteira |
 | — | menos de 2 anos | o berço, com o bebê ou vazio; as faixas a secar no varal | canto do berço | a parteira |
-| — | 3 a 7; 8 a 15 | um brinquedo do que o povo tem (bola, boneca, bicho de barro); a ferramenta pequena ao lado da grande | o chão; o prego de baixo | o mestre e a escola |
+| — | 3 a 7; 8 a 15 | um brinquedo do que o povo tem (bola, boneca, bicho de barro) (**feito: D-1554**); a ferramenta pequena ao lado da grande | o chão; o prego de baixo | o mestre e a escola |
 | — | `v.preg`, em 3 passos | os panos dobrados; o cesto ao lado da esteira; a água junto dela | os rolos | a parteira (Patch 38) |
-| — | nasceu ontem ou hoje | grego: o ramo ou a fita à porta; os outros: a assinatura nova, fresca | porta; fundo | o vizinho, o sacerdote |
+| — | nasceu ontem ou hoje | (**a porta: feito, D-1555**) grego: o ramo ou a fita à porta; os outros: a assinatura nova, fresca | porta; fundo | o vizinho, o sacerdote |
 | **bolsa** | o degrau 0, 1, 2 da casa (§3.5) | 0: a barra do povo pintada à mão, desbotada e remendada, terra batida, 2 potes; 1: a barra nova com o filete, 4 potes, madeira aplainada; 2: linha e friso, 6 potes, o metal que o povo teve, pano tingido, arca com fecho | parede, prateleira | o fiscal, o credor, o ladrão |
 | — | moedas | **nada à vista**, nunca; a arca aberta, só na casa do corpo | — | a porta é `G.Possess.knows.house` |
 | **fé** | `v.devotion`, 3 passos com folga | o altar limpo; com oferenda (um bocado do pão **que a casa tem**); com luz (só com o combustível do povo) | a peça do povo | o sacerdote, o oráculo |
