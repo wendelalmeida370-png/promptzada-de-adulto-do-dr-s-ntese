@@ -24,22 +24,24 @@
   // ------------------------------------------------------------------ montar: o tamanho, as letras, os lugares de tocar
   function monta(pede) {
     const w = vidro.clientWidth,
-      letras = $('#letras').offsetHeight,
-      janela = G.janela();
-    const cid = (w * 300) / 1360,
+      b = $('#bandeira'),
+      mastro = min(round(w * 0.6235), w - b.offsetWidth - 4), // (na cúpula; com as letras grandes, o que a bandeira pedir)
+      conta = $('#contagem');
+    conta.style.maxWidth = mastro - 5 - parseFloat(getComputedStyle(conta.parentNode).paddingLeft) + 'px'; // (ao lado do mastro)
+    const letras = $('#letras').offsetHeight,
+      janela = G.janela(),
+      cid = (w * 300) / 1360,
       alta = janela >= 720,
       base = fundo(alta, alta ? (w >= 520 ? 76 : 64) : 46),
-      mastro = round(w * 0.6235),
       texto = atePassar(mastro - 10);
     let ceu = round(letras + w * 0.158 + (alta ? 8 : 2));
-    if (texto) ceu = max(ceu, ceil(texto + 30 + cid * 0.745)); // (a bandeira nunca toca nas palavras)
+    if (texto) ceu = max(ceu, ceil(texto + 60 + cid * 0.745)); // (a bandeira nunca toca nas palavras)
     Q = G.traca(w, janela, ceu, base, rato(), pede);
     vidro.style.height = Q.h + 'px';
     const c = $('#cidade');
     c.style.cssText = `top:${ceu - cid * 0.885}px;width:${w}px;height:${cid}px`;
     $('#ceu').style.height = ceu + 30 + 'px';
-    const b = $('#bandeira');
-    b.style.cssText = `left:${min(mastro, w - b.offsetWidth - 4)}px;top:${round(ceu - cid * 0.885 + cid * 0.14 - 27)}px`;
+    b.style.cssText = `left:${mastro}px;top:${round(ceu - cid * 0.885 + cid * 0.14 - 57)}px`;
     // as imagens, por baixo da terra
     const fotos = $('#fotos');
     fotos.replaceChildren(
@@ -94,13 +96,17 @@
         return [
           nome,
           ...celas.map(q =>
-            el('a', {
-              class: 'cela' + (q.e === G.aqui ? ' aqui' : '') + (G.memoria.brilha(q.e.id) ? ' mudou' : ''),
-              href: G.rota(q.e),
-              'data-i': q.e.i,
-              style: { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px' },
-              'aria-label': `${q.e.s.nome}. ${G.fala(q.e)}${G.memoria.brilha(q.e.id) ? '. Mudou desde a sua última visita' : ''}`,
-            }),
+            el(
+              'a',
+              {
+                class: 'cela' + (q.e === G.aqui ? ' aqui' : '') + (G.memoria.brilha(q.e.id) ? ' mudou' : ''),
+                href: G.rota(q.e),
+                'data-i': q.e.i,
+                style: { left: q.x + 'px', top: q.y + 'px', width: q.w + 'px', height: q.h + 'px' },
+                'aria-label': `${q.e.i + 1}. ${q.e.s.nome}. ${G.fala(q.e)}${G.memoria.brilha(q.e.id) ? '. Mudou desde a sua última visita' : ''}`,
+              },
+              el('b', { text: q.e.i + 1 }),
+            ),
           ),
         ];
       }),
@@ -114,6 +120,18 @@
     const dito = $('#aro span'),
       meia = dito.offsetWidth / 2 + 4;
     dito.style.left = lim(pede ? Q.col + meia - 6 : meia, w - meia, k.x) - k.x + d / 2 + 'px'; // (com as letras grandes, nunca por cima dos nomes)
+    // um número que ficaria debaixo do letreiro vai para o lado da sua câmara; os outros não se mexem
+    const placa = dito.getBoundingClientRect(),
+      tapados = [...camada.querySelectorAll('.cela:not(.aqui) b')].filter(n => {
+        const r = n.getBoundingClientRect();
+        return r.right > placa.left && r.left < placa.right && r.bottom > placa.top && r.top < placa.bottom;
+      });
+    for (const n of tapados) {
+      n.classList.add('ao-lado');
+      n.style.bottom = max(4, n.parentNode.getBoundingClientRect().bottom - placa.top + 2) + 'px';
+    }
+    // (se um deles sai do vidro, vão todos para o outro lado: dois no mesmo vão liam-se como um número só)
+    if (tapados.some(n => n.getBoundingClientRect().right > innerWidth - 2)) tapados.forEach(n => n.classList.add('do-outro'));
     // se um nome comprido não cabe na sua terra, as letras apertam um pouco
     // (na segunda medida elas ficam como na primeira: foi com elas assim que se mediu)
     const nomes = [...camada.querySelectorAll('.ato-nome')];
@@ -197,10 +215,8 @@
     const v = vidro.getBoundingClientRect(),
       r = document.createRange();
     let y = 0;
-    for (const e of [$('#onde'), $('#contagem')]) {
-      r.selectNodeContents(e);
-      for (const l of r.getClientRects()) if (l.right - v.left > x) y = max(y, l.bottom - v.top);
-    }
+    r.selectNodeContents($('#onde'));
+    for (const l of r.getClientRects()) if (l.right - v.left > x) y = max(y, l.bottom - v.top);
     return y;
   }
   // com mouse, a lente segue o ponteiro; com o dedo, puxa-se de lado

@@ -18,7 +18,7 @@ A página do dono, privada: https://claude.ai/artifact/9AjcLiR67VHTeYTQgd6VbQ (s
 3. **As mãos** (`maos`): uma linha por mão que trabalha **agora**, com a `etapa` dela (ou `'entrada'`), uma frase do que faz e o que a formiga leva. Quem acabou sai da lista.
 4. **A próxima versão** (`proxima`). Quando a versão vai ao ar: `no_ar` recebe o número, o nome, a hora e o endereço; as partes dela passam de `sai` a `pronto`; `proxima` recomeça com a seguinte.
 5. **A história** (`historia`): uma linha nova em cima, com a hora em UTC.
-6. **As frases do topo**: `onde` (uma ou duas frases, 150 letras no máximo), e `so_voce` se o que só o dono pode fazer mudou.
+6. **As frases do topo**: `onde` (150 letras no máximo; com menos de 100 cabe em duas linhas no celular, e o mapa inteiro fica na primeira tela), e `so_voce` se o que depende do dono mudou: `toque` e `link` fazem o botão (o jogo, ou `'#etapa-gente'`); sem botão, a frase diz o lugar exato.
 7. **As imagens**: etapa que ficou pronta troca a pintura por uma fotografia do jogo. Ponha `fotos/<id>.webp` (960 × 540, até 130 KB), mude o `t` para `'foto'` e a descrição `a`, e rode `python3 miniaturas.py` (precisa do Pillow), que refaz as pequenas do mapa.
 8. **A hora**: `atualizado`, em UTC. Por último.
 
@@ -41,6 +41,8 @@ Sem dizer pasta nenhuma, valem as daqui (`planos/roadmap/` dentro do jogo). Falh
 
 ## O que olhar antes de publicar
 
-No celular (390 × 844) e no PC (1440 × 900): a primeira tela inteira, com a frase do topo sem encostar na bandeira; o anel em cima da etapa certa; a etapa que mudou, aberta; «O que mudou», «Nas mãos agora» e «A próxima versão».
+No celular (390 × 844) e no PC (1440 × 900): a primeira tela inteira, com a frase do topo sem encostar na bandeira; o anel em cima da etapa certa; a etapa que mudou, aberta; «O que mudou», «Sendo feito agora» e «A próxima versão». A bandeira é a porta do jogo: abre o endereço de `no_ar`, e a primeira linha de `abrir` tem de ser o mesmo.
+
+As palavras: as pessoas são «as pessoas», nunca «a gente» (ele lê «nós»); nada de palavra de oficina; nenhum elogio nosso.
 
 Publica-se: `index.html`, `pagina.css`, os oito `.js` da página (`dados`, `terra`, `formigas`, `mapa`, `memoria`, `formigueiro`, `parede`, `pagina`), `arte/`, `fontes/`, `fotos/` (com `fotos/p/`). Ficam em casa: `confere.js`, `conta.js`, `contado.json`, `miniaturas.py` e este papel. Nova publicação é sempre na **mesma** página: o dono guarda um endereço só.

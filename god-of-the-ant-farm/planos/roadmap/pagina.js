@@ -38,7 +38,7 @@
     if (dias <= 0) return 'hoje';
     if (dias === 1) return 'ontem';
     if (dias < 60) return `há ${dias} dias`;
-    return `há ${round(dias / 30.4)} meses`;
+    return `há ${floor(dias / 30)} meses`; // (meses inteiros: 77 dias são 2 meses, não 3)
   };
   // o que envelhece enquanto a página fica aberta («há 20 minutos», «neste momento») escreve-se outra vez quando ela volta à vista
   const vivos = [];
@@ -71,7 +71,7 @@
   const TIPO = {
     foto: 'Fotografia: já existe no jogo',
     ensaio: 'Ensaio nosso, ainda fora do jogo',
-    desenho: 'Desenho do livro ilustrado',
+    desenho: 'Desenho do livro ou do projeto',
     pintura: 'Pintura: ainda vem',
   };
   const estado = (e, texto) => el('span', { class: 'estado', 'data-e': e }, icone('e-' + e), el('span', { text: texto || G.PALAVRA[e] }));
@@ -262,14 +262,14 @@
     return { lado };
   }
 
-  // ------------------------------------------------------------------ nas mãos agora
+  // ------------------------------------------------------------------ o que está sendo feito agora
   function maosAgora() {
     const n = M.maos.length,
       grupos = [...new Set(M.maos.map(m => m.etapa))].sort((a, b) => (a === G.aqui.id ? -1 : 0) - (b === G.aqui.id ? -1 : 0));
     const galeria = el('div', { class: 'galeria', 'aria-hidden': 'true' });
     const s = secao(
       'agora',
-      'Nas mãos agora',
+      'Sendo feito agora',
       n ? ' ' : 'Nenhuma formiga trabalhando neste momento.',
       n ? galeria : null,
       n ? el('p', { class: 'dica', text: `${dedo() ? 'Toque' : 'Clique'} numa formiga: ela diz o que está fazendo.` }) : null,
@@ -368,7 +368,7 @@
     return null;
   };
 
-  // ------------------------------------------------------------------ a próxima versão, só você, o que já se abre
+  // ------------------------------------------------------------------ a próxima versão, o que depende dele, o que já se pode abrir
   function proxima() {
     const q = M.proxima,
       com = q.traz.filter(t => t.arte),
@@ -403,7 +403,7 @@
   function voce() {
     const s = secao(
       'voce',
-      'Só você',
+      'Depende de você',
       `${quantos(M.so_voce.length, 'coisa que ninguém', 'coisas que ninguém')} pode fazer no seu lugar. Quando quiser, sem pressa.`,
       el(
         'ol',
@@ -413,7 +413,13 @@
             'li',
             { class: 'calmo' },
             el('i', { 'aria-hidden': 'true', text: i + 1 }),
-            el('div', {}, el('h3', { text: v.n }), el('p', { text: v.d })),
+            el(
+              'div',
+              {},
+              el('h3', { text: v.n }),
+              el('p', { text: v.d }),
+              v.link ? el('a', { class: 'faz-isso', href: v.link }, v.toque, icone('i-depois')) : null,
+            ),
           ),
         ),
       ),
@@ -529,10 +535,10 @@
           'ul',
           {},
           [
-            ['agora', 'Nas mãos agora'],
+            ['agora', 'Sendo feito agora'],
             ['proxima', 'A próxima versão'],
-            ['voce', 'Só você'],
-            ['abrir', 'O que já se abre'],
+            ['voce', 'Depende de você'],
+            ['abrir', 'Já dá para abrir'],
             ['atos', 'Ato por ato'],
             ['oficios', 'Os ofícios'],
             ['historia', 'O que já foi feito'],
@@ -546,7 +552,7 @@
   const QUE = {
     foto: ['Fotografia', 'já existe no jogo'],
     ensaio: ['Ensaio', 'feito por nós, ainda fora do jogo'],
-    desenho: ['Desenho', 'tirado do livro ilustrado'],
+    desenho: ['Desenho', 'tirado do livro ou do projeto'],
     pintura: ['Pintura', 'ainda vem'],
   };
   const exemplo = t => {
@@ -1179,7 +1185,13 @@
   }
   function comeca() {
     $('#onde').textContent = M.onde;
-    $('#contagem').textContent = `${G.prontas} de ${quantos(etapas.length, 'etapa pronta', 'etapas prontas')}`;
+    $('#contagem').append(
+      el('span', { text: `Estamos no ${G.aqui.ia + 1}º de ${M.atos.length} atos.` }),
+      ' ',
+      el('span', { text: `${G.prontas} de ${quantos(etapas.length, 'etapa pronta', 'etapas prontas')},` }),
+      ' ',
+      el('small', { text: 'nem todas do mesmo tamanho.' }),
+    );
     const novas = G.memoria.novas.length,
       q = $('#quando');
     q.dateTime = M.atualizado;
@@ -1187,8 +1199,10 @@
       q.textContent = 'atualizado ' + faz(M.atualizado);
     });
     if (novas) q.replaceWith(el('a', { href: '#mudou' }, quantos(novas, 'novidade', 'novidades'), icone('i-depois')));
-    $('#bandeira').append(el('span', { text: 'versão ' + M.no_ar.versao }));
-    $('#bandeira').setAttribute('aria-label', `Versão ${M.no_ar.versao} no ar: ${M.no_ar.nome}`);
+    // a bandeira é a porta do jogo
+    const porta = $('#bandeira');
+    porta.href = M.no_ar.link;
+    porta.append(el('span', {}, el('b', {}, icone('i-jogar'), 'Jogar'), ' a versão ' + M.no_ar.versao));
     $('#base').append(
       el('b', { text: M.horizonte.nome }),
       el('span', {}, el('i', { text: 'fotografia' }), ' já existe · ', el('i', { text: 'pintura' }), ' ainda vem'),

@@ -248,10 +248,21 @@ h1 {
 #contagem {
   font-weight: 800;
   font-size: 14.5px;
-  line-height: 20px;
+  line-height: 19px;
   margin-top: 3px;
   color: var(--ouro);
 }
+#contagem span {
+  display: inline-block;
+}
+#contagem small {
+  display: block;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #cfd9ee;
+}
+/* a porta do jogo: a bandeira da versão que está no ar */
 #bandeira {
   position: absolute;
   z-index: 2;
@@ -259,7 +270,7 @@ h1 {
   padding: 0 0 0 2px;
   text-decoration: none;
   color: #2a1406;
-  font: 700 13px/22px var(--nomes);
+  font: 700 13px/16px var(--nomes);
   white-space: nowrap;
 }
 #bandeira::before {
@@ -268,20 +279,38 @@ h1 {
   left: 0;
   top: -3px;
   width: 2px;
-  height: 34px;
+  height: 64px;
   background: linear-gradient(90deg, #f6dc9c, #8a6224);
   border-radius: 1px;
 }
 #bandeira::after {
   content: '';
   position: absolute;
-  inset: -11px -4px -11px -8px;
+  inset: -4px -4px -4px -8px;
 }
+/* (duas costuras finas, a clara em cima e a escura em baixo: é pano, não é botão) */
 #bandeira span {
   display: block;
-  padding: 0 18px 0 8px;
-  background: linear-gradient(100deg, #e9a63a, #ffd680 38%, #e8a03a 62%, #f9c867);
-  clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%);
+  padding: 5px 22px 5px 9px;
+  background:
+    linear-gradient(#fff3cc90, #fff3cc90) 0 2px / 100% 1px no-repeat,
+    linear-gradient(#7a430c70, #7a430c70) 0 calc(100% - 2px) / 100% 1px no-repeat,
+    linear-gradient(100deg, #e9a63a, #ffd680 38%, #e8a03a 62%, #f9c867);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 13px) 50%, 100% 100%, 0 100%);
+}
+#bandeira b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 16px;
+  line-height: 18px;
+}
+#bandeira .icone {
+  font-size: 13px;
+  vertical-align: 0;
+}
+#bandeira:hover span {
+  filter: brightness(1.08);
 }
 .ato-nome {
   position: absolute;
@@ -337,16 +366,55 @@ h1 {
   display: block;
   border-radius: 10px;
 }
+/* o número da etapa, na pedra por baixo da câmara: diz para que lado vai o túnel sem tapar a imagem */
+.cela b {
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  transform: translateX(-50%);
+  font: 700 13px/14px var(--nomes);
+  color: #ffdc93;
+  text-shadow:
+    0 0 2px #000,
+    0 1px 2px #000,
+    0 0 5px #000;
+}
+.cela.aqui b {
+  bottom: -6px; /* (por dentro do anel) */
+}
+.cela b.ao-lado {
+  left: 100%;
+  transform: none;
+}
+.cela b.do-outro {
+  left: auto;
+  right: 100%;
+}
+/* (44 px para o dedo, mesmo quando a câmara é um pouco menor) */
+.cela::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
 /* a etapa que está aberta ao lado */
 .cela.aberta::after {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: 8px -1px -1px; /* (em cima, passa por baixo do número da câmara de cima) */
   border-radius: 12px;
   box-shadow:
     0 0 0 2px #fff0c4,
     0 0 14px #ffd98a99;
   pointer-events: none;
+}
+/* (o número dela vira a etiqueta da moldura, para o traço não o riscar) */
+.cela.aberta b {
+  z-index: 1;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: #fff0c4;
+  color: #2b1505;
+  text-shadow: none;
 }
 #aro {
   position: absolute;
@@ -463,6 +531,11 @@ h1 {
 .dentro #base,
 .dentro #bandeira {
   opacity: 0;
+}
+/* (escondida, a bandeira não abre o jogo a quem só quis acabar a abertura) */
+.espera #bandeira,
+.dentro #bandeira {
+  pointer-events: none;
 }
 .recua #camada,
 .recua #base,
@@ -1154,6 +1227,21 @@ li p span {
   color: var(--ouro);
   text-align: center;
 }
+.faz-isso {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font-weight: 800;
+  font-size: 15.5px;
+  color: #ffdc93;
+  text-shadow: 0 1px 2px #000;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.faz-isso .icone {
+  font-size: 14px;
+}
 .pedidos p {
   margin-top: 3px;
   font-size: 15.5px;
@@ -1486,8 +1574,11 @@ li p span {
   font-weight: 800;
 }
 .tem-livro {
-  color: var(--ouro);
+  color: #ffdc93;
   font-weight: 800;
+  text-shadow:
+    0 0 3px #1a0d05,
+    0 1px 2px #1a0d05;
 }
 /* o ofício que entra noutro ato leva a sua porta ao lado do nome */
 li .ato-dele {
@@ -1500,6 +1591,9 @@ li .ato-dele {
   color: var(--macio);
 }
 .ato-dele {
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
   display: inline-block;
   font-weight: 800;
   font-size: 13.5px;

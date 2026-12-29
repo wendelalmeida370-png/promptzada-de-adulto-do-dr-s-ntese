@@ -24,7 +24,13 @@ const le = f => fs.readFileSync(f, 'utf8');
 const ha = f => fs.existsSync(path.join(aqui, f));
 const kb = n => Math.round(n / 1024) + ' KB';
 const mb = n => (n / 1e6).toFixed(2).replace('.', ',') + ' MB';
-const certo = s => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
+// (uma explicação entre parênteses no fim, «Auriga (piloto de biga)», não faz parte do nome)
+const certo = s =>
+  String(s)
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/ \([^)]*\)\s*$/, '')
+    .trim();
 // uma conferência que tropeça é uma falha com nome, nunca um silêncio
 const confere = (o_que, f) => {
   try {
@@ -110,7 +116,7 @@ confere('as chaves', () => {
     'uma linha da história': ['q n d', 'q n d', M.historia],
     'um número': ['v n vem', 'v n', M.numeros],
     'uma linha de «abrir»': ['n d link arte', 'n d link', M.abrir],
-    'uma linha de «so_voce»': ['n d', 'n d', M.so_voce],
+    'uma linha de «so_voce»': ['n d toque link', 'n d', M.so_voce],
     'uma lei': ['n d', 'n d', M.leis],
     'uma linha de «mudou»': ['quando itens', 'quando', M.mudou],
     'uma novidade de «mudou»': ['e t etapa leva antes', 'e t etapa', M.mudou.flatMap(m => m.itens || [])],
@@ -290,7 +296,10 @@ confere('os ofícios', () => {
   for (const a of F)
     for (const [n, , id] of a.lista) {
       const s = etapas.find(q => q.id === id),
-        dizem = LINHAS.filter(l => l.cod && nomeia(l, certo(n)));
+        nomeado = LINHAS.filter(l => l.cod && nomeia(l, certo(n))),
+        doLivro = new RegExp(`\\[${certo(n)}\\]\\((oficio-[\\w-]+\\.md)\\)`).exec(sec),
+        // (se a tabela não o nomeia, vale a linha que aponta para o livro dele: a do pescador diz «a Pesca»)
+        dizem = nomeado.length || !doLivro ? nomeado : LINHAS.filter(l => l.cod && l.planos.includes(doLivro[1]));
       if (id && !s) falha(`o ofício «${n}» entra na etapa «${id}», que não existe`);
       else if (s && dizem.length && !dizem.some(l => l.cod === String(s.patch)))
         falha(`o ofício «${n}» está em «${s.nome}», e o roteiro põe-no em «${dizem.map(l => l.nome).join('» ou «')}»`);
@@ -456,6 +465,7 @@ const OFICINA = [
   [/\b(?:branch|commits?|merge|push|worktree|workflow|agentes?|subagentes?|prompts?|tokens?|scripts?|wf_\w+)\b/i, 'uma palavra de oficina'],
   [/\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/, 'um código de versão'],
   [/\b[\w-]+\.(?:js|md|py|json|css|html|webp)\b/i, 'um nome de arquivo'],
+  [/(?<!\p{L})a gente(?!\p{L})/iu, '«a gente», que ele lê como «nós» (diga «as pessoas»),'],
 ];
 const CORREIO = /[\w.+-]+@[\w-]+\.\w+/;
 // o dono fala português do Brasil; estas são de Portugal
@@ -530,6 +540,11 @@ confere('as palavras', () => {
     if (!/^https:\/\/claude\.ai\/artifact\/[\w-]+$/.test(p.link || '')) falha(`o endereço de «${p.n}» não é de uma página nossa: ${p.link}`);
   // o primeiro de «abrir» é o jogo: o endereço e a versão são os que estão no ar
   const jogo = M.abrir[0] || {};
+  for (const v of M.so_voce) {
+    if (!v.link !== !v.toque) falha(`«${v.n}», em «so_voce», tem só metade do botão: faltam as palavras ou o endereço`);
+    if (v.link && v.link !== M.no_ar.link && !(v.link[0] === '#' && etapas.some(e => '#etapa-' + e.id === v.link)))
+      falha(`o botão de «${v.n}» não leva à versão no ar nem a uma etapa: ${v.link}`);
+  }
   if (jogo.link !== M.no_ar.link) falha(`«${jogo.n}», o primeiro de «abrir», não leva à versão que está no ar`);
   if (!new RegExp(`(?<!\\d)${M.no_ar.versao}(?!\\d)`).test(jogo.d || ''))
     falha(`«${jogo.n}», em «abrir», não fala da versão ${M.no_ar.versao}: «${jogo.d}»`);
@@ -617,8 +632,9 @@ if (falhas.length) {
   console.log(falhas.length === 1 ? '\nUma falha. Não publique ainda.' : `\n${falhas.length} falhas. Não publique ainda.`);
   process.exitCode = 1;
 } else {
-  const oficios = M.oficios.familias.reduce((s, a) => s + a.lista.length, 0);
+  const oficios = M.oficios.familias.reduce((s, a) => s + a.lista.length, 0),
+    semLugar = M.oficios.familias.flatMap(a => a.lista).filter(o => !o[2]).length;
   console.log(
-    `Tudo certo: ${M.atos.length} atos, ${etapas.length} etapas, ${partes.length} partes, ${M.maos.length} mãos, ${oficios} ofícios, ${M.oficios.condicoes.length} condições, ${mb(peso)} ao todo.`,
+    `Tudo certo: ${M.atos.length} atos, ${etapas.length} etapas, ${partes.length} partes, ${M.maos.length} mãos, ${oficios} ofícios (${semLugar} ainda sem lugar marcado), ${M.oficios.condicoes.length} condições, ${mb(peso)} ao todo.`,
   );
 }
