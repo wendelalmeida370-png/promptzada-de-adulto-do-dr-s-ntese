@@ -19,7 +19,8 @@
 //      bocados à vista), o vapor só enquanto quente e some ao esfriar (At.COOL), um save no meio da refeição igual, o prato vazio na
 //      mesa ao acabar; e o que fica na mesa depois que o freguês levanta (o registro da P7, plantado) até recolher
 //   d10 as velas e as lamparinas gastam a noite (D-749): a vela no tanto que resta (a conta da P7, plantada), a chama no topo dela;
-//      acabada, nenhuma; a lamparina com pouco azeite, a luz mais fraca; de manhã, a vela nova só com cera no armazém
+//      acabada, nenhuma; a lamparina com pouco azeite, a luz mais fraca; de manhã, a vela nova só com cera no armazém; e a taverna
+//      que queima as duas mostra as duas: a vela nas mesas, a lamparina nas paredes (L-2425)
 //   d11 a lenha junto do fogo: a pilha pelo que há (a conta da taverna, plantada; e o lugar do prédio no livro — trazida, queimada)
 //   d12 depois da briga: os cacos (a caneca de madeira não quebra) e a poça de vinho no chão, até alguém limpar (o registro, plantado)
 //   d13 a lousa da porta: o prato do dia pelo que a cozinha tem (o cardápio), o porte da casa, por fora na parede da frente
@@ -245,24 +246,27 @@ if (want('d10')) {
   // planted here), the flame at its top; burnt out, none; the lamp low on oil, its light lower; the morning's new candle only with wax
   const T0 = G.Taverna, was = T0.luz; const S0 = S(); const t0 = S0.time; S0.time = 0.8; let info = '', good = false;
   // (a tavern of a people that lights candles and lamps of oil — Rome's, G.Atmos.LUZ, D-1012 —, else the first read as Rome's: its style)
-  const b = taverns().find(q => (At.LUZ[q.style] || At.LUZ.classico).vela === 1) || taverns()[0]; const f = b && G.Fac.ofSet(b.set); const st0 = b ? b.style : null;
-  if (b && (At.LUZ[b.style] || At.LUZ.classico).vela !== 1) b.style = 'romano';
+  const roma = q => { const P = At.LUZ[q.style] || At.LUZ.classico; return P.vela === 1 && P.k === 'lamparina'; }; const b = taverns().find(roma) || taverns()[0]; const f = b && G.Fac.ofSet(b.set); const st0 = b ? b.style : null;
+  if (b && !roma(b)) b.style = 'romano';
   if (b && f) {
     const inside = [...S0.villagers.values()].filter(v => v.inside === b.id); let guest = null; if (!inside.some(v => !v.sleeping)) { guest = [...S0.villagers.values()].find(v => !v.inside && v.age >= 18 && !v.aboard && !v.jail); if (guest) { guest.inside = b.id; guest.sleeping = false; } }
-    inSim(() => { G.Depot.make('f:' + f.id, 'cera', 3, { code: 'prova' }); });
+    inSim(() => { G.Depot.make('f:' + f.id, 'cera', 3, { code: 'prova' }); }); const sb0 = f.stock.sebo || 0; // (and the tallow: the other candle, D-1181)
     const read = (vela, azeite) => { T0.luz = vela === undefined ? was : () => ({ vela, azeite }); fresh(); const pl = D.plan(b, plan(b), true); const c = pl.list.filter(t => t.k === 'vela'); const l = pl.list.filter(t => t.k === 'lamparina');
       return { c: c.length, vs: c.length ? c[0].vs | 0 : -1, l: l.length, fy: pl.fontes.filter(s => s.kind === 'vela').map(s => s.y), fl: pl.fontes.filter(s => s.kind === 'lamparina').map(s => s.forca), qa: dentroQA(b).length }; };
     const whole = read(1, 0), half = read(0.45, 0), stub = read(0.1, 0), out = read(0, 0), oilFull = read(0, 1), oilLow = read(0, 0.12);
+    // (both burning by the ledger, both seen: the candle on the tables, the lamp on the walls — Rome's of clay, the soapstone of the north —, L-2425)
+    const duas = (st, k) => { b.style = st; T0.luz = () => ({ vela: 1, azeite: 1, velaK: 'cera', oleoK: st === 'nordico' ? 'oleo' : 'azeite' }); fresh(); const L = D.plan(b, plan(b), true).list; const r = [L.filter(t => t.k === 'vela' && t.on !== 'parede').length, L.filter(t => t.k === k && t.on === 'parede').length, L.filter(t => t.k === 'vela' && t.on === 'parede').length, dentroQA(b).length]; b.style = roma({ style: st0 }) ? st0 : 'romano'; return r; };
+    const dr = duas('romano', 'lamparina'), dn = duas('nordico', 'lamparina-pedra'), duasOk = [dr, dn].every(r => r[0] > 0 && r[1] > 0 && r[2] === 0 && r[3] === 0);
     // (the morning, uncounted: the candle stands only with wax in the store)
     // (no count of tonight's: the house's real one — P7's T.luz, D-811 — lit by an earlier part's evening, left out here, T-1830)
-    T0.luz = () => ({}); inSim(() => G.Depot.use('f:' + f.id, 'cera', f.stock.cera || 0, { code: 'prova' })); fresh(); const noWax = D.plan(b, plan(b), true).list.filter(t => t.k === 'vela').length;
-    inSim(() => G.Depot.make('f:' + f.id, 'cera', 2, { code: 'prova' })); fresh(); const wax = D.plan(b, plan(b), true).list.filter(t => t.k === 'vela' || t.k === 'lamparina').length;
+    T0.luz = () => ({}); inSim(() => { for (const k of ['cera', 'sebo']) G.Depot.use('f:' + f.id, k, f.stock[k] || 0, { code: 'prova' }); }); fresh(); const noWax = D.plan(b, plan(b), true).list.filter(t => t.k === 'vela').length;
+    inSim(() => { G.Depot.make('f:' + f.id, 'cera', 2, { code: 'prova' }); G.Depot.make('f:' + f.id, 'sebo', Math.max(2, sb0), { code: 'prova' }); }); fresh(); const wax = D.plan(b, plan(b), true).list.filter(t => t.k === 'vela' || t.k === 'lamparina').length;
     if (guest) guest.inside = 0;
-    info = `taverna#${b.id} ${st0 === b.style ? b.style : st0 + ' lida como romana'}: a vela inteira → ${whole.c} vela(s) no tanto ${whole.vs}, chama a ${whole.fy[0] && whole.fy[0].toFixed(3)}; 55% gasta → ${half.vs}, chama a ${half.fy[0] && half.fy[0].toFixed(3)}; um toco → ${stub.vs}; acabou → ${out.c} vela(s), ${out.l} lamparina(s); o azeite cheio → luz ${oilFull.fl[0]}, quase no fim → ${oilLow.fl[0]}; de manhã sem cera no armazém → ${noWax} vela(s), com cera → ${wax} luz(es) na mesa`;
-    good = whole.c > 0 && whole.vs === 0 && half.vs === 2 && stub.vs === 3 && half.fy[0] < whole.fy[0] && stub.fy[0] < half.fy[0] && out.c === 0 && out.l === 0 && oilFull.l > 0 && oilLow.fl[0] < oilFull.fl[0] && noWax === 0 && wax > 0 && [whole, half, stub, out, oilFull, oilLow].every(r => !r.qa);
+    info = `taverna#${b.id} ${st0 === b.style ? b.style : st0 + ' lida como romana'}: a vela inteira → ${whole.c} vela(s) no tanto ${whole.vs}, chama a ${whole.fy[0] && whole.fy[0].toFixed(3)}; 55% gasta → ${half.vs}, chama a ${half.fy[0] && half.fy[0].toFixed(3)}; um toco → ${stub.vs}; acabou → ${out.c} vela(s), ${out.l} lamparina(s); o azeite cheio → luz ${oilFull.fl[0]}, quase no fim → ${oilLow.fl[0]}; de manhã sem cera no armazém → ${noWax} vela(s), com cera → ${wax} luz(es) na mesa; as duas acesas: em Roma ${dr[0]} vela(s) nas mesas e ${dr[1]} lamparina(s) nas paredes, no norte ${dn[0]} e ${dn[1]} de pedra-sabão`;
+    good = whole.c > 0 && whole.vs === 0 && half.vs === 2 && stub.vs === 3 && half.fy[0] < whole.fy[0] && stub.fy[0] < half.fy[0] && out.c === 0 && out.l === 0 && oilFull.l > 0 && oilLow.fl[0] < oilFull.fl[0] && noWax === 0 && wax > 0 && duasOk && [whole, half, stub, out, oilFull, oilLow].every(r => !r.qa);
   }
   if (b) b.style = st0; T0.luz = was; S0.time = t0; fresh();
-  ok('d10 as velas e as lamparinas gastam a noite: a vela pelo que resta, a chama no topo dela, a lamparina pelo azeite; a vela nova só com cera', good, info);
+  ok('d10 as velas e as lamparinas gastam a noite: a vela pelo que resta, a chama no topo dela, a lamparina pelo azeite; a vela nova só com cera ou sebo', good, info);
 }
 
 if (want('d11')) {
@@ -527,13 +531,14 @@ if (want('d17')) {
     const sal = L3.LAMPS['lamparina-sal'].cor; check('o sal no óleo do Nilo', a.sal === 1 && a.luz === 'lamparina-sal' && (!a.acesa || fa.some(s => JSON.stringify(s.cor) === JSON.stringify(sal))) && !c.sal && c.luz !== 'lamparina-sal' && fc.every(s => JSON.stringify(s.cor) !== JSON.stringify(sal)) && At.within(b).luz.sal === (s0 >= 1 || h0 >= 1 ? 1 : 0) && (!a.acesa || va !== vc),
       `com sal no armazém: ${a.luz}${a.acesa ? ` (${fa.length} chama(s) da cor clara)` : ''}; sem o sal (a mão do deus): ${c.luz}${a.acesa ? `, o volume ${va !== vc ? 'assado de novo' : 'O MESMO'} (L-2256)` : ''}; o sal de volta: ${At.within(b).luz.luz}`); } }
   // (4) the candle of the north, the rich house's: a poor one with wax has none, the same rich has it
-  { const b = (by.nordico || []).find(q => At.within(q).luz && At.rich(q) < 2); if (b) { const f = G.Fac.ofSet(b.set); const w0 = Dp.get('f:' + f.id, 'cera'); if (w0 < 1) inSim(() => Dp.make('f:' + f.id, 'cera', 2, { code: 'prova' })); const c0 = b.ip.q; fresh();
-    const a = At.within(b).luz; b.ip.q = 2; fresh(); const r = At.within(b).luz; const L = lights(b); b.ip.q = c0; if (w0 < 1) inSim(() => Dp.use('f:' + f.id, 'cera', 2, { code: 'prova' })); fresh();
+  { const b = (by.nordico || []).find(q => At.within(q).luz && At.rich(q) < 2); if (b) { const f = G.Fac.ofSet(b.set); const w0 = Dp.get('f:' + f.id, 'cera'); if (w0 < 1) inSim(() => Dp.make('f:' + f.id, 'cera', 2, { code: 'prova' })); const c0 = b.ip.q, sb = Dp.get('f:' + f.id, 'sebo'), sh = Dp.get('h:' + b.id, 'sebo'); inSim(() => { if (sb > 0) Dp.use('f:' + f.id, 'sebo', sb, { code: 'prova' }); if (sh > 0) Dp.use('h:' + b.id, 'sebo', sh, { code: 'prova' }); }); fresh(); // (the tallow, the candle of every house of the north, put aside: D-1181)
+    const a = At.within(b).luz; b.ip.q = 2; fresh(); const r = At.within(b).luz; const L = lights(b); b.ip.q = c0; inSim(() => { if (w0 < 1) Dp.use('f:' + f.id, 'cera', 2, { code: 'prova' }); if (sb > 0) Dp.make('f:' + f.id, 'sebo', sb, { code: 'prova' }); if (sh > 0) Dp.make('h:' + b.id, 'sebo', sh, { code: 'prova' }); }); fresh();
     check('a vela do nórdico, da casa rica', !!a && !a.cera && !!r && r.cera && !L.some(t => t.k === 'lamparina' || t.k === 'lamparina-pires' || t.k === 'lamparina-pe'), `pobre (degrau ${c0 | 0}), com cera no armazém: ${a && a.cera ? 'vela' : 'sem vela'}; rica: ${r && r.cera ? 'vela' : 'sem vela'}, ${L.map(t => t.k).join(', ')}`); } }
-  // (5) the Roman's rich house: its lamp of bronze where the people has had it; the lantern of horn by the door where the people has horn
-  { const b = (by.romano || []).find(q => At.within(q).luz && At.within(q).luz.oleo); if (b) { const f = G.Fac.ofSet(b.set); const c0 = b.ip.q; const k0 = Dp.get('f:' + f.id, 'chifre'); b.ip.q = 2;
-    if (k0 < 1) inSim(() => Dp.make('f:' + f.id, 'chifre', 1, { code: 'prova' })); fresh(); const W = At.within(b); const L = lights(b); const qa1 = QA.dentro([b]).filter(q => q[0] <= 3 || /lanterna/.test(q[1]));
-    if (k0 < 1) inSim(() => Dp.use('f:' + f.id, 'chifre', 1, { code: 'prova' })); b.ip.q = c0; fresh(); const W2 = At.within(b);
+  // (5) the Roman's rich house: its lamp of bronze where the people has had it; the lantern of horn by the door where the people has the ox's
+  // horn (chifre_boi, of the butcher's knife: D-1181 — never the rhinoceros's, a luxury)
+  { const b = (by.romano || []).find(q => At.within(q).luz && At.within(q).luz.oleo); if (b) { const f = G.Fac.ofSet(b.set); const c0 = b.ip.q; const k0 = Dp.get('f:' + f.id, 'chifre_boi'); b.ip.q = 2;
+    if (k0 < 1) inSim(() => Dp.make('f:' + f.id, 'chifre_boi', 1, { code: 'prova' })); fresh(); const W = At.within(b); const L = lights(b); const qa1 = QA.dentro([b]).filter(q => q[0] <= 3 || /lanterna/.test(q[1]));
+    if (k0 < 1) inSim(() => Dp.use('f:' + f.id, 'chifre_boi', 1, { code: 'prova' })); b.ip.q = c0; fresh(); const W2 = At.within(b);
     const bronze = G.Origem.matOK(f.id, 'bronze', f.tech ? f.tech.known : null); const ln = L.find(t => t.k === 'lanterna');
     check('a casa rica romana: o bronze e a lanterna de chifre', (!bronze || W.luz.mat === 'bronze') && !!W.luz.lanterna && !!ln && ln.on === 'parede' && !W2.luz.lanterna && !qa1.length,
       `rica: a lamparina de ${W.luz.mat} (o povo ${bronze ? 'teve' : 'não teve'} o bronze), ${L.filter(t => t.k === 'lanterna').length} lanterna(s) de chifre junto da porta${ln ? ` (${ln.lmat}, ${ln.lit ? 'acesa' : 'apagada'})` : ''}; sem o chifre e pobre: ${W2.luz.lanterna ? 'lanterna' : 'nenhuma'}${qa1.length ? '; ' + qa1.map(q => q[1]).join(' | ') : ''}`); } }
@@ -551,7 +556,7 @@ if (want('d17')) {
       if (src.length && !q) bad.push(`${b.type}#${b.id} aceso sem o que queimar`); if (!src.length && q && At.lit(b)) bad.push(`${b.type}#${b.id} apagado com ${q.comb.join(', ')}`);
       if (src.length && q && JSON.stringify(src[0].cor) !== JSON.stringify(L3.LAMPS[q.luz].cor)) bad.push(`${b.type}#${b.id} a cor da chama`); lit += src.length; }
     const b = stands.find(q => L3.sources(q, plan(q)).some(s => plan(q).items.some(it => it.id === s.id && it.kind === 'lampadario')));
-    if (b) { const f = G.Fac.ofSet(b.set); const K = ['azeite', 'oleo', 'cera', 'wood']; const keep = {}; const refs = ['f:' + f.id, (G.Village.bedsOf(b) > 0 ? 'h:' : 'b:') + b.id];
+    if (b) { const f = G.Fac.ofSet(b.set); const K = ['azeite', 'oleo', 'cera', 'sebo', 'wood']; const keep = {}; const refs = ['f:' + f.id, (G.Village.bedsOf(b) > 0 ? 'h:' : 'b:') + b.id];
       inSim(() => { for (const r of refs) for (const k of K) { const n = Dp.get(r, k); if (n > 0) { keep[r + k] = n; Dp.use(r, k, n, { code: 'prova' }); } } }); fresh();
       const n0 = L3.sources(b, plan(b)).filter(s => plan(b).items.some(it => it.id === s.id && it.kind === 'lampadario')).length;
       inSim(() => { for (const r of refs) for (const k of K) if (keep[r + k]) Dp.make(r, k, keep[r + k], { code: 'prova' }); }); fresh();

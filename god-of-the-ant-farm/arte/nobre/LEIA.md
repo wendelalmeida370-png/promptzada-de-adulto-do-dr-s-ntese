@@ -113,6 +113,15 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   sombra e o polimento vão com metade do lado.
 - **Um corte escuro no meio de uma forma lisa:** a ilha do uv dobrou-se sobre si mesma e dois lugares da peça leem os mesmos pontos. O `decima` e o `abre`
   recortam sozinhos os triângulos que caem uns sobre os outros (`desdobra`, L-2610).
+- **Uma estrela de vincos num prato, num pé, numa tampa:** o `torno_leve` desenrola tudo como uma parede; num anel deitado cada quadrado vira dois triângulos com a figura posta de
+  outro modo, e a quina entre eles vê-se no brilho. `f.torneado(perfil, lados)` deita na figura, vistos de cima, os anéis deitados, e só desenrola as paredes (A3).
+- **Pedaços de um desenho no meio de outro:** duas faces com o mesmo lugar e o mesmo uv num canto são cosidas numa ilha só, e caem uma sobre a outra. Afaste no uv as que são outra
+  folha (`+ [k, 0]`: as seis faces da bola, no `povos/bens_miudo.py`).
+- **Uma coisa que some quando se passa por trás dela:** o jogo só desenha a face virada para quem vê. Uma folha só — um pano pendurado, uma pluma, uma concha — pede `duplo=True` no
+  `b.monta(…)` da `banca.py`, e a marca tem de chegar ao pacote (`duplo` no `Pacote.modelo`); a a17 do `qa/dentro-poder.js` olha cada bem por onde um olho pode estar (T-2245).
+- **Um lado preto numa coisa sozinha:** a sombra de uma peça é tirada no primeiro lugar em que ela está; se é o meio de um monte, a mesma peça sozinha traz a sombra das vizinhas
+  (uma barra de ouro de frente preta: T-2247). `assa(…, casas=4)` tira-a em quatro dos lugares, um de cada coisa em que a peça entra; o `guarda_` do `povos/bens.py` olha cada coisa
+  de dezesseis lados e recusa a que tem um às escuras.
 - **Uma haste redonda (um cordão, uma borda, um braço) com a figura toda manchada:** a tira que fecha a seção lê a figura inteira ao contrário, e o forno grava-a por cima. A leve de
   uma varredura fechada leva `varre(…, emenda=True)`: a tira tem o seu lugar (L-2689).
 - **Uma face com a cor da peça ao lado, ou lida da sua própria beira:** nenhum raio lhe chegou, e o ponto foi enchido com o vizinho do atlas. O forno diz quais são («sem raio: chifre 61 %»): a gaiola (`g=`)

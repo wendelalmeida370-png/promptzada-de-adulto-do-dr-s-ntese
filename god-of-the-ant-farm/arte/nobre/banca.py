@@ -67,9 +67,9 @@ class Banca(dict):
         k.setdefault('gaiola', .007); return s.poe(n, f.placa(w, h, max(3, int(w / passo / FINO)), max(3, int(h / passo / FINO)), D.le if D is not None else None), f.placa(w, h, 2, 2), id=id, **k)
     def torno(s, n, prof, rel, lados, id=1, res=300, h=.0011, **k):
         P, C = f.perfil(*prof, h=h * FINO); k.setdefault('gaiola', .007); return s.poe(n, f.torno(P, int(res / FINO), rel), f.torno_leve(C, lados), id=id, **k)
-    def monta(s, nome, *partes, anc=None, lod=None):
-        """partes: (piece, where, where…)."""
-        s.montas[nome] = [outra(s[n], *vs) for n, *vs in partes if vs]; s.anc[nome] = (anc or {}, lod)
+    def monta(s, nome, *partes, anc=None, lod=None, duplo=False):
+        """partes: (piece, where, where…). duplo: a sheet alone, seen from both sides (a hanging cloth)."""
+        s.montas[nome] = [outra(s[n], *vs) for n, *vs in partes if vs]; s.anc[nome] = (anc or {}, lod) + ((True,) if duplo else ())
 
 
 def faces_altas(w, h, d, r, passo, rel):
@@ -102,8 +102,19 @@ def disco(b, n, R, D, bojo, lados=24, k=2, **o):
     o.setdefault('gaiola', .006); return b.poe(n, gr(int(R / .0011 / FINO), int(R * 6 / .0011 / FINO), True), gr(k + 1, lados, False), **o)
 
 
-def assa(fns, tam, MASC):
-    """The functions of a set called on one bench; their pieces laid in one picture and baked. → (models, maps, points a metre, anchors, close looks)"""
+def casas_de(L, montas, n):
+    """Where the shade of each piece is taken, when it stands in more than one place: one of each model it is in, and others of them up to n (forno.grava)."""
+    out = {}
+    for p in L:
+        C = [(m, w, M) for m, ps in montas.items() for q in ps if q.nome == p.nome for w, M in enumerate(q.vezes)]; E = [next(c for c in C if c[0] == m) for m in dict.fromkeys(c[0] for c in C)]; r = [c for c in C if not any(c is e for e in E)]
+        if len(C) < 2: continue
+        if r and len(E) < n: E += [r[i] for i in np.unique(np.linspace(0, len(r) - 1, n - len(E)).astype(int))]
+        out[p.nome] = [([(q.nome, q.vezes) for q in montas[m]], w, M) for m, w, M in E]
+    return out
+
+
+def assa(fns, tam, MASC, casas=1):
+    """The functions of a set called on one bench; their pieces laid in one picture and baked. → (models, maps, points a metre, anchors, close looks). casas: in how many of its places a repeated piece's shade is taken (1: the first alone)."""
     t0 = time.time(); b = Banca()
     for fn in fns:
         if SO and fn.__name__ not in SO: continue
@@ -114,7 +125,7 @@ def assa(fns, tam, MASC):
     L = [b[n] for n in b if n in dono]
     for p in L: p.modelo, p.vezes = dono[p.nome]
     dens = f.empacota(L, tam, 4); print('  %.1f M faces, densidade %.0f pontos/m' % (sum(len(p.alta.F) for p in L) / 1e6, dens), {m: sum(len(p.leve.tri()) * len(p.vezes) for p in ps) for m, ps in b.montas.items()}, flush=True)
-    m = f.grava(L, tam, MASC, ao=20 if FINO == 1 else 8, ao_longe=.30, ao_perto=.02); uv = {p.nome: p.leve for p in L}
+    m = f.grava(L, tam, MASC, ao=20 if FINO == 1 else 8, ao_longe=.30, ao_perto=.02, casas=casas_de(L, b.montas, casas) if casas > 1 else None); uv = {p.nome: p.leve for p in L}
     for ps in b.montas.values():
         for p in ps: p.leve = uv[p.nome]
     return b.montas, m, dens, b.anc, b.perto
@@ -146,7 +157,7 @@ def ao_longe(ps, tri=None, LONGE={}):
 def guarda(A, set_, r, tex, LONGE={}):
     M, _, _, anc, perto = r
     for k, ps in M.items(): ao_longe(ps, anc[k][1], LONGE)
-    A.guarda(set_, {set_: dict(t=tex)}, {k: dict(lods=(lambda q: q[:1] if len(q[0][3]) <= 120 else q)(f.lods(v, anc[k][1])), anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None) for k, v in M.items()}); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
+    A.guarda(set_, {set_: dict(t=tex)}, {k: dict(lods=(lambda q: q[:1] if len(q[0][3]) <= 120 else q)(f.lods(v, anc[k][1])), anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None, **(dict(duplo=1) if len(anc[k]) > 2 else {})) for k, v in M.items()}); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
 
 
 def olha(A, set_, lado=640, **kw):

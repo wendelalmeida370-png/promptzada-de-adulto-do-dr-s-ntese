@@ -27,6 +27,7 @@ import pacotes as PK
 import deco_coisas as C
 import deco_comida as C2  # (its colours of each point hook the shapes: imported before any is made)
 import deco_festa as C3   # (the fourth wave's: the feast, the door, the games — T7)
+import deco_poder as C5   # (the seats of power: the treasury, the study, the rooms — the front A3, D-1100)
 import deco_luz as C4     # (the light of each people — the interiors 3, the front L, D-1012)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -41,8 +42,10 @@ PARTS = ['louca', 'barro', 'tampa', 'madeira', 'madeira2', 'pano', 'pano2', 'cor
          # feast's platter by the part of the food each is)
          'flor', 'dado', 'pinta', 'copo', 'verso', 'face', 'borda', 'x-carne', 'x-peixe', 'x-pao', 'x-fruta', 'x-horta', 'x-milho',
          # (the light of each people — the front L, D-1012: the panes of horn of the lantern, the embers of the brazier and of the torch)
-         'chifre', 'brasa']
-BIG = {'tapete', 'tapecaria', 'caldeirao', 'lenha', 'guirlanda-flores', 'guirlanda-horta', 'bandeirolas', 'pano-festa', 'porta-caida', 'cartas', 'monte'} | {'estandarte-' + c for c in ('classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca')}
+         'chifre', 'brasa',
+         # (the seats of power — the front A3, D-1102: the coin, a metal, a people's cloth, a page, painted by the game; and what is of its own colours)
+         'moeda', 'metal', 'tinto', 'papel', 'x-cor']
+BIG = {'tapete', 'tapecaria', 'caldeirao', 'lenha', 'guirlanda-flores', 'guirlanda-horta', 'bandeirolas', 'pano-festa', 'porta-caida', 'cartas', 'monte'} | {'estandarte-' + c for c in ('classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca')} | C5.GRANDES
 BUDGET = {'coisa': 700, 'grande': 1400, 'prato': 1600, 'meio': 0.7, 'meioMin': 200, 'arquivo': 3.5, 'indice': 0.1, 'todos': 64}
 SERVED = ('comida-', 'bebida-')  # (the dishes and the drinks: named as they are, their budget a dish's)
 # (kind, w, d, h, the builder, how it rests)
@@ -113,6 +116,7 @@ TABLE = [
     ('dado', 0.016, 0.016, 0.016, C3.dado, 'base'), ('copo-dados', 0.08, 0.08, 0.10, C3.copo_dados, 'base'),
     ('cartas', 0.3, 0.26, 0.02, C3.cartas, 'base'), ('monte', 0.09, 0.1, 0.035, C3.monte, 'base'),
 ]
+TABLE += C5.TABLE  # (the seats of power — the treasury, the study, the guards, the hall, the rooms: D-1100)
 # (the colours of the sheet's pictures — near what the game paints: js/dentro3d.js; linear, for Cycles)
 DCOR = {'louca': (0.46, 0.18, 0.08), 'barro': (0.46, 0.18, 0.08), 'tampa': (0.30, 0.20, 0.12), 'madeira': (0.30, 0.17, 0.085), 'madeira2': (0.17, 0.095, 0.05),
         'pano': (0.62, 0.56, 0.45), 'pano2': (0.42, 0.14, 0.10), 'corda': (0.40, 0.30, 0.16), 'palha': (0.52, 0.40, 0.18), 'saco': (0.42, 0.34, 0.22),
@@ -127,6 +131,7 @@ for _k in ('cera0', 'cera1', 'cera2', 'cera3'): DCOR[_k] = DCOR['cera']
 for _k in ('flor', 'pinta', 'x-carne', 'x-peixe', 'x-pao', 'x-fruta', 'x-horta', 'x-milho'): DCOR[_k] = (1, 1, 1)
 DCOR.update({'dado': (0.78, 0.72, 0.6), 'copo': (0.3, 0.17, 0.08), 'verso': (0.42, 0.12, 0.08), 'face': (0.8, 0.74, 0.58), 'borda': (0.6, 0.5, 0.36)})
 DCOR.update({'chifre': (0.62, 0.36, 0.13), 'brasa': (0.9, 0.16, 0.02)})  # (the light of each people: the front L)
+DCOR.update({'moeda': (0.62, 0.62, 0.64), 'metal': (0.6, 0.3, 0.12), 'tinto': (0.10, 0.16, 0.34), 'papel': (0.62, 0.5, 0.3), 'x-cor': (1, 1, 1)}); PINTADAS = ('moeda', 'metal', 'tinto', 'papel')
 
 def nome(k): return k if k.startswith(SERVED) else 'deco-' + k
 
@@ -342,7 +347,7 @@ def prev(out, kinds, lod=0):
                 for t in q.T:
                     for i in t:
                         kk = K[i] if i < len(K) else None; a = q.C[i]
-                        c = tuple(lin(kk[j] / 255) * a for j in range(3)) if kk else tuple(base[j] * a for j in range(3))
+                        c = tuple(lin(kk[j] / 255) * a * (base[j] if pname in PINTADAS else 1) for j in range(3)) if kk else tuple(base[j] * a for j in range(3))
                         col.data[k].color = (*c, 1.0); k += 1
                 mat = bpy.data.materials.new(f'p-{pname}'); mat.use_nodes = True; nt = mat.node_tree; bsdf = nt.nodes.get('Principled BSDF')
                 at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'c'; nt.links.new(at.outputs['Color'], bsdf.inputs['Base Color'])
