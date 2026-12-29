@@ -529,35 +529,49 @@
   // its lantern — each only with what there is to burn (the house's, else the people's store: nada vem do nada, D-440) and of the stuff the
   // people has had (G.Origem.matOK):
   //   · romano: the lucerna of clay (lamparina) with the oil — of bronze in a house rich now, where the people has had the bronze —, the
-  //     candle of wax, and by the door of a rich house the lantern of horn (the laterna cornea), where the people has the horn;
+  //     candle — of wax in a rich house (the cereus), of tallow in the others (the sebaceus) —, and by the door of a rich house the lantern
+  //     of horn (the laterna cornea), where the people has the ox's horn;
   //   · grego: the lychnos of clay (lamparina) with the oil; the portable brazier of clay on a cold night (At.cold);
   //   · egipcio: the open saucer of clay of the Nile (lamparina-pires), salt in its oil where the people has salt — the flame burns clear and
-  //     steady, with less smoke (Herodotus II.62) —;
+  //     steady, with less smoke (Herodotus II.62) —; the poor one's, with the tallow of its beasts;
   //   · asteca: no lamp of oil and no candle: the torch of ocote — the splinters of the resinous pine: wood — in its holder on the wall, and
-  //     the brazier of clay of the rich house, with the copal where the people has the incense;
-  //   · nordico: the lamp of soapstone (lamparina-pedra) with the oil of the seal and the whale (oleo; the olive's where it came by trade);
-  //     the candle of wax only in the rich house, the wax being dear;
-  //   · classico (the dawn of the cities, D-978): the lamp of stone on its tall foot (lamparina-pe) with the oil; the brazier on a cold night.
+  //     the brazier of clay of the rich house, with the copal it bleeds from its trees (the incense of the desert where it came by trade);
+  //   · nordico: the lamp of soapstone (lamparina-pedra) with the oil of the fish, the seal and the whale (oleo), else the tallow, and the
+  //     olive's only where it came by trade and there is nothing else; the candle of tallow, of wax in the rich house, the wax being dear;
+  //   · classico (the dawn of the cities, D-978): the lamp of stone on its tall foot (lamparina-pe) with the oil, else the tallow; the
+  //     brazier on a cold night.
+  // Where each fuel is born — the grove, the hive, the fat fish, the butcher's knife, the bled bark — is js/fontes.js and ORIGEM.md §4b; how
+  // much a people keeps of each, G.Fontes.quer, by this same table (D-1180).
   // (nome: the custom's name in words, without its stuff — a people with no potter's ware makes its lucerna of the bronze it has had, or
   // of stone —; k: the lamp's model; oleos: what it burns, the first the people has; mat: its stuff — 'barro' the potter's ware where the people has had
-  // it —; rico: its stuff in a house rich now; vela: 1 candles, 'rico' only in a rich house, 0 none; tocha: the torch's model; braseira:
-  // 'frio' on a cold night, 'rico' in a rich house — a household, or a building whose use says whose wealth it shows; lanterna: by the door)
+  // it —; rico: its stuff in a house rich now; vela: 1 candles, 0 none, and what they are of: velas, velasRico in a rich house,
+  // the first the people has; tocha: the torch's model; braseira: 'frio' on a cold night, 'rico' in a rich house — a household, or a building
+  // whose use says whose wealth it shows —, resinas: what is thrown on its embers; lanterna: by the door)
   At.LUZ = Object.freeze({
-    romano: Object.freeze({ nome: 'a lucerna romana', k: 'lamparina', oleos: Object.freeze(['azeite', 'oleo']), mat: 'barro', rico: 'bronze', vela: 1, lanterna: 1 }),
+    romano: Object.freeze({ nome: 'a lucerna romana', k: 'lamparina', oleos: Object.freeze(['azeite', 'oleo']), mat: 'barro', rico: 'bronze', vela: 1, velas: Object.freeze(['sebo', 'cera']), velasRico: Object.freeze(['cera', 'sebo']), lanterna: 1 }),
     grego: Object.freeze({ nome: 'o lychnos grego', k: 'lamparina', oleos: Object.freeze(['azeite', 'oleo']), mat: 'barro', vela: 0, braseira: 'frio' }),
-    egipcio: Object.freeze({ nome: 'a lamparina aberta do Nilo', k: 'lamparina-pires', oleos: Object.freeze(['azeite', 'oleo']), mat: 'barro', sal: 1, vela: 0 }),
-    asteca: Object.freeze({ nome: 'a tocha de ocote do lago', k: null, oleos: NONE, vela: 0, tocha: 'ocote', braseira: 'rico' }),
-    nordico: Object.freeze({ nome: 'a lamparina de pedra-sabão do norte', k: 'lamparina-pedra', oleos: Object.freeze(['oleo', 'azeite']), mat: 'pedra-sabao', vela: 'rico' }),
-    classico: Object.freeze({ nome: 'a lamparina de pé alto da aurora das cidades', k: 'lamparina-pe', oleos: Object.freeze(['azeite', 'oleo']), mat: 'pedra', vela: 0, braseira: 'frio' }),
+    egipcio: Object.freeze({ nome: 'a lamparina aberta do Nilo', k: 'lamparina-pires', oleos: Object.freeze(['azeite', 'oleo', 'sebo']), mat: 'barro', sal: 1, vela: 0 }),
+    asteca: Object.freeze({ nome: 'a tocha de ocote do lago', k: null, oleos: NONE, vela: 0, tocha: 'ocote', braseira: 'rico', resinas: Object.freeze(['copal', 'incenso']) }),
+    nordico: Object.freeze({ nome: 'a lamparina de pedra-sabão do norte', k: 'lamparina-pedra', oleos: Object.freeze(['oleo', 'sebo', 'azeite']), mat: 'pedra-sabao', vela: 1, velas: Object.freeze(['sebo']), velasRico: Object.freeze(['cera', 'sebo']) }),
+    classico: Object.freeze({ nome: 'a lamparina de pé alto da aurora das cidades', k: 'lamparina-pe', oleos: Object.freeze(['azeite', 'oleo', 'sebo']), mat: 'pedra', vela: 0, braseira: 'frio' }),
   });
   // (the name of each light and of the stuff of a lamp, for the reasons in words)
   At.LUZ_NOME = Object.freeze({ lamparina: 'a lamparina', 'lamparina-pires': 'a lamparina aberta do Nilo', 'lamparina-pedra': 'a lamparina', 'lamparina-pe': 'a lamparina de pé alto',
-    vela: 'a vela de cera', ocote: 'a tocha de ocote', braseira: 'o braseiro de barro', lanterna: 'a lanterna de chifre' });
+    vela: 'a vela', ocote: 'a tocha de ocote', braseira: 'o braseiro de barro', lanterna: 'a lanterna de chifre' });
   At.MAT_NOME = Object.freeze({ barro: 'de barro', bronze: 'de bronze', pedra: 'de pedra', 'pedra-sabao': 'de pedra-sabão' });
   // (and of what burns, in words: the goods of the book by their names)
-  At.COMB_NOME = Object.freeze({ azeite: 'azeite', oleo: 'óleo de foca e de baleia', cera: 'cera', wood: 'lenha', incenso: 'incenso' });
+  At.COMB_NOME = Object.freeze({ azeite: 'azeite', oleo: 'óleo de peixe e de foca', cera: 'cera', sebo: 'sebo', wood: 'lenha', copal: 'copal', incenso: 'incenso' });
+  // what a building burns for its light, by its people's custom and the wealth it shows — the goods, in the order it takes them: the oils of
+  // its lamp, its candles, whether its torch burns wood, what goes on the embers of its brazier. The one door of who buys and burns (the
+  // tavern, by the ledger), of what is drawn (luzOf) and of the lamp stands (luzPeca) (D-1180). Pure
+  const velasDe = (P, rico) => (!P.vela ? NONE : (rico >= 2 && P.velasRico) || P.velas || NONE);
+  const queimaDe = (P, rico, owned) => ({ oleos: P.k ? P.oleos : NONE, velas: velasDe(P, rico), ocote: P.tocha ? 1 : 0, resinas: P.resinas && owned && (P.braseira !== 'rico' || rico >= 2) ? P.resinas : NONE });
+  At.queima = function (b) {
+    const f = G.Fac && G.Fac.ofSet ? G.Fac.ofSet(b.set) : null; const P = At.LUZ[b.style || (f && f.civ)] || At.LUZ.classico;
+    return queimaDe(P, At.rich(b), G.Village.bedsOf(b) > 0 || !!firstOf(b, 'dono'));
+  };
   // the light a building has, by its people's custom (the within's luz): { comb (what there is to burn: its oils, the wax, the wood), oleo
-  // (the oil of the lamp), cera (a candle), vela, azeite (tonight's count: what is left of the candle and of the lamp's oil), mat (the lamp's
+  // (the oil of the lamp), cera (a candle, of whatever it is: velaDe, 'cera' or 'sebo'), vela, azeite (tonight's count: what is left of the candle and of the lamp's oil), mat (the lamp's
   // stuff), acesa, awake, k (the people's lamp — null for the lake's), luz (the lamp's light: G.Luz3D.LAMPS — the olive's, the seal's, the oil
   // with salt), sal, tocha, braseira, lanterna (each { why }, or null), why } — or null: nothing to burn
   function luzOf(b, c) {
@@ -568,48 +582,49 @@
     // (the tavern's T.luz: P7's, the wax and the oil burnt by the book, the new candle of the morning lit only with wax in store) —; whole where
     // the world keeps no count. The candle burnt out and none new: no candle; the oil gone: the lamp out)
     const cntV = !!LZ && Number.isFinite(LZ.vela), cntA = !!LZ && Number.isFinite(LZ.azeite);
-    const vela = cntV ? G.clamp(LZ.vela, 0, 1) : 1, azeite = cntA ? G.clamp(LZ.azeite, 0, 1) : 1;
-    // (the oils of its lamp that there are, the first its custom burns; its candles — in the north only the rich house's —: the candle of
-    // tonight was the store's when it was lit, and stands while there is some of it; uncounted, while there is wax)
-    const oils = P.k ? P.oleos.filter(has) : NONE; const velaOk = P.vela === 1 || (P.vela === 'rico' && rico >= 2);
-    const hasC = velaOk && (cntV ? vela > EPS : has('cera')); const hasO = !!P.k && (cntA ? azeite > EPS : oils.length > 0);
+    const cntT = !!LZ && Number.isFinite(LZ.ocote), cntR = !!LZ && Number.isFinite(LZ.resina); // (and the splinters of ocote, and the resin on the embers: D-1180)
+    const vela = cntV ? G.clamp(LZ.vela, 0, 1) : 1, azeite = cntA ? G.clamp(LZ.azeite, 0, 1) : 1; const Q = queimaDe(P, rico, owned);
+    // (the oils of its lamp that there are, the first its custom burns; its candles — of tallow, or of wax, by its people and its purse —:
+    // the candle of tonight was the store's when it was lit, and stands while there is some of it; uncounted, while there is what to make one)
+    const oils = Q.oleos.filter(has); const velaOk = Q.velas.length > 0; const velaDe = !velaOk ? null : cntV ? LZ.velaK || 'cera' : Q.velas.find(has) || null;
+    const hasC = !!velaDe && (cntV ? vela > EPS : true); const hasO = !!P.k && (cntA ? azeite > EPS : oils.length > 0);
     // (the wood of the torch and of the brazier: the house's, the building's place by its fire (the tavern's), the people's store)
     const wood = has('wood') || own('wood') >= 0.25;
-    const pine = !!P.tocha && wood;
+    const pine = !!P.tocha && (cntT ? LZ.ocote > EPS : wood);
     // (the brazier of clay, its embers of the wood: on a cold night in a household or a building whose use says whose it is — the Greek's,
     // the dawn of the cities' —, in a rich one the lake's, with the copal of the incense where there is)
     const cold = P.braseira === 'frio' && owned ? At.cold(b.x + b.w / 2, b.y + b.h / 2) : 0;
     const brasa = !!P.braseira && owned && barro && wood && (P.braseira === 'rico' ? rico >= 2 : cold >= 1);
-    // (the lantern of horn by the door of a rich household, or of the tavern of a rich keeper, where the people has the horn — the world's is
-    // the rhinoceros's, a luxury: the cattle's has no source in the world yet — and a candle or the oil to burn in it)
-    const horn = !!P.lanterna && owned && rico >= 2 && has('chifre') && (hasC || hasO);
+    // (the lantern of horn by the door of a rich household, or of the tavern of a rich keeper, where the people has the ox's horn — the
+    // butcher's, js/fontes.js; never the rhinoceros's, a luxury — and a candle or the oil to burn in it)
+    const horn = !!P.lanterna && owned && rico >= 2 && has('chifre_boi') && (hasC || hasO);
     if (!hasC && !hasO && !pine && !brasa && !horn) return null;
     const lit = At.lit(b) && darkHour();
     // (the lamp's stuff: the people's — the potter's clay where it has had the ware; Rome's rich house's of bronze where it has had the
     // bronze; without the ware, the bronze it has had or the stone —, the soapstone of the north, the stone of the dawn of the cities)
     const bronze = ok('bronze');
     const mat = P.mat && P.mat !== 'barro' ? P.mat : P.rico === 'bronze' && rico >= 2 && bronze ? 'bronze' : barro ? 'barro' : bronze ? 'bronze' : 'pedra';
-    const oleo = hasO ? oils[0] || (cntA ? 'azeite' : P.oleos[0]) : null; const sal = oleo && P.sal && has('sal') ? 1 : 0;
-    const comb = oils.concat(hasC && has('cera') ? ['cera'] : [], pine || brasa ? ['wood'] : []);
+    const oleo = !hasO ? null : (cntA && P.oleos.includes(LZ.oleoK) ? LZ.oleoK : oils[0]) || (cntA ? 'azeite' : P.oleos[0]); const sal = oleo && P.sal && has('sal') ? 1 : 0;
+    const comb = oils.concat(hasC && has(velaDe) && !oils.includes(velaDe) ? [velaDe] : [], pine || brasa ? ['wood'] : []);
     // (the reasons in words say only what the within's signature carries — what burns and where it is kept, the candle's quarter and the
     // lamp's, which of them the night's count keeps (noite), lit or out —, so the drawing kept while the signature is the same never says
     // what was true when it was made: the count of who is awake is the field awake, not the words; L-2253)
     const de = home && comb.some(k => own(k) >= 1) ? 'casa' : 'povo'; const where = de === 'casa' ? 'na casa' : 'no armazém do povo';
-    const incenso = brasa && has('incenso') ? 1 : 0; const pk = oleo ? P.k : null;
+    const resina = brasa && Q.resinas.length ? (cntR ? (LZ.resina > EPS ? LZ.resinaK || 'copal' : null) : Q.resinas.find(has) || null) : null, incenso = resina ? 1 : 0; const pk = oleo ? P.k : null;
     const vq = Math.min(3, Math.floor((1 - vela) * 4)), oq = Math.ceil(azeite * 4);
     const pineDe = !pine ? '' : has('wood') ? (home && own('wood') >= 1 ? 'casa' : 'povo') : 'fogo';
-    const hornDe = !horn ? '' : home && own('chifre') >= 1 ? 'casa' : 'povo';
-    const nome = k => At.COMB_NOME[k] || k; const noite = LZ ? (cntV ? 'v' : '') + (cntA ? 'a' : '') || '-' : '';
+    const hornDe = !horn ? '' : home && own('chifre_boi') >= 1 ? 'casa' : 'povo';
+    const nome = k => At.COMB_NOME[k] || k; const noite = LZ ? (cntV ? 'v' : '') + (cntA ? 'a' : '') + (cntT ? 't' : '') + (cntR ? 'r' : '') || '-' : '';
     // (the night's count of a building whose use keeps one — the tavern's —: the candle of a people that lights candles, the lamp of one that
     // has a lamp of oil; never the lamp the lake never lit)
     const night = !LZ ? '' : `; esta noite (a conta da taverna): ${[velaOk ? `a vela ${cntV ? (hasC ? (vq >= 3 ? 'no fim' : vq ? `com ${4 - vq}/4` : 'inteira') : 'acabou') : 'por acender'}` : '',
-      P.k ? `a lamparina ${cntA ? (hasO ? `com ${oq}/4 do óleo` : 'sem óleo') : 'por encher'}` : ''].filter(Boolean).join(', ') || 'nada que o seu povo acenda'}`;
-    return Object.freeze({ comb: Object.freeze(comb), oleo, cera: hasC, vela, azeite, mat, acesa: lit ? 1 : 0, awake: At.awake(b), de, noite,
-      k: pk, luz: !oleo ? null : sal ? 'lamparina-sal' : oleo === 'oleo' ? 'lamparina-foca' : 'lamparina', sal,
+      P.k ? `a lamparina ${cntA ? (hasO ? `com ${oq}/4 do óleo` : 'sem óleo') : 'por encher'}` : '', P.tocha ? `o ocote ${cntT ? (pine ? 'a arder' : 'acabou') : 'por acender'}` : ''].filter(Boolean).join(', ') || 'nada que o seu povo acenda'}`;
+    return Object.freeze({ comb: Object.freeze(comb), oleo, cera: hasC, velaDe: hasC ? velaDe : null, vela, azeite, mat, acesa: lit ? 1 : 0, awake: At.awake(b), de, noite,
+      k: pk, luz: !oleo ? null : sal ? 'lamparina-sal' : oleo === 'oleo' || oleo === 'sebo' ? 'lamparina-foca' : 'lamparina', sal, // (the fat of the fish, the seal and the ox: a redder flame, with more smoke)
       tocha: pine ? Object.freeze({ k: P.tocha, de: pineDe, why: `a tocha de ocote — a lasca do pinho resinoso, madeira ${pineDe === 'casa' ? 'da casa' : pineDe === 'povo' ? 'do armazém do povo' : 'junto do fogo'}` }) : null,
-      braseira: brasa ? Object.freeze({ frio: cold, incenso, why: `o braseiro de barro ${P.braseira === 'frio' ? `da noite fria (frio ${cold})` : 'da casa rica'}: as brasas da lenha${incenso ? ', o copal do incenso' : ''}` }) : null,
-      lanterna: horn ? Object.freeze({ de: hornDe, why: `a lanterna de chifre junto da porta: o chifre que ${hornDe === 'casa' ? 'a casa' : 'o povo'} tem, ${hasC ? 'a vela de cera' : 'o óleo'} dentro` }) : null,
-      why: `${pk ? `${At.LUZ_NOME[pk]} ${At.MAT_NOME[mat] || ''} com ${nome(oleo)}${sal ? ' e sal (menos fumaça)' : ''}` : pine ? At.LUZ_NOME.ocote : 'nenhuma lamparina'}${hasC ? ', velas de cera' : ''}${brasa ? ', o braseiro' : ''}${horn ? ', a lanterna de chifre' : ''} — ${At.LUZ[civ] ? P.nome : 'a luz do clássico'}${comb.length ? `, ${comb.map(nome).join(' e ')} para queimar (${where})` : ''}${night}${lit ? '; acesa: alguém acordado dentro, no escuro' : '; apagada: ninguém acordado dentro no escuro'}` });
+      braseira: brasa ? Object.freeze({ frio: cold, incenso, resina, why: `o braseiro de barro ${P.braseira === 'frio' ? `da noite fria (frio ${cold})` : 'da casa rica'}: as brasas da lenha${resina ? `, ${nome(resina)} nelas` : ''}` }) : null,
+      lanterna: horn ? Object.freeze({ de: hornDe, why: `a lanterna de chifre junto da porta: o chifre do boi que ${hornDe === 'casa' ? 'a casa' : 'o povo'} tem, ${hasC ? `a vela de ${nome(velaDe)}` : 'o óleo'} dentro` }) : null,
+      why: `${pk ? `${At.LUZ_NOME[pk]} ${At.MAT_NOME[mat] || ''} com ${nome(oleo)}${sal ? ' e sal (menos fumaça)' : ''}` : pine ? At.LUZ_NOME.ocote : 'nenhuma lamparina'}${hasC ? `, velas de ${nome(velaDe)}` : ''}${brasa ? ', o braseiro' : ''}${horn ? ', a lanterna de chifre' : ''} — ${At.LUZ[civ] ? P.nome : 'a luz do clássico'}${comb.length ? `, ${comb.map(nome).join(' e ')} para queimar (${where})` : ''}${night}${lit ? '; acesa: alguém acordado dentro, no escuro' : '; apagada: ninguém acordado dentro no escuro'}` });
   }
   // the light of a piece of the plan that is a lamp (G.Luz3D.LAMPS, peca): the lamp stand of each people — the candelabrum of bronze of Rome,
   // of Greece and of the dawn of the cities with its lamp of clay, the stand of papyrus of the Nile with its bowl, both of oil; the post of
@@ -625,10 +640,11 @@
     const D = G.Depot; const ref = (G.Village.bedsOf(b) > 0 ? 'h:' : 'b:') + b.id;
     const has = k => (D ? D.get(ref, k) : 0) >= 1 - EPS || ((f && f.stock ? f.stock[k] || 0 : 0) >= 1 - EPS);
     const w = how[civ] || how.classico;
-    if (w === 'oleo') { const k = (P.oleos.length ? P.oleos : At.LUZ.classico.oleos).find(has); return k ? Object.freeze({ comb: Object.freeze([k]), luz: kind, why: `o lampadário com ${k}${P.sal && has('sal') ? ' e sal' : ''}` }) : null; }
+    if (w === 'oleo') { const k = (P.oleos.length ? P.oleos : At.LUZ.classico.oleos).find(has); return k ? Object.freeze({ comb: Object.freeze([k]), luz: kind, why: `o lampadário com ${At.COMB_NOME[k] || k}${P.sal && has('sal') ? ' e sal' : ''}` }) : null; }
     if (w === 'lenha') return has('wood') ? Object.freeze({ comb: Object.freeze(['wood']), luz: kind, why: `${DO_SALAO[kind] || 'o braseiro de Estado'}: a lenha que arde nele` }) : null;
-    if (w === 'vela') return has('cera') ? Object.freeze({ comb: Object.freeze(['cera']), luz: kind + '-vela', why: 'o lampadário com a vela de cera' }) : null;
-    if (w === 'brasa') return has('wood') ? Object.freeze({ comb: Object.freeze(has('incenso') ? ['wood', 'incenso'] : ['wood']), luz: kind + '-brasa', why: `o braseiro do lampadário: as brasas da lenha${has('incenso') ? ', o copal do incenso' : ''}` }) : null;
+    if (w === 'vela') { const k = velasDe(P, 2).find(has); // (a stand is a great house's: the wax first)
+      return k ? Object.freeze({ comb: Object.freeze([k]), luz: kind + '-vela', why: `o lampadário com a vela de ${At.COMB_NOME[k]}` }) : null; }
+    if (w === 'brasa') { const k = (P.resinas || NONE).find(has); return has('wood') ? Object.freeze({ comb: Object.freeze(k ? ['wood', k] : ['wood']), luz: kind + '-brasa', why: `o braseiro do lampadário: as brasas da lenha${k ? `, ${At.COMB_NOME[k]} nelas` : ''}` }) : null; }
     return null;
   };
   const win = new Map(); let winK = -1, winS = null;
@@ -714,8 +730,8 @@
     let s = [civ, rico, barro ? 1 : 0, metal || '-', weave ? 1 : 0,
       bebida.map(q => q.k + q.n + (q.aberta ? 'a' : '')).join(','), comida.map(q => q.k + Math.min(6, Math.ceil(q.n))).join(','), bens.map(q => q.k + q.n).join(','),
       louca ? louca.mat + louca.n : '-', mesa.map(q => q.id + (q.cup || '') + q.cs + (q.prato ? ':' + q.prato + q.ps + (q.quente ? 'q' : '') : '') + (q.jogo ? 'j' : '')).join(','), cozinha ? 'c' + (cozinha.mat || '') : '-', lenha ? 'l' + lenha.q : '-',
-      luz ? luz.comb.join('') + luz.mat + luz.acesa + (luz.cera ? 'v' + Math.min(3, Math.floor((1 - luz.vela) * 4)) : '') + (luz.oleo ? 'o' + Math.ceil(luz.azeite * 4) : '')
-        + luz.de + (luz.noite ? 'n' + luz.noite : '') + (luz.k || '') + (luz.luz || '') + (luz.tocha ? 't' + luz.tocha.de : '') + (luz.braseira ? 'b' + luz.braseira.frio + luz.braseira.incenso : '') + (luz.lanterna ? 'l' + luz.lanterna.de : '') : '-', pano ? `${pano.tapete}${pano.pele}${pano.tapecaria}${pano.cor || ''}` : '-', rabiscos, teia ? teia.n : 0,
+      luz ? luz.comb.join('') + luz.mat + luz.acesa + (luz.cera ? 'v' + (luz.velaDe === 'sebo' ? 's' : '') + Math.min(3, Math.floor((1 - luz.vela) * 4)) : '') + (luz.oleo ? 'o' + Math.ceil(luz.azeite * 4) : '')
+        + luz.de + (luz.noite ? 'n' + luz.noite : '') + (luz.k || '') + (luz.luz || '') + (luz.tocha ? 't' + luz.tocha.de : '') + (luz.braseira ? 'b' + luz.braseira.frio + (luz.braseira.resina || '') : '') + (luz.lanterna ? 'l' + luz.lanterna.de : '') : '-', pano ? `${pano.tapete}${pano.pele}${pano.tapecaria}${pano.cor || ''}` : '-', rabiscos, teia ? teia.n : 0,
       manchas, sujo.map(q => `${q.x.toFixed(2)},${q.z.toFixed(2)}${q.prato || q.cup}${q.st}`).join(','), chao.map(q => `${q.k}${q.x.toFixed(2)},${q.z.toFixed(2)}`).join(','),
       lousa ? `${lousa.k}:${lousa.prato ? lousa.prato.de : '-'}:${lousa.bebidas.join('+')}` : '-', ombro ? ombro.id : 0,
       festa ? `${festa.motivo}:${festa.enfeites.map(q => q.modelo).join('+')}:${festa.prato ? festa.prato.de.join('') : '-'}:${festa.acesa}` : '-', porta ? porta.estado : '-',

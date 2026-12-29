@@ -116,7 +116,11 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 | `algodao` (V, D-1060) | o **algodoal**: uma cultura da plantação no chão quente (a selva, a savana, o deserto só onde a água chega) | o agricultor do campo, com as mãos (`colheita`, 0,8 por pé maduro); semeado por costume do asteca, e por quem já tem o algodão | a tecelagem |
 | `tecido` — guardado pelas partes (`lã`, `linho`, `algodão`: `O.FIBRA`, D-1062) | — | a **tecelagem**: 12 de uma fibra → 6 peças daquela fibra (`fornada`), a que o povo tem mais (a lã no empate: D-1061); a do último pano dos teares de cada povo fica dita (`S.orig.tear`, L-2304) | as casas, o mercado, a feira, o comércio; a roupa (`G.Atmos.dress`), a vela dos navios (`G.Origem.vela`), a coberta e o tapete de dentro das casas (`G.Movel3D.fio`, D-1069), as coisas de pano (`of:` a fibra) |
 | `couro` | o abate (`abate`, no gancho do açougue) e a caça (o couro do bicho: `caca`) | — | as casas, o mercado, a feira; **o elmo e a couraça de couro** |
-| `peles`, `pele_rara`, `couro_exotico`, `marfim`, `chifre`, `plumas`, `oleo` | a caça (o que o bicho dá: `animals.js` `goods`), a baleia | `caca` | o comércio de luxo, as casas ricas |
+| `peles`, `pele_rara`, `couro_exotico`, `marfim`, `chifre` (o do rinoceronte), `plumas` | a caça (o que o bicho dá: `animals.js` `goods`) | `caca` | o comércio de luxo, as casas ricas |
+| `oleo` (Y, D-1181) | **o peixe gordo** (o bacalhau, o arenque, a sardinha, o atum, o salmão, a enguia, o esturjão); a foca, a morsa e a baleia | o pescador **escuma** o barril do cais, onde o barco deixou os fígados e as tripas (`escuma`); a **salga** do peixe gordo larga o seu (`salga`); a caça (`caca`) | a luz do nórdico, e a dos outros na falta do azeite (§4b); o comércio |
+| `sebo` (Y, D-1181) | o boi (2), a ovelha e a cabra (1) do curral | o **abate** do açougueiro (`abate`, nos ganchos, com o couro) | a vela e a lamparina (§4b) |
+| `chifre_boi` (Y, D-1181) | o boi do curral (um par) | o **abate** do açougueiro (`abate`) | a lanterna do romano (§4b); as oficinas que vierem (o pente, o cabo) |
+| `copal` (Y, D-1182) | a árvore da mata quente (`jungle`) e o pinho: a casca sangrada, que descansa 6 dias | o **coletor** de quem o queima (`resina`) | as brasas do asteca (§4b) |
 | `argila` | a beira do rio (o barreiro) | a olaria cava (`barreiro`) | a olaria |
 | `tijolo`, `adobe`, `ceramica` | — | a **olaria**: argila + lenha no forno | as obras (tijolo, adobe), as casas e o mercado (cerâmica) |
 | `joias` | — | o **ourives**: 1 de ouro → 1 | as casas ricas, o mercado, o comércio |
@@ -131,6 +135,25 @@ Três bens são guardados **por partes**, e as partes de um lugar sempre somam o
 | `perolas`, `coral` | os recifes | o mergulhador | o luxo |
 | `cerveja`, `pulque` | — | a cuba da taverna (§3): a pequena do taverneiro, e a brassagem do cervejeiro (do cereal da tulha) | a taverna |
 | `guano` | os morcegos da caverna | quem o recolhe | o adubo dos campos |
+
+### 4b. O que arde: a luz de cada povo (a frente Y da I-2: D-1180 a D-1185; `js/fontes.js`)
+
+Uma tabela só diz a luz de cada povo (`G.Atmos.LUZ`), e uma porta só diz o que um prédio queima (`G.Atmos.queima(b)`, por ordem de
+gosto: o primeiro que houver). Dela leem a taverna que compra e queima, a lamparina e a vela que se desenham, e o quanto o povo faz de
+cada coisa (`G.Fontes.quer`: duas de cada, e mais duas por taverna; a pior só na falta da melhor).
+
+| Combustível | A fonte | Quem o faz | Quem o queima, em quê |
+|---|---|---|---|
+| `azeite` | a azeitona do olival | a prensa (`prensa`) | a lamparina do grego, do romano, do egípcio (com sal, menos fumaça) e das primeiras cidades; a pedra-sabão do norte só na falta do óleo e do sebo |
+| `oleo` | o fígado e as tripas do peixe gordo, no barril do cais; o peixe gordo debaixo do sal; a foca, a morsa, a baleia | o pescador (`escuma`, 1 por vez, 9 s), o salgador (`salga`, até 0,5 por 4 peixes), o caçador (`caca`) | **a pedra-sabão do nórdico**; as lamparinas dos outros na falta do azeite |
+| `sebo` | o boi, a ovelha, a cabra | o açougueiro (`abate`) | **a vela da casa comum**, romana e nórdica; a lamparina do nórdico, do egípcio e das primeiras cidades sem óleo |
+| `cera` | a colmeia | o apicultor | a vela da **casa rica** romana e nórdica, e a dos lampadários do norte |
+| `wood` | a árvore | o lenhador | o fogo de todos; **a tocha de ocote do asteca** (`ocote`, na taverna) |
+| `copal` | a casca sangrada da árvore da mata e do pinho | o coletor asteca (`resina`) | as brasas do braseiro da casa rica, da taverna rica e do lampadário **do asteca** |
+| `incenso` | o olíbano do deserto | o campo (`estates.js`) | o asteca que o comprou, sem copal; os templos |
+| `chifre_boi` | o boi | o açougueiro (`abate`) | não arde: é a janela da **lanterna do romano** rico (o do rinoceronte, `chifre`, é um luxo, e não serve) |
+
+Quem não tem o que queimar fica às escuras, e a sala diz por quê (`luz.why`).
 
 ### 3b. O dinheiro de cada povo (a frente W da I-2: `planos/moeda.md`, D-1170 a D-1176)
 
@@ -315,6 +338,13 @@ parte (o desgaste do mundo continua o dos ofícios, `economy.js`).
 | 13 | A comida que os bandidos da caverna roubam e a que os guerreiros recuperam perdia a origem | leva as suas partes (`b.lootOf`) e volta com elas |
 | 14 | O macaco que tira comida das mãos de um carregador não a tirava da conta da carga (L-1365) | a perda entra na conta da operação |
 
+### Fechados depois
+
+| | O que era | Como ficou |
+|---|---|---|
+| J | A expedição do povo do bronze procurava ferro, e a de quem paga em prata procurava ouro (T-2312) | cada povo procura **o metal que lhe falta** (`G.Expe.pressure`, `G.Expe.metal`: o ferro de quem sabe o ferro, o cobre e o estanho do bronze, a prata ou o cobre do seu dinheiro), e diz qual (Y, D-1185) |
+| — | O chifre do boi, o sebo, o óleo do peixe e o copal não tinham fonte (D-1014) | `js/fontes.js` (Y, D-1181, D-1182; §4b) |
+
 ### Abertos, com o plano (o arquiteto decide)
 
 | | O buraco | O plano |
@@ -328,7 +358,6 @@ parte (o desgaste do mundo continua o dos ofícios, `economy.js`).
 | G | **O povo liberto** (`war.js`: comida = 10 por pessoa) e o povo novo de um evento (`events.js`) nascem com comida que não saiu de ninguém (`provisao`) | a parte do armazém da cidade de onde saem (`O.carried`) |
 | H | **O ano de fartura** dobra a madeira e a pedra da entrega (o milagre do deus); o modo desenvolvedor (`rich`) | a causa é o deus e o desenvolvedor: fica dito, não é buraco do mundo |
 | I | **O comércio por mar** (`naval.js` `RES`) leva só comida, madeira e pedra; o cobre e o estanho só vão por terra | o cobre e o estanho nas cargas dos mercantes, ou na rota dos luxos (`trade.loadShip`) |
-| J | **A expedição** do povo do bronze ainda procura ferro (`expeditions.js` 144), e a de quem paga em prata ainda procura ouro | procurar o cobre, o estanho e a prata que faltam |
 | K | **A refeição em casa** (`act-lar.js`) não diz o prato | o prato pela parte da despensa, como a taverna |
 | L | **O save de antes**: a divisão nasce de um palpite (o que o povo trouxe de casa nos últimos dias, `f.foodSrc`; o metal pela arte, como o mundo de antes forjava) | fica: um save de antes não sabe mais do que isso (D-447) |
 | N | **A corda e a rede de linho, o pano de limpar de linho e de algodão** (V): as coisas de pano do catálogo são só de lã | os materiais `linho` e `algodao` no `It.MATS`, com a forma e a figura (`itemforma.js`: a regra 137), e o `feitoDe` com `of:` a fibra |

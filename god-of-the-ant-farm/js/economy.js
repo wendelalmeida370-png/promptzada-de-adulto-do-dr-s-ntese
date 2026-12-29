@@ -41,6 +41,11 @@
     // (the fibres a field gives, beside the wool the sheep give: the flax of the river's banks, the cotton of the hot ground — D-1060)
     linho: { name: 'linho', title: 'Linho', price: 0.4, col: '#cdbb84' },
     algodao: { name: 'algodão', title: 'Algodão', price: 0.45, col: '#f6f2e8' },
+    // (what the beast of the pen gives besides its meat and its hide — js/fontes.js, D-1181 —: the tallow of the ox, the sheep and the goat,
+    // that a candle and a lamp burn; and the ox's horn, soaked and pressed to a pane for the lantern: a good of its own, never the
+    // rhinoceros's of the savanna, a luxury)
+    sebo: { name: 'sebo', title: 'Sebo', price: 0.5, col: '#e6dcc0' },
+    chifre_boi: { name: 'chifre de boi', title: 'Chifre de boi', price: 0.8, col: '#b8a888' },
   };
   // what a loom weaves, in a fixed order (the wool first: where two lie in the same measure, the loom does what it always did)
   E.FIBRAS = ['la', 'linho', 'algodao'];
@@ -85,7 +90,7 @@
   Object.assign(G.BDESC, {
     curral: 'Cercado com gado de verdade. Pastores levam o rebanho para pastar, tosquiam, ordenham — e os animais dão cria.',
     estabulo: 'Cavalos criados por cavalariços. Sem eles não há cavalaria nem carros de guerra.',
-    acougue: 'O açougueiro busca um animal no curral, abate e leva a carne ao armazém. O couro fica para os artesãos.',
+    acougue: 'O açougueiro busca um animal no curral, abate e leva a carne ao armazém. O couro fica para os artesãos; o sebo, para as velas e as lamparinas; o chifre do boi, para as lanternas.',
     tecelagem: 'Teares: a fibra que o povo tem — a lã tosquiada, o linho da beira do rio, o algodão do chão quente — vira tecido para roupas, velas de navio e tendas de campanha.',
     mina: 'Galerias escavadas num veio de ferro, de cobre, de estanho, de prata ou de ouro. Mineiros entram, somem na montanha e voltam carregados.',
     forja: 'O metal que o povo tem vira ferramentas e armas: bronze de cobre com um pouco de estanho, ferro do minério de ferro — com a lenha do armazém no fogo. Sem metal, a forja fica parada.',
@@ -648,8 +653,9 @@
     return H.setTask(v, { type: 'tend', id: b.id, a: best.id, what, pri: 1 });
   }
   function butcherTask(v, b, f, H) {
-    const S = G.S; const I = inv(b);
-    if ((I.couro || 0) >= 3) return H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: ['couro'] });
+    const S = G.S;
+    const hooks = G.Fontes.ganchos(b); // (what hangs on its hooks, the most first: the hide, the tallow, the horn — js/fontes.js)
+    if (hooks.length && inv(b)[hooks[0]] >= 3) return H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: hooks });
     // a beast from a pen with more than the breeding stock — the oldest first
     let pick = null, pen = null;
     for (const p of S.buildings.values()) {
@@ -661,7 +667,7 @@
       const a = adults.sort((x, y) => y.age - x.age)[0];
       if (!pick || G.dist2(p.x, p.y, b.x, b.y) < G.dist2(pen.x, pen.y, b.x, b.y)) { pick = a; pen = p; }
     }
-    if (!pick) return (I.couro || 0) > 0 ? H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: ['couro'] }) : null;
+    if (!pick) return hooks.length ? H.setTask(v, { type: 'haul', id: b.id, pri: 1, keys: hooks }) : null;
     return H.setTask(v, { type: 'slaughter', id: b.id, pen: pen.id, a: pick.id, pri: 1 });
   }
   function merchantTask(v, b, f, H) {
@@ -965,7 +971,7 @@
     // (the meat into the arms, the hide onto the butcher's hooks — born of the beast, in the ledger)
     const D = G.Depot; const hr = hide ? D.make('b:' + b.id, 'couro', hide, { code: 'abate', by: v.id, part: true }) : null;
     const mr = D.make('v:' + v.id, 'food', meat, { code: 'abate', by: v.id, pack: true, tag: { meat: a.kind } });
-    if (f) { if (mr.ok) made(f, 'food', mr.n); if (hr && hr.ok) made(f, 'couro', hr.n); }
+    if (f) { if (mr.ok) made(f, 'food', mr.n); if (hr && hr.ok) made(f, 'couro', hr.n); G.Fontes.abate(b, a.kind, v, f); } // (and the tallow and the horn, beside the hide: D-1181)
     if (mr.ok && G.Urban) G.Urban.noteB(b, 'oficio', 1);
     if (mr.ok) E.pay(v, 'food', mr.n);
     H.end(v); G.Vg.setTask(v, { type: 'deliver', pri: 1, kind: 'work' });

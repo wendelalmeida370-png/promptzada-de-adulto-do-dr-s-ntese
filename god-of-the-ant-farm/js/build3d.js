@@ -3933,9 +3933,15 @@ float m3scale(float p) {
     balcao(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.05, d - 0.06, IWOOD, 'plankV'); F.box(0, h - 0.05, 0, w + 0.06, 0.05, d, IDARK, 'plankH'); },
     // (a shop's little stall: a banca of its own size)
     banquinha(F, it) { FURN.banca(F, it); },
-    // (a board on two brackets against the wall, a hand and a half up: a pot, a bowl on it)
-    'prateleira-parede'(F, it) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.1), 0, -d / 2 + 0.03, 0.035, 0.11, 0.06, IDARK, 'beam'); F.box(0, 0.11, 0, w, 0.03, d, IWOOD, 'plankH');
-      F.cyl(-w * 0.22, 0.14, 0, 0.07, Math.min(0.14, h - 0.16), ICLAY, 'mud'); F.cyl(w * 0.18, 0.14, 0.01, 0.1, 0.05, dim(ICLAY, 0.85), 'mud'); },
+    // (a board on two brackets against the wall, a hand and a half up, and on it only what the house keeps there — cx.fill, its share of the
+    // store it holds; told nothing, nothing —, in pots of its people's clay, or, where it never had the potter's ware, in turned wood with a
+    // lid: a pot and a bowl of one red clay stood on every shelf of every people, full or empty — L-2257)
+    'prateleira-parede'(F, it, cx) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.1), 0, -d / 2 + 0.03, 0.035, 0.11, 0.06, IDARK, 'beam'); F.box(0, 0.11, 0, w, 0.03, d, IWOOD, 'plankH');
+      const L = cx && cx.look, n = Math.max(2, Math.min(5, Math.floor((w - 0.06) / 0.17))), shown = cx && Number.isFinite(cx.fill) ? Math.ceil(G.clamp(cx.fill, 0, 1) * n - 0.02) : 0;
+      const wood = !!L && !L.barro, base = wood ? IWOOD : (L && G.Movel3D.CLAY[L.civ]) || ICLAY, top = h - 0.15;
+      for (let k = 0; k < shown; k++) { const a = -w / 2 + w * (k + 0.5) / n, r = 0.052 + F.hv(k + 3) * 0.02, hh = top * (wood ? 0.62 + F.hv(k + 5) * 0.2 : 0.7 + F.hv(k + 5) * 0.3), z = (F.hv(k + 9) - 0.5) * 0.04, c = dim(base, 0.84 + F.hv(k + 7) * 0.24);
+        if (wood) { F.cyl(a, 0.14, z, r, hh, c, 'plankV'); F.cyl(a, 0.14 + hh, z, r * 1.08, 0.014, dim(c, 0.8), 'plankH'); }
+        else { F.cyl(a, 0.14, z, r * 0.72, 0.012, dim(c, 0.86), 'mud'); F.cyl(a, 0.152, z, r, hh * 0.66 - 0.012, c, 'mud'); F.cyl(a, 0.14 + hh * 0.66, z, r * 0.58, hh * 0.34, dim(c, 0.92), 'mud'); } } },
     // (a rail of pegs high on the wall, the baskets hung from it on their cords)
     'cesto-pendurado'(F, it) { const { w, d, h } = it; F.box(0, h - 0.06, -d / 2 + 0.03, w, 0.06, 0.06, IDARK, 'beam'); const n = w > 0.6 ? 2 : 1;
       for (let k = 0; k < n; k++) { const a = n === 1 ? 0 : (k ? 1 : -1) * w / 4; const r = Math.min(d / 2 - 0.02, w / n / 2 - 0.03); const hb = h * (0.5 + F.hv(k) * 0.12);
@@ -4281,7 +4287,7 @@ float m3scale(float p) {
         // (a hearth whose hood would not stand under this room's ceiling — a low loft —: the boxes, which keep the hood under it)
         if (mv && mv.e.anc.some(a => a.k === 'chamine') && G.Movel3D.top(mv) > ceil + 0.005) mv = null;
         if (mv) { out.item[it.id] = [l.lv, from, from, out.inst.length]; modelled(out, K, it, l.lv, foot, mv, MVL, ceil, fill ? fill[it.id] : undefined); }
-        else { const f = FURN[it.kind]; if (f) f(F, it, { ceil, fill: fill ? fill[it.id] : undefined }); else F.box(0, 0, 0, it.w, it.h, it.d, IWOOD, 'plankH');
+        else { const f = FURN[it.kind]; if (f) f(F, it, { ceil, fill: fill ? fill[it.id] : undefined, look: MVL }); else F.box(0, 0, 0, it.w, it.h, it.d, IWOOD, 'plankH');
           out.item[it.id] = [l.lv, from, g.p.length / 3]; }
         if (it.fire) out.light.push([K.x0 + it.x, K.y0 + l.y + (it.y || 0) + Math.min(it.h, 0.6), K.z0 + it.z, FIRE_K[it.kind] || 0.5]);
         yield;

@@ -4018,9 +4018,9 @@
     // (the lamp of the people's own — its model the one its people makes, At.LUZ — with the oil there is; the candle where it lights candles;
     // the ocote of the lake, the brazier, the lantern of horn by their causes: D-1012)
     lamparina: W => lamp(W, 'lamparina'), 'lamparina-pires': W => lamp(W, 'lamparina-pires'), 'lamparina-pedra': W => lamp(W, 'lamparina-pedra'), 'lamparina-pe': W => lamp(W, 'lamparina-pe'),
-    vela: W => (!!W.luz && W.luz.cera) || festa(W, 'vela') || 'vela sem cera, ou de um povo que não acende velas (nem a cera da festa)',
+    vela: W => (!!W.luz && W.luz.cera) || festa(W, 'vela') || 'vela sem cera nem sebo, ou de um povo que não acende velas (nem a cera da festa)',
     ocote: W => (!!W.luz && !!W.luz.tocha) || 'tocha de ocote sem madeira ou de um povo que não a acende', braseira: W => (!!W.luz && !!W.luz.braseira) || 'braseiro sem frio nem casa rica, sem lenha ou de um povo que não o usa',
-    lanterna: W => (!!W.luz && !!W.luz.lanterna) || 'lanterna de chifre sem chifre, sem casa rica ou sem o que queimar',
+    lanterna: W => (!!W.luz && !!W.luz.lanterna) || 'lanterna de chifre sem o chifre do boi, sem casa rica ou sem o que queimar',
     'pano-dobrado': W => W.weave || W.bens.some(q => q.k === 'tecido') || 'pano onde o povo não tece',
     // (the rug and the hanging of whoever paid for them: a household, a building whose use says whose wealth it shows — L-2251)
     tapete: (W, t, b) => (!!W.pano && (W.pano.tapete || W.weave) && dono(b)) || 'tapete sem tecelagem, sem riqueza ou sem casa que o pagou', tapecaria: (W, t, b) => (!!W.pano && W.pano.tapecaria && dono(b)) || 'tapeçaria sem tecelagem, sem riqueza ou sem casa que a pagou',
@@ -4260,7 +4260,7 @@
         if (m.guarda && m.cv !== 'pedido' && m.cv !== 'mesa') add('taverna', 3, `taverna #${op.at}: o lugar guardado para o corpo #${id} sem pedido que espere («${m.cv}»: D-800)`); }
       for (const x of Array.isArray(d.sujo) ? d.sujo : []) if (typeof x.k !== 'string' || !x.it || !Number.isFinite(x.x) || !Number.isFinite(x.z) || !(x.resto >= 0 && x.resto <= 1)) add('taverna', 3, `taverna #${op.at}: deixado na mesa ${x.k} sem lugar ou sem a sua parte (D-801)`);
       for (const x of Array.isArray(d.chao) ? d.chao : []) if ((x.k !== 'cacos' && x.k !== 'poca') || !Number.isFinite(x.x) || !Number.isFinite(x.z)) add('taverna', 3, `taverna #${op.at}: no chão ${x.k} sem lugar (D-801)`);
-      if (G.Taverna.luz) { const L = G.Taverna.luz(b); if (L && !((L.vela === undefined || (L.vela >= 0 && L.vela <= 1)) && (L.azeite === undefined || (L.azeite >= 0 && L.azeite <= 1)) && L.lenha >= 0)) add('taverna', 3, `taverna #${op.at}: o fogo e a luz da noite fora da conta (${JSON.stringify(L)}: D-811)`); }
+      if (G.Taverna.luz) { const L = G.Taverna.luz(b); if (L && !(['vela', 'azeite', 'ocote', 'resina'].every(k => L[k] === undefined || (L[k] >= 0 && L[k] <= 1)) && L.lenha >= 0)) add('taverna', 3, `taverna #${op.at}: o fogo e a luz da noite fora da conta (${JSON.stringify(L)}: D-811)`); }
       if (d.jogo) for (const g of Object.keys(d.jogo)) for (const id of d.jogo[g].quem || []) { const m = d.mesa && d.mesa[id]; if (!m || String(m.g) !== g) add('taverna', 3, `taverna #${op.at}: #${id} no jogo de ossinhos da mesa ${g} sem estar a ela (D-806)`); }
       if (d.mus) { const m = d.mesa && d.mesa[d.mus]; const v = s.villagers.get(d.mus); if ((!m || m.st !== 6 || !v || !v.task || v.task.type !== 'tavern' || v.task.st !== 6) && late('m' + d.mus + ':' + op.id, s)) add('taverna', 3, `taverna #${op.at}: o músico #${d.mus} não está no estrado`); }
       if (T.aberta(b) && b.ip && In.doorState && In.plan(b) && In.plan(b).entrance) { const ds = In.doorState(b, In.plan(b).entrance.door); if (ds && ds.state !== 'aberta' && ds.state !== 'bloqueada' && ds.state !== 'arrombada') add('taverna', 4, `taverna #${op.at}: aberta, e a porta ${ds.state} (D-766)`); }
@@ -4760,6 +4760,36 @@
       } else if (G.Eco.coinage(f.id)) add('dinheiro', 2, `${f.name} conta como povo de moeda sem nunca ter tido o seu dinheiro`);
     }
     if (s.ores && s.oresV >= 3) { const P = s.ores.filter(o => o.kind === 'prata'); for (const o of P) if (s.type[o.y * G.N + o.x] < G.T.SAND) add('dinheiro', 3, `a jazida de prata #${o.id} está na água`); }
+  });
+})();
+  // ---- qa/fontes-inv.js ----
+// fontes-inv: as regras do verificador para as fontes do que arde e a luz que se compra (I-2, a frente Y; D-1180 a D-1185) — carregado
+// depois do qa/qa.js (QA.more), juntado a ele pelo qa/junta-inv.js. Lê o livro-razão, os barris e as árvores direto. O sistema «fontes»:
+//   · o sebo e o chifre do boi nascem só do abate, no açougue; o copal, só da casca sangrada, nas mãos de quem é de um povo que o
+//     sangra; o óleo escumado, só nas mãos, no máximo o de uma escuma; o da salga, só numa salga (S2);
+//   · o que uma taverna queima de noite é o que o seu povo acende (G.Atmos.LUZ): nenhuma cera na do lago, nenhum copal na do norte (S2);
+//   · o barril de um cais guarda uma conta finita, de zero ao que ele leva, e só o cais tem barril (S2);
+//   · a árvore sangrada: um dia que já foi (S2); e a esquecida, mais velha do que o descanso dela, fora do livro na sangria seguinte (S4).
+(function () {
+  if (!window.QA || !QA.more) return;
+  const SO = { sebo: { abate: 'b' }, chifre_boi: { abate: 'b' }, copal: { resina: 'v' } }, VOLTA = { desfeito: 1, teste: 1, prova: 1, resgate: 1 };
+  const NOITE = { vela: 'velas', lamparina: 'oleos', ocote: 'ocote', 'resina-queimada': 'resinas' }; let seenN = 0, seenS = null;
+  QA.more.push(function (add, s) {
+    const Fo = G.Fontes, At = G.Atmos, D = G.Depot; if (!Fo || !At || !At.LUZ) return;
+    for (const b of s.buildings.values()) if (b.figado !== undefined) { if (b.type !== 'doca') add('fontes', 2, `${b.type} #${b.id} com um barril de fígados`); else if (!(Number.isFinite(b.figado) && b.figado >= 0 && b.figado <= Fo.BARRIL + 1e-6)) add('fontes', 2, `o barril do cais #${b.id} com ${b.figado}`); }
+    for (const id in s.sangria || {}) { const d = s.sangria[id]; if (!Number.isFinite(d) || d > s.day) add('fontes', 2, `a árvore #${id} sangrada no dia ${d}`); }
+    if (seenS !== s) { seenS = s; seenN = s.ledgerN || 0; } const L = D.ledger(), from = seenN; seenN = s.ledgerN || 0;
+    const civ = ref => { const id = +String(ref).slice(2); const o = ref[0] === 'v' ? s.villagers.get(id) : s.buildings.get(id); const st = o && s.settlements.get(o.set), f = st && s.factions.get(st.fac); return f ? { f, o } : null; };
+    for (const e of L) { if (e[0] <= from) continue; const k = e[5], code = e[8], to = String(e[4]);
+      if (e[3] === '@mundo') {
+        if (SO[k] && !VOLTA[code]) { if (SO[k][code] !== to[0]) { add('fontes', 2, `${k} feito do nada (código «${code}», para ${to})`); continue; }
+          const w = civ(to); if (k === 'copal' && w && !Fo.RESINA[w.f.civ]) add('fontes', 2, `copal sangrado por um povo que não o queima (${w.f.civ})`); if (code === 'abate' && w && w.o.type !== 'acougue') add('fontes', 2, `${k} do abate num ${w.o.type}`); }
+        if (k === 'oleo' && code === 'escuma' && (to[0] !== 'v' || e[6] > Fo.ESCUMA + 1e-6)) add('fontes', 2, `${e[6]} de óleo escumado para ${to}`);
+        if (k === 'oleo' && code === 'salga') { const w = civ(to); if (to[0] !== 'b' || (w && w.o.type !== 'salga')) add('fontes', 2, `óleo da salga em ${to}`); } }
+      else if (e[4] === '@uso' && NOITE[code] && String(e[3])[0] === 'b') { const w = civ(e[3]); if (!w || w.o.type !== 'taverna') continue; const P = At.LUZ[w.o.style || w.f.civ] || At.LUZ.classico, n = NOITE[code];
+        const pode = n === 'ocote' ? !!P.tocha && k === 'wood' : n === 'oleos' ? !!P.k && P.oleos.includes(k) : n === 'velas' ? !!P.vela && [P.velas, P.velasRico].some(l => l && l.includes(k)) : (P.resinas || []).includes(k);
+        if (!pode && e[1] > Math.floor(s.day - 1)) add('fontes', 2, `a taverna #${w.o.id} (${w.o.style || w.f.civ}) queimou ${k} («${code}»), que o seu povo não acende`); }
+    }
   });
 })();
   // ---- qa/postos-inv.js ----

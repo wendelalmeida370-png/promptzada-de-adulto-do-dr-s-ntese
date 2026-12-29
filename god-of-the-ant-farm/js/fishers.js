@@ -239,7 +239,7 @@
     let food = s.cargo, good = 0;
     if (f.good) { good = Math.max(1, Math.round(s.cargo * 0.45)); food = s.cargo - good; }
     else food = Math.max(1, Math.round(food * f.n / 2.2));
-    if (!s.landed) { G.Waters && G.Waters.noteCatch({ fac: s.fac }, k, s.x, s.y, s.cargo); G.FX && G.FX.floater(s.x, s.y, `+${s.cargo} ${f.name}`, '#b8e070', 1.6); }
+    if (!s.landed) { G.Fontes && G.Fontes.barril(b, k, s.cargo); G.Waters && G.Waters.noteCatch({ fac: s.fac }, k, s.x, s.y, s.cargo); G.FX && G.FX.floater(s.x, s.y, `+${s.cargo} ${f.name}`, '#b8e070', 1.6); }
     const restG = good ? G.Porto.landCatch(b, f.good, good, k, f.col, s.id) : 0;
     const restF = food > 0 ? G.Porto.landCatch(b, 'food', food, k, f.col, s.id) : 0;
     // (what stays aboard is the boat's cargo still, in the same proportion)
@@ -313,6 +313,10 @@
   const CLAIMS = {
     ouro: ['pedras que brilham como ouro na beira d’água', 'uma praia de areia dourada que faísca ao sol'],
     ferro: ['rochas escuras e pesadas, que mancham a mão de ferrugem', 'penhascos de pedra preta'],
+    // (and the metals a people may lack more than the gold — its bronze's, its money's —, as a fisherman tells a rock seen from the water: L-2422)
+    prata: ['uma rocha cinzenta com um fio branco por dentro, como geada'],
+    cobre: ['uma encosta manchada de verde, como o bronze velho'],
+    estanho: ['um riacho de cascalho preto, que pesa como chumbo na mão'],
     pirita: ['pedras que brilham como ouro na beira d’água'],
     mata: ['mata fechada até a beira d’água', 'árvores enormes, mais altas que qualquer uma daqui'],
     bicho: ['focas aos montes nas pedras', 'pássaros aos milhares sobre os rochedos'],
@@ -328,9 +332,10 @@
       const r = G.Know.reg(it.id); if (!r) continue;
       const ores = r.ores.map(id => (S.ores || []).find(o => o.id === id)).filter(Boolean);
       let kind = 'terra', claim, truth = { ok: true };
-      const gold = ores.find(o => o.kind === 'ouro'), iron = ores.find(o => o.kind === 'ferro');
+      const gold = ores.find(o => o.kind === 'ouro'), iron = ores.find(o => o.kind === 'ferro'), other = ores.find(o => o.amt > 0 && (o.kind === 'prata' || o.kind === 'cobre' || o.kind === 'estanho'));
       if (gold) { kind = 'ouro'; claim = G.pick(CLAIMS.ouro); truth = { ok: true, what: 'ouro', ore: gold.id }; }
       else if (iron) { if (G.R() < 0.45) { kind = 'ouro'; claim = G.pick(CLAIMS.pirita); truth = { ok: false, what: 'ferro', ore: iron.id }; } else { kind = 'ferro'; claim = G.pick(CLAIMS.ferro); truth = { ok: true, what: 'ferro', ore: iron.id }; } }
+      else if (other) { kind = other.kind; claim = G.pick(CLAIMS[kind]); truth = { ok: true, what: kind, ore: other.id }; }
       else if (r.rocky > r.n * 0.2 && G.R() < 0.25) { kind = 'ouro'; claim = G.pick(CLAIMS.pirita); truth = { ok: false, what: 'pirita' }; }
       else if (r.temp < 0.2) claim = G.pick(CLAIMS.gelo);
       else if (r.trees > r.n * 0.25) claim = G.pick(CLAIMS.mata);
