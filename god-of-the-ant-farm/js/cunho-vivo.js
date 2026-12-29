@@ -1280,12 +1280,12 @@
       }
       if (t.barba) { const B2 = Float32Array.from(b.H), kk = q.k.h / 1.9; for (const [P, w, a] of [[[[68, L(58.6)], [66, L(59.4)], [63, L(61)], [60.2, L(64.8)], [59.6, L(69.4)]], 1.5, 1.2], [[[66.6, L(58)], [64, L(58.8)], [61, L(61)], [58.8, L(64.6)]], 1.15, 0.9], [[[68.7, L(58.2)], [68.2, L(59.8)], [66.6, L(61.2)]], 0.95, 0.8]]) mecha(b, linha(P, false, 0.4), w, { base: B2, alto: a * 0.7 * kk, h: 1.25 * kk, sulcos: 3, fundo: 0.5 * kk, corte: 0.6 }, d); } yield;
     }
-    // the marks of each die: signs of no tongue, small things of each people — Rome's field, eye, camp, granary, flower, ear and standard; the Greek's three stones, eye, five
-    // wells, olive, boat with its three aboard, amphora and bunch of grapes. Every one is closed, or a stroke among beads, or beads alone: at no turn of the coin can it be taken for a
-    // letter (an arch within an arch read as an «A», three waves as an «E»: L-2311d)
+    // the marks of each die: signs of no tongue, each a closed thing with a point in it or beside it — the lozenge, the eye, the cell, the house, the seed, the drop, the grain —, or beads
+    // alone. At no turn of the coin can one be taken for a letter (an arch within an arch read as an «A», three waves as an «E»: L-2311d), nor for a sign of anybody's faith (a crescent
+    // with a point in its mouth: L-2311k). A new one is looked at in eight turns before it is cut
     const SINAIS = {
       romano: ['M0 -2.6L2 0L0 2.6L-2 0ZM0 0V.1', 'M-2.5 0C-1.1 -2.5 1.1 -2.5 2.5 0C1.1 2.5 -1.1 2.5 -2.5 0ZM0 0V.1', 'M-2.4 0L-1.2 -2.1L1.2 -2.1L2.4 0L1.2 2.1L-1.2 2.1ZM0 0V.1', 'M0 -2.8L2.4 0L0 2.8L-2.4 0ZM0 -1L.8 0L0 1L-.8 0Z', 'M-1.9 2.3L-1.9 -.5L0 -2.6L1.9 -.5L1.9 2.3ZM0 .6V.7', 'M0 -2.7L1.3 -1.1L.8 2.6L-.8 2.6L-1.3 -1.1ZM-2.3 .9V1M2.3 .9V1', 'M0 -1.9L1.4 0L0 1.9L-1.4 0ZM-2.7 0V.1M2.7 0V.1'],
-      grego: ['M-2.7 0C-1.2 -2 1.2 -2 2.7 0C1.2 2 -1.2 2 -2.7 0ZM0 0V.1', 'M0 -2.6C1.7 -1 1.7 1 0 2.6C-1.7 1 -1.7 -1 0 -2.6ZM-2.4 0V.1M2.4 0V.1', 'M-2.8 -.4C-1.5 2.8 1.5 2.8 2.8 -.4C1.3 1 -1.3 1 -2.8 -.4ZM0 -1.7V-1.6', 'M0 2.8C.5 1 1.7 .2 1.7 -.9C1.7 -2 .9 -2.5 0 -2.5C-.9 -2.5 -1.7 -2 -1.7 -.9C-1.7 .2 -.5 1 0 2.8ZM-2 1.5V1.6M2 1.5V1.6', 'M0 -2.7C.8 -1.1 2 -.2 2 1C2 2.1 1.1 2.7 0 2.7C-1.1 2.7 -2 2.1 -2 1C-2 -.2 -.8 -1.1 0 -2.7ZM0 1V1.1', 'M0 2.4C-1.3 1.6 -2.7 .1 -2.5 -1.3C-1.4 -2.4 1.4 -2.4 2.5 -1.3C2.7 .1 1.3 1.6 0 2.4ZM-1 -.7V-.6M1 -.7V-.6'],
+      grego: ['M-2.7 0C-1.2 -2 1.2 -2 2.7 0C1.2 2 -1.2 2 -2.7 0ZM0 0V.1', 'M0 -2.6C1.7 -1 1.7 1 0 2.6C-1.7 1 -1.7 -1 0 -2.6ZM-2.4 0V.1M2.4 0V.1', 'M-2.6 0C-2 -1.9 2 -1.9 2.6 0C2 1.9 -2 1.9 -2.6 0ZM-1 0V.1M1 0V.1', 'M0 2.8C.5 1 1.7 .2 1.7 -.9C1.7 -2 .9 -2.5 0 -2.5C-.9 -2.5 -1.7 -2 -1.7 -.9C-1.7 .2 -.5 1 0 2.8ZM-2 1.5V1.6M2 1.5V1.6', 'M0 -2.7C.8 -1.1 2 -.2 2 1C2 2.1 1.1 2.7 0 2.7C-1.1 2.7 -2 2.1 -2 1C-2 -.2 -.8 -1.1 0 -2.7ZM0 1V1.1', 'M0 2.4C-1.3 1.6 -2.7 .1 -2.5 -1.3C-1.4 -2.4 1.4 -2.4 2.5 -1.3C2.7 .1 1.3 1.6 0 2.4ZM-1 -.7V-.6M1 -.7V-.6'],
     }, PONTOS = ['M0 -1.7V-1.6M0 0V.1M0 1.7V1.8', 'M0 -1V-.9M0 1V1.1'];
     // the marks in the field: small closed things nobody can read, each cut by one punch — one breadth, its corners a little heavier, as a wedge leaves them. D: the marks as the die of the
     // house writes them (M L H V C Z). h: how high over the field they stand
