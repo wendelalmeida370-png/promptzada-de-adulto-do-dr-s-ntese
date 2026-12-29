@@ -719,7 +719,7 @@ A taverna tem uma vida inteira que funciona e que tem as suas provas: a noite e 
 | caminho de 1 m da porta a tudo | regras 270–273; `qa/taverna-padrao.js` | conferido nas plantas (§13) |
 | o número e a pergunta de cada lugar guardados no save | `m.it`, `m.q`; `In.holdAt` | lugar que mudou solta quem estava nele, sem erro (prova t5, `qa/oldsave_7.json`) |
 | a porta aberta nas horas; a luz e a música na rua | `In.doorRule`; `LIT.taverna`; `A.rotas` | iguais |
-| os jogos da casa pedem mesa com 2 a 6 lugares | `js/jogo-dados.js` 321; `js/cartas-mesa.js` | Roma a mesa, Grécia a do pátio, Egito as de cima, astecas a esteira dos velhos, norte o banco de cá, primeiras cidades o jarro (os dados rolam no chão, no meio do círculo) |
+| os jogos da casa pedem mesa: os dados, de 2 a 4 pessoas; as Tabuletas, duas | `JD.MAX`, `js/jogo-dados.js` 50 e 321; `js/cartas-mesa.js` | Roma a mesa, Grécia a do pátio, Egito as de cima, astecas a esteira dos velhos, norte o banco de cá, primeiras cidades o jarro (os dados rolam no chão, no meio do círculo) |
 
 **Os usos novos, e com que gesto.** A porta já existe (`In.postoUso` e `In.POSTO_SEM`, `js/int-postos.js` 119 e 108). Até a fila de clipes trazer os gestos finos, servem os que o jogo já tem (`js/taverna-clips.js`, `js/taverna-noite-clips.js`):
 
