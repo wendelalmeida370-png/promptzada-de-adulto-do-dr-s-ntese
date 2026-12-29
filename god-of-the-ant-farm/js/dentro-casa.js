@@ -96,7 +96,7 @@
   // what hangs now from the pegs of the houses that are open: a person drawn at home is drawn without it (the look of the drawing asks, js/look3d.js)
   const NOS = new Map(); G.worldHooks.push(() => NOS.clear());
   DC.semPrego = function (v, inv) { const q = v && v.inside ? NOS.get(v.id) : null; if (!q || q.b !== v.inside || !inv || inv.real) return inv; for (const c of ['costas', 'cinto', 'mao', 'outra']) if (inv[c] === q.k) return Object.assign({}, inv, { [c]: null }); return inv; };
-  DC.sig = function (b, p) { const M = sigMesas(b, p) + DC.rolos(b, p).map(q => '#r' + q.c.room + ':' + q.n).join('') + sigPorta(b); if (!regua(p)) return M; const q = DC.de(b), D = G.Dentro3D, P = DC.pregos(b, p); return (q ? `#o${q.v}${q.oficio}${q.k || q.fios.map(k => (k ? k.slice(-3) : '-')).join('')}${q.mat || ''}${D && D.ready && D.ready('casa') ? 1 : 0}` : '') + (P.length ? '#p' + P.map(o => o.v + o.k + o.aqui).join() : '') + M; };
+  DC.sig = function (b, p) { const M = sigMesas(b, p) + DC.rolos(b, p).map(q => '#r' + q.c.room + ':' + q.n).join('') + sigPorta(b) + DC.cobertas(b).map(c => '#c' + c.v + c.t).join(''); if (!regua(p)) return M; const q = DC.de(b), D = G.Dentro3D, P = DC.pregos(b, p); return (q ? `#o${q.v}${q.oficio}${q.k || q.fios.map(k => (k ? k.slice(-3) : '-')).join('')}${q.mat || ''}${D && D.ready && D.ready('casa') ? 1 : 0}` : '') + (P.length ? '#p' + P.map(o => o.v + o.k + o.aqui).join() : '') + M; };
   DC.pendura = function (ctx, K) {
     const it = regua(ctx.p), q = it ? DC.de(ctx.b) : null; if (!it || !K.ganchos) return; const L = K.ganchos(ctx, it), D = G.Dentro3D; if (!L.length) return;
     const alto = Math.max(...L.map(a => a.y)), z = L.reduce((s, a) => s + a.z, 0) / L.length, s = Math.min(1, it.w / REGUA), fundo = -it.d / 2;
@@ -175,6 +175,10 @@
     D.tece('tigela-coberta', m => { for (const [u0, u1, n, pt] of [[0, 0.1, 2, 'pano'], [0.1, 0.17, 1, 'pano2'], [0.17, 0.83, 10, 'pano'], [0.83, 0.9, 1, 'pano2'], [0.9, 1, 2, 'pano']]) m.pano(pt, n, 14, (u, v) => cai((u0 + (u1 - u0) * u - 0.5) * 0.28, (v - 0.5) * 0.28), 1); });
     // (a cloth of no colour, folded in three: soft at its edges, the folds a shade down its sides)
     const mole = q => Math.pow(1 - Math.pow(Math.abs(2 * q - 1), 7), 1 / 3.5);
+    // (the blanket over who sleeps on the back: the breast, the hands on the belly, the long skirt that opens towards the feet, and down to the mat all round; a turned hem at the breast and two bands at the shins, in the people's other thread)
+    const PERFIL = [[-0.3, 0.3], [-0.12, 0.365], [0.05, 0.405], [0.35, 0.425], [0.62, 0.455], [0.86, 0.485], [0.95, 0.43], [1.05, 0.004]], alturaDe = z => { let i = 0; while (i < PERFIL.length - 2 && z > PERFIL[i + 1][0]) i++; const [z0, h0] = PERFIL[i], [z1, h1] = PERFIL[i + 1]; return h0 + (h1 - h0) * Math.max(0, Math.min(1, (z - z0) / (z1 - z0))); };
+    for (const [n, e] of TAM) D.tece('coberta-' + n, m => { const cob = (u, z) => { const q = Math.abs(2 * u - 1), c = Math.pow(1 - Math.pow(q, 5), 0.5), dobra = 0.007 * Math.sin(z * 23 + u * 5) * (1 - c) + 0.005 * Math.sin(u * 19 + z * 7) * c, h = alturaDe(z) * c; return [(u - 0.5) * 0.8 * e, (Math.max(0.004, h + dobra) + (z < -0.2 ? 0.01 : 0)) * e, z * e, 0.66 + 0.34 * Math.min(1, c * 1.1) - 0.1 * Math.abs(Math.sin(z * 11 + u * 9))]; };
+      for (const [z0, z1, k, pt] of [[-0.3, -0.2, 2, 'pano2'], [-0.2, 0.5, 6, 'pano'], [0.5, 0.56, 1, 'pano2'], [0.56, 0.62, 1, 'pano'], [0.62, 0.68, 1, 'pano2'], [0.68, 1.05, 7, 'pano']]) m.pano(pt, 12, k, (u, v) => cob(u, z0 + (z1 - z0) * v), 1); });
     D.tece('pano-luto', m => m.pano('sem-cor', 12, 10, (u, v) => { const h = mole(u) * mole(v), y = 0.036 * h; return [(u - 0.5) * 0.22, y + 0.0015 * Math.sin(u * 5 + v * 3), (v - 0.5) * 0.15, h > 0.93 ? 1 - 0.1 * (Math.abs(u - 0.62) < 0.05 ? 1 : 0) : 0.58 + 0.4 * Math.abs(Math.sin(h * Math.PI * 3))]; }, 1));
     if (D.pinta) D.pinta('sem-cor', (t, W, look) => [[204, 196, 176], G.Movel3D && G.Movel3D.trama && look && look.fibra ? G.Movel3D.trama(look) : 0]);
   }
@@ -208,7 +212,7 @@
   // ------------------------------ what the children leave, and what the door tells the street (D-1554, D-1555) ------------------------------
   // A toy for each child of three to seven: a top or a little boat of wood, an animal of clay where there is clay, a doll where there is cloth — the child's own number says which, never whether it is a boy or a girl.
   // And the bands of a baby under two, washed, drying by the fire
-  const NADA = Object.freeze({ brinquedos: NONE, bebe: null }), criancasDe = lembra(), portaDe = lembra(), povo = b => G.Fac.get(G.Village.facOfSet(b.set));
+  const NADA = Object.freeze({ brinquedos: NONE, bebe: null }), criancasDe = lembra(), cobertasDe = lembra(), portaDe = lembra(), povo = b => G.Fac.get(G.Village.facOfSet(b.set));
   DC.criancas = b => (!b || !G.S || !G.Atmos.moradores ? NADA : criancasDe(b, null, G.S.day, () => {
     const Q = G.Atmos.moradores(b).slice().sort((x, y) => x.id - y.id), W = G.Atmos.within(b); if (!W) return NADA; const T = ['piao', 'barquinho', W.barro && 'bicho-barro', W.weave && 'boneca'].filter(Boolean), n = W.weave ? Q.find(v => v.age < 2) : null;
     return { brinquedos: Q.filter(v => v.age >= 3 && v.age < 8).slice(0, 6).map(v => ({ v: v.id, nome: v.name, k: T[Math.floor(G.hash(v.id * 31 + 7) * T.length) % T.length] })), bebe: n ? { v: n.id, nome: n.name } : null }; }));
@@ -223,6 +227,15 @@
     const set = S.settlements.get(b.set), q = set && set.festPlan; if (!set || !(set.feast > 0 || (q && q.day === S.day && q.key && !q.cancel)) || (T && T.luto && T.luto(f.id))) return null;
     return { modo: 'festa', k: 'ramo-festa', n: (G.Atmos.rich ? G.Atmos.rich(b) : 0) > 0 ? 2 : 1, v: 0, why: `o ramo da festa de ${set.name}` }; }));
   const dentro = (r, q, e) => r[0] < q[2] + e && r[2] > q[0] - e && r[1] < q[3] + e && r[3] > q[1] - e;
+  // ---- who sleeps is covered (D-1556): a blanket of the people's own thread — of fur, where nobody weaves — over each one asleep in a bed or on a mat of the house, from the breast to past the feet. It goes with the sleeper: who gets up
+  // leaves none behind, and the mat is rolled. A baby has its bands and its mother; where the people has neither thread nor hide, nobody has one
+  const TAM = [['p', 0.62], ['m', 0.8], ['g', 1]];
+  DC.cobertas = b => (!b || !G.S || !G.Interiors.places || !G.Atmos.within ? [] : cobertasDe(b, null, G.S.day + ':' + G.Atmos.moradores(b).map(v => (v.sleeping ? 1 : 0)).join(''), () => { // (who of the house sleeps is in the key: who gets up takes the blanket off at once, not half a second later)
+    const W = G.Atmos.within(b); if (!W || !(W.weave || W.couro)) return []; const L = [];
+    for (const [id, q] of G.Interiors.places(b).by) { const v = G.S.villagers.get(id); if (!v || !v.sleeping || q.use !== 'deitar' || q.pose !== 'deitado' || !(v.age >= 2)) continue; const e = G.CasaAssina.alto(Math.min(25, v.age)) / G.CasaAssina.alto(25);
+      L.push({ v: id, nome: v.name, lv: q.lv, x: q.x, z: q.z, y: q.y || 0, ry: q.ry || 0, t: e < 0.71 ? 'p' : e < 0.9 ? 'm' : 'g' }); }
+    return L.sort((x, y) => x.v - y.v); }));
+  DC.poeCobertas = function (ctx, K) { if (!ctx.near) return; const { b, p } = ctx; for (const c of DC.cobertas(b)) { const l = K.lvOf(p, c.lv); if (l) ctx.put('coberta-' + c.t, c.x, l.y + c.y + 0.004, c.z, c.ry, { lv: c.lv, on: 'leito', key: 'coberta/' + c.v, why: `a coberta de ${c.nome}, que dorme`, v: c.v, coberta: 1 }); } };
   DC.poeCriancas = function (ctx, K, L) {
     if (!ctx.near) return; const { b, p } = ctx, D = G.Dentro3D, C = DC.criancas(b); if (!C.brinquedos.length && !C.bebe) return; const base = (L[0] && (L[0].it || L[0].base)) || p.items.find(i => i.fire) || p.items[0]; if (!base) return;
     const l = K.lvOf(p, base.lv), sala = p.rooms[base.room], fogo = p.items.find(i => i.fire && i.lv === base.lv) || base; if (!l) return;

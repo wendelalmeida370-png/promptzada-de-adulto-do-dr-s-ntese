@@ -11,13 +11,14 @@
 //   o7  a mesa que espera (D-1552): na hora da ceia uma tigela por pessoa, cheia só com a ceia feita; o resto do dia, em pilha; um pano por cima da de quem está longe, e um
 //       sem cor no lugar de quem morreu; nunca duas no mesmo ponto; nenhum sorteio do mundo
 //   o9  as crianças (D-1554): um brinquedo por criança de três a sete, do que o povo tem, no chão; as faixas do bebê a secar perto do fogo; quem cresce deixa de o ter
+//   o12 quem dorme em casa está coberto, e quem se levanta não deixa a coberta (D-1556)
 //   o11 o bicho da casa que dorme na soleira deita na pedra, não dentro dela (L-2964)
 //   o10 a porta (D-1555): uma coisa só, o luto antes do nascimento e este antes da festa; nada numa casa vazia nem por uma criança que morreu
 //   o8  as esteiras da noite (D-1553): desenhada só a esteira em que alguém está deitado; as outras de alguém, enroladas no canto do cômodo; a de ninguém não se vê; nada em cima de nada
 'use strict';
 const path = require('path'); const ROOT = path.resolve(__dirname, '..'); process.chdir(ROOT);
 const { G, M } = require('./visual/tres-node.js').load({ extra: [], qa: false });
-const so = (process.env.ONLY || 'o1,o2,o3,o4,o5,o6,o7,o8,o9,o10,o11').split(','), MUNDO = process.env.MUNDO || 'metropole'; let falhas = 0;
+const so = (process.env.ONLY || 'o1,o2,o3,o4,o5,o6,o7,o8,o9,o10,o11,o12').split(','), MUNDO = process.env.MUNDO || 'metropole'; let falhas = 0;
 const diz = (id, ok, txt, n) => { if (!ok) falhas++; console.log(`${ok ? 'PASSOU' : 'FALHOU'} | casa-oficio ${id} ${txt} | ${n}`); };
 M.pronto(MUNDO); for (const f of Object.keys(G.MOVEIS.packs)) G.Movel3D.pacote('movel', f); for (const f of new Set(Object.values(G.DECO.of))) G.Movel3D.pacote('deco', f);
 const DC = G.DentroCasa, D = G.Dentro3D; let S = G.S; const papel = v => v.roleBack || v.role;
@@ -104,6 +105,13 @@ if (so.includes('o9')) {
     for (const t of J) for (const i of p.items) if (t.on === 'chao' && i.lv === t.lv && t.x > i.r[0] && t.x < i.r[2] && t.z > i.r[1] && t.z < i.r[3]) ruim.push(`#${b.id} ${t.key} dentro de ${i.kind}`);
     if (J.length) { const v = S.villagers.get(J[0].v), era = v.age, s0 = DC.sig(b, p), k0 = J[0].k; v.age = 9; const E = coisas(b, p); if (E.some(t => t.v === v.id)) ruim.push(`#${b.id} brinquedo de quem fez nove anos`); if (DC.sig(b, p) === s0) ruim.push(`#${b.id} a casa não vê quem cresceu`); v.age = era; const F = coisas(b, p).find(t => t.v === v.id); if (!F || F.k !== k0 || F.x !== J[0].x) ruim.push(`#${b.id} o brinquedo mudou sozinho`); } } vira();
   diz('o9', casasN > 0 && tem > 0 && faixas > 0 && !ruim.length && tem >= quer * 0.9 && faixas >= bebes * 0.9, 'cada criança de três a sete tem o seu brinquedo no chão, e as faixas do bebê secam perto do fogo', `${casasN} casas; ${tem} brinquedos para ${quer} crianças; ${faixas} casas com as faixas, de ${bebes} com bebê; ${ruim.length ? ruim.length + ' faltas: ' + ruim.slice(0, 6).join(' · ') : 'nenhuma falta'}`);
+}
+if (so.includes('o12')) {
+  let gente = 0, cob = 0, sobra = 0; const ruim = []; const acorda = []; for (const b of S.buildings.values()) { if (!b.built || !['house', 'hut', 'sobrado'].includes(b.type)) continue; const p = G.Interiors.plan(b); if (!p || !p.ok) continue; const W = G.Atmos.within(b); if (!W || !(W.weave || W.couro)) continue;
+    const D = [...G.Interiors.places(b).by].filter(([id, q]) => { const v = S.villagers.get(id); return v && v.sleeping && v.age >= 2 && q.use === 'deitar' && q.pose === 'deitado'; }).map(([id]) => id); if (!D.length) continue; gente += D.length;
+    const L = G.Dentro3D.plan(b, p, true).list.filter(t => t.coberta); cob += L.length; for (const t of L) if (!D.includes(t.v)) sobra++; if (acorda.length < 12) acorda.push([b, p, D[0]]); }
+  for (const [b, p, id] of acorda) { const v = S.villagers.get(id); v.sleeping = false; S.clock += 1; if (G.Atmos.flush) G.Atmos.flush(); if (G.Dentro3D.plan(b, p, true).list.some(t => t.coberta && t.v === id)) ruim.push(id); v.sleeping = true; S.clock += 1; }
+  diz('o12', cob >= gente * 0.98 && !sobra && !ruim.length, 'quem dorme em casa está coberto', `${cob} cobertas sobre ${gente} pessoas que dormem; ${acorda.length} acordadas de propósito, nenhuma deixou a coberta${ruim.length ? ', menos ' + ruim.slice(0, 5).join() : ''}`);
 }
 if (so.includes('o11')) {
   let n = 0, na = 0, dorme = 0; const fora = []; for (const b of S.buildings.values()) { if (!b.built || !['house', 'hut', 'sobrado'].includes(b.type)) continue; const p = G.Interiors.plan(b), e = p && p.ok && p.entrance; if (!e || !e.out) continue;

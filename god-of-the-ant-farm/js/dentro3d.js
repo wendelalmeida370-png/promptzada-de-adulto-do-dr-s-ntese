@@ -770,7 +770,7 @@
       near(ctx, fire, L);
     }
     hearth(ctx, food, false); hangFood(ctx, food); if (MESAS.length) DC.canto(ctx, KIT, MESAS);
-    if (DC && DC.poeCriancas) { DC.poeCriancas(ctx, KIT, MESAS); DC.poePorta(ctx, KIT); } // (the toys on the floor, the baby's bands by the fire; and what the door tells the street)
+    if (DC && DC.poeCriancas) { DC.poeCriancas(ctx, KIT, MESAS); DC.poePorta(ctx, KIT); DC.poeCobertas(ctx, KIT); } // (the toys on the floor, the baby's bands by the fire; and what the door tells the street)
   }
 
   // ---- the light of each people (W.luz, G.Atmos.LUZ — D-1012): its own lamp on the tables with people at them in a tavern and on its

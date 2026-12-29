@@ -4106,6 +4106,7 @@
   // (a toy, of a child of three to seven who lives there; the bands, of a baby under two; both of a stuff the people has — D-1554)
   const CRIANCA = (W, t, b) => { const v = G.S.villagers.get(t.v); if (!v || v.home !== b.id) return `${t.k} de quem não mora na casa`; if (t.k === 'faixas') return v.age >= 2 ? 'faixas sem bebê' : !W.weave ? 'faixas de um povo que não tece' : true; return v.age < 3 || v.age >= 8 ? `brinquedo de quem tem ${v.age | 0} anos` : t.k === 'bicho-barro' && !W.barro ? 'bicho de barro sem barro' : t.k === 'boneca' && !W.weave ? 'boneca de pano sem pano' : true; };
   // (what the door tells: one thing — a grown one dead today or yesterday, a birth, the feast of the town — D-1555)
+  const COBERTA = (W, t) => { const v = G.S.villagers.get(t.v); return !(W.weave || W.couro) ? 'coberta num povo sem fio nem couro' : (v && v.sleeping && v.age >= 2) || 'coberta sobre quem não dorme'; }; // (D-1556)
   const PORTA = (W, t, b) => { const S = G.S, v = t.v ? S.villagers.get(t.v) : null; if (t.porta === 'luto') { const d = S.dead.get(t.v); if (t.k !== (W.civ === 'romano' ? 'cipreste' : 'pano-cru')) return `${t.k} por luto num povo ${W.civ}`; return (d && d.age >= 18 && S.day - d.died <= 1 && G.Atmos.moradores(b).some(q => q.widow === d.id || q.father === d.id || q.mother === d.id)) || 'luto à porta por quem não morreu ontem, ou não era dali'; }
     if (t.porta === 'nasceu') return !v || v.home !== b.id || v.age >= 2 || S.day - v.born > 1 ? 'nascimento à porta sem quem tenha nascido ontem ou hoje' : t.k === (W.civ === 'romano' ? 'ramo-festa' : W.civ === 'grego' ? (v.g === 'm' ? 'ramo-oliveira' : 'fita-la') : '') || `${t.k} à porta de um povo ${W.civ}`;
     return t.k !== 'ramo-festa' ? `${t.k} por festa` : !emFesta(b) ? 'ramo de festa num dia sem festa' : G.TavernaContexto && G.TavernaContexto.luto(fc(b).id) ? 'ramo de festa num povo de luto' : true; };
@@ -4180,7 +4181,7 @@
         if (!m) { out.push([3, `${what} sem modelo`, b.id]); continue; }
         // the cause
         if (!t.why) out.push([3, `${what} sem o porquê`, b.id]);
-        const c = t.sinal ? OFICIO : t.prego ? NOPREGO : t.louca ? LOUCA : t.rolo ? ROLOS : t.crianca ? CRIANCA : t.porta ? PORTA : CAUSA[t.k] || PODER(t); const r = c ? c(W, t, b) : 'coisa sem regra de causa no verificador'; if (r !== true && !(r && typeof r !== 'string')) out.push([3, `${what}: ${r}`, b.id]);
+        const c = t.sinal ? OFICIO : t.prego ? NOPREGO : t.louca ? LOUCA : t.rolo ? ROLOS : t.crianca ? CRIANCA : t.porta ? PORTA : t.coberta ? COBERTA : CAUSA[t.k] || PODER(t); const r = c ? c(W, t, b) : 'coisa sem regra de causa no verificador'; if (r !== true && !(r && typeof r !== 'string')) out.push([3, `${what}: ${r}`, b.id]);
         if (CLAY[t.k] && !W.barro) out.push([2, `${what} de barro onde o povo nunca teve a cerâmica (nada vem do nada)`, b.id]);
         if (t.k === 'caldeirao' && !W.metal) out.push([2, `${what} de metal onde o povo não tem metal`, b.id]);
         // (the stuff of a light: the clay where the people has had the ware, the bronze and the iron where it has had them — D-1012)
@@ -4222,6 +4223,8 @@
           const q = pl.list.find(o => o.k === 'mastro' && o.lv === t.lv && Math.hypot(o.x - t.x, o.z - t.z) < 0.06); if (!q || !q.semPano || q.de !== t.de) out.push([3, `${what} sem o seu mastro, ou por cima de outro pano`, b.id]); else if (Math.abs(t.y + 1.3 - q.y - 2.135) > 0.03) out.push([3, `${what} fora da travessa do mastro (${(t.y + 1.3 - q.y).toFixed(2)} m)`, b.id]);
         } else if (t.on === 'cama') { // (what lies on a cot: over it, on its top)
           const it = p.items.find(q => q.id === t.it); if (!it || !(t.x > it.r[0] - 0.06 && t.x < it.r[2] + 0.06 && t.z > it.r[1] - 0.06 && t.z < it.r[3] + 0.06)) out.push([3, `${what} fora da cama`, b.id]); else if (t.y < l.y + (it.y || 0) + 0.15 || t.y > l.y + (it.y || 0) + it.h + 0.12) out.push([3, `${what} longe do leito (${(t.y - l.y).toFixed(2)} m)`, b.id]);
+        } else if (t.coberta) { // (over who sleeps, where the share-out of the places laid them — D-1556)
+          const q = In.places(b).by.get(t.v); if (!q || q.lv !== t.lv || Math.hypot(t.x - q.x, t.z - q.z) > 0.03 || Math.abs(t.y - l.y - (q.y || 0)) > 0.03) out.push([3, `${what} longe de quem dorme`, b.id]);
         } else if (t.on === 'chao' && t.rolo) { // (the mats of the night, rolled: in the corner the plan keeps for them, whose floor is its own to prove — D-1553)
           const c = In.CASA.rolos(p).find(q => q.room === t.sala && q.lv === t.lv); if (Math.abs(t.y - (l.y + FLOOR_UP)) > 0.02) out.push([3, `${what} flutuando: a ${(t.y - l.y).toFixed(3)} m do chão`, b.id]);
           if (!c || t.x < c.r[0] - 0.02 || t.x > c.r[2] + 0.02 || t.z < c.r[1] - 0.02 || t.z > c.r[3] + 0.02) out.push([3, `${what} fora do canto dos rolos`, b.id]);
