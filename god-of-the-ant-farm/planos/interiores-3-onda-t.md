@@ -65,9 +65,9 @@ esquina e cresce quando a porta abre.
 | **comer, dormir, brigar, ser posto na rua** | a cozinha, os quartos de cima, o espaço para a briga, a porta |
 | **trabalhar ali, um dia** | o posto do taverneiro (Patch 27) e o do bardo (Patch 39), prontos e à espera |
 
-## 4. Onde as histórias começam
+## 4. O que se ouve ali
 
-A regra inteira está no [`missoes.md`](missoes.md) §3b: a taverna, o porto e o mercado são os três lugares onde mais se ouve. Esta onda deixa
+Uma história pode começar em qualquer lugar ([`missoes.md`](missoes.md) §3b); a taverna, o porto e o mercado são os que mais se destacam. Esta onda deixa
 prontos na sala os **lugares de ouvir** — onde duas pessoas se sentam para falar baixo, e onde um terceiro pode estar sem ser notado —, e o som
 que os serve: a voz que se perde na festa e aparece quando se chega perto. Os boatos já existem no jogo e já correm pela taverna e pelo mercado
 (`js/soc-boatos.js`); quem os vai pôr na boca das pessoas é o Patch 23, e quem faz deles missão é o Patch M.

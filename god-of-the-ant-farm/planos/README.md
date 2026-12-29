@@ -277,8 +277,11 @@ de porto pobre, e só se vê o material que a cidade tem. A régua: [`interiores
 - **A taverna, outra vez** (pedido do dono, 29/12/2026): refeita do zero no padrão dos seis palácios, com a mesma mão e outra bolsa — seis casas,
   uma de cada povo, com lugar para beber, cantar com o bardo, dançar, jogar, conhecer pessoas e ouvir. É a onda T dos interiores 3, logo depois
   das casas do povo e antes da lei ([`interiores-3-onda-t.md`](interiores-3-onda-t.md)).
-- **Onde as histórias começam** (ideia do dono, 29/12/2026): a taverna, o porto, o mercado e outros lugares onde se ouve uma conversa, e dela nasce
-  uma missão, um ofício ou uma saga ([`missoes.md`](missoes.md) §3b).
+- **Onde as histórias começam** (ideia do dono, 29/12/2026): em qualquer lugar. A taverna, o porto e o mercado se destacam pelo que ali se ouve; há também
+  o quadro da cidade, a batida na porta, a coisa achada, o que você já fez, a prece ouvida como deus ([`missoes.md`](missoes.md) §3b).
+- **Um cartaz, três verdades** (o exemplo do dono, 29/12/2026): a cabeça a prêmio, de um bandido, de quem se levantou contra a fome ou de um inimigo de quem
+  governa. Uma ideia entre centenas; o que fica dela é a riqueza, e uma ferramenta: a mesma porta, várias verdades, e quem escolhe é o que
+  aconteceu no mundo ([`missoes.md`](missoes.md) §3c).
 - **A vitrine — os salões do poder que se veem** (pedido do dono, 22/12/2026: «me surpreende… modelagem 3D absurda, das edificações, dos detalhes»): a frente visual da onda A dos interiores 3 — o material nobre (mármore, ouro, relevo gravado), a sala montada pela arte de cada povo, a planta do salão do trono, a fachada, os seis ateliês. O contrato, com a direção de arte de cada povo e a lista da crítica: [`vitrine.md`](vitrine.md).
 - **O dinheiro de cada povo** (**aprovado**, 25/11/2026): um valor só por baixo, o dinheiro de cada povo por cima — o denário e a dracma de prata **com o rosto de quem governa**, a prata pesada do nórdico e das primeiras cidades, o deben de cobre do egípcio, o grão de cacau e a manta de algodão do asteca —, cada um do seu material e da sua fonte (nada vem do nada); a frente W da Fase 1 dos interiores 3, e depois o lote com o rei de cada cunhagem, o colecionador, o falsificador e o cambista ([`moeda.md`](moeda.md)).
 - **A lista dos ofícios** (**aprovada**, 20/11/2026): 85 ofícios (com o carrasco, os seis do saber, o correio e o fiscal) e 13 condições, sem redundância — o que não aguentava horas

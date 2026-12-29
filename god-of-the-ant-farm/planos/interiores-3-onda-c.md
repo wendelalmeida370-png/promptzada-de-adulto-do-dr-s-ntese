@@ -307,6 +307,23 @@ palavra**: 1,60 × 1,20 × 0,45, com o assento de quem julga; a 2,60 m, no mesmo
 as testemunhas. A sentença e o **perdão** dizem-se ali, em vinte segundos, com quem quiser ouvir. É no dia do perdão que a praça enche. O posto do
 juiz (patch 34) fica pronto.
 
+**O quadro da cidade** (o pedido do dono, 29/12/2026: «lá no quadro da cidade tem lá que paga X»; entra na frente C1, com a pedra). Fica ao lado da
+pedra da palavra, na mesma praça, e na cidade sem praça de pedra, à porta de quem governa. É onde se põe o que a cidade quer que todos saibam: a
+cabeça a prêmio, quem sumiu, os braços que faltam, o decreto novo. De 0 a 6 avisos, cada um com dono, dia e, se paga, a bolsa de onde sai o
+prêmio; quem põe e quem tira anda até lá. **Nada escrito de verdade:** no mundo, um rosto pintado, uma figura, riscos de conta; as palavras são da
+tela, quando se chega perto. Vazio, mostra os pregos e as marcas dos que já estiveram ali.
+
+| Povo | O quadro | O que se sabe |
+|---|---|---|
+| romano | a tábua caiada do fórum, com moldura; o rosto em vermelho e preto | conhecido (o *album*, a tábua branca dos avisos) |
+| grego | as tábuas penduradas debaixo dos heróis da cidade, na praça | conhecido (o monumento dos heróis, em Atenas) |
+| egípcio | lascas de pedra com o rosto desenhado, em nichos, à porta da guarda; o arauto diz em voz alta | o arauto e os desenhos em lascas, conhecidos; o quadro, inventado |
+| asteca | a folha de papel de amate pintada, presa em varas, à entrada do mercado; o pregoeiro | o pregoeiro, conhecido; a folha ali, provável |
+| nórdico | sem quadro: um poste na praça da assembleia com o bastão de entalhes, que passa de casa em casa | conhecido (o bastão que leva o recado; o fora da lei dito na assembleia) |
+| primeiras cidades | o poste do arauto, com o chifre e as fichas de barro no cordão | conhecido (o arauto que toca o chifre pelas ruas) |
+
+O que ele abre está no [`missoes.md`](missoes.md) §3c.
+
 ### 2.12 As contas
 
 **A luz**, com a fórmula do jogo, sobre as plantas do §11:

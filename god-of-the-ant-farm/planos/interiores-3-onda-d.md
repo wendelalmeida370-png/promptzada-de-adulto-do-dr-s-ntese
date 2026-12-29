@@ -645,7 +645,7 @@ apreendido `i:`. Tudo puro.
 |---|---|---|---|
 | 1 | **Ler a tábua** | a tela mostra a mesma tábua, com os nomes que a pessoa sabe (`G.Possess.knows`) e **o porquê** quando não se sai | não muda nada |
 | 2 | **Sentar e olhar o mar** | o sol se demora; quem está ao lado pode falar | o lugar, pelo `In.hold` |
-| 3 | **Saber das novas** | os boatos de quem desceu hoje; o cais é um dos três lugares onde as histórias começam ([`missoes.md`](missoes.md) §3b): dois ou três cantos onde se fala baixo, à vista de quem chega | não |
+| 3 | **Saber das novas** | os boatos de quem desceu hoje; o cais é um dos lugares onde mais se ouve, e dali pode sair uma história ([`missoes.md`](missoes.md) §3b): dois ou três cantos onde se fala baixo, à vista de quem chega | não |
 | 4 | **Pegar a caixa / ajudar com a caixa** | o que já existe, com a paga de sempre | sim, pelo livro |
 | 5 | **Apanhar a corda** (um barco a chegar) **/ Puxar o barco** (um barco na areia) | o barco encosta, ou desce, mais depressa; nunca dá peixe a mais | sim |
 | 6 | **Trabalhar no casco** | uma mão a mais no `s.prog`, como a de qualquer um | sim |

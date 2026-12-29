@@ -35,14 +35,18 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T08:57:00Z',
+  atualizado: '2026-12-29T09:44:00Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T09:44:00Z', itens: [
+      { e: 'novo', t: 'As missões podem começar em qualquer lugar, e não só na taverna, no porto e no mercado.', etapa: 'missoes', leva: 'folha' },
+      { e: 'novo', t: 'O seu exemplo do bandido com a cabeça a prêmio entrou no plano: um cartaz, três verdades.', etapa: 'missoes', leva: 'chave' },
+    ] },
     { quando: '2026-12-29T08:57:00Z', itens: [
       { e: 'novo', t: 'A taverna vai ser refeita no padrão dos palácios, a seu pedido. Ela ganhou uma etapa só dela.', etapa: 'taverna2', leva: 'chave' },
       { e: 'novo', t: 'A lei mudou: a régua de todo prédio agora são os seis palácios.', etapa: 'predios', leva: 'ladrilho' },
-      { e: 'novo', t: 'As histórias vão começar numa conversa ouvida na taverna, no porto ou no mercado.', etapa: 'missoes', leva: 'folha' },
+      { e: 'novo', t: 'Uma história também vai poder começar numa conversa ouvida na taverna, no porto ou no mercado.', etapa: 'missoes', leva: 'folha' },
     ] },
     { quando: '2026-12-29T08:44:19Z', itens: [
       { e: 'novo', t: 'A versão 32.2 está no ar: a primeira sala do trono aparece logo, sem esperar o jogo inteiro baixar.', etapa: 'entrada', leva: 'ladrilho' },
@@ -71,9 +75,6 @@ window.MAPA = {
     { quando: '2026-12-29T04:29:00Z', itens: [
       { e: 'novo', t: 'A régua subiu, a seu pedido: as pessoas mais realistas da história dos videogames.', etapa: 'asvidas', leva: 'folha' },
       { e: 'novo', t: 'As missões ganharam uma etapa só delas, com The Witcher 3 como régua.', etapa: 'missoes', leva: 'chave' },
-    ] },
-    { quando: '2026-12-29T04:20:00Z', itens: [
-      { e: 'comecou', t: 'O palácio das primeiras cidades passou pelo diretor de arte, e a parede das mil taças está sendo refeita.', etapa: 'predios', leva: 'tijolo' },
     ] },
   ],
 
@@ -324,7 +325,9 @@ window.MAPA = {
         { id: 'missoes', arte: { t: 'pintura', a: 'O guerreiro de espada na mão, diante do dragão' }, nome: 'As missões', patch: 'M',
           frase: 'A régua é The Witcher 3: missões com história, surpresa, escolha difícil e consequência. E todas nascem do que aconteceu de verdade no mundo.',
           partes: [
-            { n: 'Onde as histórias começam', e: 'plano', d: 'Numa conversa ouvida ao lado, na taverna, no porto ou no mercado. Dali sai uma missão, um ofício ou uma saga.' },
+            { n: 'Onde as histórias começam', e: 'plano', d: 'Em qualquer lugar. Um boato na taverna, um aviso na praça, uma batida na porta, um anel na barriga do peixe.' },
+            { n: 'O quadro da cidade', e: 'plano', d: 'Na praça: uma cabeça a prêmio, uma criança que sumiu. Cada aviso tem dono, e com ele se fala.' },
+            { n: 'Uma porta, várias verdades', e: 'plano', d: 'O procurado pode ser só um bandido. Ou quem se levantou contra a fome. Ou um inimigo do rei.' },
             { n: 'O motivo de verdade', e: 'plano', d: 'Quem pede tem nome, passado e razão. Nenhuma missão sai de um sorteio.' },
             { n: 'O roteiro escrito à mão', e: 'plano', d: 'A história é escrita por nós, cena por cena. O mundo dá o elenco, o lugar e o porquê.' },
             { n: 'A surpresa', e: 'plano', d: 'O que parecia ser não era. E as pistas estavam lá desde o começo.' },
