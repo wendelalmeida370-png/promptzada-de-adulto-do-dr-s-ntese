@@ -4899,8 +4899,9 @@
 //   · o degrau de uma casa é 0, 1 ou 2 (S2); quem mora nela está num cômodo, e num só; uma cama é de um cômodo só; uma família não tem dois; duas
 //     famílias só dividem um cômodo onde não há outro livre; e a cama que a partilha dá a cada um é uma cama só de um (os dois de uma cama de
 //     casal, dois lugares) (S2);
-//   · numa cama de dois nunca se deitam um menor de dezoito e um crescido que não é da família dele (L-2916, regra 942); nenhum casal dorme separado com uma
-//     cama de dois inteira vazia na casa; e ninguém da casa no chão com uma cama livre que podia ser sua (S2)
+//   · numa cama de dois nunca se deitam um menor de dezoito e um crescido que não é da família nem do sangue dele, nem um estranho ao lado do marido ou da
+//     mulher de outro (L-2916, regra 942); nenhum casal dorme separado com uma cama de dois inteira vazia na casa; e ninguém da casa no chão com uma
+//     cama livre que podia ser sua (S2)
 // QA.casaPlanta(p) → [o que está errado numa planta], para as provas das plantas (qa/casa-planta.js) e para as frentes que vêm depois
 (function () {
   if (!window.QA || !QA.more) return;
@@ -4963,8 +4964,8 @@
     const r = G.Interiors.beds(b), de = new Map(); for (const [id, q] of r.by) { const k = q.it.id + ':' + q.q; if (de.has(k)) out.push(`a cama ${k} dada a ${de.get(k)} e a ${id}`); de.set(k, id); }
     const v = id => G.S.villagers.get(id), menor = id => !(G.Vg.grown ? G.Vg.grown(v(id)) : v(id).age >= 18), fam = new Map(); for (const f of G.Lar.familias(b)) for (const id of f.gente) fam.set(id, f.id);
     const leito = new Map(); for (const [id, q] of r.by) if (q.n > 1) { const l = leito.get(q.it.id); if (l) l.push(id); else leito.set(q.it.id, [id]); }
-    const alheio = (a, c) => fam.get(a) !== fam.get(c) && menor(a) !== menor(c);
-    for (const [k, l] of leito) for (const a of l) for (const c of l) if (a < c && alheio(a, c)) out.push(`na cama ${k}, ${a} e ${c}: um menor e um crescido que não é da família dele`);
+    const par = id => { const p = v(id).partner; return !!p && mora.includes(p) && v(p).partner === id && !menor(id) && !menor(p); }, alheio = (a, c) => fam.has(a) && fam.has(c) && fam.get(a) !== fam.get(c) && !G.Lar.sangue(v(a), v(c)) && (menor(a) !== menor(c) ? 'um menor e um crescido que não é da família dele' : par(a) || par(c) ? 'um casado ao lado de quem não é da família' : '');
+    for (const [k, l] of leito) for (const a of l) for (const c of l) if (a < c && alheio(a, c)) out.push(`na cama ${k}, ${a} e ${c}: ${alheio(a, c)}`);
     const livres = r.places.filter(q => !q.crib && !de.has(q.it.id + ':' + q.q)); for (const id of r.floor) if (mora.includes(id) && livres.some(q => q.n < 2 || !(leito.get(q.it.id) || []).some(o => alheio(id, o)))) { out.push(`${id} da casa no chão com cama livre`); break; }
     const inteira = livres.some(q => q.double && livres.some(o => o !== q && o.it === q.it)), junto = (a, c) => a && c && (a.it === c.it || (G.Interiors.touching && G.Interiors.touching(a.it, c.it)));
     if (inteira) for (const id of mora) { const p = v(id).partner; if (p > id && mora.includes(p) && v(p).partner === id && !menor(id) && !menor(p) && !junto(r.by.get(id), r.by.get(p))) out.push(`${id} e ${p}, casados, dormem separados com uma cama de dois vazia na casa`); }

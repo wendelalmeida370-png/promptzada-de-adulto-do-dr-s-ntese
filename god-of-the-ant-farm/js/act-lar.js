@@ -478,6 +478,8 @@
   }
   const casais = l => l.filter(v => v.partner && v.id < v.partner && l.some(o => o.id === v.partner && o.partner === v.id && crescido(o)) && crescido(v)).length;
   const parentes = (f, g) => !!(G.Casa && G.Casa.kin) && f.gente.some(v => g.gente.some(o => G.Casa.kin(v, o)));
+  const avo = (v, o) => [v.mother, v.father].some(id => { const q = id ? G.S.villagers.get(id) || G.S.dead.get(id) : null; return !!q && (q.mother === o.id || q.father === o.id); });
+  L.sangue = (v, o) => (!!(G.Casa && G.Casa.kin) && G.Casa.kin(v, o)) || avo(v, o) || avo(o, v); // (a parent, a child, a brother, a grandparent — whoever's family they are counted with)
   // (how ill a family — or the ones that share a room — is housed in these beds: who has none, then the couples with no bed for two, then the crowding)
   const aperto = (n, k, camas, dup) => Math.max(0, n - camas) * 100 + Math.max(0, k - dup) * 10 + (camas ? n / camas : 9);
   const pede = l => { const gente = [].concat(...l.map(f => f.gente)); return { n: gente.filter(v => v.age >= 2).length, k: l.reduce((s, f) => s + casais(f.gente), 0) }; };
@@ -654,7 +656,8 @@
   // for two of its rooms — or two mats of the night that touch —, else in one another lot has to spare; then the others, the eldest first, a bed of one's own
   // before half of one for two; the baby in the cradle or with its mother. Who has no bed left there takes one elsewhere in the house: the couples first, and
   // together (nobody lies apart from who they married with a whole bed for two empty in the house); then the little ones, as near their mother as there is; then the
-  // others. NOBODY UNDER EIGHTEEN LIES IN HALF OF A BED WITH A GROWN ONE WHO IS NOT OF THEIR FAMILY: rather a whole bed, rather the floor (L-2916, rule 942).
+  // others. NOBODY UNDER EIGHTEEN LIES IN HALF OF A BED WITH A GROWN ONE WHO IS NOT OF THEIR FAMILY NOR OF THEIR BLOOD, nor anybody beside a stranger's
+  // husband or wife: rather a whole bed, rather the floor (L-2916, rule 942).
   // A house of one family, the seat of who rules: the engine's share-out. Pure, asked by the engine's own door (In.beds, through In.bedShare)
   function porFamilia(b, todos, places, lotes, R, F) {
     const In = G.Interiors, S = G.S, w = L.beds(b, todos); const by = new Map(), usado = new Set(), floor = [], withM = new Map(), leito = new Map(), sobra = [];
@@ -664,10 +667,10 @@
     const dois = l => { const a = l.find(q => q.double && l.some(o => o !== q && o.it === q.it)); if (a) return [a, l.find(o => o !== a && o.it === a.it)];
       const M = l.filter(q => q.it.noite && q.n === 1); for (const e of M) { const c = M.find(o => o !== e && In.touching && In.touching(e.it, o.it)); if (c) return [e, c]; } return null; };
     const casado = v => w.pair.has(v.id);
-    // (what a place costs one: a bed of one's own, half of one with one's own family, a whole one for two, half with a stranger, with a stranger's husband or
-    // wife; never a little one and a grown one of two families)
-    const custa = (v, q) => { if (q.n < 2) return 0; const l = (leito.get(q.it) || []).filter(o => o !== v); if (!l.length) return 2; const alheios = l.filter(o => de.get(o.id) !== de.get(v.id)); if (!alheios.length) return 1;
-      return alheios.some(o => crescido(o) !== crescido(v)) ? Infinity : alheios.some(casado) || casado(v) ? 4 : 3; };
+    // (what a place costs one: a bed of one's own, half of one with one's own, a whole one for two, half with a stranger; never a little one and a grown one
+    // strange to each other, never a stranger's husband or wife)
+    const custa = (v, q) => { if (q.n < 2) return 0; const l = (leito.get(q.it) || []).filter(o => o !== v); if (!l.length) return 2; const alheios = l.filter(o => de.get(o.id) !== de.get(v.id) && !L.sangue(o, v)); if (!alheios.length) return 1;
+      return alheios.some(o => crescido(o) !== crescido(v)) || alheios.some(casado) || casado(v) ? Infinity : 3; };
     const melhor = (l, conta) => { let q = null, c = Infinity; for (const e of l) { const k = conta(e); if (k < c) { c = k; q = e; } } return q; };
     const ordem = w.order.map(id => S.villagers.get(id)).filter(v => v && !w.floor.has(v.id)); const lote = new Map();
     const grupos = lotes.map(([fams, a, z]) => { const seus = new Set([].concat(...fams.map(f => f.gente))), salas = new Set(R.slice(a, z).map(q => q.id)); const g = { gente: ordem.filter(v => seus.has(v)), lug: places.filter(q => salas.has(q.it.room)), lv: R[a].lv }; for (const v of g.gente) lote.set(v.id, g); return g; });
