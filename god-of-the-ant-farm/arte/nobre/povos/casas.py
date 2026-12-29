@@ -299,11 +299,11 @@ def egipcio():
             x_, y_ = arco[j]; cx, cy = 0, .20; dx, dy = x_ - cx, y_ - cy; t_ = min([v for v in (((WN / 2 - .010) / abs(dx)) if abs(dx) > 1e-6 else 9, ((HN - .012 - cy) / dy) if dy > 1e-6 else 9)]); C[j] = (cx + dx * t_, cy + dy * t_)
         P, R = np.array(arco), np.array(C); K_ = (0, .05, .5, .93, 1) if d else (0, .1, 1); G = []; UV = []
         for k_ in K_: q_ = P + (R - P) * k_; z_ = zt - .006 * (k_ == 0) - .012 * max(0, k_ - .9) / .1; G.append(np.c_[q_, np.full(m + 1, z_)]); UV.append(np.c_[q_[:, 0] + WN / 2, q_[:, 1]])
-        L = rede(np.array(G)[::-1], 'nicho', np.array(UV)[::-1], vira=True) if False else rede(np.array(G), 'nicho', np.array(UV), vira=True)
-        J = np.array([np.c_[P, np.full(m + 1, zt - .006)], np.c_[P, np.full(m + 1, zn)]]); s_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); L += rede(J, 'dentro', np.array([np.c_[P[:, 0] * .9 + .53, P[:, 1] - y0 + .02], np.c_[P[:, 0] * .97 + .53, P[:, 1] - y0]]), vira=False)
+        L = rede(np.array(G), 'nicho', np.array(UV), vira=False)
+        J = np.array([np.c_[P, np.full(m + 1, zt - .006)], np.c_[P, np.full(m + 1, zn)]]); s_ = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); L += rede(J, 'dentro', np.array([np.c_[P[:, 0] * .9 + .53, P[:, 1] - y0 + .02], np.c_[P[:, 0] * .97 + .53, P[:, 1] - y0]]), vira=True)
         cy = (y0 + ys) / 2; Pf = np.vstack([P, P[:1]]); F_ = np.array([[(0, cy, zn + .001)] * (m + 2), np.c_[Pf, np.full(m + 2, zn + .001)]]); L += rede(F_, 'dentro', np.stack([F_[..., 0] + .53, F_[..., 1] - y0], -1), vira=False, N=np.broadcast_to([0, 0, 1.0], F_.shape))
         L += bloco((-WN / 2 + .012, y0 - .055, zn), (WN / 2 - .012, y0, dn / 2 - .004), .012, dict(Z='soleira', Y='soleira', x='soleira', X='soleira', y='soleira'), (2, 1, 1) if d else (1, 1, 1), 2 if d else 1); e_ = WN / 2 - .010
-        for (p0, p1) in (((-e_, HN - .012), (-e_, y0 - .05)), ((e_, HN - .012), (-e_, HN - .012)), ((e_, y0 - .05), (e_, HN - .012))): p0, p1 = np.array(p0), np.array(p1); G2 = np.array([[[*p0, zn], [*p1, zn]], [[*p0, zt - .012], [*p1, zt - .012]]]); L += rede(G2, 'nicho', np.array([[[.02, .02], [.02, .6]], [[.03, .02], [.03, .6]]]), vira=True)
+        for (p0, p1) in (((-e_, HN - .012), (-e_, y0 - .05)), ((e_, HN - .012), (-e_, HN - .012)), ((e_, y0 - .05), (e_, HN - .012))): p0, p1 = np.array(p0), np.array(p1); G2 = np.array([[[*p0, zn], [*p1, zn]], [[*p0, zt - .012], [*p1, zt - .012]]]); L += rede(G2, 'nicho', np.array([[[.02, .02], [.02, .6]], [[.03, .02], [.03, .6]]]), vira=False)
         return L
     def flor(d): m_ = .012; return placa('flor', .30 - 2 * m_, .36 - 2 * m_, 1, 1, fx - .53 + .15, .10 + fy + m_, zn + .0024, m_, m_)
     def tronco(d):
