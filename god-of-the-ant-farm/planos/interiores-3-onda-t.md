@@ -791,11 +791,11 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 - o fogo que acende os rostos por baixo é a luz que melhor trata as pessoas de hoje, até o patch da gente;
 - o sinal, o ouvido, o caderno, o lugar e o chifre servem às outras cinco.
 
-**A ordem dela, em quatro passos, cada um com fotografias para se olhar.** O primeiro é pequeno de propósito e não espera por nenhuma obra das casas do povo:
+**A ordem dela, em quatro passos, cada um com fotografias para se olhar.** O primeiro é pequeno de propósito e não espera por nenhuma obra que ainda não tenha começado:
 
 | Passo | O que fica pronto | Em que arquivos mexe | Pelo que espera |
 |---|---|---|---|
-| **1. O lugar** | a planta, o casco por dentro, o fogo que obedece ao ato, a luz e o escuro, o lugar vago, **sem pacote nenhum**: é a casa do celular. *Se não der vontade de ficar, para aqui* | novos: `js/int-taverna.js`, `js/taverna-nordico.js`, `arte/blender/moveis_taverna.py`. Dela: `js/act-taverna.js`. Uma linha em cada: `js/int-trabalho.js` 610 (a família pergunta primeiro à casa do povo), `js/interiors.js` (a versão), `js/dentro3d.js` 355 e 773 (`tavern` e `lamps` se calam onde a planta tem `P.luz`) | a r18 e a Y, que têm o `js/act-taverna.js` na mão; no `js/dentro3d.js`, a vez, combinada com a B6 |
+| **1. O lugar** | a planta, o casco por dentro, o fogo que obedece ao ato, a luz e o escuro, o lugar vago, **sem pacote nenhum**: é a casa do celular. *Se não der vontade de ficar, para aqui* | novos: `js/int-taverna.js`, `js/taverna-nordico.js`, `arte/blender/moveis_taverna.py`. Dela: `js/act-taverna.js`. Uma linha em cada: `js/int-trabalho.js` 610 (a família pergunta primeiro à casa do povo), `js/interiors.js` (a versão), `js/dentro3d.js` 355 e 773 (`tavern` e `lamps` se calam onde a planta tem `P.luz`) | a r18, que tem o `js/act-taverna.js` na mão (a Y já entrou no tronco, às 13h de 29/12), e a B2, que tem o `js/interiors.js` e está nas últimas provas; no `js/dentro3d.js`, a vez, combinada com a B6 |
 | **2. A mão e a rua** | as peças da oficina, a tábua com enxó, o breu, a viga polida; a forma de fora, os furos acesos | `arte/nobre/povos/nordico_taverna.py`, `js/nobre-nordico-taverna.js`, `js/forma-taverna.js` (novo). Poucas linhas: `js/sala3d.js` 33, 556 e 560 (a receita por tipo de prédio), `js/arch.js` 1397 e 1411 (a vista do deus pela mesma forma) | uma linha da B4; o pacote que vem sozinho, da B5 (abaixo); no `js/arch.js`, a vez, combinada com a B3 |
 | **3. O ouvido** | o sinal, a proa, o batente, o caderno; os defeitos do §4.5 | `js/soc-boatos.js` (o caderno), `js/incui.js` e `js/talk.js` (o balão), `js/audio.js`; uma linha em `js/audio-src.js` | a r18 (de onde se mede a distância); a vez, combinada com a B7 |
 | **4. O chifre** | o assunto, a linha verdadeira, o brinde por um morto, a casa que rema; os entalhes e o lugar vazio | `js/life.js` (a linha dita), `js/act-taverna.js` | nada |
@@ -809,7 +809,7 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 | Frente | O que entrega | De quem são os arquivos | Espera por |
 |---|---|---|---|
 | **r18** (já corre) | a regra dos dezoito e o ouvido medido de onde a pessoa está | os dela | — |
-| **T1 — o navio** | §10.1: a casa do norte de 8 m inteira; **as portas que servem às seis** (abaixo); a vitrine e o passeio | os do quadro acima, mais `js/passeio.js` e os palcos da vitrine | r18 e Y. A B4 e a B5 só para o passo 2 |
+| **T1 — o navio** | §10.1: a casa do norte de 8 m inteira; **as portas que servem às seis** (abaixo); a vitrine e o passeio | os do quadro acima, mais `js/passeio.js` e os palcos da vitrine | r18, e a B2 entrar. A B4 e a B5 só para o passo 2 |
 | **T2 — as portas das outras cinco** | sem arte: a lei do encontro de cada povo; `terraco`; os lugares de dançar; a luz que anda e as sombras achatadas na parede; a mistura; o mural; o canudo, gole a gole; a subida por ordem; o velho levado para casa; as seis marcas e o lugar vazio. Prova-se com as cinco plantas em bruto do §13, com os móveis de hoje | `js/act-taverna.js`, `js/int-taverna.js`, `js/int-postos.js`, `js/dentro3d.js` (as sombras, a luz que anda), `js/embriaguez.js` (a dose da mistura) | T1 aprovada |
 | **T3 — o teto furado** (Egito, 8 m) | planta, peças, fora, som | `js/taverna-egipcio.js`, `arte/nobre/povos/egipcio_taverna.py`, `js/nobre-egipcio-taverna.js` | T2 |
 | **T4 — a casa da roda** (astecas, 8 m) | idem | `js/taverna-asteca.js` e os seus dois | T2 (o cacau e a oliveira da Grécia pedem a frente Y2; sem ela, o milho e o canto vazio) |
@@ -818,13 +818,13 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 | **T7 — as grandes, as bolsas, as de pé** | 12 e 16 m dos seis povos; o porto e a rua rica; a troca das 46 de pé; o catálogo; as fotografias da régua inteira | `js/taverna-<povo>.js` dos seis (depois de fechados), `js/int-catalogo.js` (gerado), `js/forma-taverna.js` | T3 a T6 |
 
 ```
-r18, Y ── T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e diz) ── T2 ──┬── T3 Egito ──────┐
+r18, B2 ─ T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e diz) ── T2 ──┬── T3 Egito ──────┐
                            │                                           ├── T4 astecas ────┼── T7 ── a versão
                            └ uma linha da B4; o pacote da B5           ├── T5 Grécia ─────┤
                                                                        └── T6 Roma, prim. ┘
 ```
 
-**T3, T4, T5 e T6 andam ao mesmo tempo**: cada uma só escreve os arquivos do seu povo. O `js/act-taverna.js` tem **um dono de cada vez**, nesta ordem: r18, Y, T1, T2. Quem gasta processador pesado é a oficina, uma peça de cada vez.
+**T3, T4, T5 e T6 andam ao mesmo tempo**: cada uma só escreve os arquivos do seu povo. O `js/act-taverna.js` tem **um dono de cada vez**, nesta ordem: r18, T1, T2. Quem gasta processador pesado é a oficina, uma peça de cada vez.
 
 **O que se pede às outras frentes, agora, para ninguém esperar depois:**
 
