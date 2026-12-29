@@ -5539,7 +5539,7 @@ float m3scale(float p) {
   // (where a fire burns in the piece it burns in, in the world — G.Luz3D.boca: its bed of coals, the foot of each tongue, its light —, or null: L-2349g. Found once a reading of the lights)
   function bocaDe(o, s) {
     const g = G.Movel3D ? G.Movel3D.gen() : 0; if (s.boca !== undefined && s.gen === g) return s.boca; s.boca = null; s.gen = g; const it = o.p.items.find(q => q.id === s.id); if (!it || !G.Luz3D.boca) return null;
-    const MV = G.Movel3D, look = MV && MV.look(o.b), mv = look ? MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null, q = G.Luz3D.boca(it, mv ? mv.name : ''); if (!q) return null;
+    const MV = G.Movel3D, look = MV && MV.look(o.b), mv = look ? MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null, q = G.Luz3D.boca(it, mv ? mv.name : '', mv ? MV.anchorsOf(mv) : null); if (!q) return null;
     const L = TL(), l = o.p.levels.find(e => e.lv === it.lv) || { y: 0 }, c = Math.cos(it.ry || 0), t = Math.sin(it.ry || 0), X = o.b.x * L + it.x, Y = o.out.at[1] + l.y + (it.y || 0) + FLOOR_UP, Z = o.b.y * L + it.z; const P = a => [X + a[0] * c + a[2] * t, Y + a[1], Z - a[0] * t + a[2] * c];
     return (s.boca = { id: +String(it.id).split(':').pop() || 1, leito: P(q.leito), w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0, sobe: q.sobe || 0, chamas: q.chamas.map(a => [...P(a), a[3]]), luz: P(q.luz), forca: q.forca || 1 });
   }

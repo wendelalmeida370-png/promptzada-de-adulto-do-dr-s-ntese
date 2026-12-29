@@ -127,7 +127,16 @@
     'lar-romano-400': () => ({ leito: [0, 0.1, 0, 1.56, 0.62], chamas: [[-0.45, 0.13, 0.02, 0.42], [-0.02, 0.13, -0.03, 0.52], [0.38, 0.13, 0.03, 0.4]], luz: [0, 0.6, 0] }),
     'lar-romano-80': () => ({ leito: [0, 0.068, 0, 0.46, 0.74], chamas: [[-0.06, 0.11, 0, 0.42], [0.09, 0.1, 0.04, 0.3]], luz: [0, 0.5, 0] }),
   };
-  L.boca = (it, modelo) => { const m = (modelo || '').replace(/^movel-/, ''), k = m && Object.keys(BOCA_DE).find(q => m.startsWith(q)), f = k ? BOCA_DE[k] : BOCA[it.kind]; return f ? f(it) : null; };
+  // (the hearths of the houses, D-1542, say themselves where they burn: the anchor `fogo` of the model that draws the piece — the middle of its embers, how wide, how deep (rule 980); it speaks before
+  // the numbers of the older workshop. Here, what a model cannot say — alto: its tallest tongue, the pot or the griddle over it; sobre: how far over the embers its real light stands, and luz, where from
+  // the middle of the piece toward the room, a step off the wall it leans on; forca: how much of the fire comes out)
+  const DA_CASA = { fogao: { alto: 0.13, roda: 0.11, sobre: 0.4, luz: 0.5, forca: 0.8 }, forno: { alto: 0.16, sobre: 0.2, luz: 0.7, forca: 0.35 }, 'forno-cupula': { alto: 0.16, sobre: 0.2, luz: 0.7, forca: 0.35 },
+    'lareira-redonda': { alto: 0.46, sobre: 0.46 }, 'tres-pedras': { alto: 0.22, sobre: 0.44 }, 'fogo-chao': { alto: 0.26, sobre: 0.42 }, 'lareira-baixa': { alto: 0.32, sobre: 0.44, luz: 0.45 },
+    'fogo-canto': { alto: 0.26, sobre: 0.4, luz: 0.35, forca: 0.9 }, fogareiro: { alto: 0.18, sobre: 0.38, luz: 0.45, forca: 0.7 } };
+  const daCasa = (it, anc) => { const q = DA_CASA[it.kind], a = q && anc ? anc.find(e => e.k === 'fogo') : null; if (!a) return null; const { x, y, z, w, d } = a, h = q.alto;
+    return { leito: [x, y + 0.012, z, w, d], r: Math.abs(w - d) < 0.02 ? w / 2 : 0, chamas: q.roda ? [1.35, 3.44, 5.53].map((t, i) => [x + Math.cos(t) * q.roda, y + 0.01, z + Math.sin(t) * q.roda, h * (1 - i * 0.12)])
+      : [[x + w * 0.04, y + 0.01, z - d * 0.1, h], [x - w * 0.24, y + 0.005, z + d * 0.06, h * 0.78], [x + w * 0.26, y + 0.005, z + d * 0.14, h * 0.6]], luz: [x, y + q.sobre, q.luz || z], forca: q.forca || 1 }; };
+  L.boca = (it, modelo, anc) => { const c = daCasa(it, anc); if (c) return c; const m = (modelo || '').replace(/^movel-/, ''), k = m && Object.keys(BOCA_DE).find(q => m.startsWith(q)), f = k ? BOCA_DE[k] : BOCA[it.kind]; return f ? f(it) : null; };
   L.sources = function (b, p) {
     const out = []; if (!b || !p || !p.items) return out;
     const At = G.Atmos; const fire = At && At.fire ? At.fire(b) : null; const lit = At && At.lit ? At.lit(b) : false; const salas = lit && At.salas ? At.salas(b) : null, na = it => !salas || salas.has(it.room); // (in a seat, only the rooms somebody is up in, and the hall while it is kept: L-2349h)
