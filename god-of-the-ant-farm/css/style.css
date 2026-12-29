@@ -366,23 +366,111 @@ body.has-minimap #chronicle { max-height: calc(100vh - 300px); }
 #intro p.show { opacity: 1; transform: translateY(0); }
 #intro .skip { position: absolute; bottom: 26px; font-size: 12px; color: rgba(255, 255, 255, .55); letter-spacing: .1em; }
 
-/* ---------------- main menu ---------------- */
-#menu { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(12, 16, 26, .25) 0%, rgba(10, 12, 20, .72) 75%), linear-gradient(180deg, rgba(10, 14, 24, .35), rgba(10, 14, 24, .6)); transition: opacity .8s; }
-#menu.fade { opacity: 0; pointer-events: none; }
-.menu-inner { text-align: center; padding: 20px; animation: rise 1.2s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
-.crest { width: 58px; height: 58px; margin: 0 auto 10px; color: var(--gold-2); filter: drop-shadow(0 0 16px rgba(255, 210, 110, .7)); animation: spin 40s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-#menu h1 { font-family: 'Cinzel', serif; font-weight: 900; font-size: clamp(34px, 6.6vw, 82px); line-height: .95; margin: 0; letter-spacing: .04em; color: #fff4dc; text-shadow: 0 4px 30px rgba(0, 0, 0, .5), 0 0 60px rgba(255, 200, 100, .25); }
-#menu h1 span { background: linear-gradient(180deg, #ffe7a8, #e8a948); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 20px rgba(245, 180, 80, .35)); }
-.subtitle { font-size: clamp(14px, 1.6vw, 19px); font-style: italic; color: #efe2c8; margin: 18px auto 34px; max-width: 620px; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); }
-.menu-btns { display: flex; flex-direction: column; gap: 12px; align-items: center; }
-.menu-btns button { width: 280px; padding: 14px 20px; border-radius: 14px; font-family: 'Cinzel', serif; font-weight: 700; font-size: 17px; letter-spacing: .12em; background: rgba(20, 18, 26, .7); border: 1px solid rgba(245, 200, 107, .35); color: #fbeed2; box-shadow: var(--shadow); backdrop-filter: blur(8px); transition: all .18s; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.menu-btns button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--gold); box-shadow: 0 0 24px rgba(245, 200, 107, .3), var(--shadow); }
-.menu-btns button:disabled { opacity: .45; cursor: default; }
-.menu-btns button small { font-family: 'Nunito', sans-serif; font-size: 11px; letter-spacing: .02em; color: var(--muted); font-weight: 700; }
-.menu-btns button.primary small { color: #5a4218; }
-.foot { margin-top: 34px; font-size: 12px; color: rgba(255, 245, 225, .6); }
+/* ---------------- a abertura (js/abertura.js, D-1079) ---------------- */
+/* six thrones wait, the day passes over them, and any of them is a door. Two roots, one over the other: #abertura, the halls — six slats side by
+   side, or one hall at a time on a screen taller than wide —, and #menu, the name, the three sentences and the four doors, which lets the hand
+   through to the thrones. What is seen moves by opacity and transform alone (the browser's compositor): it goes on smooth while the game's own
+   files, and then a whole world, come in behind it. The measures are one chain, from the foot of the screen up: the doors (--ab-b), the sentence
+   (--ab-fr), the name (--ab-nome), the lane of the peoples' names (--ab-faixa), and the feet of the thrones over it — where the screen is too short
+   for that, the halls go up by --ab-sobe (a photograph as high as --ab-q, the thrones' feet at two thirds of it: js/capa.js) */
+#menu, #abertura { --vh: 1vh; --ab-t: min(6.15vw, 11.6 * var(--vh)); --ab-nome: var(--ab-t); --ab-f: clamp(13px, min(1.05vw, 2.1 * var(--vh)), 22px); --ab-fr: calc(var(--ab-f) * 1.5); --ab-n: clamp(15px, min(1.35vw, 2.9 * var(--vh)), 28px);
+  --ab-pe: max(calc(2.4 * var(--vh)), env(safe-area-inset-bottom, 0px)); --ab-b: 56px; --ab-v1: calc(1.3 * var(--vh)); --ab-v2: calc(.9 * var(--vh)); --ab-faixa: calc(var(--ab-n) * 2.1); --ab-q: calc(100 * var(--vh));
+  --ab-base: calc(var(--ab-pe) + var(--ab-b) + var(--ab-v1) + var(--ab-fr) + var(--ab-v2) + var(--ab-nome));
+  --ab-sobe: max(0px, calc(.667 * var(--ab-q) + var(--ab-base) + var(--ab-faixa) - 100 * var(--vh))); }
+@supports (height: 1dvh) { #menu, #abertura { --vh: 1dvh; } }
+#menu { position: fixed; inset: 0; z-index: 41; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 max(12px, env(safe-area-inset-right, 0px)) var(--ab-pe) max(12px, env(safe-area-inset-left, 0px)); text-align: center; pointer-events: none; transition: opacity .8s; }
+#menu.fade { opacity: 0; } #menu.fade * { pointer-events: none !important; }
+/* the name, in gold lit from above, with a darker waist (the cover's own: a line of light on its upper edge, a soft shadow under it) */
+#menu h1 { flex: none; margin: 0; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: var(--ab-t); line-height: 1.03; height: var(--ab-nome); letter-spacing: .076em; margin-right: -.076em; white-space: nowrap; filter: drop-shadow(0 -1px 0 rgba(255, 246, 214, .5)) drop-shadow(0 .045em .09em rgba(0, 0, 0, .8)); }
+#menu h1 span { display: inline-block; background: linear-gradient(180deg, #ffecb2 5%, #e0a544 49%, #96591c 55%, #ecba62 86%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#menu h1 span + span { margin-left: .34em; }
+.ab-frase { flex: none; margin: var(--ab-v2) 0 0; min-height: var(--ab-fr); font-size: var(--ab-f); line-height: 1.5; font-weight: 600; letter-spacing: .025em; color: #e6d6b2; text-shadow: 0 1px 6px rgba(0, 0, 0, .9); transition: opacity .35s; }
+.ab-menu { flex: none; margin-top: var(--ab-v1); height: var(--ab-b); display: flex; align-items: flex-start; justify-content: center; gap: clamp(4px, 1.6vw, 34px); pointer-events: auto; }
+.ab-menu button { position: relative; min-width: 44px; min-height: 48px; padding: 8px clamp(12px, 1.3vw, 26px) 10px; border: 0; background: none; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: clamp(15px, min(1.1vw, 2.3 * var(--vh)), 23px); line-height: 1.25; letter-spacing: .07em; color: #d8c59c; white-space: nowrap; transition: color .25s; }
+.ab-menu button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+.ab-menu button small { font-family: 'Nunito', system-ui, sans-serif; font-weight: 700; font-size: 13px; line-height: 1.2; letter-spacing: .01em; color: #cbbb94; }
+/* (each door: a thread of gold under its word; the lit one, a lamp on the floor before it) */
+.ab-menu button::before { content: ''; position: absolute; z-index: -1; inset: -14px -10%; background: radial-gradient(ellipse 50% 50% at 50% 54%, rgba(255, 186, 84, .36), rgba(255, 170, 70, .11) 56%, transparent 92%); opacity: 0; transition: opacity .35s; }
+.ab-menu button::after { content: ''; position: absolute; left: 12%; right: 12%; top: calc(8px + 1.42em); height: 1px; background: linear-gradient(90deg, transparent, #f0c469, transparent); opacity: .34; transition: opacity .35s; }
+.ab-menu button small { margin-top: 5px; }
+.ab-menu button.ab-luz { color: #ffe6ad; } .ab-menu button.ab-luz::before { opacity: 1; } .ab-menu button.ab-luz::after { opacity: 1; }
+.ab-menu:hover button.ab-luz:not(:hover)::before, .ab-menu:focus-within button.ab-luz:not(:focus-visible):not(:hover)::before { opacity: .25; }
+@media (hover: hover) { .ab-menu button:hover:not(:disabled) { color: #fff3d2; } .ab-menu button:hover:not(:disabled)::before, .ab-menu button:hover:not(:disabled)::after { opacity: 1; } }
+.ab-menu button:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; border-radius: 8px; color: #fff3d2; } .ab-menu button:focus-visible::before { opacity: 1; }
+.ab-menu button:disabled { color: rgba(216, 197, 156, .5); cursor: default; } .ab-menu button:disabled small { color: rgba(183, 166, 127, .72); } .ab-menu button:disabled::after { opacity: .14; }
+/* (pressed before the game is up: heard, its lamp breathes until the game takes it) */
+.ab-menu button.ouvido { color: #fff3d2; } .ab-menu button.ouvido::before { opacity: 1; animation: ab-ouve 1.1s ease-in-out infinite alternate; }
+@keyframes ab-ouve { from { opacity: .45; } to { opacity: 1; } }
+
+#abertura { position: fixed; inset: 0; z-index: 40; overflow: hidden; background: #0a0704; transition: opacity .8s; }
+#menu.fade + #abertura:not(.passa) { opacity: 0; pointer-events: none; } #menu.hidden + #abertura:not(.passa) { display: none; }
+.ab-salas { position: absolute; inset: 0; display: flex; }
+.ab-sala { position: relative; flex: 1 1 0; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; overflow: hidden; cursor: pointer; transition: flex-grow .75s cubic-bezier(.22, .8, .24, 1); -webkit-tap-highlight-color: transparent; outline: 0; }
+.ab-sala:not(:last-child) { margin-right: 3px; }
+.ab-sala.aberta { flex-grow: 1.6; }
+/* a hall: its window on the screen, what stays in place while the window moves over it (the colours it has until its picture comes, then the
+   photograph: as high as --ab-q, its middle in the middle of the window), the eye that goes in by a hair's breadth all the time, and the shade —
+   the floors go down into the dark, so that the name is read; the vaults a little too */
+.ab-janela { position: absolute; inset: 0; overflow: hidden; } .ab-fixo { position: absolute; inset: 0; }
+.ab-quadro { position: absolute; left: 50%; top: 0; height: var(--ab-q); aspect-ratio: 16 / 9; transform: translate(-50%, calc(-1 * var(--ab-sobe))); }
+#abertura.alta .ab-quadro { aspect-ratio: 9 / 16; }
+.ab-olho { position: absolute; inset: 0; will-change: transform; }
+.ab-olho img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; } .ab-olho img.veio { opacity: 1; }
+.ab-dia { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
+.ab-noite { position: absolute; inset: 0; pointer-events: none; transition: opacity .9s; background: linear-gradient(180deg, rgba(9, 12, 38, .5), rgba(9, 12, 38, .26) 26%, transparent 48%), radial-gradient(ellipse calc(var(--ab-q) * .3) calc(var(--ab-q) * .42) at 50% 60%, transparent 45%, rgba(9, 11, 34, .34)); }
+.ab-lume { position: absolute; inset: 0; opacity: .3; pointer-events: none; will-change: opacity; }
+.ab-janela::after { content: ''; position: absolute; inset: 0; pointer-events: none; transition: opacity .7s; --a: calc(100% - var(--ab-base) - var(--ab-faixa) * 1.25); --z: calc(100% - var(--ab-base) * .62); --d: calc(var(--z) - var(--a));
+  background: linear-gradient(180deg, rgba(10, 7, 4, .36), transparent 17%), linear-gradient(180deg, transparent var(--a), rgba(10, 7, 4, .1) calc(var(--a) + var(--d) * .14), rgba(10, 7, 4, .34) calc(var(--a) + var(--d) * .32), rgba(10, 7, 4, .62) calc(var(--a) + var(--d) * .52), rgba(10, 7, 4, .83) calc(var(--a) + var(--d) * .74), rgba(10, 7, 4, .94) var(--z), rgba(10, 7, 4, .97)); }
+/* (a fire on the floor before the throne — the long one of the north, the round hearth of the first cities — burns right where the game's name is written: their floors go
+   into the dark sooner, and of the fire one sees the glow on the steps; its flame is whole again as the hall opens) */
+.ab-janela.lar::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; transition: opacity .7s; background: linear-gradient(180deg, transparent calc(var(--ab-q) * .64 - var(--ab-sobe)), rgba(14, 8, 3, .1) calc(var(--ab-q) * .67 - var(--ab-sobe)), rgba(14, 8, 3, .34) calc(var(--ab-q) * .695 - var(--ab-sobe)), rgba(14, 8, 3, .66) calc(var(--ab-q) * .72 - var(--ab-sobe)), rgba(14, 8, 3, .87) calc(var(--ab-q) * .745 - var(--ab-sobe)), rgba(14, 8, 3, .94) calc(var(--ab-q) * .77 - var(--ab-sobe))), radial-gradient(ellipse calc(var(--ab-q) * .16) calc(var(--ab-q) * .085) at 50% calc(var(--ab-q) * .775 - var(--ab-sobe)), rgba(14, 8, 3, .8), rgba(14, 8, 3, .55) 50%, transparent); }
+/* a people's name, in its own lane between the throne and the game's name: a door like the four, with its thread of gold */
+.ab-sala b { position: absolute; left: 50%; bottom: calc(var(--ab-base) + var(--ab-faixa) * .34); transform: translate(-50%, 8px); z-index: 2; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: var(--ab-n); line-height: 1.2; letter-spacing: .12em; white-space: nowrap; color: #ffe9ba; text-shadow: 0 0 10px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .9); opacity: 0; transition: opacity .4s, transform .5s; pointer-events: none; }
+.ab-sala b::after { content: ''; position: absolute; left: -6%; right: -4%; bottom: -5px; height: 1px; background: linear-gradient(90deg, transparent, #f0c469, transparent); }
+.ab-sala b::before { content: ''; position: absolute; z-index: -1; inset: -.9em -1.5em -1em; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(10, 7, 4, .66), rgba(10, 7, 4, .4) 48%, transparent); }
+.ab-sala.aberta b { opacity: 1; transform: translate(-50%, 0); }
+.ab-sala:focus-visible::after { content: ''; position: absolute; inset: 5px; z-index: 3; border: 2px solid rgba(255, 217, 138, .9); pointer-events: none; }
+/* one hall at a time: the six one over the other, the next one's window coming in over the one of now with its dark joint, what it shows already
+   standing in its place */
+#abertura.uma .ab-salas { display: block; }
+#abertura.uma .ab-sala { position: absolute; inset: 0; width: 100%; margin: 0; overflow: visible; pointer-events: none; touch-action: none; }
+#abertura.uma .ab-janela { visibility: hidden; box-shadow: 0 0 0 3px #0a0704, 0 0 44px 6px rgba(0, 0, 0, .6); }
+#abertura.uma .agora { pointer-events: auto; z-index: 1; } #abertura.uma .vem { z-index: 2; } #abertura.uma .agora .ab-janela, #abertura.uma .vem .ab-janela { visibility: visible; }
+#abertura.uma .ab-sala b { bottom: calc(var(--ab-base) + 46px); transform: translateX(-50%); } #abertura.uma .agora b { opacity: 1; }
+/* (six small lozenges, the one of now lit; each a finger wide) */
+.ab-marcas { display: none; position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--ab-base) + 1px); height: 44px; justify-content: center; transition: opacity .35s; } #abertura.uma .ab-marcas { display: flex; }
+.ab-marcas button { position: relative; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.ab-marcas i { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; background: #e9c98a; transform: rotate(45deg) scale(.8); opacity: .62; box-shadow: 0 0 0 1px rgba(10, 7, 4, .75), 0 0 6px rgba(0, 0, 0, .8); transition: transform .45s, opacity .45s, background .45s; }
+.ab-marcas .on i { transform: rotate(45deg) scale(1.35); opacity: 1; background: #ffdf9a; box-shadow: 0 0 0 1px rgba(10, 7, 4, .75), 0 0 12px 2px rgba(255, 180, 80, .75); }
+
+/* what it says itself: in the sentence's place while the menu is there; at the foot of the hall while a world opens behind it, with the way back under it */
+.ab-diz { position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(var(--ab-pe) + var(--ab-b) + var(--ab-v1)); min-height: var(--ab-fr); margin: 0; padding: 0 16px; font-size: var(--ab-f); line-height: 1.42; font-weight: 600; letter-spacing: .025em; text-align: center; text-wrap: balance; color: #f6e6c0; text-shadow: 0 1px 6px rgba(0, 0, 0, .95); opacity: 0; transition: opacity .5s; pointer-events: none; }
+.ab-diz.on { opacity: 1; } #menu.diz .ab-frase { opacity: 0; }
+#abertura.passa .ab-diz { bottom: calc(var(--ab-pe) + 52px); min-height: 0; font-size: clamp(16px, min(1.35vw, 2.8 * var(--vh)), 26px); }
+.ab-volta { position: absolute; z-index: 5; left: 50%; bottom: var(--ab-pe); transform: translateX(-50%); min-width: 120px; height: 46px; padding: 0 20px; border: 0; background: none; font-family: 'Cinzel', Georgia, serif; font-weight: 600; font-size: 16px; letter-spacing: .07em; color: #ffe6ad; text-shadow: 0 1px 6px rgba(0, 0, 0, .95); opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
+.ab-volta::after { content: ''; position: absolute; left: 16%; right: 16%; bottom: 9px; height: 1px; background: linear-gradient(90deg, transparent, #f0c469, transparent); } .ab-volta:focus-visible { outline: 2px solid #ffd98a; outline-offset: -4px; border-radius: 8px; }
+#abertura.volta .ab-volta { opacity: 1; visibility: visible; }
+/* a throne is a door: the hall over everything, the words and the shades gone, a dark at the foot for the line alone; then the photograph gives way */
+#menu.passa { opacity: 0; transition: opacity .35s; } #menu.passa * { pointer-events: none !important; }
+#abertura.passa { z-index: 95; } #abertura.passa .ab-sala { pointer-events: none; } #abertura.passa .ab-sala:not(.abriu) { z-index: 1; } #abertura .ab-sala.abriu { overflow: visible; }
+#abertura.passa:not(.fecha) .ab-janela::before, #abertura.passa:not(.fecha) .ab-janela::after, #abertura.passa:not(.fecha) .ab-noite { opacity: 0; } #abertura.passa .ab-sala b, #abertura.passa .ab-marcas { opacity: 0; }
+#abertura .ab-olho img.ab-toda { left: 50%; right: auto; width: 316.05%; margin-left: -158.02%; }
+#abertura::after { content: ''; position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(0deg, rgba(10, 7, 4, .86), rgba(10, 7, 4, .52) 42%, transparent); opacity: 0; transition: opacity .7s; pointer-events: none; } #abertura.fala::after { opacity: 1; }
+#abertura.foi { opacity: 0; pointer-events: none; transition: opacity 1.2s cubic-bezier(.45, 0, .55, 1); }
+#abertura.uma .ab-sala:focus-visible::after { display: none; } #abertura.uma .ab-sala:focus-visible b { outline: 2px solid rgba(255, 217, 138, .9); outline-offset: 9px; border-radius: 4px; } #abertura.uma.muda .agora b { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .ab-sala, .ab-sala b, .ab-marcas i, .ab-menu button.ouvido::before { transition: none; animation: none; } .ab-sala b { transform: translate(-50%, 0); } }
+/* (a screen taller than wide: the name in two lines, the lane with the six marks under the people's name) */
+@media (max-aspect-ratio: 1/1) {
+  #menu, #abertura { --ab-t: min(11.6vw, 6.1 * var(--vh)); --ab-nome: calc(var(--ab-t) * 2.06); --ab-f: clamp(14px, 2.1vw, 19px); --ab-n: clamp(19px, 3.4vw, 30px); --ab-faixa: calc(var(--ab-n) * 1.55 + 46px); }
+  #abertura.alta { --ab-q: max(calc(100 * var(--vh)), 177.78vw); }
+  #menu h1 span { display: block; } #menu h1 span + span { margin-left: 0; }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 639.98px) {
+  #menu, #abertura { --ab-b: 112px; --ab-fr: calc(var(--ab-f) * 2.84); }
+  .ab-frase { max-width: 24em; line-height: 1.42; text-wrap: balance; }
+  .ab-menu { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 54px; gap: 4px 8px; width: min(100%, 420px); justify-items: center; align-items: start; }
+  .ab-menu .ab-era { display: none; }
+}
 
 /* ---------------- modal ---------------- */
 #modal-bg { position: fixed; inset: 0; z-index: 60; background: rgba(8, 8, 14, .55); display: flex; align-items: center; justify-content: center; backdrop-filter: blur(3px); animation: fadeIn .2s ease; }
@@ -1107,7 +1195,7 @@ body.skipping #dev-badge, body.skipping #dev-overlay { display: none; }
 /* ================= Modo Encarnado (js/incui.js, js/modes.js) ================= */
 /* the god's interface fades as the eye goes down; the body's appears — quieter than the god's: small type, dark glass that
    still reads over snow and a white sky, gold only where the eye should go, and nothing that slides about as it shows */
-body.inc-ui > *:not(#game):not(#game3d):not(#inc-root):not(#mapa):not(#dev):not(#dev-badge):not(script) { opacity: 0 !important; pointer-events: none !important; transition: opacity .7s ease; }
+body.inc-ui > *:not(#game):not(#game3d):not(#inc-root):not(#mapa):not(#abertura):not(#dev):not(#dev-badge):not(script) { opacity: 0 !important; pointer-events: none !important; transition: opacity .7s ease; }
 body.inc-on > #game { visibility: hidden; }
 canvas#game3d { touch-action: none; transition: none; }
 #inc-root {
@@ -2562,10 +2650,14 @@ canvas#game3d { touch-action: none; transition: none; }
 #inc-root.ps-on-film #inc-hud, #inc-root.ps-on-film #inc-label, #inc-root.ps-on-film #inc-banner { visibility: hidden; }
 #inc-root.ps-on-film::before, #inc-root.ps-on-film::after { content: ''; position: absolute; left: 0; right: 0; height: 7vh; background: #000; z-index: 31; pointer-events: none; }
 #inc-root.ps-on-film::before { top: 0; } #inc-root.ps-on-film::after { bottom: 0; }
+/* (out of a photograph of the opening, D-1079: no bands — they would fall over a picture that had none —, the words over a breath of dark) */
+#inc-root.ps-da-foto::before, #inc-root.ps-da-foto::after { height: 0; }
 .ps-leg { position: absolute; z-index: 33; left: 0; right: 0; bottom: 0; height: 7vh; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 max(20px, env(safe-area-inset-left, 0px)); box-sizing: border-box; pointer-events: none; animation: psIn .9s ease .3s both; }
 .ps-leg.hidden { display: none; }
 .ps-leg b { font-family: 'Cinzel', Georgia, serif; font-weight: 700; font-size: clamp(14px, 2vw, 21px); letter-spacing: .07em; color: #f3d79a; }
 .ps-leg span { font-size: 11px; font-weight: 700; letter-spacing: .03em; color: rgba(244, 236, 220, .62); }
+#inc-root.ps-da-foto .ps-leg { height: 11vh; min-height: 64px; align-items: flex-end; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(0deg, rgba(8, 6, 4, .62), transparent); text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+#inc-root.ps-da-foto .ps-leg span { font-size: 13px; color: rgba(244, 236, 220, .82); }
 @media (max-width: 1080px) { .ps-bar { min-width: 0; width: min(440px, calc(100vw - 500px)); } .ps-b kbd { display: none; } }
 /* (a phone upright: under the two panels of the top, the whole width; lying: between them, the title alone over the chips) */
 @media (max-width: 760px) { .ps-bar { width: calc(100vw - 20px); top: var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))); padding: 6px; } #inc-root.ps-on .ih-news { top: var(--ps-b, calc(var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))) + 82px)); } #inc-root.ps-on #inc-banner { top: max(22%, calc(var(--ps-top, calc(134px + env(safe-area-inset-top, 0px))) + 88px)); } .ps-chips { justify-content: flex-start; } .ps-atos { gap: 4px; } .ps-atos button { min-height: 38px; min-width: 38px; padding: 2px 5px; font-size: 15px; } .ps-atos button span { display: none; } .ps-atos button svg { width: 19px; height: 19px; } .ps-chips button { min-height: 36px; font-size: 13px; } .ps-tit { white-space: normal; } .ps-tit b { line-height: 1.15; text-wrap: balance; } }

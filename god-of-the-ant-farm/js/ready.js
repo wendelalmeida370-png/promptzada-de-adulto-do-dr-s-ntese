@@ -46,21 +46,21 @@
       <div class="rd-worlds">${cards || '<p class="muted center">Nenhum mundo pronto veio junto com o jogo.</p>'}</div>
       <div class="mbtns"><button data-m="close">Voltar</button></div>`, 'wide ready-modal');
   };
+  // a world's script, once: ok() when its text is here, fail() when it did not come
+  Rd.busca = function (key, ok, fail) { if (Rd.data[key]) ok(); else fetchScript(key, () => (Rd.data[key] ? ok() : fail()), fail); };
+  // the text read: the world as it was saved, or null (the text is heavy: once read, the world itself is what is kept)
+  function le(key) { let o = null; try { o = JSON.parse(Rd.data[key]); } catch (e) { o = null; } delete Rd.data[key]; return o; }
   Rd.load = function (key) {
     const w = Rd.INFO[key]; if (!w) return;
     G.UI.openModal(`<h2>${esc(w.name)}</h2><p class="sk-lead center">Abrindo o mundo…</p>`, 'ready-modal');
-    const go = () => {
-      // (one paint first, so the god sees the world being opened)
-      setTimeout(() => {
-        let o = null; try { o = JSON.parse(Rd.data[key]); } catch (e) { o = null; }
-        delete Rd.data[key]; // (the text is heavy: once read, the world itself is what is kept)
-        if (!o) { G.UI.closeModal(); G.UI.toast('Mundos prontos', 'Este mundo veio danificado.', 'skull'); return; }
-        G.Main.openSave(o, `${w.name}: ano ${o.day}, ${o.villagers.length} habitantes. O mundo é seu.`);
-        if (w.passeio && G.Passeio) setTimeout(() => { if (G.Main.mode === 'game' && G.Modes.god()) G.Passeio.comeca(); }, 900); // (the exhibition opens on its tour)
-      }, 30);
-    };
-    if (Rd.data[key]) go();
-    else fetchScript(key, () => (Rd.data[key] ? go() : fail()), fail);
-    function fail() { G.UI.closeModal(); G.UI.toast('Mundos prontos', 'Este mundo não veio junto com o jogo.', 'skull'); }
+    // (one paint first, so the god sees the world being opened)
+    Rd.busca(key, () => setTimeout(() => {
+      const o = le(key); if (!o) { G.UI.closeModal(); G.UI.toast('Mundos prontos', 'Este mundo veio danificado.', 'skull'); return; }
+      G.Main.openSave(o, `${w.name}: ano ${o.day}, ${o.villagers.length} habitantes. O mundo é seu.`);
+      if (w.passeio && G.Passeio) setTimeout(() => { if (G.Main.mode === 'game' && G.Modes.god()) G.Passeio.comeca(); }, 900); // (the exhibition opens on its tour)
+    }, 30), () => { G.UI.closeModal(); G.UI.toast('Mundos prontos', 'Este mundo não veio junto com o jogo.', 'skull'); });
   };
+  // the same world opened without a word, at once, for a visit (a throne of the opening, js/abertura.js, D-1079): its text is here already (Rd.busca); the world left
+  // yesterday stays the saved one (Main.visita). → did it open?
+  Rd.entra = function (key) { const o = Rd.data[key] ? le(key) : null; return !!o && G.Main.openSave(o, null, true); };
 })(window.G);

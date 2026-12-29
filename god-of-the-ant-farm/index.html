@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>God of the Ant Farm</title>
   <meta name="description" content="Um pequeno ecossistema vivo numa ilha. Observe, ajude — ou lembre-os de quem é o deus deles.">
+  <!-- the first hall of the opening comes with the letters, before the game's own three hundred files (js/abertura.js asks for the others) -->
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="capa/larga/grego-noite.webp" media="(min-width: 600px) and (min-height: 600px)" onload="this.dataset.v = 1">
+  <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="capa/alta/grego-noite.webp" media="(max-width: 599.98px), (max-height: 599.98px)" onload="this.dataset.v = 1">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -84,21 +87,31 @@
     <div class="skip">clique para pular</div>
   </div>
 
-  <!-- ================= MAIN MENU ================= -->
+  <!-- ================= A ABERTURA (js/abertura.js, D-1079) ================= -->
+  <!-- the name of the game and its three sentences are the owner's: they are written here, and nowhere else -->
   <div id="menu">
-    <div class="menu-inner">
-      <div class="crest"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="11" fill="currentColor"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M32 6v9M32 49v9M6 32h9M49 32h9M13.6 13.6l6.4 6.4M44 44l6.4 6.4M13.6 50.4l6.4-6.4M44 20l6.4-6.4"/></g></svg></div>
-      <h1>GOD OF THE<br><span>ANT FARM</span></h1>
-      <p class="subtitle">Watch them live. Help them prosper. Or remind them who their god is.</p>
-      <div class="menu-btns">
-        <button id="btn-new" class="primary">NEW WORLD</button>
-        <button id="btn-continue">CONTINUE<small id="continue-info"></small></button>
-        <button id="btn-ready">MUNDOS PRONTOS<small>cidades, guerra mundial, mil anos</small></button>
-        <button id="btn-howto">HOW TO PLAY</button>
-      </div>
-      <p class="foot">Ilhas, continentes e arquipélagos gerados proceduralmente · vários povos, reinos e guerras · tudo salvo no seu navegador</p>
+    <h1><span>GOD OF THE </span><span>ANT FARM</span></h1>
+    <p class="ab-frase">Watch them live. Help them prosper. Or remind them who their god is.</p>
+    <nav class="ab-menu" aria-label="Menu principal">
+      <button id="btn-new" class="ab-luz"><span>Novo mundo</span></button>
+      <button id="btn-continue"><span>Continuar</span><small id="continue-info"></small></button>
+      <button id="btn-ready"><span>Mundos prontos</span></button>
+      <button id="btn-howto"><span>Como se joga</span></button>
+    </nav>
+  </div>
+  <!-- (right after #menu: whoever hides the menu hides the halls too, css/style.css) -->
+  <div id="abertura" role="group" aria-label="Seis tronos: cada um é a porta de um palácio">
+    <div class="ab-salas">
+      <button class="ab-sala" data-povo="grego" aria-label="Entrar no palácio grego"><b>Gregos</b></button>
+      <button class="ab-sala" data-povo="egipcio" aria-label="Entrar no palácio egípcio"><b>Egípcios</b></button>
+      <button class="ab-sala" data-povo="romano" aria-label="Entrar no palácio romano"><b>Romanos</b></button>
+      <button class="ab-sala" data-povo="asteca" aria-label="Entrar no palácio asteca"><b>Astecas</b></button>
+      <button class="ab-sala" data-povo="nordico" aria-label="Entrar no salão nórdico"><b>Nórdicos</b></button>
+      <button class="ab-sala" data-povo="classico" aria-label="Entrar no palácio das primeiras cidades"><b>Primeiras cidades</b></button>
     </div>
   </div>
+  <script src="js/capa.js"></script>
+  <script src="js/abertura.js"></script>
 
   <!-- ================= MODAL ================= -->
   <div id="modal-bg" class="hidden"><div id="modal" class="panel"></div></div>

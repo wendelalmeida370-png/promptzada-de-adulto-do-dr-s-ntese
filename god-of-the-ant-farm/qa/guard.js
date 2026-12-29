@@ -13,9 +13,15 @@ const files = fs.readdirSync(dir).filter(f => f.endsWith('.js') && !TEXA.test(f)
 // (the shapes of the beasts and of the people and the pictures of the world — js/faunamesh.js, js/bodymesh.js, js/tex3d.js, 18 MB of base64
 // made by arte/ —: no rule reads their long lines, so each is kept only by its beginning)
 const DADOS = /^(faunamesh|bodymesh|tex3d)\.js$/;
-const src = Object.fromEntries(files.map(f => { const L = fs.readFileSync(path.join(dir, f), 'utf8').split('\n'); return [f, DADOS.test(f) ? L.map(l => (l.length > 60000 ? l.slice(0, 2000) : l)) : L]; }));
-// a line without its comment, asked once for each line however many rules read it
-const SEMC = new Map(); const semC = l => { let c = SEMC.get(l); if (c === undefined) { c = l.replace(/(^|\s)\/\/\s.*$/, ''); SEMC.set(l, c); } return c; };
+const cru = Object.fromEntries(files.map(f => [f, fs.readFileSync(path.join(dir, f), 'utf8')]));
+const src = Object.fromEntries(files.map(f => { const L = cru[f].split('\n'); return [f, DADOS.test(f) ? L.map(l => (l.length > 60000 ? l.slice(0, 2000) : l)) : L]; }));
+// a line without its comment, made once however many rules ask for it. The rules read a file from top to bottom, so the line asked for is
+// nearly always the one after the last: it is looked for there first — the same string, two addresses compared — and only then by its text
+// (by the text alone, a dozen million times, it was a third of the guard's time)
+const LINHAS = [].concat(...files.map(f => src[f])), SEMC = new Array(LINHAS.length), ONDE = new Map(); LINHAS.forEach((l, i) => { if (!ONDE.has(l)) ONDE.set(l, i); }); let vez = -1;
+const semC = l => { let i = vez + 1; if (LINHAS[i] !== l) { i = ONDE.get(l); if (i === undefined) { i = LINHAS.length; LINHAS.push(l); ONDE.set(l, i); } } vez = i; const c = SEMC[i]; return c !== undefined ? c : (SEMC[i] = l.replace(/(^|\s)\/\/\s.*$/, '')); };
+// a whole file in one text: as it is written, and without its comments (nothing, for a file that is not there)
+const INT = {}, LIMPO = {}, inteiro = f => (INT[f] !== undefined ? INT[f] : (INT[f] = !src[f] ? '' : DADOS.test(f) ? src[f].join('\n') : cru[f])), limpo = f => (LIMPO[f] !== undefined ? LIMPO[f] : (LIMPO[f] = (src[f] || []).map(semC).join('\n')));
 const fails = [];
 // an allowed spot: the file and a piece of the line (and why it may)
 const ok = (list, f, line) => list.some(([af, piece]) => af === f && line.includes(piece));
@@ -38,7 +44,7 @@ const WALK_OK = [
 const WALK_HOOK = /touchWalk|typeVer|invalidateLand/;
 // 3. "um acaso por sistema": o que só se vê ou se ouve não tira do acaso do mundo (G.R, rr, ri, pick, chance), e ninguém usa Math.random
 const LOOK = ['embriaguez-corpo.js', 'fibra3d.js', 'render.js', 'fx.js', 'audio.js', 'audio-src.js', 'cinema.js', 'sky.js', 'photo.js', 'minimap.js', 'ui.js', 'story-ui.js', 'sea-ui.js', 'wars-ui.js', 'story-track.js', 'art.js', 'arch.js', 'cityart.js', 'cave-art.js', 'fauna-art.js', 'talk.js',
-  'space.js', 'cunho.js', 'esqueleto.js', 'tradutor.js', /* G-G1: */ 'niveis3d.js', 'fila3d.js', 'medidor.js', 'blocos3d.js', 'pilha3d.js', 'gente3d.js', /* a vitrine: */ 'passeio.js', 'medida.js', 'nobre3d.js', 'sala3d.js', 'sala-mais.js', 'mapa3d.js', 'mapa-arte.js', /* o mapa de verdade: */ 'mapa-planta.js', 'mapa-egipcio.js', 'mapa-asteca.js', 'mapa-grego.js', 'mapa-romano.js', 'mapa-nordico.js', 'mapa-classico.js', 'mapa-ui.js', 'fachada3d.js', 'sala-romano.js', 'sala-romano-fora.js', 'sala-grego.js', 'sala-grego-fora.js', 'sala-grego-templo.js', 'sala-classico-templo.js', 'sala-romano-templo.js', 'sala-romano-corte.js', 'sala-nordico-templo.js', 'sala-egipcio-templo.js', 'sala-grego-saber.js', 'sala-grego-corte.js', 'sala-egipcio.js', 'sala-egipcio-corte.js', 'sala-nordico-corte.js', 'sala-egipcio-fora.js', 'sala-asteca.js', 'sala-asteca-corte.js', 'sala-asteca-fora.js', 'sala-asteca-templo.js', 'sala-nordico.js', 'sala-nordico-fora.js', 'sala-classico.js', 'sala-classico-fora.js', 'tex3d.js', 'tex3d-alta.js', 'ground3d.js', 'realm3d.js', 'build3d.js', 'people3d.js', 'feras3d.js', 'fx3d.js', 'fogo3d.js', 'dragon3d.js', 'things3d.js', 'grass3d.js', 'cam3d.js', 'input3d.js', 'incui.js', 'diario-ui.js', 'modes.js', 'mesh3d.js', 'mesh-dragao.js', 'mesh-dragao2.js', 'mesh-runa.js', 'mesh-portal.js', 'mesh-empena.js', 'mesh-casco.js', 'mesh-banca.js', 'props3d.js', 'body3d.js', 'bodymesh.js', 'fauna3d.js', 'fauna-anim.js', 'fauna-gesto3d.js', 'fauna-receitas.js', 'faunamesh.js', 'post3d.js', 'int-planta.js', 'atmos.js', 'itemarte.js', /* 20d: */ 'itemforma.js', 'itemicons.js', 'inv-ui.js', /* 20f: */ 'combate-clips.js', 'combate3d.js', 'combate-ui.js', /* 20e: */ 'mira3d.js', 'guardados-ui.js', 'interacao-clips.js', /* 21: */ 'arvore3d.js', 'mata3d.js', 'geo3d.js', 'agua3d.js', 'ceu3d.js', /* 22a: */ 'look3d.js', 'chapeu3d.js', 'feicao.js', 'retrato3d.js', /* 22c: */ 'vida3d.js', 'vida-clips.js', 'social-clips.js', /* 23, os interiores 2.0: */ 'luz3d.js', 'movel3d.js', 'movelmesh.js', 'dentro3d.js', 'decomesh.js', 'grupo-clips.js', 'duo-clips.js', /* P7, D-767 a D-769: o cardápio da taverna e os gestos da mesa */ 'cardapio-ui.js', 'mesa-clips.js', /* T4, D-851: a tela do jogo de dados */ 'jogo-dados-ui.js', /* T5, D-862, D-869: a arte e a mesa das Tabuletas */ 'cartas-arte.js', 'cartas-ui.js', /* D-940: a festa das mesas */ 'jogo-fx.js', /* D-945: os jogos se ensinam */ 'jogos-ensina.js'].concat(/* D-1020: os pacotes das bibliotecas dos modelos */ files.filter(f => /^(?:movelmesh|decomesh)-[\w-]+\.js$/.test(f))); // (the 3D view of the Modo Encarnado: only seen; the gameplay base's drawing and screens, JOGABILIDADE.md)
+  'space.js', 'cunho.js', 'esqueleto.js', 'tradutor.js', /* G-G1: */ 'niveis3d.js', 'fila3d.js', 'medidor.js', 'blocos3d.js', 'pilha3d.js', 'gente3d.js', /* a vitrine: */ 'passeio.js', 'medida.js', 'nobre3d.js', 'sala3d.js', 'sala-mais.js', 'mapa3d.js', 'mapa-arte.js', /* o mapa de verdade: */ 'mapa-planta.js', 'mapa-egipcio.js', 'mapa-asteca.js', 'mapa-grego.js', 'mapa-romano.js', 'mapa-nordico.js', 'mapa-classico.js', 'mapa-ui.js', 'fachada3d.js', 'sala-romano.js', 'sala-romano-fora.js', 'sala-grego.js', 'sala-grego-fora.js', 'sala-grego-templo.js', 'sala-classico-templo.js', 'sala-romano-templo.js', 'sala-romano-corte.js', 'sala-nordico-templo.js', 'sala-egipcio-templo.js', 'sala-grego-saber.js', 'sala-grego-corte.js', 'sala-egipcio.js', 'sala-egipcio-corte.js', 'sala-nordico-corte.js', 'sala-egipcio-fora.js', 'sala-asteca.js', 'sala-asteca-corte.js', 'sala-asteca-fora.js', 'sala-asteca-templo.js', 'sala-nordico.js', 'sala-nordico-fora.js', 'sala-classico.js', 'sala-classico-fora.js', 'tex3d.js', 'tex3d-alta.js', 'ground3d.js', 'realm3d.js', 'build3d.js', 'people3d.js', 'feras3d.js', 'fx3d.js', 'fogo3d.js', 'dragon3d.js', 'things3d.js', 'grass3d.js', 'cam3d.js', 'input3d.js', 'incui.js', 'diario-ui.js', 'modes.js', 'mesh3d.js', 'mesh-dragao.js', 'mesh-dragao2.js', 'mesh-runa.js', 'mesh-portal.js', 'mesh-empena.js', 'mesh-casco.js', 'mesh-banca.js', 'props3d.js', 'body3d.js', 'bodymesh.js', 'fauna3d.js', 'fauna-anim.js', 'fauna-gesto3d.js', 'fauna-receitas.js', 'faunamesh.js', 'post3d.js', 'int-planta.js', 'atmos.js', 'itemarte.js', /* 20d: */ 'itemforma.js', 'itemicons.js', 'inv-ui.js', /* 20f: */ 'combate-clips.js', 'combate3d.js', 'combate-ui.js', /* 20e: */ 'mira3d.js', 'guardados-ui.js', 'interacao-clips.js', /* 21: */ 'arvore3d.js', 'mata3d.js', 'geo3d.js', 'agua3d.js', 'ceu3d.js', /* 22a: */ 'look3d.js', 'chapeu3d.js', 'feicao.js', 'retrato3d.js', /* 22c: */ 'vida3d.js', 'vida-clips.js', 'social-clips.js', /* 23, os interiores 2.0: */ 'luz3d.js', 'movel3d.js', 'movelmesh.js', 'dentro3d.js', 'decomesh.js', 'grupo-clips.js', 'duo-clips.js', /* P7, D-767 a D-769: o cardápio da taverna e os gestos da mesa */ 'cardapio-ui.js', 'mesa-clips.js', /* T4, D-851: a tela do jogo de dados */ 'jogo-dados-ui.js', /* T5, D-862, D-869: a arte e a mesa das Tabuletas */ 'cartas-arte.js', 'cartas-ui.js', /* D-940: a festa das mesas */ 'jogo-fx.js', /* D-945: os jogos se ensinam */ 'jogos-ensina.js'].concat(/* D-1020: os pacotes das bibliotecas dos modelos */ files.filter(f => /^(?:movelmesh|decomesh)-[\w-, 'abertura.js', 'capa.js']+\.js$/.test(f))); // (the 3D view of the Modo Encarnado: only seen; the gameplay base's drawing and screens, JOGABILIDADE.md)
 // (drawing functions outside the drawing files may ask the camera: they are listed here)
 const VIEW_OK = [['naval.js', 'const face = G.Render.sface(s);'], ['carnage.js', 'const rv = G.Render.rot();'], ['siege.js', 'ctx.scale(G.Render.sface(e), 1)'], ['save.js', 'view: G.Render.rot()'], ['main.js', 'G.Render.rot']];
 const RANDOM_OK = [
@@ -172,19 +178,19 @@ for (const f of files) src[f].forEach((line, k) => {
   if (CRATE_NEW.test(line) && src[f].some(l => l.includes('.crates')) && !/\bid:/.test(line)) fails.push(`carga: ${f}:${k + 1} põe uma caixa no cais sem nome (id: G.S.nextId++ na mesma linha): ${line.trim().slice(0, 110)}`);
   if (BIZ_WRITE.test(line) && f !== 'act-negocio.js') fails.push(`negócio: ${f}:${k + 1} escreve a lista dos negócios (S.biz) fora de act-negocio.js (abrir, fechar e mudar passam pelo G.Biz): ${line.trim().slice(0, 110)}`);
   if (PORT_SET.test(line) && !(PORT_OK[f] && PORT_OK[f](line))) fails.push(`portas: ${f}:${k + 1} liga ou troca uma porta dos interiores (G.Depot.stores, G.Vg.planDoor) fora de interiors.js: ${line.trim().slice(0, 110)}`);
-  if (!LOOK.includes(f) && !SPACE_BODY.includes(f)) for (const m of line.replace(/(^|\s)\/\/\s.*$/, '').matchAll(/\bSpace\.(\w+)/g)) if (!SPACE_ASK.includes(m[1])) fails.push(`espaço: ${f}:${k + 1} o mundo pergunta ao G.Space por ${m[1]} (só pelo entryFits e o treesAround, as contas puras da entrada: o que o 3D guarda não decide o mundo): ${line.trim().slice(0, 110)}`);
+  if (!LOOK.includes(f) && !SPACE_BODY.includes(f)) for (const m of semC(line).matchAll(/\bSpace\.(\w+)/g)) if (!SPACE_ASK.includes(m[1])) fails.push(`espaço: ${f}:${k + 1} o mundo pergunta ao G.Space por ${m[1]} (só pelo entryFits e o treesAround, as contas puras da entrada: o que o 3D guarda não decide o mundo): ${line.trim().slice(0, 110)}`);
   if (GIVEUP.test(line) && !/\bPossess\.apply\s*\(/.test(line)) fails.push(`diário: ${f}:${k + 1} deixa um objetivo de lado fora do pedido do corpo (só dentro de G.Possess.apply: o mundo decide no seu passo, D-061): ${line.trim().slice(0, 110)}`);
   if (LOOSE_WRITE.test(line) && f !== 'activity.js') fails.push(`chão: ${f}:${k + 1} escreve o que está no chão (S.loose) fora de activity.js (pôr e tirar do chão passa pelo G.Depot): ${line.trim().slice(0, 110)}`);
-  if (!PLACE_FILES(f) && !LOOK.includes(f) && !SPACE_BODY.includes(f) && [PLACE_READ, PLACE_WRITE].some(r => r.test(line.replace(/(^|\s)\/\/\s.*$/, '')))) fails.push(`lugar: ${f}:${k + 1} põe ou lê à mão o lugar de alguém num prédio de planta (o lugar de alguém é o que o repartidor dá: In.places, In.freePlace, In.freeFor, In.placeFor — D-085): ${line.trim().slice(0, 110)}`);
+  if (!PLACE_FILES(f) && !LOOK.includes(f) && !SPACE_BODY.includes(f) && [PLACE_READ, PLACE_WRITE].some(r => r.test(semC(line)))) fails.push(`lugar: ${f}:${k + 1} põe ou lê à mão o lugar de alguém num prédio de planta (o lugar de alguém é o que o repartidor dá: In.places, In.freePlace, In.freeFor, In.placeFor — D-085): ${line.trim().slice(0, 110)}`);
   if (PANTRY_WRITE.test(line) && f !== 'activity.js' && !ok(PANTRY_OK, f, line)) fails.push(`despensa: ${f}:${k + 1} escreve a despensa de uma casa à mão (use G.Depot.move/make/use, que anota a causa): ${line.trim().slice(0, 110)}`);
-  if (SORT_CHANCE.test(line.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`embaralhar: ${f}:${k + 1} ordena com um comparador que tira do acaso (a ordem e os sorteios são do motor, que muda ao otimizar: G.shuffle / G.vshuffle): ${line.trim().slice(0, 110)}`);
+  if (SORT_CHANCE.test(semC(line))) fails.push(`embaralhar: ${f}:${k + 1} ordena com um comparador que tira do acaso (a ordem e os sorteios são do motor, que muda ao otimizar: G.shuffle / G.vshuffle): ${line.trim().slice(0, 110)}`);
   if (LAR_TASK.test(line) && f !== 'act-lar.js') fails.push(`lar: ${f}:${k + 1} dá a tarefa 'lar' fora de act-lar.js (a noite em casa é do G.Lar): ${line.trim().slice(0, 110)}`);
   if (FEST_TASK.test(line) && f !== 'festivals.js') fails.push(`festa: ${f}:${k + 1} dá a tarefa 'fest' fora de festivals.js (quem entra na festa passa pelo free() dela): ${line.trim().slice(0, 110)}`);
   if (CARRIER_WRITE.test(line) && f !== 'villagers.js') fails.push(`colo: ${f}:${k + 1} escreve quem segura um bebê (.carrier) fora de villagers.js (use G.Vg.handBaby): ${line.trim().slice(0, 110)}`);
   if (CUSTO_WRITE.test(line) && !CUSTO_FILES.includes(f)) fails.push(`custo: ${f}:${k + 1} escreve o que a casa custou (.custo) fora de act-casa.js e social.js: ${line.trim().slice(0, 110)}`);
-  if (FORMA_FILE(f)) { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (ANY_CHANCE.test(c) || /Math\.random\s*\(/.test(c) || FORMA_WORLD.test(c) || FORMA_VIEW.test(c)) fails.push(`forma: ${f}:${k + 1} a forma tira do acaso, lê o mundo ou lê o 3D/a tela (ela é pura: os números do deus, por tipo e povo): ${line.trim().slice(0, 110)}`); }
-  if (!LOOK.includes(f) && !FORMA_FILE(f)) for (const m of line.replace(/(^|\s)\/\/\s.*$/, '').matchAll(/\bForma\.(\w+)/g)) if (!FORMA_ASK.includes(m[1])) fails.push(`forma: ${f}:${k + 1} o mundo pergunta à forma por ${m[1]} (só as perguntas da planta: ${FORMA_ASK.join(', ')}): ${line.trim().slice(0, 110)}`);
-  if (GRAIN_LOOK.includes(f) && /\bEstates\.grainOf\b/.test(line.replace(/(^|\s)\/\/\s.*$/, ''))) fails.push(`grão: ${f}:${k + 1} o desenho/a interface pede o grão ao Estates.grainOf, que o guarda na fazenda (L-394: leia pelo Estates.grainFor): ${line.trim().slice(0, 110)}`);
+  if (FORMA_FILE(f)) { const c = semC(line); if (ANY_CHANCE.test(c) || /Math\.random\s*\(/.test(c) || FORMA_WORLD.test(c) || FORMA_VIEW.test(c)) fails.push(`forma: ${f}:${k + 1} a forma tira do acaso, lê o mundo ou lê o 3D/a tela (ela é pura: os números do deus, por tipo e povo): ${line.trim().slice(0, 110)}`); }
+  if (!LOOK.includes(f) && !FORMA_FILE(f)) for (const m of semC(line).matchAll(/\bForma\.(\w+)/g)) if (!FORMA_ASK.includes(m[1])) fails.push(`forma: ${f}:${k + 1} o mundo pergunta à forma por ${m[1]} (só as perguntas da planta: ${FORMA_ASK.join(', ')}): ${line.trim().slice(0, 110)}`);
+  if (GRAIN_LOOK.includes(f) && /\bEstates\.grainOf\b/.test(semC(line))) fails.push(`grão: ${f}:${k + 1} o desenho/a interface pede o grão ao Estates.grainOf, que o guarda na fazenda (L-394: leia pelo Estates.grainFor): ${line.trim().slice(0, 110)}`);
   if (/\b\w+\.fac\s*=(?!=)/.test(line) && !ok(HOME_OK, f, line) && !/homecoming/.test(src[f].slice(k, k + 3).join('\n'))) fails.push(`cativo em casa: ${f}:${k + 1} muda o povo de uma cidade sem soltar os cativos desse povo que moram nela (G.War.homecoming): ${line.trim().slice(0, 110)}`);
   if (SHAPE_ASK.test(line)) fails.push(`molde: ${f}:${k + 1} pergunta se uma chave existe numa pessoa (todas têm todas as chaves — compare o valor): ${line.trim().slice(0, 110)}`);
   if (/\.graves\s*(=(?!=)|\)?\.push\()|\bgraves\s*=\s*\w+\.graves\s*\|\|/.test(line) && !GRAVE_FILES.includes(f)) fails.push(`covas: ${f}:${k + 1} mexe nos túmulos fora de village.js (use G.Village.bury / cemeteryFor): ${line.trim().slice(0, 110)}`);
@@ -210,7 +216,7 @@ for (const f of files) src[f].forEach((line, k) => {
   if (at('forma.js') < 0 || at('forma.js') > at('interiors.js') || at('forma.js') > at('lib/three.min.js')) fails.push('forma: no index.html, o js/forma.js vem antes do js/interiors.js e do js/lib/three.min.js (o Node o carrega; a planta pergunta a ele)');
   for (const f of files.filter(f => FORMA_FILE(f) && f !== 'forma.js')) if (at(f) < 0 || at(f) < at('forma.js') || at(f) > at('interiors.js')) fails.push(`forma: no index.html, o js/${f} vem depois do js/forma.js e antes do js/interiors.js (as formas dos degraus, D-106)`);
   const types = new Set([...(src['forma.js'] || []).join('\n').matchAll(/\bdef\('([a-z_]+)'/g)].map(m => m[1]));
-  for (const f of files.filter(f => FORMA_FILE(f) && f !== 'forma.js')) for (const m of src[f].join('\n').matchAll(/\b(?:G\.Forma|Fo)\.def\(\s*'([a-z_]+)'/g)) types.add(m[1]);
+  for (const f of files.filter(f => FORMA_FILE(f) && f !== 'forma.js')) for (const m of inteiro(f).matchAll(/\b(?:G\.Forma|Fo)\.def\(\s*'([a-z_]+)'/g)) types.add(m[1]);
   const L = src['build3d.js'] || [];
   const k0 = L.findIndex(l => /^  const KIT = \{/.test(l)); let cur = null, body = [];
   const judge = () => { if (!cur || !types.has(cur.t)) return; const code = body.map(l => semC(l)).join('\n');
@@ -219,9 +225,9 @@ for (const f of files) src[f].forEach((line, k) => {
   judge(); }
 // 10. "o módulo que não existe": todo G.Algo que o código usa é criado em algum lugar (G.Algo = …) — um nome errado não quebra
 // nada à vista: \`G.Algo && G.Algo.f()\` só deixa de fazer, em silêncio (L-103: G.Biomes no lugar de G.Biome)
-{ const def = new Set(); for (const f of files) for (const m of src[f].join('\n').matchAll(/\bG\.([A-Z][A-Za-z0-9_]*)\s*=(?!=)/g)) def.add(m[1]);
+{ const def = new Set(); for (const f of files) for (const m of inteiro(f).matchAll(/\bG\.([A-Z][A-Za-z0-9_]*)\s*=(?!=)/g)) def.add(m[1]);
   // (a name in a comment is not a use: the line's own comment after the code is left out too)
-  for (const f of files) src[f].forEach((line, k) => { if (/^\s*\/\//.test(line)) return; for (const m of line.replace(/(^|\s)\/\/\s.*$/, '').matchAll(/\bG\.([A-Z][A-Za-z0-9_]*)\b/g)) if (!def.has(m[1])) fails.push(`módulo: ${f}:${k + 1} usa G.${m[1]}, que nenhum arquivo cria (nome errado?): ${line.trim().slice(0, 110)}`); }); }
+  for (const f of files) src[f].forEach((line, k) => { if (/^\s*\/\//.test(line)) return; for (const m of semC(line).matchAll(/\bG\.([A-Z][A-Za-z0-9_]*)\b/g)) if (!def.has(m[1])) fails.push(`módulo: ${f}:${k + 1} usa G.${m[1]}, que nenhum arquivo cria (nome errado?): ${line.trim().slice(0, 110)}`); }); }
 // 21. "o verificador confere os sistemas novos": as invariantes de cada sistema em construção vivem no arquivo do seu dono e
 // vão copiadas para dentro do qa.js (qa/junta-inv.js) — a cópia igual aos arquivos, ou a soak e a regressão não as conferem
 { const J = require('./junta-inv.js'); if (J.current() !== J.block()) fails.push(`invariantes: o bloco dos sistemas novos no qa/qa.js não é o dos arquivos (${J.FILES.join(', ')}) — rode node qa/junta-inv.js`); }
@@ -379,7 +385,7 @@ for (const f of files) if (f !== 'art.js' && f !== 'arch.js') src[f].forEach((l,
   for (const m of c.matchAll(/\b(?:Art|Arch)\.building\(([^)]*)\)/g)) if (m[1].split(',').length < 6 && !/\bo\.type\b/.test(m[1])) fails.push(`deus: ${f}:${k + 1} o desenho de um prédio sem o lote dele (b.w — D-106): ${l.trim().slice(0, 110)}`); });
 // 45. "todo arquivo se lê": cada arquivo do jogo é JavaScript que o navegador aceita — um erro de sintaxe (um comentário que
 // engoliu o fim de uma linha, uma chave a mais) derruba o arquivo inteiro na hora de carregar, e só a vida curta o veria
-for (const f of files) { try { new (require('vm').Script)(DADOS.test(f) ? fs.readFileSync(path.join(dir, f), 'utf8') : src[f].join('\n'), { filename: f }); } catch (e) { fails.push(`sintaxe: ${f}: ${String(e.message).slice(0, 110)}`); } }
+for (const f of files) { try { new (require('vm').Script)(cru[f], { filename: f }); } catch (e) { fails.push(`sintaxe: ${f}: ${String(e.message).slice(0, 110)}`); } }
 // 46. "as marcas do quadro numa pessoa são do desenho" (L-589): o povo com que o deus a veste (v._civ), a cor do povo (v._fc),
 // a coroa (v._ruler) e o bebê no colo desenhado (v.babyOn) o quadro escreve a cada vez, e o save os tira; fora do que só se vê
 // (a lista LOOK da regra 3) e dos desenhos que moram num módulo do mundo (MARK_OK), ninguém os lê — o mundo pergunta ao mundo
@@ -478,7 +484,7 @@ src['audio-src.js'].forEach((l, k) => { const c = semC(l);
 // 54. "todo gesto tem a sua linha de som" (D-166): todo gesto registrado no código — uma chave do A.ANIM do activity.js, um
 // A.addAnim('nome', …), um A.ANIM.nome = { — tem uma linha com o mesmo nome na tabela A.GESTO do audio-src.js: um som da
 // biblioteca, ou still('…'), o silêncio dito de propósito
-{ const gestos = new Set(); const all = files.map(f => src[f].join('\n')).join('\n');
+{ const gestos = new Set(); const all = files.map(f => inteiro(f)).join('\n');
   for (const m of all.matchAll(/\baddAnim\('([A-Za-z]\w*)'/g)) gestos.add(m[1]);
   for (const m of all.matchAll(/\bA\.ANIM\.([A-Za-z]\w*)\s*=\s*\{/g)) gestos.add(m[1]);
   const tab = /A\.ANIM = \{([\s\S]*?)\n  \};/.exec(src['activity.js'].join('\n')); if (tab) for (const m of tab[1].matchAll(/^\s{4}([A-Za-z]\w*):\s*\{/gm)) gestos.add(m[1]);
@@ -1307,7 +1313,7 @@ for (const f of files) { if (f === 'modes.js' || f === 'input3d.js' || f === 'av
 // da caverna (caves.js), no livro com o código 'mina' —; ninguém mais os faz (G.Depot.make) nem os põe à mão num armazém (addStock)
 { const ORE = /(make|addStock)\(\s*[^)]*'(minerio|cobre|estanho)'/;
   for (const f of files) src[f].forEach((l, k) => { const c = semC(l); if (ORE.test(c) && f !== 'economy.js' && f !== 'caves.js') fails.push(`o minério da mina: ${f}:${k + 1} faz minério fora da mina (D-441): ${l.trim().slice(0, 110)}`); });
-  for (const f of ['economy.js', 'caves.js']) { const t = (src[f] || []).join('\n'); if (!/make\([^;]*code: 'mina'/.test(t)) fails.push(`o minério da mina: o ${f} sem a linha do livro «mina» (D-441)`); } }
+  for (const f of ['economy.js', 'caves.js']) { const t = inteiro(f); if (!/make\([^;]*code: 'mina'/.test(t)) fails.push(`o minério da mina: o ${f} sem a linha do livro «mina» (D-441)`); } }
 // 161. "só a forja faz bem de metal" (D-441): as ferramentas e as armas de um armazém nascem da fornada da forja (act-oficio.js, o
 // bem da receita, com o metal dela: of: R.mat) ou voltam de uma coisa feita delas (inventario.js); ninguém as faz com o bem escrito
 // (G.Depot.make(…'armas'…), addStock('armas'…)), e a escrita à mão do estoque só na volta da leva, com a parte dela (G.Origem.unlevy)
@@ -1456,7 +1462,7 @@ for (const f of files) { if (f === 'modes.js' || f === 'input3d.js' || f === 'av
 // 186. "o molhado pela porta da água" (D-509): o chão (ground3d.js) e os telhados (build3d.js) molham só pela porta do agua3d.js (o
 // retrato do molhado: G.Agua3D.wetU, groundGLSL, solidGLSL), que lê o G.Agua.wet / spray / puddle — nenhum dos dois lê o S.wet; e as poças
 // da vista do deus vêm do G.Agua.puddle (as mesmas casas)
-{ for (const f of ['ground3d.js', 'build3d.js']) { const t = (src[f] || []).join('\n'); if (!t) continue;
+{ for (const f of ['ground3d.js', 'build3d.js']) { const t = inteiro(f); if (!t) continue;
     if (!/G\.Agua3D\.wetU\(\)/.test(t)) fails.push(`o molhado pela porta: o ${f} não lê o molhado pela G.Agua3D.wetU (D-509)`);
     src[f].forEach((l, k) => { const c = semC(l); if (/\bS\.wet\b|\.wet\[/.test(c)) fails.push(`o molhado pela porta: ${f}:${k + 1} lê o S.wet por conta própria (D-509): ${l.trim().slice(0, 110)}`); }); }
   const rd = (src['render.js'] || []).join('\n'); if (rd && !/G\.Agua\.puddle\(px, py\)/.test(rd)) fails.push('o molhado pela porta: as poças da vista do deus não vêm do G.Agua.puddle (D-509)'); }
@@ -1596,7 +1602,7 @@ const GENOMA_OK = [
     if (c === '`') { let j = i + 1, d = 0; while (j < s.length) { if (s[j] === '\\') { j += 2; continue; } if (s[j] === '$' && s[j + 1] === '{') { d++; j += 2; continue; } if (s[j] === '}' && d > 0) { d--; j++; continue; } if (s[j] === '`' && d === 0) break; j++; }
       out.push({ a: i, b: j, body: s.slice(i + 1, j) }); i = j + 1; continue; }
     i++; } return out; };
-  const pieces = new Map(); const whole = Object.fromEntries(files.map(f => [f, src[f].join('\n')]));
+  const pieces = new Map(); const whole = Object.fromEntries(files.map(f => [f, inteiro(f)]));
   for (const f of files) { const s = whole[f];
     for (const t of tpl(s)) { if (!t.body.includes('\n') || !GL.test(t.body) || /\n[ \t]*$/.test(t.body)) continue;
       const line = s.slice(0, t.a).split('\n').length;
@@ -1745,8 +1751,8 @@ for (const f of files) { if (f === 'soc-tutela.js') continue; src[f].forEach((l,
   if (i0 < 0) fails.push('toda tarefa tem pose: o vida3d.js sem o TASK_OF (D-592)');
   else { const body = vr.slice(i0, i1); const keys = new Set([...body.matchAll(/\b(\w+):\s*(MOVE|'[\w-]*'|\()/g)].map(m => m[1]));
     const states = new Set(); for (const m of (src['anim-pessoas.js'] || []).join('\n').matchAll(/^    (\w+): \(/gm)) states.add(m[1]);
-    for (const f of files) if (/clips\.js$/.test(f)) for (const m of src[f].join('\n').matchAll(/(?:\bK|\badd|\bguard|\bblow|\bworld|\bcharge|\bc|\boc)\(\s*[`'](cb-[\w-]+|[\w-]+)[`']/g)) states.add(m[1]);
-    for (const f of files) if (/clips\.js$/.test(f)) for (const m of src[f].join('\n').matchAll(/push\(\[\s*'([\w-]+)'/g)) states.add(m[1]);
+    for (const f of files) if (/clips\.js$/.test(f)) for (const m of inteiro(f).matchAll(/(?:\bK|\badd|\bguard|\bblow|\bworld|\bcharge|\bc|\boc)\(\s*[`'](cb-[\w-]+|[\w-]+)[`']/g)) states.add(m[1]);
+    for (const f of files) if (/clips\.js$/.test(f)) for (const m of inteiro(f).matchAll(/push\(\[\s*'([\w-]+)'/g)) states.add(m[1]);
     for (const m of body.matchAll(/'([\w-]+)'/g)) if (!states.has(m[1])) fails.push(`toda tarefa tem pose: o TASK_OF nomeia o estado «${m[1]}», que não é postura nem clipe (D-592)`);
     const given = new Set(); for (const f of files) src[f].forEach(l => { const c = semC(l); for (const m of c.matchAll(/(?:setTask|\.give)\([^,()]+,\s*\{\s*type:\s*'(\w+)'/g)) given.add(m[1]); });
     for (const t of given) if (!keys.has(t)) fails.push(`toda tarefa tem pose: a tarefa «${t}» que o mundo dá não está no TASK_OF do vida3d.js — dê o estado que ela mostra, ou MOVE (D-592)`); } }
@@ -1787,7 +1793,7 @@ for (const f of files) { if (f === 'soc-tutela.js') continue; src[f].forEach((l,
 { const voc = (src['soc-atos.js'] || []).join('\n'); const d0 = voc.indexOf('const DEF = {'), d1 = voc.indexOf('\n  };', d0);
   const acts = d0 < 0 ? [] : [...voc.slice(d0, d1).matchAll(/\b([a-z]\w*):\s*\['(\w+)'/g)].map(m => [m[1], m[2]]);
   const famL = ((voc.match(/const FAM = Object\.freeze\(\[([^\]]*)\]\)/) || [])[1] || '').match(/'(\w+)'/g) || []; const fams = famL.map(x => x.slice(1, -1));
-  const shown = new Set(); for (const f of files) if (/clips\.js$/.test(f)) { const t = src[f].join('\n'); for (const m of t.matchAll(/\b(?:acts|takes):\s*\[([^\]]*)\]/g)) for (const a of m[1].matchAll(/'(\w+)'/g)) shown.add(a[1]); }
+  const shown = new Set(); for (const f of files) if (/clips\.js$/.test(f)) { const t = inteiro(f); for (const m of t.matchAll(/\b(?:acts|takes):\s*\[([^\]]*)\]/g)) for (const a of m[1].matchAll(/'(\w+)'/g)) shown.add(a[1]); }
   { const co = (src['anim-clips.js'] || []).join('\n'), i = co.indexOf('const CLIP_OF = Anim.CLIP_OF = {'), j = co.indexOf('};', i); if (i >= 0) for (const m of co.slice(i, j).matchAll(/\b(\w+): '/g)) shown.add(m[1]); }
   { const ap = (src['anim-pessoas.js'] || []).join('\n'), i = ap.indexOf('const ACT = Anim.ACT = {'), j = ap.indexOf('\n  };', i); if (i >= 0) for (const m of ap.slice(i, j).matchAll(/\b(\w+): '/g)) shown.add(m[1]); }
   const famClip = new Set([...(src['social-clips.js'] || []).join('\n').matchAll(/\bc\('fam-(\w+)'/g)].map(m => m[1]));
@@ -2270,17 +2276,17 @@ for (const f of files) { if (f === 'dentro3d.js' || DECOLIB.test(f)) continue; (
 { const tv = (src['act-taverna.js'] || []).join('\n');
   for (const n of ['order', 'dismiss', 'call', 'counter', 'bite']) if (!new RegExp(`T\\.${n} = function \\(v[^)]*\\) \\{\\n\\s*if \\(!G\\.inSim \\|\\| !v \\|\\| !A\\.isBody\\(v\\)\\) return`).test(tv)) fails.push(`o pedido do corpo vai pelas mãos: o T.${n} do act-taverna.js responde fora do passo do mundo ou a quem não é o corpo (D-767)`);
   const CALL = /\b(?:Taverna|T\(\))\.(order|bite|dismiss|call|counter)\(/;
-  for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (CALL.test(c) && !/Possess\.apply\(|\bop: w =>/.test(c)) fails.push(`o pedido do corpo vai pelas mãos: ${f}:${k + 1} chama a porta do corpo à mesa fora do G.Possess.apply (D-767): ${line.trim().slice(0, 110)}`); }); }
+  for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = semC(line); if (CALL.test(c) && !/Possess\.apply\(|\bop: w =>/.test(c)) fails.push(`o pedido do corpo vai pelas mãos: ${f}:${k + 1} chama a porta do corpo à mesa fora do G.Possess.apply (D-767): ${line.trim().slice(0, 110)}`); }); }
 // 318. "a entrada do corpo é da taverna" (D-767): a entrada do corpo às mesas (corpo: 1), o pedido dele (m.pedido) e quem o atende
 // (m.srv) só o act-taverna.js escreve — a tela lê pelo T.corpo / T.carta, que devolvem cópias
-for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (/\.(?:pedido|srv)\s*=(?!=)|\bcorpo:\s*1\b/.test(c)) fails.push(`a entrada do corpo é da taverna: ${f}:${k + 1} escreve a entrada do corpo às mesas fora do act-taverna.js (D-767): ${line.trim().slice(0, 110)}`); });
+for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = semC(line); if (/\.(?:pedido|srv)\s*=(?!=)|\bcorpo:\s*1\b/.test(c)) fails.push(`a entrada do corpo é da taverna: ${f}:${k + 1} escreve a entrada do corpo às mesas fora do act-taverna.js (D-767): ${line.trim().slice(0, 110)}`); });
 // 319. "o cardápio só lê, e o prato é de verdade" (D-768, D-440): a tela do cardápio não move bens (nada de G.Depot.move / use / swap
 // / make / drop nem addStock) e só diz as moedas numa linha que pergunta ao G.Possess.knows.house; o prato que o taverneiro leva à
 // mesa é a coisa do catálogo (prato: de madeira ou de barro, a receita no itemforma.js), posta na mão dele pelo kit (G.Inv), nunca
 // uma carga nos braços
 { const cu = src['cardapio-ui.js'] || [], it = (src['itens.js'] || []).join('\n'), iv = (src['inventario.js'] || []).join('\n'), fo = (src['itemforma.js'] || []).join('\n');
   if (!cu.length) fails.push('o cardápio só lê: sem o js/cardapio-ui.js (D-768)');
-  cu.forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (/\b(?:Depot|D\(\))\.(?:move|use|swap|make|drop)\(|\baddStock\(/.test(c)) fails.push(`o cardápio só lê: cardapio-ui.js:${k + 1} move bens (D-768): ${line.trim().slice(0, 110)}`);
+  cu.forEach((line, k) => { const c = semC(line); if (/\b(?:Depot|D\(\))\.(?:move|use|swap|make|drop)\(|\baddStock\(/.test(c)) fails.push(`o cardápio só lê: cardapio-ui.js:${k + 1} move bens (D-768): ${line.trim().slice(0, 110)}`);
     if (/'moedas'/.test(c) && !/knows\.house\(/.test(c)) fails.push(`o cardápio só lê: cardapio-ui.js:${k + 1} diz as moedas sem perguntar ao G.Possess.knows.house (D-768): ${line.trim().slice(0, 110)}`); });
   if (!/\bprato: \{ nome: 'prato'[^\n]*pega: 'copo'[^\n]*mats: \['madeira', 'barro'\]/.test(it) || !/const CLAY = \{[^}]*prato: [\d.]+/.test(it)) fails.push('o prato é de verdade: o prato do catálogo sem a pega, o material e o barro de que é feito (D-768)');
   if (!/R\.prato = \(M, mat\) =>/.test(fo)) fails.push('o prato é de verdade: o prato sem a sua receita no itemforma.js (D-768)');
@@ -2290,7 +2296,7 @@ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => {
 // act-taverna.js escreve; o
 // lugar do corpo guardado é do repartidor, pela porta In.keepRule (a regra que guarda, lida no assign); e levantar com um pedido a
 // caminho ou na mesa não desfaz a entrada do corpo
-{ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (/\bdata\.(?:na|sujo|chao)\s*=(?!=)|addKind\(\s*'t'/.test(c)) fails.push(`o pedido do corpo é da casa: ${f}:${k + 1} escreve o que está nas mesas da taverna (D-800): ${line.trim().slice(0, 110)}`); });
+{ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = semC(line); if (/\bdata\.(?:na|sujo|chao)\s*=(?!=)|addKind\(\s*'t'/.test(c)) fails.push(`o pedido do corpo é da casa: ${f}:${k + 1} escreve o que está nas mesas da taverna (D-800): ${line.trim().slice(0, 110)}`); });
   const tv = (src['act-taverna.js'] || []).join('\n'), ir = (src['interiors.js'] || []).join('\n');
   if (!/D\.addKind\('t', \{/.test(tv)) fails.push('o pedido do corpo é da casa: as mesas da taverna sem o seu lugar no livro (D.addKind \'t\', D-800)');
   if (!/if \(!has && m\.srv !== -1 && !pending\(m\)\) \{ delete d\.mesa\[v\.id\]; return; \}/.test(tv)) fails.push('o pedido do corpo é da casa: levantar desfaz a entrada do corpo com o pedido a caminho (D-800)');
@@ -2299,7 +2305,7 @@ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => {
 // 341. "a casa lembra pelo livro" (D-802, D-804): a memória dos fregueses de sempre (b.freg) e o grão da cerveja da casa (b.malte) só o
 // act-taverna.js escreve — a memória do livro do dia no fechamento, o grão pelos lotes da cuba —; e as leituras (T.sempre, T.freg,
 // T.malte) não tiram de acaso nenhum
-{ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (/\.(?:freg|malte)\s*(=(?!=)|\[[^\]]*\]\s*=(?!=))/.test(c)) fails.push(`a casa lembra pelo livro: ${f}:${k + 1} escreve a memória da taverna (D-804): ${line.trim().slice(0, 110)}`); });
+{ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = semC(line); if (/\.(?:freg|malte)\s*(=(?!=)|\[[^\]]*\]\s*=(?!=))/.test(c)) fails.push(`a casa lembra pelo livro: ${f}:${k + 1} escreve a memória da taverna (D-804): ${line.trim().slice(0, 110)}`); });
   const tv = (src['act-taverna.js'] || []).join('\n'); const body = (a, b) => { const i = tv.indexOf(a), j = b ? tv.indexOf(b, i + 1) : -1; return i < 0 ? null : tv.slice(i, j < 0 ? undefined : j); };
   for (const [n, a, b] of [['T.sempre', 'T.sempre = function', 'function remember('], ['T.malte', 'T.malte = function', '// ------------------------------ the body\'s verbs at a tavern']]) { const f = body(a, b); if (!f) { fails.push(`a casa lembra pelo livro: o act-taverna.js sem o ${n}`); continue; } if (/\bG\.(?:R|VR|rr|ri|pick|chance|vrr|vri|vpick|vchance|shuffle|vshuffle)\(|Math\.random/.test(f)) fails.push(`a casa lembra pelo livro: o ${n} sorteia`); }
   if (!/if \(R\.of && r\.parts\)/.test((src['act-oficio.js'] || []).join('\n')) || !/r\.parts = take\(pa, k, r\.n, of\)/.test((src['origem.js'] || []).join('\n'))) fails.push('a casa lembra pelo livro: a cuba sem o grão que tomou (G.Origem: as partes de um uso; o lote as guarda — D-802)'); }
@@ -2317,7 +2323,7 @@ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => {
     for (const m of body('function wordOf(', '// ------------------------------ the regulars') .matchAll(/L\.push\(\{[^}]*\}/g)) if (!/why: '(?:boato|festa|guerra|colheita|bebida)'/.test(m[0])) fails.push(`a taverna viva tem causa: uma fala das mesas sem a sua fonte (D-810): ${m[0].slice(0, 90)}`); }
   // (the sound of each act: the room's own lines, P9's — rule 333)
   const CALL = /\b(?:Taverna|T\(\))\.(rodada|musica|gorjeta|jogar)\(/;
-  for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (CALL.test(c) && !/Possess\.apply\(|\basked\(w =>/.test(c)) fails.push(`a taverna viva tem causa: ${f}:${k + 1} chama uma porta do corpo à mesa fora do G.Possess.apply (D-808): ${line.trim().slice(0, 110)}`); }); }
+  for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => { const c = semC(line); if (CALL.test(c) && !/Possess\.apply\(|\basked\(w =>/.test(c)) fails.push(`a taverna viva tem causa: ${f}:${k + 1} chama uma porta do corpo à mesa fora do G.Possess.apply (D-808): ${line.trim().slice(0, 110)}`); }); }
 // 343. "o cardápio só com o que existe" (D-803): cada linha da carta sai da prateleira e da origem — a bebida que a prateleira tem (a do
 // povo «não há» só onde a casa a faz ou o armazém a tem), o prato pela parte da comida que está lá (G.Origem.free), a descrição pela
 // origem de verdade (o que o povo fez, G.Origem.madeBy, ou os meios que tem) —; e os ossinhos e o pano são do que o povo teve (o osso
@@ -2352,7 +2358,7 @@ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => {
 // 306. "todo ato da taverna viva tem gesto e som" (D-796): cada ato da noite que o mundo dá (a P7) tem o seu clipe (acts) ou as duas
 // partes (Anim.DUO) e a sua linha no G.Audio.ATO — ou na tábua da taverna da P9 que o enche (TAVERNA_ATO) —: um som ou o silêncio dito
 { const ACTS = ['brinde', 'jogo-ossos', 'danca', 'palmas', 'cantar-junto', 'cochilo', 'limpar-mesa', 'recolher-canecas', 'gorjeta', 'expulsar', 'fechar', 'cambalear'];
-  const clips = ['taverna-clips.js', 'mesa-clips.js', 'social-clips.js', 'duo-clips.js'].map(f => (src[f] || []).join('\n')).join('\n'); const au = (src['audio-src.js'] || []).join('\n');
+  const clips = ['taverna-clips.js', 'mesa-clips.js', 'social-clips.js', 'duo-clips.js'].map(f => inteiro(f)).join('\n'); const au = (src['audio-src.js'] || []).join('\n');
   const a0 = au.indexOf('A.ATO = {'), a1 = au.indexOf('\n  };', a0); const t0 = au.indexOf('const TAVERNA_ATO = {'), t1 = au.indexOf('\n  };', t0); // (A.ATO, or the tavern's own table of P9 that fills it)
   const ato = (a0 < 0 ? '' : au.slice(a0, a1)) + '\n' + (t0 < 0 ? '' : au.slice(t0, t1));
   for (const a of ACTS) { const q = a.includes('-') ? `'${a}'` : a;
@@ -2418,7 +2424,7 @@ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => {
 // o esconder, a porta forçada, o discurso, a bebida jogada e o molhado, a cantoria, o desmaio, o arrastar e o arrastado, a cuba, os dados,
 // as cartas, a trapaça, a queda de braço; e os nomes que o som da T8 deu: o concurso de bebida, a torcida, o trapaceiro pego) tem o seu
 // clipe (acts), e cada ato a dois as duas partes no Anim.DUO
-{ const clips = ['taverna-noite-clips.js', 'social-clips.js'].map(f => (src[f] || []).join('\n')).join('\n'), du = (src['anim-duo.js'] || []).join('\n');
+{ const clips = ['taverna-noite-clips.js', 'social-clips.js'].map(f => inteiro(f)).join('\n'), du = (src['anim-duo.js'] || []).join('\n');
   for (const a of ['trancar', 'abrigar', 'esconder', 'arrombar', 'discurso', 'jogar-bebida', 'molhado', 'cantoria', 'desmaio', 'arrastar', 'arrastado', 'mexer-cuba', 'jogo-dados', 'jogo-cartas', 'trapaca', 'queda-de-braco', 'concurso-bebida', 'torcer', 'trapaca-pega'])
     if (!new RegExp(`acts: \\[[^\\]]*'${a}'`).test(clips)) fails.push(`todo ato da quarta onda tem gesto: o ato «${a}» sem o seu clipe (acts) — D-870`);
   for (const [k, a, b] of [["'jogar-bebida'", 'jogar-bebida', 'molhado'], ['arrastar', 'arrastar', 'arrastado'], ["'queda-de-braco'", 'queda-de-braco', 'queda-de-braco']])
@@ -2427,7 +2433,7 @@ for (const f of files) if (f !== 'act-taverna.js') src[f].forEach((line, k) => {
 // (item: { hand: 'mao' }), ou a esquerda —, e o espelho do canhoto a gesticularia com a mão vazia: um clipe que segura uma coisa numa mão
 // não tem espelho (noMirror); e os jogos, a trapaça e a bebida jogada pedem a sua coisa pelo tipo (V3.NEEDS: os dados, o baralho, a
 // caneca), a porta forçada a arma e o discurso a caneca, ou o gesto sem ela (o ombro, a mão aberta) — nunca o gesto de mentira
-{ for (const f of ['taverna-noite-clips.js', 'taverna-clips.js', 'mesa-clips.js', 'social-clips.js', 'grupo-clips.js']) { const t = (src[f] || []).join('\n'); if (!/!def\.noMirror\) Q\.push\(\[id \+ '~m'/.test(t)) continue;
+{ for (const f of ['taverna-noite-clips.js', 'taverna-clips.js', 'mesa-clips.js', 'social-clips.js', 'grupo-clips.js']) { const t = inteiro(f); if (!/!def\.noMirror\) Q\.push\(\[id \+ '~m'/.test(t)) continue;
     for (const m of t.matchAll(/\n {2}c\('([^']+)'/g)) { const i = m.index, j = t.indexOf("\n  c('", i + 4); const d = t.slice(i, j < 0 ? t.length : j); const it = /item: \{ hand: '(mao|outra)'( \}|,)/.exec(d);
       if (it && !/two: true/.test(d.slice(it.index, it.index + 60)) && !/noMirror: true/.test(d)) fails.push(`o gesto da coisa só com a coisa: o clipe «${m[1]}» do ${f} segura uma coisa numa mão e tem espelho — o canhoto o faria com a mão vazia (noMirror; L-2080)`); } }
   const v3 = (src['vida3d.js'] || []).join('\n');
@@ -2536,7 +2542,7 @@ for (const f of files) src[f].forEach((l, k) => { const c = semC(l); if (/\bdeci
   ec.forEach((l, k) => { const c = semC(l);
     if (/\bG\.(R|rr|ri|pick|chance|shuffle)\(|Math\.random/.test(c)) fails.push(`o corpo bêbado: embriaguez-corpo.js:${k + 1} tira do acaso do mundo (D-837): ${l.trim().slice(0, 110)}`);
     if (/\b(v|o)\.\w+\s*=(?!=)|G\.Depot\.|setTask|Possess\.(apply|desmaia|arrasta|acorda)|G\.Ebrio\.(dose|molha|arrasta|prova|aoChao)/.test(c)) fails.push(`o corpo bêbado: embriaguez-corpo.js:${k + 1} mexe no mundo (só se vê, D-837): ${l.trim().slice(0, 110)}`); });
-  const need = (f, re, what) => { if (!re.test((src[f] || []).join('\n'))) fails.push(`o corpo bêbado: o ${f} sem ${what} (D-837)`); };
+  const need = (f, re, what) => { if (!re.test(inteiro(f))) fails.push(`o corpo bêbado: o ${f} sem ${what} (D-837)`); };
   need('cam3d.js', /const dk = G\.EbrioCorpo \? G\.EbrioCorpo\.olho\(rdt\) : null;/, 'o gancho do olho');
   need('post3d.js', /uniform vec4 uEbrio;/, 'o uniforme da vista');
   need('avatar.js', /G\.EbrioCorpo \? G\.EbrioCorpo\.puxa\(wx, wz, wl, h\) : null/, 'o gancho do passo');
@@ -2624,7 +2630,7 @@ for (const f of files) src[f].forEach((l, k) => { const c = semC(l); if (/\bEbri
 // estado da porta só pela porta do mundo (In.doorHold: a arrombada antes de quem passa, a trancada depois), e a porta arrombada não se
 // fecha à mão (In.useDoor); o conserto gasta a madeira pelo livro («porta-madeira», «porta-conserto»)
 { const W = /\b(?:b|bd|bb|q)\.(?:tranca|porta|portaHp|abrigo)\s*(=(?!=)|\+=|-=)|delete (?:b|bd|bb|q)\.(?:tranca|porta|portaHp|abrigo)\b/;
-  for (const f of files) if (f !== 'taverna-contexto.js') src[f].forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (W.test(c)) fails.push(`a porta da taverna: ${f}:${k + 1} escreve a tranca, a porta arrombada ou o abrigo fora do taverna-contexto.js (D-812): ${line.trim().slice(0, 110)}`); });
+  for (const f of files) if (f !== 'taverna-contexto.js') src[f].forEach((line, k) => { const c = semC(line); if (W.test(c)) fails.push(`a porta da taverna: ${f}:${k + 1} escreve a tranca, a porta arrombada ou o abrigo fora do taverna-contexto.js (D-812): ${line.trim().slice(0, 110)}`); });
   const it = (src['interiors.js'] || []).join('\n'), tc = (src['taverna-contexto.js'] || []).join('\n');
   if (!/if \(held === 'arrombada'\) return \{ state: 'arrombada', by: 'regra' \};/.test(it) || !/if \(held === 'trancada'\) return \{ state: 'trancada', by: 'regra' \};/.test(it) || !/if \(st\.state === 'arrombada'\) return \{ ok: false,/.test(it)) fails.push('a porta da taverna: o estado da porta sem a porta do mundo (In.doorHold: a arrombada, a trancada) ou a arrombada fecha à mão (D-812)');
   if (!/G\.Interiors\.doorHold\('taverna', hold\)/.test(tc) || !/code: 'porta-madeira'/.test(tc) || !/code: 'porta-conserto'/.test(tc)) fails.push('a porta da taverna: o taverna-contexto.js sem a porta do mundo ou sem o conserto pelo livro (D-812, D-815)'); }
@@ -2633,7 +2639,7 @@ for (const f of files) src[f].forEach((l, k) => { const c = semC(l); if (/\bEbri
 // —, a cidade, a colheita, o casamento, o filho, a casa que prosperou); os enfeites gastam pelo livro («enfeites») o que o povo tem; e o
 // «ate» é um dia do mundo (o som o lê assim)
 { const W = /\b(?:b|bd|bb|q)\.(?:festa|festas|festaQ)\s*(=(?!=)|\+=)|delete (?:b|bd|bb|q)\.(?:festa|festas|festaQ)\b/;
-  for (const f of files) if (f !== 'taverna-festa.js') src[f].forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (W.test(c)) fails.push(`a festa é do mundo: ${f}:${k + 1} escreve a festa de uma taverna fora do taverna-festa.js (D-818): ${line.trim().slice(0, 110)}`); });
+  for (const f of files) if (f !== 'taverna-festa.js') src[f].forEach((line, k) => { const c = semC(line); if (W.test(c)) fails.push(`a festa é do mundo: ${f}:${k + 1} escreve a festa de uma taverna fora do taverna-festa.js (D-818): ${line.trim().slice(0, 110)}`); });
   const tf = (src['taverna-festa.js'] || []).join('\n');
   if (!/const REIGN = \{ heranca: 1, escolha: 1, eleicao: 1, ungido: 1, revolucao: 1, fundacao: 1, secessao: 1, divina: 1 \};/.test(tf) || /golpe: 1/.test(tf)) fails.push('a festa é do mundo: o novo governante festejado sem a lista dos reinados que a taverna brinda, ou com o golpe (D-818)');
   if (!/const use = \(from, g, n\) => D\.use\(from, g, n, \{ code: 'enfeites', by: k\.id \}\)\.ok;/.test(tf)) fails.push('a festa é do mundo: os enfeites não gastam pelo livro (D-819)');
@@ -2642,7 +2648,7 @@ for (const f of files) src[f].forEach((l, k) => { const c = semC(l); if (/\bEbri
 // taverneiro, a vez de quem força a porta, os bardos, o prato, o concurso, a queda de braço e quem vence vêm da índole, do relógio, do
 // livro e dos ids (G.hash) —, e as leituras (TC.of, TC.escolha, TC.vontade, TF.forca, TF.bebado) não escrevem no mundo
 { for (const f of ['taverna-contexto.js', 'taverna-festa.js']) { const L = src[f]; if (!L) { fails.push(`o contexto e a festa sem sorteio: js/${f} não existe (D-668)`); continue; }
-    L.forEach((line, k) => { const c = line.replace(/(^|\s)\/\/\s.*$/, ''); if (/\bG\.(?:R|VR|rr|ri|pick|chance|vrr|vri|vpick|vchance|shuffle|vshuffle)\(|Math\.random/.test(c)) fails.push(`o contexto e a festa sem sorteio: ${f}:${k + 1} sorteia (D-668): ${line.trim().slice(0, 110)}`); }); }
+    L.forEach((line, k) => { const c = semC(line); if (/\bG\.(?:R|VR|rr|ri|pick|chance|vrr|vri|vpick|vchance|shuffle|vshuffle)\(|Math\.random/.test(c)) fails.push(`o contexto e a festa sem sorteio: ${f}:${k + 1} sorteia (D-668): ${line.trim().slice(0, 110)}`); }); }
   const tc = (src['taverna-contexto.js'] || []).join('\n'); const body = (t, a, b) => { const i = t.indexOf(a), j = b ? t.indexOf(b, i + 1) : -1; return i < 0 ? null : t.slice(i, j < 0 ? undefined : j); };
   for (const [n, a, b] of [['TC.of', 'TC.of = function', '// (why the tavern does not open'], ['TC.escolha', 'TC.escolha = function', '// (the door\'s strength'], ['TC.vontade', 'TC.vontade = function', '// (the storm: one caught out']]) { const x = body(tc, a, b); if (!x) { fails.push(`o contexto e a festa sem sorteio: o taverna-contexto.js sem o ${n}`); continue; } if (/\b(?:b|v|k|set|f)\.\w+\s*(=(?!=)|\+=|-=|\+\+|--)/.test(x)) fails.push(`o contexto e a festa sem sorteio: o ${n} escreve no mundo (D-668)`); } }
 // 347. "quem se esconde da guerra, e a porta que segura" (T1, D-813, D-814): o abrigo é uma porta da guerra (G.War.shelters: o esconder-se
@@ -2663,7 +2669,7 @@ for (const f of files) src[f].forEach((l, k) => { const c = semC(l); if (/\bEbri
 // 349. "os atos da taverna no mundo têm som e causa" (T1, D-813 a D-824): os atos novos que o mundo dá (trancar, abrigar, esconder,
 // arrombar, discurso, queda-de-braco, concurso-bebida, torcer) têm a sua linha no G.Audio.ATO — a da T8 — e cada um é dado por uma
 // causa do mundo nos arquivos da taverna
-{ const as = (src['audio-src.js'] || []).join('\n'); const ours = ['act-taverna.js', 'taverna-contexto.js', 'taverna-festa.js'].map(f => (src[f] || []).join('\n')).join('\n');
+{ const as = (src['audio-src.js'] || []).join('\n'); const ours = ['act-taverna.js', 'taverna-contexto.js', 'taverna-festa.js'].map(f => inteiro(f)).join('\n');
   for (const a of ['trancar', 'abrigar', 'esconder', 'arrombar', 'discurso', 'queda-de-braco', 'concurso-bebida', 'torcer']) {
     const q = a.includes('-') ? `'${a}'` : a;
     if (!new RegExp(`(^|[\\s{,])${q.replace(/[-']/g, m => '\\' + m)}:\\s*(\\{|still\\()`).test(as)) fails.push(`os atos da taverna no mundo: o ato «${a}» sem a sua linha no G.Audio.ATO (D-813)`);
@@ -2825,8 +2831,8 @@ const barText = (s, at) => { let i = at, d = 0, q = ''; for (; i < s.length; i++
 // (the slots of a bar's order: its top-level items, a verb's id written or an object with its id first)
 const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i = 1; i < arr.length - 1; i++) { const c = arr[i]; if (q) { cur += c; if (c === q && arr[i - 1] !== '\\') q = ''; continue; } if (c === "'" || c === '"' || c === '`') { q = c; cur += c; continue; } if (c === '[' || c === '(' || c === '{') d++; if (c === ']' || c === ')' || c === '}') d--; if (c === ',' && d === 0) { out.push(cur.trim()); cur = ''; continue; } cur += c; } if (cur.trim()) out.push(cur.trim());
   return out.map(x => { const m = /^'([\w-]*)'$/.exec(x) || /^\{\s*id:\s*'([\w-]*)'/.exec(x); return m ? m[1] : null; }); };
-{ const all = files.map(f => src[f].map(l => semC(l)).join('\n')).join('\n'); const bars = [];
-  for (const f of files) { const s = src[f].map(l => semC(l)).join('\n'); // (the code only: a bar in a comment — the manual of the acoes-ui.js — is no bar)
+{ const all = files.map(f => limpo(f)).join('\n'); const bars = [];
+  for (const f of files) { const s = limpo(f); // (the code only: a bar in a comment — the manual of the acoes-ui.js — is no bar)
     for (const m of s.matchAll(/\b(?:UI|AcoesUI)\.bar\(\s*'([\w-]+)'\s*,\s*(?=\[)/g)) { const arr = barText(s, m.index + m[0].length); const ids = arr ? barIds(arr) : null;
       if (!ids || ids.some(x => x === null)) { fails.push(`a barra de um lugar: ${f} registra a barra «${m[1]}» com um lugar sem o id escrito (cada lugar, o id do verbo ou { id: '…', … } — D-1030)`); continue; } bars.push({ f, prov: m[1], ids }); }
     for (const m of s.matchAll(/\b(?:UI|AcoesUI)\.slot\(\s*'([\w-]+)'\s*,\s*\{\s*id:\s*'([\w-]+)'/g)) bars.push({ f, prov: m[1], ids: [m[2]], slot: true }); }
@@ -3273,7 +3279,7 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 // outro prédio, um lugar trocado em silêncio) —; e o que um registro de barra lê (a pergunta do lugar, o tema, o nome, o alvo, a palavra
 // da primeira vez) só lê: dentro do registro, nenhuma escrita no mundo, nenhum pedido às mãos, nenhum livro, nenhuma tarefa, nenhum sorteio
 { for (const f of files) { if (f === 'acoes-ui.js') continue; (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\bAcoesUI\.\w+\s*(=(?!=)|\+=|-=)|\bAcoesUI\[/.test(c)) fails.push(`a barra de um lugar: ${f}:${k + 1} escreve no G.AcoesUI — uma barra só pelo bar, um lugar dela só pelo slot (D-1030): ${l.trim().slice(0, 110)}`); }); }
-  for (const f of files) { const s = src[f].map(l => semC(l)).join('\n');
+  for (const f of files) { const s = limpo(f);
     for (const m of s.matchAll(/\b(?:UI|AcoesUI)\.bar\(/g)) { const t = barText(s, m.index + m[0].length - 1) || ''; const line = s.slice(0, m.index).split('\n').length;
       t.split('\n').forEach((l, k) => { const c = l.replace(/'[^']*'|`[^`]*`/g, "''"); if (/\b(Possess|P\(\))\.apply\(|\b(G\.Depot|D|Depot)\.(move|make|use|drop|swap)\(|\bsetTask\(|\bG\.(R|rr|ri|pick|chance|shuffle)\(|Math\.random|\b(v|s|t|b|o|w|x|G\.S)\.[A-Za-z_][\w.]*\s*(=(?!=)|\+=|-=|\+\+|--)/.test(c)) fails.push(`a barra de um lugar: ${f}:${line + k} — o que a barra lê escreve no mundo, pede às mãos, mexe no livro ou sorteia (D-1030): ${l.trim().slice(0, 110)}`); }); } } }
 // 521. "o verbo que gasta ou dá uma coisa passa pelo livro" (F14, D-1032; o lembrete do dono: nada vem do nada): um verbo do registro
@@ -3288,7 +3294,7 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
     for (const m of t.matchAll(/\b(?:Possess|P\(\))\.apply\(/g)) { const a = m.index + m[0].length - 1; out.push([a, close(t, a)]); }
     for (const m of t.matchAll(/\bop:\s*(?:\([^)]*\)|\w+)\s*=>\s*/g)) { const a = m.index + m[0].length; if (t[a] === '{' || t[a] === '(') out.push([a, close(t, a)]); else { let d = 0, i = a; for (; i < t.length; i++) { const c = t[i]; if (c === '(' || c === '[' || c === '{') d++; else if (c === ')' || c === ']' || c === '}') { if (d === 0) break; d--; } else if (c === ',' && d === 0) break; } out.push([a, i]); } }
     return out; };
-  for (const f of files) { const s = src[f].map(l => semC(l)).join('\n');
+  for (const f of files) { const s = limpo(f);
     for (const m of s.matchAll(/\b(?:I|Interact)\.(verb|add)\(/g)) { const a = m.index + m[0].length - 1; const t = s.slice(a, close(s, a) + 1); const line = s.slice(0, m.index).split('\n').length; const sp = steps(t);
       t.split('\n').forEach((l, k) => { if (HAND.test(l)) fails.push(`o verbo passa pelo livro: ${f}:${line + k} — um verbo ou um provedor escreve à mão bens, moedas ou cargas (G.Depot, D-1032): ${l.trim().slice(0, 110)}`); });
       for (const q of t.matchAll(LED)) if (!sp.some(([x, y]) => q.index > x && q.index < y)) fails.push(`o verbo passa pelo livro: ${f}:${line + t.slice(0, q.index).split('\n').length - 1} — um verbo ou um provedor chama o livro (${q[0].slice(0, -1)}) fora do passo do mundo: só dentro das mãos (G.Possess.apply) ou do op de um ato (D-1032)`); } } }
@@ -3316,7 +3322,7 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 { const A = (src['acoes-ui.js'] || []).join('\n'); const pm = A.match(/const PATH = \{([\s\S]*?)\n  \};/); const own = new Set(pm ? [...pm[1].matchAll(/^\s*([a-z][\w-]*):/gm)].map(m => m[1]) : []);
   if (own.size < 10) fails.push('um nome, um registro: o acoes-ui.js sem as suas figuras (o PATH, D-1031)');
   const icons = new Map(), slots = new Map(), mine = new Map(), named = [];
-  for (const f of files) { const s = src[f].map(l => semC(l)).join('\n');
+  for (const f of files) { const s = limpo(f);
     for (const m of s.matchAll(/\b(?:UI|AcoesUI)\.icone\(\s*'([\w-]+)'/g)) { const k = m[1];
       if (own.has(k)) fails.push(`um nome, um registro: ${f} registra a figura «${k}», que é do acoes-ui.js (D-1031)`); else if (icons.has(k) && icons.get(k) !== f) fails.push(`um nome, um registro: a figura «${k}» registrada por ${icons.get(k)} e por ${f} (D-1031)`); else icons.set(k, f); }
     for (const m of s.matchAll(/\b(?:UI|AcoesUI)\.slot\(\s*'([\w-]+)'\s*,\s*\{\s*id:\s*'([\w-]+)'([^}]*)\}/g)) { const key = m[1] + '/' + m[2];
@@ -3331,7 +3337,7 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 // porque a barra só se vê e o módulo do mundo só responde (o can, as portas dele). Antes dele, o registro seria um erro na carga
 { const html = fs.readFileSync(path.join(dir, '..', 'index.html'), 'utf8'); const at = s => html.indexOf(`src="js/${s}"`); const a = at('acoes-ui.js');
   if (a < 0) fails.push('quem registra na barra carrega depois dela: o index.html sem o js/acoes-ui.js (D-1030)');
-  for (const f of files) { if (f === 'acoes-ui.js') continue; const s = src[f].map(l => semC(l)).join('\n'); if (!/\bAcoesUI\.(bar|slot|icone)\(/.test(s)) continue;
+  for (const f of files) { if (f === 'acoes-ui.js') continue; const s = limpo(f); if (!/\bAcoesUI\.(bar|slot|icone)\(/.test(s)) continue;
     const i = at(f); if (i < 0 || i < a) fails.push(`quem registra na barra carrega depois dela: ${f} registra no G.AcoesUI ${i < 0 ? 'e não está no index.html' : 'e carrega antes do acoes-ui.js no index.html'} — registre de um arquivo da tela que carrega depois dele (D-1030)`); } }
 // === os interiores 3, a onda A, a frente A0: os prédios grandes aos pedaços (560–569) ===
 // 560. "os prédios grandes são feitos aos pedaços" (D-1070, D-1071): a planta de um prédio é feita em passos — a receita pode ser uma função em passos (function*), e o motor
@@ -3346,7 +3352,7 @@ const barIds = arr => { const out = []; let d = 0, q = '', cur = ''; for (let i 
 // 561. "a função em passos é andada até o fim" (D-1070): chamada como uma função qualquer, uma function* não faz nada, em silêncio — uma cozinha sem fogão, uma casa sem camas.
 // Quem a chama a anda (yield*), a devolve a quem anda (return, =>), ou a corre inteira (run, deUma); pelo nome no arquivo dela e pela porta com que outro arquivo a chama
 { const ALVOS = files.filter(f => /^(int-.*|interiors|build3d|dentro3d|movel3d|sala3d|sala-.*|fachada3d|luz3d|mapa3d)\.js$/.test(f)), portas = new Map(); const ANDA = /(function\*?|yield\*|return|=>|\*|\bg:|\bgen =)\s*(?:[\w$]+\.)*$|\b(run|deUma|steps|steps1)\((?:[\w$]+\.)*$/; let n561 = 0;
-  const nomes = f => { const t = (src[f] || []).map(semC).join('\n'), N = new Set(); for (const m of t.matchAll(/function\*\s*([\w$]+)\s*\(|\b(?:const|let) ([\w$]+) = function\*/g)) N.add(m[1] || m[2]); for (const m of t.matchAll(/\b(In|B3|Sa|Fa|Mp|D|L|V)\.([\w$]+) = (function\*|[\w$]+)(?=[;\s(])/g)) if (m[3] === 'function*' || N.has(m[3])) portas.set(m[1] + '.' + m[2], f); return N; };
+  const nomes = f => { const t = limpo(f), N = new Set(); for (const m of t.matchAll(/function\*\s*([\w$]+)\s*\(|\b(?:const|let) ([\w$]+) = function\*/g)) N.add(m[1] || m[2]); for (const m of t.matchAll(/\b(In|B3|Sa|Fa|Mp|D|L|V)\.([\w$]+) = (function\*|[\w$]+)(?=[;\s(])/g)) if (m[3] === 'function*' || N.has(m[3])) portas.set(m[1] + '.' + m[2], f); return N; };
   const N = new Map(ALVOS.map(f => [f, nomes(f)]));
   for (const f of ALVOS) (src[f] || []).forEach((l0, k) => { if (l0.length > 20000) return; const l = semC(l0); const ve = (q, i) => { n561++; if (!ANDA.test(l.slice(0, i))) fails.push(`a função em passos é andada até o fim: ${f}:${k + 1} chama ${q} e não a anda (yield*): não faz nada (regra 561)`); };
     for (const m of l.matchAll(/(?<![\w$])((?:In|B3|Sa|Fa|Mp|D|L|V)\.)?([\w$]+)\(/g)) { if (m[1] ? portas.has(m[1] + m[2]) : N.get(f).has(m[2]) && l[m.index - 1] !== '.') ve((m[1] || '') + m[2], m.index); } });
@@ -3479,7 +3485,7 @@ for (const f of files) { if (f === 'possess.js') continue; (src[f] || []).forEac
 // quem desenha o chão em volta do olho pergunta antes (Realm.vista, vistaChao), e a fachada do prédio em que se está nunca some
 { const r = (src['realm3d.js'] || []).join('\n'); for (const f of files) if (!['realm3d.js', 'build3d.js'].includes(f)) (src[f] || []).forEach((l, k) => { if (/(Build3D|\bB3)\.portals\(/.test(semC(l))) fails.push(`de dentro de uma sala, a cidade escondida não é desenhada: ${f}:${k + 1} pergunta as aberturas por conta própria (Realm.vista; regra 741)`); });
   if (r && (!/insideTick\(rdt, focus\);[^\n]*\n\s*olhaSala\(\);/.test(r) || !/escondidos = null; if \(hid\) for \(const g of hid\) g\.visible = true;/.test(r) || !/for \(const g of h\) g\.visible = !g\.userData\.semSol; try \{ r0\.call\(sm, luzes, s, c\); \} finally/.test(r))) fails.push('de dentro de uma sala, a cidade escondida não é desenhada: o realm3d.js não olha a sala antes de desenhar, não mostra de novo o que escondeu ou tira a cidade da sombra do sol (regra 741)');
-  for (const [f, re] of [['grass3d.js', /R3\.vistaChao\(/], ['mata3d.js', /!R3\.vista\(/], ['fachada3d.js', /!G\.Realm\.naCasa\(o\.b\) && !G\.Realm\.vista\(/]]) if (src[f] && !re.test(src[f].join('\n'))) fails.push(`de dentro de uma sala, a cidade escondida não é desenhada: o ${f} não pergunta o que a sala deixa ver (regra 741)`); }
+  for (const [f, re] of [['grass3d.js', /R3\.vistaChao\(/], ['mata3d.js', /!R3\.vista\(/], ['fachada3d.js', /!G\.Realm\.naCasa\(o\.b\) && !G\.Realm\.vista\(/]]) if (src[f] && !re.test(inteiro(f))) fails.push(`de dentro de uma sala, a cidade escondida não é desenhada: o ${f} não pergunta o que a sala deixa ver (regra 741)`); }
 // 742. "as peças do palácio vivido vêm num grupo do pacote" (D-1206): um pacote de povo tem o primeiro grupo — os salões, as fachadas, os templos —, que toda casa
 // vestida pede, e outros (GRUPOS do arte/nobre/pacote.py: «corte») em arquivos com o nome do grupo, que dizem o seu grupo e só o sala3d.js pede, pela sala cuja
 // receita diz `fn.grupo`; uma receita nunca pede um pacote por conta própria (o passeio, sim: o do próximo palácio, atrás da cortina), e um grupo que o empacotador não conhece não existe
@@ -3539,7 +3545,7 @@ for (const f of files) if (/^sala-.*\.js$/.test(f) && f !== 'sala-mais.js') (src
 // refeita nem trocada antes de entrar (o `deve` responde isso primeiro); (b) quem vai embora espera o quarteirão inteiro, nunca o relógio
 // (o fachada3d.js não lê o S.clock) — ou larga na hora, se o quarteirão perdeu o desenho de perto (R3.nearAt); (c) a fuligem de um prédio
 // ferido é uma conta só, a do build3d.js (B3.fuligem), no desenho de antes e na arte nobre, e o degrau dela está na assinatura
-{ const fa = (src['fachada3d.js'] || []).map(l => l.replace(/(^|\s)\/\/\s.*$/, '')).join('\n'), bd = (src['build3d.js'] || []).join('\n');
+{ const fa = (src['fachada3d.js'] || []).map(l => semC(l)).join('\n'), bd = (src['build3d.js'] || []).join('\n');
   if (!/const deve = o => \{ const sig = sigDe\(o\); if \(o\.novo && o\.novo\.inteira\) return false;/.test(fa)) fails.push('a fachada não larga o que o quarteirão já tirou: o deve não segura a obra inteira que espera o quarteirão (D-1236)');
   if (/\.clock\b/.test(fa)) fails.push('a fachada não larga o que o quarteirão já tirou: o fachada3d.js conta uma espera pelo relógio do mundo (D-1236)');
   if (!/G\.Realm\.nearAt\(/.test(fa)) fails.push('a fachada não larga o que o quarteirão já tirou: o fachada3d.js não pergunta se o quarteirão tem o desenho de perto (D-1236)');
@@ -3547,7 +3553,7 @@ for (const f of files) if (/^sala-.*\.js$/.test(f) && f !== 'sala-mais.js') (src
 // 721. "o F é da forma" (V5, D-1232): o que a fachada diz a uma receita vem do risco da forma do prédio — nenhum povo pelo nome no
 // fachada3d.js, nem uma medida de um deles: a planta nova de um palácio muda o F sozinha
 (src['fachada3d.js'] || []).forEach((l, k) => { const m = /'(romano|grego|egipcio|asteca|nordico|classico)'/.exec(semC(l)); if (m) fails.push(`o F é da forma: fachada3d.js:${k + 1} conhece o povo «${m[1]}» pelo nome (D-1232)`); });
-(src['fachada3d.js'] || []).forEach((l, k) => { const m = /'(romano|grego|egipcio|asteca|nordico|classico)'/.exec(l.replace(/(^|\s)\/\/\s.*$/, '')); if (m) fails.push(`o F é da forma: fachada3d.js:${k + 1} conhece o povo «${m[1]}» pelo nome (D-1232)`); });
+(src['fachada3d.js'] || []).forEach((l, k) => { const m = /'(romano|grego|egipcio|asteca|nordico|classico)'/.exec(semC(l)); if (m) fails.push(`o F é da forma: fachada3d.js:${k + 1} conhece o povo «${m[1]}» pelo nome (D-1232)`); });
 // 680. "a arte nobre vem em pacotes, do disco" (a vitrine, V1, D-1190): os js/nobre-<povo>.js só o nobre3d.js pede (N.want, pelo
 // Movel3D.script), nunca o index.html; nele e em quem arma as salas nada de rede (fetch, XMLHttpRequest) nem de figura que não abre em
 // todo aparelho (AVIF, KTX2) — o jogo abre do disco e no celular do dono
@@ -3613,7 +3619,7 @@ for (const [f, L] of Object.entries(src)) L.forEach((t, i) => { if (/^\s*\/\//.t
   if (d.trims.friso && !(d.trims.friso.len >= 7)) fails.push(`o conjunto plano do grego: o friso repete a cada ${d.trims.friso.len} m (menos de 7: D-1219)`); } }
 // 705. "a pedra miúda não se achata" (a vitrine, V6, T-2418): num pacote nobre, o relevo do que é assentado em pedras (o emblema, as bordas,
 // o campo de seixos) vai em JPEG, com os três canais inteiros — o WebP guarda dois deles pela metade, e o chão ficava liso
-{ for (const x of fs.readdirSync(dir)) { if (!/^nobre-\w+(-[\w]+)*\.js$/.test(x)) continue; const t = fs.readFileSync(path.join(dir, x), 'utf8'); for (const n of ['emblema', 'bordas', 'seixo']) { const i = t.indexOf(`"${n}":{"w":`); if (i < 0) continue; const j = t.indexOf('"n":"data:image/', i); if (j > 0 && !t.startsWith('jpeg', j + 16)) fails.push(`a pedra miúda não se achata: ${x}: o relevo de '${n}' não vai em JPEG 4:4:4 (T-2418)`); } } }
+{ for (const x of fs.readdirSync(dir)) { if (!/^nobre-\w+(-[\w]+)*\.js$/.test(x)) continue; const t = fs.readFileSync(path.join(dir, x)); /* (the bytes: a hundred megabytes that need not become text) */ for (const n of ['emblema', 'bordas', 'seixo']) { const i = t.indexOf(`"${n}":{"w":`); if (i < 0) continue; const j = t.indexOf('"n":"data:image/', i); if (j > 0 && t.toString('latin1', j + 16, j + 20) !== 'jpeg') fails.push(`a pedra miúda não se achata: ${x}: o relevo de '${n}' não vai em JPEG 4:4:4 (T-2418)`); } } }
 // 706. "uma oficina para os seis povos" (a vitrine, V6, D-1216): o arquivo do desenho de um povo (povos/<povo>_plano.py) fecha com a bancada
 // comum (oficina.py: of.banca), que confere o metal, a emenda e o relevo — nenhum comprime nem grava o seu pacote por conta própria
 { const b = path.join(__dirname, '..', 'arte', 'nobre', 'povos'); if (fs.existsSync(b)) for (const f of fs.readdirSync(b)) if (/_plano\.py$/.test(f)) { const t = fs.readFileSync(path.join(b, f), 'utf8').replace(/#.*$/gm, ''); if (!/\.banca\(/.test(t) || /\b_uri\(|\.grava\(/.test(t)) fails.push(`uma oficina para os seis povos: ${f} não fecha com a of.banca da oficina.py, ou comprime e grava por conta própria (D-1216)`); } }
@@ -3683,7 +3689,7 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
   const m = /B3\.ligas = function[\s\S]*?\n  \};/.exec(b3); if (!m || /\bG\.S\b|G\.(R|VR|rr|ri|vrr|vri|chance|vchance|pick|vpick|hash)\(/.test(m[0])) fails.push('só se desenham as salas que o olho alcança: o Build3D.ligas falta, lê o mundo ou sorteia (regra 746)');
   for (const f of files) if (!['build3d.js', 'sala3d.js'].includes(f)) (src[f] || []).forEach((l, k) => { if (l.length < 6000 && /(Build3D|\bB3)\.(comodos|ligas)\(/.test(semC(l))) fails.push(`só se desenham as salas que o olho alcança: ${f}:${k + 1} pergunta as salas por conta própria (regra 746)`); }); }
 // quem tem menos, e quem escolhe um par pergunta ao Vg.grown, nunca a um número seu; e a forma de mulher no corpo desenhado é só da adulta (L-2618)
-{ const J = f => (src[f] || []).join('\n'), v = J('villagers.js'); const falta = (f, re, o) => { if (!re.test(J(f))) fails.push(`o amor é de gente crescida: ${f} ${o} (regra 745)`); };
+{ const J = f => inteiro(f), v = J('villagers.js'); const falta = (f, re, o) => { if (!re.test(J(f))) fails.push(`o amor é de gente crescida: ${f} ${o} (regra 745)`); };
   falta('villagers.js', /Vg\.LOVE_AGE = 18; Vg\.grown = v => !!v && v\.age >= Vg\.LOVE_AGE;/, 'mudou a idade'); falta('villagers.js', /a === b \|\| !Vg\.grown\(a\) \|\| !Vg\.grown\(b\)\) return false;/, 'abre a porta do casal a quem não cresceu');
   falta('villagers.js', /const canCourt = v => !v\.partner && Vg\.grown\(v\)/, 'deixa cortejar antes'); falta('villagers.js', /if \(v\.preg > 0 \|\| !Vg\.grown\(v\)/, 'deixa ter filhos antes');
   for (const f of ['soc-lacos.js', 'soc-verbos.js']) falta(f, /const canLove = \(a, b\) => G\.Vg\.grown\(a\) && G\.Vg\.grown\(b\)/, 'não pergunta ao Vg.grown'); falta('soc-verbos.js', /id: 'beijar'[^\n]*label: \(me, o\) => \(G\.Vg\.grown\(me\) && G\.Vg\.grown\(o\)/, 'oferece o beijo a quem não cresceu');
@@ -3700,7 +3706,7 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 { for (const f of MAPA_ARTE) (src[f] || []).forEach((l, k) => { const c = semC(l).match(/\bG\.([A-Za-z_$][\w$]*)/g) || []; for (const g of c) if (!['G.Mapa3D', 'G.hash'].includes(g)) fails.push(`quem pinta o mapa pinta só dos dados: ${f}:${k + 1} lê ${g} (regra 841)`); }); }
 // 842. "todo prédio tem o seu desenho no mapa": todo tipo do G.BDEF tem o seu k no quadro K do mapa.js, e todo k a sua função na mão comum do mapa-planta.js (nenhuma planta
 // com um buraco); prédio novo num módulo novo chega com a sua linha no K
-{ const m = (src['mapa.js'] || []).join('\n'), q = (src['mapa-planta.js'] || []).join('\n'), K = (m.match(/const K = Ma\.K = \{([\s\S]*?)\n  Ma\.CAMPOS/) || [])[1] || '', tipos = new Set(); for (const f of files) { const t = (src[f] || []).join('\n'); if (!/G\.BDEF(\.\w+)? = \{|Object\.assign\(G\.BDEF/.test(t)) continue; for (const x of t.matchAll(/\b(\w+)(?:: | = )\{\s*name: '[^']*', w: \d/g)) tipos.add(x[1]); }
+{ const m = (src['mapa.js'] || []).join('\n'), q = (src['mapa-planta.js'] || []).join('\n'), K = (m.match(/const K = Ma\.K = \{([\s\S]*?)\n  Ma\.CAMPOS/) || [])[1] || '', tipos = new Set(); for (const f of files) { const t = inteiro(f); if (!/G\.BDEF(\.\w+)? = \{|Object\.assign\(G\.BDEF/.test(t)) continue; for (const x of t.matchAll(/\b(\w+)(?:: | = )\{\s*name: '[^']*', w: \d/g)) tipos.add(x[1]); }
   if (m && tipos.size < 50) fails.push(`todo prédio tem o seu desenho no mapa: a regra só achou ${tipos.size} tipos de prédio (regra 842)`); const tem = k => new RegExp(`\\n    '?${k}'?\\(c, f\\) \\{`).test(q); if (m) for (const t of tipos) if (!new RegExp(`[{\\s]${t}: \\['`).test(K)) fails.push(`todo prédio tem o seu desenho no mapa: o «${t}» do G.BDEF não tem o seu k no Ma.K (mapa.js; regra 842)`);
   for (const x of K.matchAll(/: \['([\w-]+)'/g)) if (!tem(x[1])) fails.push(`todo prédio tem o seu desenho no mapa: a mão comum não desenha «${x[1]}» (mapa-planta.js; regra 842)`); }
 
@@ -3722,7 +3728,7 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 // 847. "uma folha, um dono": o que está sobre a mesa do conselho — a folha olhada, a planta que se desenrola, a cidade que cresce — só o mapa-ui.js pede (Mp.olhada, mostra, cobre)
 { for (const f of files) if (!['mapa-ui.js', 'mapa3d.js'].includes(f)) (src[f] || []).forEach((l, k) => { if (/(Mapa3D|\bMp(\(\))?)\.(olhada = |mostra\(|cobre\()/.test(semC(l))) fails.push(`uma folha, um dono: ${f}:${k + 1} mexe na folha da mesa (regra 847)`); }); }
 // 848. "quem toma as teclas as devolve": o arquivo que põe o G.Modes.toma é o que o tira
-{ for (const f of files) { const t = (src[f] || []).map(semC).join('\n'); if (/Modes\.toma = (?!null)\w/.test(t) && !/Modes\.toma = null/.test(t)) fails.push(`quem toma as teclas as devolve: ${f} põe o Modes.toma e não o tira (regra 848)`); } }
+{ for (const f of files) { const t = limpo(f); if (/Modes\.toma = (?!null)\w/.test(t) && !/Modes\.toma = null/.test(t)) fails.push(`quem toma as teclas as devolve: ${f} põe o Modes.toma e não o tira (regra 848)`); } }
 // 849. "nada depois de um comentário" nos arquivos do mapa: um laço, um if ou uma volta depois de «// (…)» na mesma linha é um código que ninguém vê sumir (as estradas do reino: L-2640)
 { for (const f of files.filter(q => /^mapa/.test(q))) (src[f] || []).forEach((l, k) => { const i = l.search(/(^|[ ;{}])\/\/ /); if (i >= 0 && l.slice(0, i).trim() && /\b(for|while) \((let|const) |\b(const|let) [\w{\[][^=]{0,60} = .*;\s*$|\bif \(.*\) .*;\s*$|\breturn [^.]*;\s*$/.test(l.slice(i))) fails.push(`nada depois de um comentário: ${f}:${k + 1} (regra 849): ${l.slice(i).trim().slice(0, 100)}`); }); }
 
@@ -3779,7 +3785,7 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
   for (const f of files) if (f !== 'esqueleto.js' && f !== 'bodymesh.js') src[f].forEach((l, k) => { if (/'pel', 'spine'|'shL', 'shR', 'shHL'/.test(semC(l))) fails.push(`os ossos e as medidas num lugar só: ${f}:${k + 1} escreve a lista dos ossos (é do js/esqueleto.js; regra 907)`); });
   // (e em qualquer arquivo, escrito de qualquer jeito: os números que só um corpo tem — a meia largura dos ombros, a de hoje e a nova, a axila —, os pares que só ele tem
   // na mesma linha — a altura e o lado do quadril, a altura do ombro com o braço ou o antebraço — e a lista dos ossos novos. Fora ficam as formas das coisas, das casas e dos mapas, e as cores do chão)
-  const tem = (c, x) => new RegExp('(^|[^\\d.\\w])0*' + String(x).replace(/^0/, '').replace('.', '\\.') + '0*(?![\\d.])').test(c);
+  const TEM = new Map(), tem = (c, x) => { let r = TEM.get(x); if (!r) TEM.set(x, r = new RegExp('(^|[^\\d.\\w])0*' + String(x).replace(/^0/, '').replace('.', '\\.') + '0*(?![\\d.])')); return r.test(c); };
   const COISAS = /^(esqueleto|bodymesh|itemforma|itemicons|forma[\w-]*|sala[\w-]*|fachada\w*|mapa[\w-]*|nobre[\w-]*|ground3d|\w*mesh[\w-]*|tex3d[\w-]*)\.js$/, NEVE = /0\.235 - (G\.)?S\.temp/, UM = [0.235, 0.1775, 1.305], PAR = [[0.88, 0.092], [0.88, 0.095], [0.93, 0.09], [1.44, 0.3], [1.44, 0.325], [1.44, 0.29], [1.44, 0.255]];
   // (e o desenho de um móvel no build3d.js — F.box, F.cyl… —, cujos números são partes da caixa da peça: a porta de um armário a 0,235 da largura dele)
   for (const f of files) if (!COISAS.test(f)) src[f].forEach((l, k) => { if (l.length > 20000 || f === 'build3d.js' && /\bF\.(box|cyl|cone|ball|turn|quad)\(/.test(l)) return; const c = semC(l); if (UM.some(x => tem(c, x)) && !NEVE.test(c) || PAR.some(([x, y]) => tem(c, x) && tem(c, y))) fails.push(`os ossos e as medidas num lugar só: ${f}:${k + 1} tem um número que só um corpo tem — o ombro, a axila, o quadril — (leia o G.Esqueleto; se é outra coisa, diga na regra 907): ${l.trim().slice(0, 110)}`);
@@ -3859,6 +3865,20 @@ for (const f of ['art.js', 'render.js', 'retrato3d.js']) cada(f, (c, k) => { if 
   t.forEach((l, k) => { if (REDE.test(l)) fails.push(`a medida só empresta: medida.js:${k + 1} fala com fora (nada do que se mede sai da máquina; regra 567)`); if (/\bG\.S\.[\w.]+\s*(?:=(?!=)|\+=|-=|\+\+|--)/.test(l)) fails.push(`a medida só empresta: medida.js:${k + 1} escreve no mundo (a hora é do G.Passeio.hora; regra 567)`); });
   if (T && ((T.match(/\bcorre = null;/g) || []).length !== 1 || !/porAgora\(null\); if \(fica\) P\.hora\(a\.h\);/.test(d) || !/R3\(\)\.cala\(false\); Md\(\)\.acorda\(false\); Md\(\)\.liga\(a\.mede\); P\.larga\(\);/.test(d))) fails.push('a medida só empresta: o devolve() do js/medida.js não devolve tudo — a qualidade, a hora, a pintura, a carga, o medidor, o olho —, ou não é a única porta por onde a medida acaba (regra 567)'); }
 
+// 568. "a abertura é nossa, leve, e só mostra" (D-1079, L-2319b): cada povo do passeio tem na abertura a sua porta (index.html) e as suas duas fotografias, de dia e à noite, nos dois conjuntos (capa/larga,
+// capa/alta) — nada mais lá dentro —, cada conjunto debaixo do seu peso (3 MB no PC, 1,5 no celular); nada dela vem de outra casa nem se pede por outra porta que não a das figuras; ela nunca lê o mundo; a
+// nota do mundo guardado, que ela lê antes de o jogo chegar, é a que o js/save.js escreve; a visita (Main.visita) marca-se no main.js e só o save.js a desmarca ao salvar; e o som do lugar baixa-se só do quadro
+{ const raiz = path.join(dir, '..'), html = fs.existsSync(path.join(raiz, 'index.html')) ? fs.readFileSync(path.join(raiz, 'index.html'), 'utf8') : '', ab = (src['abertura.js'] || []).map(semC), povos = L => [...((/const ORDEM = \[([^\]]*)\]/.exec(L.join('\n')) || [])[1] || '').matchAll(/'(\w+)'/g)].map(m => m[1]), MB = 1048576;
+  const falta = (P, tem, peso) => { const F = []; for (const [c, teto] of [['larga', 3], ['alta', 1.5]]) { const Q = P.flatMap(p => [`${p}-dia.webp`, `${p}-noite.webp`]), T = tem(c); for (const q of Q) if (!T.includes(q)) F.push(`falta capa/${c}/${q} (arte/capa/)`); for (const t of T) if (!Q.includes(t)) F.push(`capa/${c}/${t} não é de povo nenhum do passeio`); const n = T.reduce((a, t) => a + peso(c, t), 0); if (n > teto * MB) F.push(`capa/${c} pesa ${(n / MB).toFixed(2)} MB, o teto é ${teto}`); } return F; };
+  const FORA = /https?:|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|\bimport\(/, MUNDO = /\bG\.S\b|\bG\.(?:W|R|rr|ri|pick|chance|Depot|Vg|Fac)\b|Math\.random/;
+  if (falta(['a'], () => ['a-dia.webp', 'b-dia.webp'], () => MB).length !== 5 || !FORA.test("f('https://x')") || !MUNDO.test('G.S.time') || povos(["const ORDEM = ['a', 'b'];"]).length !== 2) fails.push('a regra 568 não vê o que proíbe');
+  if (ab.length) { const P = povos(src['passeio.js'] || []), pasta = c => { const d = path.join(raiz, 'capa', c); return fs.existsSync(d) ? fs.readdirSync(d) : []; }; for (const m of falta(P, pasta, (c, t) => fs.statSync(path.join(raiz, 'capa', c, t)).size)) fails.push(`a abertura é nossa, leve, e só mostra: ${m} (regra 568)`);
+    const portas = [...html.matchAll(/class="ab-sala" data-povo="(\w+)" aria-label="Entrar /g)].map(m => m[1]), capa = (src['capa.js'] || []).join('\n'); if (portas.slice().sort().join() !== P.slice().sort().join()) fails.push(`a abertura é nossa, leve, e só mostra: as portas do index.html (${portas}) não são os povos do passeio (${P}; regra 568)`); for (const p of P) if (!new RegExp(`"${p}": \\{"dia":`).test(capa)) fails.push(`a abertura é nossa, leve, e só mostra: o js/capa.js não sabe do ${p} (arte/capa/corta.py; regra 568)`);
+    for (const m of html.matchAll(/(?:href|src)="([^"]*)"/g)) if (/^(?:https?:)?\/\//.test(m[1]) || (/^capa\//.test(m[1]) && !fs.existsSync(path.join(raiz, m[1])))) fails.push(`a abertura é nossa, leve, e só mostra: o index.html pede ${m[1]} (regra 568)`);
+    ab.forEach((l, k) => { if (FORA.test(l) || MUNDO.test(l)) fails.push(`a abertura é nossa, leve, e só mostra: abertura.js:${k + 1} ${FORA.test(l) ? 'fala com fora' : 'pergunta ao mundo'} (regra 568)`); });
+    const nota = (/const NOTA = '([^']+)'/.exec(ab.join('\n')) || [])[1], sv = (src['save.js'] || []).join('\n'), key = (/const KEY = '([^']+)'/.exec(sv) || [])[1]; if (!key || nota !== key + ':info' || !/INFO = KEY \+ ':info'/.test(sv)) fails.push(`a abertura é nossa, leve, e só mostra: ela lê a nota «${nota}», e o save.js escreve outra (regra 568)`);
+    for (const f of files) (src[f] || []).forEach((l, k) => { if (l.length > 6000) return; const c = semC(l); if ((/\bvisita = /.test(c) && /\b(?:M|G\.Main)\.visita = /.test(c) && !['main.js', 'save.js'].includes(f)) || (/\bAudio\.fundo\(/.test(c) && f !== 'main.js') || (/\b(?:M3|G\.Modes)\.direto\(/.test(c) && f !== 'passeio.js') || (/\b(?:Rd|G\.Ready)\.entra\(/.test(c) && f !== 'abertura.js')) fails.push(`a abertura é nossa, leve, e só mostra: ${f}:${k + 1} mexe na visita, no som do lugar ou na entrada pela fotografia (regra 568)`); }); } }
+
 // === a bolsa do corpo (planos/interiores-3.md, frente B; D-1160 a D-1169) ===
 // 650. "a moeda de cada povo vem de uma porta": o nome do dinheiro e a figura dele são do G.Moeda (js/moeda.js; os nomes, na fala dos povos, o act-falas.js) — nenhuma outra
 // tela desenha a sua moeda nem escreve o nome dela, e os jogos das mesas perguntam a ela
@@ -3900,7 +3920,7 @@ for (const f of ['art.js', 'render.js', 'retrato3d.js']) cada(f, (c, k) => { if 
 // 663. "o dinheiro se faz por uma porta": a coletoria (economy.js) e as mãos do corpo (act-servicos.js) fazem o dinheiro pelo G.Dinheiro.faz — nenhum outro arquivo diz «cunhagem», «pesagem» ou
 // «contagem» como causa de um movimento
 { for (const f of files) if (f !== 'dinheiro.js') (src[f] || []).forEach((l, k) => { if (/code: '(cunhagem|pesagem|contagem)'/.test(semC(l))) fails.push(`o dinheiro se faz por uma porta: ${f}:${k + 1} faz o dinheiro sem o G.Dinheiro.faz (regra 663)`); if (/Dinheiro\.prova\b/.test(semC(l))) fails.push(`o dinheiro se faz por uma porta: ${f}:${k + 1} usa a porta das provas (regra 663)`); });
-  for (const f of ['economy.js', 'act-servicos.js']) if (src[f] && !/G\.Dinheiro\.faz\(/.test(src[f].join('\n'))) fails.push(`o dinheiro se faz por uma porta: ${f} sem o G.Dinheiro.faz (regra 663)`); }
+  for (const f of ['economy.js', 'act-servicos.js']) if (src[f] && !/G\.Dinheiro\.faz\(/.test(inteiro(f))) fails.push(`o dinheiro se faz por uma porta: ${f} sem o G.Dinheiro.faz (regra 663)`); }
 // 664. "a prata tem jazida" (D-1170): o genDeposits e o load de um save de antes fazem as jazidas de prata, e a prata sai da mina e do veio da caverna — o último da lista, que os saves guardam pelo número
 { const e = (src['economy.js'] || []).join('\n'), c = (src['caves.js'] || []).join('\n'); if (e && (!/E\.genBronze\(S\);\n\s*E\.genSilver\(S\);/.test(e) || !/if \(!\(S\.oresV >= 3\)\) E\.genSilver\(S\)/.test(e) || !/E\.ORE_GOOD\.prata = 'prata'/.test(e))) fails.push('a prata tem jazida: o economy.js não a faz no mundo novo e no save de antes (regra 664)');
   if (c && !/id: 'prata', name: 'prata', col: '[^']+', good: 'prata', n: \d+ \}\];/.test(c)) fails.push('a prata tem jazida: o veio de prata não é o último da lista do caves.js (regra 664)');
@@ -3950,9 +3970,9 @@ for (const f of files) if (!/^(citygifts|dragon|devmode)\.js$/.test(f)) src[f].f
 // que o jogo conhece (In.USE_ST) tem quem o faça na tábua dos postos ou está entre os que sozinhos não dizem ninguém (In.POSTO_SEM) — um uso novo chega com o seu posto
 { const t = (src['int-postos.js'] || []).join('\n'), P = new Set(), U = new Set(), a = (t.match(/PAPEIS = \{([\s\S]*?)\n  \};/) || [])[1] || '', u = (t.match(/const USOS = \{([\s\S]*?)\n  \};/) || [])[1] || '';
   for (const x of a.matchAll(/(?:^|[\s,{])'?([\w-]+)'?: '/g)) P.add(x[1]); for (const x of u.matchAll(/(?:^|[\s,{])'?([\w-]+)'?: o\(/g)) U.add(x[1]); for (const x of ((t.match(/POSTO_SEM = new Set\(\[([^\]]*)\]/) || [])[1] || '').matchAll(/'([^']+)'/g)) U.add(x[1]);
-  for (const f of files) for (const x of (src[f] || []).join('\n').matchAll(/In\.posto(Papel|Uso)\('([\w-]+)'/g)) (x[1] === 'Papel' ? P : U).add(x[2]);
+  for (const f of files) for (const x of inteiro(f).matchAll(/In\.posto(Papel|Uso)\('([\w-]+)'/g)) (x[1] === 'Papel' ? P : U).add(x[2]);
   if (t && (P.size < 30 || U.size < 40)) fails.push(`todo papel tem as suas palavras: a regra só achou ${P.size} papéis e ${U.size} usos no int-postos.js (regra 493)`);
-  for (const f of files) if (/^(int-|act-)/.test(f) || /In\.posto(Rule|Uso|Peca)\(/.test((src[f] || []).join('\n'))) (src[f] || []).forEach((l, k) => { const c = semC(l); for (const x of c.matchAll(f === 'int-postos.js' ? /\bo\('([\w-]+)'/g : /\bpapel: '([\w-]{2,})'/g)) if (!P.has(x[1])) fails.push(`todo papel tem as suas palavras: ${f}:${k + 1} dá um posto a «${x[1]}», que o In.PAPEIS não conhece (regra 493)`); });
+  for (const f of files) if (/^(int-|act-)/.test(f) || /In\.posto(Rule|Uso|Peca)\(/.test(inteiro(f))) (src[f] || []).forEach((l, k) => { const c = semC(l); for (const x of c.matchAll(f === 'int-postos.js' ? /\bo\('([\w-]+)'/g : /\bpapel: '([\w-]{2,})'/g)) if (!P.has(x[1])) fails.push(`todo papel tem as suas palavras: ${f}:${k + 1} dá um posto a «${x[1]}», que o In.PAPEIS não conhece (regra 493)`); });
   const st = ((src['interiors.js'] || []).join('\n').match(/In\.USE_ST = \{([^}]*)\}/) || [])[1] || ''; for (const x of st.matchAll(/(?:^|[\s,])'?([\w-]+)'?: '/g)) if (t && !U.has(x[1])) fails.push(`todo papel tem as suas palavras: o uso «${x[1]}» (In.USE_ST) não diz quem o faz (USOS ou POSTO_SEM do int-postos.js; regra 493)`); }
 // 494. "a tábua dos postos primeiro": o int-postos.js carrega logo depois do interiors.js, antes de todo arquivo de planta — a regra de um tipo no arquivo dele (In.postoRule) chega
 // depois da de sempre e vale por cima dela —; um arquivo que o index.html carrega antes (um act-*.js) só registra num G.worldHooks.push, ou o In.postoRule ainda não existe e a página quebra
@@ -3975,7 +3995,7 @@ for (const f of files) if (!/^(citygifts|dragon|devmode)\.js$/.test(f)) src[f].f
 { const L = src['audio-src.js'] || []; const i0 = L.findIndex(l => /A\.scene = function/.test(l)); let n = 0; if (i0 >= 0) L.slice(i0).forEach((l, k) => { const c = semC(l); if (/A\.perto\(ear,/.test(c) && !/const ouve = /.test(c)) fails.push(`um som de dentro chega pelas portas: audio-src.js:${i0 + k + 1} ouve de perto sem passar pelo «ouve» (regra 600)`);
     if (/A\.hear\((ear|alto),/.test(c) && !/const deFora = /.test(c) && !/\bmeu \?|const daRua = /.test(c)) fails.push(`um som de dentro chega pelas portas: audio-src.js:${i0 + k + 1} ouve sem o «ouve» nem o «deFora» (regra 600)`); if (/\bouve\(/.test(c)) n++; }); if (n < 6) fails.push(`um som de dentro chega pelas portas: a cena só pergunta ${n} vez(es) ao «ouve» (regra 600)`); }
 // 601. "a porta das salas é pura": quem registra o que uma sala soa (G.Audio.salaDe) não sorteia, não move nada e não dá tarefa — diz fontes, cada uma com o seu dono
-{ for (const f of files) { const t = (src[f] || []).map(semC).join('\n'); for (const m of t.matchAll(/\bAudio\.salaDe\(\s*'[\w-]+'\s*,\s*(?:function|\(?\w*\)? =>)/g)) { const c = t.slice(m.index, m.index + 2400).split(/\n {0,2}\}\);/)[0]; if (/\bG\.(R|rr|ri|pick|chance|VR|vrr|vri|vpick)\(|Math\.random|\b(D|Depot)\.(move|make|use|swap)\(|setTask\(|Vg\.give\(|Possess\.apply\(/.test(c)) fails.push(`a porta das salas é pura: ${f} sorteia ou muda o mundo dentro do G.Audio.salaDe (regra 601)`); } } }
+{ for (const f of files) { const t = limpo(f); for (const m of t.matchAll(/\bAudio\.salaDe\(\s*'[\w-]+'\s*,\s*(?:function|\(?\w*\)? =>)/g)) { const c = t.slice(m.index, m.index + 2400).split(/\n {0,2}\}\);/)[0]; if (/\bG\.(R|rr|ri|pick|chance|VR|vrr|vri|vpick)\(|Math\.random|\b(D|Depot)\.(move|make|use|swap)\(|setTask\(|Vg\.give\(|Possess\.apply\(/.test(c)) fails.push(`a porta das salas é pura: ${f} sorteia ou muda o mundo dentro do G.Audio.salaDe (regra 601)`); } } }
 // 602. "uma folha, um som": o som de uma porta que gira é um só, do G.Audio.porta (onde a folha está, no eco da sala) ou da cena — nenhum outro arquivo toca 'door' / 'doorShut' à mão
 { for (const f of files) if (f !== 'audio.js') (src[f] || []).forEach((l, k) => { if (/Audio\.(play|at)\([^;]*'door(Shut)?'/.test(semC(l))) fails.push(`uma folha, um som: ${f}:${k + 1} toca a porta à mão (G.Audio.porta; regra 602)`); }); if (!(src['build3d.js'] || []).some(l => /Audio\.porta\(b, l\.f\.id/.test(l))) fails.push('uma folha, um som: a dobradiça do 3D não chama o G.Audio.porta (build3d.js; regra 602)'); }
 // 603. "nenhum leito se ouve voltar": o ruído de um som que dura é o comprido (longo, onze segundos com o fim fundido no começo) — o curto só nos sons de um instante, que se calam sozinhos (nz; o s.stop logo ali)
@@ -4022,13 +4042,23 @@ for (const f of files) if (!/^(citygifts|dragon|devmode)\.js$/.test(f)) src[f].f
 { for (const f of files) if (f !== 'interiors.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.volta\s*=\s*\{|\bvolta\s*[:=]\s*\{[^}]*\b(via|l1|l2|pat)\b|\.volta\.(via|l1|l2|pat|dt)\s*=[^=]/.test(c) || (/\.volta\.via\b/.test(c) && f !== 'build3d.js')) fails.push(`a escada que dá a volta tem um caminho só: ${f}:${k + 1} (In.viaOf; regra 932): ${l.trim().slice(0, 110)}`); }); }
 // 933. "a casa das provas é das provas": a família prova-casa (qa/casa-prova.js) nunca entra no jogo — nenhum arquivo do jogo a conhece
 for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(l)) fails.push(`a casa das provas é das provas: ${f}:${k + 1} (regra 933)`); });
+// 934. "as janelas do cômodo do quadro são do quadro" (D-1499, L-2904c): a receita que compõe a sala pelo P.quadro pede as janelas dela ao P.janelas, com a casca — abertas ao acaso, a peça e a parede do
+// povo ficavam diante de um buraco claro, igual em todos os povos —; e só o int-quadro.js diz que uma casa tem quadro (o umAnel, que o caminhar e os lugares do corpo leem: L-2904b, L-2904j)
+{ for (const f of files) if (f !== 'int-quadro.js') { const t = (src[f] || []).map(semC).join('\n'); if (/\bP\.quadro\(/.test(t) && !/\bP\.janelas\(/.test(t)) fails.push(`as janelas do cômodo do quadro são do quadro: ${f} compõe pelo P.quadro e não pede as janelas ao P.janelas (regra 934)`);
+  if (/\bumAnel\s*=[^=]/.test(t)) fails.push(`as janelas do cômodo do quadro são do quadro: ${f} escreve o umAnel, que é do P.quadro (regra 934)`); } }
+// 935. "a luz da casa não se pendura atrás de quem entra" (L-2904i): onde fica a luz única de uma casa — o ocote na parede, a lâmpada no seu suporte — é o umaLuz do dentro3d.js que diz
+{ const L = (src['dentro3d.js'] || []).map(semC), i = L.findIndex(l => /^\s*function umaLuz\(/.test(l)), fim = i < 0 ? -1 : L.findIndex((l, k) => k > i && /^ {2}\}\s*$/.test(l)); if (i < 0) fails.push('a luz da casa não se pendura atrás de quem entra: o dentro3d.js não tem mais o umaLuz (regra 935)');
+  L.forEach((l, k) => { if (/\b(wallSpots|ringSpots)\(ctx, \w+, 1,/.test(l) && !(k > i && k < fim)) fails.push(`a luz da casa não se pendura atrás de quem entra: dentro3d.js:${k + 1} escolhe o lugar de uma luz só fora do umaLuz (regra 935)`); }); }
+// 936. "o que cresce num prédio cede com ele" (L-2904t): as plantas de um prédio — a relva do telhado, os vasos do terraço, o que cresce no campo — desenham-se no material que lê o
+// corte da cidade (B3.plantMat); no da relva do mundo, ficavam no ar diante do olho da porta quando a parede cedia
+if (!/addMesh\(grp, bg\.plants, MAT\.plantB,/.test((src['realm3d.js'] || []).map(semC).join('\n')) || !/B3\.plantMat = M => \{[\s\S]{0,900}CUTFRAG\.replace/.test((src['build3d.js'] || []).join('\n'))) fails.push('o que cresce num prédio cede com ele: as plantas de um prédio fora do material que lê o corte (B3.plantMat, MAT.plantB; regra 936)');
 
 // === as casas do povo: o que a casa sabe (planos/interiores-3-onda-b.md, a frente B1; D-1500 a D-1509) ===
 // 940. "o que uma casa sabe de si tem uma mão só" (D-1500, D-1503): b.nasceu, b.riscos e b.lote só o act-casa.js escreve; a memória das mudanças de uma pessoa (v.moves) só o K.moved — uma linha dele, com o código
 // ao lado da frase —; o que se gastou por último numa casa (h.uso) só a linha do consumo do economy.js, ao lado do livro. E o load não os decide: o act-casa.js não tem gancho do save (o save.js só lhe pede que deixe cair um registro estragado, K.limpa)
-{ const CAMPO = /(?<!\bL)\.(nasceu|riscos|lote)\s*(?:=(?!=)|\[[^\]]+\]\s*=(?!=)|\.\w+\s*=(?!=))|\bdelete\s+[\w.]+\.(nasceu|riscos|lote)\b/, MOVE = /\.moves\s*(?:=(?!=)|\.(?:push|shift|splice|unshift|pop)\b)|\.moves \|\| \(|\.moves = \[\]/, USO = /(?<!\b(?:L|N|SD))\.uso\s*(?:=(?![=>])|\[[^\]]+\]\s*=(?!=)|\|\| \()/;
+{ const CAMPO = /(?<!\b(?:L|wk))\.(nasceu|riscos|lote)\s*(?:=(?!=)|\[[^\]]+\]\s*=(?!=)|\.\w+\s*=(?!=))|\bdelete\s+[\w.]+\.(nasceu|riscos|lote)\b/, MOVE = /\.moves\s*(?:=(?!=)|\.(?:push|shift|splice|unshift|pop)\b)|\.moves \|\| \(|\.moves = \[\]/, USO = /(?<!\b(?:L|N|SD))\.uso\s*(?:=(?![=>])|\[[^\]]+\]\s*=(?!=)|\|\| \()/;
   const moves = [], usos = []; for (const f of files) (src[f] || []).forEach((l, k) => { const c = semC(l);
-    if (!/^(act-casa|mapa)\.js$/.test(f) && CAMPO.test(c)) // (the map's features have a day they were born of their own)
+    if (!/^(act-casa|mapa)\.js$/.test(f) && CAMPO.test(c)) // (the map's features have a day they were born of their own; the plan's walk, wk, its cells in the lot's frame)
       fails.push(`o que uma casa sabe de si tem uma mão só: ${f}:${k + 1} escreve b.nasceu, b.riscos ou b.lote (só o act-casa.js; regra 940): ${l.trim().slice(0, 110)}`);
     if (MOVE.test(c) && !/\bFG\.moves\b/.test(c)) moves.push([f, k, c]); if (USO.test(c)) usos.push([f, k, c]); });
   if (moves.length !== 1 || moves[0][0] !== 'act-casa.js' || !/\.push\(\[S\.day, frase, c\]\)/.test(moves[0][2])) fails.push(`uma mudança tem uma porta só (K.moved, act-casa.js; regra 940): o v.moves é escrito em ${moves.map(q => q[0] + ':' + (q[1] + 1)).join(', ') || 'lugar nenhum'}`);
@@ -4059,7 +4089,7 @@ for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(
 // cofatores do osso — nunca a normal da cabeça modelada nem a matriz crua, que a entorta onde o osso encolhe
 { const b = (src['body3d.js'] || []).join('\n'); if (b && (!/b3skin\(b3Q, b3nor\(normal\), b3P, b3N\)/.test(b) || !/N = vec3\(dot\(cross\(r1\.xyz, r2\.xyz\), n\)/.test(b) || !/hdr\.push\(off, first, cnt, st\)/.test(b))) fails.push('a normal vira com a forma e com o osso: o body3d.js acende a cabeça modelada em vez da de cada um (regra 863)'); }
 // 864. "a sombra assada entra presa dos dois lados" (L-2881): num triângulo visto de perfil o sombreador lê-a de fora dele, dez vezes um — sem teto, um ponto branco solto na roupa escura e no pelo
-for (const f of ['body3d.js', 'fauna3d.js']) { const t = (src[f] || []).join('\n'); if (t && /\bvAO\b/.test(t.replace(/varying float vAO;|vAO = aAO;|clamp\(vAO, [^;]*?, 1\.0\)/g, ''))) fails.push(`a sombra assada entra presa dos dois lados: o ${f} usa o vAO sem teto (regra 864)`); }
+for (const f of ['body3d.js', 'fauna3d.js']) { const t = inteiro(f); if (t && /\bvAO\b/.test(t.replace(/varying float vAO;|vAO = aAO;|clamp\(vAO, [^;]*?, 1\.0\)/g, ''))) fails.push(`a sombra assada entra presa dos dois lados: o ${f} usa o vAO sem teto (regra 864)`); }
 // 865. "a pele é a cor dos genes" (L-2813): nenhuma tinta multiplica a pele antes da luz, a não ser o sangue que aparece numa pele clara (L-2833: até 10 % do azul); o que a luz faz dela mora no G.Body3D.pele, que só o body3d.js escreve — e o pelo, no G.Fauna3D.pelo (L-2872)
 { const b = (src['body3d.js'] || []).join('\n'); if (b && !/vec3 skin = b3T\(4\)\.rgb; skin = b3hum\(skin\); skin \*= mix\(vec3\(1\.02, 0\.99, 1\.0\), vec3\(1\.03, 0\.965, 0\.9\), smoothstep\(0\.3, 0\.7,/.test(b)) fails.push('a pele é a cor dos genes: o body3d.js pinta a pele antes da luz (regra 865)');
   for (const f of files) if (!['body3d.js', 'fauna3d.js'].includes(f)) (src[f] || []).forEach((l, k) => { if (/\b(B3|Body3D)\.pele\b|\b(F3|Fauna3D)\.pelo\b/.test(semC(l))) fails.push(`a pele é a cor dos genes: ${f}:${k + 1} mexe na luz da pele ou do pelo (regra 865)`); }); }

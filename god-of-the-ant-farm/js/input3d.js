@@ -204,6 +204,8 @@
   // (a finger anywhere — a button of the menu, «Encarnar» — says already that the game is held in the hands: until the picture itself was
   // touched, the body's screen on the phone spoke of keys and had no buttons, L-2316)
   if (window.addEventListener) for (const n of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(n, e => { tocou = e.timeStamp; if (n === 'touchstart') mao('touch'); }, { capture: true, passive: true });
+  // (their stick and their buttons, at once: the first touch on the picture; or the one that opened a throne's door, perhaps before the game was up to feel it — js/abertura.js, D-1079)
+  In.dedos = () => { mao('touch'); G.IncUI && G.IncUI.touchOn(); };
   In.init = function (cv) {
     if (canvas) return; canvas = cv;
     cv.addEventListener('mousedown', e => {
@@ -241,7 +243,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) In.release(); });
     // fingers: the left part is the stick, the right part turns the camera
     cv.addEventListener('touchstart', e => {
-      if (!live()) return; e.preventDefault(); mao('touch'); G.IncUI && G.IncUI.touchOn();
+      if (!live()) return; e.preventDefault(); In.dedos();
       for (const t of e.changedTouches) {
         if (t.clientX < window.innerWidth * 0.45 && !stick) stick = { id: t.identifier, ox: t.clientX, oy: t.clientY, x: 0, y: 0, m: 0, on: true, run: false };
         else if (!look) look = { id: t.identifier, x: t.clientX, y: t.clientY };

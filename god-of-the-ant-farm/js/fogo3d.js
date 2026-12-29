@@ -80,9 +80,36 @@
       float d = smoothstep(0.0, 0.10 + 0.16 * v, g) * (1.0 - 0.55 * smoothstep(0.2, 0.7, g)) * (1.0 - smoothstep(0.88, 1.04, r));
       return vec3(d, clamp(g * 1.7 + 0.06, 0.0, 1.0), g);
     }`;
-  const FRAG = `precision highp sampler3D; uniform sampler3D uN; uniform float uT; uniform float uK; uniform vec3 uFogC; uniform float uPassos;
+  // (over a finished picture — the Média: no post-processing — the card sums a light in the screen's own scale, where two half-lights make white: the same fire came out
+  // yellow beside the Alta's, and a small glow a disc with an edge — L-2319k. There, where uDireto says so, a glow — it hides nothing — is given as what it adds to a
+  // picture of that much brightness (meio), and the card lays it on as a screen — blendDst: one less the colour —, never past white: TELA, after the curve, in fx3d.js)
+  Fg.TELA = `
+      if (uDireto > 0.5) { const float meio = 0.25; gl_FragColor.rgb = max(sqrt(gl_FragColor.rgb * gl_FragColor.rgb + meio * meio * (1.0 - gl_FragColor.a)) - meio, 0.0) / (1.0 - meio); }
+`;
+  // (a flame hides some of what is behind it: laid on as a screen it let the green of a pale floor through, and stood there yellow. It is worked out through the curve as
+  // the Alta would see it, before a pale wall and before none, and given as the one light and the one veil that make both: the red and the green to the point, the blue
+  // near. CORPO before the main, FIM in place of the curve; the tongues and the wicks of fx3d.js too)
+  Fg.CORPO = `
+#if defined( TONE_MAPPING )
+    vec3 curva(vec3 l) { return linearToOutputTexel(vec4(gxGrade(gxTone(l * toneMappingExposure)), 1.0)).rgb; }
+    vec4 naTela(vec4 luz, vec3 so) {
+      vec3 P = vec3(0.64, 0.43, 0.26) / toneMappingExposure, d = curva(P), r = curva(luz.rgb + P * (1.0 - luz.a)); float k = clamp((r.g - so.g) / d.g, 0.0, 1.0);
+      return vec4(so.rg, max(mix(so.b, r.b - d.b * k, 0.75), 0.0), 1.0 - k);
+    }
+#endif
+`;
+  Fg.FIM = `
+      vec4 luz = gl_FragColor;
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+#if defined( TONE_MAPPING )
+      if (uDireto > 0.5) gl_FragColor = naTela(luz, gl_FragColor.rgb);
+#endif
+`;
+  const FRAG = `precision highp sampler3D; uniform float uDireto; uniform sampler3D uN; uniform float uT; uniform float uK; uniform vec3 uFogC; uniform float uPassos;
     varying vec3 vP; flat varying vec3 vC; flat varying vec4 vA; flat varying vec4 vS; varying float vFog;
     ${FOGO}
+    ${Fg.CORPO}
     void main() {
       vec3 M = vec3(vA.x, vA.z * 0.5, vA.y) * 1.3; vec3 c0 = vec3(0.0, M.y, 0.0); vec3 rd = normalize(vP - vC);
       // (in through one face, out through another; with the eye inside the box, from the eye)
@@ -105,8 +132,7 @@
       float A = 1.0 - T; if (A < 0.004) discard;
       L = mix(L * uK, uFogC * A, vFog * 0.6);
       gl_FragColor = vec4(L, A * 0.62); // (it adds its light, and hides some of what is behind it: seen by day, glowing by night)
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
+      ${Fg.FIM}
     }`;
   Fg.GLSL = { VERT, FRAG };
   function monta() {
@@ -119,7 +145,7 @@
   // ------------------------------ the doors ------------------------------
   // (pu: the shared uniforms of fx3d.js — the fog's, the grade's)
   Fg.init = function (three, realm, pu) { THREE = three; R3 = realm; M = new THREE.Matrix4(); malha = null; quer = false; Fg.n = 0;
-    U = { uN: { value: null }, uT: R3.U.time, uK: { value: 1 }, uPassos: { value: 24 }, uFogN: pu.uFogN, uFogF: pu.uFogF, uFogC: pu.uFogC, gxGr: pu.gxGr, gxTn: pu.gxTn }; };
+    U = { uN: { value: null }, uT: R3.U.time, uK: { value: 1 }, uPassos: { value: 24 }, uFogN: pu.uFogN, uFogF: pu.uFogF, uFogC: pu.uFogC, uDireto: pu.uDireto || { value: 0 }, gxGr: pu.gxGr, gxTn: pu.gxTn }; };
   // (how many steps the eye takes through a fire, by the quality: none on the lightest)
   Fg.PASSOS = [0, 14, 28, 42];
   Fg.nivel = q => (!q || !q.lights ? 0 : q.lights >= 4 ? 3 : q.lights >= 3 ? 2 : 1);

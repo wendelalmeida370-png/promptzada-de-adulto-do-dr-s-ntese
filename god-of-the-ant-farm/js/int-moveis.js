@@ -225,7 +225,7 @@
   const beira = it => [{ use: 'cozinhar', a: 0, n: it.d / 2 + 0.4 }, { use: 'aquecer', a: 0.66, n: it.d / 2 + 0.4 }, { use: 'aquecer', a: -0.66, n: it.d / 2 + 0.4 }];
   // (side by side on a low seat along its front, one every step of it)
   const sentados = (use, passo) => it => { const k = Math.max(1, Math.floor(it.w / passo + 1e-6)); const out = []; for (let q = 0; q < k; q++) { const a = -it.w / 2 + it.w * (q + 0.5) / k; out.push({ use, a, n: 0, on: 1 }, { use: 'acesso', a, n: it.d / 2 + 0.35 }); } return out; };
-  const nada = () => [];
+  const nada = () => [], reza = it => [{ use: 'rezar', a: 0, n: it.d / 2 + Math.max(0.45, (it.frente || 0) + 0.4) }];
   In.addItems({
     // ---- the fire of each people (the front of a fire is where one cooks) ----
     'lareira-redonda': { name: 'Lareira redonda', w: 0.7, d: 0.7, h: 0.27, solid: 1, fire: 1, free: 1, chao: 1, spots: roda },
@@ -257,8 +257,9 @@
     tronco: { name: 'Tronco pintado', w: 0.18, d: 0.18, h: 2.4, solid: 1, free: 1, spots: nada },
     // ---- on a wall, taking no floor: the plan keeps the wall for them (mount 'parede') ----
     'parede-oficio': { name: 'Parede do ofício', w: 1.1, d: 0.08, h: 1.0, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: nada },
-    'quadro-larario': { name: 'Larário pintado', w: 1.1, d: 0.12, h: 1.0, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: nada },
-    edicula: { name: 'Edícula', w: 1.1, d: 0.19, h: 1.1, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: nada },
+    // (the house's spirits: one prays before them — before what stands under them, the stove, the brazier: frente, how deep that is —; where the body does not stand there, nobody: P.quadro)
+    'quadro-larario': { name: 'Larário pintado', w: 1.1, d: 0.12, h: 1.0, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: reza },
+    edicula: { name: 'Edícula', w: 1.1, d: 0.19, h: 1.1, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: reza },
     'regua-tacas': { name: 'Régua das taças', w: 1.4, d: 0.07, h: 0.3, y: 1.45, solid: 1, wall: 1, mount: 'parede', spots: nada },
     'nicho-bustos': { name: 'Nicho dos que foram', w: 1.25, d: 0.08, h: 0.8, y: 1.0, solid: 1, wall: 1, mount: 'parede', spots: nada },
     'parede-maos': { name: 'As mãos da casa', w: 1.8, d: 0.07, h: 1.3, y: 0.6, solid: 1, wall: 1, mount: 'parede', spots: nada },

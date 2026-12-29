@@ -127,7 +127,9 @@
     const now = Date.now(); if (!silent || !(now - (Sv.failT || 0) < 600000)) { Sv.failT = now; G.UI && G.UI.notice(silent ? 'O salvamento automático falhou (armazenamento do navegador cheio?). O último mundo salvo é mais antigo.' : 'Não foi possível salvar (armazenamento cheio?).', 'skull'); }
   }
   Sv.save = function (silent) {
-    if (!G.S) return false;
+    // (a world only visited — a throne of the opening, D-1079 — is not written over the one left yesterday by itself: the exhibition took its place at the
+    // first touch, L-2319b. Asked for, it is saved, and is the player's world from then on)
+    if (!G.S || (silent && G.Main && G.Main.visita)) return false; if (G.Main) G.Main.visita = false;
     let str; try { str = Sv.serialize(); } catch (e) { failed(e, silent); return false; }
     const zip = str.length >= BIG && canZip();
     const info = JSON.stringify({ day: G.S.day, pop: G.S.villagers.size, era: G.S.era, when: Date.now(), zip: zip ? 1 : 0 });

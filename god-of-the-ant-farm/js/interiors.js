@@ -682,7 +682,9 @@
       const au = -fv, av = fu; // (across: the right hand of one facing the item from its front)
       return (D.spots ? D.spots({ w: it.w, d: it.d, h: it.h, hand: it.hand, casa: it.casa }).concat(flat(it) ? onFlat(it) : []) : []).map((s, q) => ({ q, use: s.use, on: s.on ? 1 : 0, u: cu + fu * s.n + au * s.a, v: cv + fv * s.n + av * s.a, f: s.on ? (s.along === 'a' ? (s.back ? [-au, -av] : [au, av]) : s.back ? [-fu, -fv] : [fu, fv]) : Math.abs(s.a) > Math.abs(s.n) ? [-au * Math.sign(s.a), -av * Math.sign(s.a)] : [-fu * Math.sign(s.n || 1), -fv * Math.sign(s.n || 1)] }));
     },
-    spotsOf(it) { const all = this.spotsAll(it); return it.drop && it.drop.length ? all.filter(sp => !it.drop.includes(sp.q)) : all; },
+    spotsOf(it) { const all = this.umAnel ? this._lugaresDe(it) : this.spotsAll(it); return it.drop && it.drop.length ? all.filter(sp => !it.drop.includes(sp.q)) : all; },
+    // (in a house with a picture — P.quadro — they are kept while the piece stands where it stood: every piece laid asks them of all the others)
+    _lugaresDe(it) { const M = this._lug || (this._lug = new WeakMap()), [a, b, c, d] = it.r, m = M.get(it); if (m && m.a === a && m.b === b && m.c === c && m.d === d && m.f === it.face && m.n === it.noite && m.e === it.mole) return m.L; const L = this.spotsAll(it); M.set(it, { a, b, c, d, f: it.face, n: it.noite, e: it.mole, L }); return L; },
     // what stands on a storey, for the placing of one piece (taken once per piece: the pieces, the places one stands to use
     // them, the ways the doors and the stairs keep, the windows)
     floorOf(lv) {
@@ -764,8 +766,8 @@
     // of that room alone are judged)
     bodyFits(lv, it, steal) {
       const wk = this._walk; if (!wk || wk.lv !== lv || wk.ver !== this._ver) return true;
-      const s = this.rec.s, L = this.L; const m = turnOf(s, L);
-      const pp = { grid: { cs: CS, n: wk.n, lv: { [lv]: turn(wk.g, m) } }, reach: { [lv]: turn(wk.seen, m) }, levels: this.levels };
+      const s = this.rec.s, L = this.L; const [g, seen] = viraDe(wk, s, L);
+      const pp = { grid: { cs: CS, n: wk.n, lv: { [lv]: g } }, reach: { [lv]: seen }, levels: this.levels, side: s, quadro: this.umAnel ? { espelho: this.umAnel === 2 ? 1 : 0 } : undefined };
       for (const o of this.items) {
         if (o.lv !== lv) continue; const sps = this.spotsOf(o);
         // (the ones by it — and the ones it took a place from, wherever their other places are: the hearth's far end)
@@ -774,6 +776,16 @@
         if (fitItem(pp, { lv, kind: o.kind, niche: o.niche, noite: o.noite, mole: o.mole, r: rectLoc(s, L, o.r).map(r2), parts: o.parts ? o.parts.map(q => rectLoc(s, L, q).map(r2)) : null, spots })) return false;
       }
       return true;
+    },
+    // (and the foot of a flight, st: whether the body takes it from there, by the very test the plan made is given (fitLanding), on the same cells. The walk asks
+    // only that the feet come near it: six tenths of a metre between the first step and the street's wall passed here, and at the end the whole house
+    // was refused for them. P.quadro asks it — L-2904w)
+    footFits(lv, st) {
+      const wk = this._walk; if (!wk || wk.lv !== lv || wk.ver !== this._ver) return true;
+      const s = this.rec.s, L = this.L, [g, seen] = viraDe(wk, s, L), R = r => rectLoc(s, L, r).map(r2);
+      const lot = q => ({ kind: q.kind, lv0: q.lv0, lv1: q.lv1, r: R(q.r), dir: dirLoc(s, q.dir[0], q.dir[1]), w: r2(q.w), volta: q.volta ? { l1: R(q.volta.l1) } : undefined });
+      const pp = { grid: { cs: CS, n: wk.n, lv: { [lv]: g } }, reach: { [lv]: seen }, levels: this.levels, shell: this.shell, entryLv: this.entryLv, type: this.rec.t, stairs: this.stairs.map(lot) };
+      return !!fitLanding(pp, lot(st), lv, toLoc(s, L, st.foot[0], st.foot[1]).map(r2), -1);
     },
     // (a piece hung over the floor — a shelf on pegs, baskets from the beams — over a flight that comes up to its storey or goes
     // up from it: never in the head of whoever climbs, the body's height over the highest step under it; the baskets of the
@@ -813,7 +825,13 @@
         if (st.lv0 === lv) { if (lv < e0 && st.lv1 > lv) ins.push(st.foot); else { const f = st.foot.slice(); f.st = st; ends.push(f); } }
       }
       const entry = lv === (this.entryLv || 0) && this.entrance;
-      if (entry) { const e = this.entrance; const ex = Math.floor(e.u / CS), ez = Math.floor(e.v / CS); for (let dz = -5; dz <= 5; dz++) for (let dx = -5; dx <= 5; dx++) if (Math.hypot(dx, dz) * CS <= 1.25) push(ex + dx, ez + dz); }
+      // (the street's: every cell within 1.25 m of the door — or, in a house with a picture (this.umAnel: P.quadro), only the nearest ring of
+      // them, a cell and a half deep, which is where the walk of the plan made starts from: startAt, L-816. With the two in disagreement a
+      // recipe could shut its own door in a corner and learn it only at the end, the plan refused: L-2904b. In the recipes of before the ring
+      // would change seven plans in 486 that stand in people's worlds: theirs stays as it was)
+      if (entry) { const e = this.entrance, ex = Math.floor(e.u / CS), ez = Math.floor(e.v / CS), A = []; let nd = Infinity;
+        for (let dz = -5; dz <= 5; dz++) for (let dx = -5; dx <= 5; dx++) { const x = ex + dx, z = ez + dz, d = Math.hypot(dx, dz) * CS; if (d > 1.25) continue; if (!this.umAnel) { push(x, z); continue; } if (x >= 0 && z >= 0 && x < n && z < n && pass(x, z) && floorStep(H, z * n + x)) { A.push([x, z, d]); nd = Math.min(nd, d); } }
+        for (const [x, z, d] of A) if (d <= nd + CS * 1.5) push(x, z); }
       else for (const p of ins) { const cx = Math.floor(p[0] / CS), cz = Math.floor(p[1] / CS); for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) push(cx + dx, cz + dz); }
       if (!q.length) { if (out && !entry && ins.length) out.top = 1; return !entry && !ins.length && !ends.length; }
       for (let k = 0; k < q.length; k += 2) { const x = q[k], z = q[k + 1], k0 = z * n + x; push(x + 1, z, k0); push(x - 1, z, k0); push(x, z + 1, k0); push(x, z - 1, k0); }
@@ -1532,8 +1550,9 @@
     if (so.entrance) plan.entrance = so.entrance;
     // (a composed house, D-1493: whose picture it is, how it goes up, whether in a mirror; its hero, its sign, its people's wall and every
     // piece by its name in the picture — postos: the numbers of the pieces —, the side its street door's leaf hangs on — folha —, what of its
-    // recipe the room did not hold — falta: the names —, and the corner its mats are rolled up in)
-    if (P.quadroFeito) { const q = P.quadroFeito, k = it => (it && P.items.includes(it) ? P.b.id + ':' + it.k : null); plan.quadro = { povo: q.povo, subida: q.subida, nivel: q.nivel, espelho: q.espelho, room: q.room, lv: q.lv, heroi: k(q.postos.heroi), sinal: k(q.sinal), parede: k(q.parede), postos: Object.fromEntries(Object.entries(q.postos).map(([n, it]) => [n, k(it)])), folha: q.folha, falta: q.falta, rolos: q.rolos ? { r: R(q.rolos.r), face: dirLoc(s, q.rolos.face[0], q.rolos.face[1]) } : null }; }
+    // recipe the room did not hold — falta: the names —, the corner its mats are rolled up in, and what of the day the mats of the night lie over —
+    // cobre: the mat one eats at, whose dishes nobody sleeps on —)
+    if (P.quadroFeito) { const q = P.quadroFeito, k = it => (it && P.items.includes(it) ? P.b.id + ':' + it.k : null); plan.quadro = { povo: q.povo, subida: q.subida, nivel: q.nivel, espelho: q.espelho, room: q.room, lv: q.lv, heroi: k(q.postos.heroi), sinal: k(q.sinal), parede: k(q.parede), postos: Object.fromEntries(Object.entries(q.postos).map(([n, it]) => [n, k(it)])), folha: q.folha, falta: q.falta, rolos: q.rolos ? { r: R(q.rolos.r), face: dirLoc(s, q.rolos.face[0], q.rolos.face[1]) } : null, cobre: P.items.filter(m => m.mole && P.items.some(n => n.noite && n.lv === m.lv && ov(n.r, m.r))).map(k) }; }
     plan.entryLv = so.entryLv;
     plan.cap = { places: P.places(), jobs: plan.items.filter(i => i.job).length, store: plan.items.reduce((n, i) => n + (i.store && i.store.dep === 'povo' ? i.store.cap : 0), 0), seats: plan.items.filter(i => i.spots.some(q => q.use === 'sentar' || q.use === 'comer')).length };
     plan.head = P.headAt ? P.headAt : null; void plan.head; delete plan.head;
@@ -1802,6 +1821,7 @@
     turns.set(key, m); return m;
   }
   const turn = (g, m) => { const o = new Uint8Array(m.length); for (let k = 0; k < m.length; k++) o[k] = g[m[k]]; return o; };
+  const viraDe = (wk, s, L) => { if (!wk.lote) { const m = turnOf(s, L); wk.lote = [turn(wk.g, m), turn(wk.seen, m)]; } return wk.lote; }; // (a walk's cells and what it reached, in the lot's own frame: turned once a walk — P.bodyFits, P.footFits)
   function gridOf(plan, P, keep) {
     const L = plan.lot.w; const n = Math.round(L / CS); const m = turnOf(plan.side, L);
     plan.grid = { cs: CS, n, lv: {} };
@@ -2089,16 +2109,18 @@
   // it and back onto its last steps, and across it — within its width, or a side step off it: where the floor beyond a
   // flight's top is shallower than the body, one steps off it sideways —; the nearest first, where the rim stands (landsRim)
   // and the door reaches)
+  const VOLTA = {}, emVolta = half => { // (the points round such an end, the nearest first: the same for every flight so wide, made once)
+    if (VOLTA[half]) return VOLTA[half]; const cands = [];
+    for (let t = -0.35; t <= BODY.fit + 1e-9; t += 0.05) for (let l = -half; l <= half + 1e-9; l += 0.05) cands.push([Math.hypot(t, l), t, l]);
+    return (VOLTA[half] = cands.sort((A, B2) => A[0] - B2[0] || A[1] - B2[1] || A[2] - B2[2]));
+  };
   function fitLanding(plan, s, lv, p0, out) {
     const F = out > 0 ? In.topoDe(s) : In.peDe(s); const [du, dv] = F.dir; const cu = -dv, cv = du; const half = (s.w || 0.8) / 2 + BODY.r + 0.15;
     const ok = (x, z) => landsRim(plan, lv, x, z) && reachedNear(plan, plan.reach || {}, lv, [x, z], 0.3);
     // (the foot only where the body takes the flight from: before its first step, from a rim off it to 0.7 m, across its width)
     const r = F.r, e0 = du ? (du > 0 ? r[0] : r[2]) : (dv > 0 ? r[1] : r[3]), mid = du ? (r[1] + r[3]) / 2 : (r[0] + r[2]) / 2, hw = (s.w || 0.8) / 2 + 0.05;
     const win = (x, z) => { if (out > 0) return true; const e = du ? (du > 0 ? e0 - x : x - e0) : (dv > 0 ? e0 - z : z - e0); return e >= BODY.r - 1e-9 && e < 0.7 && Math.abs(du ? z - mid : x - mid) <= hw + 1e-9; };
-    const cands = [];
-    for (let t = -0.35; t <= BODY.fit + 1e-9; t += 0.05) for (let l = -half; l <= half + 1e-9; l += 0.05) cands.push([Math.hypot(t, l), t, l]);
-    cands.sort((A, B2) => A[0] - B2[0] || A[1] - B2[1] || A[2] - B2[2]);
-    for (const [, t, l] of cands) { const x = r2(p0[0] + out * du * t + cu * l), z = r2(p0[1] + out * dv * t + cv * l); if (win(x, z) && ok(x, z)) return [x, z]; } // (the point as the plan keeps it: to the centimetre)
+    for (const [, t, l] of emVolta(half)) { const x = r2(p0[0] + out * du * t + cu * l), z = r2(p0[1] + out * dv * t + cv * l); if (win(x, z) && ok(x, z)) return [x, z]; } // (the point as the plan keeps it: to the centimetre)
     // (a foot whose place is narrower than those steps: every 2 cm along it and 5 cm across it, from its middle)
     if (out < 0) { const fc = [];
       for (let k = 0; BODY.r + k * 0.02 < 0.7 - 1e-9; k++) for (let q = -Math.floor(hw / 0.05); q * 0.05 <= hw + 1e-9; q++) { const e = BODY.r + k * 0.02, l = q * 0.05; const x = du ? e0 - du * e : mid + l, z = du ? mid + l : e0 - dv * e; fc.push([Math.hypot(x - p0[0], z - p0[1]), x, z]); }
@@ -2403,9 +2425,9 @@
   // tavern#258 behind its counter, 0.63 m between the counter and a table — L-430)
   // (the test of one storey, its lookups made once — the same answer as standsAt(…, BODY.r) and reachedNear(…, 0.3, walled) — for the
   // 312 points of a place's rings: made point by point, they were a third of the dearest attempt of qa/plantas.js)
-  const rimOn = (p, lv) => {
+  const rimOn = (p, lv, raio) => { // (raio: another rim than the body's — the feet's)
     const g = p.grid && p.grid.lv[lv], s = (p.reach || {})[lv]; if (!g || !s) return () => false;
-    const n = p.grid.n, cr = crawl(p, lv), R = BODY.r, K = Math.ceil(0.3 / CS);
+    const n = p.grid.n, cr = crawl(p, lv), R = raio || BODY.r, K = Math.ceil(0.3 / CS);
     const open = (x, z) => { const cx = Math.floor(x / CS), cz = Math.floor(z / CS); return cx >= 0 && cz >= 0 && cx < n && cz < n && openCode(g[cz * n + cx], cr); };
     return (u, v) => {
       for (let i = 0; i < RIM9.length; i++) if (!open(u + RIM9[i][0] * R, v + RIM9[i][1] * R)) return false;
@@ -2421,15 +2443,26 @@
   // the dais, two metres off the throne: no way onto it. All of them where none is that near)
   const ONTO = 1.2;
   const ontoOf = it => { const off = sp => Math.hypot(Math.max(it.r[0] - sp.x, 0, sp.x - it.r[2]), Math.max(it.r[1] - sp.z, 0, sp.z - it.r[3])); const L = it.spots.filter(sp => !sp.on); const N = it.r ? L.filter(sp => off(sp) <= ONTO) : L; return N.length ? N : L; };
+  // (the points round a place that fitStand tries, ring by ring: one list for all places, made once — they were a cosine and a sine each, 312 a place —, and one more
+  // for each side and hand of the houses with a picture)
+  const VOLTAS = {}, voltasDe = (Q, lado) => {
+    const de = Q ? lado + (Q.espelho ? 1 : 0) : ''; if (VOLTAS[de]) return VOLTAS[de]; const L = [];
+    // (in a house with a picture, D-1493, the points round it are as many to each quarter of the turn, and gone through from the same side of the door whatever street it
+    // gives on, in its mirror from the other: with 13 or 19 of them, all from the east, a jar one could reach in a house was out of reach in its mirror)
+    for (let rad = 0.05; rad <= BODY.fit + 1e-9; rad += 0.05) {
+      let n = Math.max(8, Math.round(2 * Math.PI * rad / 0.05)); if (Q) n = 4 * Math.ceil(n / 4);
+      for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI; let dx = Math.cos(a) * rad, dz = Math.sin(a) * rad; if (Q) [dx, dz] = dirLoc(lado, Q.espelho ? -dx : dx, dz); L.push(dx, dz); }
+    }
+    return (VOLTAS[de] = L);
+  };
   // where one standing at a piece stands: its place of use, or — that point on a flight, a wall, another piece, as the plan's
   // walk lets it be (a reached cell within 0.3 m of it is all the walk asks) — the nearest point within 0.4 m where the feet
   // stand on open floor the door reaches, never in the piece; null where there is none (L-282)
   // (R: the piece's rectangle — or, a piece in parts, the list of them: the L's inside is where its keeper stands)
   function fitStand(p, lv, x, z, R) {
-    const Rs = !R ? [] : Array.isArray(R[0]) ? R : [R];
-    const seen = p.reach || {}; const good = (X, Z) => !Rs.some(q => X > q[0] && X < q[2] && Z > q[1] && Z < q[3]) && standsAt(p, lv, X, Z, BODY.feet) && reachedNear(p, seen, lv, [X, Z], 0.3, true);
-    if (good(x, z)) return [x, z];
-    for (let rad = 0.05; rad <= BODY.fit + 1e-9; rad += 0.05) { const n = Math.max(8, Math.round(2 * Math.PI * rad / 0.05)); for (let k = 0; k < n; k++) { const a = k / n * 2 * Math.PI; const X = r2(x + Math.cos(a) * rad), Z = r2(z + Math.sin(a) * rad); if (good(X, Z)) return [X, Z]; } }
+    const Rs = !R ? [] : Array.isArray(R[0]) ? R : [R], pisa = rimOn(p, lv, BODY.feet); const good = (X, Z) => !Rs.some(q => X > q[0] && X < q[2] && Z > q[1] && Z < q[3]) && pisa(X, Z);
+    if (good(x, z)) return [x, z]; const V = voltasDe(p.quadro, p.side || 'S');
+    for (let i = 0; i < V.length; i += 2) { const X = r2(x + V[i]), Z = r2(z + V[i + 1]); if (good(X, Z)) return [X, Z]; }
     return null;
   }
   In.fitStand = fitStand; // (for the proofs)
@@ -2724,10 +2757,12 @@
   };
   In.bedOf = function (v) { const b = v && G.S.buildings.get(v.home); if (!b || !b.ip) return null; const r = In.beds(b); const pl = r.by.get(v.id); return pl ? { b, item: pl.it, spot: pl.spot, q: pl.q } : null; };
   // the mats of the night of a house and whose each is, by the share-out of the beds and nothing else (regra 930): [{ it, donos: [ids], deitados:
-  // [ids] }], in the plan's order — nobody's, it stays rolled up in its corner; its owner's, it is open while they lie on it (D-1491)
+  // [ids] }], in the plan's order — nobody's, it stays rolled up in its corner; its owner's, it is open while they lie on it (D-1491). Who lies on
+  // it is who the share-out of the places put there (In.places) — a guest, a brother whose own was taken —, not its owner: it was asked
+  // of the owners, and 22 mats of 53 with somebody asleep on them were said rolled up (L-2904f)
   In.esteiras = function (b) {
-    const p = b && b.ip && In.plan(b); const M = ((p && p.ok && p.items) || []).filter(i => i.noite); if (!M.length) return []; const by = In.beds(b).by, S = G.S;
-    return M.map(it => { const donos = [...by].filter(([, q]) => q.it.id === it.id).map(([id]) => id).sort((x, y) => x - y); return { it, donos, deitados: donos.filter(id => { const v = S.villagers.get(id); return !!v && v.inside === b.id && !!v.sleeping; }) }; });
+    const p = b && b.ip && In.plan(b); const M = ((p && p.ok && p.items) || []).filter(i => i.noite); if (!M.length) return []; const by = In.beds(b).by, em = In.places(b).by, S = G.S;
+    return M.map(it => { const donos = [...by].filter(([, q]) => q.it.id === it.id).map(([id]) => id).sort((x, y) => x - y); return { it, donos, deitados: [...em].filter(([id, q]) => q.item === it.id && (S.villagers.get(id) || {}).sleeping).map(([id]) => id).sort((x, y) => x - y) }; });
   };
   // the cells of a jail, as the world fills them (crime.js puts the prisoners in: v.jail): each one's room, its bed of straw
   // and the place on it, its grating — [] for a building with no cells
@@ -2762,7 +2797,7 @@
     // (and who lies on a mat of the night holds all of it: nobody stands on it, nor a quarter metre from its edge — one sits beside it,
     // on a bench, with the feet over it —; the other one of the same mat is no trespasser: D-1492)
     const naEsteira = (lv, x, z, it, on) => { const e = on ? -0.02 : 0.25; return deitados.some(q => q.lv === lv && q.it !== it && x > q.R[0] - e && x < q.R[2] + e && z > q.R[1] - e && z < q.R[3] + e); };
-    const pisada = e => !!e.it.noite && discs.some(d => d.lv === e.lv && d.it !== e.it.id && d.x > e.it.r[0] + 0.05 && d.x < e.it.r[2] - 0.05 && d.z > e.it.r[1] + 0.05 && d.z < e.it.r[3] - 0.05); // (someone is on it, up: not a bed now)
+    const pisada = e => !!e.it.noite && discs.some(d => d.lv === e.lv && d.it !== e.it.id && d.x > e.it.r[0] + 0.02 && d.x < e.it.r[2] - 0.02 && d.z > e.it.r[1] + 0.02 && d.z < e.it.r[3] - 0.02); // (someone is on it, up: not a bed now — by the measure the proofs ask it by, 2 cm: qa/casa-inv.js)
     const clash = (lv, x, z, it, on) => (deitados.length > 0 && naEsteira(lv, x, z, it, on)) || discs.some(d => d.lv === lv && Math.hypot(d.x - x, d.z - z) < (d.body && it ? 0.25 : 0.5) && !(on && d.on && d.it && d.it === it)) || rects.some(q => q.lv === lv && x > q.R[0] - 0.25 && x < q.R[2] + 0.25 && z > q.R[1] - 0.25 && z < q.R[3] + 0.25);
     const free = e => e.ok && !used.has(e.k) && !clash(e.lv, e.x, e.z, e.it.id, e.on) && !pisada(e);
     // (a seated state at a place of a piece one sits on the ground at — by the fire on the ground, by the brazier, round the mat
@@ -2847,11 +2882,14 @@
     }
     // (2) who sleeps in a house: in the beds the household gives out — and who is walking in to bed, to the bed they will lie in
     const beds = T.use === 'casa' && people.some(v => (v.sleeping || bedward(v)) && !done(v)) ? In.beds(b) : null;
-    if (beds) for (const v of people) {
+    // (in a house with mats of the night, first each to their own bed, then whoever has none, or found it taken: in one round, by the ids, the seventh of
+    // a house of six lay down on the floor across the mat of one who came after in the list, and its owner slept on the floor — in 185 nights of 435 with
+    // more of them than mats: L-2904g. The houses with no such mat keep the one round until they are made anew: theirs are worlds people live in)
+    if (beds) for (const vez of t.spots.some(s => s.it.noite) ? [0, 1] : [1]) for (const v of people) {
       if (done(v) || !(v.sleeping || bedward(v))) continue;
       const w = beds.with.get(v.id); if (w && people.some(o => o.id === w)) { withM.set(v.id, w); continue; }
       const pl = beds.by.get(v.id); const e = pl ? t.spots.find(s => s.it.id === pl.it.id && s.q === pl.q) : null;
-      if (e && free(e)) { give(v, e, v.sick > 0 ? 'sick' : 'sleep'); continue; }
+      if (e && free(e)) { give(v, e, v.sick > 0 ? 'sick' : 'sleep'); continue; } if (!vez) continue;
       // (its own bed held by one already in it: another bed free, before the floor — L-1922)
       const o = pl ? firstFree(['deitar']) : null; if (o && !(ITEMS[o.it.kind] || {}).crib) { give(v, o, v.sick > 0 ? 'sick' : 'sleep'); continue; }
       // (no bed of one's own free there — the household has fewer, its own cannot be got to, the floor by choice —: lying on it)

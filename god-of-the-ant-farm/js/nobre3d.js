@@ -497,10 +497,16 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
   // is: all in the open and in a hall with no flame, a third where the flames burn — and in any room, by the flames' light there: a bedchamber
   // by its candle has its colours —; eased by the clock of what is seen)
   const salao = new Map(); let nite = 1, niteT = 0;
+  // (behind the shoulders, in a room, the eye stands past the wall it cuts — out of the hall it looks into, whose gold went grey, L-2319l: the
+  // head of the body it stands behind is asked too, and the better lit of the two places tells)
+  function olhos() {
+    const e = R3.camera().position, B = G.Avatar && G.Avatar.pos ? G.Avatar.pos() : null; if (!B) return [e]; const c = { x: B.X, y: (B.Y + 1.6) * R3.scene().scale.y, z: B.Z };
+    return Math.hypot(e.x - c.x, e.y - c.y, e.z - c.z) > 6 ? [e] : [e, c];
+  }
   N.noite = function () {
-    const t = now(); let want = 1; if (R3 && G.Luz3D && G.Luz3D.at) { const e = R3.camera().position, q = G.Luz3D.at(e.x, e.y, e.z); if (q && q.dentro > 0.5) want = 1 - 0.67 * G.smooth(0.004, 0.03, q.fogo); }
-    if (R3 && salao.size) { const e = R3.camera().position; for (const [id, q] of [...salao]) { if (VIDA - q.t > 1000) { salao.delete(id); continue; }
-      if (e.x < q.c.lo[0] || e.x > q.c.hi[0] || e.y < q.c.lo[1] || e.y > q.c.hi[1] || e.z < q.c.lo[2] || e.z > q.c.hi[2]) continue; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; let f = 0;
+    const t = now(), E = R3 ? olhos() : []; let want = 1; if (G.Luz3D && G.Luz3D.at) for (const e of E) { const q = G.Luz3D.at(e.x, e.y, e.z); if (q && q.dentro > 0.5) want = Math.min(want, 1 - 0.67 * G.smooth(0.004, 0.03, q.fogo)); }
+    if (R3 && salao.size) { for (const [id, q] of [...salao]) { if (VIDA - q.t > 1000) { salao.delete(id); continue; }
+      if (!E.some(e => e.x >= q.c.lo[0] && e.x <= q.c.hi[0] && e.y >= q.c.lo[1] && e.y <= q.c.hi[1] && e.z >= q.c.lo[2] && e.z <= q.c.hi[2])) continue; const v = G.Luz3D && G.Luz3D.state ? G.Luz3D.state(id) : null; let f = 0;
       // (the flames of the hall itself, not the kitchen's behind the wall)
       if (v && v.src) { const b = q.o.b, TL = G.Space.TILE; for (const s of v.src) { const x = b.x * TL + s.x, z = b.y * TL + s.z; if (x > q.c.lo[0] && x < q.c.hi[0] && z > q.c.lo[2] && z < q.c.hi[2]) f += s.forca; } } want = Math.min(want, 1 - 0.67 * G.smooth(0.05, 0.8, f)); } }
     const dt = Math.min(0.5, (t - niteT) / 1000); niteT = t; nite += (want - nite) * (1 - Math.exp(-dt * 3)); return nite;
