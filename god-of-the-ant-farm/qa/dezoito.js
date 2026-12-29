@@ -53,8 +53,11 @@ seguro('d1', () => {
   const vivos = jv().length, cat = jv().filter(v => v.captive).length, na = jv().filter(v => v.set === T.id).length;
   const levados = V().filter(v => v.captive && v.captive.home === T.id && v.captive.day === S().day).length;
   ok('d1 a-conquista', vivos === j0.length && !cat && na === vivos, `${T.name} (${j0.length} com menos de 18, ${a0} crescidos) cai: ${vivos} vivos, ${cat} cativos, ${na} na cidade; dos crescidos, ${levados} levados${ver()}`);
-  noite(); const d = jv(); const rua = d.filter(v => v.sleeping && !v.inside).length, semteto = d.filter(v => !v.home).length, sos = d.filter(v => !comAdulto(v)).length, cam = d.filter(v => v.task && v.task.type === 'migrate').length;
-  ok('d1 a-noite-seguinte', d.length >= j0.length - 1 && !d.some(v => v.captive) && !rua && sos <= cam && !regra().length, `na noite do dia ${S().day}: ${d.length} vivos, ${d.length - semteto} com casa, ${rua} dormindo na rua, ${d.length - sos} com alguém crescido (${cam} a caminho)${ver()}`);
+  // (a noite do mesmo dia, cada um na sua casa; a cidade sem ninguém crescido parte à meia-noite: a noite seguinte já é com quem os recebe)
+  const conta = () => { const d = jv(); return { d, rua: d.filter(v => v.sleeping && !v.inside).length, teto: d.filter(v => v.home).length, com: d.filter(comAdulto).length, cam: d.filter(v => v.task && v.task.type === 'migrate').length, cid: new Set(d.map(v => v.set)).size, fora: d.filter(v => v.set !== T.id).length }; };
+  noite(); const n1 = conta(), r1 = regra().length; noite(); const n2 = conta();
+  ok('d1 a-noite-seguinte', n1.d.length === j0.length && !n1.rua && n1.teto === n1.d.length && !r1 && n2.d.length >= j0.length - 1 && !n2.d.some(v => v.captive) && !n2.rua && n2.com + n2.cam >= n2.d.length && !regra().length,
+    `na noite da queda: ${n1.d.length} vivos, ${n1.teto} com casa, ${n1.rua} dormindo na rua, ${n1.com} com alguém crescido; na noite seguinte: ${n2.d.length} vivos, ${n2.fora} noutra cidade, ${n2.teto} com casa, ${n2.rua} na rua, ${n2.com} com alguém crescido (${n2.cam} a caminho)${ver()}`);
 });
 
 // ---------------- d2 a caça de cativos ----------------
@@ -76,8 +79,8 @@ seguro('d3', () => {
   abre('cidade'); const fs0 = G.Fac.all().filter(f => f.alive); let P = null;
   for (const E of fs0) for (const A of fs0) if (A !== E && !P && cidades(E).length === 1 && cidades(A).length && G.W.townsLinked(cidades(E)[0], cidades(A)[0])) P = { A, E, T: cidades(E)[0] };
   if (!P) return ok('d3', false, 'nenhum povo de uma cidade só com vizinho a pé');
-  const { A, E, T } = P; fogo(A, E); crueis(A); const j0 = da(T).filter(J).map(v => v.id), bebes = da(T).filter(v => v.age < 2).length; const { b, L } = bando(A, E, T, 6, 'conquista'); const deles = new Set(L.map(v => v.id));
-  god(() => { G.War.conquer(T, b); for (const v of da(T)) if (!J(v) && !v.captive && !deles.has(v.id)) G.War.enslave(v, E.id, T.id); for (const v of V()) if (v.captive && v.set === T.id) { v.set = cidades(A)[0].id; v.home = 0; } for (const id of deles) { const v = S().villagers.get(id); if (v) { v.set = cidades(A)[0].id; v.home = 0; } } });
+  const { A, E, T } = P, TA = cidades(A)[0]; fogo(A, E); crueis(A); const j0 = da(T).filter(J).map(v => v.id), bebes = da(T).filter(v => v.age < 2).length; const { b, L } = bando(A, E, T, 6, 'conquista'); const deles = new Set(L.map(v => v.id));
+  god(() => { G.War.conquer(T, b); for (const v of da(T)) if (!J(v) && !v.captive && !deles.has(v.id)) G.War.enslave(v, E.id, T.id); for (const v of V()) if (v.captive && v.set === T.id) { v.set = TA.id; v.home = 0; } for (const id of deles) { const v = S().villagers.get(id); if (v) { v.set = TA.id; v.home = 0; } } });
   const acabou = !E.alive; const jv = () => j0.map(id => S().villagers.get(id)).filter(Boolean); const cat0 = jv().filter(v => v.captive).length;
   god(() => G.Tutela.dayOf(T)); const foram = jv().filter(v => v.set !== T.id).length, ape = jv().filter(v => v.task && v.task.type === 'migrate').length; noite(); noite(); const d = jv(); const cheg = d.filter(v => v.set !== T.id && !(v.task && v.task.type === 'migrate') && G.dist(v.x, v.y, S().settlements.get(v.set).cx, S().settlements.get(v.set).cy) < 30).length;
   const com = d.filter(comAdulto).length, notas = d.filter(v => nav(v).some(t => /não ficou ninguém crescido/.test(t))).length;
@@ -101,10 +104,14 @@ seguro('d4', () => {
   ok('d4 o-furto-aos-16', !r1.cela && !th.jail && c1.st === 'devolvido' && r1.f && Math.abs(alvo.coin - h0 - 3) < 0.05 && Math.abs(m0 - casa.coin - 2) < 0.05, `${r1.cela ? 'à cela' : 'para casa'}, ${r1.comp ? 'o guarda ao lado' : 'sem o guarda'}; à casa roubada voltaram ${(alvo.coin - h0).toFixed(1)} de 3 moedas (${(m0 - casa.coin).toFixed(1)} da casa da família); o crime: ${c1.st}${ver()}`);
   const vit = gente.find(v => v !== g && v !== th && v !== th2 && !J(v)); const c2 = god(() => G.Crime.assault(th2, vit, false)); const r2 = corre(th2, c2);
   ok('d4 o-soco-aos-16', !r2.cela && !th2.jail && r2.f && c2.st === 'devolvido', `${r2.cela ? 'à cela' : 'para casa'}, ${r2.comp ? 'o guarda ao lado' : 'sem o guarda'}; em casa: ${th2.inside === th2.home ? 'sim' : 'não'}; o crime: ${c2.st}${ver()}`);
-  // (por conta própria: a fome, a bolsa vazia, a noite — trinta olhadas da cidade, só com jovens de 17 acordados)
+  // (por conta própria: a fome, a bolsa e o armazém vazios, casas com dinheiro, a noite: oito olhadas em cada cidade, com os jovens de 17 e os crescidos na rua)
   let furtos = 0, olhou = 0; const G0 = G.Vg.give; G.Vg.give = function (v, t) { if (t && t.type === 'furto') { olhou++; if (J(v)) furtos++; } return G0.apply(this, arguments); };
-  try { const fc = G.Fac.ofSet(set.id); const com = fc.stock.food; for (const v of da(set)) if (v.age >= 12 && v.age < 18) v.age = 17.2; for (let k = 0; k < 8; k++) { s.time = 0.88; fc.stock.food = 0; for (const v of da(set)) if (v.age >= 14) { v.hunger = 75; v.purse = 0; v.rua = 1; if (v.age < 18 && v.sleeping) { G.Vg.endTask(v); v.sleeping = false; v.inside = 0; } } M.viver(3); } fc.stock.food = com; } finally { G.Vg.give = G0; }
-  ok('d4 a-fome-aos-17', !furtos, `${olhou} furtos nessas noites de fome, ${furtos} de quem não tem 18`);
+  try {
+    const cs = [...s.settlements.values()].filter(q => (q.tier || 0) >= 1); for (const q of cs) { const h = [...s.buildings.values()].filter(b => b.set === q.id && b.built && G.BDEF[b.type].housing); for (const b of h.slice(0, 4)) god(() => G.Depot.make('h:' + b.id, 'moedas', 12, { code: 'prova' })); }
+    for (const v of V()) if (v.age >= 12 && v.age < 18) v.age = 17.2;
+    for (let k = 0; k < 8; k++) { s.time = 0.88; G.mod('crime.night', -1); for (const q of cs) { const fc = G.Fac.ofSet(q.id); if (fc) fc.stock.food = 0; for (const v of da(q)) if (livre(v) && (J(v) ? v.age >= 14 : v.id % 9 === 0)) { v.hunger = 75; v.purse = 0; v.robbed = 0; if (!(v.task && v.task.pri >= 1.6 && v.task.type !== 'sleep')) { G.Vg.endTask(v); v.sleeping = false; v.inside = 0; } } } M.viver(3); }
+  } finally { G.Vg.give = G0; }
+  ok('d4 a-fome-aos-17', olhou > 0 && !furtos, `${olhou} furtos nessas noites de fome, ${furtos} de quem não tem 18`);
 });
 
 // ---------------- d5 o motim ----------------
@@ -162,9 +169,15 @@ seguro('d9', () => {
   G.Skip.on = true; try { let k = 0; while (s.time < 0.62 && k++ < 300) G.Main.skipStep(1); } finally { G.Skip.on = false; }
   let b = null, me = null; ate(() => { for (const q of s.buildings.values()) if (q.type === 'taverna' && q.built && T.dia(q) && T.aberta(q) && T.keeperOf(q)) { const o = da(s.settlements.get(q.set)).filter(v => v.age >= 10 && v.age < 18 && livre(v) && !(v.carry && v.carry.n > 0) && Po.can(v).ok).sort((a, c) => c.age - a.age || a.id - c.id)[0]; if (o) { b = q; me = o; return true; } } return false; }, 40);
   if (!b) return ok('d9', false, 'nenhuma taverna aberta com um jovem na cidade'); me.age = 15.4; G.Vg.endTask(me); me.sleeping = false; god(() => G.Depot.make('p:' + me.id, 'moedas', 12, { code: 'prova' })); const r = Po.take(me); if (!r.ok) return ok('d9', false, 'não encarnou: ' + r.why);
-  const pl = (In.freeNear(b, 0, G.Space.planNow(b).entrance.x, G.Space.planNow(b).entrance.z, 40, ['sentar', 'comer']) || []).filter(q => ({ banquinho: 1, banco: 1, cadeira: 1 })[q.it.kind])[0]; if (!pl) return ok('d9', false, 'nenhum assento livre');
-  me.inside = b.id; me.x = b.x + pl.x / 4; me.y = b.y + pl.z / 4; Po.setLevel(pl.lv || 0); god(() => Po.use && Po.use({ b: b.id, it: pl.it.id, q: pl.q, use: pl.use })); let c = null; ate(() => { c = T.corpo(me); return c && c.cv === 'carta'; }, 60);
-  const carta = T.carta(me); const beb = carta ? carta.items.filter(i => i.k !== 'food') : [], com = carta ? carta.items.filter(i => i.k === 'food') : []; const pede = i => { const a = Po.apply(w => T.order(w, carta.op, i.k, i.of)); ate(() => !!a.res, 2); return a.res; };
+  // (à mesa pela mão do jogador, como no taverna-corpo.js: de pé onde se sobe ao assento, virado para ele, o E «sentar»)
+  const TL = G.Space.TILE, I = G.Interact, RDT = 1 / 30, quadro = () => { G.debug.step(RDT * G.Space.TIME); G.Avatar.frame(RDT); }; const pn = G.Space.planNow(b);
+  const pl = In.freeNear(b, pn.entryLv || 0, pn.entrance.x, pn.entrance.z, 40, ['comer', 'sentar']).filter(q => ({ banquinho: 1, banco: 1, cadeira: 1 })[q.it.kind] && In.walkIn(b, q) < Infinity).sort((x, y) => (x.use === 'comer' ? 0 : 1) - (y.use === 'comer' ? 0 : 1))[0]; if (!pl) return ok('d9', false, 'nenhum assento livre');
+  pl.at = In.standFor(b, pl, pl.x, pl.z); me.inside = b.id; me.x = b.x + pl.at[0] / TL; me.y = b.y + pl.at[1] / TL; Po.setLevel(pl.lv || 0); G.Avatar.attach(me, 0); for (let k = 0; k < 4; k++) quadro();
+  let best = null; for (let k = 0; k < 60 && !(best && best.id === 'lugar'); k++) { const st = G.Avatar.state(), ya = Math.atan2(b.y * TL + pl.z - st.Z, b.x * TL + pl.x - st.X); G.Avatar.input.camYaw = ya; st.yaw = ya; best = I.best(); quadro(); }
+  if (best && best.id === 'lugar') { I.run(best); for (let k = 0; k < 150 && !(G.Avatar.seatNow() && G.Avatar.seatNow().k >= 1); k++) quadro(); }
+  const bebK = G.Taverna.menu(b).map(i => i.k).find(k => k !== 'food') || 'cerveja'; god(() => { if (G.Depot.free('b:' + b.id, bebK) < 2) G.Depot.make('b:' + b.id, bebK, 4, { code: 'prova' }); if (G.Depot.free('b:' + b.id, 'food') < 2) G.Depot.make('b:' + b.id, 'food', 4, { code: 'prova' }); });
+  const anda = (f, seg) => { const t0 = s.clock; while (!f() && s.clock - t0 < seg) { G.debug.step(0.1); G.Avatar.frame(RDT); } return f(); }; let c = null; anda(() => { c = T.corpo(me); return c && c.cv === 'carta'; }, 90);
+  const carta = T.carta(me); const beb = carta ? carta.items.filter(i => i.k !== 'food') : [], com = carta ? carta.items.filter(i => i.k === 'food') : []; const pede = i => { const a = Po.apply(w => T.order(w, carta.op, i.k, i.of)); anda(() => !!a.res, 2); return a.res; };
   const rb = beb.length ? pede(beb[0]) : null, rc = com.find(i => i.ok) ? pede(com.find(i => i.ok)) : null; const jd = G.JogoDados.verbo(me), jc = G.Cartas.podeCorpo(me);
   ok('d9 a-mesa-aos-15', !!c && beb.length > 0 && beb.every(i => !i.ok) && rb && !rb.ok && /15 anos/.test(rb.msg || rb.why || '') && (!rc || rc.ok) && !jd.ok && /15 anos/.test(jd.why || '') && !jc.ok && /15 anos/.test(jc.why || ''), `à mesa: ${c ? 'sim' : 'não'}; a bebida: «${rb ? rb.msg || rb.why || 'servida' : 'não pedida'}»; o prato: ${rc ? (rc.ok ? 'aceito' : rc.msg || rc.why) : 'não há'}; os dados: «${jd.why || 'pode'}»; as cartas: «${jc.why || 'pode'}»${ver()}`);
   // (o golpe: na rua, a dois passos de um crescido, com uma arma; e um crescido com ele)

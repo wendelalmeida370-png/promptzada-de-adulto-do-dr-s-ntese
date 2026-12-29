@@ -4210,5 +4210,15 @@ for (const f of ['body3d.js', 'fauna3d.js']) { const t = inteiro(f); if (t && /\
   const d = vg.indexOf('Vg.damage = function'), n = vg.indexOf('Vg.deGente(cause, by) && !Vg.grown(v)', d), h = vg.indexOf('v.hp -= amt', d); if (d < 0 || n < 0 || h < 0 || n > h) fails.push('a regra dos dezoito: o Vg.damage deixa passar o golpe de gente em quem não cresceu (D-2140)');
   const e = eb.indexOf('E.dose = function'), g = eb.indexOf('!G.Vg.grown(v)', e), s = eb.indexOf('v.ebrioG = ', e); if (e < 0 || g < 0 || g > s) fails.push('a regra dos dezoito: o G.Ebrio.dose põe bebida em quem não cresceu (D-2140)');
   if (!/G\.Vg\.grown\(v\) \|\| !G\.Vg\.deGente\(cause, by\)/.test(ps)) fails.push('a regra dos dezoito: o escudo do corpo (possess.js) recebe o golpe de gente num corpo que não cresceu (D-2140)'); }
+// 1583. "quem junta um casal pergunta o parentesco" (L-3551): todo arquivo que chama o G.Vg.pair pergunta ao G.Vg.relatedClose — fora os que juntam quem acabou de chegar ao mundo ou
+// quem já era casal (main.js, events.js, beyond.js) e o painel de quem desenvolve —, no politics.js nas duas portas (o casamento real e o da fronteira); e a pergunta sobe até os avós e os tios
+{ const LIVRE = { 'main.js': 1, 'events.js': 1, 'beyond.js': 1, 'devmode.js': 1 };
+  for (const f of files) { const t = (src[f] || []).map(semC).join('\n'); if (/\bVg\.pair\(/.test(t) && !LIVRE[f] && !/relatedClose\(/.test(t)) fails.push(`quem junta um casal: o ${f} chama o G.Vg.pair sem perguntar ao G.Vg.relatedClose (L-3551)`); }
+  const po = (src['politics.js'] || []).map(semC).join('\n'), vg = (src['villagers.js'] || []).map(semC).join('\n'); if ((po.match(/G\.Vg\.relatedClose\(/g) || []).length < 2) fails.push('quem junta um casal: o politics.js não pergunta o parentesco no casamento real e no da fronteira (L-3551)');
+  if (!/return overOne\(a, b\) \|\| overOne\(b, a\);/.test(vg)) fails.push('quem junta um casal: o relatedClose do villagers.js não sobe até os avós e os tios (L-3551)'); }
+// 1584. "o ouvido da taverna mede de onde cada um está" (L-3552): a conversa de uma mesa pergunta ao T.escuta, que mede de lugar a lugar (In.posOf) e pelo SV.veem (o mesmo andar, sem parede) —
+// nunca por v.x, v.y, que para quem está dentro é o ponto da porta
+{ const tv = (src['act-taverna.js'] || []).map(semC).join('\n'); const i = tv.indexOf('  function talk('), c = tv.slice(i, tv.indexOf('\n  }', i)); const e = tv.slice(tv.indexOf('T.escuta = function'), tv.indexOf('  function talk('));
+  if (i < 0 || !/T\.escuta\(me, v\)/.test(c) || /G\.dist2?\(me\.x/.test(c) || !/In\.posOf\(me\)/.test(e) || !/In\.posOf\(v\)/.test(e) || !/G\.SocVerbos\.veem\(me, v\)/.test(e)) fails.push('o ouvido da taverna: a conversa da mesa não mede do lugar de um ao do outro (T.escuta, L-3552)'); }
 if (fails.length) { console.log(fails.join('\n')); console.log(`FALHOU: ${fails.length}`); process.exit(1); }
 console.log(`PASSOU (${files.length} arquivos)`);
