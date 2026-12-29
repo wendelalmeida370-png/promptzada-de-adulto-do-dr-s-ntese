@@ -2183,7 +2183,7 @@
       chosen.add(m); chosen.add(f);
       for (const k of kids) chosen.add(k);
     }
-    for (const v of G.shuffle(members.filter(v => !v.partner && !v.captive && v.age >= 17 && v.age < 32))) {
+    for (const v of G.shuffle(members.filter(v => !v.partner && !v.captive && G.Vg.grown(v) && v.age < 32))) { // (one of seventeen goes with the family or not at all: L-3557)
       if (chosen.size >= target) break; if (chosen.has(v) || !G.Vg.canSend(v)) continue;
       const kids = G.Vg.familyOf([v], set.id, k => G.Vg.canSend(k)); if (!kids) continue;
       chosen.add(v); for (const k of kids) chosen.add(k);

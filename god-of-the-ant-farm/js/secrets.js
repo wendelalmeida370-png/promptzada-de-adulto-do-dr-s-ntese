@@ -527,10 +527,11 @@
       if (r.secret === q.id) continue;
       const mst = person(q.master);
       // a hand behind the throne: when the order is strong in a realm and its master is hungry, it strikes
-      if (q.creed === 'poder' && q.power[f.id] >= 16 && mst && P.persona(mst).amb > 0.7 && G.S.day - (q.lastCoup || -99) > 8 && G.R() < 0.035) {
+      if (q.creed === 'poder' && G.Vg.grown(r) && q.power[f.id] >= 16 && mst && P.persona(mst).amb > 0.7 && G.S.day - (q.lastCoup || -99) > 8 && G.R() < 0.035) {
         q.lastCoup = G.S.day;
         const blade = mem.sort((a, b) => standing(b) - standing(a))[0];
-        P.startCoup(f, blade); if (f.coup) { f.coup.goal = 'oligarquia'; f.coup.secret = q.id; }
+        if (!P.startCoup(f, blade)) continue; // (no coup, no tale of it: L-3556)
+        f.coup.goal = 'oligarquia'; f.coup.secret = q.id;
         log(`Por trás do golpe em ${f.name} há mais do que ambição: ${blade.name} é ${art(q.name, 'de')}. Só você sabe.`, 'secret', blade.x, blade.y);
         G.Stories && G.Stories.signal('plot', { fac: f.id, lead: blade.id, goal: 'oligarquia', secret: q.id });
       }

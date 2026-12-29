@@ -454,8 +454,9 @@
     }
     if (best) P.startCoup(f, best);
   }
+  // (true when there is a coup: who tells of it asks — L-3556)
   P.startCoup = function (f, u) {
-    const ruler = P.ruler(f); if (!ruler || u === ruler || !G.Vg.grown(ruler) || !G.Vg.grown(u)) return;
+    const ruler = P.ruler(f); if (!ruler || !u || u === ruler || !G.Vg.grown(ruler) || !G.Vg.grown(u)) return false;
     u.coup = f.id; f.coup = { by: u.id, t: 0 };
     G.Vg.endTask(u); G.Vg.setTask(u, { type: 'combat', id: ruler.id, pri: 4.7, coup: true, any: true, cause: 'coup', kind: 'combat' });
     let k = 0;
@@ -468,6 +469,7 @@
     for (const v of adultsOf(f.id)) if (v.role === 'guerreiro' && !v.coup && v !== ruler && G.dist(v.x, v.y, ruler.x, ruler.y) < 16 && G.R() < 0.6) G.Vg.setTask(v, { type: 'combat', id: u.id, pri: 4.6, guard: true, any: true, kind: 'combat' });
     log(`Conspiração em ${f.name}! ${u.name}${k ? ' e ' + k + (k > 1 ? ' cúmplices' : ' cúmplice') : ''} tentam derrubar ${P.styled(f, ruler)}.`, 'tyrant', ruler.x, ruler.y);
     G.UI && G.UI.notice(`Conspiração em ${f.name}: ${u.name} quer o trono!`, 'tyrant');
+    return true;
   };
   function coupTick(f, dt) {
     if (!f.coup) return;

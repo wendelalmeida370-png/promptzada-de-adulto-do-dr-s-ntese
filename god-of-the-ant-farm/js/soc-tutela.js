@@ -106,9 +106,11 @@
     if (!jovens.length) return;
     jovens.sort((a, b) => a.id - b.id);
     if (!gente) return sozinhos(set, jovens, body);
+    const rei = (G.Fac.get(set.fac) || {}).leader;
     for (const v of jovens) {
       if (v.id === body) { if (T.orfao(v) && !T.de(v)) kids.push(v); continue; }
       const p = T.livre(v);
+      if (v.id === rei && ((p && p.set !== v.set) || (!p && T.de(v)))) continue; // (who rules, young as they are, does not leave the seat for a parent's town)
       if (p) { if (v.tutor || p.set !== v.set) T.volta(v, p); continue; }
       const t = T.de(v); if (t && t.set !== v.set && !segue(v, t)) v.tutor = 0;
       if (!T.de(v)) kids.push(v);

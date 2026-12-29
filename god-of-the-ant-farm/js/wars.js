@@ -459,6 +459,7 @@
   function runMuster(v, t, dt, H) {
     // (an army that is over calls no one: the call a scene gives back after the end is let go — L-641)
     const a = Wz.army(t.army); if (!a || a.done || a.phase !== 'mobilizar') return H.end(v);
+    if (!G.Vg.grown(v)) return void G.Vg.paraCasa(v); // (nor one not grown, whoever called: D-2140)
     if (!t.spot) {
       const k = t.k || 0; const ang = k * 2.39996; const r = 0.8 + Math.sqrt(k) * 0.55;
       const p = [a.muster[0] + Math.cos(ang) * r, a.muster[1] + Math.sin(ang) * r * 0.8];
@@ -557,6 +558,10 @@
   function armyTick(a, dt) {
     const S = G.S; const w = Wz.get(a.war); const f = F(a.fac);
     if (!f || !f.alive) { a.done = true; a.phase = 'dispersado'; return; }
+    // (one not grown on the roll — a levy of a save from before the rule, called again as it was —: off it at the army's first look, the
+    // weapon back in the armoury, and home on foot; the load itself changes nothing — D-2142)
+    const jovens = a.members.map(P).filter(v => v && !G.Vg.grown(v));
+    if (jovens.length) { a.members = a.members.filter(id => !jovens.some(v => v.id === id)); for (const v of jovens) if (!v.aboard) { G.Army && G.Army.discharge(v); if (v.task && v.task.type === 'muster') G.Vg.paraCasa(v); } }
     if (a.phase === 'mobilizar') {
       const ms = a.members.map(P).filter(v => v && v.task && v.task.type === 'muster' && v.task.army === a.id);
       const there = ms.filter(v => v.task.st === 2).length; const age = S.clock - a.called;

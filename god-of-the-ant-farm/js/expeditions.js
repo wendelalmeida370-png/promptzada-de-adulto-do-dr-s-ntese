@@ -434,7 +434,7 @@
   // the leader dies: someone else takes the tiller
   function ensureLeader(e) {
     if (P(e.leader)) return true;
-    const v = alive(e).sort((a, b) => adventurous(b) + b.age / 80 - adventurous(a) - a.age / 80)[0];
+    const v = alive(e).sort((a, b) => G.Vg.grown(b) - G.Vg.grown(a) || adventurous(b) + b.age / 80 - adventurous(a) - a.age / 80)[0]; // (one of the grown, while there is one)
     if (!v) return false;
     const old = PD(e.leader); e.leader = v.id; e.leaderName2 = v.name;
     chapter(e, 'Um novo comando', `${old ? old.name : 'O líder'} está morto. ${v.name} assume o comando d${e.name.startsWith('A ') || e.name.startsWith('As ') ? 'a ' + e.name.replace(/^(A|As) /, '') : 'a expedição'}.`, 'skull');
@@ -1036,6 +1036,7 @@
     const ghost = S.ships.find(o => o.ghost && G.dist2(o.x, o.y, flag.x, flag.y) < 144);
     return { S, f, flag, ab, n: ab.length, days, deep: S.type[i] === T.DEEP, cold: temp < 0.25, warm: temp > 0.62, storm: S.weather.storm > 0, night: G.isNight(), dawn: S.time < 0.12, prov: e.prov / Math.max(1, ab.length * FOOD), morale: e.morale, whales: near('whale'), dolphins: near('dolphin'), orcas: near('orca'), sharks: near('shark'), seals: near('seal'), land, ld, wreck, reef, ship2, ghost, small: Nv.small(flag), lead: P(e.leader), sick: ab.filter(v => v.sick > 0).length, glow: G.Sea && G.Sea.glowing && G.Sea.glowing(), back: e.st === 'volta' };
   }
+  const crescidos = c => c.ab.filter(v => G.Vg.grown(v)); // (a mutiny and a brawl are of the grown: the children of a colony are aboard, and out of them — D-2140)
   const someone = (c, not) => { const l = c.ab.filter(v => v.id !== (not || 0)); return l.length ? pick(l) : null; };
   const EV = [
     { id: 'tempestade', w: c => (c.storm ? 4 : 0), run(e, c) {
@@ -1053,16 +1054,16 @@
     { id: 'doenca', w: c => (c.days > 0.25 && c.n > 2 ? 0.5 + c.n * 0.03 : 0), run(e, c) { const v = someone(c); if (!v) return null; v.sick = Math.max(v.sick || 0, DAY() * G.rr(0.15, 0.35)); const nat = P(e.roles.nat); return ['A febre', `${v.name} amanheceu com febre e manchas no corpo. ${nat && nat.id !== v.id && nat.aboard ? nat.name + ' faz o que sabe com ervas e água do mar.' : 'Ninguém a bordo sabe o que fazer.'}`, 'sick']; } },
     { id: 'sede', w: c => (c.days > 0.5 && !c.cold ? 0.45 : 0), run(e, c) { e.morale -= 9; e.prov -= Math.min(e.prov * 0.1, 4); return ['A água acabando', 'A água dos barris ficou verde. Racionam o que resta, um gole de manhã e outro à noite, e todo mundo olha para as nuvens.', 'water']; } },
     { id: 'fome', w: c => (c.prov < 0.6 ? 2 : 0), run(e, c) { e.morale -= 14; return ['Fome', `${pick(['Comem o couro das sandálias', 'Pescam com anzóis de osso para enganar a fome', 'Contam os biscoitos um por um'])}. ${c.lead ? c.lead.name : 'O líder'} divide a última ração em partes iguais.`, 'food']; } },
-    { id: 'motim', w: c => (c.morale < 32 && c.n >= 4 ? 2.4 : 0), run(e, c) {
-      const L = c.lead; if (!L) return null; const ring = someone(c, L.id); if (!ring) return null;
+    { id: 'motim', w: c => (c.morale < 32 && crescidos(c).length >= 4 ? 2.4 : 0), run(e, c) {
+      const L = c.lead, g = crescidos(c); if (!L || !g.includes(L)) return null; const ring = someone({ ab: g }, L.id); if (!ring) return null;
       const lp = G.Politics.persona(L); const hold = L.courage + lp.agg * 0.5 + (L.voyages || 0) * 0.15 + G.rr(-0.3, 0.3);
-      for (const v of c.ab) G.Life && G.Life.bio(v, 'mutiny', Nv.title(c.flag));
+      for (const v of g) G.Life && G.Life.bio(v, 'mutiny', Nv.title(c.flag));
       if (hold > 0.85) { e.morale += 18; return ['O motim', `${ring.name} juntou os descontentes e exigiu a volta. ${L.name} subiu no barril de água e falou até eles baixarem os olhos. O barco segue em frente.`, 'shout', true]; }
       if (hold > 0.45 || !c.back) { e.morale += 8; e.turned = 'motim'; goHome(e, e.ships.map(ship).filter(Boolean)); return ['O motim', `${ring.name} e os outros cercaram ${L.name} no convés: “Para casa, ou para o fundo.” ${L.name} cedeu. As proas viram para casa.`, 'shout', true]; }
       Nv.unboard(L, null, true); G.Village.kill(L, 'drown', false); e.morale += 12; e.turned = 'motim'; goHome(e, e.ships.map(ship).filter(Boolean));
       return ['O motim', `De madrugada, ${ring.name} e mais três jogaram ${L.name} ao mar. Ninguém viu nada, todos juram. ${ring.name} manda voltar.`, 'skull', true];
     } },
-    { id: 'briga', w: c => (c.n >= 3 && c.morale < 60 ? 0.6 : 0), run(e, c) { const a = someone(c), b = a && someone(c, a.id); if (!a || !b) return null; const hurt = G.R() < 0.5; if (hurt) G.Vg.damage(b, G.rr(10, 25), 'war'); return ['A briga', `${a.name} e ${b.name} rolaram no convés por causa de ${pick(['um pedaço de peixe', 'um jogo de ossinhos', 'uma palavra sobre a mãe de alguém', 'quem ficava com a vigia'])}${hurt ? `. ${b.name} ficou com a cabeça aberta` : '; no fim, dividiram a mesma manta'}.`, 'sword']; } },
+    { id: 'briga', w: c => (crescidos(c).length >= 3 && c.morale < 60 ? 0.6 : 0), run(e, c) { const g = { ab: crescidos(c) }, a = someone(g), b = a && someone(g, a.id); if (!a || !b) return null; const hurt = G.R() < 0.5; if (hurt) G.Vg.damage(b, G.rr(10, 25), 'war'); return ['A briga', `${a.name} e ${b.name} rolaram no convés por causa de ${pick(['um pedaço de peixe', 'um jogo de ossinhos', 'uma palavra sobre a mãe de alguém', 'quem ficava com a vigia'])}${hurt ? `. ${b.name} ficou com a cabeça aberta` : '; no fim, dividiram a mesma manta'}.`, 'sword']; } },
     { id: 'baleias', w: c => (c.whales ? 2.4 : c.deep ? 0.25 : 0), run(e, c) {
       e.morale += 8; const nordic = e.civ === 'nordico';
       if (c.small && G.R() < 0.06) { const s = c.flag; s.hp -= s.maxHp * 0.7; return ['A baleia', `Uma baleia subiu debaixo da canoa. Por um instante, o mundo inteiro virou água.`, 'wave', true]; }
@@ -1495,23 +1496,23 @@
     // does not board, and its parents do not leave it — the ship took them and left six babies behind, L-442; and a full ship
     // took a couple and left their last children on the quay, L-823)
     const mine = k => members.includes(k);
-    for (const m of G.shuffle(members.filter(v => v.g === 'f' && v.partner && v.age >= 17))) {
+    for (const m of G.shuffle(members.filter(v => v.g === 'f' && v.partner && G.Vg.grown(v)))) {
       if (crew.length >= n) break; const p = P(m.partner); if (!p || !members.includes(p) || crew.includes(p)) continue;
       const kids = G.Vg.familyOf([m, p], from.id, mine); if (!kids || crew.length + 2 + kids.length > n + 4) continue;
       crew.push(m, p, ...kids.filter(k => !crew.includes(k)));
     }
     // (and the grown without a partner — with their little ones, or not at all: the colony took a widowed father alone and left
-    // his two children in the cave's refuge, L-823)
-    for (const v of members.filter(v => !v.partner && v.age >= 17 && v.age < 40)) {
+    // his two children in the cave's refuge, L-823. One of seventeen goes with the family or not at all, L-3557)
+    for (const v of members.filter(v => !v.partner && G.Vg.grown(v) && v.age < 40)) {
       if (crew.length >= n) break; if (crew.includes(v)) continue;
       const kids = G.Vg.familyOf([v], from.id, mine); if (!kids || crew.length + 1 + kids.length > n + 4) continue;
       crew.push(v, ...kids.filter(k => !crew.includes(k)));
     }
-    if (crew.filter(v => v.age >= 16).length < 5) return null;
-    // (the leader, the boldest of the grown — of 22 and up, else of the young who go, as a voyage takes its new leader from
+    if (crew.filter(G.Vg.grown).length < 5) return null;
+    // (the leader, the boldest of the grown — of 22 and up, else of the youngest grown who go, as a voyage takes its new leader from
     // whoever is left: five of sixteen and up and none of twenty-two, and the colony had no leader and broke the step, L-490)
     const grown = crew.filter(v => v.age >= 22);
-    const lead = (grown.length ? grown : crew.filter(v => v.age >= 16)).sort((a, b) => G.Politics.persona(b).amb + b.courage - G.Politics.persona(a).amb - a.courage)[0];
+    const lead = (grown.length ? grown : crew.filter(G.Vg.grown)).sort((a, b) => G.Politics.persona(b).amb + b.courage - G.Politics.persona(a).amb - a.courage)[0];
     const cap = G.Fac.capitalOf(f.id); const colName = G.R() < 0.55 && cap ? 'Nova ' + cap.name : null;
     const e = { id: S.nextId++, fac: f.id, civ: f.civ, kind: 'colonia', scale: 'grande', st: 'prep', t: 0, day0: S.day, from: from.id, fromName: from.name, dock: dock.id, port: (di.quay || di.moor).slice(), moor: di.moor.slice(),
       obj: { k: 'colonia', why: best.motive, key: best.r.key, x: best.site.x, y: best.site.y, rumor: 0 }, crew: crew.map(v => v.id), roles: { sold: [], work: [], col: crew.map(v => v.id) }, ships: [], flag: 0, prov: 0, provT: 0, morale: 75, disc: [], log: [], lost: [], deadN: 0, track: [], ev: {}, legs: 0, news: [], status: 'ativa',

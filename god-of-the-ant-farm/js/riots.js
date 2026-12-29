@@ -217,20 +217,24 @@
     const parts = []; if (dead) parts.push(`${dead} ${dead > 1 ? 'pessoas morreram' : 'pessoa morreu'} na praça`); if (burnt) parts.push(burnt > 1 ? `${burnt} prédios arderam` : `${HIT_NAME[R.tg.kind] || 'um prédio'} ardeu`);
     const tail = parts.length ? ' ' + cap(parts.join(', e ')) + '.' : '';
     const memo = (key, d) => { (f.pol || (f.pol = {}))[key] = { day: S.day, d }; };
-    if (how === 'revolucao' && lead && G.Polity && G.Polity.uprising) {
-      goHome();
-      const groups = [...new Set(R.ids.map(id => S.villagers.get(id)).filter(Boolean).map(v => v.grp || 'povo'))].filter(x => x !== 'militares' && x !== 'sacerdotes');
-      const want = groups.includes('mercadores') && !groups.includes('povo') ? 'republica' : 'democracia';
-      const goal = G.Polity.available(f, want) ? want : G.Polity.available(f, 'comuna') && P.persona(lead).agg > 0.6 ? 'comuna' : 'conselho';
-      log(`O motim de ${set.name} não se apagou: virou revolução.${tail}`, 'tyrant', R.x, R.y);
-      G.Polity.uprising(f, lead, groups.length ? groups : ['povo'], goal, R.wtxt);
-      signalEnd(R, f, set, how, dead);
-      return;
+    // (a rising there is, or there is none: the tale of it is told only of one that rose. Under a ruler not yet grown — nobody raises a
+    // blade at one, D-2140 — who holds the power in the child's name gives way; and with too few to rise, the crowd goes home: L-3556)
+    if (how === 'revolucao' && r && !G.Vg.grown(r)) how = 'cedeu';
+    if (how === 'revolucao') {
+      goHome(); let rose = false;
+      if (lead && G.Polity && G.Polity.uprising) {
+        const groups = [...new Set(R.ids.map(id => S.villagers.get(id)).filter(Boolean).map(v => v.grp || 'povo'))].filter(x => x !== 'militares' && x !== 'sacerdotes');
+        const want = groups.includes('mercadores') && !groups.includes('povo') ? 'republica' : 'democracia';
+        const goal = G.Polity.available(f, want) ? want : G.Polity.available(f, 'comuna') && P.persona(lead).agg > 0.6 ? 'comuna' : 'conselho';
+        rose = G.Polity.uprising(f, lead, groups.length ? groups : ['povo'], goal, R.wtxt, () => log(`O motim de ${set.name} não se apagou: virou revolução.${tail}`, 'tyrant', R.x, R.y));
+      }
+      if (rose) { signalEnd(R, f, set, how, dead); return; }
+      how = 'disperso';
     }
     if (how === 'cedeu') {
       goHome();
       const D = WHY[R.why];
-      log(`${who} saiu diante da multidão de ${set.name} e cedeu.${tail}`, 'crown', R.x, R.y);
+      log(r && !G.Vg.grown(r) ? `Quem governa em nome de ${r.name}, de ${Math.floor(r.age)} anos, cedeu diante da multidão de ${set.name}.${tail}` : `${who} saiu diante da multidão de ${set.name} e cedeu.${tail}`, 'crown', R.x, R.y);
       if (D.concede === 'soltar') releaseArrested(f, set);
       else if (D.concede && G.Polity) G.Polity.apply(f, D.concede, r, 'motim', 'povo');
       memo('motim_cedeu', { povo: 12, artesaos: 8, militares: -4 });

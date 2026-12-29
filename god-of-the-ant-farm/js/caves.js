@@ -923,7 +923,7 @@
     const b = cv.bandits; if (!b || !b.hunt) { t.done = true; return; }
     b.hunt.t += dt / Math.max(1, b.hunt.ids.length);
     if (b.hunt.t < 6) return;
-    const S = G.S; const here = b.hunt.ids.map(id => S.villagers.get(id)).filter(o => o && o.ug === cv.id && o.task && o.task.st === 3);
+    const S = G.S; const here = b.hunt.ids.map(id => S.villagers.get(id)).filter(o => o && G.Vg.grown(o) && o.ug === cv.id && o.task && o.task.st === 3);
     const pow = here.reduce((a, o) => a + 1 + (o.kills || 0) * 0.05, 0), bp = b.n * 0.9 + 0.6;
     const win = G.R() < pow / (pow + bp);
     const fallen = []; for (const o of here) if (G.R() < (win ? 0.12 : 0.35)) fallen.push(o);

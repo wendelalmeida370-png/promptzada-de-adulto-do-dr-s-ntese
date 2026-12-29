@@ -1,4 +1,4 @@
-// dezoito: a regra dos dezoito, provocada de propósito (D-2140 a D-2142; L-3550 a L-3552). Em Node, no mundo pronto «guerra mundial»
+// dezoito: a regra dos dezoito, provocada de propósito (D-2140 a D-2143; L-3550 a L-3559). Em Node, no mundo pronto «guerra mundial»
 // (d3 e d7 no «cidade»). Fala de números e de estados. Quem não tem 18 anos (G.Vg.grown, a única conta):
 //   d1  uma cidade cai: os seus jovens e crianças vivos, livres e na cidade; na noite seguinte dormem debaixo de um teto, com um adulto
 //   d2  um bando à caça de cativos entra numa cidade: leva gente crescida; de quem não cresceu, ninguém levado, ninguém ferido por gente
@@ -15,7 +15,14 @@
 //   d12 a mãe levada volta: a criança volta para ela, e as duas vidas o dizem
 //   d13 tios e sobrinhos, avós e netos: não casam, nem com o do meio já morto; primos podem
 //   d14 o ouvido da taverna: do assento de um ao do outro, no mesmo andar, sem parede no meio — nunca do ponto da porta
-//   node qa/dezoito.js      (≈ 10 min com a máquina livre; ONLY=d1,d2 para algumas; JOGO=PASTA para o jogo de antes, onde tem de falhar)
+//   d15 no mar: abordado um navio só com crianças, ninguém luta, o navio muda de bandeira e vai ao porto, onde descem livres; num convés de
+//       famílias, só os crescidos lutam e são presos; de um naufrágio, o navio inimigo não recolhe quem não cresceu
+//   d16 a fera que guarda uma cidade não caça um inimigo de 15 anos (e caça um crescido)
+//   d17 num navio de colonos, o motim e a briga são da gente crescida
+//   d18 um save de antes com gente de 16 anos numa chamada às armas: fora do rol no primeiro passo do exército, sem arma, a caminho de casa
+//   d19 quem governa não cresceu: não há revolução nem golpe, e ninguém os conta; com um governante crescido, há e conta-se
+//   d20 quem funda uma vila cresceu, ou vai com os pais; nenhum jovem fica para trás dos pais que partem
+//   node qa/dezoito.js      (≈ 15 min com a máquina livre; ONLY=d1,d2 para algumas; JOGO=PASTA para o jogo de antes, onde tem de falhar)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const M = require('./nodemundo.js');
 const G = M.load({ qa: true, pacotes: false, root: process.env.JOGO ? path.resolve(process.env.JOGO) : undefined, extra: ['js/space.js', 'js/people3d.js', 'js/anim-gait.js', 'js/anim-clips.js', 'js/anim-body.js', 'js/possess.js', 'js/interact.js', 'js/avatar.js', 'js/interacao-clips.js', 'js/cardapio-ui.js'] });
@@ -237,6 +244,87 @@ seguro('d14', () => {
   for (const b of s.buildings.values()) { if (b.type !== 'taverna' || !T.dia(b)) continue; const L = V().filter(v => v.inside === b.id && v.task && v.task.type === 'tavern' && v.task.st >= 2); for (const a of L) for (const c of L) { if (a === c) continue; const p = In.posOf(a), q = In.posOf(c); pares++; const certo = p[2] === q[2] && G.dist(p[0], p[1], q[0], q[1]) <= T.OUVE && !G.SocVerbos.parede(b, p[2], (p[0] - b.x) * 4, (p[1] - b.y) * 4, (q[0] - b.x) * 4, (q[1] - b.y) * 4);
     const x = a.x, y = a.y, av = s.avatar; s.avatar = { id: a.id }; a.x = p[0]; a.y = p[1]; const L0 = G.Possess && G.Possess.level; if (G.Possess) G.Possess.level = () => p[2]; let o; try { o = ouve(a, c); } finally { a.x = x; a.y = y; s.avatar = av; if (G.Possess) G.Possess.level = L0; } if (o !== certo) { erro++; if (certo) surdos++; } } }
   ok('d14 o-ouvido', pares > 0 && !erro, `${pares} pares às mesas das tavernas: ${erro} ouvem errado (${surdos} surdos a quem está ao lado, ${erro - surdos} ouvem o que está longe)`);
+});
+
+// ---------------- d15 a abordagem ----------------
+// (dois povos em guerra e um pedaço de água aberta, no mar do porto do primeiro; um navio montado à mão, com quem está a bordo)
+const mar = () => {
+  const s = S(), fs0 = G.Fac.all().filter(f => f.alive); let P = null; const cais = f => [...s.buildings.values()].filter(b => b.type === 'doca' && b.built && G.Village.facOfSet(b.set) === f.id && G.Naval.dockInfo(b).moor)[0];
+  for (const A of fs0) for (const B of fs0) if (A !== B && !P && cais(A) && V().filter(v => G.Fac.idOfV(v) === A.id && !J(v) && livre(v) && v.age < 55).length >= 22 && V().filter(v => G.Fac.idOfV(v) === B.id && J(v) && v.age >= 4 && livre(v)).length >= 8) P = [A, B, cais(A)];
+  if (!P) return null; const [A, B, dk] = P, m = G.Naval.dockInfo(dk).moor, c = G.Naval.compAt(m[0], m[1]), N = G.N; let p = null, bd = 1e9;
+  for (let y = 4; y < N - 4; y++) for (let x = 4; x < N - 4; x++) { let ok1 = G.Naval.compAt(x + 0.5, y + 0.5) === c; for (let j = -2; j <= 2 && ok1; j++) for (let i = -2; i <= 2; i++) if (s.type[(y + j) * N + x + i] > G.T.SEA) { ok1 = false; break; } if (!ok1) continue; const d = Math.abs(G.dist(x, y, m[0], m[1]) - 22); if (d < bd) { bd = d; p = [x + 0.5, y + 0.5]; } }
+  return p && { A, B, dk, p };
+};
+const navio = (kind, f, dk, p, vs) => { f.stock.wood = Math.max(f.stock.wood, 90); const s = god(() => G.Naval.spawn(kind, f, dk, { st: 'fleet' })); s.x = p[0]; s.y = p[1]; s.st = 'fleet'; for (const v of vs) god(() => { G.Vg.endTask(v); v.inside = 0; v.hp = 100; v.hunger = 10; G.Naval.board(v, s); }); s.crew = vs.map(v => v.id); return s; };
+seguro('d15', () => {
+  abre('mundial'); const s = S(), q = mar(); if (!q) return ok('d15', false, 'faltam os dois povos ou o mar'); const { A, B, dk, p } = q; fogo(A, B);
+  const gente = (f, n, jovem) => V().filter(v => G.Fac.idOfV(v) === f.id && livre(v) && !v.inside && v.id !== f.leader && (jovem ? J(v) && v.age >= 4 : !J(v) && v.age < 55) && !(v.preg > 0)).sort((a, b) => a.id - b.id).slice(0, n);
+  const batalha = (nome, adultos, jovens, mor) => {
+    const hom = gente(A, 8), jv = gente(B, jovens, true), de = gente(B, adultos); const at = navio('guerra', A, dk, p, hom), o = navio('transporte', B, dk, [p[0] + 0.6, p[1]], de.concat(jv)); at.mor = 70; o.mor = mor;
+    const fl = { id: s.nextId++, name: 'a frota da prova', fac: A.id, ships: [at.id], war: (G.Wars.warOf(A.id, B.id) || {}).id || 0, st: 'combate', mission: 'caca', tgt: { fac: B.id }, x: p[0], y: p[1], morale: 80, t: 0, battle: 0, battles: [], kills: 0, taken: 0, sunk: 0, lostMen: 0, form: 'linha', hd: 0, dock: dk.id, hitT: s.clock }; at.fleet = fl.id; G.Fleets.list().push(fl);
+    let deles = 0, neles = 0, lutam = 0, naFrota = 0, queixas = 0, viaCrescido = 0; const D0 = G.Vg.damage; G.Vg.damage = function (v, a, c) { if (c === 'war' || c === 'arrow') { if (jv.includes(v)) neles++; else if (hom.includes(v) && !de.some(d => s.villagers.has(d.id) && d.aboard === o.id && !d.captive)) deles++; else if (hom.includes(v)) viaCrescido++; } return D0.apply(this, arguments); };
+    const olha = () => { for (const v of jv) { if (v.aboard && v.act === 'fight') lutam++; const n = v.aboard && s.ships.find(z => z.id === v.aboard); if (n && n.fleet && n.fac !== B.id) naFrota++; } if (G.Vg.dezoito.desde >= 0) queixas += regra().length; };
+    try { for (let k = 0; k < 130 && o.fac !== A.id && s.ships.includes(o); k++) { M.viver(1); olha(); } } finally { G.Vg.damage = D0; }
+    const tomado = o.fac === A.id, mortos = hom.filter(v => !s.villagers.has(v.id)).length, presos = de.filter(v => s.villagers.has(v.id) && v.captive).length; const seg = ate(() => { olha(); return jv.every(v => !v.aboard); }, 240); M.viver(1);
+    const terra = jv.filter(v => s.villagers.has(v.id) && !v.aboard && !v.captive && s.type[G.W.idx(v.x, v.y)] > G.T.SEA).length, porto = s.settlements.get(dk.set), la = jv.filter(v => v.set === porto.id).length;
+    ok(`d15 ${nome}`, tomado && !deles && !neles && !lutam && !naFrota && !queixas && seg && terra === jv.length && la === jv.length && (adultos || !mortos), `8 soldados contra um convés com ${adultos} crescidos e ${jv.length} jovens: ${tomado ? 'o navio muda de bandeira' : 'NÃO é tomado'}; golpes de jovens ${deles}, em jovens ${neles}; jovens a lutar ${lutam}; soldados mortos ${mortos} (golpes de crescidos ${viaCrescido}), crescidos presos ${presos}; depois, jovens num navio da frota inimiga: ${naFrota ? 'SIM' : 'nenhum'}; em terra ${terra} de ${jv.length}, livres, na cidade do porto ${la}${ver()}`);
+    for (const z of [at, o]) if (s.ships.includes(z)) { z.fleet = 0; z.grapple = 0; } fl.st = 'fim'; god(() => { for (const z of [at, o]) if (s.ships.includes(z)) { G.Naval.clearCrew(z, G.Naval.dockInfo(dk).quay); z.st = 'idle'; } });
+  };
+  batalha('o-convés-só-de-jovens', 0, 4, 70); batalha('o-convés-de-famílias', 2, 3, 70);
+  // (um navio afunda perto de um navio de guerra inimigo: quem não cresceu nada para a praia, não sobe a ele)
+  const hom = gente(A, 6), jv = gente(B, 4, true), at = navio('guerra', A, dk, p, hom); const o = navio('transporte', B, dk, [p[0] + 0.8, p[1]], []); at.st = 'idle'; for (const v of jv) { v.x = p[0] + 0.8; v.y = p[1]; G.Vg.endTask(v); v.inside = 0; v.wrecked = { ship: o.id, name: 'o barco', d: s.day, fac: B.id, exp: 0, x: v.x, y: v.y }; god(() => G.Vg.setTask(v, { type: 'swim', pri: 6 })); }
+  const R0 = G.R; G.R = () => 0.9; try { god(() => G.Fleets.onSink(o, at, 0, jv)); } finally { G.R = R0; } const abordo = jv.filter(v => v.aboard).length; ok('d15 o-naufrágio', !abordo && jv.every(v => !v.captive), `quatro jovens na água ao lado de um navio de guerra inimigo: ${abordo} a bordo dele, ${jv.filter(v => v.task && v.task.type === 'swim').length} a nadar para a praia`);
+});
+
+// ---------------- d16 a fera da guarda ----------------
+seguro('d16', () => {
+  abre('cidade'); const s = S(), [A, B] = G.Fac.all().filter(f => f.alive); fogo(A, B); const set = cidades(A)[0]; const res = {};
+  for (const [nome, jovem] of [['jovem', true], ['crescido', false]]) {
+    const k = V().find(v => G.Fac.idOfV(v) === B.id && livre(v) && (jovem ? v.age >= 4 && J(v) : !J(v) && v.age < 50)); if (jovem) k.age = 15.2; const pt = G.W.randomNear(set.cx, set.cy, 12) || [set.cx, set.cy]; const a = god(() => G.Animals.spawn('wolf', pt[0], pt[1], { tamed: A.id })); a.tamed = A.id; a.hx = pt[0]; a.hy = pt[1];
+    let n = 0, caca = 0; const D0 = G.Vg.damage; G.Vg.damage = function (v, x, c) { if (v === k && (c === 'wolf' || c === 'beast')) { n++; return; } return D0.apply(this, arguments); };
+    try { for (let i = 0; i < 40 && !n; i++) { if (!k.task || k.task.wait === undefined) { G.Vg.endTask(k); G.Vg.H.setTask(k, { type: 'idle', pri: 9, wait: 60, kind: 'idle' }); } k.inside = 0; k.sleeping = false; k.x = a.x + 2; k.y = a.y; if (!G.W.walkableXY(k.x, k.y)) { k.x = a.x; k.y = a.y; } M.viver(0.5); if (a.target === k.id) caca++; } } finally { G.Vg.damage = D0; } res[nome] = { n, caca }; god(() => G.Animals.remove(a)); G.Vg.endTask(k);
+  }
+  ok('d16 a-fera-da-guarda', !res.jovem.n && !res.jovem.caca && res.crescido.caca > 0, `a fera que guarda ${set.name}, com um inimigo de 15 anos a dois passos: ${res.jovem.caca ? 'CAÇA-O' : 'não o caça'}, ${res.jovem.n} mordidas; com um inimigo crescido: ${res.crescido.caca ? 'caça-o' : 'NADA'}`);
+});
+
+// ---------------- d17 o convés de uma colônia ----------------
+seguro('d17', () => {
+  abre('cidade'); const X = G.Expe.EVENTS, ev = k => X.find(e => e.id === k); const g = V().filter(v => !J(v) && livre(v)).slice(0, 4), m = V().filter(v => J(v) && v.age >= 3 && v.age < 16 && livre(v)).slice(0, 5); const naBoca = o => m.some(v => new RegExp(`(^|[^\\p{L}])${v.name}([^\\p{L}]|$)`, 'u').test(o[1])), nomeUnico = m.every(v => !g.some(o => o.name === v.name)); if (!nomeUnico) m.forEach((v, i) => { v.name = 'Jovem' + i; });
+  const cen = gs => { const ab = gs.concat(m); return { ab, lead: gs[0], n: ab.length, back: 1, morale: 20, flag: { id: 0, kind: 'transporte', civ: 'romano', name: 'X', x: 5, y: 5, hp: 80, maxHp: 80 } }; }; const e = { morale: 20, ships: [], crew: g.concat(m).map(v => v.id), ev: {}, fac: G.Fac.idOfV(g[0]) }; const c = cen(g); g[0].courage = 3;
+  let motins = 0, cabeca = 0, brigas = 0, nela = 0, golpe = 0; const D0 = G.Vg.damage; G.Vg.damage = v => { if (J(v)) golpe++; }; try { for (let i = 0; i < 200; i++) { const o = god(() => ev('motim').run(e, c)); if (o) { motins++; if (naBoca(o)) cabeca++; } } for (let i = 0; i < 300; i++) { const o = god(() => ev('briga').run(e, c)); if (o) { brigas++; if (naBoca(o)) nela++; } } } finally { G.Vg.damage = D0; }
+  const escrito = m.filter(v => (v.bio || []).some(q => q[1] === 'mutiny')).length, escrito2 = g.filter(v => (v.bio || []).some(q => q[1] === 'mutiny')).length; const poucos = cen(g.slice(0, 2)); const w1 = ev('motim').w(poucos, e), w2 = ev('briga').w(poucos, e), w3 = ev('motim').w(c, e); const l0 = g[0].age; g[0].age = 17.2; const contra = god(() => ev('motim').run(e, c)); g[0].age = l0;
+  ok('d17 o-convés-da-colônia', motins > 0 && brigas > 0 && !cabeca && !nela && !golpe && !escrito && escrito2 === g.length && !w1 && !w2 && w3 > 0 && !contra, `4 crescidos e ${m.length} jovens no mar: ${motins} motins, ${cabeca} com um jovem à frente, ${escrito} vidas de jovens com «motim»; ${brigas} brigas, ${nela} com um jovem, ${golpe} golpes neles; com só dois crescidos, o peso do motim ${w1} e da briga ${w2}; contra um líder de 17: ${contra ? 'HOUVE' : 'nenhum'}`);
+});
+
+// ---------------- d18 o chamado às armas de um save de antes ----------------
+seguro('d18', () => {
+  abre('mundial'); const fs0 = G.Fac.all().filter(f => f.alive); let a = null;
+  for (const A of fs0) for (const B of fs0) { if (A === B || a) continue; const ca = G.Fac.capitalOf(A.id), cb = G.Fac.capitalOf(B.id); if (!ca || !cb || !G.W.townsLinked(ca, cb)) continue; fogo(A, B); const w = G.Wars.warOf(A.id, B.id); if (w) a = god(() => G.Wars.mobilize(w, A, 'campanha', cb, { front: ca, at: [ca.cx, ca.cy], n: 16 })); }
+  if (!a) return ok('d18', false, 'nenhum exército'); const ids = a.members.slice(-6), n0 = a.members.length; M.viver(1); for (const id of ids) { const v = S().villagers.get(id); if (v) v.age = 16.4; } M.salvarCarregar(); const jv = () => ids.map(i => S().villagers.get(i)).filter(Boolean); const a2 = () => G.Wars.army(a.id); const ch = () => jv().filter(v => v.task && v.task.type === 'muster').length;
+  const antes = ch(); M.viver(1); const d1 = ch(); let arma = 0, volta = 0; for (let k = 0; k < 11; k++) { M.viver(1); volta = Math.max(volta, ch()); arma = Math.max(arma, jv().filter(v => v._levy).length); } const nas = a2() ? a2().members.filter(id => ids.includes(id)).length : 0;
+  ok('d18 o-chamado-de-antes', !d1 && !volta && !arma && !nas && !regra().length && (!a2() || a2().members.length === n0 - ids.length || a2().done), `um exército de ${n0} em chamada, ${ids.length} deles com 16 anos num save de antes: ao abrir, ${antes} chamados; um segundo depois ${d1}, em doze segundos ${volta}, com arma do povo ${arma}, no rol ${nas}; os outros ${a2() ? a2().members.length : 0} seguem${ver()}`);
+});
+
+// ---------------- d19 quem governa ainda não cresceu ----------------
+seguro('d19', () => {
+  abre('mundial'); const s = S(); const f = G.Fac.all().filter(q => q.alive && G.Politics.ruler(q)).sort((a, b) => G.Fac.pop(b.id) - G.Fac.pop(a.id))[0], cap = G.Fac.capitalOf(f.id), r = G.Politics.ruler(f); const res = {}; const diz = re => s.history.some(e => re.test(e.txt)); const limpa = () => { for (const v of V()) { if (v.rebel) v.rebel = 0; if (v.coup) v.coup = 0; if (v.task && v.task.type === 'combat') G.Vg.endTask(v); } f.rev = null; f.coup = null; f.exec = null; f.pet = null; s.history.length = 0; };
+  for (const idade of [30, 13]) {
+    r.age = idade; limpa(); const g = da(cap).filter(v => !J(v) && v !== r && livre(v) && !(v.task && v.task.pri >= 3)).slice(0, 14); for (const v of g) v.grp = 'povo'; const R = { id: s.nextId++, fac: f.id, set: cap.id, why: 'tirania', wtxt: '', x: cap.cx, y: cap.cy, tg: { x: cap.cx, y: cap.cy, kind: 'palace' }, lead: g[0].id, ids: g.map(v => v.id), n0: 14, phase: 'rage', t: 30, burned: [], guards: [], looted: 0 }; const fim = []; const S0 = G.Stories.signal; G.Stories.signal = function (k, d) { if (k === 'riotEnd') fim.push(d.how); return S0.apply(this, arguments); };
+    try { god(() => G.Riots.end(R, 'revolucao')); } finally { G.Stories.signal = S0; } res['m' + idade] = { rev: !!f.rev, diz: diz(/virou revolução/), cede: diz(/cedeu/), fim: fim[0], linha: (s.history[0] || {}).txt || '' };
+  }
+  ok('d19 o-motim', res.m30.rev && res.m30.diz && res.m30.fim === 'revolucao' && !res.m13.rev && !res.m13.diz && res.m13.cede && res.m13.fim === 'cedeu', `o motim que pede o trono, com governante de 30 anos: revolução ${res.m30.rev ? 'sim' : 'não'}, a crônica ${res.m30.diz ? 'conta-a' : 'cala'}; com um de 13: revolução ${res.m13.rev ? 'SIM' : 'não'}, a crônica ${res.m13.diz ? 'ANUNCIA uma que não houve' : `diz «${res.m13.linha}»`}, e o fim é «${res.m13.fim}»`);
+  // (o golpe de uma ordem secreta: a mão por trás do trono, com cem dias para se decidir)
+  const q = s.secrets.socs.find(o => !o.gone && G.Secrets.membersOf(o).length); const gente = V().filter(v => G.Fac.idOfV(v) === f.id && !J(v) && v !== r && livre(v)).slice(0, 24); for (const o of s.secrets.socs) if (o !== q) o.gone = s.day; const P0 = G.Politics.persona; G.Politics.persona = v => Object.assign({}, P0(v), { amb: 0.9 });
+  try { for (const idade of [30, 13]) { r.age = idade; limpa(); r.secret = 0; q.members = gente.map(v => ({ id: v.id, rank: 'iniciado', since: s.day })); for (const v of gente) v.secret = q.id; q.master = gente[0].id; q.creed = 'poder'; q.lastCoup = -99; let trama = 0, golpe = 0; const S0 = G.Stories.signal; G.Stories.signal = function (k, d) { if (k === 'plot') { trama++; if (f.coup) golpe++; } return S0.apply(this, arguments); };
+    try { for (let k = 0; k < 160 && !trama; k++) god(() => { s.day++; q.lastCoup = -99; q.creed = 'poder'; f.rev = null; f.coup = null; f.exec = null; G.Secrets.update(1); }); } finally { G.Stories.signal = S0; } res['g' + idade] = { trama, golpe, diz: diz(/Por trás do golpe/) }; } } finally { G.Politics.persona = P0; }
+  ok('d19 o-golpe', res.g30.trama === 1 && res.g30.golpe === 1 && res.g30.diz && !res.g13.trama && !res.g13.diz, `a mão por trás do trono, com governante de 30: ${res.g30.trama} trama contada, ${res.g30.golpe} golpe de verdade; com um de 13: ${res.g13.trama} trama contada, ${res.g13.golpe} golpe`);
+});
+
+// ---------------- d20 quem funda uma vila ----------------
+seguro('d20', () => {
+  abre('mundial'); const s = S(); const set = cidadeBoa(), pop = da(set).length; const pais = v => [v.mother, v.father].map(id => s.villagers.get(id)).filter(p => p && !p.captive); const jv = da(set).filter(v => J(v) && v.age >= 13 && !v.captive && pais(v).some(p => p.set === set.id)); for (const v of jv) v.age = 17.2;
+  let levas = 0, so = 0, com = 0; for (let i = 0; i < 40; i++) { const c = god(() => G.Village.pickFounders(set, pop)); levas++; for (const v of c) if (J(v) && v.age >= 16) { if (pais(v).some(p => c.has(p)) || (v.tutor && [...c].some(o => o.id === v.tutor))) com++; else so++; } for (const v of c) for (const k of jv) if ((k.mother === v.id || k.father === v.id) && k.set === set.id && !c.has(k)) so += 100; }
+  ok('d20 quem-funda-uma-vila', jv.length > 0 && !so, `${levas} levas de fundadores em ${set.name}, com ${jv.length} jovens de 17 de pais vivos: ${so % 100} vão sem os pais, ${Math.floor(so / 100)} ficam para trás dos pais que vão, ${com} vão com eles`);
 });
 
 if (!M.limpo()) ok('os módulos', false, JSON.stringify(M.erros()).slice(0, 700));

@@ -240,6 +240,22 @@
     // nobody is left floating: whoever is still aboard steps ashore
     for (const v of Nv.aboardOf(s)) Nv.unboard(v, W.nearestLand(s.x, s.y, 8));
   }
+  // who of those aboard fights: the grown (one not grown — the children of a colony, a young hand of a save from before the rule — is
+  // aboard, and never of the crew that fights: D-2140)
+  Nv.bracosOf = s => Nv.aboardOf(s).filter(G.Vg.grown);
+  // a ship taken with someone not grown aboard is nobody's warship: out of every line, straight to its port, whoever sails it, and there
+  // all step ashore — the young free, guests of that town (D-2140)
+  Nv.aoPorto = function (s) { s.fleet = 0; s.grapple = 0; s.target = 0; s.prize = 0; s.post = null; s.army = 0; s.path = null; s.st = 'porto'; s.t = 0; };
+  // (the town of the port they are bound for takes them in: a free guest of it — G.War.acolhe —, and from there the town's day sends the
+  // child back to a parent within reach, or gives it to who raises it — G.Tutela)
+  Nv.recebe = function (vs, s, from) { const d = G.S.buildings.get(s.dock); const set = (d && G.S.settlements.get(d.set)) || G.Fac.capitalOf(s.fac); for (const v of vs) G.War.acolhe(v, set, from); return set; };
+  function runPorto(s, dt) {
+    const h = home(s);
+    if (!h || !h.moor) { Nv.clearCrew(s); s.st = 'idle'; s.t = 0; return; }
+    if ((!s.path || s.pi >= s.path.length) && G.dist(s.x, s.y, h.moor[0], h.moor[1]) > 1.2 && !sailTo(s, h.moor[0], h.moor[1])) { Nv.clearCrew(s, W.nearestLand(s.x, s.y, 60)); s.st = 'idle'; s.t = 0; return; } // (no water leads there: the nearest beach)
+    const at = moveShip(s, dt); for (const v of Nv.aboardOf(s)) { v.x = s.x; v.y = s.y; }
+    if (at) { Nv.arrived(s); Nv.clearCrew(s, h.quay); s.st = 'idle'; s.t = 0; }
+  }
   // the crew list starts over: whoever is still aboard steps ashore first (on the quay of the ship's port, or the nearest land)
   Nv.clearCrew = function (s, at) {
     const S = G.S; const h = home(s); const q = at || (h && h.quay) || null;
@@ -508,17 +524,12 @@
     // the side with more fighting spirit takes the deck
     const win = G.R() < 0.55 + (G.Civ.t(s.fac, 'war') - G.Civ.t(o.fac, 'war')) * 0.4 + (s.civ === 'romano' ? 0.1 : 0) + (s.civ === 'nordico' ? 0.08 : 0);
     if (!win) { s.hp -= 18; o.hp -= 8; return false; }
-    // (who is not grown — a young hand, the children of a family on the way — is nobody's to strike: the ship's boat leaves them on the
-    // nearest beach, a castaway as any other, D-2140; with no beach in reach, on to the ship that won, to its port)
-    for (const v of Nv.aboardOf(o)) {
-      if (!G.Vg.grown(v)) {
-        const p = W.nearestLand(o.x, o.y, 60); if (!p) { Nv.board(v, s); continue; }
-        Nv.unboard(v, p); v.wrecked = { ship: o.id, name: shipName(o), d: S.day, fac: o.fac, exp: o.exp || 0, x: +p[0].toFixed(1), y: +p[1].toFixed(1) }; continue;
-      }
-      Nv.unboard(v, null, true); G.Village.kill(v, 'war', false);
-    }
-    o.crew = []; o.fac = s.fac; o.civ = s.civ; o.dock = s.dock; o.st = 'idle'; o.path = null; o.target = 0; o.hp = Math.max(o.hp, o.maxHp * 0.3); o.burn = 0;
+    // (who is not grown — a young hand, the children of a family on the way — is nobody's to strike: they stay aboard, free, and the ship
+    // goes straight to its new port with some of the winners at the oars, D-2140)
+    const jovens = []; for (const v of Nv.aboardOf(o)) { if (!G.Vg.grown(v)) { jovens.push(v); continue; } Nv.unboard(v, null, true); G.Village.kill(v, 'war', false); }
+    o.crew = jovens.map(v => v.id); o.fac = s.fac; o.civ = s.civ; o.dock = s.dock; o.st = 'idle'; o.path = null; o.target = 0; o.hp = Math.max(o.hp, o.maxHp * 0.3); o.burn = 0;
     if (o.kind === 'transporte') o.kind = 'guerra';
+    if (jovens.length) { Nv.recebe(jovens, o, b.id); const ours = Nv.bracosOf(s); if (ours.length > 1) for (const v of ours.slice(0, Math.max(1, Math.floor(ours.length / 3)))) Nv.board(v, o); Nv.aoPorto(o); }
     a.st.prizes = (a.st.prizes || 0) + 1;
     log(`Abordagem! Com ${BOARD[s.civ]}, marinheiros de ${a.name} tomaram ${shipName(o)} de ${b.name}.`, 'naval', o.x, o.y);
     return true;
@@ -797,13 +808,13 @@
     for (const m of G.shuffle(members.filter(v => v.g === 'f' && v.partner && v.age < 42))) {
       if (crew.length >= 10) break;
       const p = S.villagers.get(m.partner); if (!p || p.set !== set.id || p.aboard || p.id === fac.leader) continue;
-      const kids = town.filter(k => (k.mother === m.id || k.father === p.id) && k.age < 16 && k.age >= 2);
+      const kids = town.filter(k => (k.mother === m.id || k.father === p.id) && !G.Vg.grown(k) && k.age >= 2);
       if (!G.Vg.canSend(m) || !G.Vg.canSend(p) || !kids.every(k => G.Vg.canSend(k))) continue;
       if (town.some(k => (k.mother === m.id || k.father === p.id) && k.age < 2)) continue; // (nor a baby left behind: L-442)
       crew.push(m, p);
       for (const k of kids) if (crew.length < 12) crew.push(k);
     }
-    for (const v of members.filter(v => !v.partner && v.age >= 17 && v.age < 35 && v.id !== fac.leader)) { if (crew.length >= 10) break; if (!crew.includes(v) && G.Vg.canSend(v)) crew.push(v); }
+    for (const v of members.filter(v => !v.partner && G.Vg.grown(v) && v.age < 35 && v.id !== fac.leader)) { if (crew.length >= 10) break; if (!crew.includes(v) && G.Vg.canSend(v)) crew.push(v); }
     if (crew.length < 5) return false;
     const ship = spawn('transporte', fac, dock, { st: 'embark', purpose: 'colony', site: [best.x, best.y], land: best.l.land, water: best.l.water });
     if (!ship) return false;
@@ -843,6 +854,7 @@
       const s = G.S.ships.find(o => o.id === v.aboard); if (!s) return 'No mar';
       const x = (G.Expe && G.Expe.aboardText(v, s)) || (G.Fleets && G.Fleets.aboardText(v, s)); if (x) return x;
       const nm = Nv.title(s);
+      if (s.st === 'porto') { const d = G.S.buildings.get(s.dock), q = d && G.S.settlements.get(d.set); return `No mar, a caminho do porto${q ? ' de ' + q.name : ''}`; }
       if (s.kind === 'pesca') return ({ board: `No ${Nv.noun(s)}, esperando os companheiros`, out: 'Remando para o pesqueiro', fish: 'Puxando a rede', adrift: 'Arrastado pela tempestade, longe da costa', back: 'Voltando para o porto com o peixe', unload: 'Descendo para o cais' })[s.st] || `A bordo d${Nv.fem(s) ? 'a' : 'o'} ${nm.replace(/^(a|o) /, '')}`;
       if (s.kind === 'jangada') return 'Numa jangada, tentando voltar para casa';
       // (the crew of a merchant ship: where it is taking the cargo, where it comes from)
@@ -1036,7 +1048,7 @@
       // water in the hold: the crew bails, a ship without hands goes down
       if (s.hp < s.maxHp * 0.3 || s.flood > 0) { s.flood = G.clamp((s.flood || 0) + dt * ((s.hp < s.maxHp * 0.3 ? (1 - s.hp / (s.maxHp * 0.3)) * 6 : 0) - Math.min(3, (s._nAb || 0) * 0.4)), 0, 100); if (s.flood >= 100) { Nv.sink(s, null, 'flood'); continue; } }
       const run = Nv.RUN[s.kind] || RUN0[s.kind];
-      if (run) run(s, dt);
+      if (s.st === 'porto') runPorto(s, dt); else if (run) run(s, dt);
       if (!S.ships.includes(s)) continue;
       // people aboard ride with the ship
       if (s.kind === 'transporte') for (const v of Nv.aboardOf(s)) { v.x = s.x; v.y = s.y; }

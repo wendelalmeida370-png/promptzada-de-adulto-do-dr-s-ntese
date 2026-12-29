@@ -263,7 +263,7 @@
     if (G.Trade && G.Trade.homeBound(v)) return false;
     return !Vg.handsBusy(v);
   };
-  // a family goes whole (L-440, L-823): the little ones (under 16) of who goes — of any of them — go with them, and a little one
+  // a family goes whole (L-440, L-823): the young ones (not yet grown, Vg.grown: who raises them is where they live, D-2141, L-3557) of who goes — of any of them — go with them, and a little one
   // goes only with every parent of it alive in the town; null when one of them cannot go (can: the door of who may), so who goes
   // goes with all of theirs or stays. The colony took a widowed father alone and left his children in the cave's refuge, and a
   // couple's last children stayed on the quay when the ship was full (L-823)
@@ -271,7 +271,7 @@
     const S = G.S; const ids = new Set(adults.map(v => v.id)); const kids = [];
     for (const k of S.villagers.values()) {
       // (and the ones they raise: the orphan goes with who took it in — G.Tutela, 22b D-632)
-      if (k.set !== setId || k.age >= 16 || !(ids.has(k.mother) || ids.has(k.father) || (k.tutor && ids.has(k.tutor))) || ids.has(k.id)) continue;
+      if (k.set !== setId || Vg.grown(k) || !(ids.has(k.mother) || ids.has(k.father) || (k.tutor && ids.has(k.tutor))) || ids.has(k.id)) continue;
       if (!can(k)) return null;
       for (const pid of [k.mother, k.father]) { if (!pid || ids.has(pid)) continue; const o = S.villagers.get(pid); if (o && o.set === setId && !o.captive) return null; }
       kids.push(k);

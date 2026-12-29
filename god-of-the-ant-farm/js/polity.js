@@ -486,7 +486,7 @@
 
   // ------------------------------ when asking is not enough ------------------------------
   function escalate(f) {
-    const S = G.S; const g = f.grp; const r = P.ruler(f); if (!r || f.rev || f.coup || f.exec || f.pet) return;
+    const S = G.S; const g = f.grp; const r = P.ruler(f); if (!r || !G.Vg.grown(r) || f.rev || f.coup || f.exec || f.pet) return;
     const angry = GK.filter(k => g[k].n && g[k].sat < 32 && g[k].inf >= 10 && (g[k].press || 0) >= 2.5 && S.day - (g[k].refused || -99) < 8);
     if (!angry.length || G.R() > 0.3) return;
     angry.sort((a, b) => g[b].inf - g[a].inf);
@@ -494,8 +494,10 @@
     const want = (q.dem || '').startsWith('regime:') ? q.dem.split(':')[1] : WISH[k].find(x => available(f, x)) || 'conselho';
     const soldiersAngry = g.militares.sat < 45;
     if (k === 'militares' || ((k === 'nobreza' || k === 'mercadores' || k === 'sacerdotes') && soldiersAngry && G.R() < 0.6)) {
-      P.startCoup(f, lead); if (f.coup) { f.coup.goal = k === 'militares' ? 'ditadura' : want; f.coup.grp = k; }
-      G.Stories && G.Stories.signal('plot', { fac: f.id, grp: k, lead: lead.id, goal: want });
+      if (P.startCoup(f, lead)) { // (the tale only of a coup there is: L-3556)
+        f.coup.goal = k === 'militares' ? 'ditadura' : want; f.coup.grp = k;
+        G.Stories && G.Stories.signal('plot', { fac: f.id, grp: k, lead: lead.id, goal: want });
+      }
       q.press = 0;
       return;
     }
@@ -515,7 +517,8 @@
     return '';
   }
   // a revolution with a purpose: the ones who rise, the regime they want
-  Po.uprising = function (f, lead, groups, goal, why) {
+  // (true when they rose; antes: what is told just before the tale of it, by who saw it coming — only when they did rise, L-3556)
+  Po.uprising = function (f, lead, groups, goal, why, antes) {
     const S = G.S; const ruler = P.ruler(f); if (!ruler || f.rev || !lead || !G.Vg.grown(ruler) || !G.Vg.grown(lead)) return false;
     const rebels = [lead];
     for (const v of S.villagers.values()) {
@@ -527,7 +530,7 @@
       const pe = P.persona(v); if (G.R() < 0.25 + v.courage * 0.35 + pe.agg * 0.2 + ties) rebels.push(v);
     }
     if (goal === 'comuna' || goal === 'anarquia' || goal === 'democracia') for (const v of S.villagers.values()) if (v.captive && G.Fac.idOfV(v) === f.id && G.Vg.grown(v) && v.hp > 50 && G.R() < 0.6) rebels.push(v);
-    if (rebels.length < 3) return false;
+    if (rebels.length < 3) return false; if (antes) antes();
     f.rev = { leader: lead.id, rebels: rebels.map(v => v.id), t: 0, goal, why: why || '', groups };
     for (const v of rebels) { v.rebel = f.id; G.Vg.setTask(v, { type: 'combat', id: ruler.id, pri: 4.7, rebel: true, any: true, cause: 'war', kind: 'combat' }); }
     for (const v of S.villagers.values()) {
