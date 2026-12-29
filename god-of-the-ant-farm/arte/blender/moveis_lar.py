@@ -133,7 +133,7 @@ def fogo_casa(style):
         fila(x0, z1 - t, x1, z1 - t, nx); fila(x0, z0 + t, x1, z0 + t, nx); fila(x0 + t, z0 + 2 * t, x0 + t, z1 - 2 * t, nz); fila(x1 - t, z0 + 2 * t, x1 - t, z1 - 2 * t, nz)
         for x, z, m, deitada in borda:
             q = (k * 7 + 3) % 5; alto = h * (0.52 + 0.10 * q) * 0.5; rx, rz = m * (1.0 + 0.05 * (q - 2)), t * (0.98 - 0.05 * (q % 3))
-            seixo(M, 'pedra', (x, alto * 0.72, z), (rz, alto, rx) if deitada else (rx, alto, rz), seed=70 + k, seg=8, nv=4, bruto=0.16, quebrada=q % 2 == 0); k += 1
+            seixo(M, 'pedra', (x, alto * 0.72, z), (rz, alto, rx) if deitada else (rx, alto, rz), seed=70 + k, seg=13, nv=7, bruto=0.16, quebrada=False); k += 1
         cinza(M, x0 + 1.6 * t, x1 - 1.6 * t, z0 + 1.6 * t, z1 - 1.6 * t, 0.0, seed=27, h=0.075, brasa=0.62, n=8)
         if w >= d:
             a = 0.30 * w; tora(M, 'madeira2', (-a, 0.115, z0 + 0.17), (a * 0.92, 0.12, z0 + 0.185), 0.045, seg=8, seed=33, cerne='madeira'); tora(M, 'madeira2', (-a * 0.8, 0.105, 0.09), (a * 0.35, 0.155, -0.03), 0.034, seg=7, seed=34, cerne='madeira'); tora(M, 'madeira2', (a * 0.95, 0.10, 0.10), (-a * 0.1, 0.16, 0.0), 0.03, seg=7, seed=35, cerne='madeira')
@@ -208,7 +208,7 @@ def fogo_canto(style):
         x0, x1, z0, z1 = -w / 2 + 0.01, w / 2 - 0.01, -d / 2 + 0.006, d / 2 - 0.01
         bloco_mole(M, 'pedra', (x0 + 0.03, 0, z0), (x1 - 0.02, h, z0 + 0.075), r=0.03, n=(3, 2, 1), amp=0.008, seed=91, faces='xXYZ')
         P = [(x0 + 0.075, 0.03), (x0 + 0.08, 0.17), (-0.09, z1 - 0.075), (0.075, z1 - 0.07), (x1 - 0.08, 0.15), (x1 - 0.075, 0.0), (x1 - 0.085, -0.13), (x0 + 0.085, -0.12)]
-        for k, (x, z) in enumerate(P): q = k * 7 % 5; seixo(M, 'pedra', (x, 0.045 + 0.007 * q, z), (0.08 - 0.004 * q, 0.058 + 0.008 * q, 0.07), seed=95 + k, seg=8, nv=4, bruto=0.16, quebrada=q % 2 == 0)
+        for k, (x, z) in enumerate(P): q = k * 7 % 5; seixo(M, 'pedra', (x, 0.045 + 0.007 * q, z), (0.08 - 0.004 * q, 0.058 + 0.008 * q, 0.07), seed=95 + k, seg=11, nv=6, bruto=0.16, quebrada=False)
         cinza(M, x0 + 0.11, x1 - 0.11, z0 + 0.07, z1 - 0.11, 0.0, seed=47, h=0.055, brasa=0.68, n=6); tora(M, 'madeira2', (-0.14, 0.09, -0.04), (0.13, 0.1, 0.0), 0.034, seg=7, seed=48, cerne='madeira'); tora(M, 'madeira2', (0.02, 0.09, 0.12), (-0.05, 0.13, -0.05), 0.024, seg=6, seed=49, cerne='madeira')
         fuma(M, 0, 0.14, z0 + 0.05, 0.27, 0.72, 1.4); fuma(M, 0, 0.05, 0.02, 0.24, 0.5); M.anchor('fogo', 0, 0.09, 0.0, 0.2, 0.2); M.anchor('pote', 0.13, 0.1, 0.14, 0.14, 0.14)
     def caiado(M, w, d, h): lareira_baixa('cercadura')(M, w, d, h * 0.86, paus=3)
