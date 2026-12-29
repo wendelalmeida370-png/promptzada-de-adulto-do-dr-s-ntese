@@ -157,10 +157,10 @@ class Boca:
 
 
 # the line of the mouth at rest: its height (y) over its middle, from the middle (0) to the corner (1). The sculptor's corners stood two to four millimetres high, one more than the other: a smirk, that no light took off. At rest the two
-# corners are level with the middle, or a hair under it, and nothing pulls to one side: only a gesture does (cena.js). The wave between them is half a millimetre and no more (at a whole one the same level corners read as a mouth that
-# falls), it dips just before its end, and the end itself comes up again by the thickness of a hair: a mouth that is straight and content. `cova`: the depth of the dimple at each corner, `cima`: how much it stands over it (hers is shallow and
+# corners are level with the middle, or a hair under it, and nothing pulls to one side: only a gesture does (cena.js). The wave between them is a third of a millimetre and no more (at a whole one the same level corners read as a mouth that
+# falls), it dips just before its end, and the end itself comes up again by the thickness of a hair: a mouth that is straight and content. `cova`: the depth of the dimple at each corner, `cima`: how much it stands over it (shallow and
 # high: a fire shines from below, the lower half of a pit is then its dark one, and under a deep dimple a level corner looks turned down)
-PAZ = dict(pai=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.22, .12, .30, .10, -.36, -.56, -.68), cova=1.15), filha=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.20, .04, .18, .12, -.18, -.42, -.72), cova=.6, cima=1.))
+PAZ = dict(pai=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.16, .04, .16, .06, -.22, -.44, -.68), cova=.7, cima=1.), filha=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.20, .04, .18, .12, -.18, -.42, -.72), cova=.6, cima=1.))
 
 
 def fora_do_canto(R, c):
