@@ -35,10 +35,13 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T23:43:14Z',
+  atualizado: '2026-12-29T23:57:38Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T23:57:38Z', itens: [
+      { e: 'novo', t: 'A versão 33.5 está no ar: a vassoura e o cesto ao pé da porta foram refeitos, com gravetos e frutas.', etapa: 'predios', leva: 'feno' },
+    ] },
     { quando: '2026-12-29T23:43:14Z', itens: [
       { e: 'novo', t: 'A versão 33.4 está no ar: de noite, cada pessoa que dorme em casa tem a sua coberta.', etapa: 'predios', leva: 'pano' },
       { e: 'pronto', t: 'A coberta é do fio de cada povo, em três tamanhos. Quem se levanta não a deixa para trás.', etapa: 'predios', leva: 'feno' },
@@ -82,22 +85,16 @@ window.MAPA = {
       { e: 'pronto', t: 'Cada povo tece o seu próprio pano de parede e o seu tapete. Antes era um desenho só.', etapa: 'predios', leva: 'pano' },
       { e: 'pronto', t: 'Os telhados de palha e de turfa da cidade inteira ganharam desenho de verdade.', etapa: 'predios', leva: 'feno' },
     ] },
-    { quando: '2026-12-29T17:34:39Z', itens: [
-      { e: 'novo', t: 'A versão 32.5 está no ar: as casas de cada povo têm planta própria, com os móveis e as coisas de quem mora ali.', etapa: 'predios', leva: 'torrao' },
-      { e: 'novo', t: 'Você disse sim ao pai e à filha. As pessoas novas já podem entrar no mundo, um povo de cada vez.', etapa: 'gente', leva: 'barro' },
-      { e: 'pronto', t: 'As seis tavernas estão desenhadas, e o livro delas está com você. A primeira a ser feita é a do Norte.', etapa: 'taverna2', leva: 'folha' },
-      { e: 'pronto', t: 'Quem ainda não cresceu ficou fora da guerra, da cadeia, da bebida e da aposta.', etapa: 'taverna2', leva: 'corda' },
-    ] },
   ],
 
   no_ar: {
-    versao: '33.4', nome: 'Quem dorme está coberto', quando: '2026-12-29T23:43:08Z',
+    versao: '33.5', nome: 'Ao pé da porta', quando: '2026-12-29T23:57:34Z',
     link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
   },
 
   // o que já se pode abrir: as páginas do projeto
   abrir: [
-    { n: 'O jogo', d: 'A versão 33.4.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
+    { n: 'O jogo', d: 'A versão 33.5.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
     { n: 'Doze histórias de cordel', d: 'Os folhetos no barbante, para ler no celular.', link: 'https://claude.ai/artifact/2x7FhpWae7R8c8YfhuKadm', arte: { f: 'cordel', t: 'desenho', a: 'Três capas de folheto cortadas em madeira: uma mão com moedas, um homem que mente e um pote muito feio' } },
     { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
     { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
@@ -553,6 +550,7 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T23:57:34Z', n: 'Versão 33.5: ao pé da porta', d: 'Uma vassoura de gravetos e um cesto de frutas onde havia caixas.' },
     { q: '2026-12-29T23:43:08Z', n: 'Versão 33.4: quem dorme está coberto', d: 'De noite, uma coberta sobre cada pessoa, do fio do seu povo.' },
     { q: '2026-12-29T23:23:49Z', n: 'Versão 33.3: a soleira', d: 'O bicho em cima do degrau, a trança de cebola e as flores da janela.' },
     { q: '2026-12-29T23:03:41Z', n: 'Versão 33.2: o que a porta conta', d: 'Festa, nascimento e luto à vista de quem passa. E os brinquedos no chão.' },
