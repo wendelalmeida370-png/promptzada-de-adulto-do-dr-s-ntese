@@ -140,7 +140,9 @@
     const Q = G.Lar && G.Lar.comodos ? G.Lar.comodos(b) : NADA, y0 = 0.62, h = 1.06;
     if (poste) { const s = Math.sin(poste.ry || 0), c = Math.cos(poste.ry || 0), g = As.gordo(poste.h || 0), z = -(poste.d || 0.15) / 2 * g - 0.0025; out.push({ modo: 'riscos', x: poste.x + s * z, y: nv(poste.lv) + y0, z: poste.z + c * z, ry: (poste.ry || 0) + Math.PI, w: 0.12, h, y0, fam: null }); return out; }
     // (on the wood of the door, inside: the post its leaf does not hang on)
-    for (const q of Q.length ? Q : [{ porta: p.entrance ? p.entrance.door : null, fam: null }]) {
+    // (each family's own door; where nobody has one — a house whose families all live upstairs, behind a stair and no leaf —, the street's, for the children of the whole house)
+    const comPorta = Q.filter(q => q.porta !== null && q.porta !== undefined);
+    for (const q of comPorta.length ? comPorta : [{ porta: p.entrance ? p.entrance.door : null, fam: null }]) {
       const d = q.porta === null || q.porta === undefined ? null : p.doors[q.porta]; const l = d && p.holes.find(o => o.door === d.id), w = l && p.walls.find(o => o.id === l.wall); if (!w) continue; const L = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]) || 1, tx = (w.b[0] - w.a[0]) / L, tz = (w.b[1] - w.a[1]) / L, m = p.rooms.find(r => r.id === q.id) || p.rooms.find(r => r.lv === w.lv); if (!m) continue;
       const mx = (m.r[0] + m.r[2]) / 2, mz = (m.r[1] + m.r[3]) / 2, cx = w.a[0] + tx * l.at, cz = w.a[1] + tz * l.at; let nx = -tz, nz = tx; if ((mx - cx) * nx + (mz - cz) * nz < 0) { nx = -nx; nz = -nz; } const lado = As.semFolha(p, d, tx, tz), u = lado * (l.w / 2 + 0.04), z = w.t / 2 + 0.0425;
       out.push({ modo: 'riscos', x: cx + tx * u + nx * z, y: nv(w.lv) + y0, z: cz + tz * u + nz * z, ry: Math.atan2(nx, nz), w: 0.076, h, y0, fam: Q.length > 1 ? q.fam : null });
