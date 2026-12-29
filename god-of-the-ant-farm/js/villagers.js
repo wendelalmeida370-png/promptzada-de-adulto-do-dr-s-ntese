@@ -263,8 +263,8 @@
     if (G.Trade && G.Trade.homeBound(v)) return false;
     return !Vg.handsBusy(v);
   };
-  // a family goes whole (L-440, L-823): the young ones (not yet grown, Vg.grown: who raises them is where they live, D-2141, L-3557) of who goes — of any of them — go with them, and a little one
-  // goes only with every parent of it alive in the town; null when one of them cannot go (can: the door of who may), so who goes
+  // a family goes whole (L-440, L-823): who is not yet grown (Vg.grown: until then one lives with who raises them, D-2141, L-3557) of
+  // who goes — of any of them — goes with them, and only with every parent of theirs alive in the town; null when one of them cannot go (can: the door of who may), so who goes
   // goes with all of theirs or stays. The colony took a widowed father alone and left his children in the cave's refuge, and a
   // couple's last children stayed on the quay when the ship was full (L-823)
   Vg.familyOf = function (adults, setId, can) {

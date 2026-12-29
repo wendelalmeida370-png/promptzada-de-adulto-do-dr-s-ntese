@@ -245,7 +245,7 @@
   Nv.bracosOf = s => Nv.aboardOf(s).filter(G.Vg.grown);
   // a ship taken with someone not grown aboard is nobody's warship: out of every line, straight to its port, whoever sails it, and there
   // all step ashore — the young free, guests of that town (D-2140)
-  Nv.aoPorto = function (s) { s.fleet = 0; s.grapple = 0; s.target = 0; s.prize = 0; s.post = null; s.army = 0; s.path = null; s.st = 'porto'; s.t = 0; };
+  Nv.aoPorto = function (s) { s.fleet = 0; s.grapple = 0; s.target = 0; s.prize = 0; s.post = null; s.army = 0; s.exp = 0; s.path = null; s.st = 'porto'; s.t = 0; };
   // (the town of the port they are bound for takes them in: a free guest of it — G.War.acolhe —, and from there the town's day sends the
   // child back to a parent within reach, or gives it to who raises it — G.Tutela)
   Nv.recebe = function (vs, s, from) { const d = G.S.buildings.get(s.dock); const set = (d && G.S.settlements.get(d.set)) || G.Fac.capitalOf(s.fac); for (const v of vs) G.War.acolhe(v, set, from); return set; };
@@ -539,7 +539,7 @@
   function fleetCouncil() {
     const S = G.S;
     for (const f of G.Fac.all()) {
-      const war = Nv.shipsOf(f.id, 'guerra'); const enemies = G.Fac.enemiesOf(f.id);
+      const war = Nv.shipsOf(f.id, 'guerra').filter(s => s.st !== 'porto'); const enemies = G.Fac.enemiesOf(f.id);
       if (war.length < 2 || !enemies.length) { f.fleet = null; continue; }
       if (!f.fleet) {
         const cand = [...S.villagers.values()].filter(v => G.Fac.idOfV(v) === f.id && !v.captive && v.age >= 25 && v.age < 60).sort((a, b) => (b.kills || 0) + b.courage - (a.kills || 0) - a.courage)[0];
