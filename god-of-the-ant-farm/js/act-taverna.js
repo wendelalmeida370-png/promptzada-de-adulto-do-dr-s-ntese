@@ -1036,6 +1036,8 @@
         // (nobody waiting: the body's order cold on a table taken back; a table left with its cups and plates cleared and wiped; the
         // empty cups of a table taken up — D-800, D-806)
         if (t.wt > T.CHORE_WAIT) { const ch = choreOf(b, op); if (ch) { t.ch = ch; t.nc = t.n || 0; walkTo(v, t, b, ch.near); t.st = 20; return; } }
+        // (the house without a light, or without a log: he does not wait for a slow evening — at the first lull he looks whether the store has it, once a wait: T-2324)
+        if (!t.viu && t.wt > T.ESPIA) { t.viu = 1; if (T.semLuz(b) || !T.temLenha(b)) { const f = G.Fac.ofV(v), n = f && restockPick(b, f, v); if (n) { H.setTask(v, { type: 'abastecer', id: b.id, k: n.k, n: n.n, of: n.of || undefined, pri: 1, st: 0 }); return; } } }
         if (t.wt > (t.idle ? 25 : 8)) { const f = G.Fac.ofV(v); if (!(f && T.task(v, b, f, H, true))) return H.end(v); } return;
       }
       const c = S.villagers.get(id || body); if (!c) { d.fila = d.fila.filter(q => q !== (id || body)); return; }
@@ -1580,7 +1582,7 @@
   T.acende = (b, n, k) => { const L = LUZES.find(q => q.n === n); return !!L && D.get('b:' + b.id, k) >= L.um() * T.RESTO - EPS; };
   // whether the house has nothing to light tonight by: no light of tonight's lit yet, and none on the shelf to light. Pure
   T.semLuz = function (b) { const op = T.dia(b), d = op ? op.data : null; if (d && (d.velaT || d.oleoT || d.ocoteT)) return false; const Q = G.Atmos.queima(b); return !Q.velas.some(k => T.acende(b, 'vela', k)) && !Q.oleos.some(k => T.acende(b, 'oleo', k)) && !(Q.ocote && T.acende(b, 'ocote', 'wood')); };
-  T.IDA = 0.1; // (of the day: a trip to the store and back, before the closing)
+  T.IDA = 0.1; T.ESPIA = 2; // (of the day: a trip to the store and back, before the closing; the seconds of a lull at the counter)
   // the wood by the fire of the hearth: none, and nothing burns in it (G.Atmos.fire, L-2428). Pure
   T.temLenha = b => D.get('b:' + b.id, 'wood') > 0.02;
   function burn(op, b) {
