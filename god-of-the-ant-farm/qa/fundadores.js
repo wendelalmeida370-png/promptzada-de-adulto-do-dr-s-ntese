@@ -250,6 +250,7 @@ const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 
     G.Main.newGame({ type: 'continente', size: 96, tribes: 2, temper: 'pacifico', relevo: 'suave', seed: 13 }); G.Main.mode = 'game'; G.UI.setSpeed(0);
     const S = G.S; const P = G.Politics; let g = 0; while (S.day < 1 && g++ < 100000) G.debug.step(0.1);
     const [a, b] = G.Fac.all(); const ra = P.ruler(a), rb = P.ruler(b); if (!ra || !rb) return { err: 'um dos povos sem governante' };
+    for (const q of [ra, rb]) q.age = Math.max(q.age, 45); // (old enough for a child of 23: with this seed one of them rules at 22, and the checker saw it — T-3374)
     // (the child who moves is the weaker people's: royalMarriage; the two made here first among the rulers' children, so that
     // they are the first pair it looks at)
     const weak = P.strength(a.id) >= P.strength(b.id) ? b : a; const strong = weak === a ? b : a;
