@@ -102,8 +102,19 @@ def disco(b, n, R, D, bojo, lados=24, k=2, **o):
     o.setdefault('gaiola', .006); return b.poe(n, gr(int(R / .0011 / FINO), int(R * 6 / .0011 / FINO), True), gr(k + 1, lados, False), **o)
 
 
-def assa(fns, tam, MASC):
-    """The functions of a set called on one bench; their pieces laid in one picture and baked. → (models, maps, points a metre, anchors, close looks)"""
+def casas_de(L, montas, n):
+    """Where the shade of each piece is taken, when it stands in more than one place: one of each model it is in, and others of them up to n (forno.grava)."""
+    out = {}
+    for p in L:
+        C = [(m, w, M) for m, ps in montas.items() for q in ps if q.nome == p.nome for w, M in enumerate(q.vezes)]; E = [next(c for c in C if c[0] == m) for m in dict.fromkeys(c[0] for c in C)]; r = [c for c in C if not any(c is e for e in E)]
+        if len(C) < 2: continue
+        if r and len(E) < n: E += [r[i] for i in np.unique(np.linspace(0, len(r) - 1, n - len(E)).astype(int))]
+        out[p.nome] = [([(q.nome, q.vezes) for q in montas[m]], w, M) for m, w, M in E]
+    return out
+
+
+def assa(fns, tam, MASC, casas=1):
+    """The functions of a set called on one bench; their pieces laid in one picture and baked. → (models, maps, points a metre, anchors, close looks). casas: in how many of its places a repeated piece's shade is taken (1: the first alone)."""
     t0 = time.time(); b = Banca()
     for fn in fns:
         if SO and fn.__name__ not in SO: continue
@@ -114,7 +125,7 @@ def assa(fns, tam, MASC):
     L = [b[n] for n in b if n in dono]
     for p in L: p.modelo, p.vezes = dono[p.nome]
     dens = f.empacota(L, tam, 4); print('  %.1f M faces, densidade %.0f pontos/m' % (sum(len(p.alta.F) for p in L) / 1e6, dens), {m: sum(len(p.leve.tri()) * len(p.vezes) for p in ps) for m, ps in b.montas.items()}, flush=True)
-    m = f.grava(L, tam, MASC, ao=20 if FINO == 1 else 8, ao_longe=.30, ao_perto=.02); uv = {p.nome: p.leve for p in L}
+    m = f.grava(L, tam, MASC, ao=20 if FINO == 1 else 8, ao_longe=.30, ao_perto=.02, casas=casas_de(L, b.montas, casas) if casas > 1 else None); uv = {p.nome: p.leve for p in L}
     for ps in b.montas.values():
         for p in ps: p.leve = uv[p.nome]
     return b.montas, m, dens, b.anc, b.perto

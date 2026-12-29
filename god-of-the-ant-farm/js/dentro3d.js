@@ -204,7 +204,9 @@
   function nobres(b, it) {
     const q = b && G.Sala3D && G.Sala3D.posta ? G.Sala3D.posta(b, it) : null; const M = q && G.Nobre3D.modelo((G.Sala3D.povoDe(b)), q.nome); if (!M) return null; const out = []; const c = Math.cos(q.ry), s = Math.sin(q.ry), C = Math.cos(it.ry || 0), Z = Math.sin(it.ry || 0);
     const vira = Math.abs(Math.sin(q.ry - (it.ry || 0))) > 0.7; const A = M.anc || {}; const n0 = k => +/\d+$/.exec(k)[0];
-    for (const k of Object.keys(A).filter(z => /^(apoio|nicho)\d+$/.test(z)).sort((a, z) => (a[0] < z[0] ? -1 : a[0] > z[0] ? 1 : n0(a) - n0(z)))) {
+    // (a maker may name one board twice — its top, and the niche over it —: the niche alone, that tells its height too; told twice, two hands lay their things in one place)
+    const nichos = Object.keys(A).filter(z => /^nicho\d+$/.test(z)).map(z => A[z]), eNicho = a => nichos.some(n => Math.abs(a[1] - n[1]) < 0.04 && Math.abs(a[0] - n[0]) < (a[3] + n[3]) / 2 - 0.02 && Math.abs(a[2] - n[2]) < (a[4] + n[5]) / 2 - 0.02);
+    for (const k of Object.keys(A).filter(z => /^(apoio|nicho)\d+$/.test(z) && !(z[0] === 'a' && eNicho(A[z]))).sort((a, z) => (a[0] < z[0] ? -1 : a[0] > z[0] ? 1 : n0(a) - n0(z)))) {
       const a = A[k], nicho = k[0] === 'n'; const ax = a[0] * q.k[0], az = a[2] * q.k[2]; const x = q.p[0] + ax * c + az * s - it.x, z = q.p[2] - ax * s + az * c - it.z; const w = a[3] * q.k[0], d = (nicho ? a[5] : a[4]) * q.k[2];
       out.push({ it, k: nicho ? 'prateleira' : 'tampo', i: out.length, x: x * C - z * Z, y: q.p[1] + a[1] * q.k[1], z: x * Z + z * C, w: vira ? d : w, d: vira ? w : d, lv: it.lv, alto: nicho ? a[4] * q.k[1] : 0, nobre: 1 }); }
     if (!out.length && TABLES[it.kind] && !TAMPA[it.kind]) { const B = M.box; out.push({ it, k: 'tampo', i: 0, x: 0, y: q.p[1] + B[4] * q.k[1], z: 0, w: it.w - 0.12, d: it.d - 0.12, lv: it.lv, alto: 0, nobre: 1 }); }
@@ -757,7 +759,8 @@
     const { b, p, W, S } = ctx; const L = W.luz; if (!L) return; const A = G.Atmos;
     const { kind, what, why, burn, oilC, luzK } = luzDe(ctx);
     const lit = L.acesa ? 1 : 0;
-    if (kind && COISA(kind)) {
+    // (a seat's rooms have each its own light, laid with what is on its tables: js/dentro-poder3d.js)
+    if (kind && COISA(kind) && !W.poder) {
       const spots = [];
       if (b.type === 'taverna') {
         if (ctx.tableGuests) for (const [s] of ctx.tableGuests) spots.push(s);
@@ -931,7 +934,7 @@
   // (the free stretches of a storey's walls between two heights), K.ceilAt, K.floorFree, the plan's frame and cells; the cups, the
   // vessels and the dishes of each people (K.cupOf, K.vesselOf, K.vesselName, K.dishOf); and the builders of the tavern and of the house
   // (K.taverna, K.casa), for a use that is one of them and more (the palace: a house of who rules)
-  const KIT = D.KIT = Object.freeze({ pack, scatter, beside, near, byWall, pendura, hangFood, hearth, riscos, wallSpots, wallPoints, ringSpots, onWall, runs, ceilAt, floorFree, surfaces, frame, lvOf, cellAt, inR, ovR, rectsOf, topOf,
+  const KIT = D.KIT = Object.freeze({ pack, scatter, deitada, DEITA, beside, near, byWall, pendura, hangFood, hearth, riscos, wallSpots, wallPoints, ringSpots, onWall, runs, ceilAt, floorFree, surfaces, frame, lvOf, cellAt, inR, ovR, rectsOf, topOf,
     hv, r3, has: D.has, TABLES, CORE, FLOOR_UP, TAU, HALF, cupOf, vesselOf, vesselName, dishOf, DRINK, DISH, FRUIT, taverna: tavern, casa: house, luzDe });
   D.builder('taverna', tavern);
   D.builder('casa', house);

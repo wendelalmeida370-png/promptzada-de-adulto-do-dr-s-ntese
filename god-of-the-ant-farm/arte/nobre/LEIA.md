@@ -98,6 +98,9 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
   folha (`+ [k, 0]`: as seis faces da bola, no `povos/bens_miudo.py`).
 - **Uma coisa que some quando se passa por trás dela:** o jogo só desenha a face virada para quem vê. Uma folha só — um pano pendurado, uma pluma, uma concha — pede `duplo=True` no
   `b.monta(…)` da `banca.py`, e a marca tem de chegar ao pacote (`duplo` no `Pacote.modelo`); a a17 do `qa/dentro-poder.js` olha cada bem por onde um olho pode estar (T-2245).
+- **Um lado preto numa coisa sozinha:** a sombra de uma peça é tirada no primeiro lugar em que ela está; se é o meio de um monte, a mesma peça sozinha traz a sombra das vizinhas
+  (uma barra de ouro de frente preta: T-2247). `assa(…, casas=4)` tira-a em quatro dos lugares, um de cada coisa em que a peça entra; o `guarda_` do `povos/bens.py` olha cada coisa
+  de dezesseis lados e recusa a que tem um às escuras.
 - **Um ponto claro entre o ouro e a tinta:** a tinta parava antes da borda do ouro, e a pedra aparecia no meio. A tinta passa por baixo: `T.sob(tinta, ouro)` (L-2611).
 - **Asa, folha e pena grossas ou rasgadas:** o `leve_de` não segura uma chapa fina. Desenhe a frente (`asa_plana` no `grego.py`) e corte-a pelo contorno das pontas (`recorte(…, verso=True)`).
 - **Nada de sorteio solto:** só `np.random.default_rng(semente)` (o `guard.js`, regra 708). A mesma receita dá o mesmo pacote.

@@ -301,6 +301,16 @@ def cacau(T_, s=0):
     P = T_.P; n = t.ruido(P, .006, s, 3); g = np.clip(T_.fundo * .9 + (1 - T_.AO) * .5, 0, 1); q = T_['tom']; c = t.mist(t.lin('#4a2417'), t.lin('#8d5233'), np.clip(q * .8 + (n - .5) * .7, 0, 1)); c = t.mist(c, t.lin('#b98a62'), np.clip(T_.aresta * .55 + (n - .62) * .8, 0, .6)); c = t.mist(c, t.lin('#1d0d08'), g * .85); return c, .62 + .16 * n + .12 * g, 0.0, (t.ruido(P, .0018, s + 1, 2) - .5) * np.float32(.00012)
 
 
+JUNTOS = ('gomo-',)   # (what is only ever seen end to end with its like — the lengths of a garland —: its ends may be dark)
+def sombrio(m, ao, n=24000, S=48):
+    """The darkest side of a model: from where, of sixteen places round it, what one sees of it wears the most contact shade. → (the mean of it there, high, round)"""
+    V, N, U, F = m[:4]; a, b, c = (V[F[:, i]] for i in range(3)); fn = np.cross(b - a, c - a); ar = np.linalg.norm(fn, axis=1); fn = fn / np.maximum(ar, 1e-12)[:, None]; r_ = RNG(3); i = r_.choice(len(F), n, p=ar / ar.sum()); r = r_.random((n, 2)); s = r.sum(1) > 1; r[s] = 1 - r[s]; r = np.c_[1 - r.sum(1), r]; H, W = ao.shape
+    P, q = (np.einsum('ij,ijk->ik', r, X[F[i]]) for X in (V, U)); l = ao[np.clip(((1 - q[:, 1]) * H).astype(int), 0, H - 1), np.clip((q[:, 0] * W).astype(int), 0, W - 1)]; P = P - (V.min(0) + V.max(0)) / 2; g = np.linalg.norm(np.ptp(V, 0)); out = [(1.0, 0, 0)]
+    for el in (12, 40):
+        for az in range(0, 360, 45):
+            e, z = np.radians(el), np.radians(az + 10); o = np.array([np.cos(e) * np.sin(z), np.sin(e), np.cos(e) * np.cos(z)]); x = np.array([np.cos(z), 0, -np.sin(z)]); k = sum(np.clip(((P @ d) / g * S * .98 + S / 2).astype(int), 0, S - 1) * w for d, w in ((x, 1), (np.cross(o, x), S))); w = fn[i] @ o; D = P @ o; v = w > .05; h = np.full(S * S, -9.0); np.maximum.at(h, k[v], D[v]); v &= D > h[k] - g * .015
+            if v.sum() > 40: out.append((float((l[v] * w[v]).sum() / w[v].sum()), el, az))
+    return min(out)
 def guarda_(set_, r, tex, A=A):
     """The set kept for the pack: each piece's own far leaf where the hand made one; the flat ones as they are; the others thinned to the count asked of the model (0: no far level — a cup thinned to a quarter is a crumpled one)."""
     import copy, pickle
@@ -317,11 +327,13 @@ def guarda_(set_, r, tex, A=A):
         if so_: far = [copy.copy(p) for p in ps]; [setattr(q, 'vezes', so_.get(q.nome, q.vezes)) for q in far]; L = [L[0], f.lods(far, 1)[1]]
         L = L[:1] if anc[k][1] == 0 or len(L[0][3]) <= 120 or (len(L[0][3]) <= 400 and len(L[1][3]) > teto) else L; out[k] = dict(lods=L, anc={a: [round(float(q), 4) for q in c] for a, c in anc[k][0].items()} or None, **(dict(duplo=1) if len(anc[k]) > 2 else {}))   # (duplo: b.monta's — a sheet alone, seen from both sides; lost here once, and a banner was not there for whoever passed behind it: T-2245)
         for p in ps: p.longe = feito_.get(p.nome)
+    ne = sorted((*sombrio(o['lods'][0], tex[2][..., 0]), k) for k, o in out.items()); print('  o lado mais escuro:', ', '.join('%s %.2f' % (k, v) for v, _, _, k in ne[:6])); ne = [q for q in ne if q[0] < .45 and not q[3].startswith(JUNTOS)]
+    if ne: raise ValueError('%s: um lado às escuras, a sombra de quem estava ao lado no forno (casas=): %s' % (set_, ne))   # (T-2247)
     A.guarda(set_, {set_: dict(t=tex)}, out); pickle.dump(perto, open(A.em(set_ + '.perto'), 'wb'))
 
 
 def _moeda(set_, fn, tam, tinta=None, **k):
-    r = A.assado(set_, lambda: assa((fn,), tam, ('tom',))); T_ = limpo(t.Tela(r[1], r[2])); T_.poe((tinta or prata)(T_, **k))
+    r = A.assado(set_, lambda: assa((fn,), tam, ('tom',), casas=4)); T_ = limpo(t.Tela(r[1], r[2])); T_.poe((tinta or prata)(T_, **k))
     if not tinta: T_.poe((np.full(3, .010, np.float32), .97, 0.0, 0.0), t.passo(.004, .001, T_['tom']))   # (the floor of the heap, seen between them, is only the dark: never a pool of metal)
     guarda_(set_, r, T_.fim(ao=.95))
 @feito

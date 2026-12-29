@@ -26,6 +26,7 @@
 //      entretanto entra (T-2244)
 //  a17 os avessos: por onde se olhe, nenhum bem mostra as costas de uma face que o jogo não desenha — um pano, uma folha, uma concha de uma face
 //      só somem-se vistos de trás (T-2245)
+//  a18 as tábuas das próprias peças nobres, lidas dos pacotes sem placa: nenhuma dita duas vezes, nada dentro de outra coisa (T-2246)
 //   node qa/dentro-poder.js            ONLY=a1,a2 …
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -199,6 +200,19 @@ if (want('a14')) {
   M.pronto('mega'); const cpu = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; }; const med = L => L.sort((x, y) => x - y)[L.length >> 1]; let t = cpu(), q = 0; for (let i = 0; i < 5e7; i++) q = (q * 31 + i) | 0; const regua = cpu() - t, fator = Math.max(1, regua / 60);
   const sedes = [...S().buildings.values()].filter(b => b.built && G.Atmos.usoOf && P.USOS.includes(G.Atmos.usoOf(b)) && plan(b)); const A = [], semA = []; const semOlhar = new Map(); for (let r = 0; r < 40; r++) for (const b of sedes) { fresh(); G.Atmos.fire(b); t = cpu(); const w = At.within(b); A.push(cpu() - t); const s = JSON.stringify(w); if (r === 0) semOlhar.set(b.id, s); else if (r === 20) { D.plan(b, plan(b), true); if (semOlhar.get(b.id) !== s) semA.push(b.id); } }
   const m = med(A), livre = m / fator; ok('a14 a leitura de um palácio barata no mega, igual com e sem alguém olhando', sedes.length > 0 && livre < 1 && !semA.length, `${sedes.length} sede(s) e ${S().villagers.size} pessoas: ${m.toFixed(2)} ms de processador na mediana de ${A.length} (a máquina hoje ${fator.toFixed(1)}× a livre: ${livre.toFixed(2)} ms)${semA.length ? '; diferente em ' + semA.join(' ') : ''}`);
+}
+
+// (the noble pieces' own boards, without a card — T-2241 —: the packs of the peoples read for their models' anchors, each piece where the plan has it. No board
+// told twice, and the verifier clean on them with the store full and as the world has it: a shelf whose maker named each board twice hid the gold in the cloth)
+if (want('a18')) {
+  const bad = [], MOD = {}, dir = path.join(__dirname, '..', 'js'); for (const a of fs.readdirSync(dir).filter(n => /^nobre-(?!bens)[a-z]+[\w-]*\.js$/.test(n)).sort()) new Function('G', fs.readFileSync(path.join(dir, a), 'utf8'))({ Nobre3D: { receive: (q, d) => { const c = String(q).split('/')[0], m = MOD[c] = MOD[c] || {}; for (const k in d.modelos || {}) m[k] = { box: d.modelos[k].box, anc: d.modelos[k].anc || {} }; } } });
+  const Sa = G.Sala3D, N = G.Nobre3D, era = [Sa.posta, Sa.vestida, N.modelo]; let tabuas = 0, n = 0; const de = (b, k) => { const m = MOD[povo(b)] || {}; return m[k] ? k : m[k + '-2'] ? k + '-2' : null; };
+  Sa.vestida = () => true; Sa.posta = (b, it) => { const nome = de(b, it.kind); return nome ? { nome, p: [it.x, plan(b).levels.find(q => q.lv === it.lv).y + (it.y || 0) + 0.012, it.z], ry: it.ry || 0, k: [1, 1, 1] } : null; }; N.modelo = (c, k) => (MOD[c] || {})[k] || null;
+  try { for (const cheio of [1, 0]) for (const b of pals()) { const f = fac(b), eram = cheio ? poe(f, Object.assign({ food: 400 }, CHEIO)) : null; fresh(); const T_ = D.surfacesOf(b, plan(b)).filter(s => s.nobre); if (cheio) tabuas += T_.length;
+    for (let i = 1; i < T_.length; i++) for (let j = 0; j < i; j++) { const s = T_[i], q = T_[j]; if (s.it === q.it && s.k !== q.k && Math.abs(s.y - q.y) < 0.04 && Math.abs(s.x - q.x) < (s.w + q.w) / 2 - 0.05 && Math.abs(s.z - q.z) < (s.d + q.d) / 2 - 0.05) bad.push(`${povo(b)}: a mesma tábua duas vezes em ${s.it.kind} (${q.k}${q.i} e ${s.k}${s.i})`); }
+    const L = coisas(b); n += L.filter(t => T_.some(s => s.it.id === t.it)).length; const q = limpo([b]); if (q.length) bad.push(`${povo(b)}${cheio ? ', cheio' : ''}: ${q.slice(0, 2).join(' | ')}`); if (eram) poe(f, eram); } }
+  finally { [Sa.posta, Sa.vestida, N.modelo] = era; fresh(); }
+  if (tabuas < 60) bad.push(`só ${tabuas} tábuas nobres lidas dos pacotes`); ok('a18 nas tábuas das próprias peças nobres: nenhuma dita duas vezes, nada dentro de outra coisa, o verificador limpo', !bad.length, `${tabuas} tábuas de ${Object.keys(MOD).length} povos, ${n} coisas pousadas nelas${bad.length ? ' — ' + bad.slice(0, 6).join('; ') : ''}`);
 }
 
 // (the noble doubles: each in its place of the workshop's — the same box about the same middle, its foot at the same height —, so that a hand that lays

@@ -629,7 +629,7 @@ def neutro(T_, k=.72, mancha=.18, esc=.05, s=0, sombra=.55, quente=0.0):
 
 @feito
 def metais(tam=TAM or 1024):
-    r = A.assado('metais', lambda: assa((saco, metais_, boi, cofrinho, contas, presas, pote, balanca), tam, ('tom', 'osso'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id
+    r = A.assado('metais', lambda: assa((saco, metais_, boi, cofrinho, contas, presas, pote, balanca), tam, ('tom', 'osso'), casas=4)); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id
     T_.poe(couro(T_), i(10)); T_.poe(linho(T_, '#b79a68', 3), i(11)); T_.poe(cera(T_), i(12))
     T_.poe(B.prata(T_, rug=.30, mancha=.55, cav=1.0), i(20)); T_.poe(B.prata(T_, (.80, .79, .77), (.17, .15, .14), rug=.52, s=9, mancha=1.5, cav=1.1), i(21)); T_.poe(B.prata(T_, rug=.27, s=4, mancha=.6), i(31)); T_.poe(B.prata(T_, rug=.26, s=17, mancha=.5), i(37)); T_.poe(linho(T_, '#8a5a34', 19), i(38))
     T_.poe(t.madeira(T_, (1, 0, 0), '#5e2f1a', '#1c0d07', .010, .34, 3), i(30)); T_.poe(t.marfim(T_, '#ead9b6', '#8a5a30', .34, 5), i(30) * T_['osso']); T_.poe(t.madeira(T_, (1, .2, .1), '#7c4a28', '#2f190d', .011, .42, 6), i(32))
@@ -646,7 +646,7 @@ def trama(T_, k=.72, fio=.0026, mancha=.12, s=0, sombra=.62, claro=1.0):
 
 @feito
 def panos(tam=TAM or 1024):
-    r = A.assado('panos', lambda: assa((tecidos, rolo_pano, pele, plumas, trouxa, mantas, novelos), tam, ('listra', 'dobra', 'fita', 'borda', 'tom'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; li, do, fi = T_['listra'], T_['dobra'], T_['fita']; esc = lambda c, k, m: c * (1 - (1 - k) * m[..., None])
+    r = A.assado('panos', lambda: assa((tecidos, rolo_pano, pele, plumas, trouxa, mantas, novelos), tam, ('listra', 'dobra', 'fita', 'borda', 'tom'), casas=4)); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; li, do, fi = T_['listra'], T_['dobra'], T_['fita']; esc = lambda c, k, m: c * (1 - (1 - k) * m[..., None])
     c, ru, m, h = trama(T_, .74); c = esc(c, .34, li); c = esc(c, .55, do); T_.poe((c, ru, m, h), i(40)); c, ru, m, h = trama(T_, .74, s=9); T_.poe((esc(esc(c * t.lin('#f1e4c6'), .60, do), .30, li * 0) * (1 - li[..., None]) + li[..., None] * t.lin('#7a3b28') * .9, ru, m, h), i(41))
     c, n, fu = neutro(T_, .78, .05, .09, 3, .60); q = t.ruido(P, .0016, 5, 1); c = esc(esc(c, .55, do), .42, np.maximum(fi, T_['borda'])); c = esc(c, .62, li); T_.poe((c * (1 + (q[..., None] - .5) * .10), .40 + .16 * n + .2 * fu, 0.0, (q - .5) * F32(.00012)), i(42))
     c, n, fu = neutro(T_, .74, .20, .04, 6, .72); c = c * (.58 + .75 * li[..., None]); c = esc(c, .40, do * .8); T_.poe((c, .78 - .10 * li, 0.0, 0.0), i(43)); T_.poe(couro(T_, '#4a2d1a', 7), i(43) * fi)
@@ -669,7 +669,7 @@ def estandarte(tam=TAM or 1024):
 
 @feito
 def festa(tam=TAM or 1024):
-    r = A.assado('festa', lambda: assa((guirlanda, laco), tam, ('tom', 'nervo', 'ponta', 'verso', 'listra'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; K = lambda k: T_[k][..., None]; n = t.ruido(P, .013, 3, 3)[..., None]; fu = np.clip(T_.fundo * .9 + (1 - T_.AO) * .55, 0, 1)[..., None]; fi_ = t.ruido(P, .0018, 5, 1)[..., None]
+    r = A.assado('festa', lambda: assa((guirlanda, laco), tam, ('tom', 'nervo', 'ponta', 'verso', 'listra'), casas=4)); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; K = lambda k: T_[k][..., None]; n = t.ruido(P, .013, 3, 3)[..., None]; fu = np.clip(T_.fundo * .9 + (1 - T_.AO) * .55, 0, 1)[..., None]; fi_ = t.ruido(P, .0018, 5, 1)[..., None]
     c = t.mist(t.lin('#2f5220'), t.lin('#7f9a3f'), np.clip(K('tom') * .75 + (n - .5) * .7, 0, 1)); c = t.mist(c, t.lin('#a9b868'), K('nervo') * .55); c = t.mist(c, t.lin('#93a06a'), K('verso') * .75); c = t.mist(c, t.lin('#8c7a34'), K('ponta') * np.clip(n * 1.6 - .9, 0, 1)); c = c * (1 - .80 * fu) * (1 + (fi_ - .5) * .16); T_.poe((c, .40 + .22 * n[..., 0] + .25 * K('verso')[..., 0], 0.0, 0.0), i(80))
     for k, (dentro_, fora_, fresta) in ((81, ('#9a1d33', '#d2465a', '#6c1123')), (82, ('#e2bfa2', '#f3e6d2', '#c39470'))): c = t.mist(t.lin(dentro_), t.lin(fora_), np.clip(K('ponta') ** 1.4 * .95 + (n - .5) * .25, 0, 1)); c = t.mist(c, t.lin(fresta), fu * .75) * (1 + (fi_ - .5) * .10); T_.poe((c, .62 - .08 * n[..., 0], 0.0, 0.0), i(k)); T_.AO = np.where(i(k) > .5, .55 + .45 * T_.AO, T_.AO)   # (light goes through a petal: no pit of a rose is black)
     c = t.mist(t.lin('#3a2413'), t.lin('#a8774a'), np.clip(K('ponta') * .9 + (n - .5) * .4, 0, 1)); c = c * (1 - .80 * fu); T_.poe((c, .72, 0.0, 0.0), i(83)); c = t.lin('#a3171b') * (1 + (n - .5) * .5) * (1 - .75 * fu); T_.poe((c, .22 + .2 * n[..., 0], 0.0, 0.0), i(84))
@@ -682,7 +682,7 @@ def folha_(T_, base='#d8c290', s=0, neutra=True):
     P = T_.P; n = t.ruido(P, .05, s, 4); q = t.ruido(P, .0030, s + 1, 2); fu = np.clip(T_.fundo * .9 + (1 - T_.AO) * .5, 0, 1); c = (np.full(3, .80, F32) if neutra else t.lin(base)) * (1 + (n[..., None] - .5) * .30) * (1 + (q[..., None] - .5) * .22); return t.mist(c, c * np.array([.42, .32, .22], F32), fu * .8), .78 + .1 * (n - .5), 0.0, (q - .5) * F32(.0002)
 @feito
 def escrita(tam=TAM or 1024):
-    r = A.assado('escrita', lambda: assa((rolos, tabuletas, livros, barro_, contas_, escrivaninha), tam, ('listra', 'dobra', 'tinta', 'cera', 'risco', 'embute', 'miolo', 'pu', 'pv', 'pagina'))); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; K = lambda k: T_[k]
+    r = A.assado('escrita', lambda: assa((rolos, tabuletas, livros, barro_, contas_, escrivaninha), tam, ('listra', 'dobra', 'tinta', 'cera', 'risco', 'embute', 'miolo', 'pu', 'pv', 'pagina'), casas=4)); T_ = B.limpo(t.Tela(r[1], r[2])); P = T_.P; i = T_.id; K = lambda k: T_[k]
     c, ru, m, h = folha_(T_); c = c * (1 - .45 * K('dobra')[..., None]) * (1 - .35 * K('listra')[..., None]); T_.poe((c, ru, m, h), i(60)); T_.poe((t.mist(c, np.full(3, .035, F32), K('tinta') * (.72 + .28 * t.ruido(P, .006, 9, 2))), ru, m, h), i(61)); T_.poe(linho(T_, '#8a3a24', 5), i(62)); T_.poe(cera(T_, '#7a4a30'), i(63))
     c, ru, m, h = t.madeira(T_, (0, 0, 1), '#8a5630', '#3a1f0f', .009, .46, 6); T_.poe((c, ru, m, h), i(64)); w = K('cera'); n = t.ruido(P, .03, 7, 3); T_.poe((t.lin('#2a1713') * (1 + (n[..., None] - .5) * .5), .34 + .15 * n, 0.0, 0.0), i(64) * w); T_.poe((t.mist(t.lin('#2a1713'), t.lin('#a5784e'), np.full(n.shape, .8, F32)), .6, 0.0, 0.0), i(64) * K('risco') * np.maximum(w, .0) )
     # (the painted pages: the picture laid on the sheet, rubbed where it folds)
