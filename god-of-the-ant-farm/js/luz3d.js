@@ -67,7 +67,8 @@
   L.fogoTeto = A => L.FOGO_SALA * (1 + 1.8 * L.pequena(A));
   // (and by day as the fire's: what comes in at a small window crosses three paces of floor and is on the wall across, and the wall gives it back — held to a hall's own ceiling, with its share of the sky read as a hall's, a poor
   // house at half past ten was a grey cave, darker than itself by night beside its fire: L-2946h. CEU_CASA: how much more of the sky a small room has than the bare opening lets in — its deep pale reveals, the street's wall lit across the way)
-  L.CEU_CASA = 1.6; L.ceuTeto = A => L.SALA * (1 + 4 * L.pequena(A));
+  // (FRESTA: what comes in with every opening shut — at the eaves, through the straw, between the boards of the door)
+  L.FRESTA = 0.12; L.CEU_CASA = 1.6; L.ceuTeto = A => L.SALA * (1 + 4 * L.pequena(A));
   // ------------------------------ the sources, with their causes ------------------------------
   // (the colour of each light: the hearth's embers and flame, the oil lamp's, a candle's)
   const HEARTH = [1, 0.6, 0.3], LAMP = [1, 0.74, 0.44], CANDLE = [1, 0.8, 0.52];
@@ -454,7 +455,7 @@
     const bytes = (k0, k1) => { for (let k = k0; k < k1; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const v = idx(i, j, k); const o = v * 4;
         if (kind[v] === 0) { OUTV(o); continue; }
         if (kind[v] >= 2) continue; // (filled below, from its rooms)
-        const b = Math.max(bnc[v] * BOUNCE + mean * BOUNCE * 0.25, sal[v] ? Math.min(L.ceuTeto(salas[sal[v] - 1].A), salas[sal[v] - 1].k * L.SKY_GAIN * (1 + L.CEU_CASA * L.pequena(salas[sal[v] - 1].A))) : 0);
+        const b = Math.max(bnc[v] * BOUNCE + mean * BOUNCE * 0.25, sal[v] ? Math.max(L.FRESTA * L.pequena(salas[sal[v] - 1].A), Math.min(L.ceuTeto(salas[sal[v] - 1].A), salas[sal[v] - 1].k * L.SKY_GAIN * (1 + L.CEU_CASA * L.pequena(salas[sal[v] - 1].A)))) : 0);
         const fg = fir[v] + (sal[v] ? Math.min(L.fogoTeto(salas[sal[v] - 1].A), salas[sal[v] - 1].kf) : 0);
         d1[o] = enc(sky[v] * (sal[v] ? 1 + L.CEU_CASA * L.pequena(salas[sal[v] - 1].A) : 1)); d1[o + 1] = enc(fg / FIRE_REF); d1[o + 2] = enc(b); d1[o + 3] = 255;
         const fl = Math.hypot(fdx[v], fdy[v], fdz[v]); if (fl > 1e-6) { d2[o] = Math.round((fdx[v] / fl * 0.5 + 0.5) * 255); d2[o + 1] = Math.round((fdy[v] / fl * 0.5 + 0.5) * 255); d2[o + 2] = Math.round((fdz[v] / fl * 0.5 + 0.5) * 255); d2[o + 3] = Math.round(G.clamp(fl / Math.max(1e-6, fg), 0, 1) * 255); } else { d2[o] = d2[o + 1] = d2[o + 2] = 128; d2[o + 3] = 0; } }
@@ -567,7 +568,10 @@
     const nobre = s => (slots[s] && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(slots[s]) ? 1 : casa(s)); H.x = nobre(0); H.y = nobre(1); H.z = nobre(2);
     // (by day a house's fire is a small thing beside the light of its door — to an eye that has shut to the day —, and by night it is the house: the baked flames' and the real lights' share in a home, H.w what is left of it. Every hour of the day
     // was the same orange: L-2946h)
-    const dia = L.FOGO_DIA * (G.Ceu && G.Ceu.L ? G.clamp(G.Ceu.L.dayL, 0, 1) : 0); H.w = (1 - dia) * L.FOGO_CASA;
+    // (as much less as the day is in the house: a hut with its door shut and no window has its fire alone at noon. The real lights take the most that is left in any)
+    const sol = G.Ceu && G.Ceu.L ? G.clamp(G.Ceu.L.dayL, 0, 1) : 0; H.w = 0;
+    const claro = (v, p) => { if (v.claro === undefined) { v.claro = 0; for (const m of p.rooms) { const l = !m.open && m.lv === (p.entryLv || 0) && p.levels.find(q => q.lv === m.lv), q = l && L.sample(v, (m.r[0] + m.r[2]) / 2, l.y + 1.2, (m.r[1] + m.r[3]) / 2); if (q) v.claro = Math.max(v.claro, Math.min(1, q.ceu * L.SKY_GAIN + q.rebate)); } } return v.claro; };
+    const resta = (v, p) => { const r = (1 - L.FOGO_DIA * sol * G.clamp(claro(v, p) / 0.6, 0, 1)) * L.FOGO_CASA; H.w = Math.max(H.w, r); return r; };
     for (let s = 0; s < SLOTS; s++) {
       const id = slots[s]; const e = id ? kept.get(id) : null; const o = id ? want.find(q => q.b.id === id) : null;
       if (!e || !o) { A[s * 4] = A[s * 4 + 1] = A[s * 4 + 2] = 0; A[s * 4 + 3] = 0; B[s * 4] = B[s * 4 + 1] = B[s * 4 + 2] = 0; B[s * 4 + 3] = 0; F[s * 4] = F[s * 4 + 1] = F[s * 4 + 2] = F[s * 4 + 3] = 0; continue; }
@@ -579,7 +583,7 @@
       const fl = 1 + v.tremor * (Math.sin(t * 7.3 + s * 1.7) * 0.55 + Math.sin(t * 12.9 + s) * 0.3 + Math.sin(t * 23.1 + s * 3) * 0.15);
       // (as much less as a real light is in sight, FX3D's litIn; from one to the other in a third of a second: a door crossed is no switch)
       const luz = opt.lit && opt.lit.has(id) ? opt.lit.get(id) : 0; e.lit = e.lit === undefined ? luz : luz + (e.lit - luz) * Math.exp(-9 * G.clamp(t - e.litT, 0, 1)); e.litT = t;
-      const I = L.FIRE_I * fl * (casa(s) ? (1 - dia) * L.FOGO_CASA : 1); const fill = 1 - (1 - L.FILL_LIT) * e.lit;
+      const I = L.FIRE_I * fl * (casa(s) ? resta(v, o.p) : 1); const fill = 1 - (1 - L.FILL_LIT) * e.lit;
       F[s * 4] = v.fireCol[0] * I; F[s * 4 + 1] = v.fireCol[1] * I; F[s * 4 + 2] = v.fireCol[2] * I; F[s * 4 + 3] = fill;
       L.drawn.push({ id, slot: s, sig: e.sig, ms: +v.ms.toFixed(2), n: [v.nx, v.ny, v.nz], vs: v.vs, src: e.src.length });
     }

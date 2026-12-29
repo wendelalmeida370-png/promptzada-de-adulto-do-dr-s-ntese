@@ -259,7 +259,7 @@ if (want('l13')) {
 if (want('l14')) {
   // ---- l14: the light a room's own walls spread (L-2634)
   const T0 = L.SALA; let n = 0, cegas = 0, comJan = 0, claras = 0; const bad = []; let maior = 0; const vistos = new Set();
-  const dois = p => { L.SALA = 0; const a = L.bake(p, [], new Set()); L.SALA = T0; return [a, L.bake(p, [], new Set())]; };
+  const F0 = L.FRESTA, dois = p => { L.FRESTA = 0; /* (what comes in at the seams with all shut is not the walls': L-2946h) */ L.SALA = 0; const a = L.bake(p, [], new Set()); L.SALA = T0; const c = L.bake(p, [], new Set()); L.FRESTA = F0; return [a, c]; };
   const lum = q => Math.min(1.1, Math.max(0.05, q.ceu * L.SKY_GAIN + q.rebate));
   // (a voxel whose middle is in a wall takes the mean of the rooms on its two sides: not the room's own)
   const naParede = (p, lv, x, z, vs) => { const g = p.grid, i = Math.floor((Math.floor(x / vs) + 0.5) * vs / g.cs), j = Math.floor((Math.floor(z / vs) + 0.5) * vs / g.cs); return !g.lv[lv] || g.lv[lv][j * g.n + i] === C.WALL; };
@@ -277,7 +277,7 @@ if (want('l14')) {
       if (k < 0.25) { escuras++; if (a < 0.2 && c < a * 1.3) bad.push(`o conselho ${b.style}#${b.id}: ${a.toFixed(3)}→${c.toFixed(3)}`); } }
     if (escuras < 3) bad.push(`só ${escuras} conselhos de janelas pequenas`);
     ok('l14 a sala que as próprias paredes iluminam', n > 20 && cegas > 0 && comJan > 40 && !bad.length, `${n} plantas: ${cegas} salas sem abertura (iguais), ${comJan} com (até +${maior.toFixed(2)}), ${claras} já claras (iguais no meio); sobre a mesa do conselho: ${cons.join(', ')}${bad.length ? ' — ' + bad.slice(0, 8).join('; ') : ''}`);
-  } finally { L.SALA = T0; }
+  } finally { L.SALA = T0; L.FRESTA = F0; }
 }
 
 // (the rooms of a plan an open way joins — a doorway with no leaf, a grating —, by the rooms on the two sides of each opening: the plan's own
