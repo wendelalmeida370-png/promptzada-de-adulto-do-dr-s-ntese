@@ -154,6 +154,10 @@ deixa uma coisa ali, sem explicação. Quem perguntar ouve o nome.
 | **O que o mundo escreve** | os furos: barco no mar, barco perdido | a sombra de quem vinha sempre | uma pessoa pintada por dia de casa | o gasto da roda, por noite dançada | a briga de ontem, pintada; as pedras das obras da cidade | uma ficha por noite no fio de cada um |
 | **O lugar vazio** | o entalhe tapado com breu | a sombra a carvão, sem ninguém dentro | o jarro virado que ninguém mais enche | o bordão encostado, sem dono | o rosto que não se repinta e vai sumindo | o nó na ponta do fio |
 
+![As seis casas de 8 m, de cima, com cinco pessoas e com doze](onda-t/com-5-e-12.webp)
+
+*As seis de 8 m, de cima, a rua embaixo. **Com cinco pessoas a casa já tem o seu desenho:** a ordem de sentar junta quem chega em volta da coisa, e ninguém se espalha pelos cantos. O lugar vago está na luz tanto numa noite fraca como numa cheia.*
+
 ### 2.2 Norte — o navio virado, com um fogo embaixo
 
 *É a primeira a ser construída (§10).*
