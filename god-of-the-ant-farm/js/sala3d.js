@@ -158,7 +158,7 @@
     const pinta = q => { let T; if (q.mural) { T = acha('mural', q.mural); return T && { set: T.set, mural: T }; } if (q.tile) { T = acha('tile', q.tile); return T && { set: T.set, tile: T }; } if (q.trim) { T = acha('trim', q.trim); return T && { set: T.set, trim: T }; } return null; };
     const uma = q => { if (q.trim && (q.tile || q.mural)) ob.dobra.add((q.tile || q.mural) + '+' + q.trim); return pinta(q); }; // (a solid of one picture; a vault and a lantern hold two by their own words)
     // (the openings a band between two heights meets on a side, each grown by its frame; and the runs left between them)
-    const vaosEm = (F, y0, y1, folga) => F.vaos.map(v => { const m = MOL.get(v); const g = m ? Math.max(0, m.w - (folga || 0)) : 0; return { v, m, u0: v.u0 - g, u1: v.u1 + g, y0: v.y0 > 0.01 ? v.y0 - g : v.y0, y1: v.y1 + g }; }).filter(q => q.y1 > y0 + 0.003 && q.y0 < y1 - 0.003);
+    const vaosEm = (F, y0, y1, folga) => F.vaos.map(v => { const m = MOL.get(v); const g = m ? Math.max(0, m.w - (folga || 0)) : 0; return { v, m, u0: v.u0 - g, u1: v.u1 + g, y0: v.y0 > 0.01 && !(m && m.pe === false) ? v.y0 - g : v.y0, y1: v.y1 + g }; }).filter(q => q.y1 > y0 + 0.003 && q.y0 < y1 - 0.003);
     // (how long a straight thing goes in one piece: a metre or so in a room, a dozen on a front, whole from afar — no thread of a triangle the length of
     // a hall, one end in sight and the other behind the eye: L-2537)
     const passoReto = () => (S.corpo ? (S.longe ? 1e9 : 14) : 1.2);
@@ -253,15 +253,17 @@
           if (v.u0 > a) vira(pt(F, u0 + i0, e0, sai), pt(F, u0 + i0, e1, sai), nor(F, 1, 0, 0), tras(p), 0.82, (i, j) => [U(u0 + (j ? p : 0)), V(i ? e1 : e0)]); if (v.u1 < b) vira(pt(F, u1 - i0, e0, sai), pt(F, u1 - i0, e1, sai), nor(F, -1, 0, 0), tras(p), 0.82, (i, j) => [U(u1 - (j ? p : 0)), V(i ? e1 : e0)]);
           if (v.y1 < y1) vira(pt(F, u0, e1 - i0, sai), pt(F, u1, e1 - i0, sai), [0, -1, 0], tras(p), 0.62, (i, j) => [U(i ? u1 : u0), V(e1 - (j ? p : 0))]); if (v.y0 > y0) vira(pt(F, u0, e0 + i0, sai), pt(F, u1, e0 + i0, sai), [0, 1, 0], tras(p), 0.95, (i, j) => [U(i ? u1 : u0), V(e0 + (j ? p : 0))]); } }); };
     // (how wide the frame of an opening comes out: never past the corner nor over the next opening's; 0: no room for one. The frame is made with it, and who
-    // stops a wall at a frame asks it too — counted with the width that was asked for, a hand of wall by a window near a corner had nothing on it: L-2691c)
-    K.larguraDe = function (f, vao, w0) { const F = lado(f); let w = Math.min(w0, F.len / 2 - Math.abs(vao.u0) - 0.03, F.len / 2 - Math.abs(vao.u1) - 0.03, S.H - vao.y1 - 0.03); if (vao.y0 > 0.01) w = Math.min(w, vao.y0 - 0.02);
+    // stops a wall at a frame asks it too — counted with the width that was asked for, a hand of wall by a window near a corner had nothing on it: L-2691c. tres:
+    // a sill lower than the frame is wide takes nothing from it, that frame has three sides: K.moldura's inteiras)
+    K.larguraDe = function (f, vao, w0, tres) { const F = lado(f); let w = Math.min(w0, F.len / 2 - Math.abs(vao.u0) - 0.03, F.len / 2 - Math.abs(vao.u1) - 0.03, S.H - vao.y1 - 0.03); if (vao.y0 > 0.01 && !(tres && vao.y0 < w0 + 0.02)) w = Math.min(w, vao.y0 - 0.02);
       for (const v of F.vaos) if (v !== vao && v.y1 > vao.y0 - w0 && v.y0 < vao.y1 + w0) { const g = v.u0 >= vao.u1 ? v.u0 - vao.u1 : vao.u0 - v.u1; if (g >= 0) w = Math.min(w, g / 2 - 0.01); } return w < 0.04 ? 0 : w; };
     // (the frame of an opening — the picture runs up one jamb, over the lintel and down the other, its foot (v0) toward the opening —, wide w,
     // out sai, turned back into the opening; a window's goes all round. A second section across: perfil [[out, across, (v)], ...])
     K.moldura = function (f, vao, q) {
       const F = lado(f); if (!F || F.aberto) return false; if (Array.isArray(vao)) return vao.map(v => K.moldura(f, v, q)).every(Boolean); q = q || {}; const T = acha('trim', q.trim || 'batente'); if (!T || !vao) return false; const jan = vao.y0 > 0.01; const w0 = q.w || T.h;
-      const w = K.larguraDe(F, vao, w0);
+      const w = K.larguraDe(F, vao, w0, !!q.inteiras);
       if (!w) return false; const sai = Math.max(q.sai === undefined ? 0.07 : q.sai, jan ? 0.065 : 0.046); MOL.set(vao, { w, sai, boca: q.perfil ? Math.max(0, q.perfil[0][0]) : sai * 0.78 }); const pr = q.fundo === undefined ? 0.1 : q.fundo; const cor = linCor(q.cor), corte = q.corte === undefined ? 'olho' : q.corte;
+      if (q.inteiras) { const forro = temForro(F, vao), pe = jan && vao.y0 >= w0 + 0.02; Object.assign(MOL.get(vao), { boca: forro ? sai - 0.004 : 0, pe }); return faz(() => deFiguras(malha(T.set, corte), F, vao, T, w, sai, q.inteiras, pe, forro, cor)); }
       // (a section told from the wall's face out to a deep frame's mouth has no picture for that way — a hair of its edge was drawn out over a hand's breadth, in
       // streaks, down the outer half of every window of three peoples' fronts: where the opening is lined, its stone goes on to the frame's mouth — L-2637b)
       const pf = q.perfil, fio = !!pf && pf.length > 2 && pf[1][0] - pf[0][0] > 0.03 && Math.abs(pf[1][1] - pf[0][1]) < 0.02 && Math.abs(pf[1][2] - pf[0][2]) * T.h < 0.3 * (pf[1][0] - pf[0][0]);
@@ -274,6 +276,20 @@
         for (const [c, al, ac, l, s0, m0, m1] of L) { const ts = cortes(0, l, 1.0, [0.2, l - 0.2]); for (const [a, b, ns, na] of seg) M.grade(ts.length, 2, (i, j) => { const p = j ? b : a; let t = ts[i]; if (i === 0) t = -m0 * p[1]; else if (i === ts.length - 1) t = l + m1 * p[1]; const u = c[0] + al[0] * t + ac[0] * p[1], y = c[1] + al[1] * t + ac[1] * p[1];
           const n = nor(F, ac[0] * na, ac[1] * na, ns); return [pt(F, u, y, p[0]), n, (s0 + t) / len, T.v[0] + vs * p[2], (p[0] < 0 ? 0.62 : p[0] < 0.002 ? 0.75 : 1) * (y < 0.3 ? 0.75 + y * 0.8 : 1)]; }, null, cor); } }); };
 
+    // (a frame of whole figures — K.moldura's inteiras: how many of them its picture holds along its length —: each side takes a whole number, as near their own size as they
+    // come, and at every corner stands a square with one alone, a hair further out. Drawn mitred, the strip cut a rosette in two at the corners of every opening, and its one step
+    // ran through the middle of all the others: here the steps are where the picture is plain, by its two threads (LISO, of its breadth). pe: a window's fourth side, at its sill: L-2691h)
+    const LISO = [0.112, 0.118];
+    function deFiguras(M, F, vao, T, w, s, quantas, pe, forro, cor) {
+      const e = w / T.h, p0 = T.len / quantas, vs = T.v[1] - T.v[0], [a0, a1] = LISO, y0 = pe ? vao.y0 : 0, lh = vao.y1 - y0, lw = vao.u1 - vao.u0; const luz = (p, y) => (p < 0.002 ? 0.75 : 1) * (y < 0.3 ? 0.75 + y * 0.8 : 1);
+      const normais = q => { const r = []; for (let i = 0; i + 1 < q.length; i++) { const a = q[i], b = q[i + 1], ds = b[0] - a[0], da = b[1] - a[1], l = Math.hypot(ds, da); if (l > 1e-5) r.push([a, b, da / l, -ds / l]); } return r; };
+      const seg = normais([[forro ? s - 0.004 : 0, -0.006, 0.004], [s, 0, 0.02], [s, a0 * w, a0], [s - 0.018, a1 * w, a1], [s - 0.018, (1 - a1) * w, 1 - a1], [s, (1 - a0) * w, 1 - a0], [s, w, 0.99], [0, w, 1]]);
+      const RUMO = [[[0, 1], [-1, 0]], [[1, 0], [0, 1]], [[0, -1], [1, 0]], [[-1, 0], [0, -1]]], L = [[[vao.u0, y0], lh], [[vao.u0, vao.y1], lw], [[vao.u1, vao.y1], lh]]; if (pe) L.push([[vao.u1, vao.y0], lw]);
+      L.forEach(([c, l], k) => { const [al, ac] = RUMO[k], n = Math.max(1, Math.round(l / (p0 * e))), ts = cortes(0, l, 1.0); for (const [a, b, ns, na] of seg) M.grade(ts.length, 2, (i, j) => { const p = j ? b : a, u = c[0] + al[0] * ts[i] + ac[0] * p[1], y = c[1] + al[1] * ts[i] + ac[1] * p[1]; return [pt(F, u, y, p[0]), nor(F, ac[0] * na, ac[1] * na, ns), ts[i] / l * n * p0 / T.len, T.v[0] + vs * p[2], luz(p[0], y)]; }, null, cor); });
+      const m = s + 0.006, r = w / 2, bl = normais([[m - 0.018, r - a1 * w, 1 - a1], [m, r - a0 * w, 1 - a0], [m, r, 0.99], [0, r, 1]]), g = r - a1 * w, d = p0 * 0.434; for (const [cu, cy] of [[vao.u0 - r, vao.y1 + r], [vao.u1 + r, vao.y1 + r]].concat(pe ? [[vao.u0 - r, vao.y0 - r], [vao.u1 + r, vao.y0 - r]] : [])) {
+        for (const [al, ac] of RUMO) for (const [a, b, ns, na] of bl) M.grade(2, 2, (i, j) => { const p = j ? b : a, t = i ? p[1] : -p[1], u = cu + al[0] * t + ac[0] * p[1], y = cy + al[1] * t + ac[1] * p[1]; return [pt(F, u, y, p[0]), nor(F, ac[0] * na, ac[1] * na, ns), (p0 / 2 + t / e) / T.len, T.v[0] + vs * p[2], luz(p[0], y)]; }, null, cor);
+        M.grade(2, 2, (i, j) => { const u = cu + (i ? g : -g), y = cy + (j ? g : -g); return [pt(F, u, y, m - 0.018), nor(F, 0, 0, 1), (p0 / 2 + (i ? d : -d)) / T.len, T.v[0] + vs * (j ? 1 - a1 : a1), luz(1, y)]; }, null, cor); }
+    }
     // (the lining of an opening: its two sides, its head and its sill through the wall, in stone — a frame turned back into it drew the picture's
     // last row of points out over ten centimetres, and past it the shell's bare wall showed: L-2637. The stone: the one told, K.pedra's for the
     // whole room, or the facing of its own side. A hair inside the bare wall's; fundo: how deep; false: the recipe has its own there. Every
