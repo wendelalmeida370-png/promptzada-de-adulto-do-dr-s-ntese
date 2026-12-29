@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>O cavalo, vivo</title>
+<!-- vivo: the page's horse in a browser, whole in one file: the movement of passo.js, the skin of pagina.js, and a small light of its own in WebGL 2. vivo.js puts the pieces in their places (between the marks) and photographs it. It turns by itself till a finger takes it: one turns it, two bring near what is under them (the head, a hoof); the buttons are its four ways of being. It is a proof of what a phone opens, and a pattern of how the model is drawn. -->
+<style>html,body{margin:0;height:100%;background:#2b2d31;overflow:hidden;font:15px/1.3 system-ui,sans-serif;color:#e8e2d8;-webkit-user-select:none;user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+nav{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}button{min-width:72px;min-height:44px;border:1px solid #8a8276;border-radius:22px;background:#2b2d31cc;color:inherit;font:inherit;padding:0 14px}button[aria-pressed=true]{background:#d8cbb6;color:#22201c;border-color:#d8cbb6}
+#n{position:fixed;left:14px;top:calc(12px + env(safe-area-inset-top));opacity:.75;font-size:13px}</style></head><body><canvas id="q"></canvas><div id="n"></div><nav><button data-v="0">parado</button><button data-v="1.7">passo</button><button data-v="3.6">trote</button><button data-v="11">galope</button></nav>
+<script>/*PASSO*/</script><script>/*PAGINA*/</script><script>const J=/*JSON*/0,B64="/*BIN*/",R64="/*RELEVO*/";</script>
+<script>
+(function () {
+  'use strict';
+  const P = GENTE.passoCavalo, S = GENTE.peleCavalo, t00 = performance.now(), b = atob(B64), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  const m = S.abre(J, u.buffer), abriu = performance.now() - t00, s = P.cria(), V = new Float32Array(3 * m.n), N = new Float32Array(3 * m.n), T = new Float32Array(3 * m.n), q = document.getElementById('q'), g = q.getContext('webgl2', { antialias: location.hash !== '#liso', alpha: false });  // (#liso: as on a screen that gives no antialiasing)
+  if (!g) { document.getElementById('n').textContent = 'este aparelho não abre WebGL 2'; return; }
+
+  const amostras = g.getParameter(g.SAMPLES);
+
+  // ---- the shaders. The places of what a point carries are the same in all of them: p where, n the way out, c colour, k how rough, t the way the hair runs, q where in its ribbon (fita), u where on the sheet of the relief
+  const faz = (v, f) => { const p = g.createProgram(); for (const [t, x] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(t); g.shaderSource(h, '#version 300 es\nprecision highp float;\n' + x); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS)) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); } ['p', 'n', 'c', 'k', 't', 'q', 'u'].forEach((a, i) => g.bindAttribLocation(p, i, a)); g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error(g.getProgramInfoLog(p)); return new Proxy({}, { get: (o, a) => a === 'p' ? p : (o[a] || (o[a] = { l: g.getUniformLocation(p, a) })).l }); };
+  const LUZ = `uniform highp sampler2DShadow somb; uniform mat4 L; uniform vec3 key;
+float sombra(vec3 x, vec3 n) { vec4 a = L * vec4(x + n * .012, 1.); vec3 c = a.xyz / a.w * .5 + .5; if (c.z > 1.) return 1.; float r = 0.; for (int i = 0; i < 12; i++) { float a = float(i) * 2.4, d = sqrt(float(i) + .5) * .00085; r += texture(somb, vec3(c.xy + vec2(cos(a), sin(a)) * d, c.z - .0016)); } return r / 12.; }
+vec3 tom(vec3 c) { c = max(c, 0.); c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); return pow(c, vec3(1. / 2.2)); }
+vec3 longe(float y) { return mix(vec3(.17, .175, .19), vec3(.37, .385, .41), smoothstep(-1., 1., y)); }`;
+  // the body: first the wet things (the eyes, a fifth or less rough), then the hair, lit along its strands, last the clay of the skin
+  const corpo = faz(`in vec3 p, n, c, t; in float k; in vec4 q; in vec2 u; uniform mat4 M; centroid out vec3 x, nn, cc, tt; centroid out float kk; centroid out vec4 qq; centroid out vec2 uu; void main() { x = p; nn = n; cc = c; kk = k; tt = t; qq = q; uu = u; gl_Position = M * vec4(p, 1.); }`, `centroid in vec3 x, nn, cc, tt; centroid in float kk; centroid in vec4 qq; centroid in vec2 uu; uniform sampler2D folha; uniform highp sampler2D fundo; uniform vec3 olho; uniform float corta; out vec4 o;
+${LUZ}
+// hair is no wall: some of the light goes through the first two centimetres of it, and what is blown up shows an underside that glows, not a black one
+float noPelo(vec3 x, vec3 n) { vec4 a = L * vec4(x + normalize(mix(key, n, max(dot(n, key), 0.))) * .012, 1.); vec3 c = a.xyz / a.w * .5 + .5; if (c.z > 1.) return 1.; float r = 0.; for (int i = 0; i < 12; i++) { float a = float(i) * 2.4, d = sqrt(float(i) + .5) * .00085, z = (c.z - .0016 - texture(fundo, c.xy + vec2(cos(a), sin(a)) * d).r) * 8.9; r += z > 0. ? .55 * exp(-z / .018) : 1.; } return r / 12.; }
+${S.FIO}
+${S.RELEVO}
+void main() {
+  vec3 v = normalize(olho - x), n = normalize(nn); bool fio = qq.w > .001, pele = !fio && kk > .2; vec4 fina = relevoDaPele(folha, uu, nn, tt); if (pele) n = fina.xyz; if (dot(n, v) < 0. && (fio || !gl_FrontFacing)) n = -n;
+  float s = fio ? noPelo(x, n) : sombra(x, n), nl = dot(n, key), ao = clamp(.62 + .38 * smoothstep(.05, .9, x.y), 0., 1.) * (pele ? fina.w : 1.); vec3 sol = vec3(1.0, .93, .84) * .92, ceu = mix(vec3(.075, .068, .060), vec3(.17, .19, .225), n.y * .5 + .5), h = normalize(key + v), c = cc;
+  if (kk <= .2) { vec3 r = reflect(-v, n); float f = .03 + .97 * pow(1. - max(dot(n, v), 0.), 5.), jan = smoothstep(.985, .992, dot(r, key)); o = vec4(tom(c * (ceu + sol * max(nl, 0.) * .5) * .8 + f * mix(vec3(.10, .09, .08), vec3(.55, .62, .74), smoothstep(-.1, .35, r.y)) * 1.6 + jan * 3.), 1.); return; }
+  if (fio) {
+    vec3 q = fiosDaFita(qq); if (q.x < corta) discard; vec3 t = normalize(tt), B = normalize(cross(n, t)); n = normalize(n + B * q.z * .5); nl = dot(n, key); t = normalize(t + B * (q.y - .5) * .36); c *= .66 + .68 * q.y;
+    float tl = dot(t, key), th = dot(t, h), d = sqrt(max(0., 1. - tl * tl)) * (.45 + .55 * max(nl, 0.)), e = sqrt(max(0., 1. - th * th)); o = vec4(tom(c * (ceu * ao + sol * d * s * .75) + sol * s * .05 * pow(e, 60.) + c * sol * s * .28 * pow(e, 14.)), q.x); return; }
+  float d = max(nl, 0.) * s * clamp(nl + 2. * fina.w * fina.w - .6, 0., 1.), borda = pow(1. - max(dot(n, v), 0.), 3.) * max(dot(n, normalize(vec3(-key.x, .35, -key.z))), 0.); o = vec4(tom(c * (ceu * ao + sol * d) + vec3(.55, .66, .82) * borda * fina.w * .30 + sol * d * .05 * pow(max(dot(n, h), 0.), 18.)), 1.); }`);
+  // its shadow: the hair's ends where the hair ends
+  const sombra = faz(`in vec3 p; in vec4 q; uniform mat4 M; out vec4 qq; void main() { qq = q; gl_Position = M * vec4(p, 1.); }`, `in vec4 qq;
+${S.FIO}
+void main() { if (qq.w > .004 && fiosDaFita(qq).x < .5) discard; }`);
+  // the ground, that goes by under it and melts into the far wall
+  const chao = faz(`in vec3 p; uniform mat4 M; out vec3 x; void main() { x = p; gl_Position = M * vec4(p, 1.); }`, `in vec3 x; uniform float alta, anda; out vec4 o;
+${LUZ}
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float r(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void main() { vec2 p = x.xz + vec2(0., anda); float g = r(p * 3.) * .5 + r(p * 9.) * .3 + r(p * 41.) * .2, s = sombra(x, vec3(0, 1, 0)), perto = exp(-dot(x.xz, x.xz) * .9) * .22; vec3 c = vec3(.33, .30, .265) * (.72 + .5 * g), l = tom(c * (vec3(.17, .185, .21) * (1. - perto) + vec3(1., .93, .84) * .92 * key.y * s)); o = vec4(mix(l, longe(gl_FragCoord.y / alta * 2. - 1.), smoothstep(2., 6.2, length(x.xz))), 1.); }`);
+  const parede = faz(`in vec3 p; out vec2 x; void main() { x = p.xy; gl_Position = vec4(p.xy, .9999, 1.); }`, `in vec2 x; out vec4 o;
+${LUZ}
+void main() { o = vec4(longe(x.y), 1.); }`);
+
+  // ---- what is drawn: the horse (its places, ways out and hair's ways are new at each frame), the ground, the wall
+  const cria = (d, n, i, vivo) => { const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, d, vivo ? g.DYNAMIC_DRAW : g.STATIC_DRAW); g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 0, 0); return b; };
+  const VC = g.createVertexArray(); g.bindVertexArray(VC); const vivos = [[cria(V, 3, 0, 1), V], [cria(N, 3, 1, 1), N], [cria(T, 3, 4, 1), T]]; cria(m.c, 3, 2); cria(m.k, 1, 3); cria(m.fita, 4, 5); if (m.uv) cria(m.uv, 2, 6); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, m.f, g.STATIC_DRAW);
+  const VG = g.createVertexArray(); g.bindVertexArray(VG); { const q = [], n = 40, x = i => (i / n * 2 - 1) * 9; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) q.push(x(i), 0, x(j), x(i), 0, x(j + 1), x(i + 1), 0, x(j), x(i + 1), 0, x(j), x(i), 0, x(j + 1), x(i + 1), 0, x(j + 1)); cria(new Float32Array(q), 3, 0); VG.n = q.length / 3; }
+  const VT = g.createVertexArray(); g.bindVertexArray(VT); cria(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3, 0);
+  const R = 2048, tz = g.createTexture(); g.bindTexture(g.TEXTURE_2D, tz); g.texImage2D(g.TEXTURE_2D, 0, g.DEPTH_COMPONENT24, R, R, 0, g.DEPTH_COMPONENT, g.UNSIGNED_INT, null); for (const [a, b] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_COMPARE_MODE, g.COMPARE_REF_TO_TEXTURE], [g.TEXTURE_COMPARE_FUNC, g.LEQUAL]]) g.texParameteri(g.TEXTURE_2D, a, b);
+  const pelo = m.f.findIndex(p => m.fita[4 * p + 3] > 0);  // (where the hair's triangles begin: the skin and the eyes come before)
+  const traca = (de, ate) => g.drawElements(g.TRIANGLES, ate - de, g.UNSIGNED_SHORT, 2 * de);
+  // the sheet of the skin's relief: until it is open (or where the model has none) a place turns nothing and sees the whole sky
+  const tr = g.createTexture(), poe = im => { g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, tr); g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL, g.NONE); if (im) { g.texImage2D(g.TEXTURE_2D, 0, g.RGB8, g.RGB, g.UNSIGNED_BYTE, im); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); const a = g.getExtension('EXT_texture_filter_anisotropic'); if (a) g.texParameteri(g.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8); } else { g.texImage2D(g.TEXTURE_2D, 0, g.RGB8, 1, 1, 0, g.RGB, g.UNSIGNED_BYTE, new Uint8Array([128, 128, 255])); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST); } g.activeTexture(g.TEXTURE0); };
+  poe(null); const folha = new Image(); let aberta = !m.uv || R64.length < 99; if (!aberta) { folha.onload = () => { poe(folha); aberta = true; }; folha.src = 'data:image/png;base64,' + R64; }
+
+  const fb = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, tz, 0); g.drawBuffers([g.NONE]); g.readBuffer(g.NONE);
+  { const nu = g.createSampler(); g.samplerParameteri(nu, g.TEXTURE_COMPARE_MODE, g.NONE); g.samplerParameteri(nu, g.TEXTURE_MIN_FILTER, g.NEAREST); g.samplerParameteri(nu, g.TEXTURE_MAG_FILTER, g.NEAREST); g.samplerParameteri(nu, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.samplerParameteri(nu, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE); g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, tz); g.bindSampler(2, nu); g.activeTexture(g.TEXTURE0); }  // (the same shadow, read once more as plain depths: how much hair the light went through)
+
+  // ---- the eye that looks, and the lamp's
+  const nz = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); }, cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], pt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const olha = (e, c) => { const z = nz([e[0] - c[0], e[1] - c[1], e[2] - c[2]]), x = nz(cruz([0, 1, 0], z)), y = cruz(z, x); return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -pt(x, e), -pt(y, e), -pt(z, e), 1]; }, vezes = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; r[i * 4 + j] = s; } return r; };
+  const persp = (f, a, n, d) => { const t = 1 / Math.tan(f / 2); return [t / a, 0, 0, 0, 0, t, 0, 0, 0, 0, (d + n) / (n - d), -1, 0, 0, 2 * d * n / (n - d), 0]; }, orto = (r, n, d) => [1 / r, 0, 0, 0, 0, 1 / r, 0, 0, 0, 0, -2 / (d - n), 0, 0, 0, -(d + n) / (d - n), 1];
+  // (v: metres a second; giro, alto: where the eye is, degrees; longe: how far, one: the whole horse, whatever the window; inteiro: how many metres that one is; alvo: what it looks at, where someone says it; lamp: the lamp, degrees to the right of the eye and over the ground. It goes with the eye: it is the stand that is turned, as a sculptor does, and no side of the horse is left in the dark)
+  const E = window.CENA = { v: 1.7, giro: 62, alto: 7, longe: 1, inteiro: 9, alvo: null, lamp: [-44, 47], solto: true, passeia: !matchMedia('(prefers-reduced-motion: reduce)').matches, cpu: 0, n: 0, abriu, quadros: 0, V };
+  // (the horse at each speed: his middle and half his length, metres. At the gallop he is a metre longer than standing: the eye steps back by itself, and in no window does his nose go over the edge)
+  const CABE = [[0, .20, 1.16], [1.7, .08, 1.31], [3.6, .06, 1.41], [11, -.05, 1.66]], quanto = k => { let i = 1; while (i < 3 && E.v > CABE[i][0]) i++; const a = CABE[i - 1], b = CABE[i]; return a[k] + (b[k] - a[k]) * Math.min(1, (E.v - a[0]) / (b[0] - a[0])); }, cabe = [0, quanto(1), quanto(2)];
+  // (from near, the eye holds to a point of the horse, preso, and goes with it, slowly, as one who films does; desvio: how far from that point it looks. As it steps back the middle of the horse takes it again)
+  const TF = Math.tan(13 * Math.PI / 180), LIM = [[-.4, .4], [-.92, 1.12], [-1.7, 1.7]], segue = [0, 0, 0], desvio = [0, 0, 0]; let preso = -1;
+  const olhar = E.olhar = () => {
+    const asp = q.clientWidth / q.clientHeight; E.inteiro = Math.max(1.42, cabe[2] * 1.07 / asp) / TF; const D = E.longe * E.inteiro, solta = Math.max(0, Math.min(1, (1 - E.longe) * 1.7));
+    const c = E.alvo || LIM.map((l, i) => { const meio = i === 1 ? .98 : i ? cabe[1] : 0; return meio + Math.max(l[0] * solta, Math.min(l[1] * solta, preso < 0 ? 0 : segue[i] + desvio[i] - meio)); });
+    const a = E.giro * Math.PI / 180, e = Math.max(E.alto * Math.PI / 180, Math.asin(Math.max(-1, Math.min(1, (.1 - c[1]) / D)))), olho = [c[0] + Math.sin(a) * Math.cos(e) * D, c[1] + Math.sin(e) * D, c[2] + Math.cos(a) * Math.cos(e) * D];  // (never under the ground)
+    return { c, D, a, e, olho, M: vezes(persp(2 * Math.atan(TF), asp, .1, 60), olha(olho, c)) };
+  };
+
+  function quadro(dt, semDesenho) {
+    const t0 = performance.now(); for (let r = dt; r > 1e-6;) { const d = Math.min(r, 1 / 60); P.anda(s, E.v, d); r -= d; }
+    S.veste(m, s, P.PAI, V, N, T); for (let i = 2; i < V.length; i += 3) V[i] -= s.w; for (const k of [1, 2]) cabe[k] += (quanto(k) - cabe[k]) * (1 - Math.exp(-1.6 * dt)); if (preso >= 0) for (let i = 0; i < 3; i++) segue[i] += (V[preso + i] - segue[i]) * (1 - Math.exp(-1.2 * dt)); E.cpu += performance.now() - t0; E.n++; if (semDesenho) return;  // (the way it has gone is in its places: here it stays, and the ground goes by)
+    const la = (E.giro + E.lamp[0]) * Math.PI / 180, le = E.lamp[1] * Math.PI / 180, key = [Math.sin(la) * Math.cos(le), Math.sin(le), Math.cos(la) * Math.cos(le)], LM = vezes(orto(2.1, .1, 9), olha([key[0] * 4.5, 1 + key[1] * 4.5, key[2] * 4.5], [0, .9, 0]));
+    const w = q.clientWidth, h = q.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2); if (q.width !== (w * d | 0) || q.height !== (h * d | 0)) { q.width = w * d; q.height = h * d; }
+    for (const [b, a] of vivos) { g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferSubData(g.ARRAY_BUFFER, 0, a); }
+    g.enable(g.DEPTH_TEST); g.bindFramebuffer(g.FRAMEBUFFER, fb); g.viewport(0, 0, R, R); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(sombra.p); g.uniformMatrix4fv(sombra.M, false, LM); g.bindVertexArray(VC); g.drawElements(g.TRIANGLES, m.f.length, g.UNSIGNED_SHORT, 0);
+    g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, q.width, q.height); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(parede.p); g.bindVertexArray(VT); g.depthMask(false); g.drawArrays(g.TRIANGLES, 0, 3); g.depthMask(true);
+    const { M, olho } = olhar();
+    for (const [p, va] of [[corpo, VC], [chao, VG]]) {
+      g.useProgram(p.p); g.uniformMatrix4fv(p.M, false, M); g.uniformMatrix4fv(p.L, false, LM); g.uniform3fv(p.key, key); g.uniform1i(p.somb, 0); g.uniform1i(p.folha, 1); g.bindVertexArray(va);
+      if (p === corpo) { g.uniform1i(p.fundo, 2); g.uniform3fv(p.olho, olho); g.uniform1f(p.corta, amostras > 1 ? .03 : .5);
+        g.enable(g.CULL_FACE); g.cullFace(g.BACK); traca(0, pelo); g.cullFace(g.FRONT); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(1, 1); traca(0, pelo); g.disable(g.POLYGON_OFFSET_FILL); g.disable(g.CULL_FACE);  // (the skin's near side, and then what its far side shows in a fold, pushed a little away: on the outline the two are at one depth, and the far one came through in black dots)
+        g.enable(g.SAMPLE_ALPHA_TO_COVERAGE); traca(pelo, m.f.length); g.disable(g.SAMPLE_ALPHA_TO_COVERAGE); }  // (the hair, both sides at once: its alpha is how many of the pixel's samples it covers — where a pixel has only one, a hair takes it or leaves it)
+      else { g.uniform1f(p.anda, s.w % 512); g.uniform1f(p.alta, q.height); g.drawArrays(g.TRIANGLES, 0, VG.n); }
+    } E.quadros++;
+  }
+  E.quadro = quadro; E.erro = () => g.getError(); E.pronto = () => aberta && E.quadros > 0; let antes = 0; const diz = document.getElementById('n'); diz.textContent = matchMedia('(pointer: fine)').matches ? 'arraste para girar; a roda aproxima' : 'um dedo gira, dois aproximam'; const roda = t => { if (E.solto) { const dt = Math.min(.1, (t - antes) / 1000 || .016); if (E.passeia) E.giro += 7 * dt; quadro(dt); antes = t; if (E.n >= 90) { if (!E.passeia) diz.textContent = m.f.length / 3 + ' triângulos; ' + (E.cpu / E.n).toFixed(1) + ' ms o quadro'; E.cpu = E.n = 0; } } requestAnimationFrame(roda); }; requestAnimationFrame(roda);
+
+  // ---- the hands
+  const bt = [...document.querySelectorAll('button')], marca = () => bt.forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === E.v)); bt.forEach(b => b.onclick = () => { E.v = +b.dataset.v; marca(); }); marca();
+  // (the point of the horse that is under one of the window: the nearest in the window, and of those within a finger's breadth the nearest to the eye)
+  const sob = (x, y) => { const { M } = olhar(), w = q.clientWidth / 2, h = q.clientHeight / 2; let p = 0, melhor = 1e9; for (let i = 0; i < V.length; i += 3) { const k = M[3] * V[i] + M[7] * V[i + 1] + M[11] * V[i + 2] + M[15], a = w + w * (M[0] * V[i] + M[4] * V[i + 1] + M[8] * V[i + 2] + M[12]) / k - x, b = h - h * (M[1] * V[i] + M[5] * V[i + 1] + M[9] * V[i + 2] + M[13]) / k - y, n = Math.max(0, Math.hypot(a, b) - 10) * 9 + k; if (n < melhor) { melhor = n; p = i; } } return p; };
+  // (what is under the fingers stays under them, as on a map: so the eye goes to the head, or to a hoof. k: how many times farther; p: the point of the horse; from where in the window to where the fingers went)
+  const chega = (k, p, x0, y0, x1, y1) => {
+    const { c, D, a, e } = olhar(), w = q.clientWidth, h = q.clientHeight, l = Math.max(.9 / E.inteiro, Math.min(1.6, E.longe * k)), f = l / E.longe, x = [Math.cos(a), 0, -Math.sin(a)], y = [-Math.sin(a) * Math.sin(e), Math.cos(e), -Math.cos(a) * Math.sin(e)], z = [Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)];
+    let fundo = 0; for (let i = 0; i < 3; i++) fundo += (V[p + i] - c[i]) * z[i]; const r = 2 * (D - fundo) * TF / h; E.alvo = null; E.longe = l;
+    for (let i = 0; i < 3; i++) { const o = c[i] + (x[i] * (x0 - w / 2) - y[i] * (y0 - h / 2)) * r + z[i] * fundo; if (p !== preso) segue[i] = V[p + i]; desvio[i] = o + (c[i] - o) * f - (x[i] * (x1 - x0) - y[i] * (y1 - y0)) * r * f - segue[i]; } preso = p;
+  };
+  const dedos = new Map(); let pinca = null; const par = () => { const [a, b] = [...dedos.values()]; return [Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }, pega = () => { pinca = null; if (dedos.size === 2) { pinca = par(); pinca.push(sob(pinca[1], pinca[2])); } };  // (it is taken as the second finger comes down, and not at the first of the two that moves)
+  q.onpointerdown = e => { E.passeia = false; dedos.set(e.pointerId, [e.clientX, e.clientY]); q.setPointerCapture(e.pointerId); pega(); }; q.onpointerup = q.onpointercancel = e => { dedos.delete(e.pointerId); pega(); };
+  q.onpointermove = e => { const p = dedos.get(e.pointerId); if (!p) return; if (dedos.size === 1) { E.giro -= (e.clientX - p[0]) * .35; E.alto = Math.max(-4, Math.min(60, E.alto + (e.clientY - p[1]) * .25)); } p[0] = e.clientX; p[1] = e.clientY; if (pinca) { const n = par(); chega(pinca[0] / n[0], pinca[3], pinca[1], pinca[2], n[1], n[2]); pinca = [...n, pinca[3]]; } };
+  q.onwheel = e => { e.preventDefault(); E.passeia = false; chega(Math.exp(e.deltaY * (e.deltaMode ? .033 : e.ctrlKey ? .01 : .001)), sob(e.clientX, e.clientY), e.clientX, e.clientY, e.clientX, e.clientY); };
+})();
+</script></body></html>
