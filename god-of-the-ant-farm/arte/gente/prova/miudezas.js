@@ -5,6 +5,8 @@
 // A barra da túnica faz sombra no pé (a segunda sombra do palco não chega ao chão): a sua forma é perguntada à própria lã. No chão, por baixo das
 // solas, uma folha que só escurece. Os brincos balançam: um pêndulo que responde à cabeça do instante — e de há pouco —, sem guardar nada.
 //   malhas: 'miudezas' (o que assenta no corpo: calçado, faixas, contas), 'miudezas-anel', 'miudezas-cabeca' (rígida: agulha e brincos), 'miudezas-chao'
+//   y = 0 é o chão que se vê, onde as solas pousam. Numa sala nobre o mosaico está 21 mm acima do andar (e os pés do jogo, a 12: Space.FLOOR_UP): quem põe o
+//   par no nível do andar enterra-lhe as solas
 (function () {
   const GP = window.__GP, CONTA = 13, GOTA = 14, FIO = 15;   // (the ids of the matters are those of miudezas.py: 1 to 12 painted, 13 to 15 made here)
   const nova = () => GP.GLSL.sombra.includes('vec3 gpCeu(');   // (the light of people, prova/luz.js, on the table: asked of the very text that goes into the program)
