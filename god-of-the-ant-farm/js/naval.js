@@ -243,6 +243,8 @@
   // who of those aboard fights: the grown (one not grown — the children of a colony, a young hand of a save from before the rule — is
   // aboard, and never of the crew that fights: D-2140)
   Nv.bracosOf = s => Nv.aboardOf(s).filter(G.Vg.grown);
+  // (a small boat with nobody grown in it — two young hands at their nets — is nobody's enemy: no warship goes after it)
+  Nv.deixa = s => { if (!Nv.small(s)) return false; const ab = Nv.aboardOf(s); return ab.length > 0 && !ab.some(G.Vg.grown); };
   // a ship taken with someone not grown aboard is nobody's warship: out of every line, straight to its port, whoever sails it, and there
   // all step ashore — the young free, guests of that town (D-2140)
   Nv.aoPorto = function (s) { s.fleet = 0; s.grapple = 0; s.target = 0; s.prize = 0; s.post = null; s.army = 0; s.exp = 0; s.path = null; s.st = 'porto'; s.t = 0; };
@@ -294,9 +296,12 @@
   // hand, was killed by an arrow on the way to the quay and stayed on the roster until the next look — the year's save kept a dead
   // hand on it, L-810)
   Nv.onGone = function (v) { for (const s of G.S.ships) if (s.crew && s.crew.includes(v.id)) s.crew = s.crew.filter(id => id !== v.id); };
+  // (no people's weapon sends to the bottom a hull with someone not grown in it: beaten, the ship strikes its colours before it goes down,
+  // and who beat it takes it as it is — D-2143. The storm, the reef, the fire and the god are of the world)
+  function rende(o, s) { if (!G.Fleets || Nv.aboardOf(o).every(v => G.Vg.grown(v))) return false; o.hp = Math.max(o.hp, o.maxHp * 0.3); o.flood = 0; G.Fleets.capture(s, o, true); return true; }
   Nv.sink = function (s, by, why) {
     const S = G.S; const f = G.Fac.get(s.fac);
-    if (s.sunk) return; s.sunk = true;
+    if (s.sunk || (by && !why && rende(s, by))) return; s.sunk = true;
     const nm = Nv.title(s); const ppl = Nv.aboardOf(s);
     const land = W.nearestLand(s.x, s.y, 26); const dl = land ? G.dist(land[0], land[1], s.x, s.y) : 99;
     let drowned = 0, swam = 0; const swimmers = [];
@@ -442,7 +447,7 @@
   // ------------------------------ threats & combat ------------------------------
   function enemiesNear(s, r) {
     const out = [];
-    for (const o of G.S.ships) if (o !== s && o.fac !== s.fac && G.Fac.atWar(s.fac, o.fac) && G.dist2(s.x, s.y, o.x, o.y) < r * r) out.push(o);
+    for (const o of G.S.ships) if (o !== s && o.fac !== s.fac && G.Fac.atWar(s.fac, o.fac) && G.dist2(s.x, s.y, o.x, o.y) < r * r && !Nv.deixa(o)) out.push(o);
     return out;
   }
   function threat(s, r) { for (const o of enemiesNear(s, r)) if (o.kind === 'guerra') return o; return null; }

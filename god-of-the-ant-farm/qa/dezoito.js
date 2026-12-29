@@ -17,6 +17,7 @@
 //   d14 o ouvido da taverna: do assento de um ao do outro, no mesmo andar, sem parede no meio — nunca do ponto da porta
 //   d15 no mar: abordado um navio só com crianças, ninguém luta, o navio muda de bandeira e vai ao porto, onde descem livres; num convés de
 //       famílias, só os crescidos lutam e são presos; de um naufrágio, o navio inimigo não recolhe quem não cresceu
+//   d21 (com a d15) a arma de um povo não manda ao fundo um casco com alguém que não cresceu: vencido, o navio baixa a bandeira
 //   d16 a fera que guarda uma cidade não caça um inimigo de 15 anos (e caça um crescido)
 //   d17 num navio de colonos, o motim e a briga são da gente crescida
 //   d18 um save de antes com gente de 16 anos numa chamada às armas: fora do rol no primeiro passo do exército, sem arma, a caminho de casa
@@ -115,12 +116,12 @@ seguro('d4', () => {
   ok('d4 o-furto-aos-16', !r1.cela && !th.jail && c1.st === 'devolvido' && r1.f && Math.abs(alvo.coin - h0 - 3) < 0.05 && Math.abs(m0 - casa.coin - 2) < 0.05, `${r1.cela ? 'à cela' : 'para casa'}, ${r1.comp ? 'o guarda ao lado' : 'sem o guarda'}; à casa roubada voltaram ${(alvo.coin - h0).toFixed(1)} de 3 moedas (${(m0 - casa.coin).toFixed(1)} da casa da família); o crime: ${c1.st}${ver()}`);
   const vit = gente.find(v => v !== g && v !== th && v !== th2 && !J(v)); const c2 = god(() => G.Crime.assault(th2, vit, false)); const r2 = corre(th2, c2);
   ok('d4 o-soco-aos-16', !r2.cela && !th2.jail && r2.f && c2.st === 'devolvido', `${r2.cela ? 'à cela' : 'para casa'}, ${r2.comp ? 'o guarda ao lado' : 'sem o guarda'}; em casa: ${th2.inside === th2.home ? 'sim' : 'não'}; o crime: ${c2.st}${ver()}`);
-  // (por conta própria: a fome, a bolsa e o armazém vazios, casas com dinheiro, a noite: oito olhadas em cada cidade, com os jovens de 17 e os crescidos na rua)
+  // (por conta própria: a fome, a bolsa e o armazém vazios, casas com dinheiro, a noite: oito olhadas em cada cidade, ou até alguém crescido furtar duas vezes, com os jovens de 17 e os crescidos na rua)
   let furtos = 0, olhou = 0; const G0 = G.Vg.give; G.Vg.give = function (v, t) { if (t && t.type === 'furto') { olhou++; if (J(v)) furtos++; } return G0.apply(this, arguments); };
   try {
     const cs = [...s.settlements.values()].filter(q => (q.tier || 0) >= 1); for (const q of cs) { const h = [...s.buildings.values()].filter(b => b.set === q.id && b.built && G.BDEF[b.type].housing); for (const b of h.slice(0, 4)) god(() => G.Depot.make('h:' + b.id, 'moedas', 12, { code: 'prova' })); }
     for (const v of V()) if (v.age >= 12 && v.age < 18) v.age = 17.2;
-    for (let k = 0; k < 8; k++) { s.time = 0.88; G.mod('crime.night', -1); for (const q of cs) { const fc = G.Fac.ofSet(q.id); if (fc) fc.stock.food = 0; for (const v of da(q)) if (livre(v) && (J(v) ? v.age >= 14 : v.id % 9 === 0)) { v.hunger = 75; v.purse = 0; v.robbed = 0; if (!(v.task && v.task.pri >= 1.6 && v.task.type !== 'sleep')) { G.Vg.endTask(v); v.sleeping = false; v.inside = 0; } } } M.viver(3); }
+    for (let k = 0; k < 8 || (k < 48 && olhou < 2); k++) { s.time = 0.88; G.mod('crime.night', -1); for (const q of cs) { const fc = G.Fac.ofSet(q.id); if (fc) fc.stock.food = 0; for (const v of da(q)) if (livre(v) && (J(v) ? v.age >= 14 : v.id % 4 === 0)) { v.hunger = 75; v.purse = 0; v.robbed = 0; if (!(v.task && v.task.pri >= 1.6 && v.task.type !== 'sleep')) { G.Vg.endTask(v); v.sleeping = false; v.inside = 0; } } } M.viver(3); }
   } finally { G.Vg.give = G0; }
   ok('d4 a-fome-aos-17', olhou > 0 && !furtos, `${olhou} furtos nessas noites de fome, ${furtos} de quem não tem 18`);
 });
@@ -276,6 +277,18 @@ seguro('d15', () => {
   // (um navio afunda perto de um navio de guerra inimigo: quem não cresceu nada para a praia, não sobe a ele)
   const hom = gente(A, 6), jv = gente(B, 4, true), at = navio('guerra', A, s.buildings.get(dk.id), p, hom); const o = navio('transporte', B, dk, [p[0] + 0.8, p[1]], []); at.st = 'idle'; for (const v of jv) { v.x = p[0] + 0.8; v.y = p[1]; G.Vg.endTask(v); v.inside = 0; v.wrecked = { ship: o.id, name: 'o barco', d: s.day, fac: B.id, exp: 0, x: v.x, y: v.y }; god(() => G.Vg.setTask(v, { type: 'swim', pri: 6 })); }
   const R0 = G.R; G.R = () => 0.9; try { god(() => G.Fleets.onSink(o, at, 0, jv)); } finally { G.R = R0; } const abordo = jv.filter(v => v.aboard).length; ok('d15 o-naufrágio', !abordo && jv.every(v => !v.captive), `quatro jovens na água ao lado de um navio de guerra inimigo: ${abordo} a bordo dele, ${jv.filter(v => v.task && v.task.type === 'swim').length} a nadar para a praia`);
+});
+
+// ---------------- d21 o casco que não aguenta ----------------
+seguro('d21', () => {
+  abre('mundial'); const q = mar(); if (!q) return ok('d21', false, 'faltam os dois povos ou o mar'); const { A, B, dk, p } = q; fogo(A, B); const s = S(); const pega = (f, n, jovem) => V().filter(v => G.Fac.idOfV(v) === f.id && livre(v) && !v.inside && v.id !== f.leader && (jovem ? J(v) && v.age >= 4 : !J(v) && v.age < 55)).sort((a, b) => a.id - b.id).slice(0, n);
+  const at = navio('guerra', A, dk, p, pega(A, 8)); at.st = 'idle'; const vez = (jovens, como) => { const jv = pega(B, jovens, true), de = pega(B, 2), o = navio('transporte', B, dk, [p[0] + 0.6, p[1]], de.concat(jv)); o.st = 'idle'; o.hp = 1; god(() => como(o)); return { o, jv, noFundo: !s.ships.includes(o), afogados: jv.filter(v => !s.villagers.has(v.id)).length, agua: jv.filter(v => v.task && v.task.type === 'swim').length, vivos: jv.filter(v => s.villagers.has(v.id)).length, presos: de.filter(v => s.villagers.has(v.id) && v.captive).length }; };
+  const r = vez(4, o => { o.hp = 0; G.Naval.sink(o, at); }), e = vez(3, o => G.Naval._ram(at, o)), c = vez(0, o => { o.hp = 0; G.Naval.sink(o, at); }), t = vez(2, o => G.Naval.sink(o, null, 'storm')); const livres = L => L.every(v => s.villagers.has(v.id) && !v.captive);
+  // (um barco de pesca: só com dois jovens, ninguém o persegue; com um crescido também, o crescido é levado e o barco volta ao seu cais)
+  const cb = [...s.buildings.values()].filter(b => b.type === 'doca' && b.built && G.Village.facOfSet(b.set) === B.id && G.Naval.dockInfo(b).moor)[0]; let bote = !cb ? '(o povo não tem cais)' : 'com jovens: o jogo não pergunta'; let boteOk = !cb;
+  if (cb && G.Naval.deixa) { const jv = pega(B, 2, true), gr = pega(B, 1), o = navio('pesca', B, cb, [p[0] - 0.5, p[1]], jv); o.st = 'idle'; const so = G.Naval.deixa(o); god(() => { G.Vg.endTask(gr[0]); gr[0].inside = 0; G.Naval.board(gr[0], o); }); const com = G.Naval.deixa(o); god(() => G.Fleets.capture(at, o, true)); boteOk = so && !com && o.fac === B.id && o.st === 'porto' && jv.every(v => v.aboard === o.id && !v.captive) && gr[0].captive && gr[0].aboard === at.id; bote = `${so ? 'só com jovens, deixado em paz' : 'só com jovens, PERSEGUIDO'}; com um crescido, ele é levado e o barco ${o.fac === B.id && o.st === 'porto' ? 'volta ao seu cais' : 'NÃO volta'}`; }
+  const seg = ate(() => r.jv.concat(e.jv).every(v => !v.aboard), 240), terra = r.jv.concat(e.jv).filter(v => s.villagers.has(v.id) && !v.aboard && !v.captive).length;
+  ok('d21 o-casco-que-não-aguenta', !r.noFundo && !e.noFundo && !r.afogados && !e.afogados && !r.agua && !e.agua && r.o.fac === A.id && livres(r.jv) && livres(e.jv) && c.noFundo && t.noFundo && boteOk && seg && terra === 7 && !regra().length, `vencido pelas flechas, um navio com quatro jovens ${r.noFundo ? 'vai ao fundo' : 'baixa a bandeira'}; pelo esporão, com três, ${e.noFundo ? 'vai ao fundo' : 'baixa a bandeira'}; destes jovens, afogados ${r.afogados + e.afogados}, na água ${r.agua + e.agua}, em terra e livres depois ${terra} de 7; crescidos presos ${r.presos + e.presos} de 4; um navio só de crescidos ${c.noFundo ? 'afunda' : 'NÃO afunda'}, e a tempestade ${t.noFundo ? 'afunda' : 'NÃO afunda'} qualquer um; um barco de pesca ${bote}${ver()}`);
 });
 
 // ---------------- d16 a fera da guarda ----------------

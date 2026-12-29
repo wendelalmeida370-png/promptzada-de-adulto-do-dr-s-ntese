@@ -324,7 +324,7 @@
     const pause = (fl.noFight || 0) > S.clock;
     for (const o of S.ships) {
       if (o.fac === fl.fac || !G.Fac.atWar(fl.fac, o.fac) || o.st === 'build' || o.ghost) continue;
-      if (!(o._nAb > 0)) continue;
+      if (!(o._nAb > 0) || Nv.deixa(o)) continue;
       if (pause && G.dist2(o.x, o.y, fl.x, fl.y) > 16) continue;
       // (a convoy does not stop for a fishing boat: only real warships are worth a fight)
       if (fl.mission === 'invasao' && (o.kind !== 'guerra' || o._nAb < 3)) continue;
@@ -386,7 +386,7 @@
   // each ship picks a foe; the line closes; arrows, rams, grapples, fire
   function battleTick(fl, f, ships, dt) {
     const S = G.S; const bt = fl.battle && Wz.battle(fl.battle);
-    const foes = S.ships.filter(o => o.fac !== fl.fac && G.Fac.atWar(fl.fac, o.fac) && !o.ghost && o.st !== 'build' && G.dist2(o.x, o.y, fl.x, fl.y) < 22 * 22);
+    const foes = S.ships.filter(o => o.fac !== fl.fac && G.Fac.atWar(fl.fac, o.fac) && !o.ghost && o.st !== 'build' && G.dist2(o.x, o.y, fl.x, fl.y) < 22 * 22 && !Nv.deixa(o));
     if (!foes.filter(o => o._nAb > 0 || o.grapple).length || (bt && !bt.open)) return endFight(fl, f, ships);
     if (!fl.hitT) fl.hitT = S.clock; if (S.clock - fl.hitT > 45) return endFight(fl, f, ships);
     // the centre closes on theirs
@@ -416,13 +416,14 @@
     const fighters = Nv.bracosOf(s).length; if (!fighters) return; const theirs = Nv.bracosOf(tg).length; // (only the grown fight, and only they are fought: D-2140)
     const hull = Nv.HULL[s.civ] || Nv.HULL.classico; const storm = S.weather.storm > 0;
     // a deck with nobody grown on it is no enemy: no ram and no arrow — alongside, and the ship is taken as it is (D-2140)
-    const inerme = !theirs && Nv.aboardOf(tg).length > 0;
+    // (and with someone not grown among them, neither the ram nor the fire arrow is for that hull: it is boarded, or gives itself up — Nv.sink)
+    const poupa = Nv.aboardOf(tg).length > theirs, inerme = poupa && !theirs;
     if (inerme && s.kind !== 'guerra') return; if (inerme && d < 1.4) return tg.grapple ? undefined : capture(s, tg, true);
     // close in (or hold off, for the archers)
     if (d > (inerme ? 1.3 : 3.6)) { if (!s.path || s.pi >= s.path.length || (s._ft = (s._ft || 0) - dt) <= 0) { s._ft = 1.2; const w = Nv._nearestWater(tg.x, tg.y, 2) || [tg.x, tg.y]; if (losW(s.x, s.y, w[0], w[1])) { s.path = [w]; s.pi = 0; } else Nv._sailTo(s, w[0], w[1]); } return; }
     G.faceTo(s, tg.x - s.x, tg.y - s.y);
     // the ram: rowers at full stroke, straight into the side
-    if (hull.ram && s.kind === 'guerra' && s.ramCd <= 0 && d < 2.6 && fighters >= 4 && !Nv.small(tg)) {
+    if (hull.ram && !poupa && s.kind === 'guerra' && s.ramCd <= 0 && d < 2.6 && fighters >= 4 && !Nv.small(tg)) {
       s.ram = 1; const k = Math.min(1, 2.4 * dt / Math.max(0.01, d)); const nx = s.x + (tg.x - s.x) * k, ny = s.y + (tg.y - s.y) * k;
       if (W.inb(nx, ny) && S.type[W.idx(nx, ny)] <= T.SEA) { s.x = nx; s.y = ny; s.moving = true; s.path = null; }
       if (d < 0.95) { s.ramCd = 9; s.ram = 0; blood(bt); Nv._ram(s, tg); tg.flood = Math.max(tg.flood || 0, 25); if (G.R() < 0.25) { tg.mast = 0; shipMorale(tg, -15); } shipMorale(tg, -12); note(bt, 'ram'); }
@@ -446,7 +447,7 @@
       if (hits && fl) fl.hitT = S.clock; const ofl = tg.fleet && Fl.get(tg.fleet); if (hits && ofl) ofl.hitT = S.clock; if (hits) blood(bt);
       for (let k = 0; k < hits && vic.length; k++) { const v = vic[Math.floor(G.R() * vic.length)]; G.Vg.damage(v, G.rr(20, 48), 'arrow'); if (!S.villagers.has(v.id)) { vic.splice(vic.indexOf(v), 1); shipMorale(tg, -6); if (bt && bt.sides[tg.fac]) bt.sides[tg.fac].dead++; if (fl) fl.kills = (fl.kills || 0) + 1; } }
       tg.hp -= archers * 0.25; tg.hurt = 0.25;
-      if (G.R() < 0.07 * (s.civ === 'grego' || s.civ === 'romano' ? 1.4 : 1) && !storm) { tg.burn = Math.max(tg.burn || 0, G.rr(6, 12)); shipMorale(tg, -10); note(bt, 'fogo'); }
+      if (!poupa && G.R() < 0.07 * (s.civ === 'grego' || s.civ === 'romano' ? 1.4 : 1) && !storm) { tg.burn = Math.max(tg.burn || 0, G.rr(6, 12)); shipMorale(tg, -10); note(bt, 'fogo'); }
       if (G.R() < 0.05) { tg.sail = Math.max(0, (tg.sail === undefined ? 100 : tg.sail) - G.rr(15, 35)); }
       G.FX && G.FX.spawn({ x: s.x, y: s.y, h: G.SEA, z: 6, vz: 30, vx: (tg.x - s.x) * 1.1, vy: (tg.y - s.y) * 1.1, g: 60, life: 0.9, s0: 1.2, s1: 1.2, c: '#ffcf6a', k: 4, layer: 1 });
       if (tg.hp <= 0) Nv.sink(tg, s);
@@ -475,11 +476,20 @@
     if (b2.length && a2.length >= b2.length * 3 && (o.mor ?? 70) < 35) return capture(s, o, true);
   }
   function battleFor(s) { const fl = s.fleet && Fl.get(s.fleet); return fl && fl.battle ? Wz.battle(fl.battle) : null; }
+  Fl.capture = capture;
   function capture(s, o, surrender, anchored) {
     const S = G.S; const A = F(s.fac), B = F(o.fac); if (!A || !B) return;
     const bt = battleFor(s) || battleFor(o);
     // the defenders left alive are prisoners; a prize crew crosses over
     const left = Nv.aboardOf(o); const home = G.Fac.capitalOf(A.id); const jovens = [];
+    // (a small boat with a young hand in it: the grown are taken aboard, and the boat goes back to its own quay with who is not — D-2143)
+    if (Nv.small(o) && left.some(v => !G.Vg.grown(v))) {
+      let n = 0; for (const v of left) if (G.War.enslave(v, B.id, v.set)) { n++; Nv.board(v, s); if (home) v.set = home.id; if (bt && bt.sides[B.id]) bt.sides[B.id].captured++; }
+      const de = o.fleet && Fl.get(o.fleet); if (de) de.ships = de.ships.filter(id => id !== o.id);
+      s.grapple = 0; s.target = 0; o.crew = Nv.aboardOf(o).map(v => v.id); Nv.aoPorto(o);
+      if (n) log(`Os de ${A.name} levaram ${n > 1 ? n + ' pescadores' : 'um pescador'} de ${B.name} e deixaram o barco voltar para casa com quem ainda não cresceu.`, 'naval', o.x, o.y);
+      return;
+    }
     let presos = 0; for (const v of left) { if (!G.War.enslave(v, B.id, v.set)) { jovens.push(v); continue; } presos++; if (home) v.set = home.id; if (bt && bt.sides[B.id]) bt.sides[B.id].captured++; }
     const ours = Nv.bracosOf(s); const prize = ours.slice(0, Math.max(1, Math.floor(ours.length / 3)));
     for (const v of prize) Nv.board(v, o);
