@@ -172,7 +172,7 @@
   }
   // THE FIRE MOVES ON THEM: the light part lays the flames still; each trembles here as the game's own burn, by a slow noise of three waves (js/fx3d.js shakes its lamps by a chance a frame, that on a face is a grain)
   function treme(eu) {
-    const GP = eu.GP, U = GP.U, k = eu.posa ? 0 : 1; if (GP.chave !== 'fogo' || !k) return; const t = eu.t, P = U.gpPc.value;
+    const GP = eu.GP, U = GP.U, q = eu.posa; if (GP.chave !== 'fogo' || (q && !q.treme)) return; const t = q && q.t !== undefined ? q.t : eu.t, P = U.gpPc.value;
     for (let i = 0; i < P.length / 4; i++) { const f = 1 + 0.085 * (Math.sin(t * 5.3 + i * 2.1) * 0.5 + Math.sin(t * 9.7 + i * 4.4) * 0.3 + Math.sin(t * 17.9 + i) * 0.2); for (let j = 0; j < 3; j++) P[i * 4 + j] *= f; }
   }
 
@@ -243,7 +243,7 @@
   C.frame = function (rdt) {
     const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } desenha(eu, rdt); chegouTarde(eu, rdt); ouve(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
   };
-  // (for whoever photographs or proves: the eye held as the stage's photographer holds it — { quem, grau, dist, fov, alto, tomba } —, the second t and the pose vida; null lets it go)
+  // (for whoever photographs or proves: the eye held as the stage's photographer holds it — { quem, grau, dist, fov, alto, tomba } —, the second t and the pose vida; the flames are held still, as hers are, but for treme: 1, a film's; null lets it go)
   C.posa = p => { if (c) c.posa = p; };
   C.vaiPara = async function (lugar) {
     const eu = c; if (!eu || eu.fase !== 'viva' || !LUGARES[lugar] || lugar === eu.onde) return; eu.onde = lugar; const vez = eu.vez = (eu.vez || 0) + 1, vivo = () => { if (c !== eu || eu.vez !== vez) throw new Error('saiu'); }; eu.fase = 'abre'; eu.passos = { arquivos: 1, mundo: 1, motor: 1, pai: 1, filha: 1 }; cortina(eu, true); diz(eu, LUGARES[lugar].vai); andou(eu, 'motor', 1);
@@ -291,7 +291,7 @@
   }
 
   C.prova = { destrama, remete, deHoje, outra: () => abre(c), ate: g => mira(c, g, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0], mira, alto, cabe, FOV }; // (qa/visual/gente-cena.js asks them in Node)
-  // the address with #gente-nova goes straight there: as the game starts (after the opening's own birth, main.js), or with the game already open
-  const chama = () => { if (location.hash === '#gente-nova') C.entra('link'); };
+  // the address with #gente-nova goes straight there: as the game starts (after the opening's own birth, main.js), or with the game already open; and the way back of the browser, or of the phone, leaves it
+  const chama = () => { if (location.hash === '#gente-nova') C.entra('link'); else if (c && c.de === 'link') C.sai(); };
   window.addEventListener('jogo', chama); window.addEventListener('hashchange', chama);
 })(window.G);

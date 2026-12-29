@@ -3,6 +3,7 @@
 #
 #   /…/venv/bin/python arte/gente/prova/publica.py /…/gente/prova/mesa2        (da pasta god-of-the-ant-farm; precisa de Pillow e numpy; um minuto e meio)
 #   … publica.py MESA OUTRA_PASTA                                               (para experimentar: escreve lá, e o jogo fica como está)
+#   A MESA é uma pasta, ou várias com «:», como no junta.sh: a de trás por cima da da frente (mesa2:mesa3/pele:mesa3/fios).
 #
 # Lê  MESA/*.js, só os do alto da pasta (window.__GP.pacote("nome", {…})), e as partes na ordem do prova.json — as outras que se registram (GP.parte) entram
 #     no fim, como no junta.sh. Nenhuma parte se muda: o que o jogo precisa diferente está nos GANCHOS, aqui em baixo, e no js/gente-cena.js.
@@ -36,11 +37,11 @@ def digital(n):  # (the seal of a part as it is in this folder: the guard says w
     with open(os.path.join(AQUI, n + '.js'), 'rb') as h: return hashlib.sha1(h.read()).hexdigest()[:12]
 
 
-def pacotes(mesa):  # (a name given twice: the last one is the one that stays, as in the page)
+def pacotes(mesas):  # (a name given twice: the last one is the one that stays, as in the page)
     L = {}
-    for f in sorted(os.listdir(mesa)):
+    for m, f in [(m, f) for m in mesas for f in sorted(os.listdir(m))]:
         if not f.endswith('.js') or NUNCA.search(f): continue
-        t = le(os.path.join(mesa, f)); d = json.JSONDecoder(); i = 0
+        t = le(os.path.join(m, f)); d = json.JSONDecoder(); i = 0
         while True:
             i = t.find('.pacote(', i)
             if i < 0: break
@@ -167,8 +168,8 @@ def conjunto(P, qual):
 
 
 def main():
-    if len(sys.argv) not in (2, 3) or not os.path.isdir(sys.argv[1]): sys.exit('uso: publica.py MESA [OUTRA_PASTA]')
-    FORA = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else GENTE; t0 = time.time(); mesa = os.path.abspath(sys.argv[1]); N = partes(); T = {n: le(os.path.join(AQUI, n + '.js')) for n in N}; P = pacotes(mesa)
+    if len(sys.argv) not in (2, 3) or not all(os.path.isdir(m) for m in sys.argv[1].split(':')): sys.exit('uso: publica.py MESA [OUTRA_PASTA]   (a MESA: uma pasta que existe, ou várias com «:»)')
+    FORA = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else GENTE; t0 = time.time(); N = partes(); T = {n: le(os.path.join(AQUI, n + '.js')) for n in N}; P = pacotes(sys.argv[1].split(':'))
     # (the forms made apart travel only if they say something the skin's own pack does not)
     D = dict(P); P = [(n, d) for n, d in P if not (n.startswith('formas:') and 'pele:' + n[7:] in D and D['pele:' + n[7:]].get('formas') == d.get('formas') and D['pele:' + n[7:]].get('palpebra') == d.get('palpebra'))]
     for f, onde, poe, _ in GANCHOS:
