@@ -278,7 +278,7 @@
   // quem é do mundo e muito de jogo, à mesa sem jogo livre da casa, compra o seu (puro): adulto, a vontade (gana) acima de JC.COMPRA, sem
   // um seu, o taverneiro vendendo e o preço não passando de um quarto do que ele tem
   JC.querComprar = function (v, b, tipo, gana) {
-    if (!v || !b || A.isBody(v) || v.age < 16 || !(gana >= JC.COMPRA) || JC.proprio(v, tipo, b)) return false;
+    if (!v || !b || A.isBody(v) || !G.Vg.grown(v) || !(gana >= JC.COMPRA) || JC.proprio(v, tipo, b)) return false;
     const p = JC.podeComprar(v, tipo, b); if (!p.ok) return false;
     return !(p.preco > EPS) || D.get(E().coinRef(v), 'moedas') + EPS >= p.preco * JC.FOLGA;
   };

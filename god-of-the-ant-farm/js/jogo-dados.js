@@ -291,7 +291,7 @@
   // (one of the table who may be asked to play now: seated, the hands free of the house's work, awake, not in a brawl, not dancing nor
   // at the stage, grown enough, not in the bones' game of the table, not in another game)
   function free(v, b, top, g) {
-    if (!v || v.age < 14 || seatOf(v, b, top) !== g) return false; const m = top.data.mesa[v.id];
+    if (!v || !G.Vg.grown(v) || seatOf(v, b, top) !== g) return false; const m = top.data.mesa[v.id];
     if (m.zz || m.st === 6 || m.st === 9 || m.st === 1) return false;
     if (T().brawling && T().brawling(v)) return false;
     // (one about to doze at the table — worn out, or reeling with drink (G.Ebrio: the tavern's own doze, T2) — does not start a game)
@@ -611,7 +611,9 @@
   // costs the body, who calls the game — 0 for its own, or for the house's customer of the night: G.JogosCasa, D-934)
   JD.verbo = function (v) {
     const x = bodyAt(v); if (!x.b) return { k: null, ok: false, why: x.why };
-    const { b, top, g } = x; const mine = gameOf(v); if (mine) return { k: 'jogo', ok: true, op: mine.id };
+    const { b, top, g } = x; const mine = gameOf(v);
+    if (!G.Vg.grown(v)) return { k: null, ok: false, why: T().menor(v, 'jogo') }; // (D-2140)
+    if (mine) return { k: 'jogo', ok: true, op: mine.id };
     if (top.data.fecha) return { k: null, ok: false, why: 'A taverna está fechando: nenhum jogo novo.' }; // (the closing called: no game begins — D-963)
     const op = atTable(b, g);
     if (op) { const d = op.data; const L = d.set && d.set.n && JC() ? JC().mesa(d.set.n) : null; const de = L ? JC().fonteDe(L, v) : '';

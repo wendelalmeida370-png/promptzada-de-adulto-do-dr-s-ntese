@@ -203,7 +203,7 @@
   function bardsOf(b, k) {
     const S = S_(); const L = []; const max = TF.maxBardos(b);
     for (const v of S.villagers.values()) {
-      if (v.set !== b.set || v === k || A.isBody(v) || v.captive || v.jail || v.aboard || v.age < 16 || v.age >= 70 || v.sick > 0 || v.role === 'taverneiro' || !freeTonight(v)) continue;
+      if (v.set !== b.set || v === k || A.isBody(v) || v.captive || v.jail || v.aboard || !G.Vg.grown(v) || v.age >= 70 || v.sick > 0 || v.role === 'taverneiro' || !freeTonight(v)) continue;
       const s = T.muse(v); if (s >= T.MUSE) L.push([s, v.id]);
     }
     L.sort((p, q) => q[0] - p[0] || p[1] - q[1]); return L.slice(0, max).map(x => x[1]);
@@ -211,7 +211,7 @@
   // (at the speech, the band made up by who plays among the guests at the tables, if the town's did not all come)
   function moreBards(op, b, f) {
     const S = S_(); const d = op.data; const at = f.bardos.filter(id => d.mesa[id]).length; const max = TF.maxBardos(b); if (at >= Math.min(2, max)) return;
-    const L = []; for (const id of Object.keys(d.mesa)) { const v = S.villagers.get(+id); const m = d.mesa[id]; if (!v || m.body || m.corpo || f.bardos.includes(v.id) || v.age < 16) continue; const s = T.muse(v); if (s >= T.MUSE) L.push([s, v.id]); }
+    const L = []; for (const id of Object.keys(d.mesa)) { const v = S.villagers.get(+id); const m = d.mesa[id]; if (!v || m.body || m.corpo || f.bardos.includes(v.id) || !G.Vg.grown(v)) continue; const s = T.muse(v); if (s >= T.MUSE) L.push([s, v.id]); }
     L.sort((p, q) => q[0] - p[0] || p[1] - q[1]);
     for (const [, id] of L) { if (f.bardos.length >= max + 1 || f.bardos.filter(q => d.mesa[q]).length >= max) break; f.bardos.push(id); }
   }
@@ -228,7 +228,7 @@
     f.prato.fim = r1(S_().clock); return null;
   };
   // (who is a bard of a feast tonight at a tavern of one's town: that tavern)
-  TF.bardoDe = function (v) { if (!v || v.age < 16) return null; for (const b of E.byType(v.set, 'taverna')) { const f = TF.noiteDe(b); if (f && f.bardos.includes(v.id)) return b; } return null; };
+  TF.bardoDe = function (v) { if (!v || !G.Vg.grown(v)) return null; for (const b of E.byType(v.set, 'taverna')) { const f = TF.noiteDe(b); if (f && f.bardos.includes(v.id)) return b; } return null; };
   // (the feast night's wish: higher for all; a bard's, the errand to it)
   TF.vontade = b => (TF.noiteDe(b) ? TF.WISH : 0);
 
@@ -316,7 +316,7 @@
     const k = Math.floor(S.clock / TF.BRACO_JAN); const jk = d.bk || (d.bk = {}); const fest = !!TF.noiteDe(b); const gn = T.gk ? T.gk(g) : 0;
     if (jk[g] !== k && jk[g] !== -k - 1) jk[g] = G.hash(Math.imul(op.id | 0, 31) + Math.imul(gn, 7) + Math.imul(k, 977) + 11) < (fest ? TF.BRACO_PF : TF.BRACO_P) ? -k - 1 : k;
     if (jk[g] !== -k - 1) return;
-    const C = L.filter(([v, m]) => (m.st === 5 || m.st === 2) && !m.vem && seated(v, m, op) && !(v.carry && v.carry.n > EPS) && v.age >= 18 && v.age < 58 && v.hp > 50 && drank(v, m, op) && TF.forca(v) >= TF.FORTE && compete(v) >= TF.BRACO_X && !(d.concurso && d.concurso.quem.includes(v.id)) && !busyG(v))
+    const C = L.filter(([v, m]) => (m.st === 5 || m.st === 2) && !m.vem && seated(v, m, op) && !(v.carry && v.carry.n > EPS) && G.Vg.grown(v) && v.age < 58 && v.hp > 50 && drank(v, m, op) && TF.forca(v) >= TF.FORTE && compete(v) >= TF.BRACO_X && !(d.concurso && d.concurso.quem.includes(v.id)) && !busyG(v))
       .map(([v]) => v).sort((p, q) => TF.forca(q) - TF.forca(p) || p.id - q.id);
     if (C.length < 2) return;
     const a = C[0], c = C[1];
@@ -358,7 +358,7 @@
     if (!c) {
       if (!f || f.fase < 2 || d.concursoN || S.clock < (f.discurso || 0) + TF.CONC_DEPOIS) return;
       const L = [];
-      for (const id of Object.keys(d.mesa)) { const m = d.mesa[id]; const v = S.villagers.get(+id); if (!v || !seated(v, m, op) || !(m.st === 5 || m.st === 3 || m.st === 2) || v.age < 18 || v.age >= 60 || v.energy < T.SPENT || f.bardos.includes(v.id)) continue;
+      for (const id of Object.keys(d.mesa)) { const m = d.mesa[id]; const v = S.villagers.get(+id); if (!v || !seated(v, m, op) || !(m.st === 5 || m.st === 3 || m.st === 2) || !G.Vg.grown(v) || v.age >= 60 || v.energy < T.SPENT || f.bardos.includes(v.id)) continue;
         if (coin(b) && E.purse(v) + EPS < T.PRICE.drink * 3) continue; const s = compete(v); if (s >= TF.CONC_X) L.push([s, v.id]); }
       if (L.length < 2) return;
       L.sort((p, q) => q[0] - p[0] || p[1] - q[1]);
