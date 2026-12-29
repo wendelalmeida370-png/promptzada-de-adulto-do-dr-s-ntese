@@ -179,6 +179,28 @@
     return out;
   }
   const under = (air, x, z) => { for (const r of air) if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) return true; return false; };
+  // ------------------------------ the smoke's mouth ------------------------------
+  // where the roof of a house is open to the sky over its fire (In.CASA.boca: the north's, the first cities' — §2.6, §2.7), in the words of a hall's lantern (r, y, y1, yc, aba): asked here by who
+  // draws it from under, who lights the room by it, the rain, the eye that looks up. Only in the roofs the shell can open — two slopes, a round hut's cone —; a hall with a lantern has the lantern.
+  // It is on the ridge; where a loft reaches under the ridge and the fire burns by its edge, it slides down the fire's own slope till the light clears the boards: the ray falls on the hearth, not on the bedding.
+  // Its sill stands over the roof as thick as the street has it (GROSSO: Build3D's gableRoof, its shellRound), and base is the floor its light falls to; luz: its little patch of sky counts so many
+  // times, for the eye to find the hearth lit by it (a lantern's does too: L.LANTERN)
+  const BOCAS = new WeakMap(), GROSSO = { turfa: 0.26, palha: 0.4, 'palha-conica': 0.35 };
+  L.FUMEIRO = { sobra: 0.2, vao: 0.16, luz: 6 };
+  L.fumeiro = function (p) {
+    if (!p || !p.shell) return []; let F = BOCAS.get(p); if (F) return F; F = [];
+    const sh = p.shell, R = sh.roof || {}, In = G.Interiors, CS = In && In.CASA, cone = sh.kind === 'round', h = R.h || 0;
+    if (CS && CS.boca && !(p.lanternas && p.lanternas.length) && !sh.court && !R.court && h > 0.3 && (cone || (sh.r && R.kind !== 'quatro-aguas' && R.kind !== 'plano'))) for (const q of CS.boca(p)) {
+      const i = R.along === 'z' ? 0 : 1, m = cone ? 0 : (sh.r[i] + sh.r[i + 2]) / 2, meia = cone ? sh.r : (sh.r[i + 2] - sh.r[i]) / 2, a = (q.r[2] - q.r[0]) / 2, c = [(q.r[0] + q.r[2]) / 2, (q.r[1] + q.r[3]) / 2], T = (GROSSO[R.kind] || 0.16) * Math.hypot(h, meia) / meia;
+      const chao = () => { let b = null; for (const l of p.levels) if (l.kind !== 'terraco' && l.kind !== 'porao' && l.y < q.y - 0.5 && (!b || l.y > b.l.y)) { const A = [l.area, ...(l.areas || [])].find(r => r && c[0] > r[0] - a && c[0] < r[2] + a && c[1] > r[1] - a && c[1] < r[3] + a); if (A) b = { l, A }; } return b; };
+      let b = chao(); if (!b) continue; const f = p.items.filter(it => it.lv === (p.entryLv || 0) && (In.ITEMS[it.kind] || {}).fire).sort((x, z) => Math.hypot(x.x - c[0], x.z - c[1]) - Math.hypot(z.x - c[0], z.z - c[1]))[0], fv = f && (i ? f.z : f.x);
+      // (across the ridge, toward the fire, as far as the loft's edge — and never past the fire)
+      if (!cone && f && b.l.lv !== f.lv && Math.abs(fv - m) > 0.05) { const lado = fv > m ? 1 : -1, alvo = (lado > 0 ? b.A[i + 2] : b.A[i]) + lado * (a + 0.02), S = p.rooms[f.room].r; if (lado * (alvo - m) > 0 && lado * (fv - alvo) > -0.4 && alvo - a > S[i] + 0.1 && alvo + a < S[i + 2] - 0.1) { c[i] = alvo; b = chao() || b; } }
+      const d = cone ? 0 : Math.abs(c[i] - m), em = v => sh.eave + h * Math.max(0, 1 - v / meia), y1 = em(Math.max(0, d - a)) + T + L.FUMEIRO.sobra, sala = p.rooms.findIndex(k => k.lv === b.l.lv && c[0] > k.r[0] && c[0] < k.r[2] && c[1] > k.r[1] && c[1] < k.r[3]); // (over the boards of a loft all the same, the light is the loft's: none of it goes through them)
+      F.push({ room: sala < 0 ? q.room : sala, r: [c[0] - a, c[1] - a, c[0] + a, c[1] + a], y: em(d + a) - 0.25, y1, yc: y1 + L.FUMEIRO.vao, aba: q.aba, base: b.l.y, luz: L.FUMEIRO.luz, cone });
+    }
+    BOCAS.set(p, F); return F;
+  };
   // the openings of a plan the sky comes in through: every window, arch and open way of a wall with the open air on one side
   // (the street, a court open to the sky), and every door of one standing open (open: the doors' ids, a set) — each cut in
   // patches of half a metre or so, on the room's face of the wall: [x, y, z, area, nx, nz (into the room), lv]
@@ -209,9 +231,10 @@
     // (the lantern over a hall's hearth — p.lanternas, D-1245: the opening in patches at its lower rim, looking down (the ninth number, the
     // normal's y). What comes in at the lantern's open sides goes down its shaft, less the deeper it is; the plan is the volume's key, so
     // the lantern needs no word in its signature)
-    for (const q of p.lanternas || []) { const m = p.rooms[q.room], W0 = q.r[2] - q.r[0], D0 = q.r[3] - q.r[1], A0 = W0 * D0; if (!m) continue;
-      const k = Math.min(1, (W0 + D0) * (q.yc - q.y1) / A0) * L.LANTERN / (1 + 0.25 * (q.y1 - q.y) / Math.min(W0, D0)); const n0 = 3;
-      for (let i = 0; i < n0; i++) for (let j = 0; j < n0; j++) out.push([q.r[0] + W0 * (i + 0.5) / n0, q.y, q.r[1] + D0 * (j + 0.5) / n0, A0 * k / (n0 * n0), 0, 0, m.lv, i, -1]); }
+    const doTeto = q => { const m = p.rooms[q.room], W0 = q.r[2] - q.r[0], D0 = q.r[3] - q.r[1], A0 = W0 * D0; if (!m) return;
+      const k = (q.luz || 1) * Math.min(1, (W0 + D0) * (q.yc - q.y1) / A0) * L.LANTERN / (1 + 0.25 * (q.y1 - q.y) / Math.min(W0, D0)); const n0 = 3;
+      for (let i = 0; i < n0; i++) for (let j = 0; j < n0; j++) out.push([q.r[0] + W0 * (i + 0.5) / n0, q.y, q.r[1] + D0 * (j + 0.5) / n0, A0 * k / (n0 * n0), 0, 0, m.lv, i, -1]); };
+    for (const q of p.lanternas || []) doTeto(q); for (const q of L.fumeiro(p)) doTeto(q); // (and the smoke's mouth of a house: the same words, in small)
     return out;
   }
   // the light each room of a plan throws from wall to wall (its share of the open sky's, the same all over it): what its openings let in —
@@ -334,7 +357,7 @@
     const patches = skyPatches(p, open, air); const salas = L.salas(p, patches, open, src).sort((a, c) => largo(a) - largo(c)), sal = new Uint8Array(N3); // (the room of each voxel, by its place in the list; the smallest first)
     // (the shaft of a lantern, from its rim to its cap: its own light, the sky's, stronger the nearer the sill — what a face of it, read a
     // little into the shaft, shows; and what it throws back goes down into the hall with the rest)
-    const SH = (p.lanternas || []).map(q => [q.r[0] - vs * 0.5, q.r[1] - vs * 0.5, q.r[2] + vs * 0.5, q.r[3] + vs * 0.5, q.y, q.y1, q.yc]);
+    const SH = (p.lanternas || []).concat(L.fumeiro(p)).map(q => [q.r[0] - vs * 0.5, q.r[1] - vs * 0.5, q.r[2] + vs * 0.5, q.r[3] + vs * 0.5, q.y, q.y1, q.yc]);
     const shaft = (x, y, z) => { for (const q of SH) if (x > q[0] && x < q[2] && z > q[1] && z < q[3] && y > q[4] && y < q[6]) return 0.09 + 0.2 * Math.min(1, (y - q[4]) / (q[5] - q[4])); return 0; };
     // (the line of sight over a storey's plan, from (x0, z0) to (x1, z1): no wall, no outside cell between — the last cells at
     // the far end forgiven, where the opening or the hearth itself stands)
