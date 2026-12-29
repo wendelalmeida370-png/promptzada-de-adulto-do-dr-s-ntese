@@ -7,7 +7,8 @@
 #   python arte/capa/corta.py PASTA [--jogo PASTA_DO_JOGO] [--larga 1920] [--alta 1440] [--mb 2.95] [--mb-alta 1.45] [--ver FOLHA.jpg] [--so-dados]
 #   (--q N, --q-alta N: começa por essa qualidade em vez de a procurar)
 # A PASTA tem <povo>-dia.png e <povo>-noite.png (16:9; nunca se amplia o que é menor) e o fotos.json (arte/capa/medidas.js: as horas, o trono e
-# as chamas de cada sala, na fração da fotografia). Precisa do Pillow (com WebP) e do NumPy.
+# as chamas de cada sala, na fração da fotografia); e, se o estúdio o disse, o relogio.json (o segundo do relógio dos fogos em que cada uma foi tirada:
+# a sala viva começa com as mesmas chamas, L-2319am). Precisa do Pillow (com WebP) e do NumPy.
 import argparse, base64, io, json, os, sys
 import numpy as np
 from PIL import Image, ImageFilter
@@ -21,6 +22,7 @@ ap.add_argument('--mb', type=float, default=2.95); ap.add_argument('--mb-alta', 
 ap.add_argument('--q', type=int, default=0); ap.add_argument('--q-alta', type=int, default=0); ap.add_argument('--ver'); ap.add_argument('--so-dados', action='store_true')
 A = ap.parse_args(); SAI = os.path.join(A.jogo, 'capa'); DADOS = os.path.join(A.jogo, 'js', 'capa.js')
 med = json.load(open(os.path.join(A.pasta, 'fotos.json'), encoding='utf8'))['povos']  # (arte/capa/medidas.js)
+REL = os.path.join(A.pasta, 'relogio.json'); rel = json.load(open(REL, encoding='utf8')) if os.path.exists(REL) else {}  # (arte/capa/fotografa.js)
 
 
 def abre(povo, hora):
@@ -128,11 +130,11 @@ def luz(povo, hora):
 velho = {}
 if A.so_dados and os.path.exists(DADOS): velho = json.loads(open(DADOS, encoding='utf8').read().split('.CAPA = ', 1)[1].rsplit(';', 1)[0])
 tam = {'larga': velho.get('larga'), 'alta': velho.get('alta')} if A.so_dados else {'larga': corta('larga', larga, int(A.mb * 1e6), A.q), 'alta': corta('alta', alta, int(A.mb_alta * 1e6), A.q_alta)}
-povos = {p: {'dia': med[p]['dia'], 'noite': med[p]['noite'], 'trono': med[p]['trono'], 'cor': cores(p), 'fogo': med[p]['fogo'], 'luz': {h: luz(p, h) for h in ('dia', 'noite')}, 'veu': veu_png(VEUS[p]) if p in VEUS else velho['povos'][p]['veu']} for p in POVOS}
+povos = {p: {'dia': med[p]['dia'], 'noite': med[p]['noite'], 'trono': med[p]['trono'], 'cor': cores(p), 'fogo': med[p]['fogo'], 'chama': {h: rel[f'{p}-{h}'] for h in ('dia', 'noite') if f'{p}-{h}' in rel}, 'luz': {h: luz(p, h) for h in ('dia', 'noite')}, 'veu': veu_png(VEUS[p]) if p in VEUS else velho['povos'][p]['veu']} for p in POVOS}
 with open(DADOS, 'w', encoding='utf8') as f:
     f.write("'use strict';\n// Feito por arte/capa/corta.py: não se edita à mão. O que a abertura (js/abertura.js) sabe das suas fotografias (capa/larga, capa/alta: <povo>-dia.webp,\n")
     f.write('// <povo>-noite.webp): o tamanho de cada conjunto; de cada povo a hora das duas, os pés e o assento do trono, as cores da sala à noite (da abóbada ao\n')
-    f.write('// chão), as chamas — [x, y, raio, b braseiro | c candelabro | l lareira] —, tudo na fração da fotografia (x da largura, y da altura; o raio, da altura);\n// quão clara é cada fotografia, de 255 (o seu meio, por dezesseis avos da largura e por nonos da altura); e o véu que devolve a do dia, revelada mais clara para a abertura.\n')
+    f.write('// chão), as chamas — [x, y, raio, b braseiro | c candelabro | l lareira] —, tudo na fração da fotografia (x da largura, y da altura; o raio, da altura);\n// o segundo do relógio dos fogos em que cada uma foi tirada; quão clara é cada fotografia, de 255 (o seu meio, por dezesseis avos da largura e por nonos da altura); e o véu que devolve a do dia, revelada mais clara para a abertura.\n')
     corpo = ',\n'.join('  ' + json.dumps(p) + ': ' + json.dumps(povos[p], separators=(',', ':')) for p in POVOS)
     f.write('window.G = window.G || {}; // (it runs before all the others)\nG.CAPA = {"larga":%s,"alta":%s,"povos":{\n%s\n}};\n' % (json.dumps(tam['larga']), json.dumps(tam['alta']), corpo))
 print('js/capa.js:', os.path.getsize(DADOS), 'bytes')

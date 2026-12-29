@@ -2706,6 +2706,10 @@
   // its mother's bed), who wants the cradle, who sleeps on the floor by choice; the beds are given out here
   let BEDRULE = null;
   In.bedRule = function (fn) { BEDRULE = typeof fn === 'function' ? fn : null; };
+  // a household's whole share-out, where the order of choosing does not say enough — a house of several families, each in its rooms (act-lar.js,
+  // D-1501) —: fn(b, people, places) → { by, floor, with }, the same form In.beds answers, or null, and the share-out below is the house's
+  let BEDSHARE = null;
+  In.bedShare = function (fn) { BEDSHARE = typeof fn === 'function' ? fn : null; };
   // the beds of a house go to its people by a rule (derived from who lives there, never stored): the household's rule when one
   // is registered, else the couples first, in the widest beds, then the grown, then the children by age; who is left over
   // sleeps on the floor (said, not hidden). The cradle only to a child that wants it
@@ -2728,9 +2732,10 @@
     // (a seat of power, whose beds say whose they are — the plan's papel —: the one of who governs first, the family's beds, its sleeping
     // bench, then the guests', the household's, the guard's; who governs has it alone or with their partner, and the grown of the family
     // leave the children's beds to the children: L-2326. A house with no such word: as always)
+    const ppl = res.slice(); if (BEDRULE || BEDSHARE) for (const v of insideOf(b.id)) if (v.sleeping && v.home !== b.id) ppl.push(v);
+    { const r = BEDSHARE && res.length > 1 && places.length ? BEDSHARE(b, ppl, places) : null; if (r) return { by: r.by, floor: r.floor, with: r.with, places }; }
     const fila = bedRanks(b, places);
-    let want = null;
-    if (BEDRULE) { const ppl = res.slice(); for (const v of insideOf(b.id)) if (v.sleeping && v.home !== b.id) ppl.push(v); want = BEDRULE(b, ppl, t) || null; }
+    const want = BEDRULE ? BEDRULE(b, ppl, t) || null : null;
     const pick = id => S.villagers.get(id);
     const order = want && Array.isArray(want.order) ? want.order.map(pick).filter(Boolean) : res.slice().sort((x, y) => (y.age >= 16) - (x.age >= 16) || y.age - x.age || x.id - y.id);
     const pairOf = want && want.pair instanceof Map ? want.pair : null, withW = want && want.with instanceof Map ? want.with : null;
@@ -2855,8 +2860,9 @@
       for (const v of people) { if (done(v) || v.jail !== b.id) continue;
         while (k < cs.length) { const c = cs[k++]; const e = c.bed ? t.spots.find(s => s.it.id === c.bed && s.use === 'deitar') : null; if (e && free(e)) { give(v, e, v.sleeping ? 'sleep' : 'rest'); break; } } } }
     // (1b) a baby in the arms of who carries it, in every building — never a place of its own at the stove (D-660, L-1921). A
-    // baby asleep in a house is the household's: in the cradle or the mother's bed (2)
-    for (const v of people) { if (done(v) || !(v.age < 2) || (T.use === 'casa' && v.sleeping)) continue; const c = v.carrier && S.villagers.get(v.carrier); if (c && skip && c.id === skip) mine.add(v.id); else if (c && c.inside === b.id && c.id !== v.id) withM.set(v.id, c.id); } // (with the one left out: left out too)
+    // baby asleep in its own house is the household's: in the cradle or the mother's bed (2); in another's — a visit, or the family moved while
+    // they slept —, with who carries it still: it was given a bed of the house, apart from her arms, when she woke (L-2916b)
+    for (const v of people) { if (done(v) || !(v.age < 2) || (T.use === 'casa' && v.sleeping && v.home === b.id)) continue; const c = v.carrier && S.villagers.get(v.carrier); if (c && skip && c.id === skip) mine.add(v.id); else if (c && c.inside === b.id && c.id !== v.id) withM.set(v.id, c.id); } // (with the one left out: left out too)
     // (1c) who holds a place — the seat one sat down on, the bed one lay down in (In.hold, D-762) —: it is theirs while they are at
     // it, whoever comes after; a place held for what one no longer does there (the drinker gone up to the stage to play) is kept
     // for them if they said so (hold[2]), else let go. Nobody is put off a place they are on: the share-out of before gave the
@@ -3442,6 +3448,9 @@
   // up, down only under keep, one change in o.days days at the most (the patience: 20) — a renovation of the record, with its
   // fact 'riqueza'
   const WEALTH = {};
+  // (In.wealthNow(b, q): the step set now, with no wait and no fact — a record that was never judged, a house another household came to live in: its
+  // walls are who lives there now, not a change of theirs, D-1506 —; q: the step the rule gives, from who owns the use and has just
+  // counted who lives there, in the world's step: act-casa.js)
   In.wealthRule = function (use, fn, o) { if (typeof fn === 'function') WEALTH[use] = { fn, days: (o && o.days) || 20 }; else delete WEALTH[use]; };
   // the band of the steps (the tavern's, D-724), for any rule: an amount n its owner has now — read by the rule through the doors —
   // and the two marks m: up, the middle step from m[0] and the rich one from m[1]; keep, the rich step down to 0.6 of m[1] and the
@@ -3458,6 +3467,7 @@
     return Object.assign({}, w, { up, keep, now, to: up > now ? up : keep < now ? keep : now });
   };
   In.wealthDays = b => { const W = ruleOf(b); return W ? W.days : 0; };
+  In.wealthNow = function (b, q) { if (!b || !b.built || !ruleOf(b)) return; const rec = b.ip, era = rec.q | 0; rec.q = stepQ(q); if (rec.q !== era) rec.r++; };
   function wealthStep(b) {
     const rec = b.ip; const w = In.wealthOf(b); if (!w || w.to === (rec.q | 0)) return;
     let last = -Infinity; for (const f of rec.h) if (f[1] === 'riqueza') last = f[0]; if (G.S.day - last < In.wealthDays(b)) return;

@@ -185,11 +185,11 @@
   const RENDER = { egipcio: 'mud', asteca: 'stucco', grego: 'whitewash' };
 
   // how rich the house of a piece is now (D-660: the wealth that shows inside is today's): 0 poor, 1 middling, 2 rich — the
-  // house's own (its coins, its merchant's flag) for a dwelling, the keeper's house for a tavern; a seat of rule rich; the
-  // others by the dearness of their ground. Only read
+  // step of its record for a dwelling (In.wealthRule('casa'), act-lar.js: the one the walls and the things read too, rule 941), the keeper's
+  // house for a tavern; a seat of rule rich; the others by the dearness of their ground. Only read
   V.rico = function (b) {
     const S = G.S; if (!S || !b) return 1;
-    const ofHouse = h => (!h ? 1 : h.elite ? 2 : (h.coin || 0) >= 150 ? 2 : (h.coin || 0) >= 40 ? 1 : 0);
+    const ofHouse = h => (!h ? 1 : h.ip ? h.ip.q | 0 : 0);
     const def = G.BDEF && G.BDEF[b.type];
     if (def && def.housing) return ofHouse(b);
     if (G.Casa && G.Casa.isSeat && G.Casa.isSeat(b)) return 2;
@@ -209,8 +209,10 @@
     const T = O && O.pano ? O.pano(fid) : null, weave = !!T, fibra = T ? T.fibra : null; // (the people's cloth, as its clothes and its sails are of it: none, and the pieces are of hides — D-1063)
     const r = V.rico(b);
     const out = { civ, metal, bronze: ok('bronze'), couro: ok('couro'), barro: ok('barro'), weave, fibra, rico: r, id: b.id | 0 };
+    // (marble is of the palace, the temple, the merchant house: a common house that did well has its own stone, whatever its step — D-1226, D-1502)
+    out.marmore = r >= 2 && (!(G.BDEF && G.BDEF[b.type] && G.BDEF[b.type].housing) || !!b.elite) ? 1 : 0;
     // (and the packs come so far: one more in, and what is drawn of an inside is made again — its pieces by their models, D-1022)
-    out.sig = [civ, metal || '-', out.bronze ? 1 : 0, out.couro ? 1 : 0, out.barro ? 1 : 0, fibra || '-', r, 'p' + GEN].join('|');
+    out.sig = [civ, metal || '-', out.bronze ? 1 : 0, out.couro ? 1 : 0, out.barro ? 1 : 0, fibra || '-', r, 'p' + GEN].join('|'); if (out.marmore) out.sig += '|m';
     return out;
   };
   // (a number of the piece, the same at every look: its building and its own key — the wood's tone, the paint's choice)
@@ -239,7 +241,7 @@
       case 'palha': return { c: civ === 'egipcio' ? [182, 160, 104] : civ === 'asteca' ? [188, 164, 100] : [196, 170, 110], p: PATK.palha };
       // (never undrawn: the jar gone, its lid, its ring of straw and its drink hung in the air of every house of a young people — L-2908)
       case 'barro': return look.barro ? { c: V.CLAY[civ], p: PATK.barro } : { c: mul(V.CRU, tone), p: PATK.barro };
-      case 'pedra': { const rich = look.rico >= 2 && (civ === 'romano' || civ === 'grego' || civ === 'classico'); return { c: rich ? [228, 222, 208] : rgb((P.base && P.base[2]) || '#a09a8e'), p: rich ? PATK.marmore : STONE[civ] || PATK.pedra }; }
+      case 'pedra': { const rich = look.marmore && (civ === 'romano' || civ === 'grego' || civ === 'classico'); return { c: rich ? [228, 222, 208] : rgb((P.base && P.base[2]) || '#a09a8e'), p: rich ? PATK.marmore : STONE[civ] || PATK.pedra }; }
       case 'reboco': return { c: calm(P.wr || '#d2c19e', 0.9, 0.97), p: RENDER[civ] || PATK.reboco };
       case 'liquido': return { c: V.DRINK[civ], p: PATK.liquido };
       case 'brasa': return { c: [226, 98, 40], p: PATK.brasa };

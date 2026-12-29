@@ -1360,7 +1360,7 @@
           const acc = h.useAcc || (h.useAcc = {}); acc[k] = (acc[k] || 0) + used;
           // (a whole unit used, or the last of what the house had: out of its goods, in the ledger)
           const kept = (h.inv && h.inv[k]) || 0; const n = acc[k] >= 1 - 1e-9 ? Math.floor(acc[k] + 1e-9) : acc[k] >= kept - 1e-9 ? kept : 0;
-          if (n > 1e-6) { const r = G.Depot.use('h:' + h.id, k, n, { code: 'consumo', mine: true, part: true }); if (r.ok) acc[k] = Math.max(0, Math.round((acc[k] - r.n) * 1e6) / 1e6); }
+          if (n > 1e-6) { const r = G.Depot.use('h:' + h.id, k, n, { code: 'consumo', mine: true, part: true }); if (r.ok) { acc[k] = Math.max(0, Math.round((acc[k] - r.n) * 1e6) / 1e6); (h.uso || (h.uso = {}))[k] = [Math.round(r.n * 100) / 100, S.day]; } }
         }
         cnt++;
       }

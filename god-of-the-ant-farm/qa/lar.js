@@ -707,7 +707,9 @@ if (want('l12c')) {
   if (pr) {
     const { a, b, p } = pr;
     const hold = () => { for (const o of S.villagers.values()) if (o !== a && o !== b && !e.crew.includes(o.id) && !G.Expe.memberOf(o.id) && !isBody(o) && G.dist(o.x, o.y, e.port[0], e.port[1]) < 60 && !(o.task && o.task.type === 'idle' && o.task.pri === 2.5)) G.Vg.setTask(o, { type: 'idle', wait: 30, pri: 2.5 }); };
-    const gather = () => { e.st = 'reunir'; e.bye = 0; e.t = 0; for (let i = 0; i < 30 && !e.bye; i++) { hold(); G.debug.step(0.1); } return !!e.bye; };
+    // (no beast near the quay, by the test's hand and by its door: a wolf come to the water put the widow to flight before the second farewell, T-2733)
+    const calm = () => { for (const o of [...S.animals.values()]) { const d = G.Animals.DEF[o.kind]; if (d && !d.dom && !d.town && G.dist(o.x, o.y, e.port[0], e.port[1]) < 60) G.Animals.remove(o); } };
+    const gather = () => { e.st = 'reunir'; e.bye = 0; e.t = 0; calm(); for (let i = 0; i < 30 && !e.bye; i++) { hold(); G.debug.step(0.1); } return !!e.bye; };
     const bye = k => !!(k.task && k.task.type === 'adeus' && k.task.exp === e.id);
     // the day at home, by the test's hand: a fever, and the partner's death
     G.Vg.endTask(a); G.Vg.endTask(b); a.sick = G.DAY_LEN * 0.6; a.energy = Math.max(a.energy, 80); V.kill(p, 'teste');
@@ -1714,6 +1716,9 @@ if (want('l10c')) {
   if (!l) ok(name, false, `nenhuma casa de sociedade secreta com quatro dos seus ao alcance (${socs.length} sociedade(s))`);
   else {
     for (const s of S.secrets.socs) for (const lo of s.lodges) lo.next = lo === l ? S.day : Math.max(lo.next, S.day + 3);
+    // (a quiet night, by the test's hand: in the Hedeby of today one of the two that went was called to the square for bread — Po.crowd — and a wolf put
+    // the other to flight, and nobody was left at the meeting to go hungry, T-2735)
+    const calma = () => { for (const s of S.settlements.values()) for (const f of [G.Fac.get(s.fac)]) for (const k in (f && f.grp) || {}) { const g = f.grp[k]; if (g) { g.sat = Math.max(60, g.sat || 0); g.press = 0; } } for (const o of [...S.animals.values()]) { const d = G.Animals.DEF[o.kind]; if (d && !d.dom && !d.town && G.dist(o.x, o.y, l.x, l.y) < 40) G.Animals.remove(o); } }; calma();
     const feed = v => D.make('f:' + G.Fac.idOfV(v), 'food', 40, { code: 'teste', part: true });
     const hungry = (v, eat) => { v.hunger = 100; v.hp = 30; v._noStore = 0; v._hungerT = 0; if (eat) { G.Vg.endTask(v); v.sleeping = false; G.Vg.setTask(v, { type: 'eat', pri: 2.5 }); } };
     const H = go.filter(v => v.age >= 18 && v.age < 60 && store(v) < Infinity).sort((a, c) => store(c) - store(a) || a.id - c.id)[0];
@@ -1734,7 +1739,7 @@ if (want('l10c')) {
     // (b) one gathered at it, at the top of hunger with the life going
     const at = () => { const mm = Sc.meetOfLodge(l.id); return mm ? mm.ids.map(id => S.villagers.get(id)).filter(o => o && o.id !== H.id && o.task && o.task.type === 'conclave' && o.task.m === mm.id && o.task.st === 2) : []; };
     let B = null, left = false, how = '', rest = 0, ateB = false;
-    if (m) { live(60, () => at().length >= 2); const here = at(); B = here.find(o => o.id !== q.master) || here[0] || null; }
+    if (m) { calma(); live(60, () => at().length >= 2); const here = at(); B = here.find(o => o.id !== q.master) || here[0] || null; }
     if (B) {
       feed(B); hungry(B, false);
       // (out of the meeting to the store, or eating what it had in its hands — the same choice of a meal as anyone's)

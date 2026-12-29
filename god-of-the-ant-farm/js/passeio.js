@@ -338,7 +338,7 @@
   // the exhibition has just been opened behind a photograph of one of its halls: that hall, at the photograph's own hour. o: povo, hora; lente(): what the
   // screen shows of the photograph's field now; pronto(): the live picture is ready under it — it goes, in so many seconds; falhou(): the people's art did not
   // come, and a bare hall is no answer to its photograph; quieto: the player asked for less motion, and the eye is behind the shoulders at once; dedos: a finger
-  // opened it. → is it on the way?
+  // opened it; fogo: the second of the fires' clock the photograph was taken at (js/fx3d.js, prende). → is it on the way?
   Pa.entra = function (o) {
     const L = Pa.sedes(), k = L.findIndex(b => povoDe(b) === o.povo), b = L[k], q = b ? Pa.daPorta(b) : null; if (!q) return false; const asp = typeof innerWidth === 'number' && innerHeight > 0 ? innerWidth / innerHeight : 16 / 9;
     return Pa.vai(k, 'trono', { direto: 1, lado: -G.Cam3D.aoLado(TERCO, 3, asp), antes: () => Pa.hora(o.hora), chega: () => (o.falhou && arte(b, 'trono') === 'falhou' ? o.falhou() : daFoto(b, q, o)) });
@@ -365,6 +365,7 @@
   const FIRME = 6000, ACOSTUMA = Pa.ACOSTUMA = 4, LEITURAS = Pa.LEITURAS = 3;
   function naFoto(fi, q) {
     const F = fi.foto, t = performance.now(); if (F.sai) { recem(fi, 1); if (t >= F.sai) { fi.foto = null; if (F.o.quieto) acaba(fi); } return; }
+    if (F.o.fogo >= 0 && G.FX3D && G.FX3D.prende) G.FX3D.prende(F.o.fogo); // (its fires, those the photograph caught)
     F.bons = F.t1 && t - F.t1 < 120 ? F.bons + 1 : 0; F.t1 = t; if (!F.t0) F.t0 = t; q.F[0][0] = F.o.lente(); if (++F.n > 3 && !F.firme && (F.bons > 2 || t - F.t0 > FIRME)) F.firme = 1;
     if (F.firme && (iguala(fi, F) || F.firme++ > LEITURAS * 2)) F.sai = t + F.o.pronto() * 550; recem(fi, 1); // (counted in frames: one that is never painted does not keep the hall shut)
   }

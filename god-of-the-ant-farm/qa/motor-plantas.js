@@ -358,7 +358,7 @@ In.addTypes({ 'teste-kit': { use: 'teste-kit', fams: ['teste.kit', 'teste.kit-ar
   M.pronto('cidade'); const out = [], said = [];
   const sim = f => { G.inSim++; try { return f(); } finally { G.inSim--; } };
   const b0 = [...G.S.buildings.values()].filter(b => b.built && b.ip && b.type === b.ip.t && b.type !== 'ruin' && !In.wealthDays(b)).sort((a, b) => a.id - b.id)[0];
-  const k = b0 && [...G.S.villagers.values()].filter(v => v.set === b0.set && v.age >= 20 && v.age < 55 && !v.captive && G.Eco.homeOf(v)).sort((a, c) => a.id - c.id)[0];
+  const k = b0 && [...G.S.villagers.values()].filter(v => v.set === b0.set && v.age >= 20 && v.age < 55 && !v.captive && G.Eco.homeOf(v) && !G.Eco.homeOf(v).elite).sort((a, c) => a.id - c.id)[0]; // (of a house with no merchant's banner: that is the rich step whatever its coins, T-2737)
   if (!b0 || !k) out.push(`sem prédio ou sem dono no mundo (${b0 ? b0.type + ' #' + b0.id : 'sem prédio'})`);
   else {
     const id = b0.id, kid = k.id; const use = In.TYPES[b0.ip.t].use; const Q = [10, 30];
