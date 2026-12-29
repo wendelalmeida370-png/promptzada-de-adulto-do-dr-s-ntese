@@ -1,7 +1,7 @@
 # formas: the face that moves. Every movement is a form of the same mesh (malha.py), and the sculpture itself makes it (cabeca.py): the numbers of the
 # person change — the lid comes down, the corner of the mouth goes up and back —, the solid is asked again, the points go where the skin goes, and what
 # they walked is the form. The lids are the exception that the eye asks for: their edge goes in an arc round the globe, never through it.
-#   python arte/gente/formas.py PASTA [pai] [filha]      reads what malha.py left in PASTA (assado-<quem>.npz, gaiola.npz, pele-<quem>.js) and
+#   python arte/gente/formas.py PASTA [pai] [filha] [so=rosto]      so=rosto: the lids stay as the pack has them, and only the flesh is made again (seconds);  reads what malha.py left in PASTA (assado-<quem>.npz, gaiola.npz, pele-<quem>.js) and
 #                                                         writes the forms again inside PASTA/pele-<quem>.js — run it after malha.py, every time
 # What it leaves in 'formas' (who drives them: prova/vida.js; a form is the way each point goes at its full measure):
 #   pisca [3]     the two lids shut by a third, two thirds, whole — the upper one ten millimetres down its arc, its fold unrolling; the lower one up a millimetre and toward the nose
@@ -9,13 +9,18 @@
 #   olha_cima     the upper lid opened by a quarter of its way more (the eye looks up)
 #   desce         the lower lid going down with the eye (at 25 degrees down)
 #   olha_baixo    the two together at 25 degrees down (for whoever has no driver)
-#   sorriso_e, sorriso_d   each half of a smile: the corner, the cheek, the fold from the nose;  sorriso: the two, unequal
-#   olhos         the smile in the eyes: the lower lid tighter, the cheek under it
-#   testa         the brow raised by two millimetres
-#   respira       the breath taken in
+#   paz           the face at rest: the line of the mouth waves and its corners lie level in a small soft dimple (the sculptor's had a smile cut in them); always there
 #   labios        the lips touching from corner to corner (at rest, always; only speech and effort part them: `c.vida.fala`)
+#   sorriso_e, sorriso_d   each half of the mouth's smile: the corner up, back and a little out, the fold from the nose, the cheek over it;  sorriso: the two, unequal
+#   olhos         the smile in the eyes, that comes before the mouth's: the lower lid up, the cheek up and full, the skin at the outer corner drawn in
+#   testa         the brow raised by two millimetres;  dentro: its inner ends alone, and the skin between them eased (kindness)
+#   narinas       the wings of the nose opened by the breath
+#   engole        the larynx half a finger higher (a swallow)
+#   corda_e, corda_d       the cord of the neck that stands out when the head turns (corda_d, the right one: when it turns to the left)
+#   respira       the breath taken in
+# A smile is sculptured at the measure in which it is used — four tenths, a tenderness — and written at its whole: so the forms of the smile say what is right at 0.4, and past six tenths vida.js holds them.
 # and in 'palpebra' how much the upper lid is down at each angle of the gaze, so that it always covers the top of the iris a little.
-import copy, json, math, os, re, sys, time
+import base64, copy, json, math, os, re, sys, time
 import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import malha as ml, cabeca as cb
@@ -121,79 +126,120 @@ def confere(R, nome, Y, ang=0., fim=False):
     return '  %s: o mais perto do olho %s mm' % (nome, ' | '.join(r))
 
 
-# ------------------------------------------------------------------ the smile, the brow, the breath ------------------------------------------------------------------
+# ------------------------------------------------------------------ the flesh: the mouth, the cheek, the brow, the throat ------------------------------------------------------------------
+# Skin is pulled, it does not grow: a few places say which way and how far (out, up, ahead along the skin; millimetres of the master), a thin plate carries the pull to all the others, and the folds are pressed in over it.
+TERNO = .4   # the measure at which a smile is sculptured
+
+
 def meio(X, sg, l=7.): return sst(-l, l, sg * X[:, 0])
 
 
-def rindo(R):
-    """The person's numbers in a whole smile that shows no teeth: the corners out and up, the lips a little thinner, the cheek up, its fold deeper."""
-    H = copy.deepcopy(R.H); velho = R.quem == 'pai'; cb.soma(H, boca_meio=[(1.0, 3.3, .36), (.62, -.25, .2)], boca_cima=[(1.0, 3.0, .34), (.3, -.45, .3)], boca_baixo=[(1.0, 3.2, .34), (.2, .35, .4)]); H['P']['boca_l'] += 2.5
-    for n in ('boca_vc', 'boca_vb'): H['T'][n] = {x: v * .94 for x, v in H['T'][n].items()}
-    a = {b[0]: b for b in H['B']}; c = lambda n, dx, dy, dz: tuple(np.array(a[n][1], float) + [dx, dy, dz]); cb.bola(H, 'maca_frente', 2.0, c=c('maca_frente', -.5, 3., 0)); cb.bola(H, 'canto_boca', -.9, c=c('canto_boca', 2.6, 3.3, -1.)); cb.bola(H, 'modiolo', .7, c=c('modiolo', 1.6, 3.4, 0)); cb.bola(H, 'bochecha', .9, c=c('bochecha', 0, 2.5, 0)); cb.bola(H, 'sob_labio', .3)
-    if velho:
-        for l in H['L']:
-            if l['nome'] == 'nariz_boca': l['p'] = [(x + 1.6 * float(sst(-40, -62, y)), y + 1.2 * float(sst(-44, -66, y))) for x, y in l['p']]; l['a'] = [v * 1.55 for v in l['a']]; l['b'] = [v * 1.35 for v in l['b']]
-    else: cb.linha(H, 'riso', [(17.0, -36), (21.5, -41), (26.5, -48), (30.6, -56), (33.2, -63), (34.4, -69)], [.05, .20, .30, .28, .16, 0], [.3, 1.0, 1.7, 1.8, 1.1, 0], wv=3.2, wb=10., wt=3.2, e=2.6)
-    return ml.Campo(H)
+def para_fora(R, voltas=12):
+    """The way out of the flesh, not of the skin: a crease has two sides, and what is pushed out along each of them parts there and folds over itself."""
+    if not hasattr(R, 'Ng'):
+        W = R.G.viz(); W = ml.diags(1 / np.maximum(np.asarray(W.sum(1)).ravel(), 1e-9)) @ W; R.Ng = R.N.copy()
+        for _ in range(voltas): R.Ng = nrm(.35 * R.Ng + .65 * (W @ R.Ng))
+    return R.Ng
 
 
-def sorri(R):
-    from scipy.interpolate import RBFInterpolator
-    G, X, C = R.G, R.X, R.C; P = C.P; n = G.n; C.poe(); U = C.dobra(X); D0, D1 = np.full((n, 3), np.nan), np.full((n, 3), np.nan); ml.poe_boca(C, ml.Linhas(C), G, D0); C2 = rindo(R); ml.poe_boca(C2, ml.Linhas(C2), G, D1); boca = np.where(np.isfinite(D0[:, 0]) & np.isfinite(D1[:, 0]))[0]; V = D1[boca] - D0[boca]; C.poe()
-    # the way the skin is pulled: the corners where the lines go, the cheek after them, less and less; the bone of the nose, the chin, the brow and the ear stay
-    puxa = [((27, -40), (.9, 1.1)), ((30, -50), (1.8, 2.3)), ((36, -60), (2.2, 2.9)), ((P['maca_x'] - 4, P['maca_y'] - 14), (1.1, 2.4)), ((P['maca_x'] - 2, P['maca_y'] - 2), (.6, 1.8)), ((P['maca_x'] + 10, P['maca_y'] - 8), (.4, 1.3)), ((32, -13), (.15, .8)), ((50, -6), (.1, .5)), ((P['asa_x'] + 3, P['asa_y'] + 1), (.35, .35)), ((44, -72), (1.1, 1.6)), ((36, -84), (.7, 1.0)), ((24, -88), (.3, .4)), ((56, -50), (.4, .8)), ((52, -90), (.1, .3))]
-    para = [(0, -20), (0, -38), (0, -46), (9, -30), (0, -88), (0, -100), (14, -104), (34, -106), (64, -40), (66, -10), (60, -84), (32, 14), (12, 14), (52, 14), (0, 30), (40, 40), (0, 4), (14, -4), (0, -120), (40, -122), (70, -60)]
-    pts = [(sg * x, y) for (x, y), _ in puxa for sg in (1, -1)] + [(sg * x, y) for x, y in para for sg in ((1, -1) if x else (1,))]; val = [(sg * a, b, 0) for _, (a, b) in puxa for sg in (1, -1)] + [(0, 0, 0)] * (len(pts) - 2 * len(puxa)); q = C.dobra(ml.frente(C, np.array(pts, float)))
-    amo = boca[::2]; Q = np.r_[U[amo], q]; W = np.r_[(D1[amo] - D0[amo]) / C.e, np.array(val, float)]; Q, i = np.unique(np.round(Q, 2), axis=0, return_index=True); f = RBFInterpolator(Q, W[i], kernel='linear', smoothing=.4)(U) * C.e; f *= (sst(-122, -104, U[:, 1]) * sst(8, 26, U[:, 2]) * sst(20, 4, U[:, 1]) * sst(74, 60, np.abs(U[:, 0])))[:, None]
-    move = np.linalg.norm(f, axis=1) > .01; move[boca] = False
-    for sg in (1, -1): move[G.aneis['olho', sg][3:].ravel()] = False; move[G.aneis['narina', sg][1:].ravel()] = False; move[G.aneis['narina_c', sg].ravel()] = False; move[G.aneis['orelha', sg].ravel()] = False
-    Y = X.copy(); m = np.where(move)[0]; a0, _, k0 = ml.prumo(C, X[m], R.N[m], 1.5); C2.poe(); a1, _, k1 = ml.prumo(C2, X[m] + f[m], R.N[m], 4.5); C.poe(); ok = k0 & k1; d = np.where(ok[:, None], a1 - a0, f[m]); Y[m] = X[m] + d; Y[boca] = X[boca] + V
-    # (the points behind the wing and inside the nostril go with the wing; and no point leaps out of its neighbours' way)
-    for sg in (1, -1): ids = np.unique(np.r_[G.aneis['narina', sg][1:].ravel(), G.aneis['narina_c', sg].ravel()]); Y[ids] = X[ids] + (Y - X)[G.aneis['narina', sg][0]].mean(0) * .8
-    A = G.viz(); W_ = ml.diags(1 / np.asarray(A.sum(1)).ravel()) @ A; D = Y - X; livre = np.ones(n, bool); livre[boca] = False; mexe = np.linalg.norm(D, axis=1) > .005
-    for _ in range(3): E = .5 * D + .5 * (W_ @ D); g = livre & mexe; D[g] = E[g]
-    for sg in (1, -1): D[G.aneis['olho', sg][3:].ravel()] = 0
-    return X + solta(G, X, D) + estica(G, X)
+class Boca:
+    """The line of the mouth on the net: how high it is at each place across (l), its half width, and every point in its measure: u across (-1 … 1, corner to corner), v over the line, in millimetres."""
+    def __init__(s, R, X=None):
+        G = R.G; X = R.X if X is None else X; M = X[G.aneis['linha', 1]]; M = M[np.argsort(M[:, 0])]; y = M[:, 1].copy()
+        for _ in range(2): y[1:-1] = (y[:-2] + 2 * y[1:-1] + y[2:]) / 4
+        s.M, s.c, s.hw = M, (M[0, 0] + M[-1, 0]) / 2, (M[-1, 0] - M[0, 0]) / 2; s.l = lambda x: np.interp(x, M[:, 0], y); s.u = (X[:, 0] - s.c) / s.hw; s.v = X[:, 1] - s.l(X[:, 0]); s.canto = {1: M[-1], -1: M[0]}
+        s.frente = sst(M[:, 2].min() - 34, M[:, 2].min() - 14, X[:, 2]); b = s.v[G.aneis['boca', 1][3]]; s.cima, s.baixo = b.max(), -b.min()   # (the red: so much over the line, so much under it)
 
 
-def solta(G, X, D, L=5.):
-    """The lid is held and the cheek under it climbs. Held at one ring, a dozen thin triangles turned inside out under each eye and shone like two pins: within five millimetres of the lid the skin takes, little by little, the way of the lid itself."""
-    from scipy.spatial import cKDTree
-    a = np.unique(np.concatenate([G.aneis['olho', sg][3] for sg in (1, -1)])); d, k = cKDTree(X[a]).query(X); w = sst(0, L, d)
-    for sg in (1, -1): w[G.aneis['olho', sg][3:].ravel()] = 1
-    return D * w[:, None] + D[a[k]] * (1 - w)[:, None]
+# the line of the mouth at rest: its height (y) over its middle, from the middle (0) to the corner (1). The sculptor's corners stood three to four millimetres high, one more than the other: a smirk, that no light took off
+PAZ = dict(pai=dict(x=(0, .2, .4, .6, .8, 1), y=(-.30, .30, .95, .80, .30, -.40), cova=1.15), filha=dict(x=(0, .2, .4, .6, .8, 1), y=(-.45, .40, 1.15, 1.10, .75, .45), cova=1.))
 
 
-def estica(G, X, fino=.36, largo=.10, recua=1.6, sobe=2.2):
-    """What the pull of a smile does to the lips and the solid alone does not: from corner to corner they grow longer and thin, lie flatter on the teeth, and the corners go up, and back round them. In millimetres, for a whole smile."""
-    M = X[G.aneis['linha', 1]]; M = M[np.argsort(M[:, 0])]; c, hw = (M[0, 0] + M[-1, 0]) / 2, (M[-1, 0] - M[0, 0]) / 2; u = (X[:, 0] - c) / hw; a = np.abs(u); v = X[:, 1] - np.interp(X[:, 0], M[:, 0], M[:, 1])
-    b = v[G.aneis['boca', 1][3]]; hc, hb = b.max(), -b.min(); face = sst(M[:, 2].min() - 34, M[:, 2].min() - 14, X[:, 2])   # (the red of the lips: so much over the line, so much under it)
-    perto = lambda f: np.where(v > 0, sst(hc + f, hc, v), sst(hb + f + 2, hb, -v)); y = np.clip(v, -hb, hc)
-    D = np.stack([largo * hw * np.where(a < 1, u, np.sign(u) * sst(2.1, 1., a)) * perto(13.), -fino * y * perto(11.) * sst(1.4, .95, a) + sobe * sst(.35, 1.05, a) * sst(2.1, 1.15, a) * perto(13.), -recua * sst(.4, 1., a) * sst(2., 1.1, a) * perto(13.) - .5 * sst(1., .4, a) * perto(6.)], 1); return D * face[:, None]
+def fora_do_canto(R, c):
+    """The way out of the skin round a corner of the mouth, one for the whole of it: inside the crease every point has a way of its own, and pushed along those a corner is a knot."""
+    q = np.exp(-((R.X - c) ** 2).sum(1) / (2 * (5 * R.C.e) ** 2)) * np.clip(R.N[:, 2], 0, 1) ** 2; return nrm(q @ R.N)
 
 
-def olhos_sorriem(R):
-    """The smile in the eyes: the lower lid up by a millimetre and straighter, the little roll under its lashes, the skin of the cheek under it."""
-    G, X = R.G, R.X; Y = palpebras(R, 0., 1.15) - X; n = np.zeros(G.n)
-    for sg in (1, -1):
-        _, li, _ = R.linha[sg]; A = G.aneis['olho', sg]; b, t = li['baixo'], li['t']
-        for i, h in {3: .10, 4: .32, 5: .62, 6: .55, 7: .22}.items(): n[A[i]] = h * b * np.sin(np.pi * t) ** .8
-        e = R.ao_olho(sg, X); p = np.exp(-((e[:, 0] - 2) / 17) ** 2 - ((e[:, 1] + 17) / 8) ** 2) * (e[:, 2] > -6); fora = ~np.isin(np.arange(G.n), A[3:].ravel()); n += .5 * p * fora; Y[:, 1] += .55 * p * fora
-    return X + solta(G, X, Y + R.N * n[:, None])
+def paz(R):
+    """At rest, at peace: the middle of the upper lip a hair down, its two sides up, the corners level with the middle, and each corner a small soft dimple where the lips roll in."""
+    from scipy.interpolate import CubicSpline
+    from scipy.ndimage import gaussian_filter1d
+    X, e, B, k = R.X, R.C.e, Boca(R), PAZ[R.quem]; sp = CubicSpline(k['x'], k['y'], bc_type=((1, 0.), (2, 0.))); x = np.linspace(-70, 70, 701); u = (x - B.c) / B.hw; a = np.abs(u); y = (B.l(B.c) + e * sp(np.minimum(a, 1)) - B.l(x)) * sst(2., 1., a); L0 = gaussian_filter1d(y, 2.2 * e / .2); L = np.interp(X[:, 0], x, L0)
+    D = np.stack([0 * L, L * np.where(B.v > 0, sst(17 * e, 2, B.v), sst(20 * e, 2, -B.v)) * B.frente, 0 * L], 1)
+    for sg in (1, -1): c = B.canto[sg]; q = X[:, :2] - c[:2] - [sg * 1.4 * e, 0]; d = (q[:, 0] / (3.8 * e)) ** 2 + (q[:, 1] / (3.3 * e)) ** 2; D -= np.outer(k['cova'] * e * np.exp(-d) * B.frente, fora_do_canto(R, c)); D[:, 0] -= sg * .5 * e * np.exp(-d / 2.5) * B.frente
+    return X + D
 
 
 def labios(R, fundo=2.1):
     """Lips that touch, corner to corner: at rest the two roll into each other, and what is between them is a shallow crease, not a gap. The
     sculpture leaves there a groove of four millimetres or more; here its floor comes forward to two, and its two sides close on it."""
-    A = R.G.aneis['boca', 1]; M = R.G.aneis['linha', 1]; X = R.X; Y = X.copy(); t = R.L.boca()[0]; b = R.L.boca()[1]; o = np.argsort(X[M][:, 0]); mx, my, mz = X[M][o].T; w = lambda x: sst(1., .86, np.abs(np.interp(x, mx, np.linspace(-1, 1, len(mx)))))
+    A = R.G.aneis['boca', 1]; M = R.G.aneis['linha', 1]; X = R.X; Y = X.copy(); t = R.L.boca()[0]; b = R.L.boca()[1]; o = np.argsort(X[M][:, 0]); mx, my, mz = X[M][o].T; s = np.abs(np.linspace(-1, 1, len(mx))); w = lambda x: sst(1.03, .90, np.abs(np.interp(x, mx, np.linspace(-1, 1, len(mx)))))
     alto = []  # (how far ahead each lip stands, over each point of the line)
     for lado in (b, ~b): P = X[A[3:6][:, lado]].max(0, initial=-1e9, where=np.array([[[False, False, True]]])); q = X[A[4][lado]]; k = np.argsort(q[:, 0]); alto.append(np.interp(mx, q[k, 0], P[k, 2]))
     liso = lambda v, n=2: v if n == 0 else liso(np.concatenate([v[:1], (v[:-2] + 2 * v[1:-1] + v[2:]) / 4, v[-1:]]), n - 1)
-    crista = liso(np.minimum(*alto), 4); ly = liso(my, 2); f = fundo * (.55 + .45 * w(mx) * sst(1.02, .5, np.abs(np.linspace(-1, 1, len(mx))))); piso = crista - f; g = w(mx); Y[M[o], 2] = mz + (piso - mz) * g; Y[M[o], 1] = my + (ly - my) * g
+    # (toward each corner the crease comes up to the skin and is gone: an end, and not a cut)
+    crista = liso(np.minimum(*alto), 4); ly = liso(my, 2); f = fundo * (.12 + .88 * sst(1.0, .55, s)); piso = crista - f; g = w(mx); Y[M[o], 2] = mz + (piso - mz) * g; Y[M[o], 1] = my + (ly - my) * g
     # (the crease as one curve, whatever the solid left at its bottom: the two rings that go down to it follow it)
     for r, sobe, junta in ((7, .40, .45), (6, .80, .72), (5, .97, .94)):
         a = A[r]; x, y, z = X[a].T; g = w(x) * ((x > mx[0]) & (x < mx[-1])); yl, y2, zq = (np.interp(x, mx, v) for v in (my, ly, piso + sobe * f)); Y[a, 1] = y + (y2 + junta * (y - yl) - y) * g; Y[a, 2] = z + (np.where(zq > z, zq - z, 0) if r < 7 else zq - z) * g
     return Y
+
+
+def chapa(R, puxa, para, z=(6, 24)):
+    """The plate: puxa = [((x, y), (out, up, ahead)), …] for one side, x from the middle, in millimetres of the master as the face is seen from the front; para: places that stay. Both sides at once."""
+    from scipy.interpolate import RBFInterpolator
+    e = R.C.e; P, V = [], []
+    for (x, y), v in list(puxa) + [(q, (0, 0, 0)) for q in para]:
+        for sg in ((1, -1) if x else (1,)): P.append((sg * x, y)); V.append((sg * v[0], v[1], v[2]))
+    q = R.X[:, :2] / e; f = RBFInterpolator(np.array(P, float), np.array(V, float), kernel='thin_plate_spline', smoothing=1.)(q) * e; t = np.c_[f[:, :2], 0 * f[:, 0]]; N = para_fora(R); t -= N * (t * N).sum(1, keepdims=True); return (t + N * f[:, 2:]) * (sst(z[0] * e, z[1] * e, R.X[:, 2]) * sst(82, 68, np.abs(q[:, 0])) * sst(-122, -104, q[:, 1]))[:, None]
+
+
+PARADOS = [(0, 4), (0, -12), (0, -26), (0, -38), (8, -8), (10, -26), (9, -38), (0, 22), (0, 45), (20, 45), (44, 42), (66, 30), (72, 6), (74, -22), (70, -48), (62, -72), (54, -94), (34, -108), (0, -104), (14, -108), (0, -94), (40, -122), (0, -122)]
+DOBRA = dict(pai=[(18.2, -35), (24, -41), (30.8, -50), (35, -59), (37.2, -68), (38.4, -77)], filha=[(17, -36), (21.5, -41), (26.5, -48), (30.6, -56), (33.2, -63), (34.4, -69)])   # from the wing of the nose, round the corner of the mouth
+
+
+def ao_longo(R, linha, sg):
+    """Of a fold drawn on the front of the face: how far each point is from it (more than nothing on the cheek's side), and how far along (0 … 1)."""
+    p = np.array(linha, float) * [sg, 1] * R.C.e; q = R.X[:, :2]; a, b = p[:-1], p[1:]; u = b - a; l = np.linalg.norm(u, axis=1); w = q[:, None] - a; t = np.clip((w * u).sum(2) / l ** 2, 0, 1); d = np.linalg.norm(w - t[..., None] * u, axis=2); i = d.argmin(1); n = np.arange(len(q)); lado = np.sign(u[i, 0] * w[n, i, 1] - u[i, 1] * w[n, i, 0]) * sg
+    return d[n, i] * lado, (np.r_[0, np.cumsum(l)][i] + t[n, i] * l[i]) / l.sum()
+
+
+def sorri(R):
+    """The mouth's own smile, at the measure of a tenderness: the corners up, back round the teeth and hardly out, each into its dimple; the lips a little thinner; what is between the corner and the cheekbone gathers over the fold."""
+    X, e = R.X, R.C.e; velho = R.quem == 'pai'; B = Boca(R); kx, ky = B.hw / e, B.l(B.c) / e; ax, ay = R.C.P['asa_x'], R.C.P['asa_y']; mx, my = 40., -24.; a = np.abs(B.u)
+    fora, sobe, tras = (.75, 2.4, -1.1) if velho else (.80, 2.7, -1.1)
+    D = chapa(R, [((kx + 1, ky), (fora, sobe, -.4)), ((kx + 5, ky + 4), (fora * .9, sobe * .95, .25)), (((kx + mx) / 2 + 2, (ky + my) / 2), (.45, sobe * .72, .85)), ((mx, my - 10), (.25, 1.0, .55)), ((mx, my), (.10, .55, .30)), ((mx + 12, my - 14), (.10, .7, .35)), ((kx + 15, ky + 4), (.3, 1.1, .5)), ((kx + 12, ky - 9), (.3, .8, .1)),
+        ((ax + 4, ay - 2), (.40, .55, .05)), ((ax, ay), (.30, .20, 0)), ((ax + 8, ay + 8), (.12, .35, .1)), ((0, ky + 12), (0, -.05, -.1)), ((kx * .5, ky + 11), (.25, .40, -.1)), ((kx * .55, ky - 12), (.25, .35, -.1)), ((0, ky - 14), (0, .10, -.1)), ((kx * .9, ky - 15), (.30, .60, 0))], PARADOS + [(32, -12), (52, 0)])
+    # the mouth itself: the middle hardly moves, the last third turns up
+    s = np.minimum(a, 1.); M = np.stack([np.sign(B.u) * fora * s ** 1.6, sobe * s ** 2.3 - .10 - .07 * np.clip(B.v, -B.baixo, B.cima) / e * sst(1.1, .7, a), -.25 + tras * s ** 2.4], 1) * e
+    m = (np.where(B.v > 0, sst(B.cima + 9 * e, B.cima, B.v), sst(B.baixo + 9 * e, B.baixo, -B.v)) * sst(1.40, 1.0, a) * B.frente)[:, None]; D = D * (1 - m) + M * m
+    for sg in (1, -1):
+        d, s = ao_longo(R, DOBRA[R.quem], sg); d = d / e; f = np.interp(s, [0, .12, .45, .75, 1], [.35, .8, 1, .7, 0]) * B.frente * (1 if velho else .72); D += para_fora(R) * (f * e * (-.50 * np.exp(-(d / 2.6) ** 2) + .55 * np.exp(-((d - 6.5) / 4.5) ** 2) * sst(0, .3, s)))[:, None]
+        c = B.canto[sg]; q = X[:, :2] - [c[0] + sg * 3.2 * e, c[1] + .6 * e]; D -= np.outer((.90 if velho else .85) * e * np.exp(-(q[:, 0] / (3.2 * e)) ** 2 - (q[:, 1] / (4. * e)) ** 2) * B.frente, fora_do_canto(R, c))
+    for sg in (1, -1): ids = np.unique(np.r_[R.G.aneis['narina', sg][1:].ravel(), R.G.aneis['narina_c', sg].ravel()]); D[ids] = D[R.G.aneis['narina', sg][0]].mean(0)   # (what is inside the nostril goes with its wing)
+    return X + com_a_palpebra(R, D, 0 * D, (1, .7, .35, .1)) / TERNO
+
+
+def com_a_palpebra(R, D, L, w):
+    """The lower lid in a pull of the cheek: its skin goes with the cheek, less and less from the bag (w: ring by ring, from the third in) to the edge, that goes its own way (L). Held whole at one ring, the skin under it folded over itself: two dark slits."""
+    D = D.copy()
+    for sg in (1, -1):
+        A = R.G.aneis['olho', sg]; b = R.linha[sg][1]['baixo']
+        for i in range(3, 13): k = (w[i - 3] if i - 3 < len(w) else 0.) * np.where(b, 1., .5); D[A[i]] = D[A[i]] * k[:, None] + L[A[i]] * (1 - k)[:, None]
+    return D
+
+
+def olhos_sorriem(R, sobe=1.25):
+    """The smile in the eyes, that comes before the mouth's: at the measure of a tenderness the lower lid is up by a millimetre and a quarter and straighter, over a little roll; the apple of the cheek is up by two and full; the skin at
+    the outer corner gathers toward the eye, and the tail of the brow gives a hair."""
+    G, X, e = R.G, R.X, R.C.e; L = (palpebras(R, 0., sobe / TERNO / R.sobe) - X) * TERNO; n = np.zeros(G.n)
+    D = chapa(R, [((32, -13), (0, 1.45, .50)), ((22, -14), (0, 1.0, .35)), ((43, -13), (-.05, 1.45, .60)), ((38, -23), (.10, 2.2, 1.35)), ((47, -22), (0, 1.8, 1.1)), ((28, -26), (.10, 1.7, .85)), ((34, -34), (.12, 1.8, .95)), ((44, -36), (.05, 1.4, .65)), ((24, -38), (.10, .9, .25)), ((30, -48), (.10, .9, .35)), ((40, -52), (.05, .7, .25)),
+        ((16, -3), (0, .10, 0)), ((49, -1), (-.35, .30, .15)), ((54, -8), (-.45, .9, .55)), ((58, 2), (-.60, .25, .35)), ((60, 11), (-.35, -.20, .15)), ((52, 15), (-.10, -.45, 0)), ((44, 20), (0, -.30, 0)), ((16, -14), (0, .35, .1)), ((14, -34), (0, .15, 0)), ((26, -64), (0, .30, 0)), ((40, -68), (0, .25, 0))], PARADOS + [(32, 6), (30, 22), (16, 16), (0, -52), (0, -68), (12, -66), (0, -80), (30, -84)])
+    D = com_a_palpebra(R, D, L, (1, .92, .7, .35, .1))
+    for sg in (1, -1):
+        _, li, _ = R.linha[sg]; A = G.aneis['olho', sg]; b, t = li['baixo'], li['t']
+        for i, h in {3: .05, 4: .18, 5: .34, 6: .30, 7: .10}.items(): n[A[i]] = h * b * np.sin(np.pi * t) ** .8
+    return X + (D + para_fora(R) * n[:, None]) / TERNO
 
 
 def testa(R):
@@ -203,26 +249,149 @@ def testa(R):
     d = np.stack([0 * s, 2. * s, 0 * s], 1); d -= R.N * (d * R.N).sum(1, keepdims=True); return X + d
 
 
+def dentro(R):
+    """Kindness: the inner ends of the brows two millimetres up and the skin between them drawn apart, where it had been knit; the tails stay."""
+    X, e = R.X, R.C.e; q = X / e; x, y = np.abs(q[:, 0]), q[:, 1]; yb = R.C.P['arcada_y'] + (1 if R.quem == 'pai' else -3); s = np.where(y < yb, np.exp(-((y - yb) / 8.) ** 2), np.exp(-((y - yb) / 19) ** 2)) * sst(20, 40, q[:, 2]); h = np.interp(x, [0, 7, 14, 20, 30, 40], [.55, .85, 1, .85, .25, 0]) * s
+    for sg in (1, -1): h[R.G.aneis['olho', sg][5:].ravel()] = 0; h[R.G.aneis['olho', sg][4]] *= .4
+    d = np.stack([np.sign(q[:, 0]) * .7 * s * np.exp(-((x - 9) / 6) ** 2), 2. * h, 0 * h], 1) * e; d -= R.N * (d * R.N).sum(1, keepdims=True); d += R.N * (.35 * e * s * np.exp(-(x / 5) ** 2) * np.exp(-((y - yb + 2) / 8) ** 2))[:, None]; return X + d
+
+
+def narinas(R):
+    """The wings of the nose opened by the breath: eight tenths of a millimetre out, a hair up."""
+    X, e = R.X, R.C.e; P = R.C.P; q = X / e; D = np.zeros_like(X)
+    for sg in (1, -1):
+        d = (q[:, 0] - sg * (P['asa_x'] + 1)) ** 2 / 5.5 ** 2 + (q[:, 1] - P['asa_y']) ** 2 / 7. ** 2 + np.maximum(P['asa_z'] - 6 - q[:, 2], 0) ** 2 / 25; w = np.exp(-d); ids = np.unique(np.r_[R.G.aneis['narina', sg][1:].ravel(), R.G.aneis['narina_c', sg].ravel()]); w[ids] = np.maximum(w[ids], .75 * sst(4, 9, np.abs(q[ids, 0]))); D += np.outer(w, [sg * .8, .2, 0]) * e
+    return X + D
+
+
+def engole(R, mm=8.):
+    """A swallow: the apple of the throat goes up by eight millimetres under the skin (what was in front of it falls back, what it comes to stands out), and the floor of the mouth with it."""
+    X, e = R.X, R.C.e; velho = R.quem == 'pai'; m = (np.abs(X[:, 0]) < 14) & (X[:, 2] > 0) & (X[:, 1] < -98 * e) & (X[:, 1] > -160 * e); U = R.C.dobra(X); y0 = -130.; a, alt, larg = (4.2, 9., 9.5) if velho else (1.3, 9., 9.); h = lambda y: a * np.exp(-((y - y0) / alt) ** 2); frente = np.exp(-(U[:, 0] / larg) ** 2) * sst(-4, 14, X[:, 2])
+    return X + R.N * (e * frente * (h(U[:, 1] - mm) - h(U[:, 1])) - e * .7 * np.exp(-((U[:, 1] + 113) / 7) ** 2 - (U[:, 0] / 16) ** 2) * sst(0, 20, X[:, 2]))[:, None]
+
+
+def cordas(R, mm=2.4):
+    """The cord that goes from behind the ear to the pit of the neck stands out on the side the face leaves: two forms, the left and the right one."""
+    X, e = R.X, R.C.e; U = R.C.dobra(X); y = U[:, 1]; F = []; t = R.C.T('ecm_x', y)
+    for sg in (1, -1): d = (sg * U[:, 0] - t) / 6.5; w = sst(-172, -150, y) * sst(-58, -92, y) * sst(-34, -14, U[:, 2]) * (R.N[:, 1] > -.75); F.append(X + R.N * (mm * e * w * (np.exp(-d ** 2) - .38 * np.exp(-((d + 1.9) / 1.1) ** 2)))[:, None])
+    return F
+
+
 def respira(R):
     """The breath taken in: the breast forward and up, the collarbones and the shoulders up, the pit of the neck drawn in between its two cords."""
     X = R.X; e = R.C.e; P = R.C.P; U = R.C.dobra(X); x, y, z = U.T; a = np.abs(x); fr = sst(-55, 20, z); peito = sst(-172, -225, y); ombro = sst(-140, -196, y); clav = np.exp(-((y + 178 + .02 * a) / 13) ** 2) * sst(6, 24, a) * fr; cova = np.exp(-((y - P['fossa_y']) / 8.5) ** 2 - (x / 8.5) ** 2) * (z > 0); cordao = np.exp(-((a - 17) / 5) ** 2) * sst(-172, -158, y) * sst(-112, -135, y) * (z > 5)
     d = np.stack([np.sign(x) * (.5 * ombro * sst(40, 130, a)), 1.9 * ombro * (.55 + .45 * sst(20, 110, a)) + .4 * clav, 2.3 * peito * fr + .9 * clav - 1.5 * cova + .35 * cordao], 1); return X + d * e
 
 
-# ------------------------------------------------------------------ the pack ------------------------------------------------------------------
-def faz(pasta, quem=tuple(QUEM), conta=print):
+CARNE = ('paz', 'labios', 'sorriso_e', 'sorriso_d', 'olhos', 'testa', 'dentro', 'narinas', 'engole', 'corda_e', 'corda_d', 'respira', 'sorriso')
+
+
+def carne(R, F):
+    """All the forms of the flesh, into F; and into R.normal how the ways out of the skin turn with each: asked on the face at rest (the peace, then the lips over it), a smile's at the measure in which it is used."""
+    F['paz'] = paz(R); F['labios'] = labios(R); S = sorri(R); F['sorriso_e'], F['sorriso_d'] = [R.X + (S - R.X) * meio(R.X, sg)[:, None] for sg in (1, -1)]; F['sorriso'] = R.X + (F['sorriso_e'] - R.X) + .82 * (F['sorriso_d'] - R.X)
+    F['olhos'] = olhos_sorriem(R); F['testa'] = testa(R); F['dentro'] = dentro(R); F['narinas'] = narinas(R); F['engole'] = engole(R); F['corda_e'], F['corda_d'] = cordas(R); F['respira'] = respira(R)
+    N = lambda Y: ml.macia(R.G, ml.normais(Y, R.T), R.L); R.normal = {}; quieto = soma(R, F, paz=1, labios=1); n0 = N(quieto)
+    for k in CARNE: a, b, q = (R.X, F[k], 1.) if k == 'paz' else (F['paz'], quieto, 1.) if k == 'labios' else (quieto, quieto + .45 * (F[k] - R.X), .45) if k in ('sorriso', 'sorriso_e', 'sorriso_d', 'olhos') else (quieto, quieto + F[k] - R.X, 1.); R.normal[k] = (N(b) - (n0 if a is quieto else N(a))) / q
+    return F
+
+
+def soma(R, F, **k): return R.X + sum(w * (F[n] - R.X) for n, w in k.items())
+
+
+def confere_carne(R, F):
+    """What a pull of the flesh may not do: turn a triangle inside out where it is seen; and what it does, in millimetres, at the measure in which it is used."""
+    P = dict(paz=1, labios=1); n0 = np.cross(R.X[R.T[:, 1]] - R.X[R.T[:, 0]], R.X[R.T[:, 2]] - R.X[R.T[:, 0]]); esc = ml.escondidos(R.G); v = ~esc[R.T].any(1); r = []
+    for nome, k in (('repouso', P), ('terno', dict(P, sorriso_e=TERNO, sorriso_d=TERNO, olhos=TERNO)), ('seis décimos', dict(P, sorriso_e=.6, sorriso_d=.6, olhos=.6))): Y = soma(R, F, **k); n1 = np.cross(Y[R.T[:, 1]] - Y[R.T[:, 0]], Y[R.T[:, 2]] - Y[R.T[:, 0]]); r.append('%s %d' % (nome, ((n0 * n1).sum(1) < 0)[v].sum()))
+    A, B = soma(R, F, **P), soma(R, F, **dict(P, sorriso_e=TERNO, sorriso_d=TERNO, olhos=TERNO)); b0, b1 = Boca(R, A), Boca(R, B); e = R.C.e; q = A / e; i = {sg: np.argmin(((q - [sg * 38, -23, 0]) ** 2)[:, :2].sum(1) + 1e3 * (q[:, 2] < 40)) for sg in (1, -1)}; pal = {sg: np.mean([(B - A)[R.G.aneis['olho', sg][8]][R.linha[sg][1]['baixo'] & (np.abs(R.linha[sg][1]['t'] - .5) < .2), 1].mean()]) for sg in (1, -1)}
+    return '  avessos à vista: %s; a boca de %.1f a %.1f mm de largo, o canto sobe %.1f/%.1f, a maçã sobe %.1f/%.1f e enche %.1f/%.1f, a pálpebra de baixo sobe %.1f/%.1f' % (', '.join(r), 2 * b0.hw, 2 * b1.hw, *[(b1.canto[s] - b0.canto[s])[1] for s in (1, -1)], *[(B - A)[i[s], 1] for s in (1, -1)], *[((B - A)[i[s]] * R.N[i[s]]).sum() for s in (1, -1)], pal[1], pal[-1])
+
+
+# ------------------------------------------------------------------ the hands ------------------------------------------------------------------
+class Braco:
+    """The arms of a person as bracos.py packed them (metres, the person's frame): the points, seams closed, and the lines of the hands."""
+    def __init__(s, pasta, q):
+        d = pacote_de(os.path.join(pasta, 'bracos-%s.js' % q))[1]; c = np.array(d['caixa']); le = lambda x, t: np.frombuffer(base64.b64decode(x), t); s.quem, s.chave, s.d = q, chave(d), d
+        s.X = c[:3] + le(d['v'], '<u2').reshape(-1, 3) / 65535. * (c[3:] - c[:3]); s.T = le(d['niveis'][0]['i'], '<u4').reshape(-1, 3).astype(int); _, um, s.dono = np.unique(np.round(s.X * 5e4).astype(int), axis=0, return_index=True, return_inverse=True); s.dono = s.dono.ravel(); s.x = s.X[um]; s.t = s.dono[s.T]
+        s.t = s.t[(s.t[:, 0] != s.t[:, 1]) & (s.t[:, 1] != s.t[:, 2]) & (s.t[:, 0] != s.t[:, 2])]; s.n = ml.normais(s.x, s.t); s.L = json.load(open(os.path.join(pasta, 'linhas-braco-%s.json' % q)))
+        e = np.concatenate([s.t[:, [0, 1]], s.t[:, [1, 2]], s.t[:, [2, 0]]]); e = np.r_[e, e[:, ::-1]]; A = ml.coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(s.x),) * 2).tocsr(); A.data[:] = 1; s.W = ml.diags(1 / np.asarray(A.sum(1)).ravel()) @ A
+
+    def dedos(s, lado):
+        """Of each point: which finger of that hand it is (0 the thumb … 4 the little one, -1 the palm and the arm), and how far along it (0 the knuckle … 1 the tip)."""
+        J = s.L[lado]['juntas']; F = [np.array(f) for f in J['dedos']]; o = [(-1, 0, 0, np.array(J['pulso']), f[0]) for f in F] + [(-1, 0, 0, f[0], f[-4]) for f in F[1:]] + [(-1, 0, 0, np.array(J['cotovelo']), np.array(J['pulso']))]; F = [f[-4:] for f in F]   # (of the four long ones, the bone in the palm is the palm's)
+        for i, f in enumerate(F): l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(f, axis=0), axis=1))]; o += [(i, l[k] / l[-1], l[k + 1] / l[-1], f[k], f[k + 1]) for k in range(3)]
+        D = []; S = []
+        for i, a, b, p, q in o: u = q - p; t = np.clip(((s.x - p) @ u) / (u @ u), 0, 1); D.append(np.linalg.norm(s.x - p - t[:, None] * u, axis=1)); S.append(a + (b - a) * t)
+        k = np.argmin(D, 0); seu = np.zeros(len(s.x), bool); r = next(b['pontos'] for b in s.d['bracos'] if b['lado'] == lado); seu[s.dono[r[0]:r[0] + r[1]]] = True; return np.where(seu, np.array([x[0] for x in o])[k], -1), np.array(S)[k, np.arange(len(k))]
+
+    def macio(s, w, voltas=5):
+        for _ in range(voltas): w = .4 * w + .6 * (s.W @ w)
+        return w
+
+
+def ao_par(q, p, vetor=False, volta=False):
+    """From the person's own frame to the pair's (or back), in metres: where mao.LUGAR puts each."""
+    import mao
+    x, a = mao.LUGAR['um' if q == 'pai' else 'dois']; x /= 1000; c, s = math.cos(a), math.sin(a); M = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]); return (p - (0 if vetor else np.array([x, 0, 0]))) @ M if volta else p @ M.T + (0 if vetor else np.array([x, 0, 0]))
+
+
+def polegar(ela, ele, mm=10.):
+    """Her thumb along his forearm: a centimetre at the tip, less and less to its root, toward his wrist; and always as near his skin as it lay. (Asked for by halves, back and forth: from half a centimetre before to half a centimetre after.)"""
+    from scipy.spatial import cKDTree
+    J = ele.L['e']['juntas']; a = nrm(np.array(J['pulso']) - J['cotovelo']); a = ao_par('filha', ao_par('pai', a, True), True, True); i, t = ela.dedos('d'); w = ela.macio(np.where(i == 0, sst(.04, 1., t) * .55 + .45 * t, 0.)); w *= w > .004
+    q = ele.x[ele.t]; b = np.array([[.98, .01, .01], [.01, .98, .01], [.01, .01, .98], [.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1 / 3, 1 / 3, 1 / 3]]); P = ao_par('filha', ao_par('pai', (b @ q).reshape(-1, 3)), volta=True); N = ao_par('filha', ao_par('pai', (b @ ele.n[ele.t]).reshape(-1, 3), True), True, True); A = cKDTree(P)
+    alto = lambda y: (lambda d, j: (((y - P[j]) * N[j]).sum(1), nrm(N[j])))(*A.query(y)); h0, _ = alto(ela.x); lado = []
+    for s in (.5, -.5):
+        y = ela.x + s * mm / 1000 * w[:, None] * a
+        for i in range(6):
+            h, n = alto(y); c = n * ((h0 - h) * sst(.022, .005, h0) * (w > 0))[:, None]; y = y + (np.stack([ela.macio(c[:, k], 2) for k in range(3)], 1) * (w > 0)[:, None] if i < 3 else c)
+        lado.append(y)
+    D = lado[0] - lado[1]; h = np.abs(np.r_[[(alto(ela.x + s * D)[0] - h0)[(w > .3) & (h0 < .004)] for s in (.5, -.5)]]); return D, '  o polegar dela anda %.1f mm sobre o braço dele; onde toca, afasta-se ou afunda %.2f mm no pior ponto (%d pontos)' % (1000 * np.linalg.norm(D, axis=1).max(), 1000 * h.max(initial=0), h.shape[-1])
+
+
+def dedos(ele, graus=6.):
+    """The fingers that turn the mug: each tip goes round the mug's own axis with it, and the knuckles stay. The skin slides on a thing that is round, and neither enters it nor leaves it."""
+    i, t = ele.dedos('d'); C = np.array(ele.L['d']['toca']['centro']); w = ele.macio(np.where(i < 0, 0., np.where(i == 0, sst(.30, .95, t), sst(.05, .85, t)))); w *= w > .004; a = math.radians(graus) * w; q = ele.x - C; c, s = np.cos(a), np.sin(a); y = np.stack([q[:, 0] * c + q[:, 2] * s, q[:, 1], q[:, 2] * c - q[:, 0] * s], 1); D = y - q
+    return D, '  as pontas dos dedos dele andam %.1f mm com a caneca' % (1000 * np.linalg.norm(D, axis=1).max())
+
+
+def gestos(pasta, quem, conta=print):
+    """The two small forms of the hands, apart from the arms' pack (PASTA/gestos-<quem>.js): vida.js lays them over it if the points are the same ones."""
+    B = {q: Braco(pasta, q) for q in ('pai', 'filha')}
     for q in quem:
-        t0 = time.time(); R = Rosto(pasta, q); F = dict(pisca=[palpebras(R, u) for u in (1 / 3, 2 / 3, 1.)], olha_cima=palpebras(R, SOBE, ang=math.radians(13)), aberta=palpebras(R, 0., 0.), desce=desce(R)); tab = tampa_da_iris(R); conta('%s: a íris coberta %.1f mm no repouso pede o fecho %s' % (q, COBRE, dict(zip(tab['graus'], tab['fecho']))))
-        for i, u in enumerate(('um terço', 'dois terços', 'fechado')): conta(confere(R, u, F['pisca'][i], fim=i == 2))
-        conta(confere(R, 'para cima', F['olha_cima'], math.radians(15))); u = float(np.interp(-25, tab['graus'], tab['fecho'])); F['olha_baixo'] = palpebras(R, u, 0.) + F['desce'] - R.X; conta(confere(R, '25 graus para baixo', F['olha_baixo'], math.radians(-25)))
-        S = sorri(R); F['sorriso_e'], F['sorriso_d'] = [R.X + (S - R.X) * meio(R.X, sg)[:, None] for sg in (1, -1)]; F['sorriso'] = R.X + (F['sorriso_e'] - R.X) + .82 * (F['sorriso_d'] - R.X); F['olhos'] = olhos_sorriem(R); F['testa'] = testa(R); F['respira'] = respira(R); F['labios'] = labios(R); conta('  as formas em %.0f s' % (time.time() - t0)); escreve(pasta, q, R, F, tab); R.F = F
+        b = B[q]; nome, (D, diz) = ('dedos', dedos(b)) if q == 'pai' else ('polegar', polegar(b, B['pai'])); conta('%s:\n%s' % (q, diz)); m = (ml.normais(b.x + .5 * D, b.t) - ml.normais(b.x - .5 * D, b.t))[b.dono]; D = D[b.dono]; k = np.where((np.abs(D).max(1) > 1.5e-5) | (np.abs(m).max(1) > .004))[0]; e, f = float(np.abs(D).max()), float(np.abs(m[k]).max())
+        o = dict(k=ml.b64(k.astype('<u4')), d=ml.b64(np.round(D[k] / e * 32767).astype('<i2')), e=e / 32767, n=ml.b64(np.round(m[k] / f * 32767).astype('<i2')), f=f / 32767); ml.grava(f'{pasta}/gestos-{q}.js', (f'window.__GP.pacote("gestos:{q}", ' + json.dumps(dict(de=b.chave, formas={nome: o})) + ');\n').encode())
+    return B
+
+
+# ------------------------------------------------------------------ the pack ------------------------------------------------------------------
+PALPEBRAS = ('pisca', 'olha_cima', 'aberta', 'desce', 'olha_baixo')
+
+
+def faz(pasta, quem=tuple(QUEM), so='', conta=print):
+    R = None
+    for q in quem if so != 'maos' else ():
+        t0 = time.time(); R = Rosto(pasta, q); arq = os.path.join(pasta, 'pele-%s.js' % q); velho = pacote_de(arq)[1]; conta('%s: aberto em %.0f s' % (q, time.time() - t0))
+        if so == 'rosto': F = {k: velho['formas'][k] for k in PALPEBRAS}; tab = velho['palpebra']
+        else:
+            F = dict(pisca=[palpebras(R, u) for u in (1 / 3, 2 / 3, 1.)], olha_cima=palpebras(R, SOBE, ang=math.radians(13)), aberta=palpebras(R, 0., 0.), desce=desce(R)); tab = tampa_da_iris(R); conta('  a íris coberta %.1f mm no repouso pede o fecho %s' % (COBRE, dict(zip(tab['graus'], tab['fecho']))))
+            for i, u in enumerate(('um terço', 'dois terços', 'fechado')): conta(confere(R, u, F['pisca'][i], fim=i == 2))
+            conta(confere(R, 'para cima', F['olha_cima'], math.radians(15))); u = float(np.interp(-25, tab['graus'], tab['fecho'])); F['olha_baixo'] = palpebras(R, u, 0.) + F['desce'] - R.X; conta(confere(R, '25 graus para baixo', F['olha_baixo'], math.radians(-25)))
+        carne(R, F); conta(confere_carne(R, F)); escreve(pasta, q, R, F, tab); conta('  as formas em %.0f s' % (time.time() - t0)); R.F = F
+    if so == 'maos' or (not so and all(os.path.exists(os.path.join(pasta, 'bracos-%s.js' % q)) for q in ('pai', 'filha'))): gestos(pasta, quem, conta)
     return R
 
 
+def pacote_de(arq): s = open(arq).read(); i = s.index('{'); return s[:i], json.loads(s[i:s.rstrip().rstrip(';').rindex(')')])
+
+
 def escreve(pasta, q, R, F, tab):
-    arq = os.path.join(pasta, 'pele-%s.js' % q); s = open(arq).read(); i = s.index('{'); d = json.loads(s[i:s.rstrip().rstrip(';').rindex(')')]); X, dono = R.X, R.dono
-    def forma(Y): D = (Y[dono] - X[dono]) / 1000; k = np.where(np.abs(D).max(1) > 1.5e-5)[0]; D = D[k]; e = max(float(np.abs(D).max()), 1e-6) if len(k) else 1e-6; return dict(k=ml.b64(k.astype('<u4')), d=ml.b64(np.round(D / e * 32767).astype('<i2')), e=e / 32767)
-    d['formas'] = {k: [forma(y) for y in Y] if isinstance(Y, list) else forma(Y) for k, Y in F.items()}; d['palpebra'] = tab; ml.grava(arq, (s[:i] + json.dumps(d) + ');\n').encode())
+    arq = os.path.join(pasta, 'pele-%s.js' % q); cabo, d = pacote_de(arq); X, dono = R.X, R.dono
+    def forma(Y, n=None):
+        if isinstance(Y, dict): return Y   # (a lid that stays as it was)
+        D = (Y[dono] - X[dono]) / 1000; k = np.where((np.abs(D).max(1) > 1.5e-5) | (0 if n is None else np.abs(n[dono]).max(1) > .004))[0]; D = D[k]; e = max(float(np.abs(D).max()), 1e-6) if len(k) else 1e-6; o = dict(k=ml.b64(k.astype('<u4')), d=ml.b64(np.round(D / e * 32767).astype('<i2')), e=e / 32767)
+        if n is not None: m = n[dono][k]; f = max(float(np.abs(m).max()), 1e-6) if len(k) else 1e-6; o.update(n=ml.b64(np.round(m / f * 32767).astype('<i2')), f=f / 32767)   # (n: how the way out of the skin turns with it; without it, vida.js asks the triangles)
+        return o
+    d['formas'] = {k: [forma(y) for y in Y] if isinstance(Y, list) else forma(Y, R.normal.get(k)) for k, Y in F.items()}; d['palpebra'] = tab; ml.grava(arq, (cabo + json.dumps(d) + ');\n').encode())
     # (and the forms alone, for whoever has this same skin in a pack of another hand: vida.js lays them over it if the points are the same ones)
     so = dict(de=chave(d), formas=d['formas'], palpebra=tab); ml.grava(f'{pasta}/formas-{q}.js', (f'window.__GP.pacote("formas:{q}", ' + json.dumps(so) + ');\n').encode())
 
@@ -230,4 +399,4 @@ def escreve(pasta, q, R, F, tab):
 def chave(d): return f"{len(d['v'])}:{d['v'][4000:4064]}" # (which skin these forms were made on)
 
 if __name__ == '__main__':
-    a = sys.argv[1:]; faz(a[0], tuple(x for x in a[1:] if x in QUEM) or tuple(QUEM))
+    a = sys.argv[1:]; faz(a[0], tuple(x for x in a[1:] if x in QUEM) or tuple(QUEM), next((x[3:] for x in a[1:] if x.startswith('so=')), ''))
