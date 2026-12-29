@@ -1574,16 +1574,17 @@
     { const n = Math.min(D.get(ref, 'wood'), T.LENHA_S * dt); if (n > EPS) D.use(ref, 'wood', r4(n), Object.assign({ code: 'lenha' }, c)); }
     if (!dark()) return;
     // (each light of the house, by the custom of its people: lit in the dark when none of it burns and the shelf has one whole; down by the night)
-    const Q = G.Atmos.queima(b);
+    const Q = G.Atmos.queima(b); d.escuro = 1; // (from here on, a light that is not lit is out, whatever the store of the people has: T.luz)
     for (const L of LUZES) {
       if (!(d[L.n] > EPS) && !d[L.t]) { const um = L.um(), k = L.de(Q).find(q => D.get(ref, q) >= um - EPS); if (k) { d[L.n] = um; d[L.k] = k; d[L.t] = r1(S.clock); } }
       if (d[L.n] > EPS) { const k = d[L.k] || L.antes; const n = Math.min(d[L.n], T[L.s] * dt, D.get(ref, k)); if (n > EPS) { const r = D.use(ref, k, r4(n), Object.assign({ code: L.code }, c)); if (r.ok) d[L.n] = r4(Math.max(0, d[L.n] - r.n)); } else d[L.n] = 0; }
     }
   }
-  // what the house has to burn now (only read): the candle of tonight, the lamp's oil, the ocote, the resin, each 0..1 of a whole one — not
-  // yet lit tonight, not counted (undefined: the 3D draws the one the store has, whole) —, and of what; the wood by the fire
+  // what the house has to burn now (only read): the candle of tonight, the lamp's oil, the ocote, the resin, each 0..1 of a whole one — before
+  // the dark, not counted (undefined: the 3D draws the one the store has, whole); in the dark, none on the shelf, none alight: 0 (a lamp drawn
+  // burning by the store's oil burnt nothing in the ledger, L-2420) —, and of what; the wood by the fire
   T.luz = function (b) {
-    const op = b && T.dia(b); if (!op) return null; const d = op.data; const q = L => (d[L.t] ? r2(Math.min(1, (d[L.n] || 0) / L.um())) : undefined), k = L => (d[L.t] ? d[L.k] || L.antes : undefined); const [V, O2, P, R] = LUZES;
+    const op = b && T.dia(b); if (!op) return null; const d = op.data; const q = L => (d[L.t] ? r2(Math.min(1, (d[L.n] || 0) / L.um())) : d.escuro ? 0 : undefined), k = L => (d[L.t] ? d[L.k] || L.antes : undefined); const [V, O2, P, R] = LUZES;
     return { vela: q(V), azeite: q(O2), ocote: q(P), resina: q(R), velaK: k(V), oleoK: k(O2), resinaK: k(R), lenha: r2(D.get('b:' + b.id, 'wood')) };
   };
 
