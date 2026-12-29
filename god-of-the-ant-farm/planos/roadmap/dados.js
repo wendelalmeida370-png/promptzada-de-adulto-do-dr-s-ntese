@@ -1,0 +1,494 @@
+// O MAPA DO JOGO — a única fonte dos fatos da página.
+// Aqui se escreve; a página só lê e conta. Nenhum número de progresso é digitado: ele sai da lista das partes.
+//
+// Os estados de uma parte (e de uma etapa sem partes):
+//   pronto     está no jogo que o dono abre
+//   sai        está feito e provado; sai na próxima versão
+//   agora      há uma mão trabalhando nisto agora
+//   seguir     é o próximo da fila (alguns já começados)
+//   desenhado  o livro ou o projeto está pronto; espera a vez de ser construído
+//   plano      está no roteiro aprovado; ainda sem desenho
+//
+// A imagem de cada etapa é fotos/<id>.webp (ou fotos/<f>.webp, se a `arte` disser f), e t diz o que ela é:
+//   foto       fotografia do jogo de hoje: já existe
+//   ensaio     feito por nós, ainda fora do jogo
+//   desenho    tirado do livro ilustrado daquela etapa
+//   pintura    pintura nossa, das Tabuletas: ainda vem (quando a etapa fica pronta, uma foto toma o lugar dela)
+//   a          a descrição, para quem ouve a página em vez de a ver
+//   foco       (só se for preciso) o ponto da imagem que nunca se corta: '50% 40%', da esquerda e do alto
+//
+// O que cada lista aceita a mais:
+//   etapas     patch: a linha dela na tabela do roteiro («A ordem de fazer»); na página só se vê quando é um número
+//              livro: 'entregue' (também num grupo de partes): o livro ilustrado já está com o dono
+//   maos       leva: o que a formiga carrega: torrao folha semente moeda ladrilho tijolo chave lamparina barro pano corda feno
+//   proxima    parte: o nome da parte que ela traz, quando os dois nomes não são iguais
+//   numeros    vem: true: ainda não existe (aparece apagado)
+//
+// A cada marco: mude os estados, a lista `maos`, a `proxima`, ponha a linha nova em `historia`, acerte `atualizado`
+// e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
+window.MAPA = {
+  atualizado: '2026-12-29T04:00:00Z',
+
+  no_ar: {
+    versao: '32', nome: 'O dinheiro tem rosto', quando: '2026-12-28T17:01:00Z',
+    link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
+  },
+
+  // o que já se pode abrir: as páginas do projeto
+  abrir: [
+    { n: 'O jogo', d: 'A versão 32.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'bairros', t: 'foto', a: 'Uma pirâmide à beira do lago' } },
+    { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
+    { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
+    { n: 'As Tabuletas', d: 'O jogo de cartas avulso.', link: 'https://claude.ai/artifact/3RY41UW21C71XpzwiCkhxP', arte: { f: 'tabuletas', t: 'pintura', a: 'A mão que segura a primeira tabuleta' } },
+  ],
+
+  // o tamanho do que já existe, contado no próprio jogo (node planos/roadmap/conta.js)
+  numeros: [
+    { v: 72, n: 'espécies de bichos' }, { v: 56, n: 'tipos de prédio' }, { v: 53, n: 'poderes divinos' }, { v: 372, n: 'peças de palácio e templo' },
+    { v: 152, n: 'tipos de móvel' }, { v: 68, n: 'objetos que cabem na mão' }, { v: 57, n: 'gestos de trabalho' }, { v: 187, n: 'descobertas planejadas', vem: true },
+  ],
+
+  ritmo: 'Nove versões foram ao ar entre 23 e 28 de dezembro, contando três pequenas.',
+  jeito: 'Cada parte passa por quem faz, por dois leitores de olhos frescos e por quem acaba. Só entra no jogo depois das provas.',
+
+  // uma frase só: onde estamos
+  onde: 'Estamos deixando todos os prédios lindos por dentro. Ao mesmo tempo, já estamos esculpindo a gente e os bichos novos.',
+
+  proxima: {
+    versao: '32.1',
+    traz: [
+      { n: 'A abertura do jogo', e: 'agora', arte: { f: 'abertura', t: 'ensaio', a: 'As seis salas do trono lado a lado, com o nome do jogo' }, d: 'Seis salas do trono, o dia virando noite, e cada trono é uma porta. Falta o acabamento.' },
+      { n: 'A moeda viva', e: 'agora', arte: { f: 'moeda', t: 'ensaio', a: 'Moedas de prata com o rosto de quem governa' }, d: 'O dinheiro em relevo de verdade, que você vira no dedo. Falta o acabamento.' },
+      { n: 'O dinheiro de cada povo, completo', e: 'sai', d: 'A prata, o cobre e o cacau saem da terra e da roça antes de virar dinheiro.' },
+      { n: 'Os chapéus e as coroas', parte: 'Os chapéus e a carga no ombro', e: 'sai', d: 'Agora assentam em cima do cabelo, sem atravessar a cabeça.' },
+      { n: 'A carga no ombro', parte: 'Os chapéus e a carga no ombro', e: 'sai', d: 'O saco pousa no ombro, e o que é largo demais vai nas costas.' },
+      { n: 'O ouro com a borda limpa', e: 'sai', d: 'De perto, o dourado dos palácios não serrilha mais.' },
+      { n: 'O motor das casas', parte: 'O motor da casa', e: 'sai', d: 'O que se vê da porta de cada casa já é pensado como um quadro.' },
+    ],
+  },
+
+  // uma formiga por mão que trabalha neste momento; etapa: o id da etapa, ou 'entrada' (a porta do formigueiro, na superfície: a abertura do jogo)
+  maos: [
+    { n: 'O palácio das primeiras cidades', leva: 'tijolo', d: 'As nove salas já estão montadas. Um diretor de arte e um engenheiro procuram defeito.', etapa: 'predios' },
+    { n: 'A decoração dos palácios', leva: 'folha', d: 'Guirlandas no dia de festa, o tesouro que se vê nas prateleiras, a comida pendurada na cozinha.', etapa: 'predios' },
+    { n: 'O que a casa sabe', leva: 'chave', d: 'A casa passa a saber quem mora nela, quem nasceu ali e quem faz falta.', etapa: 'predios' },
+    { n: 'As casas de cada povo', leva: 'torrao', d: 'A planta da casa romana, da grega, da egípcia, da asteca, da nórdica e das primeiras cidades.', etapa: 'predios' },
+    { n: 'A luz que se compra', leva: 'lamparina', d: 'O óleo de peixe, o sebo, o chifre e o copal ganham cada um a sua fonte no mundo.', etapa: 'predios' },
+    { n: 'A moeda viva', leva: 'moeda', d: 'O relevo e o brilho do metal, depois da leitura de um medalhista e de um engenheiro.', etapa: 'predios' },
+    { n: 'A abertura do jogo', leva: 'ladrilho', d: 'Consertando o que o diretor de arte e o engenheiro acharam.', etapa: 'entrada' },
+    { n: 'O pai e a filha: o corpo', leva: 'barro', d: 'O corpo, os braços e os rostos, no barro. A luz, a roupa e os calçados já ficaram prontos.', etapa: 'gente' },
+    { n: 'O cavalo', leva: 'feno', d: 'A crina, mecha por mecha, e os filmes do passo, do trote e do galope.', etapa: 'gente' },
+  ],
+
+  atos: [
+    // ————————————————————————————————————————————————————————————————————————————————————————————— I
+    {
+      id: 'mundo', n: 'I', nome: 'O mundo nasce', lema: 'Um mundo que vive sozinho, e você dentro dele.',
+      quando: 'Setembro a novembro de 2026',
+      etapas: [
+        { id: 'povos', arte: { t: 'foto', a: 'A cidade vista do alto, com as roças, o rio e as casas' }, nome: 'O mundo e os povos', e: 'pronto', quando: 'setembro e outubro',
+          frase: 'Ilhas e continentes que nascem sozinhos, seis povos que crescem, guerreiam, navegam e governam. E você é o deus de tudo isso.',
+          traz: ['72 espécies de bichos', '53 poderes divinos', '56 tipos de prédio'] },
+        { id: 'descer', arte: { t: 'foto', a: 'Andando por uma rua da cidade, com duas pessoas à frente' }, nome: 'Descer ao mundo', e: 'pronto', quando: 'outubro',
+          frase: 'Escolher qualquer pessoa e viver a vida dela em 3D: a mesma cidade, a mesma família, a mesma hora.' },
+        { id: 'reforma', arte: { t: 'foto', a: 'A rua no fim da tarde, com a luz dourada nas paredes' }, nome: 'A primeira reforma visual', e: 'pronto', quando: 'outubro',
+          frase: 'As casas de cada povo com o seu material, a água, a luz do dia e a da noite.' },
+        { id: 'vivos', arte: { t: 'foto', a: 'Uma casa aberta por cima, com escada, mesa e fogão' }, nome: 'Os prédios vivos', e: 'pronto', quando: 'outubro e novembro',
+          frase: 'Os prédios ganham planta, porta e escada, e a família come, dorme e trabalha dentro deles.',
+          traz: ['31 tipos de prédio com interior'] },
+        { id: 'bairros', arte: { t: 'foto', a: 'Uma pirâmide à beira do lago' }, nome: 'Os bairros e os monumentos', e: 'pronto', quando: 'novembro',
+          frase: 'Bairro rico, bairro pobre, zona do porto. Templos e palácios do tamanho que um templo e um palácio têm.' },
+        { id: 'bichos', arte: { t: 'foto', a: 'Leões correndo atrás de uma zebra no capim' }, nome: 'Os bichos que pensam', e: 'pronto', quando: 'novembro',
+          frase: 'Cada bicho tem corpo, medo, fome e cabeça própria. Caça, foge, luta e cria os filhotes.' },
+        { id: 'corpo', arte: { t: 'foto', a: 'Um romano de capa subindo para o templo, na neve' }, nome: 'O corpo do jogador', e: 'pronto', quando: 'novembro',
+          frase: 'Correr, saltar, nadar, lutar com espada e escudo, carregar a mochila e trabalhar com as mãos.' },
+        { id: 'natureza1', arte: { t: 'foto', a: 'A mata ao entardecer, com uma manada ao longe' }, nome: 'A natureza nova', e: 'pronto', quando: 'novembro',
+          frase: 'A mata, o relevo, os rios e o céu refeitos. É a base da natureza sublime, que vem no Ato II.' },
+        { id: 'sociedade', arte: { t: 'foto', a: 'A festa em volta da fogueira, à noite' }, nome: 'A sociedade', e: 'pronto', quando: 'novembro',
+          frase: 'Cada pessoa com a sua índole, os seus amores, inimizades e segredos. E o filho puxa ao pai e à mãe.' },
+        { id: 'taverna', arte: { t: 'foto', a: 'A taverna vista da rua, à noite, com alguém de tocha na mão' }, nome: 'A taverna', patch: 'I', e: 'pronto', quando: 'novembro',
+          frase: 'O primeiro prédio nota 10: a cerveja feita ali, os fregueses, a briga, os dados e as Tabuletas. Virou a régua de todos os outros.' },
+      ],
+    },
+
+    // ————————————————————————————————————————————————————————————————————————————————————————————— II
+    {
+      id: 'beleza', n: 'II', nome: 'A beleza', lema: 'Tudo o que existe fica lindo: os prédios, a gente, os bichos, a natureza.',
+      porque: 'É dentro destes prédios, com esta gente e debaixo deste céu, que você vai trabalhar depois. Por isso a beleza vem antes dos ofícios.',
+      etapas: [
+        { id: 'predios', arte: { t: 'foto', a: 'O salão do trono do Egito, aceso à noite' }, nome: 'Todos os prédios por dentro', patch: 'I-2',
+          frase: 'Entrar em qualquer prédio do mundo e ficar de boca aberta. A taverna, que era o máximo, vira o mínimo.',
+          partes: [
+            { n: 'As bases de todo prédio', arte: { f: 'g-bases', t: 'foto', a: 'Uma aldeia do Norte à noite, com a fogueira no meio' }, itens: [
+              { n: 'A luz de cada povo', e: 'pronto', d: 'O fogo ilumina de verdade, e o olho se acostuma ao escuro.' },
+              { n: 'O som das salas', e: 'pronto', d: 'Cada sala tem o seu eco, e a porta abafa o que vem de fora.' },
+              { n: 'O seu dinheiro à vista', e: 'pronto', d: 'A bolsa na tela, com o que você tem.' },
+              { n: 'O linho do Egito e o algodão dos astecas', e: 'pronto', d: 'O pano sai da planta certa.' },
+              { n: 'O lugar de cada ofício', e: 'pronto', d: 'Cada trabalhador tem o seu posto dentro da sala.' },
+              { n: 'Entrar e sair pela porta', e: 'pronto', d: 'Ninguém mais aparece ou some dentro de casa.' },
+              { n: 'O dinheiro de cada povo', e: 'pronto', d: 'A moeda de prata tem o rosto de quem governa.' },
+              { n: 'O assento de verdade', e: 'seguir', d: 'Sentar e deitar encostando na cadeira e na esteira.' },
+              { n: 'A luz que se compra', e: 'agora', d: 'Óleo de peixe, sebo, chifre e copal, cada um da sua fonte.' },
+              { n: 'As cores do pano', e: 'seguir', d: 'O vermelho, o azul e a púrpura, cada cor com o seu campo ou o seu mar.' },
+            ] },
+            { n: 'Os palácios e os templos', arte: { f: 'g-palacios', t: 'foto', a: 'A sala do banquete das primeiras cidades, com o polvo na parede' }, itens: [
+              { n: 'Os seis palácios por fora', e: 'pronto' },
+              { n: 'Os salões do trono e do conselho', e: 'pronto' },
+              { n: 'O mapa de verdade na mesa do conselho', e: 'pronto', d: 'Mostra a sua cidade, casa por casa.' },
+              { n: 'O passeio e o filme', e: 'pronto', d: 'A câmera anda sozinha pelos seis.' },
+              { n: 'A vida no palácio: cinco povos', e: 'pronto', d: 'Banquete, gabinete, tesouro e quarto na Grécia, no Egito, em Roma, no Norte e nos astecas.' },
+              { n: 'A vida no palácio: as primeiras cidades', e: 'agora' },
+              { n: 'Cinco templos por dentro', e: 'pronto' },
+              { n: 'O templo do Egito por dentro', e: 'seguir', d: 'Do branco do sol ao escuro do santuário.' },
+              { n: 'A decoração com causa', e: 'agora', d: 'O que se vê conta o que aconteceu: a festa, a guerra ganha, o tesouro cheio ou vazio.' },
+              { n: 'A cozinha, a guarda e os criados', e: 'seguir', d: 'Já começado.' },
+              { n: 'A casa do chefe e o palácio pequeno', e: 'seguir', d: 'Já começado.' },
+              { n: 'A corte que vive', e: 'plano', d: 'O banquete acontecendo, a audiência, os burocratas do palácio.' },
+            ] },
+            { n: 'As casas do povo', arte: { f: 'g-casas', t: 'desenho', a: 'Uma família do Norte em volta do fogo, vista da porta' }, livro: 'entregue', itens: [
+              { n: 'O motor da casa', e: 'sai', d: 'O fundo diz o povo, o alto diz o ofício, o chão diz a hora.' },
+              { n: 'O que a casa sabe', e: 'agora' },
+              { n: 'As plantas de cada povo', e: 'agora' },
+              { n: 'A parede, a luz e a vista da porta', e: 'desenhado' },
+              { n: 'As coisas da casa', e: 'desenhado', d: 'Do casebre à casa rica: a mesma mão, outra bolsa.' },
+              { n: 'O prédio de aluguel', e: 'desenhado' },
+              { n: 'O retrato de cada família', e: 'desenhado', d: 'Duas casas nunca são iguais.' },
+              { n: 'O dia inteiro da casa', e: 'desenhado' },
+            ] },
+            { n: 'A lei', arte: { f: 'g-lei', t: 'desenho', a: 'O sol atravessando as grades de uma cela do Egito' }, livro: 'entregue', itens: [
+              { n: 'A cadeia', e: 'desenhado' }, { n: 'O quartel', e: 'desenhado' }, { n: 'A torre de vigia', e: 'desenhado' },
+              { n: 'O cercado dos cativos', e: 'desenhado' }, { n: 'A palavra na praça', e: 'desenhado' },
+            ] },
+            { n: 'O porto', arte: { f: 'g-porto', t: 'desenho', a: 'Os navios de olho pintado, enfileirados no cais' }, livro: 'entregue', itens: [
+              { n: 'A doca e o cais', e: 'desenhado' }, { n: 'O armazém do porto', e: 'desenhado' },
+              { n: 'A alfândega', e: 'desenhado' }, { n: 'O estaleiro', e: 'desenhado' },
+            ] },
+            { n: 'O comércio', arte: { f: 'g-comercio', t: 'foto', a: 'As barracas da feira, com os toldos coloridos' }, itens: [
+              { n: 'O mercado e a feira', e: 'plano' }, { n: 'O armazém e o celeiro', e: 'plano' },
+              { n: 'O mercado clandestino', e: 'plano' }, { n: 'O mercado de escravos', e: 'plano', d: 'Mostrado como foi, com o caminho da liberdade no centro.' },
+              { n: 'A casa de prazer', e: 'plano', d: 'Só adultos, nada explícito.' },
+            ] },
+            { n: 'As oficinas', arte: { f: 'g-oficinas', t: 'desenho', a: 'O oleiro espreita o fogo do forno' }, itens: [
+              { n: 'A forja', e: 'desenhado' }, { n: 'A olaria', e: 'desenhado' }, { n: 'A tecelagem', e: 'desenhado' },
+              { n: 'A ourivesaria', e: 'desenhado' }, { n: 'O açougue e a salga', e: 'desenhado' }, { n: 'A casa da seda e as outras oficinas', e: 'desenhado' },
+            ] },
+            { n: 'A fé e o saber', arte: { f: 'g-fe', t: 'foto', a: 'O templo do Egito ao pôr do sol' }, itens: [
+              { n: 'A vida no templo', e: 'plano' }, { n: 'A biblioteca', e: 'plano' }, { n: 'Os banhos', e: 'plano' },
+            ] },
+            { n: 'O espetáculo', arte: { f: 'g-espetaculo', t: 'foto', a: 'O Coliseu visto de baixo' }, itens: [
+              { n: 'O teatro', e: 'plano' }, { n: 'As maravilhas', e: 'plano' }, { n: 'A escola de gladiadores', e: 'plano' },
+            ] },
+            { n: 'Os que ainda não têm dentro', itens: [
+              { n: 'A administração e a coletoria', e: 'plano' }, { n: 'O estábulo', e: 'plano' },
+              { n: 'A boca da mina', e: 'plano' }, { n: 'A casa dos mergulhadores', e: 'plano' },
+            ] },
+          ] },
+
+        { id: 'gente', arte: { t: 'ensaio', a: 'O pai e a filha, esculpidos em barro e pintados, à luz do fogo' }, nome: 'A gente e os bichos sublimes', patch: 'G', livro: 'entregue',
+          frase: 'Ninguém igual a ninguém. Rosto, pele, cabelo, roupa e andar refeitos do zero, e os bichos junto.',
+          partes: [
+            { n: 'Os consertos na gente de hoje', itens: [
+              { n: 'O andar consertado', e: 'pronto', d: 'O pé não desliza mais no chão.' }, { n: 'A criança com cara de criança', e: 'pronto' },
+              { n: 'A pele e o pelo na luz', e: 'pronto', d: 'Deixaram de parecer plástico.' },
+              { n: 'Os chapéus e a carga no ombro', e: 'sai' }, { n: 'O pano que cai e balança', e: 'seguir', d: 'Já começado.' },
+            ] },
+            { n: 'O pai e a filha', seu_sim: true, itens: [
+              { n: 'O barro: rosto, mãos, corpo, roupa e luz', e: 'agora', d: 'A luz, a roupa, os calçados, os rostos e as mãos já estão feitos.' },
+              { n: 'A pele, o olho, o cabelo e o gesto', e: 'seguir' },
+              { n: 'Os dois dentro do jogo', e: 'seguir', d: 'Você abre a cena e diz sim ou não.' },
+            ] },
+            { n: 'O cavalo', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' }, itens: [
+              { n: 'O corpo em barro e o andar', e: 'agora', d: 'A página «O cavalo, vivo» já está com você.' },
+              { n: 'O pelo, a crina e o jogo', e: 'plano' },
+            ] },
+            { n: 'O corpo de todos', itens: [{ n: 'Oito corpos, as mãos e os pés, o cão e o lobo', e: 'desenhado' }] },
+            { n: 'A cabeça de todos', itens: [{ n: 'Todas as idades, o olho, as expressões, os cabelos', e: 'desenhado' }] },
+            { n: 'O primeiro povo inteiro: os romanos', itens: [{ n: 'O jogo troca a gente velha pela nova', e: 'desenhado' }] },
+            { n: 'A vida', itens: [{ n: 'Sessenta gestos, a lágrima, o suor, os bichos da fazenda', e: 'desenhado' }] },
+            { n: 'Os outros cinco povos', itens: [{ n: 'A roupa, a pintura e a dança de cada um', e: 'desenhado' }] },
+            { n: 'As marcas', itens: [{ n: 'A cicatriz, a velhice, as armaduras, o urso, o elefante e as aves', e: 'desenhado' }] },
+            { n: 'O fecho', itens: [{ n: 'O dragão', e: 'desenhado' }] },
+          ] },
+
+        { id: 'natureza', arte: { t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' }, nome: 'A natureza sublime', patch: 'N', livro: 'entregue',
+          frase: 'O céu, o vento, o mar, a mata e o fogo, lindos e lógicos. O mesmo vento move o capim, a roupa, a vela e a onda.',
+          partes: [
+            { n: 'A base e a medida', e: 'desenhado' },
+            { n: 'A luz', e: 'desenhado', d: 'Nuvens com volume e a sombra delas correndo no chão.' },
+            { n: 'A paisagem', e: 'desenhado', d: 'O mar, a praia, os rios, a cachoeira e o carvalho.' },
+            { n: 'A força', e: 'desenhado', d: 'A chuva, o raio, o mar bravo e o navio na tempestade.' },
+            { n: 'Debaixo', e: 'desenhado', d: 'As cavernas e o fundo da água.' },
+            { n: 'O mundo sente', e: 'desenhado', d: 'A tempestade que se vê chegar e o fogo que o vento leva.' },
+            { n: 'A costura', e: 'desenhado', d: 'Tudo junto, afinado, com vinte fotografias de prova.' },
+          ] },
+      ],
+    },
+
+    // ————————————————————————————————————————————————————————————————————————————————————————————— III
+    {
+      id: 'vidas', n: 'III', nome: 'O tempo e as vidas', lema: 'Cada pessoa vira uma história.',
+      porque: 'O ano muda o número que todos os sistemas usam, e quase todo ofício vive das pessoas: o mestre, o freguês, a multidão. Por isso os dois vêm primeiro.',
+      etapas: [
+        { id: 'calendario', arte: { t: 'pintura', a: 'A primavera entre a neve e as flores' }, nome: 'O ano de quatro estações', patch: 'C', livro: 'entregue',
+          frase: 'Primavera, verão, outono e inverno mudam a roça, o mar, os bichos e a vida de todo mundo.',
+          partes: [
+            { n: 'O ano de quatro dias', e: 'plano', d: 'Um dia para cada estação.' },
+            { n: 'As estações ligadas', e: 'plano', d: 'O plantio, a colheita, o frio e o mar fechado.' },
+            { n: 'A natureza viva', e: 'plano', d: 'As migrações, a hibernação, os ninhos e a câmera de documentário.' },
+          ] },
+        { id: 'asvidas', arte: { t: 'pintura', a: 'Ariadne segura o fio que atravessa o labirinto' }, nome: 'As Vidas', patch: '23', livro: 'entregue',
+          frase: 'As pessoas lembram do que você fez. Amam, guardam mágoa, pedem ajuda e mudam de vida.',
+          partes: [
+            { n: 'A memória e a aba de Relacionamentos', e: 'plano', d: 'No estilo do The Sims, com o porquê de cada sentimento.' },
+            { n: 'A voz', e: 'plano', d: 'Milhares de falas que sabem o que aconteceu.' },
+            { n: 'O corpo que fala', e: 'plano', d: 'Os gestos de quem conversa, briga e consola.' },
+            { n: 'Os pedidos que viram missão', e: 'plano' },
+            { n: 'A vida que muda', e: 'plano' },
+            { n: 'O livro das suas vidas', e: 'plano', d: 'Quinhentos anos depois, achar a marca que você deixou.' },
+          ] },
+        { id: 'grupos', arte: { t: 'pintura', a: 'Três companheiros erguem as canecas' }, nome: 'Os grupos e o conflito', patch: '24', livro: 'entregue',
+          frase: 'Ter companheiros, chefiar uma equipe, e um inimigo que faz planos contra você.',
+          partes: [
+            { n: 'O grupo', e: 'plano', d: 'Companheiros, equipe, tripulação e tropa. Ninguém obedece no automático.' },
+            { n: 'O inimigo que age', e: 'plano', d: 'A mentira, o segredo e a chantagem.' },
+          ] },
+      ],
+    },
+
+    // ————————————————————————————————————————————————————————————————————————————————————————————— IV
+    {
+      id: 'primeiros', n: 'IV', nome: 'Os primeiros ofícios', lema: 'O dia em que você escolhe do que viver.',
+      porque: 'A pesca é o ofício mais curto e mais claro: nela se prova a máquina de todos. O taverneiro, que é o oposto, prova de novo.',
+      etapas: [
+        { id: 'pesca', arte: { t: 'pintura', a: 'O sábio vestido de peixe saindo do mar' }, nome: 'A pesca, o primeiro ofício', patch: '25', livro: 'entregue',
+          frase: 'Ler a água, lançar, esperar, fisgar e lutar com o peixe. Com ela nasce a máquina de todos os ofícios.',
+          partes: [
+            { n: 'A máquina de todo ofício', e: 'plano', d: 'A prática, as técnicas, os títulos e os recordes.' },
+            { n: 'O mestre e o aprendiz', e: 'plano' },
+            { n: 'Vender com as próprias mãos', e: 'plano' },
+            { n: 'A pesca do rio e do lago', e: 'plano', d: 'Doze espécies e a lenda do Velho do Lago.' },
+          ] },
+        { id: 'barcos', arte: { t: 'pintura', a: 'O barqueiro na canoa, à noite' }, nome: 'Os barcos pequenos', patch: '26', livro: 'entregue',
+          frase: 'Entrar na canoa, remar, sentir o vento na vela e a maré, e pescar no mar.',
+          partes: [
+            { n: 'A canoa, a jangada e o barco a remo', e: 'plano' },
+            { n: 'O vento, a corrente e a maré', e: 'plano' },
+            { n: 'A pesca na costa', e: 'plano' },
+            { n: 'O mergulho', e: 'plano', d: 'O recife, a pérola e o tubarão.' },
+            { n: 'A salga e o mercado do peixe', e: 'plano' },
+          ] },
+        { id: 'cozinha', arte: { t: 'pintura', a: 'A taverneira serve a cerveja do jarro' }, nome: 'A cozinha, o taverneiro e as vozes', patch: '27', livro: 'entregue',
+          frase: 'Cozinhar as receitas de cada povo e tocar a sua própria taverna. E as pessoas ganham voz.',
+          partes: [
+            { n: 'A cozinha de cada povo', e: 'plano', d: 'Receitas de verdade e combinação livre.' },
+            { n: 'O taverneiro, o segundo ofício', e: 'plano' },
+            { n: 'As vozes', e: 'plano', d: 'Vozes nas falas curtas, e murmúrios de cada povo nas outras.' },
+            { n: 'A primeira hora do jogo refeita', e: 'plano' },
+          ] },
+        { id: 'saber', arte: { t: 'pintura', a: 'O deus da escrita com a pena e a paleta' }, nome: 'O saber', patch: 'Sa', livro: 'entregue',
+          frase: 'São 187 descobertas em seis eras. Cada uma tem quem descobriu e por quê, e pode se perder.',
+          partes: [
+            { n: 'As 187 descobertas, à vista no mundo', e: 'plano', d: 'O guindaste no cais, o arado no campo, a bússola na mão.' },
+            { n: 'O saber que se ganha e se perde', e: 'plano' },
+            { n: 'Descobrir com o corpo', e: 'plano', d: 'Observar, medir, misturar e demonstrar.' },
+            { n: 'A escola, o observatório e o patrono', e: 'plano' },
+          ] },
+      ],
+    },
+
+    // ————————————————————————————————————————————————————————————————————————————————————————————— V
+    {
+      id: 'maos', n: 'V', nome: 'Quem tira e quem faz', lema: 'Da terra, da mata e da mina até a mão do artesão.',
+      porque: 'Primeiro quem tira da natureza, depois quem transforma. A escalada vem antes da mata e da mina porque a árvore e o poço precisam dela.',
+      etapas: [
+        { id: 'terra', arte: { t: 'pintura', a: 'A deusa do milho no meio da roça' }, nome: 'A terra', patch: '28',
+          frase: 'Plantar, colher e criar bichos. É a vida da maior parte do povo.',
+          partes: [
+            { n: 'A lavoura', e: 'plano' }, { n: 'A criação', e: 'plano' },
+            { n: 'O padeiro, o açougueiro e o queijeiro', e: 'plano' },
+          ] },
+        { id: 'escalada', arte: { t: 'pintura', a: 'O esquilo que sobe e desce a árvore do mundo' }, nome: 'A escalada', patch: '29', livro: 'entregue',
+          frase: 'O corpo na parede: a pega que se vê é a que segura. Serve à mata, à mina, à guerra e ao ladrão.',
+          partes: [
+            { n: 'O corpo na parede', e: 'plano' }, { n: 'A rocha que diz', e: 'plano' }, { n: 'A corda', e: 'plano' },
+            { n: 'O mundo inteiro escala', e: 'plano' }, { n: 'As ferramentas', e: 'plano' },
+          ] },
+        { id: 'mata', arte: { t: 'pintura', a: 'O guardião da floresta de cedros' }, nome: 'A mata', patch: '30', livro: 'entregue',
+          frase: 'Entrar na mata fechada, perder o rumo, abrir trilha. E a fera que lê você.',
+          partes: [
+            { n: 'A mata que pesa', e: 'plano', d: 'O passo, a vista, o rumo, a trilha que o mato fecha.' },
+            { n: 'O mateiro', e: 'plano' }, { n: 'O caçador', e: 'plano' },
+            { n: 'O lenhador e o ervanário', e: 'plano' }, { n: 'O mel e os ninhos do alto', e: 'plano' },
+          ] },
+        { id: 'mina', arte: { t: 'pintura', a: 'O senhor debaixo da terra, com a chave e as pedras' }, nome: 'O subterrâneo e a mina', patch: '31', livro: 'entregue',
+          frase: 'Descer com uma lamparina, seguir o veio, escorar o teto e voltar vivo.',
+          partes: [
+            { n: 'O escuro, o ar e a água', e: 'plano' }, { n: 'O mineiro', e: 'plano' },
+            { n: 'As pedras e o garimpo', e: 'plano' },
+            { n: 'O passado enterrado', e: 'plano', d: 'Os povos antigos e os tesouros que o tempo cobriu.' },
+          ] },
+        { id: 'oficina', arte: { t: 'pintura', a: 'O ferreiro diante da fornalha' }, nome: 'A oficina', patch: '32',
+          frase: 'Fazer com as próprias mãos a espada, o vaso, o pano e a casa.',
+          partes: [
+            { n: 'O ferreiro e o armeiro', e: 'plano' }, { n: 'O oleiro e o tecelão', e: 'plano' },
+            { n: 'O carpinteiro e o marceneiro', e: 'plano' }, { n: 'Construir pedra a pedra', e: 'plano' },
+          ] },
+      ],
+    },
+
+    // ————————————————————————————————————————————————————————————————————————————————————————————— VI
+    {
+      id: 'sangue', n: 'VI', nome: 'Quem luta, rouba e navega', lema: 'Sangue, sombra e mar.',
+      porque: 'A espada, a corda e a madeira já têm quem as faça. Agora têm para que servir.',
+      etapas: [
+        { id: 'arena', arte: { t: 'pintura', a: 'O gladiador de elmo e escudo na areia' }, nome: 'A arena e a guerra', patch: '33', livro: 'entregue',
+          frase: 'O combate profundo, a multidão gritando, a areia que guarda a luta.',
+          partes: [
+            { n: 'O combate profundo', e: 'plano' }, { n: 'O gladiador', e: 'plano' },
+            { n: 'O guerreiro, o mercenário e o campeão', e: 'plano' }, { n: 'A escada no muro do cerco', e: 'plano' },
+          ] },
+        { id: 'sombra', arte: { t: 'pintura', a: 'A deusa da justiça com a balança' }, nome: 'A sombra e a lei', patch: '34', livro: 'entregue',
+          frase: 'De um lado o ladrão, o espião e o assassino. Do outro, o fiscal, o juiz e o carrasco.',
+          partes: [
+            { n: 'O ladrão, o espião e o contrabandista', e: 'plano' },
+            { n: 'O fiscal', e: 'plano', d: 'O jogo de achar a mentira.' },
+            { n: 'O preso e o juiz', e: 'plano' }, { n: 'O carrasco', e: 'plano' },
+          ] },
+        { id: 'navio', arte: { t: 'pintura', a: 'O navio de cabeça de dragão, com os escudos na borda' }, nome: 'O porto e o navio por dentro', patch: '35', livro: 'entregue',
+          frase: 'Subir a bordo, sentir o chão balançar e achar trabalho no cais.',
+          partes: [
+            { n: 'O navio por dentro', e: 'plano' }, { n: 'O porto e a tábua dos navios', e: 'plano' },
+            { n: 'O estivador', e: 'plano' }, { n: 'O marinheiro e o remador', e: 'plano' },
+          ] },
+        { id: 'batalha', arte: { t: 'pintura', a: 'O capitão amarrado ao mastro, entre as sereias' }, nome: 'A viagem e a batalha no mar', patch: '36', livro: 'entregue',
+          frase: 'Dias no mar, navegar pelas estrelas, abordar, naufragar e virar pirata.',
+          partes: [
+            { n: 'Os dias no mar', e: 'plano' }, { n: 'A batalha', e: 'plano' }, { n: 'O pirata', e: 'plano' },
+            { n: 'O navegador', e: 'plano' }, { n: 'O remador acorrentado e o capataz', e: 'plano' },
+          ] },
+      ],
+    },
+
+    // ————————————————————————————————————————————————————————————————————————————————————————————— VII
+    {
+      id: 'topo', n: 'VII', nome: 'Quem troca, reza, canta e governa', lema: 'O topo da escada.',
+      porque: 'O mercador, o sacerdote, o artista e o rei dependem de todo o resto. Por isso vêm no fim.',
+      etapas: [
+        { id: 'comercio', arte: { t: 'pintura', a: 'O deus dos mercadores tocando o gado' }, nome: 'O comércio', patch: '37',
+          frase: 'Levar o que sobra numa cidade para onde falta, por terra e por mar.',
+          partes: [{ n: 'O mercador', e: 'plano' }, { n: 'O caravaneiro', e: 'plano' }, { n: 'O correio', e: 'plano' }] },
+        { id: 'fe', arte: { t: 'pintura', a: 'A sacerdotisa do oráculo entre a fumaça e a serpente' }, nome: 'A fé, o saber e o passado', patch: '38', livro: 'entregue',
+          frase: 'Rezar, curar, estudar o céu e desenterrar o que o próprio mundo esqueceu.',
+          partes: [
+            { n: 'O sacerdote, o oráculo e o curandeiro', e: 'plano' },
+            { n: 'Os seis ofícios do saber', e: 'plano', d: 'Do filósofo ao alquimista.' },
+            { n: 'O arqueólogo, o caçador de tesouros e o saqueador', e: 'plano' },
+          ] },
+        { id: 'arte', arte: { t: 'pintura', a: 'O músico com a lira, no carro do sol' }, nome: 'A arte', patch: '39', livro: 'entregue',
+          frase: 'Cantar as histórias verdadeiras do mundo e ver o mundo mudar por causa delas.',
+          partes: [
+            { n: 'O bardo', e: 'plano' }, { n: 'O músico e o ator', e: 'plano' },
+            { n: 'O pintor e o escultor', e: 'plano' }, { n: 'O auriga e o atleta', e: 'plano' },
+          ] },
+        { id: 'tabuletas', arte: { t: 'pintura', a: 'A mão que segura a primeira tabuleta' }, nome: 'As Tabuletas no mundo', patch: '39b', livro: 'entregue',
+          frase: 'As cartas viram coisa do mundo: feitas, roubadas, herdadas e únicas. Hoje você já joga a versão avulsa.',
+          partes: [
+            { n: 'A coleção: as raras, as douradas e as únicas', e: 'plano' },
+            { n: 'O tabulista', e: 'plano', d: 'O 86.º ofício, ideia sua.' },
+            { n: 'Os torneios, do bairro ao mundo', e: 'plano' },
+          ] },
+        { id: 'poder', arte: { t: 'pintura', a: 'O triunfo: o carro, os cavalos brancos e a coroa' }, nome: 'O poder', patch: '40', livro: 'entregue',
+          frase: 'Governar: as leis, o tesouro, a guerra, a corte e o que fica do seu nome.',
+          partes: [
+            { n: 'Ser rei, cônsul, imperador ou porta-voz', e: 'plano' },
+            { n: 'O conselho, as leis e o tesouro', e: 'plano' },
+            { n: 'O conselheiro, o embaixador e o agitador', e: 'plano' },
+          ] },
+      ],
+    },
+
+    // ————————————————————————————————————————————————————————————————————————————————————————————— VIII
+    {
+      id: 'grande', n: 'VIII', nome: 'O mundo grande', lema: 'Dias de viagem pela frente.',
+      porque: 'O chão grande espera o seu PC novo. Até lá, tudo já é feito pensando nele.',
+      etapas: [
+        { id: 'mundogrande', arte: { t: 'pintura', a: 'O gigante que carrega o céu nas costas' }, nome: 'O mundo grande', patch: '41', livro: 'entregue',
+          frase: 'Mapas tão grandes que atravessar leva dias. Entra quando o seu PC novo chegar, e pode vir antes.',
+          partes: [
+            { n: 'Os mapas de dias', e: 'plano', d: 'Com 2 e 5 quilômetros de lado.' },
+            { n: 'As montanhas grandes', e: 'plano', d: 'De 500 a 1.000 metros.' },
+            { n: 'A viagem que vale a pena', e: 'plano' },
+          ] },
+        { id: 'montanha', arte: { t: 'pintura', a: 'A caçadora de esquis descendo a neve' }, nome: 'A montanha', patch: '42', livro: 'entregue',
+          frase: 'Uma expedição de dias para o alto: o ar fino, o frio, a tempestade e o cume com o seu nome.',
+          partes: [
+            { n: 'A expedição', e: 'plano' }, { n: 'A altura e o frio', e: 'plano' },
+            { n: 'O tempo e os perigos', e: 'plano' }, { n: 'O cume e as lendas', e: 'plano' },
+            { n: 'Os ofícios das alturas', e: 'plano' },
+          ] },
+      ],
+    },
+  ],
+
+  horizonte: {
+    nome: 'As eras', livro: 'entregue', arte: { f: 'eras', t: 'pintura', a: 'Mãos de todos os povos em volta da tábua do destino' },
+    frase: 'Muito lá na frente: a pólvora, as máquinas, a eletricidade e o futuro que sair das escolhas do seu mundo.',
+  },
+
+  // os 85 ofícios aprovados (planos/oficios.md §6); livro: 1 = o plano a fundo daquele ofício já está escrito
+  oficios: {
+    familias: [
+      { n: 'O mar', ato: 'VI', lista: [['Pescador', 1], ['Mergulhador'], ['Navegador', 1], ['Marinheiro'], ['Construtor naval'], ['Estivador', 1], ['Remador de galé', 1], ['Pirata', 1]] },
+      { n: 'A terra', ato: 'V', lista: [['Agricultor'], ['Vinhateiro'], ['Apicultor'], ['Pastor'], ['Criador de cavalos']] },
+      { n: 'A cozinha', ato: 'V', lista: [['Cozinheiro'], ['Padeiro'], ['Açougueiro']] },
+      { n: 'A mata', ato: 'V', lista: [['Mateiro', 1], ['Caçador', 1], ['Falcoeiro'], ['Ervanário'], ['Lenhador']] },
+      { n: 'As alturas', ato: 'VIII', lista: [['Guia de montanha'], ['Coletor das alturas']] },
+      { n: 'O subterrâneo', ato: 'V', lista: [['Mineiro', 1], ['Garimpeiro'], ['Explorador de cavernas']] },
+      { n: 'A descoberta e a estrada', ato: 'VII', lista: [['Explorador'], ['Correio']] },
+      { n: 'O passado', ato: 'VII', lista: [['Arqueólogo', 1], ['Caçador de tesouros', 1], ['Saqueador de túmulos', 1]] },
+      { n: 'A oficina', ato: 'V', lista: [['Ferreiro'], ['Armeiro'], ['Ourives'], ['Oleiro'], ['Tecelão'], ['Alfaiate'], ['Coureiro'], ['Carpinteiro'], ['Cordoeiro'], ['Vidreiro'], ['Construtor']] },
+      { n: 'A luta', ato: 'VI', lista: [['Soldado'], ['Cavaleiro'], ['Mercenário'], ['Comandante'], ['Gladiador', 1], ['Guarda'], ['Caçador de recompensas'], ['Capataz', 1]] },
+      { n: 'A sombra', ato: 'VI', lista: [['Ladrão'], ['Salteador'], ['Contrabandista'], ['Falsificador'], ['Espião'], ['Assassino']] },
+      { n: 'O comércio', ato: 'VII', lista: [['Taverneiro', 1], ['Mercador'], ['Caravaneiro'], ['Banqueiro']] },
+      { n: 'A fé e o saber', ato: 'VII', lista: [['Sacerdote'], ['Oráculo'], ['Monge'], ['Escriba'], ['Curandeiro'], ['Filósofo'], ['Astrônomo'], ['Engenheiro'], ['Médico'], ['Naturalista'], ['Alquimista']] },
+      { n: 'A arte', ato: 'VII', lista: [['Bardo', 1], ['Músico'], ['Ator'], ['Pintor'], ['Escultor'], ['Auriga'], ['Atleta']] },
+      { n: 'O poder', ato: 'VII', lista: [['Quem governa', 1], ['Conselheiro'], ['Juiz', 1], ['Carrasco', 1], ['Embaixador'], ['Agitador'], ['Fiscal', 1]] },
+    ],
+    extra: { n: 'Tabulista', d: 'O 86.º ofício, ideia sua: viver de jogar Tabuletas.' },
+    primeiros: 'O pescador e o taverneiro vêm antes, no Ato IV.',
+    condicoes: ['Galeote', 'Escravo da mina', 'Gladiador escravo', 'Cativo e preso', 'Servo', 'Mendigo', 'Exilado', 'Foragido', 'Náufrago', 'Perdido', 'Órfão, criança, ancião', 'Viúvo', 'Herdeiro'],
+  },
+
+  // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
+  historia: [
+    { q: '2026-12-28T23:19:00Z', n: 'O cavalo, vivo', d: 'A página do cavalo em barro andando, trotando e galopando.' },
+    { q: '2026-12-28T17:01:00Z', n: 'Versão 32: o dinheiro tem rosto', d: 'A moeda com o rosto de quem governa, todo mundo entrando e saindo pela porta, a luz nova na pele da gente.' },
+    { q: '2026-12-28T07:22:00Z', n: 'Versão 31: Roma, o Norte e os astecas', d: 'O palácio por dentro desses três povos, e o som de cada sala.' },
+    { q: '2026-12-24T10:07:00Z', n: 'Versão 30: a Grécia e o Egito', d: 'O banquete, o gabinete, o tesouro e o quarto dos dois primeiros povos.' },
+    { q: '2026-12-24T07:43:00Z', n: 'As Tabuletas avulsas', d: 'O jogo de cartas para você se divertir enquanto o jogo grande cresce.' },
+    { q: '2026-12-23T21:28:00Z', n: 'Versão 29: o dinheiro à vista', d: 'A sua bolsa na tela.' },
+    { q: '2026-12-23T13:32:00Z', n: 'Versão 28: os seis palácios', d: 'A arte de cada povo, o mapa de verdade e o andar consertado.' },
+    { q: '2026-12-23T03:52:00Z', n: 'Versão 27: o passeio', d: 'Visitar os palácios por dentro.' },
+    { q: '2026-11-25', n: 'A taverna', d: 'O primeiro prédio nota 10.' },
+    { q: '2026-11-21', n: 'Os livros dos ofícios', d: 'O roteiro inteiro, escrito e aprovado por você.' },
+    { q: '2026-11-18', n: 'A sociedade', d: 'A índole, os amores e os segredos de cada pessoa.' },
+    { q: '2026-11-12', n: 'Os monumentos', d: 'Templos, palácios e maravilhas do tamanho certo.' },
+    { q: '2026-10-13', n: 'Descer ao mundo', d: 'O primeiro passo em 3D, no corpo de uma pessoa.' },
+    { q: '2026-09-28', n: 'O primeiro dia', d: 'O mundo visto do alto, com você de deus.' },
+  ],
+
+  // o que só o dono pode fazer; nada para por causa disto
+  so_voce: [
+    { n: 'Apertar «Medir»', d: 'No PC: Mundos prontos, A vitrine, Visitar por dentro, Medir. Uma foto da folha me diz quanto detalhe a sua placa aguenta.' },
+    { n: 'O sim do pai e da filha', d: 'Quando a cena chegar, você olha e decide. Só com o seu sim a gente nova segue para o mundo inteiro.' },
+    { n: 'Vetar o que não gostar', d: 'Os livros das casas, do porto e da lei já estão com você. Sem veto, vale o que eu recomendei.' },
+  ],
+
+  leis: [
+    { n: 'Nada vem do nada', d: 'Toda coisa feita gasta um material que veio de algum lugar do mundo.' },
+    { n: 'Tudo condiz com o lugar', d: 'A mesma mão, outra bolsa: palácio é palácio, casebre é casebre.' },
+    { n: 'A taverna é o mínimo', d: 'Todo prédio tem de ser tão bom quanto ela, ou melhor.' },
+    { n: 'Nenhuma IA dentro do jogo', d: 'As pessoas pensam pelas regras do mundo, escritas por nós.' },
+    { n: 'O alvo é o PC', d: 'E o celular continua funcionando.' },
+  ],
+};

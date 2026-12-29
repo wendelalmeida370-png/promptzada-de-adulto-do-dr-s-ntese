@@ -305,6 +305,7 @@
     resize();
     G.Build3D && G.Build3D.init && G.Build3D.init(THREE, R3);
     G.Build3D && G.Build3D.dress && G.Build3D.dress(MAT.solid); // (the solid material learns the patterns of the walls and roofs)
+    MAT.plantB = G.Build3D && G.Build3D.plantMat ? G.Build3D.plantMat(MAT.plant) : MAT.plant; // (the plants on the buildings: in the town's cut too — L-2904t)
     G.Build3D && G.Build3D.dress && G.Build3D.dress(MAT.inner); // (and the inside's: the cut is the town's only — M3CUT)
     G.Build3D && G.Build3D.dress && G.Build3D.dress(MAT.innerF); // (the furniture's: the same, its own defines)
     if (G.Build3D && G.Build3D.dress) for (const m of [MAT.innerHi, MAT.innerFHi]) { G.Build3D.dress(m); const ob = m.onBeforeCompile;
@@ -336,7 +337,7 @@
     for (const m of [MAT.inner, MAT.innerHi, MAT.innerF, MAT.innerFHi]) if (m && hiQ) m.defines.M3HI = 1;
     G.Ground3D.hiWant && G.Ground3D.hiWant(hiQ ? R3.q : null);
     if (MAT.solid) { MAT.solid.defines.M3CUT = 1; MAT.solid.defines.GX_NOVOL = 1; } // (the town's solid gives way where an inside is drawn: Build3D.cuts; and its outer faces are the open air's, never lit as the room behind them — G.Luz3D)
-    for (const m of [MAT.land, MAT.solid, MAT.flora, MAT.plant, MAT.inner, MAT.innerHi, MAT.innerF, MAT.innerFHi]) if (m) m.needsUpdate = true;
+    for (const m of [MAT.land, MAT.solid, MAT.flora, MAT.plant, MAT.plantB, MAT.inner, MAT.innerHi, MAT.innerF, MAT.innerFHi]) if (m) m.needsUpdate = true;
     G.Build3D && G.Build3D.insideClear && G.Build3D.made && G.Build3D.made() && G.Build3D.insideClear(); // (the insides made again in the material of the quality)
     G.Ground3D.quality();
     G.Agua3D.quality(q); // (the water's ways by the quality: its cheap one, the clouds and the scene in its face — 21c)
@@ -690,7 +691,7 @@
       // (the near grass is the field of blades round the eye (Grass3D) where the machine carries it; the tufts otherwise)
       if (q.grass && !q.field) addMesh(grp, G.Arvore3D.grassGeo(x0, y0, C, C), MAT.plant, { recv: true });
     } else if (part === 'geo') { if (G.Geo3D) G.Geo3D.partInto(grp, x0, y0, C); // (21b)
-    } else if (G.Build3D) { const bg = G.Build3D.nearGeo(x0, y0, C); addMesh(grp, bg.solid, MAT.solid, { cast: true, recv: true }); if (bg.glass) addMesh(grp, bg.glass, G.Build3D.glassMat()); addMesh(grp, bg.plants, MAT.plant, { recv: true }); addMesh(grp, bg.water, MAT.water, { order: 2 }); }
+    } else if (G.Build3D) { const bg = G.Build3D.nearGeo(x0, y0, C); addMesh(grp, bg.solid, MAT.solid, { cast: true, recv: true }); if (bg.glass) addMesh(grp, bg.glass, G.Build3D.glassMat()); addMesh(grp, bg.plants, MAT.plantB, { recv: true }); addMesh(grp, bg.water, MAT.water, { order: 2 }); }
     for (const m of grp.children) if (m.geometry && !m.geometry.boundingBox) m.geometry.computeBoundingBox(); // (the box each is asked by, from inside a room: portalCull)
     disposeGroup(ch.parts[part]); ch.parts[part] = grp; ch.near.add(grp);
   }

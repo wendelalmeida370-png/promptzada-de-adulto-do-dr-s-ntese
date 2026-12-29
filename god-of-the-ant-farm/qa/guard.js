@@ -3680,6 +3680,9 @@ const MAPA_ARTE = ['mapa-arte.js', 'mapa-planta.js', ...files.filter(f => /^mapa
 // 581. "quem está longe tem a cor de quem está perto" (L-2545): a cabeça e o cabelo da multidão simples pedem a cor à porta do corpo inteiro (Body3D.corDe), nunca a cor crua dos genes —
 // ao aproximar-se, uma pessoa mudava de cor
 { const p = (src['people3d.js'] || []).join('\n'), m = /function crowdLook\(v\) \{[\s\S]*?\n  \}/.exec(p); if (p && !(m && /e\.cS = skin \? G\.Body3D\.corDe\(/.test(m[0]) && /e\.cH = skin \? G\.Body3D\.corDe\(/.test(m[0]))) fails.push('quem está longe tem a cor de quem está perto: o crowdLook do people3d.js não pede a pele e o cabelo ao Body3D.corDe (regra 581)'); }
+// 582. "a sombra de contato lê a profundidade no meio dos pontos dela" (L-2699c): em metade do tamanho, ler onde quatro pontos se tocam deixa a escolha ao arredondamento da placa, e uma
+//      parede lisa sai às listras. No AOFS do post3d.js só o ponto() chama o vz(), e é ele que vai ao meio.
+{ const p = (src['post3d.js'] || []).join('\n'), m = /const AOFS = `([\s\S]*?)`;/.exec(p); if (p && !(m && /vec3 ponto\(vec2 uv\) \{[^\n]*floor\(uv \* s - 0\.25\) \+ 0\.5\) \/ s; return vpos\(uv, vz\(uv\)\); \}/.test(m[1]) && (m[1].match(/\bvz\(/g) || []).length === 1)) fails.push('a sombra de contato lê a profundidade no meio dos pontos dela: no AOFS do post3d.js, só o ponto() chama o vz() (regra 582)'); }
 // 745. "o amor é de gente crescida" (D-1196): o namoro, o beijo, o casamento e os filhos são só de quem tem 18 anos — a porta do casal não se abre a
 // 746. "só se desenham as salas que o olho alcança" (D-1207): num interior aberto a sala nobre que o olho não vê — por nenhum vão aberto da planta, de porta em porta, cada um
 // dentro do que o anterior deixa — não vai à placa; quem diz é o Build3D.comodos, pelas passagens da planta (Build3D.ligas, pura), e quem esconde, só por um quadro, é o
@@ -4042,6 +4045,16 @@ for (const f of files) if (!/^(citygifts|dragon|devmode)\.js$/.test(f)) src[f].f
 { for (const f of files) if (f !== 'interiors.js') (src[f] || []).forEach((l, k) => { const c = semC(l); if (/\.volta\s*=\s*\{|\bvolta\s*[:=]\s*\{[^}]*\b(via|l1|l2|pat)\b|\.volta\.(via|l1|l2|pat|dt)\s*=[^=]/.test(c) || (/\.volta\.via\b/.test(c) && f !== 'build3d.js')) fails.push(`a escada que dá a volta tem um caminho só: ${f}:${k + 1} (In.viaOf; regra 932): ${l.trim().slice(0, 110)}`); }); }
 // 933. "a casa das provas é das provas": a família prova-casa (qa/casa-prova.js) nunca entra no jogo — nenhum arquivo do jogo a conhece
 for (const f of files) (src[f] || []).forEach((l, k) => { if (/prova-casa/.test(l)) fails.push(`a casa das provas é das provas: ${f}:${k + 1} (regra 933)`); });
+// 934. "as janelas do cômodo do quadro são do quadro" (D-1499, L-2904c): a receita que compõe a sala pelo P.quadro pede as janelas dela ao P.janelas, com a casca — abertas ao acaso, a peça e a parede do
+// povo ficavam diante de um buraco claro, igual em todos os povos —; e só o int-quadro.js diz que uma casa tem quadro (o umAnel, que o caminhar e os lugares do corpo leem: L-2904b, L-2904j)
+{ for (const f of files) if (f !== 'int-quadro.js') { const t = (src[f] || []).map(semC).join('\n'); if (/\bP\.quadro\(/.test(t) && !/\bP\.janelas\(/.test(t)) fails.push(`as janelas do cômodo do quadro são do quadro: ${f} compõe pelo P.quadro e não pede as janelas ao P.janelas (regra 934)`);
+  if (/\bumAnel\s*=[^=]/.test(t)) fails.push(`as janelas do cômodo do quadro são do quadro: ${f} escreve o umAnel, que é do P.quadro (regra 934)`); } }
+// 935. "a luz da casa não se pendura atrás de quem entra" (L-2904i): onde fica a luz única de uma casa — o ocote na parede, a lâmpada no seu suporte — é o umaLuz do dentro3d.js que diz
+{ const L = (src['dentro3d.js'] || []).map(semC), i = L.findIndex(l => /^\s*function umaLuz\(/.test(l)), fim = i < 0 ? -1 : L.findIndex((l, k) => k > i && /^ {2}\}\s*$/.test(l)); if (i < 0) fails.push('a luz da casa não se pendura atrás de quem entra: o dentro3d.js não tem mais o umaLuz (regra 935)');
+  L.forEach((l, k) => { if (/\b(wallSpots|ringSpots)\(ctx, \w+, 1,/.test(l) && !(k > i && k < fim)) fails.push(`a luz da casa não se pendura atrás de quem entra: dentro3d.js:${k + 1} escolhe o lugar de uma luz só fora do umaLuz (regra 935)`); }); }
+// 936. "o que cresce num prédio cede com ele" (L-2904t): as plantas de um prédio — a relva do telhado, os vasos do terraço, o que cresce no campo — desenham-se no material que lê o
+// corte da cidade (B3.plantMat); no da relva do mundo, ficavam no ar diante do olho da porta quando a parede cedia
+if (!/addMesh\(grp, bg\.plants, MAT\.plantB,/.test((src['realm3d.js'] || []).map(semC).join('\n')) || !/B3\.plantMat = M => \{[\s\S]{0,900}CUTFRAG\.replace/.test((src['build3d.js'] || []).join('\n'))) fails.push('o que cresce num prédio cede com ele: as plantas de um prédio fora do material que lê o corte (B3.plantMat, MAT.plantB; regra 936)');
 
 // === o manual por assunto (562; D-1239) ===
 // 562. "o manual não se perde": as portas e as provas do projeto moram em regras/FUNDACOES.md e regras/PROVAS.md, e cada mão lê só o que o qa/regras.js acha pelo nome do arquivo que vai tocar — um parágrafo
