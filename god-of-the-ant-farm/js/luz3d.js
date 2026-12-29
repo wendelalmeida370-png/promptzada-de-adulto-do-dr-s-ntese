@@ -587,7 +587,7 @@
     L.frameClock = G.S.clock; // (the world's clock of the frame these volumes and their sources are of: the verifier compares only then)
   };
   // (the dials of the light inside, for the photos that compare: the sky's gain, the fire's strength, the baked fill under a real light)
-  L.SKY_GAIN = 4.0; L.FIRE_I = 3.4; L.FILL_LIT = 0.55; L.FOGO_DIA = 0.55; L.FOGO_CASA = 0.36; // (how much of a home's fire the day puts out of sight)
+  L.SKY_GAIN = 4.0; L.FIRE_I = 3.4; L.FILL_LIT = 0.55; L.FOGO_DIA = 0.55; L.FOGO_CASA = 0.6; // (how much of a home's fire the day puts out of sight)
   // (how much of a noble hall's ceiling on the light (1) a house of the people has: a wall a step from the fire takes the light of a bed, not of a point — its white lime went over the picture's edge, 4 % of a night of the
   // first cities —, and what is far from it takes as much as before: the room is no darker. L-2959c, qa/luz.js)
   L.TETO_CASA = 0.12;
