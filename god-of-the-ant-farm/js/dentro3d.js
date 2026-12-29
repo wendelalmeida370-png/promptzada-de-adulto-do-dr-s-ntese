@@ -799,7 +799,7 @@
     }
     if (kind && COISA(kind)) council(ctx, { k: kind, luz: luzK, why, c: oilC, mat: L.mat, burn }); else if (L.braseira && COISA('braseira')) council(ctx, { k: 'braseira', luz: 'braseira', why: `${L.braseira.why} — ${L.why}`, c: null, mat: 'barro', burn: null });
     const lv = p.entryLv || 0; const l = lvOf(p, lv); if (!l) return;
-    const pine = L.tocha && COISA(L.tocha.k) ? L.tocha : null;
+    const pine = L.tocha && COISA(L.tocha.k) && !W.poder ? L.tocha : null; // (a seat's rooms hang each its own)
     // (the lights on the walls of a tavern's hall — the light of a room people sit in at night —: one for every eighteen square metres of it,
     // four at most, a hand over the heads of who sits, clear of the windows, the doors and what stands against the wall; the first by the
     // tables, the others as far from each other as the walls allow: the people's lamp on its little shelf, or the ocote of the lake)
@@ -823,7 +823,7 @@
     // wall by it, the brazier of clay on the floor by it)
     let core = null; for (const k of b.type === 'taverna' ? Object.keys(TABLES) : CORE.concat('banco-comer')) { core = p.items.find(it => it.lv === lv && it.kind === k); if (core) break; }
     const by = core || p.items.find(it => it.lv === lv && it.fire) || null;
-    if (pine && by && b.type !== 'taverna' && !W.poder) { const m = COISA(pine.k); const q = wallSpots(ctx, lv, 1, () => true, [by], OCOTE_Y, m.h)[0] || ringSpots(ctx, lv, 1, [by], OCOTE_Y, m.h)[0];
+    if (pine && by && b.type !== 'taverna') { const m = COISA(pine.k); const q = wallSpots(ctx, lv, 1, () => true, [by], OCOTE_Y, m.h)[0] || ringSpots(ctx, lv, 1, [by], OCOTE_Y, m.h)[0];
       if (q) onWall(ctx, pine.k, q, lv, l.y + OCOTE_Y, { key: `${pine.k}/${by.id}`, why: `${pine.why} — ${L.why}`, lit, lmat: L.mat, luz: 'tocha' }); }
     if (L.braseira && by && ctx.near && COISA('braseira')) near(ctx, by, [{ k: 'braseira', key: 'braseira', why: `${L.braseira.why} — ${L.why}`, o: { lit, lmat: 'barro', luz: 'braseira' } }]);
     // (the lantern of horn hung by the door, inside: the one to go out with at night — on a peg of the wall a few steps from the door)
