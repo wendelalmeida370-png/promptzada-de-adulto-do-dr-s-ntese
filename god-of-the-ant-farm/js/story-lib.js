@@ -286,7 +286,7 @@
       morte(f) {
         if (!f.b || !{ war: 1, arrow: 1, massacre: 1, execution: 1, coup: 1 }[f.cause]) return null;
         if (!alive(f.b)) return null; // a revenge needs someone to take it on
-        const killer = P(f.b), victim = P(f.a); if (!victim) return null;
+        const killer = P(f.b), victim = P(f.a); if (!victim || !killer || !G.Vg.grown(killer)) return null; // (no vengeance hunts one not grown: D-2140)
         const out = [];
         for (const pid of f.kn) { // only those who know who did it: they saw it, or the hand was famous
           const p = P(pid); if (!p || p.dead || pid === f.b || p.age < 5) continue;
@@ -313,7 +313,7 @@
     },
     valid: sd => alive(sd.cast.target),
     begin(s) {
-      const p = P(s.protag); s.phase = p.age < 16 ? 'crescer' : 'remoer'; s.data.peaceFrom = -1;
+      const p = P(s.protag); s.phase = !G.Vg.grown(p) ? 'crescer' : 'remoer'; s.data.peaceFrom = -1;
       s.data.war = warSince(peopleOf(p), peopleOf(P(s.cast.target)));
       const k = s.data.cause === 'execution' || s.data.cause === 'coup' ? 'vg-execucao' : !s.data.saw ? 'vg-noticia' : p.age < 12 ? 'vg-crianca' : 'vg-juramento';
       St.beat(s, k, null, s.place ? { x: s.place.x, y: s.place.y } : null);
@@ -325,8 +325,8 @@
       if (s.phase === 'tumulo') { if (!p || p.dead || S.day - s.data.doneDay > 2) St.finish(s, 'cumprida', 'agridoce', null, { bio: false }); return; }
       if (!p || p.dead || !t || t.dead) return;
       const q = pe(p); const fp = peopleOf(p), ft = peopleOf(t); s.data.ft = ft;
-      if (s.phase === 'crescer' && p.age >= 16) { s.phase = 'remoer'; St.beat(s, 'vg-cresceu'); }
-      if (s.phase === 'remoer' && p.age >= 16 && (q.agg > 0.42 || has(p, 'Corajoso'))) s.phase = 'preparar';
+      if (s.phase === 'crescer' && G.Vg.grown(p)) { s.phase = 'remoer'; St.beat(s, 'vg-cresceu'); }
+      if (s.phase === 'remoer' && G.Vg.grown(p) && (q.agg > 0.42 || has(p, 'Corajoso'))) s.phase = 'preparar';
       // the peoples at war again: the chance (a war that flares up again within days is the same war)
       if (atWar(fp, ft)) { const r = G.Fac.rel(fp, ft); if (r && s.data.war !== r.since) { s.data.war = r.since; s.data.peaceFrom = -1; if (!(G.S.day - (s.data.warBeat || -99) < 8)) { s.data.warBeat = G.S.day; St.beat(s, 'vg-guerra', { FP: facName(fp), FT: facName(ft) }); } } }
       else if (s.data.peaceFrom < 0 && fp !== ft) s.data.peaceFrom = S.day;
@@ -342,7 +342,7 @@
         }
       }
       // the killer in chains, among the protagonist's own people: one day they will stand before them
-      if (t.captive && facOf(t) === facOf(p) && !p.captive && (t.set === p.set || G.dist(t.x, t.y, p.x, p.y) < 24)) { if (!s.data.caught) { s.data.caught = 1; St.beat(s, 'vg-alvo-cativo', { city: setName(t.set) }, { x: t.x, y: t.y }); } if (p.age >= 16 && s.phase !== 'frente') { s.data.prevPhase = s.phase; s.phase = 'frente'; } }
+      if (t.captive && facOf(t) === facOf(p) && !p.captive && (t.set === p.set || G.dist(t.x, t.y, p.x, p.y) < 24)) { if (!s.data.caught) { s.data.caught = 1; St.beat(s, 'vg-alvo-cativo', { city: setName(t.set) }, { x: t.x, y: t.y }); } if (G.Vg.grown(p) && s.phase !== 'frente') { s.data.prevPhase = s.phase; s.phase = 'frente'; } }
       else if (s.phase === 'frente') s.phase = s.data.prevPhase || 'preparar';
       if (p.coup && G.Politics && G.Fac.get(p.coup) && G.Politics.ruler(G.Fac.get(p.coup)) === t && !s.data.plot) { s.data.plot = 1; St.beat(s, 'vg-conspira', null, { x: p.x, y: p.y, log: true, hot: 25, big: 1 }); }
       // years of peace soften a gentle heart, or turn it to prayer; old age too
@@ -384,7 +384,7 @@
     urge(s, v) {
       if (s.phase === 'tumulo') return free(v) && graveOf(s.cast.victim) ? 0.4 : 0;
       if (s.phase === 'frente') return free(v) && alive(s.cast.target) && (s.data.visits || 0) < 3 && G.S.day - (s.data.visitDay || -99) >= 1 ? 0.3 : 0;
-      return s.phase === 'preparar' && v.age >= 16 && alive(s.cast.target) && !fighting(v) ? 0.16 + pe(v).agg * 0.08 : 0;
+      return s.phase === 'preparar' && G.Vg.grown(v) && alive(s.cast.target) && !fighting(v) ? 0.16 + pe(v).agg * 0.08 : 0;
     },
     task(s, v, H) {
       if (s.phase === 'tumulo') { const g = graveOf(s.cast.victim); if (!g) return null; const f = G.Village.frontTile(g); return St.go(s, v, H, { x: f[0], y: f[1], sub: 'tumulo', dur: 9, act: 'pray', emo: 'sad', fx: g.x + 1, fy: g.y + 1, max: 200 }); }
@@ -425,7 +425,7 @@
     },
     obstacles(s, c) {
       const out = []; const t = P(s.cast.target); const p = P(s.protag);
-      if (p && p.age < 16) out.push(`${c.P} ainda é criança`);
+      if (p && !G.Vg.grown(p)) out.push(`${c.P} ainda não cresceu`);
       if (t && !t.dead && !t.captive && !atWar(peopleOf(p), peopleOf(t)) && peopleOf(p) !== peopleOf(t)) out.push(`${c.FP} e ${facName(peopleOf(t))} estão em paz`);
       if (t && (t.hero || (t.kills || 0) >= 4)) out.push(`${c.T} é um guerreiro temido — já derrubou ${t.kills || 'muitos'}`);
       if (t && t.reigned && G.Fac.get(t.reigned) && G.Fac.get(t.reigned).leader === t.id) out.push(`${c.T} governa, e anda cercad${c.oT} de guardas`);
@@ -438,7 +438,7 @@
       text: (s, c, why) => why === 'alvo' ? `${c.H}, ${c.DEADREL}, viu a mesma mão levar mais um dos seus. A promessa passou para ${c.oH === 'a' ? 'ela' : 'ele'}.` : `${c.P} morreu sem vingar ${c.V}. ${c.H}, ${c.DEADREL}, guardou a promessa.`,
     },
     // the one the heir avenges is now the one who carried the promise, if the target killed them
-    inherited(s, heir, dead, why) { if (why === 'alvo') { s.data.firstVictim = s.data.firstVictim || s.cast.victim; s.cast.victim = dead.id; } s.phase = heir.age < 16 ? 'crescer' : 'preparar'; s.data.trained = 0; s.data.visits = 0; s.data.town = setName(heir.set); },
+    inherited(s, heir, dead, why) { if (why === 'alvo') { s.data.firstVictim = s.data.firstVictim || s.cast.victim; s.cast.victim = dead.id; } s.phase = !G.Vg.grown(heir) ? 'crescer' : 'preparar'; s.data.trained = 0; s.data.visits = 0; s.data.town = setName(heir.set); },
     titles: {
       juramento: c => `O Juramento de ${c.P}`,
       sangue: c => (c.s.place && c.s.place.name && c.s.place.town ? `O Sangue de ${c.s.place.name}` : null),
@@ -553,7 +553,7 @@
       if (!p.captive && atWar(fp, ft)) { const r = G.Fac.rel(fp, ft); if (r && s.data.war !== r.since) { s.data.war = r.since; if (!(G.S.day - (s.data.warBeat || -99) < 8)) { s.data.warBeat = G.S.day; St.beat(s, 'rs-guerra', { FP: facName(fp), FT: facName(ft) }); } } }
       if (p.task && p.task.type === 'band' && G.War.bands) { const b = G.War.bands.get(p.task.band); if (b && b.set === c.set && s.data.band !== b.id) { s.data.band = b.id; if (!(G.S.day - (s.data.parteD || -99) < 6)) { s.data.parteD = G.S.day; St.beat(s, 'rs-parte', { FP: facName(fp) }); } } }
       // after a while of waiting, the brave decide to go and get them (only where a road leads there)
-      if (s.phase === 'saudade' && s.data.watched && S.clock - (s.data.watchT || S.clock) > G.DAY_LEN * 0.35 && !p.captive && p.age >= 16 && p.age <= 60 && (p.courage >= 0.42 || REL_W[s.data.rel] >= 0.9) && !has(p, 'Medroso')) {
+      if (s.phase === 'saudade' && s.data.watched && S.clock - (s.data.watchT || S.clock) > G.DAY_LEN * 0.35 && !p.captive && G.Vg.grown(p) && p.age <= 60 && (p.courage >= 0.42 || REL_W[s.data.rel] >= 0.9) && !has(p, 'Medroso')) {
         const to = S.settlements.get(c.set), from = homeOf(p);
         if (to && from && to.id !== from.id && W.townsLinked(from, to) && G.R() < 0.08) { s.phase = 'plano'; St.beat(s, 'rs-plano'); }
       }
@@ -614,7 +614,7 @@
       if (has(v, 'Medroso')) risk *= 1.3;
       const city = setName(c.set);
       if (guard && G.R() < risk) {
-        if (guard.role === 'guerreiro' && G.R() < 0.6) { St.beat(s, 'rs-pego', { GUARD: guard.name }, { x: v.x, y: v.y, log: true, big: 1, hot: 15 }); G.War.capture(v, guard); s.phase = 'plano'; return; }
+        if (guard.role === 'guerreiro' && G.Vg.grown(v) && G.R() < 0.6) { St.beat(s, 'rs-pego', { GUARD: guard.name }, { x: v.x, y: v.y, log: true, big: 1, hot: 15 }); G.War.capture(v, guard); s.phase = 'plano'; return; }
         St.beat(s, 'rs-fugiu', { GUARD: guard.name }, { x: v.x, y: v.y, big: 1 }); s.phase = 'plano';
         H.flee(v, guard.x, guard.y, 10, 'war'); return;
       }

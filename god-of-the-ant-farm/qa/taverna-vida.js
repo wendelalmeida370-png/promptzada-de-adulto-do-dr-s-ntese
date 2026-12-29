@@ -512,7 +512,7 @@ if (WANT('v9') || WANT('v10') || WANT('v11') || WANT('v12') || WANT('v13') || WA
     // (no feast at all for the baseline: the tavern's, and the town's afterglow of its last festival, set.feast)
     base(); liveTo(0.6); const b3 = fullest(); const s3 = S().settlements.get(b3.set); god1(() => { delete b3.festa; s3.feast = 0; }); M.viver(0.1);
     // (of the town, the ones whose wish is not at either end — the share of the nights moves in the middle)
-    const folk = [...S().villagers.values()].filter(v => v.set === s3.id && v.age >= 16 && !v.captive && !v.inside && T.wish(v, b3) > 0.05 && T.wish(v, b3) < 0.6);
+    const folk = [...S().villagers.values()].filter(v => v.set === s3.id && v.age >= 18 && !v.captive && !v.inside && T.wish(v, b3) > 0.05 && T.wish(v, b3) < 0.6);
     const w0 = folk.slice(0, 40).reduce((n, v) => n + T.wish(v, b3), 0);
     god1(() => { for (const v of folk.slice(0, Math.ceil(folk.length * 0.15))) v.sick = 60; }); M.viver(0.1); // (the context is read once a moment)
     const sickW = folk.slice(0, Math.ceil(folk.length * 0.15)).reduce((n, v) => n + T.wish(v, b3), 0); const w1 = folk.slice(0, 40).reduce((n, v) => n + (v.sick > 0 ? 0 : T.wish(v, b3)), 0);

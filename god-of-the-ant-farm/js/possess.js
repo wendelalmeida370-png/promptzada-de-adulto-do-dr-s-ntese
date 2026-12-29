@@ -176,7 +176,7 @@
   // a call: what the world asked of the body, kept for the player (the base of duties and their breaking, later)
   const CALL = {
     muster: 'Seu povo te chama às armas.', band: 'Seu povo te chama às armas.', army: 'O exército te espera.', defend: 'A vila está sendo atacada — pegue em armas!',
-    fire: 'Fogo! Todos correm para apagar.', flee: 'Gritam para você fugir!', panic: 'O pânico tomou as ruas.', riot: 'A multidão te chama para o motim.', riotguard: 'A guarda te chama.',
+    acasa: 'O guarda manda você voltar para casa.', fire: 'Fogo! Todos correm para apagar.', flee: 'Gritam para você fugir!', panic: 'O pânico tomou as ruas.', riot: 'A multidão te chama para o motim.', riotguard: 'A guarda te chama.',
     fest: 'Há festa na praça.', assembly: 'Chamam todos para a assembleia.', migrate: 'Seu povo vai partir em migração.', refugio: 'Chamam todos para o refúgio.', pray: 'Hora de rezar no templo.',
     dragao: 'Chamam todos para enfrentar o dragão!', sair: 'O mar vai voltar! Saia do fundo do mar!', hide: 'Mandam você se esconder.', saga: 'Uma história te chama.',
   };
@@ -430,7 +430,7 @@
     const S = G.S; const a = S && S.avatar;
     // (the guard of the body first — the dodge's window, the parry, the shield or the weapon across: G.Combate.shield, 20f —; what
     // it lets through is what the world deals, and what is noted)
-    if (a && v && a.id === v.id && S.villagers.has(v.id) && amt > 0) { if (G.Combate) { amt = G.Combate.shield(v, amt, cause, by); if (!(amt > 0)) return; } noteHit(v, a, amt, cause, by); }
+    if (a && v && a.id === v.id && S.villagers.has(v.id) && amt > 0 && (byGod || G.Vg.grown(v) || !G.Vg.deGente(cause, by))) { if (G.Combate) { amt = G.Combate.shield(v, amt, cause, by); if (!(amt > 0)) return; } noteHit(v, a, amt, cause, by); }
     return dmg0.call(this, v, amt, cause, byGod, by);
   };
   const BEASTLY = { beast: 1, wolf: 1, boar: 1 };

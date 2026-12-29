@@ -240,6 +240,24 @@
     // nobody is left floating: whoever is still aboard steps ashore
     for (const v of Nv.aboardOf(s)) Nv.unboard(v, W.nearestLand(s.x, s.y, 8));
   }
+  // who of those aboard fights: the grown (one not grown — the children of a colony, a young hand of a save from before the rule — is
+  // aboard, and never of the crew that fights: D-2140)
+  Nv.bracosOf = s => Nv.aboardOf(s).filter(G.Vg.grown);
+  // (a small boat with nobody grown in it — two young hands at their nets — is nobody's enemy: no warship goes after it)
+  Nv.deixa = s => { if (!Nv.small(s)) return false; const ab = Nv.aboardOf(s); return ab.length > 0 && !ab.some(G.Vg.grown); };
+  // a ship taken with someone not grown aboard is nobody's warship: out of every line, straight to its port, whoever sails it, and there
+  // all step ashore — the young free, guests of that town (D-2140)
+  Nv.aoPorto = function (s) { s.fleet = 0; s.grapple = 0; s.target = 0; s.prize = 0; s.post = null; s.army = 0; s.exp = 0; s.path = null; s.st = 'porto'; s.t = 0; };
+  // (the town of the port they are bound for takes them in: a free guest of it — G.War.acolhe —, and from there the town's day sends the
+  // child back to a parent within reach, or gives it to who raises it — G.Tutela)
+  Nv.recebe = function (vs, s, from) { const d = G.S.buildings.get(s.dock); const set = (d && G.S.settlements.get(d.set)) || G.Fac.capitalOf(s.fac); for (const v of vs) G.War.acolhe(v, set, from); return set; };
+  function runPorto(s, dt) {
+    const h = home(s);
+    if (!h || !h.moor) { Nv.clearCrew(s); s.st = 'idle'; s.t = 0; return; }
+    if ((!s.path || s.pi >= s.path.length) && G.dist(s.x, s.y, h.moor[0], h.moor[1]) > 1.2 && !sailTo(s, h.moor[0], h.moor[1])) { Nv.clearCrew(s, W.nearestLand(s.x, s.y, 60)); s.st = 'idle'; s.t = 0; return; } // (no water leads there: the nearest beach)
+    const at = moveShip(s, dt); for (const v of Nv.aboardOf(s)) { v.x = s.x; v.y = s.y; }
+    if (at) { Nv.arrived(s); Nv.clearCrew(s, h.quay); s.st = 'idle'; s.t = 0; }
+  }
   // the crew list starts over: whoever is still aboard steps ashore first (on the quay of the ship's port, or the nearest land)
   Nv.clearCrew = function (s, at) {
     const S = G.S; const h = home(s); const q = at || (h && h.quay) || null;
@@ -278,9 +296,12 @@
   // hand, was killed by an arrow on the way to the quay and stayed on the roster until the next look — the year's save kept a dead
   // hand on it, L-810)
   Nv.onGone = function (v) { for (const s of G.S.ships) if (s.crew && s.crew.includes(v.id)) s.crew = s.crew.filter(id => id !== v.id); };
+  // (no people's weapon sends to the bottom a hull with someone not grown in it: beaten, the ship strikes its colours before it goes down,
+  // and who beat it takes it as it is — D-2143. The storm, the reef, the fire and the god are of the world)
+  function rende(o, s) { if (!G.Fleets || Nv.aboardOf(o).every(v => G.Vg.grown(v))) return false; o.hp = Math.max(o.hp, o.maxHp * 0.3); o.flood = 0; G.Fleets.capture(s, o, true); return true; }
   Nv.sink = function (s, by, why) {
     const S = G.S; const f = G.Fac.get(s.fac);
-    if (s.sunk) return; s.sunk = true;
+    if (s.sunk || (by && !why && rende(s, by))) return; s.sunk = true;
     const nm = Nv.title(s); const ppl = Nv.aboardOf(s);
     const land = W.nearestLand(s.x, s.y, 26); const dl = land ? G.dist(land[0], land[1], s.x, s.y) : 99;
     let drowned = 0, swam = 0; const swimmers = [];
@@ -426,7 +447,7 @@
   // ------------------------------ threats & combat ------------------------------
   function enemiesNear(s, r) {
     const out = [];
-    for (const o of G.S.ships) if (o !== s && o.fac !== s.fac && G.Fac.atWar(s.fac, o.fac) && G.dist2(s.x, s.y, o.x, o.y) < r * r) out.push(o);
+    for (const o of G.S.ships) if (o !== s && o.fac !== s.fac && G.Fac.atWar(s.fac, o.fac) && G.dist2(s.x, s.y, o.x, o.y) < r * r && !Nv.deixa(o)) out.push(o);
     return out;
   }
   function threat(s, r) { for (const o of enemiesNear(s, r)) if (o.kind === 'guerra') return o; return null; }
@@ -508,9 +529,12 @@
     // the side with more fighting spirit takes the deck
     const win = G.R() < 0.55 + (G.Civ.t(s.fac, 'war') - G.Civ.t(o.fac, 'war')) * 0.4 + (s.civ === 'romano' ? 0.1 : 0) + (s.civ === 'nordico' ? 0.08 : 0);
     if (!win) { s.hp -= 18; o.hp -= 8; return false; }
-    for (const v of Nv.aboardOf(o)) { Nv.unboard(v, null, true); G.Village.kill(v, 'war', false); }
-    o.crew = []; o.fac = s.fac; o.civ = s.civ; o.dock = s.dock; o.st = 'idle'; o.path = null; o.target = 0; o.hp = Math.max(o.hp, o.maxHp * 0.3); o.burn = 0;
+    // (who is not grown — a young hand, the children of a family on the way — is nobody's to strike: they stay aboard, free, and the ship
+    // goes straight to its new port with some of the winners at the oars, D-2140)
+    const jovens = []; for (const v of Nv.aboardOf(o)) { if (!G.Vg.grown(v)) { jovens.push(v); continue; } Nv.unboard(v, null, true); G.Village.kill(v, 'war', false); }
+    o.crew = jovens.map(v => v.id); o.fac = s.fac; o.civ = s.civ; o.dock = s.dock; o.st = 'idle'; o.path = null; o.target = 0; o.hp = Math.max(o.hp, o.maxHp * 0.3); o.burn = 0;
     if (o.kind === 'transporte') o.kind = 'guerra';
+    if (jovens.length) { Nv.recebe(jovens, o, b.id); const ours = Nv.bracosOf(s); if (ours.length > 1) for (const v of ours.slice(0, Math.max(1, Math.floor(ours.length / 3)))) Nv.board(v, o); Nv.aoPorto(o); }
     a.st.prizes = (a.st.prizes || 0) + 1;
     log(`Abordagem! Com ${BOARD[s.civ]}, marinheiros de ${a.name} tomaram ${shipName(o)} de ${b.name}.`, 'naval', o.x, o.y);
     return true;
@@ -520,7 +544,7 @@
   function fleetCouncil() {
     const S = G.S;
     for (const f of G.Fac.all()) {
-      const war = Nv.shipsOf(f.id, 'guerra'); const enemies = G.Fac.enemiesOf(f.id);
+      const war = Nv.shipsOf(f.id, 'guerra').filter(s => s.st !== 'porto'); const enemies = G.Fac.enemiesOf(f.id);
       if (war.length < 2 || !enemies.length) { f.fleet = null; continue; }
       if (!f.fleet) {
         const cand = [...S.villagers.values()].filter(v => G.Fac.idOfV(v) === f.id && !v.captive && v.age >= 25 && v.age < 60).sort((a, b) => (b.kills || 0) + b.courage - (a.kills || 0) - a.courage)[0];
@@ -722,7 +746,7 @@
   function pickCrew(fac, from, n, warriors) {
     const S = G.S; const cands = [];
     for (const v of S.villagers.values()) {
-      if (v.captive || v.aboard || v.age < 16 || v.age >= 58 || v.hp < 55 || v.preg > 0 || v.held || v.air) continue;
+      if (v.captive || v.aboard || !G.Vg.grown(v) || v.age >= 58 || v.hp < 55 || v.preg > 0 || v.held || v.air) continue;
       if (G.Fac.idOfV(v) !== fac.id || v.id === fac.leader) continue;
       if (v.task && (v.task.type === 'band' || v.task.type === 'combat' || v.task.type === 'embark' || v.task.pri >= 4)) continue;
       // (nor whoever has the hands busy, D-094: a purchase for home went aboard a raid, L-461)
@@ -752,7 +776,7 @@
     const cap = f.civ === 'nordico' ? 12 : 9;
     const crew = pickCrew(f, from, Math.min(cap, Math.max(4, Math.round(G.Fac.pop(f.id) * (0.14 + pe.agg * 0.12)))), true);
     if (crew.length < 4) return null;
-    let defenders = 0; for (const v of S.villagers.values()) if (v.set === best.set.id && !v.captive && v.age >= 16 && v.age < 62) defenders++;
+    let defenders = 0; for (const v of S.villagers.values()) if (v.set === best.set.id && !v.captive && G.Vg.grown(v) && v.age < 62) defenders++;
     if (!opts.fury && crew.length < defenders * (0.5 - pe.agg * 0.2)) return null;
     const ship = spawn('transporte', f, best.dock, { st: 'embark', purpose: 'raid', enemy: enemy.id, target: best.set.id, land: best.l.land, water: best.l.water, goal: opts.goal || G.War.chooseGoal(f, enemy, best.set, crew.length), fury: !!opts.fury });
     if (!ship) return null;
@@ -789,13 +813,13 @@
     for (const m of G.shuffle(members.filter(v => v.g === 'f' && v.partner && v.age < 42))) {
       if (crew.length >= 10) break;
       const p = S.villagers.get(m.partner); if (!p || p.set !== set.id || p.aboard || p.id === fac.leader) continue;
-      const kids = town.filter(k => (k.mother === m.id || k.father === p.id) && k.age < 16 && k.age >= 2);
+      const kids = town.filter(k => (k.mother === m.id || k.father === p.id) && !G.Vg.grown(k) && k.age >= 2);
       if (!G.Vg.canSend(m) || !G.Vg.canSend(p) || !kids.every(k => G.Vg.canSend(k))) continue;
       if (town.some(k => (k.mother === m.id || k.father === p.id) && k.age < 2)) continue; // (nor a baby left behind: L-442)
       crew.push(m, p);
       for (const k of kids) if (crew.length < 12) crew.push(k);
     }
-    for (const v of members.filter(v => !v.partner && v.age >= 17 && v.age < 35 && v.id !== fac.leader)) { if (crew.length >= 10) break; if (!crew.includes(v) && G.Vg.canSend(v)) crew.push(v); }
+    for (const v of members.filter(v => !v.partner && G.Vg.grown(v) && v.age < 35 && v.id !== fac.leader)) { if (crew.length >= 10) break; if (!crew.includes(v) && G.Vg.canSend(v)) crew.push(v); }
     if (crew.length < 5) return false;
     const ship = spawn('transporte', fac, dock, { st: 'embark', purpose: 'colony', site: [best.x, best.y], land: best.l.land, water: best.l.water });
     if (!ship) return false;
@@ -835,6 +859,7 @@
       const s = G.S.ships.find(o => o.id === v.aboard); if (!s) return 'No mar';
       const x = (G.Expe && G.Expe.aboardText(v, s)) || (G.Fleets && G.Fleets.aboardText(v, s)); if (x) return x;
       const nm = Nv.title(s);
+      if (s.st === 'porto') { const d = G.S.buildings.get(s.dock), q = d && G.S.settlements.get(d.set); return `No mar, a caminho do porto${q ? ' de ' + q.name : ''}`; }
       if (s.kind === 'pesca') return ({ board: `No ${Nv.noun(s)}, esperando os companheiros`, out: 'Remando para o pesqueiro', fish: 'Puxando a rede', adrift: 'Arrastado pela tempestade, longe da costa', back: 'Voltando para o porto com o peixe', unload: 'Descendo para o cais' })[s.st] || `A bordo d${Nv.fem(s) ? 'a' : 'o'} ${nm.replace(/^(a|o) /, '')}`;
       if (s.kind === 'jangada') return 'Numa jangada, tentando voltar para casa';
       // (the crew of a merchant ship: where it is taking the cargo, where it comes from)
@@ -1028,7 +1053,7 @@
       // water in the hold: the crew bails, a ship without hands goes down
       if (s.hp < s.maxHp * 0.3 || s.flood > 0) { s.flood = G.clamp((s.flood || 0) + dt * ((s.hp < s.maxHp * 0.3 ? (1 - s.hp / (s.maxHp * 0.3)) * 6 : 0) - Math.min(3, (s._nAb || 0) * 0.4)), 0, 100); if (s.flood >= 100) { Nv.sink(s, null, 'flood'); continue; } }
       const run = Nv.RUN[s.kind] || RUN0[s.kind];
-      if (run) run(s, dt);
+      if (s.st === 'porto') runPorto(s, dt); else if (run) run(s, dt);
       if (!S.ships.includes(s)) continue;
       // people aboard ride with the ship
       if (s.kind === 'transporte') for (const v of Nv.aboardOf(s)) { v.x = s.x; v.y = s.y; }

@@ -220,6 +220,7 @@
     if (v.actT < 2.2) return;
     // two cups of the wells' wine: in the body as the tavern's wine is (G.Ebrio: two rounds — the drunk dance, the drunker fall), and the
     // morning will know it
+    if (!G.Vg.grown(v)) return H.end(v); // (the wine is not for one not grown, D-2140: of a save from before the rule)
     v.drinks = (v.drinks || 0) + 2; v.drinkDay = S.day;
     if (G.Ebrio) G.Ebrio.dose(v, 'vinho', 2 * ((G.Taverna && G.Taverna.DOSE && G.Taverna.DOSE.vinho) || 0.1));
     w.cups[v.id] = (w.cups[v.id] || 0) + 2; w.drank++;
@@ -244,7 +245,7 @@
       w.tick -= dt; if (w.tick > 0) continue; w.tick = 1;
       // a few at a time leave what they were doing (and nobody drinks a fifth time)
       for (const v of S.villagers.values()) {
-        if (v.set !== s.id || v.age < 14 || !free(v) || (v.drinks || 0) >= 6) continue;
+        if (v.set !== s.id || !G.Vg.grown(v) || !free(v) || (v.drinks || 0) >= 6) continue;
         if (v.task && (v.task.type === 'vinho' || v.task.type === 'ouro')) continue;
         if (G.R() > 0.07) continue;
         let well = null, bd = 1e9; for (const b of wells) { const d = G.dist2(v.x, v.y, b.x, b.y); if (d < bd) { bd = d; well = b; } }

@@ -1210,13 +1210,14 @@
   }
   function nearBush(a) { const S = G.S; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = a.x + dx, y = a.y + dy; if (!W.inb(x, y)) continue; const o = S.objAt[W.idx(x, y)]; const b = o && S.bushes.get(o); if (b && b.berries > 0) return b; } return null; }
 
-  // a tamed beast guards its city: it runs down hostile beasts and enemy soldiers near home
+  // a tamed beast guards its city: it runs down hostile beasts and enemy soldiers near home — a people's weapon as any other, and so never
+  // at one not grown (D-2140), whoever a save from before had it after
   function guardAI(a, dt) {
     const S = G.S; const sp = SP[a.kind];
     if (a.gt && a.state !== 'chase') a.gt = false;
     if (a.gt) {
       const tg = S.animals.get(a.target) || S.villagers.get(a.target);
-      if (!tg || tg.dead || tg.inside || tg.held || tg.air || G.dist(a.hx, a.hy, tg.x, tg.y) > 15) { a.state = 'idle'; a.target = 0; a.gt = false; a.t = 1; return true; }
+      if (!tg || tg.dead || tg.inside || tg.held || tg.air || (!tg.kind && !G.Vg.grown(tg)) || G.dist(a.hx, a.hy, tg.x, tg.y) > 15) { a.state = 'idle'; a.target = 0; a.gt = false; a.t = 1; return true; }
       if (touches(a, tg, 0.6 + sp.size * 0.3)) { bite(a, tg, dt); return true; }
       a.tx = tg.x; a.ty = tg.y; moveTo(a, dt, sp.run); return true;
     }
@@ -1233,7 +1234,7 @@
       const foes = G.Fac.enemiesOf(a.tamed);
       if (foes.length) {
         const ids = new Set(foes.map(o => o.id));
-        each(vgrid, a.hx, a.hy, 10, v => { if (v.inside || v.held || v.captive || v.age < 14 || v.aboard) return; if (!ids.has(G.Fac.idOfV(v))) return; const d = G.dist2(a.x, a.y, v.x, v.y); if (d < bd) { bd = d; best = v; } });
+        each(vgrid, a.hx, a.hy, 10, v => { if (v.inside || v.held || v.captive || !G.Vg.grown(v) || v.aboard) return; if (!ids.has(G.Fac.idOfV(v))) return; const d = G.dist2(a.x, a.y, v.x, v.y); if (d < bd) { bd = d; best = v; } });
       }
     }
     if (best) { a.target = best.id; a.state = 'chase'; a.gt = true; a.carc = false; a.onPerson = false; a.t = 10; return true; }

@@ -225,7 +225,7 @@
   function olhos(j, lado) {
     const S = S_(); const out = []; const o = S.villagers.get(j.quem[lado]); if (o) out.push(o);
     const op = A.get(j.op); const d = op && op.data; if (!d || !d.mesa) return out;
-    for (const id of Object.keys(d.mesa).map(Number).sort((a, b) => a - b)) { if (j.quem.includes(id)) continue; const m = d.mesa[id]; if (!m || String(m.g) !== j.g || m.zz || m.body) continue; const w = S.villagers.get(id); if (w && w.age >= 10) out.push(w); }
+    for (const id of Object.keys(d.mesa).map(Number).sort((a, b) => a - b)) { if (j.quem.includes(id)) continue; const m = d.mesa[id]; if (!m || String(m.g) !== j.g || m.zz || m.body) continue; const w = S.villagers.get(id); if (w && G.Vg.grown(w)) out.push(w); }
     return out;
   }
   function pego(j, i, w) {
@@ -250,7 +250,7 @@
     const grupos = new Map();
     for (const id of Object.keys(d.mesa).map(Number).sort((a, c) => a - c)) {
       const m = d.mesa[id]; if (!m || !m.g || m.body || m.corpo || m.zz || !(m.st === 2 || m.st === 5)) continue;
-      const v = S.villagers.get(id); if (!v || !v.task || v.task.type !== 'tavern' || v.task.op !== op.id || v.age < 14 || (v.carry && v.carry.n > EPS)) continue;
+      const v = S.villagers.get(id); if (!v || !v.task || v.task.type !== 'tavern' || v.task.op !== op.id || !G.Vg.grown(v) || (v.carry && v.carry.n > EPS)) continue;
       if (T().brawling && T().brawling(v)) continue; if (C.vivoDe(v)) continue;
       // (com tempo para a partida antes da hora de ir para casa: a partida inteira dos fregueses, em fração do dia)
       if (T().leaveOf && S.time > T().leaveOf(v, b) - C.RODADA_T * (C.RODADAS + 1) / G.DAY_LEN) continue;
@@ -355,7 +355,7 @@
   function quemJoga(v, s, oId) {
     const S = S_(); const op = A.get(s.op); const d = op && op.data; const me = d && d.mesa[v.id]; if (!me || !me.g) return [];
     const out = [];
-    for (const id of Object.keys(d.mesa).map(Number).sort((a, b) => a - b)) { if (id === v.id) continue; const m = d.mesa[id]; if (!m || String(m.g) !== String(me.g) || m.body || m.corpo || m.zz || m.st < 2 || m.st === 6 || m.st === 9) continue; const o = S.villagers.get(id); if (!o || o.age < 14 || C.vivoDe(o)) continue; if (oId && o.id !== oId) continue; out.push(o); }
+    for (const id of Object.keys(d.mesa).map(Number).sort((a, b) => a - b)) { if (id === v.id) continue; const m = d.mesa[id]; if (!m || String(m.g) !== String(me.g) || m.body || m.corpo || m.zz || m.st < 2 || m.st === 6 || m.st === 9) continue; const o = S.villagers.get(id); if (!o || !G.Vg.grown(o) || C.vivoDe(o)) continue; if (oId && o.id !== oId) continue; out.push(o); }
     // (quem mais gosta de jogar primeiro; e quem gosta do corpo)
     const quer = o => C.jogador(o) + afeto(o, v) * 0.002;
     return out.sort((a, b) => quer(b) - quer(a) || a.id - b.id);
@@ -368,6 +368,7 @@
   // corpo, que chama, D-934; e de onde vem cada um, em palavras — «o seu baralho», «um baralho da casa, emprestado», «o dele»)
   C.podeCorpo = function (v, oId) {
     const s = sentado(v); if (!s) return { ok: false, why: 'Sente-se a uma mesa da taverna.' };
+    if (!G.Vg.grown(v)) return { ok: false, why: T().menor(v, 'jogo') }; // (D-2140)
     const b = S_().buildings.get(s.b);
     const j = C.vivoDe(v); if (j) return { ok: true, jogo: j.id, b: s.b };
     // (chamado o fechamento, nenhuma partida começa: a que está na mesa é a última — D-963)

@@ -28,7 +28,7 @@
   function equip() {
     const S = G.S;
     const byFac = new Map();
-    for (const v of S.villagers.values()) { if (v.role !== 'guerreiro' || v.captive || v.age < 16) { if (v.arm || v.elite) { v.arm = null; v.elite = null; } continue; } const f = fid(v); if (!byFac.has(f)) byFac.set(f, []); byFac.get(f).push(v); }
+    for (const v of S.villagers.values()) { if (v.role !== 'guerreiro' || v.captive || !G.Vg.grown(v)) { if (v.arm || v.elite) { v.arm = null; v.elite = null; } continue; } const f = fid(v); if (!byFac.has(f)) byFac.set(f, []); byFac.get(f).push(v); }
     for (const [fId, ws] of byFac) {
       const f = G.Fac.get(fId); if (!f) continue;
       const arco = G.Civ.has(fId, 'arco');
@@ -682,7 +682,7 @@
       if (!G.Civ.t(f.id, 'sacrifice', 0) || f.sac || f.law === 'paz') continue;
       let temple = null; for (const b of S.buildings.values()) if ((b.type === 'temple' || b.type === 'maravilha') && b.built && G.Village.facOfSet(b.set) === f.id) { temple = b; if (b.type === 'maravilha') break; }
       if (!temple) continue;
-      const caps = [...S.villagers.values()].filter(v => v.captive && v.age >= 14 && fid(v) === f.id && (!v.task || (v.task.type !== 'escorted' && v.task.type !== 'escape' && v.task.type !== 'aboard')));
+      const caps = [...S.villagers.values()].filter(v => v.captive && G.Vg.grown(v) && fid(v) === f.id && (!v.task || (v.task.type !== 'escorted' && v.task.type !== 'escape' && v.task.type !== 'aboard')));
       if (!caps.length) continue;
       const pe = G.Politics.leaderPe(f);
       if (G.R() > 0.18 + pe.pie * 0.25 + (G.Fac.enemiesOf(f.id).length ? 0.1 : 0)) continue;

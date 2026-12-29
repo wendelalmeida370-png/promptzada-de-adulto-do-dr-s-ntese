@@ -908,7 +908,7 @@
   function sendRaid(cv, fid) {
     const S = G.S; const b = cv.bandits; if (!b || b.hunt) return;
     const m = cv.mouths[0]; const list = [];
-    for (const v of S.villagers.values()) { if (list.length >= 6) break; if (v.role !== 'guerreiro' || v.captive || v.ug || G.Fac.idOfV(v) !== fid || G.dist(v.x, v.y, m.x, m.y) > 40) continue; if (v.task && v.task.pri >= 2) continue; list.push(v); }
+    for (const v of S.villagers.values()) { if (list.length >= 6) break; if (v.role !== 'guerreiro' || !G.Vg.grown(v) || v.captive || v.ug || G.Fac.idOfV(v) !== fid || G.dist(v.x, v.y, m.x, m.y) > 40) continue; if (v.task && v.task.pri >= 2) continue; list.push(v); }
     if (list.length < 3) return;
     b.hunt = { fac: fid, ids: list.map(v => v.id), t: 0, day: S.day };
     for (const v of list) { const s = spotIn(cv, cv.halls.find(h => Math.hypot(h.x - (b.camp % N), h.y - ((b.camp / N) | 0)) < h.r + 2) || cv.halls[0]); C.give(v, 'raid', cv, s >= 0 ? s : b.camp, { pri: 3.1, stay: 40, force: 1 }); }
@@ -923,7 +923,7 @@
     const b = cv.bandits; if (!b || !b.hunt) { t.done = true; return; }
     b.hunt.t += dt / Math.max(1, b.hunt.ids.length);
     if (b.hunt.t < 6) return;
-    const S = G.S; const here = b.hunt.ids.map(id => S.villagers.get(id)).filter(o => o && o.ug === cv.id && o.task && o.task.st === 3);
+    const S = G.S; const here = b.hunt.ids.map(id => S.villagers.get(id)).filter(o => o && G.Vg.grown(o) && o.ug === cv.id && o.task && o.task.st === 3);
     const pow = here.reduce((a, o) => a + 1 + (o.kills || 0) * 0.05, 0), bp = b.n * 0.9 + 0.6;
     const win = G.R() < pow / (pow + bp);
     const fallen = []; for (const o of here) if (G.R() < (win ? 0.12 : 0.35)) fallen.push(o);
