@@ -19,6 +19,8 @@
 //     o ferro só de quem sabe o ferro; com o metal no armazém ou uma jazida conhecida em casa, nada; e as palavras de cada um
 //  f11 os casos ruins: o save no meio da escuma e da sangria; quem escuma morre no meio; o cais cai; a árvore queima no meio; a mão do
 //     deus tira o óleo da taverna acesa; o save de antes destas fontes abre, com a noite dele a acabar no que a acendeu
+//  f12 a ordem das compras (L-2423): com a despensa só abaixo do que se quer e a lamparina vazia, a primeira ida ao armazém é pela luz; sem
+//     nada que servir, é pela comida; com a luz da noite na prateleira, a despensa outra vez; de portas abertas, nunca pela luz
 //  e nenhum erro de módulo nem aviso no console, e o verificador limpo no que é destas fontes.
 //   [ONLY=f1,f2] node qa/fontes.js          [JOGO=PASTA: o mesmo num outro jogo, o de antes]
 'use strict';
@@ -217,5 +219,19 @@ if (on('f11')) {
         give(FF(r.f), 'oleo', 4); d.oleoT = undefined; d.oleoK = undefined; S().time = 0.76; live(T.QUEIMA * 1.3, () => clear(ref, 'oleo')); if (At.flush) At.flush(); const w = At.within(b).luz, dito = w ? w.why : 'nada'; say.push(`o armazém cheio de óleo e a prateleira vazia, no escuro: a lamparina ${w && w.oleo ? 'ACESA' : 'apagada'}, a conta da noite ${JSON.stringify(T.luz(b))}`); if (!T.luz(b) || (w && w.oleo)) bad.push('a lamparina desenhada acesa sem ter sido cheia: ' + dito); } else say.push('a taverna já fechou'); }
   }
   FIM('f11 os casos ruins', bad, say.join('; '));
+}
+if (on('f12')) {
+  open(); const bad = [], say = []; const f = fac('nordico'), set = cap(f), b = casa(set, 'taverna', G.Escala.n0('taverna')); let k = b && T.keeperOf(b); if (b && !k) { k = one(set); works(k, 'taverneiro', b); }
+  if (!b || !k) bad.push('nenhuma taverna'); else {
+    const ref = 'b:' + b.id, LZ = ['oleo', 'azeite', 'sebo', 'cera']; S().time = 0.3; if (E.coinage(f.id)) give(E.coinRef(k), 'moedas', 200);
+    // (the whole order of a morning: each trip arrived by the god's hand, the next one asked of the game)
+    const manha = shelf => { for (const g of Object.keys(D.list(ref))) clear(ref, g); for (const g of goods) { clear(FF(f), g); give(FF(f), g, 4); } give(FF(f), 'food', 60, 'trigo'); give(FF(f), 'wood', 60); for (const g in shelf) give(ref, g, shelf[g], g === 'food' ? 'trigo' : undefined);
+      const L = []; for (let i = 0; i < 8; i++) { if (k.carry) clear('v:' + k.id, k.carry.k); G.Vg.endTask(k); well(k); god(() => T.task(k, b, f, H)); const t = k.task; if (!t || t.type !== 'abastecer') break; L.push(t.k); god(() => D.move(FF(f), ref, t.k, t.n, { code: 'teste', part: true })); } G.Vg.endTask(k); return L; };
+    const curta = manha({ food: 4, wood: 2, mel: 0.2 }), nua = manha({ food: 0.5, wood: 2 }), acesa = manha({ food: 4, wood: 2, oleo: 0.3, sebo: 0.3, cera: 0.3 });
+    say.push(`a despensa curta e a lamparina vazia: ${curta.join(', ') || 'nada'}; sem nada que servir: ${nua.join(', ') || 'nada'}; com a luz na prateleira: ${acesa.join(', ') || 'nada'}`);
+    if (!LZ.includes(curta[0])) bad.push('a luz depois da despensa'); if (nua[0] !== 'food') bad.push('sem nada que servir, a comida não foi a primeira'); if (acesa[0] !== 'food') bad.push('com a luz na prateleira, a despensa não foi a primeira');
+    if (T.aberta(b)) bad.push('a taverna já aberta de manhã');
+  }
+  FIM('f12 a luz da noite antes da despensa (L-2423)', bad, say.join('; '));
 }
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);

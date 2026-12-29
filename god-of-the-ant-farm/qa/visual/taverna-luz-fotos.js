@@ -4,7 +4,9 @@
 //      pelo jogo daquela pasta, sem mão nenhuma nele, até à hora da foto (HOUR, 19.2: a taverna cheia, no escuro), e guardado; diz, de
 //      cada taverna, o que ela queimou nessas noites, pelo livro. DE=UM.json: a partir de um mundo já guardado. NOITE=asteca,nordico: em vez
 //      de parar na hora, guarda para cada povo a primeira noite em que uma taverna sua está aberta, com três pessoas dentro e uma luz
-//      acesa — ou aquelas que se dizem, nordico:azeite+vela, os nomes do G.Taverna.luz — (SAIDA-asteca.json, …), até DIAS dias
+//      acesa — ou aquelas que se dizem, nordico:azeite+vela, os nomes do G.Taverna.luz — (SAIDA-asteca.json, …), até DIAS dias.
+//      MANHA=1: o taverneiro desses povos tem a manhã inteira para as compras, pelo afazer do próprio jogo (T.task) — o que ele compra e o
+//      que a casa queima é o jogo que diz
 //   bash qa/navegador.sh node qa/visual/taverna-luz-fotos.js foto PASTA SAIDA.json [PASTA_DO_JOGO]    no navegador: o mundo guardado, parado
 //      (G.Modes.menu), o olho a três metros da luz da sala, na altura de quem está de pé; uma foto por povo (POVOS, asteca,nordico), em JPEG
 // env: Q (media), TAG (antes | depois), CASOS (a linha «CASOS …» de outra rodada: as mesmas tavernas, o mesmo olho), DIST (3)
@@ -19,7 +21,9 @@ if (MODO === 'vive') {
   const conta = b => { const f = G.Fac.ofSet(b.set); return `taverna #${b.id} ${b.style} em ${G.S.settlements.get(b.set).name}: queimou até aqui ${Object.entries(by[b.id] || {}).map(([k, v]) => `${v.toFixed(2)} ${k}`).join(', ') || 'nada'}; hoje ${JSON.stringify(Tv.luz(b))}; no armazém ${['azeite', 'oleo', 'cera', 'sebo', 'copal', 'incenso'].filter(k => f.stock[k] > 0).map(k => `${k} ${f.stock[k].toFixed(1)}`).join(', ') || 'nada que arda'}; ${[...G.S.villagers.values()].filter(v => v.inside === b.id).length} pessoas dentro`; };
   const fim = () => { const e = M.erros(); console.log(`dia ${G.S.day}, hora ${(G.S.time * 24).toFixed(2)}${M.limpo() ? '' : ' ERROS ' + JSON.stringify(e.mod) + e.console.slice(0, 2).join(' | ')}`); process.exit(M.limpo() ? 0 : 1); };
   if (process.env.NOITE) { const QUAL = Object.fromEntries(process.env.NOITE.split(',').map(q => [q.split(':')[0], (q.split(':')[1] || '').split('+').filter(Boolean)])); const falta = new Set(Object.keys(QUAL));
-    while (falta.size && G.S.day < T1) { M.viver(0.1); if (!(G.S.time >= H && G.S.time < H + 0.05)) continue;
+    const H2 = G.Vg.H; const manha = () => { if (!process.env.MANHA || !(G.S.time > 0.26 && G.S.time < 0.54)) return; for (const b of tav()) { const v = falta.has(b.style) && !Tv.aberta(b) ? Tv.keeperOf(b) : null; if (!v || v.jail || v.held || v.aboard || (v.task && ['abastecer', 'carga', 'deliver'].includes(v.task.type))) continue;
+      G.inSim++; try { G.Vg.endTask(v); v.sleeping = false; v.energy = 100; v.hunger = 0; if (G.dist(v.x, v.y, b.x, b.y) > 24) { v.inside = 0; v.x = b.x + b.w / 2; v.y = b.y + b.h + 0.5; v.path = null; } if (v.carry) G.Vg.setTask(v, { type: 'deliver', pri: 1 }); else Tv.task(v, b, G.Fac.ofSet(b.set), H2); } finally { G.inSim--; } } };
+    while (falta.size && G.S.day < T1) { M.viver(0.1); manha(); if (!(G.S.time >= H && G.S.time < H + 0.05)) continue;
       for (const b of tav()) if (falta.has(b.style) && Tv.aberta(b) && [...G.S.villagers.values()].filter(v => v.inside === b.id).length >= 3) { const L = Tv.luz(b) || {}, q = QUAL[b.style]; if (q.length ? !q.every(k => +L[k] > 0) : !Object.keys(L).some(k => k !== 'lenha' && +L[k] > 0)) continue; falta.delete(b.style); fs.writeFileSync(process.argv[3].replace(/\.json$/, `-${b.style}.json`), G.Save.serialize()); console.log(`${b.style}: dia ${G.S.day}, hora ${(G.S.time * 24).toFixed(2)}: ${conta(b)}`); } }
     for (const c of falta) console.log(`${c}: nenhuma noite de taverna acesa em ${D0} dias`); fim(); }
   let n = 0; while (n++ < 20000 && !(G.S.day >= T1 && G.S.time >= H && G.S.time < H + 0.02)) M.viver(0.1);

@@ -926,7 +926,7 @@
     const food = D.get(ref, 'food'); const want = 6 + (brews ? 4 : 0) + (b.festa && b.festa.dia >= S_().day && b.festa.fase < 9 ? 6 : 0); // (and for a feast: more, D-820)
     // (with the vat's beer to brew and too little grain on the shelf, the food bought is grain — what the store has of it, 20h)
     const grain = brews && OR() && OR().amount(ref, 'food', OR().CEREAL) < 4 && OR().free('f:' + f.id, 'food', OR().CEREAL) >= 1 ? OR().CEREAL : null;
-    if (food < want - 1 && (f.stock.food || 0) >= 16 && !(TC() && TC().fome(b))) cands.push({ k: 'food', n: want - food, of: grain }); // (none in the people's hunger, D-817)
+    if (food < want - 1 && (f.stock.food || 0) >= 16 && !(TC() && TC().fome(b))) cands.push({ k: 'food', n: want - food, of: grain, ja: food < 3 ? 2 : 0 }); // (none in the people's hunger, D-817)
     if (bw === 'pulque' && D.get(ref, 'aguamiel') < 4 && D.free('f:' + f.id, 'aguamiel') >= 1) cands.push({ k: 'aguamiel', n: 4 - D.get(ref, 'aguamiel') });
     for (const k of [d.k, d.alt]) if (k && !BREW[k] && D.get(ref, k) < T.DOSE[k] * 4 && D.free('f:' + f.id, k) >= 1) { cands.push({ k, n: 2 }); break; }
     // (and what the night burns, D-811: the wood of the fire — and of the torch of ocote, where that is the light —, and what its people puts in
@@ -934,10 +934,13 @@
     // before the doors open, never leaving the counter in the evening for it)
     if (!T.aberta(b)) {
       const Q = G.Atmos.queima(b); const lenha = T.LENHA_N + Q.ocote;
-      if (D.get(ref, 'wood') < lenha && D.free('f:' + f.id, 'wood') >= 4) cands.push({ k: 'wood', n: lenha + 1 - D.get(ref, 'wood') });
+      if (D.get(ref, 'wood') < lenha && D.free('f:' + f.id, 'wood') >= 4) cands.push({ k: 'wood', n: lenha + 1 - D.get(ref, 'wood'), ja: D.get(ref, 'wood') < 1 ? 1 : 0 });
       // (the best of the custom that there is, on the shelf or in the store: the tallow bought for the candle does not stand for the oil of the lamp)
-      for (const [L, min] of [[Q.velas, VELA() * 2], [Q.oleos, T.OLEO * 2], [Q.resinas, T.RESINA * 2]]) { const k = L.find(q => D.get(ref, q) >= min || D.free('f:' + f.id, q) >= 1); if (k && D.get(ref, k) < min && !cands.some(c => c.k === k)) cands.push({ k, n: 1 }); }
+      for (const [L, min] of [[Q.velas, VELA() * 2], [Q.oleos, T.OLEO * 2], [Q.resinas, T.RESINA * 2]]) { const k = L.find(q => D.get(ref, q) >= min || D.free('f:' + f.id, q) >= 1); if (k && D.get(ref, k) < min && !cands.some(c => c.k === k)) cands.push({ k, n: 1, ja: D.get(ref, k) < min / 2 - EPS ? 1 : 0 }); }
     }
+    // (ja: what tonight cannot do without — nothing to serve, no fire, no light — before what the larder is merely short of: one good a trip,
+    // few trips a morning, and the light stood last of the list, behind a larder that is short every day, L-2423)
+    cands.sort((p, q) => (q.ja || 0) - (p.ja || 0));
     // (and the stuff of the deck the house lacks — the pottery's clay of the Greek's, the apiary's wax of the Roman's: G.JogosCasa, the J front, D-931)
     if (!T.aberta(b) && G.JogosCasa) for (const c of G.JogosCasa.falta(b, f)) if (!cands.some(x => x.k === c.k)) cands.push(c);
     // (T3, D-845: the house's cook buys and cooks the food, its brewer the grain or the honey of the vat — what the keeper still buys)
