@@ -158,8 +158,9 @@ class Boca:
 
 # the line of the mouth at rest: its height (y) over its middle, from the middle (0) to the corner (1). The sculptor's corners stood two to four millimetres high, one more than the other: a smirk, that no light took off. At rest the two
 # corners are level with the middle, or a hair under it, and nothing pulls to one side: only a gesture does (cena.js). The wave between them is half a millimetre and no more (at a whole one the same level corners read as a mouth that
-# falls), it dips just before its end, and the end itself comes up again by the thickness of a hair: a mouth that is straight and content
-PAZ = dict(pai=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.22, .12, .30, .10, -.36, -.56, -.68), cova=1.15), filha=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.34, .10, .44, .26, -.34, -.60, -.74), cova=1.05))
+# falls), it dips just before its end, and the end itself comes up again by the thickness of a hair: a mouth that is straight and content. `cova`: the depth of the dimple at each corner, `cima`: how much it stands over it (hers is shallow and
+# high: a fire shines from below, the lower half of a pit is then its dark one, and under a deep dimple a level corner looks turned down)
+PAZ = dict(pai=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.22, .12, .30, .10, -.36, -.56, -.68), cova=1.15), filha=dict(x=(0, .2, .4, .6, .8, .92, 1), y=(-.20, .04, .18, .12, -.18, -.42, -.72), cova=.6, cima=1.))
 
 
 def fora_do_canto(R, c):
@@ -173,7 +174,7 @@ def paz(R):
     from scipy.ndimage import gaussian_filter1d
     X, e, B, k = R.X, R.C.e, Boca(R), PAZ[R.quem]; sp = CubicSpline(k['x'], k['y'], bc_type=((1, 0.), (2, 0.))); x = np.linspace(-70, 70, 701); u = (x - B.c) / B.hw; a = np.abs(u); y = (B.l(B.c) + e * sp(np.minimum(a, 1)) - B.l(x)) * sst(2., 1., a); L0 = gaussian_filter1d(y, 2.2 * e / .2); L = np.interp(X[:, 0], x, L0)
     D = np.stack([0 * L, L * np.where(B.v > 0, sst(17 * e, 2, B.v), sst(20 * e, 2, -B.v)) * B.frente, 0 * L], 1)
-    for sg in (1, -1): c = B.canto[sg]; q = X[:, :2] - c[:2] - [sg * 1.4 * e, 0]; d = (q[:, 0] / (3.8 * e)) ** 2 + (q[:, 1] / (3.3 * e)) ** 2; D -= np.outer(k['cova'] * e * np.exp(-d) * B.frente, fora_do_canto(R, c)); D[:, 0] -= sg * .5 * e * np.exp(-d / 2.5) * B.frente
+    for sg in (1, -1): c = B.canto[sg]; q = X[:, :2] - c[:2] - [sg * 1.4 * e, k.get('cima', 0) * e]; d = (q[:, 0] / (3.8 * e)) ** 2 + (q[:, 1] / (3.3 * e)) ** 2; D -= np.outer(k['cova'] * e * np.exp(-d) * B.frente, fora_do_canto(R, c)); D[:, 0] -= sg * .5 * e * np.exp(-d / 2.5) * B.frente
     return X + D
 
 
