@@ -113,9 +113,10 @@ def menores(A):
     return N
 
 
-def figura(N):
-    """A picture for the pack, with the smaller versions given: each row as what it differs from the one above it (strands run down: half the bytes)."""
-    N = [np.round(np.clip(a, 0, 1) * 255).astype(np.uint8) for a in N]; dif = lambda a: np.concatenate([a[:1], a[1:] - a[:-1]]); return dict(largo=N[0].shape[1], alto=N[0].shape[0], niveis=[dict(w=a.shape[1], h=a.shape[0], z=z64(dif(a))) for a in N])
+def figura(N, passos=(31, 31, 63, 31)):
+    """A picture for the pack, with the smaller versions given: one channel after the other, each row as what it differs from the one above it (strands run down); and no more steps than strands need
+    (a depth, a number, a cover have thirty-two, a lean sixty-four: half the bytes, and nobody sees it)."""
+    m = np.array(passos, float); N = [np.round(np.round(np.clip(a, 0, 1) * m) / m * 255).astype(np.uint8) for a in N]; dif = lambda a: np.concatenate([a[:1], a[1:] - a[:-1]]).transpose(2, 0, 1); return dict(largo=N[0].shape[1], alto=N[0].shape[0], niveis=[dict(w=a.shape[1], h=a.shape[0], z=z64(dif(a))) for a in N])
 
 
 def album(pasta): grava(os.path.join(pasta, 'fios-album.js'), 'window.__GP.pacote("fios:album", %s);\n' % json.dumps(figura(menores(desenha_celas()))))
@@ -383,7 +384,7 @@ def dela(Cp, H, k, seed=8):
     for sg in (1, -1):
         M = Cp.pl[sg]; X0 = 0 if sg > 0 else LADO; Pl = M.lisas[lv['liso']]
         def rede(S, T, sobre):
-            S, T = np.meshgrid(np.asarray(S, float), T, indexing='ij'); i, j = M.lugar(S, T); no_ar = sobre * sst(.10, -.01, S); P = le(Pl, i, j); N = nrm(le(M.N0, i, j)); u = le(M.u, i, j); P = P + N * (.06 + no_ar + (0, .8, 1.6)[k] * sst(1, 6, u))[..., None]; return S, T, P + (assenta(Cp.couro, P, N, (.10, .22, .60)[k]) - P) * sst(2.5, .6, u)[..., None], N, nrm(le(M.T0, i, j))  # (over the ear the sheet is already out of it)
+            S, T = np.meshgrid(np.asarray(S, float), T, indexing='ij'); i, j = M.lugar(S, T); no_ar = sobre * sst(.10, -.01, S); P = le(Pl, i, j); N = nrm(le(M.N0, i, j)); u = le(M.u, i, j); P = P + N * (.06 + no_ar + (.45, 1.0, 1.8)[k] * sst(1, 6, u))[..., None]; return S, T, P + (assenta(Cp.couro, P, N, (.10, .22, .60)[k]) - P) * sst(2.5, .6, u)[..., None], N, nrm(le(M.T0, i, j))  # (over the ear the sheet is already out of it)
         T = np.interp(np.linspace(0, 1, lv['T']), [0, .06, .12, 1], [0, .022, .075, 1]); S, T, P, N, Tg = rede(lv['S'], T, .22); A.manto(P[::sg], N[::sg], Tg[::sg], (X0 + M.px(S))[::sg], T * MANTO_A, branco=H['branco'], al=T, num=.5)
         if lv['beira']: T = np.interp(np.linspace(0, 1, lv['bT']), [0, .5, 1], [0, .42, 1]); S, T, P, N, Tg = rede(lv['beira'], T, .30); A.leve.manto((P + N * .10)[::sg], N[::sg], Tg[::sg], (X0 + M.px(S))[::sg], T * MANTO_A, branco=H['branco'], al=T, num=.5, o=0)
         abre = lambda S, t: le(M.relevo[..., 3], np.asarray(t) * M.h - .5, np.interp(S, M.Sx, np.arange(M.w))); nc = len(M.sub) - 1; larga = np.maximum(M.sub[1:, int(.33 * M.h)] - M.sub[:-1, int(.33 * M.h)], .1); peso = larga * (np.arange(nc) > 1); peso = peso / peso.sum()
@@ -433,7 +434,7 @@ def madeixa(A, Cp, H, k):
     r = np.random.default_rng(31); M = Cp.pl[1]; q = (6, 3, 1)[k]; L = (1, 1.5, 3)[k]; u = np.linspace(0, 1, (15, 8, 5)[k]); p0, n0 = M.ponto(np.array([.030]), np.array([.285]), [-.4]); p0, n0 = p0[0], n0[0]; d = nrm(np.array([-.02, -1., -.16])); b = nrm(np.cross(d, n0)); n = np.cross(b, d)
     for j in range(q):
         w = (j - (q - 1) / 2) / max(q - 1, 1) * 2; C = 61 * (1, .86, .93, .72, 1.05, .62)[j]; f = 2 * np.pi * .92 * u ** .9 + .35 + .18 * w; R = 3.6 * np.interp(u, [0, .18, .7, 1], [.0, .75, 1, 1.15]); P = p0 + d * (C * u)[:, None] + b * (R * np.sin(f) - R[0] * math.sin(.35) + 4.6 * w * u ** 2.2 + r.normal(0, .5) * u)[:, None] + n * (1.4 * np.minimum(u * 6, 1) + 1.6 * u + 1.7 * (1 - np.cos(f)) * u ** .5 + r.uniform(-.6, .9) * u)[:, None]; P = Cp.g.fora(P, np.where(u < .05, -1.5, .7)); N = nrm(n + b * (np.cos(f) * .35)[:, None])
-        A.leve.fita(P, N, (3.4 if j % 2 else 2.6) * L * np.interp(u, [0, .2, .75, 1], [.9, 1, .95, .7]), 'solta', j, col=1, arco=0, v=(.02, 1.), num=r.random(), branco=H['branco'], fundo=.95, gira=r.normal(0, .25), ao_longo=(.15, 1), o=5)
+        A.leve.fita(P, N, (3.4 if j % 2 else 2.6) * L * np.interp(u, [0, .2, .75, 1], [.9, 1, .95, .7]), 'solta', j, col=1, arco=0, v=(.02, 1.), num=r.random(), branco=H['branco'], fundo=np.interp(u, [0, .06, .22], [.38, .50, .95]), gira=r.normal(0, .25), ao_longo=(.15, 1), o=5)
     if k > 1: return
     for i, (x, y, z, C, w) in enumerate(((31, -36, -78, 24, -.5), (17, -41, -85, 18, .3), (-24, -39, -82, 26, .4), (-38, -33, -72, 17, -.3), (5, -43, -88, 15, .1))[:(5, 2)[k]]):
         p, n = Cp.pousa(np.array([[x, y, z]], float) * Cp.e, 8); p, n = p[0], n[0]; d = nrm(np.array([w * .5, -1., .1]) - n * (np.array([w * .5, -1., .1]) @ n)); b = np.cross(d, n); u = np.linspace(0, 1, 7); P = p + d * (C * u)[:, None] + b * (2.2 * w * np.sin(3.4 * u) * 2)[:, None] + n * (.2 + 2.4 * np.sin(2.2 * u))[:, None]; P = Cp.g.fora(P, .3); A.leve.fita(P, np.tile(n, (7, 1)), r.uniform(2.6, 4) * L, 'curta_solta', i, col=1, arco=0, v=(0, 1), num=r.random(), branco=H['branco'], fundo=.9, ao_longo=(.3, .8), o=5)
@@ -738,7 +739,7 @@ def faz(pasta, malhas, quem=('pai', 'filha'), conta=print):
         for k in range(3):
             B = H['faz'](Cp, H, k); M = B.junta() if B.p else None; cab.append(malha64(M) if M else None); F = junta(B.leve.junta() if B.leve.p else None, rosto(Cp, H, S, lin, bar, k)); ros.append(malha64(F) if F else None); conta('%s, nível %d: %d triângulos no cabelo, %d no rosto, %d nas raízes' % (q, k, len(M['i']) if M else 0, len(F['i']) if F else 0, len(tri[k])))
         d = dict(cabelo=cab, rosto=ros, manto=figura(menores(A)), raiz=dict(img=png(np.round(np.clip(img, 0, 1) * 255).astype(np.uint8)), i=[b64(k.astype('<u4')) for k in tri]), cor={k: H[k] for k in ('raiz', 'ponta', 'alvo', 'branco')})
-        if R is not None: d['relevo'] = figura([R])
+        if R is not None: d['relevo'] = figura([R], (255,) * 4)
         M = bracos(Cp, H, malhas, q)
         if M: d['braco'] = malha64(M); conta('%s: %d triângulos de pelo nos braços' % (q, len(M['i'])))
         grava(os.path.join(pasta, 'fios-%s.js' % q), 'window.__GP.pacote("fios:%s", %s);\n' % (q, json.dumps(d))); conta('%s: %.0f s, %d kB' % (q, time.time() - t, os.path.getsize(os.path.join(pasta, 'fios-%s.js' % q)) // 1024))

@@ -8,8 +8,8 @@
 //   a sombra      a segunda sombra lida como espessura: a luz morre aos poucos dentro do cabelo, primeiro o azul e por último o vermelho
 (function () {
   const GP = window.__GP, cor = a => ({ value: { x: a[0], y: a[1], z: a[2] } });
-  // (a picture of strands: its smaller versions come made — what the card would make thins the strands —, each row as what it differs from the one above)
-  const abre = async (s, w, h) => { const a = new Uint8Array(await new Response(new Blob([GP.abre(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), l = w * 4; for (let i = l; i < l * h; i++) a[i] += a[i - l]; return a; };
+  // (a picture of strands: its smaller versions come made — what the card would make thins the strands —, one channel after the other, each row as what it differs from the one above)
+  const abre = async (s, w, h) => { const q = new Uint8Array(await new Response(new Blob([GP.abre(s)]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()), n = w * h, a = new Uint8Array(n * 4); for (let k = 0; k < 4; k++) for (let i = 0, j = k, c = n * k; i < n; i++, j += 4, c++) a[j] = i < w ? q[c] : q[c] + a[j - w * 4]; return a; };
   function quadro(c, d) {
     const X = c.THREE, t = new X.DataTexture(null, d.largo, d.alto, X.RGBAFormat, X.UnsignedByteType), um = d.niveis.length < 2; t.generateMipmaps = um; t.minFilter = X.LinearMipmapLinearFilter; t.magFilter = X.LinearFilter; t.wrapS = t.wrapT = X.ClampToEdgeWrapping; t.anisotropy = 8; t.colorSpace = X.NoColorSpace; t.flipY = false; GP.usa.push(t);
     GP.espera.push(Promise.all(d.niveis.map(async n => ({ data: await abre(n.z, n.w, n.h), width: n.w, height: n.h }))).then(M => { if (!um) t.mipmaps = M; t.image = { data: M[0].data, width: d.largo, height: d.alto }; t.needsUpdate = true; })); return t;
@@ -113,8 +113,8 @@ else fiTg = normalize( fiTg + b * k * ( vFG.y - 0.5 ) * 4.0 ); }
       ...GP.acesaCom('directLight.color *= fiManda( gxWP, gxNW, directLight.direction );'),
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'fiLuzes( directLight.direction, geometryViewDir, geometryNormal, directLight.color, reflectedLight.directDiffuse, reflectedLight.directSpecular );'],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', ''],
-      // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands)
-      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( 0.013 * fiG( 0.24, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
+      // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands — under an open sky, blue and from above, brighter than between walls)
+      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; float ce = mix( 0.012, 0.026, smoothstep( 0.75, 1.15, ir.b / max( ir.r, 1e-4 ) ) ); reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( ce * fiG( 0.24, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
     ];
   }
   function material(c, U, fino) {
