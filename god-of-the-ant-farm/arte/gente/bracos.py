@@ -319,7 +319,10 @@ def acomoda(G, C, X, T, solto, voltas, soltos=()):
         for i in range(4 if f == 0 else 1, 14): preso[M['polegar' if f == 0 else 'dedo', *(() if f == 0 else (f,)), i]] = True
         preso[M['ponta', f]] = True
     preso[list(soltos)] = False
-    vivo = np.ones(G.n, bool); vivo[G.mortos] = False; W = liso(G); X = X.copy(); d = C.d(X); i = np.flatnonzero(vivo & np.where(preso, (d > -1.2) & (d < 12), np.abs(d) < 30)); X[i] = C.pousa(X[i], 8)[0]; m = vivo & (solto > 0)
+    vivo = np.ones(G.n, bool); vivo[G.mortos] = False; W = liso(G); X = X.copy(); d = C.d(X)
+    # (a point of a ring that stands just under its own skin — the root of the little finger, that the bones draw too thin — goes out the way it looks: left there, it took for hidden all the triangles round it, in full sight)
+    N = ml.normais(X, T); k = np.flatnonzero(vivo & preso & (d < -.7)); r = C.raio(X[k], N[k], 6.); P = X[k] + N[k] * r[:, None]; o = (r > 0) & (r < 5.5); o[o] = (C.pousa(P[o], 2)[1] * N[k][o]).sum(1) > .8; X[k[o]] = P[o]; d[k[o]] = 0
+    i = np.flatnonzero(vivo & np.where(preso, (d > -1.2) & (d < 12), np.abs(d) < 30)); X[i] = C.pousa(X[i], 8)[0]; m = vivo & (solto > 0)
     for it in range(voltas): N = ml.normais(X, T); D = (W @ X - X) * solto[:, None]; D -= N * (D * N).sum(1, keepdims=True); X[m] += D[m]; X[m] = C.pousa(X[m], 3)[0]
     # (a knot left in the deep crease of a closed thumb: its points go toward their neighbours until every triangle looks out)
     X[G.mortos] = X[M['mao', 4][0]]; A = G.viz(); onde = np.flatnonzero(m[T].any(1))
@@ -528,7 +531,8 @@ def assa(G, C, X, N, tan, T, dono, U, esc, r, junto=None, conta=print):
     """One arm's pictures, straight from the field (in the left arm's frame, where the field lives): a dict of r × r pictures, and where they are of this arm. junto: the skins and the things that stand by it (V, F), for the sky."""
     from scipy.ndimage import gaussian_filter as gau, map_coordinates
     from scipy.spatial import cKDTree
-    k, tr, w = ml.tinta(U, T, r); f = dono[T[tr]]; fc = T[tr]; de = lambda v: (v[f] * (w if v.ndim == 1 else w[..., None])).sum(1); p, nn = de(X), nrm(de(N)); fundo = esc[f].any(1); q, g, ok = C.prumo(p, nn, 1.); m = np.flatnonzero(~ok & ~fundo)
+    # (a triangle with a buried corner is hidden only where there is no skin beside it: the rest of it is seen, and wants its relief and its sky)
+    k, tr, w = ml.tinta(U, T, r); f = dono[T[tr]]; fc = T[tr]; de = lambda v: (v[f] * (w if v.ndim == 1 else w[..., None])).sum(1); p, nn = de(X), nrm(de(N)); q, g, ok = C.prumo(p, nn, 1.); fundo = esc[f].any(1) & ~(ok & ((g * nn).sum(1) > .3)); m = np.flatnonzero(~ok & ~fundo)
     # (in the crook of the elbow and in the creases of a closed hand the flat triangles bridge a fold: there the way to the skin may be long; and where it finds nothing, the nearest skin)
     if len(m): a, b, o = C.prumo(p[m], nn[m], 6.); o &= (b * nn[m]).sum(1) > .1; q[m[o]], g[m[o]], ok[m[o]] = a[o], b[o], True; m = np.flatnonzero(~ok & ~fundo)
     if len(m): a, b = C.pousa(p[m], 5, .16); o = (np.linalg.norm(a - p[m], axis=1) < 1.2) & ((b * nn[m]).sum(1) > 0); q[m[o]], g[m[o]], ok[m[o]] = a[o], nrm(b[o]), True
