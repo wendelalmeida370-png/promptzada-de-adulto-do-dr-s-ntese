@@ -140,7 +140,7 @@ vGi = pnA0; vNormal = normalize( normalMatrix * vec3( pnG * objectNormal.xz, obj
   GP.parte('pano', {
     ordem: 30,
     faz(c) {
-      const d = c.pac('pano:' + c.quem); if (!d) return null; const X = c.THREE, g = malha(c, d, c.nivel), p = g.attributes.position.array, o = new X.Mesh(g, material(c, d)); o.name = 'pano'; if (!c.nivel) o.userData.dobro = malha(c, d, 2);   // (dobro: the light double that throws its shade, pele-malha.js)
+      const d = c.pac('pano:' + c.quem); if (!d) return null; const X = c.THREE, g = malha(c, d, c.nivel), p = g.attributes.position.array, o = new X.Mesh(g, material(c, d)); o.name = 'pano'; if (c.nivel !== 2) o.userData.dobro = malha(c, d, 2);   // (dobro: the light double that throws its shade, pele-malha.js)
       if (!c.nivel) for (const m of c.grupo.children) if (/^(pele|bracos)$/.test(m.name)) m.geometry.setAttribute('gpLa', new X.BufferAttribute(encosto(m, p, g.index.array), 1));
       const { pnSop, pnOmb, pnCin } = o.material.userData.U, G = { pnSop, pnOmb, pnCin };   // (its two shades turn and breathe with it)
       // (the shade it throws is thrown from seven millimetres inside: the light mesh is a little proud of the fine cloth here and there, and scratched itself with small dark triangles. Not the hem: what is turned in looks inwards,

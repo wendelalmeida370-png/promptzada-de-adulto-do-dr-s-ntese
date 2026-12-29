@@ -56,6 +56,11 @@ void mzBase( vec3 d, vec3 a, float r, float h, out vec3 e, out vec3 f1, out vec3
 		else if ( mzQ > 14.5 ) { vec3 l = normalize( cross( a, d ) ); transformed += ( l * mzR.x * mzR.z * mv ) / s; vMe = vec4( l, mzE.w ); vMd = d; }
 		vMr = mzR;
 	}
+	#ifdef MZ_SOMBRA
+	#ifdef MZ_CABECA
+	if ( mzQ > 13.5 && mzQ < 14.5 ) transformed = mzFuro[ 0 ];   // (a drop of glass lets the sun through: its whole shade lay on her neck like a bruise)
+	#endif
+	#endif
 `;
   const PARS = `
 varying float vMq;
