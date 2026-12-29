@@ -4179,6 +4179,8 @@
         const hw = (m.w / 2 * sx) * c0 + (m.d / 2 * sz) * s0, hd = (m.w / 2 * sx) * s0 + (m.d / 2 * sz) * c0; const R = [t.x - hw, t.z - hd, t.x + hw, t.z + hd];
         // (a household's lamp behind who comes in, on the wall that gives way to the eye at the door, while the house has an empty hollow to keep it in: L-2699g)
         if (t.on === 'parede' && p.quadro && b.type !== 'taverna' && /^parede-luz\//.test(t.key)) { const n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[p.side || 'S']; if (Math.sin(t.ry) * n[0] + Math.cos(t.ry) * n[1] < -0.5 && S.some(s => s.k === 'prateleira' && s.it.kind === 'nicho' && s.lv === t.lv && !pl.list.some(q => q.it === s.it.id))) out.push([4, `${what} atrás de quem entra, com um nicho vazio na casa`, b.id]); }
+        // (and none burns a hand under the boards of a floor — L-2699h)
+        if (t.lit && p.quadro && b.type !== 'taverna' && /luz/.test(t.key) && t.on === 'parede') { const l = p.levels.find(q => q.lv === t.lv), f = (pl.fontes || []).find(q => q.id === 'd:' + t.key), teto = l && f ? G.Dentro3D.KIT.ceilAt(p, l, f.x, f.z) : Infinity; if (teto - f.y < 0.24) out.push([4, `${what} com a chama a ${Math.round((teto - f.y) * 100)} cm do sobrado`, b.id]); }
         // nothing floating, nothing in the way, nothing in a piece
         if (t.on === 'tampo' || t.on === 'prateleira') {
           const it = p.items.find(q => q.id === t.it); if (!it) { out.push([3, `${what} sobre uma peça que a planta não tem`, b.id]); continue; }

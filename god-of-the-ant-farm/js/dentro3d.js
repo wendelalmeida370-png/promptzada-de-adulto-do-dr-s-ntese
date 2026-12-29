@@ -336,7 +336,7 @@
   function* planeja(b, p, near) {
     const longe = near === false ? '#far' : '', b0 = sigBase(b, p), base = b0 + longe, m = memo.get(b.id); let posto = m && m.p === p && m.base === base ? m.posto : null;
     if (!posto) { const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null, ctx = Ctx(b, p, G.Atmos.within(b), look, near !== false); yield* build(ctx); posto = ctx.out; }
-    const W = G.Atmos.within(b), list = W.poder ? acende(posto, b, p, W) : posto, out = { sig: b0 + sigLuz(b, W) + longe, base, p, posto, list, fontes: lightsOf({ out: list }) };
+    const W = G.Atmos.within(b), list = W.poder ? acende(posto, b, p, W) : posto, out = { sig: b0 + sigLuz(b, W) + longe, base, p, posto, list, fontes: lightsOf({ out: list, p }) };
     memo.set(b.id, out); if (memo.size > 64) memo.delete(memo.keys().next().value);
     return out;
   }
@@ -816,14 +816,15 @@
       const lv0 = p.entryLv || 0; const l0 = lvOf(p, lv0);
       if (b.type !== 'taverna' && !put && l0 && COISA('suporte')) {
         const by0 = p.items.find(it => it.lv === lv0 && (it.kind === 'banco-comer' || CORE.includes(it.kind))) || p.items.find(it => it.lv === lv0 && it.fire);
-        const sm = COISA('suporte'), lm = COISA(kind); const q = by0 ? umaLuz(ctx, lv0, by0, 1.45, sm.h + lm.h) : null;
+        const sm = COISA('suporte'), lm = COISA(kind); const al = by0 ? soTabua(ctx, lv0, by0, 1.45, sm.h + lm.h) : null, q = al && al.q;
         // (no wall left but the one of the street door, behind who comes in — it gives way to whoever looks in from the doorway: the flame hung in mid-air, its
         // little shelf a weave of dots. Then the lamp stands in the hollow of the wall, on its lip, the flame toward the room; or at an end of the chest, L-2699g)
-        if (q && deCostas(p, q) && pousada(ctx, lv0, kind, lm, { why, lit, c: oilC, o: Object.assign({ lit, lmat: L.mat, luz: luzK }, burn) })) { /* it has its place */ }
-        else if (q) { const ry = Math.atan2(q.r.nx, q.r.nz); const y = l0.y + 1.45; const o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
+        if (q && (deCostas(p, q) || al.perto) && pousada(ctx, lv0, kind, lm, { why, lit, c: oilC, o: Object.assign({ lit, lmat: L.mat, luz: luzK }, burn) })) { /* it has its place */ }
+        // (under a loft the shelf comes down: no flame burns a hand under the boards — L-2699h)
+        else if (q && !al.perto) { const ry = Math.atan2(q.r.nx, q.r.nz); const y = l0.y + al.y; const o = sm.d / 2 + 0.002; ctx.wallTake(q.x, q.z, 0.22, y - 0.03, y + sm.h + lm.h);
           ctx.put('suporte', q.x + q.r.nx * o, y, q.z + q.r.nz * o, ry, { lv: lv0, on: 'parede', key: 'parede-luz/0', why: `o suporte de ${what(kind)} junto de onde a família come: ${L.why}` });
           ctx.put(kind, q.x + q.r.nx * (o + 0.012), y + sm.h, q.z + q.r.nz * (o + 0.012), ry, Object.assign({ lv: lv0, on: 'parede', key: `parede-luz/0/${kind}`, why, lit, lmat: L.mat, luz: luzK, c: oilC }, burn)); }
-        // (the round hut: no straight wall to hang a shelf on — the lamp on the floor by the hearth)
+        // (the round hut: no straight wall to hang a shelf on; no place on the walls but under the boards — the lamp on the floor by the hearth)
         else { const fire = p.items.find(it => it.lv === lv0 && it.fire); if (fire) near(ctx, fire, [{ k: kind, key: 'luz-chao', why: `${what(kind)} no chão junto do fogo: ${L.why}`, c: oilC, o: Object.assign({ lit, lmat: L.mat, luz: luzK }, burn) }]); }
       }
     }
@@ -883,6 +884,14 @@
     if (Q) { const n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[p.side || 'S'], s = p.items.find(it => it.id === Q.sinal), e = 0.4;
       q = wallSpots(ctx, lv, 1, c => c.r.nx * n[0] + c.r.nz * n[1] > -0.5 && !(s && c.x > s.r[0] - e && c.x < s.r[2] + e && c.z > s.r[1] - e && c.z < s.r[3] + e), [by], y0, h)[0]; }
     return q || wallSpots(ctx, lv, 1, () => true, [by], y0, h)[0] || ringSpots(ctx, lv, 1, [by], y0, h)[0] || (folga ? wallSpots(ctx, lv, 1, () => true, [by], y0, h, undefined, folga)[0] : null);
+  }
+  // (umaLuz, and how high its shelf hangs: at y0 — and under a floor, as much lower as leaves the flame, h over the shelf, CHAMA_LIVRE below that floor's
+  // boards, as far as the wall is free there; no room for it under the shelf: another place on the walls, at the lower height — L-2699h)
+  const CHAMA_LIVRE = 0.45, CHAMA_PERTO = 0.3, TABUADO = 0.2;
+  function soTabua(ctx, lv, by, y0, h) {
+    const q = umaLuz(ctx, lv, by, y0, h), l = lvOf(ctx.p, lv); if (!q) return null; const teto = c => ceilAt(ctx.p, l, c.x + c.r.nx * 0.12, c.z + c.r.nz * 0.12) - l.y - h, y1 = Math.max(1, teto(q) - CHAMA_LIVRE); if (y1 >= y0) return { q, y: y0 };
+    let y = y1; while (y < y0 && !ctx.wallFree(q.x, q.z, 0.22, l.y + y - 0.03, l.y + y + h)) y += 0.05; y = r3(Math.min(y, y0)); if (teto(q) - y >= CHAMA_PERTO) return { q, y };
+    const r = umaLuz(ctx, lv, by, y1, h); return r && teto(r) - y1 >= CHAMA_PERTO ? { q: r, y: r3(y1) } : { q, y, perto: 1 };
   }
   // (is a point of a wall on the one of the street door, looking away from who comes in?)
   const deCostas = (p, q) => { const n = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[p.side || 'S']; return q.r.nx * n[0] + q.r.nz * n[1] < -0.5; };
@@ -1018,6 +1027,8 @@
         chama: lm.chama || 0, kind: lm.kind || lk, luz: lk, modelo: t.k, why: t.why, id: 'd:' + t.key });
       // (a flame in a hollow of the wall: its real light stands before it, a hand and a half into the room, where the white hollow throws it — on the wall's own plane the rim of the hollow cut it in black pieces, L-2699g)
       if (t.adiante) Object.assign(out[out.length - 1], { fora: [r3(s * t.adiante), r3(c * t.adiante)], alto: 0.1 });
+      // (under a floor the real light stays below its boards and joists: inside them it lit only what is straight under it, by the edges of the shadow's own cube — L-2699h)
+      else { const l = lvOf(ctx.p, t.lv), v = l ? ceilAt(ctx.p, l, x, z) - TABUADO - y - 0.06 : 1; if (v < 0.45) out[out.length - 1].alto = r3(Math.max(0.05, v - 0.1)); }
     }
     return out;
   }
@@ -1026,7 +1037,7 @@
   D.fontes = function (b) {
     const p = b && G.Space && G.Space.planMade ? G.Space.planMade(b) : null; if (!p) return []; const near = nearOf(b), m = VIVAS.has(b.id) ? memo.get(b.id) : null;
     // (the light asks every frame: of a seat that is stepped and whose things have moved, the lamps where they were laid last, lit or out as the world is now, till D.step has laid it again a room a step — else the whole house was laid in the light's frame)
-    if (m && m.p === p && m.base !== sigBase(b, p) + (near ? '' : '#far')) { const W = G.Atmos.within(b); if (W.poder) return lightsOf({ out: acende(m.posto, b, p, W) }); }
+    if (m && m.p === p && m.base !== sigBase(b, p) + (near ? '' : '#far')) { const W = G.Atmos.within(b); if (W.poder) return lightsOf({ out: acende(m.posto, b, p, W), p }); }
     return D.plan(b, p, near).fontes;
   };
   const VIVAS = new Set(); G.worldHooks.push(() => VIVAS.clear()); // (the seats drawn and stepped)
