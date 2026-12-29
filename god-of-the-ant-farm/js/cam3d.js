@@ -503,10 +503,11 @@
     // along a side the eye grazed showed the street beside a body walked along it)
     const sides = (r, ins, outw, sp) => { const X0 = o.X0 + r[0], Z0 = o.Z0 + r[1], X1 = o.X0 + r[2], Z1 = o.Z0 + r[3]; const m = outw + 0.1;
       const za = Math.max(Z0 - m, P.Z - sp), zb = Math.min(Z1 + m, P.Z + sp), xa = Math.max(X0 - m, P.X - sp), xb = Math.min(X1 + m, P.X + sp);
-      if (P.X < X0 + ins) push([X0 - outw, y0, za, X0 + ins + 0.04, top, zb]);
-      if (P.X > X1 - ins) push([X1 - ins - 0.04, y0, za, X1 + outw, top, zb]);
-      if (P.Z < Z0 + ins) push([xa, y0, Z0 - outw, xb, top, Z0 + ins + 0.04]);
-      if (P.Z > Z1 - ins) push([xa, y0, Z1 - ins - 0.04, xb, top, Z1 + outw]); };
+      const muro = q => { q.parede = 1; push(q); }; // (a wall, whole: what hangs on it goes with it — B3.vaiComParede)
+      if (P.X < X0 + ins) muro([X0 - outw, y0, za, X0 + ins + 0.04, top, zb]);
+      if (P.X > X1 - ins) muro([X1 - ins - 0.04, y0, za, X1 + outw, top, zb]);
+      if (P.Z < Z0 + ins) muro([xa, y0, Z0 - outw, xb, top, Z0 + ins + 0.04]);
+      if (P.Z > Z1 - ins) muro([xa, y0, Z1 - ins - 0.04, xb, top, Z1 + outw]); };
     // (the body and the eye both out of the building just left, the eye clear of its wall: no wall of it is behind them — turned to look at it
     // from its own portico, a temple's front had a hole where its door was, L-2636 —, only what stands on the line between them)
     const fora = o.ceu || (o === kept && !inShell(o.p.shell, P.X - o.X0, P.Z - o.Z0, 0.3) && !inShell(o.p.shell, body.X - o.X0, body.Z - o.Z0, 0));

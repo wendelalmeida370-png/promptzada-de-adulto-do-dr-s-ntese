@@ -415,6 +415,9 @@ float m3scale(float p) {
   const KEEP_N = 4;
   // (and what stands out of a wall — the frame of a hole, its sill, the poles of a shack: the only planed wood, stucco and bark of an inside's shell — goes with its wall: the box of a wall ends 4 cm before its face, and a sill a hand deep hung in the air
   // before the eye. M3SAI: the shell's own material, whose vPat says what a point is of)
+  // (and what hangs on a wall that gave way — a shelf with what is on it, the pegs, a lamp in its bracket — goes with it whole: a piece whose own place, vOrg, is higher than a table and within a hand of the box of a wall. uEyeP: which of the boxes are walls, a bit
+  // each — Cam3D's .parede —; the line from the eye to the body hides nothing whole, it only weaves. B3.vaiComParede says the same to who draws its flame: L-2904s)
+  const PENDE = [0.2, 0.85];
   const EYEFRAG = `#ifdef M3EYE
   vec3 eS = vec3(0.0);
   #ifdef M3SAI
@@ -423,6 +426,9 @@ float m3scale(float p) {
   for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; vec3 ea = uEyeA[i] - eS, eb = uEyeB[i] + eS; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) discard; }
   #endif
   #ifdef M3FADE
+  #ifdef M3SAI
+  for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; if (((uEyeP >> i) & 1) == 0) continue; vec3 ea = uEyeA[i] - vec3(${PENDE[0]}, ${-PENDE[1]}, ${PENDE[0]}), eb = uEyeB[i] + vec3(${PENDE[0]}, 0.3, ${PENDE[0]}); if (vOrg.x > ea.x && vOrg.y > ea.y && vOrg.z > ea.z && vOrg.x < eb.x && vOrg.y < eb.y && vOrg.z < eb.z) discard; }
+  #endif
   { float fD = distance(vPP, cameraPosition), fK = 1.0; for (int i = 0; i < ${EYE_N}; i++) { if (i >= uEyeN) break; bool fN = i >= uEyeF; if (fN && fD > 2.4) break; vec3 ea = uEyeA[i], eb = uEyeB[i]; if (vPP.x > ea.x && vPP.y > ea.y && vPP.z > ea.z && vPP.x < eb.x && vPP.y < eb.y && vPP.z < eb.z) { fK = smoothstep(1.0, 2.4, fD) * (fN ? 1.0 : 0.4); break; } }
     if (fK < 1.0) { bool fKeep = false; for (int j = 0; j < ${KEEP_N}; j++) { if (j >= uKeepN) break; vec3 ka = uKeepA[j], kb = uKeepB[j]; if (vPP.x > ka.x && vPP.y > ka.y && vPP.z > ka.z && vPP.x < kb.x && vPP.y < kb.y && vPP.z < kb.z) { fKeep = true; break; } }
       if (!fKeep && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= fK) discard; } }
@@ -443,19 +449,25 @@ float m3scale(float p) {
     mat.onBeforeCompile = sh => {
       sh.uniforms.uDet = { value: G.Ground3D.detail() }; Object.assign(sh.uniforms, G.Ground3D.U3());
       if (G.Agua3D && mat === (G.Realm.mats && G.Realm.mats().solid)) { Object.assign(sh.uniforms, G.Agua3D.wetU()); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + G.Agua3D.solidGLSL()).replace('#include <opaque_fragment>', 'outgoingLight += gAgSheen;\n#include <opaque_fragment>'); } // (21c: the rain wets the roofs and the walls out of doors)
-      Object.assign(sh.uniforms, { uCutA: CUTU.a, uCutB: CUTU.b, uCutN: CUTU.n, uCutLo: CUTU.lo, uCutHi: CUTU.hi, uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uEyeF: EYEU.f, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n }); if (G.Casca3D) Object.assign(sh.uniforms, G.Casca3D.lumesU(THREE));
+      Object.assign(sh.uniforms, { uCutA: CUTU.a, uCutB: CUTU.b, uCutN: CUTU.n, uCutLo: CUTU.lo, uCutHi: CUTU.hi, uEyeA: EYEU.a, uEyeB: EYEU.b, uEyeN: EYEU.n, uEyeF: EYEU.f, uEyeP: EYEU.p, uKeepA: KEEPU.a, uKeepB: KEEPU.b, uKeepN: KEEPU.n }); if (G.Casca3D) Object.assign(sh.uniforms, G.Casca3D.lumesU(THREE));
       // (the world's place of a point — a piece drawn as one of many, the furniture of an inside (Movel3D, D-712): its own frame first,
       // then the object's; its normal through the instance as three's own normal is, the stretch undone —, and with M3UV its own
       // coordinates in metres, so a piece's grain runs along it: the leg of a table, the board of a bench, D-709)
       // (and, with the insides' high pictures — M3HI, P8 —, a piece of furniture reads them by its own uv too: vM3hi says it is one)
-      sh.vertexShader = 'attribute float aP; varying vec3 vPP; varying vec3 vPN; flat varying float vPat;\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+      sh.vertexShader = 'attribute float aP; varying vec3 vPP; varying vec3 vPN; flat varying float vPat;\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n' + sh.vertexShader.replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
  #ifdef USE_INSTANCING
  mat3 pIM = mat3(instanceMatrix); vec3 pIN = objectNormal / vec3(dot(pIM[0], pIM[0]), dot(pIM[1], pIM[1]), dot(pIM[2], pIM[2]));
  vPP = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz; vPN = normalize(mat3(modelMatrix) * (pIM * pIN));
  #ifdef M3HI
  vM3hu = uv; vM3hi = 1.0;
  #endif
+ #ifdef M3FADE
+ vOrg = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+ #endif
  #else
+ #ifdef M3FADE
+ vOrg = vec3(0.0, -1e5, 0.0);
+ #endif
  vPP = (modelMatrix * vec4(transformed, 1.0)).xyz; vPN = normalize(mat3(modelMatrix) * objectNormal);
  #ifdef M3HI
  vM3hu = vec2(0.0); vM3hi = 0.0;
@@ -467,7 +479,7 @@ float m3scale(float p) {
  #endif
 `);
       if (G.Ground3D.hiU) Object.assign(sh.uniforms, G.Ground3D.hiU());
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN; uniform int uEyeF;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Casca3D ? G.Casca3D.glsl() : '', G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef M3FADE\nflat varying vec3 vOrg;\n#endif\n#ifdef M3UV\nvarying vec2 vM3uv;\n#endif\n#ifdef M3HI\nvarying vec2 vM3hu; flat varying float vM3hi;\n#endif\n#ifdef M3CUT\nuniform vec3 uCutA[' + CUT_N + ']; uniform vec3 uCutB[' + CUT_N + ']; uniform int uCutN; uniform vec3 uCutLo; uniform vec3 uCutHi;\n#endif\n#if defined(M3EYE) || defined(M3FADE)\nuniform vec3 uEyeA[' + EYE_N + ']; uniform vec3 uEyeB[' + EYE_N + ']; uniform int uEyeN; uniform int uEyeF; uniform int uEyeP;\n#endif\n#ifdef M3FADE\nuniform vec3 uKeepA[' + KEEP_N + ']; uniform vec3 uKeepB[' + KEEP_N + ']; uniform int uKeepN;\n#endif\n' + [G.Ground3D.texGLSL(), PFRAG, G.Casca3D ? G.Casca3D.glsl() : '', G.Ground3D.hiGLSL ? G.Ground3D.hiGLSL(PAT) : ''].join('\n'))
         .replace('#include <clipping_planes_fragment>', CUTFRAG + '#define M3SAI\n' + EYEFRAG + '#include <clipping_planes_fragment>').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float pp = vPat > 8388607.0 ? vPat : floor(vPat + 0.5); // (over 2^23 a half added to an odd number rounds to the even one beside it: the anchor of a frieze stood 2 cm off — L-2940)
         #ifdef M3SPEC
@@ -5498,7 +5510,7 @@ float m3scale(float p) {
   // seen: nothing here writes the world nor makes a plan (Space.plan asks for one; the frame's pump makes it)
   const OPEN_R = 8, CLOSE_R = 12, OPEN_MAX = 3, CUT_MAX = CUT_N;
   let opened = new Map(); const CUTU = { a: { value: [] }, b: { value: [] }, n: { value: 0 }, lo: { value: null }, hi: { value: null } };
-  const EYEU = B3.eyeU = { a: { value: [] }, b: { value: [] }, n: { value: 0 }, f: { value: EYE_N } }; let eyeWant = null;
+  const EYEU = B3.eyeU = { a: { value: [] }, b: { value: [] }, n: { value: 0 }, f: { value: EYE_N }, p: { value: 0 } }; let eyeWant = null;
   const KEEPU = B3.keepU = { a: { value: [] }, b: { value: [] }, n: { value: 0 } }; // (the pieces the body uses: never in the weave — M3FADE)
   // the eye's box (the front P4's: G.Cam3D.cutBox() — [x0, y0, z0, x1, y1, z1] in the world, or null): the town's solid and the inside's
   // give way in it, the next frame and every frame until it is given again (D-708)
@@ -5611,7 +5623,7 @@ float m3scale(float p) {
     const eyes = [];
     if (G.Modes && G.Modes.inc && G.Modes.inc() && G.Cam3D && G.Cam3D.cutBoxes) for (const c of G.Cam3D.cutBoxes()) if (eyes.length < EYE_N) eyes.push(c);
     if (eyeWant && eyes.length < EYE_N) eyes.push(eyeWant); eyes.sort((a, c) => (a.casca || 0) - (c.casca || 0)); // (a noble wall's last: L-2635)
-    eyes.forEach((c, k) => { boxes.push(c); EYEU.a.value[k].set(c[0], c[1], c[2]); EYEU.b.value[k].set(c[3], c[4], c[5]); }); EYEU.n.value = eyes.length; olho = eyes; const cs = eyes.findIndex(c => c.casca); EYEU.f.value = cs < 0 ? EYE_N : cs;
+    eyes.forEach((c, k) => { boxes.push(c); EYEU.a.value[k].set(c[0], c[1], c[2]); EYEU.b.value[k].set(c[3], c[4], c[5]); }); EYEU.n.value = eyes.length; EYEU.p.value = eyes.reduce((n, c, k) => n | (c.parede ? 1 << k : 0), 0); olho = eyes; const cs = eyes.findIndex(c => c.casca); EYEU.f.value = cs < 0 ? EYE_N : cs;
     { const ks = G.Modes && G.Modes.inc && G.Modes.inc() && G.Cam3D && G.Cam3D.keepBoxes ? G.Cam3D.keepBoxes() : []; let n = 0; // (the pieces the body uses: whole in the weave)
       for (const c of ks) { if (n >= KEEP_N) break; KEEPU.a.value[n].set(c[0], c[1], c[2]); KEEPU.b.value[n].set(c[3], c[4], c[5]); n++; } KEEPU.n.value = n; }
     for (const o of opened.values()) if (o.boca) sobABoca(o, inB, boxes); if (G.Casca3D) lumesAgora(X, Z);
@@ -5698,6 +5710,8 @@ float m3scale(float p) {
   B3.leavesMoving = () => moving;
   // (an open leaf hangs on its jamb: where the eye's cut takes the wall there, the leaf goes with it — cut alone it was half a plank standing in
   // the air, L-2635 —; a shut one is in the wall and gives way with it, point by point)
+  // (does a thing at this place hang on a wall that gave way to the eye? — the flame of a lamp on it is not drawn, its light stays: FX3D)
+  B3.vaiComParede = (X, Y, Z, L) => (L || olho).some(c => c.parede && X > c[0] - PENDE[0] && Y > c[1] + PENDE[1] && Z > c[2] - PENDE[0] && X < c[3] + PENDE[0] && Y < c[4] + 0.3 && Z < c[5] + PENDE[0]); // (L: other boxes than the frame's, for a proof)
   let olho = []; B3.semBatente = (l, X, Y, Z) => Math.abs(l.cur) > 0.15 && olho.some(c => X > c[0] && Y + 1 > c[1] && Z > c[2] && X < c[3] && Y + 1 < c[4] && Z < c[5]);
   function stepOpen(o, rdt, focus) {
     const In = G.Interiors, b = o.b; const k = 1 - Math.exp(-7 * rdt);
