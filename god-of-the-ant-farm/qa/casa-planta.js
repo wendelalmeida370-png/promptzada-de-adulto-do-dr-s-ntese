@@ -2,6 +2,7 @@
 // D-1493), em Node, nas casas das provas (qa/casa-prova.js: quatro paredes do tamanho pedido, a porta onde se pede):
 //   node qa/casa-planta.js                ONLY=c1,c3,c5 node qa/casa-planta.js      TUDO=1 node qa/casa-planta.js (minutos)
 //   POVO=nordico,romano: a porta varrida e as portas de verdade (c0, c1, c2) só destes povos
+//   VAO=0.85: a porta varrida com essa largura (sem isto 0,9 m; as da c2 têm cada uma a sua)
 //   c0 (só pedida, ou com TUDO=1: minutos) a menor sala do dia que a receita das moradias faz, por povo e jeito de subir, pedida a ela casa a casa: nenhuma
 //      menor do que a tabela que a c1 varre (MENOR). CASAS=14: quantas de cada família de planta
 //   c1 a porta varrida de quina a quina: os seis povos, em cada jeito de subir que as casas deles têm, da menor sala que a receita das moradias faz
@@ -53,7 +54,7 @@ const menor = (povo, sub) => MENOR[povo][sub], fundo = (povo, sub, W) => (In.TRA
 const lote = (W, D) => (Math.max(W, D) > 3.45 ? 2 : 1); // (a room of more than three and a half, with its walls, is a house of a lot of two)
 // (what a people's picture holds, by the names of js/int-quadro.js, and what a room may not have the walls for)
 const TEM = { romano: ['heroi', 'mesa', 'jarros', 'arca'], grego: ['heroi', 'banco', 'jarros', 'arca'], egipcio: ['heroi', 'fogo', 'jarros', 'mo', 'tronco', 'mesa'], asteca: ['heroi', 'altar', 'jarros', 'mo', 'mesa'], nordico: ['heroi', 'banco', 'riscos', 'ganchos', 'arca'], classico: ['heroi', 'fogo', 'jarros', 'mesa'] }, PODE = { egipcio: ['mo'], nordico: ['banco2'] };
-const casa = (povo, W, D, u, sub, o) => C.planta(Object.assign({ povo, W, D, n: lote(W, D), u: r2(u), dw: 0.9, sub, casais: 1, lugares: 4, t: 'barraco' }, o));
+const casa = (povo, W, D, u, sub, o) => C.planta(Object.assign({ povo, W, D, n: lote(W, D), u: r2(u), dw: +process.env.VAO || 0.9, sub, casais: 1, lugares: 4, t: 'barraco' }, o));
 // ---------------------------------------------------------------- c0
 // (the game's own recipe of the small homes asked with many ids, every family of plan it may give each people: the smallest room of the day it makes. Minutes: only when asked, or with TUDO)
 if (ONLY.includes('c0') || (TUDO && !ONLY.length)) {
