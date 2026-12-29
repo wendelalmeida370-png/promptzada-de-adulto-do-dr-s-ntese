@@ -61,13 +61,13 @@ void fiLuzes( vec3 l, vec3 v, vec3 n, vec3 col, inout vec3 dif, inout vec3 esp )
 	vec3 lp = l - fiTg * sl, vp = v - fiTg * sv; float cf = dot( lp, vp ) * inversesqrt( dot( lp, lp ) * dot( vp, vp ) + 1e-4 ), ch = sqrt( saturate( 0.5 + 0.5 * cf ) );
 	float j = ( fiN - 0.5 ) * 0.15, nl = dot( n, l ), qb = 1.0 - abs( 2.0 * fiN - 1.0 ); col *= mix( 1.0, smoothstep( - 0.10, 0.34, nl ), fiRente ); // (a shaven hair stands a millimetre out of the cheek: where the cheek has turned from the light, so has it)
 	// the first: white, narrow, toward the root
-	float f1 = 0.046 + 0.954 * pow( 1.0 - sqrt( saturate( 0.5 + 0.5 * dot( v, l ) ) ), 5.0 );
+	float f1 = 0.046 + 0.30 * pow( 1.0 - sqrt( saturate( 0.5 + 0.5 * dot( v, l ) ) ), 5.0 ); // (less than glass at a grazing light: a whole head turned white)
 	float R = fiG( 0.125, sl + sv + 0.085 + j ) * 0.25 * ch * f1 * mix( 1.25, 1.0, fiAlvura ) * ( 0.45 + 1.1 * qb );
 	// the second: the colour of the strand, wider, toward the tip, broken strand by strand
 	vec3 c2 = pow( fiCor, vec3( 0.8 / max( cd, 0.3 ) ) ); c2 *= 1.0 / ( 1.0 + 2.5 * dot( c2, vec3( 0.333 ) ) ) * ( 1.0 - 0.35 * fiAlvura );
 	float TRT = 0.7 * fiG( 0.21, sl + sv - 0.13 + j * 2.2 ) * exp( 17.0 * cf - 16.78 ) * ( 0.35 + 1.3 * qb ) + fiG( 0.24, sl + sv - 0.12 + j * 2.0 ) * 0.055 * ch;
 	// through the lock, against the light
-	float TT = fiG( 0.17, sl + sv - 0.04 + j ) * exp( - 3.65 * cf - 3.98 ) * 1.6;
+	float TT = fiG( 0.17, sl + sv - 0.04 + j ) * exp( - 3.65 * cf - 3.98 ) * 1.6 * mix( 0.10, 1.0, smoothstep( 0.80, 0.12, abs( dot( n, v ) ) ) ); // (only where little hair stands in the way: the edge of the outline is gold, the back of the head stays brown)
 	vec3 ct = pow( fiCor, vec3( 0.55 ) );
 	float frente = smoothstep( - 0.35, 0.25, nl );
 	esp += col * ( ( vec3( R ) + c2 * TRT * 1.5 ) * frente + ct * TT * ( 1.0 - smoothstep( 0.0, 0.7, nl ) * 0.7 ) * smoothstep( - 0.8, - 0.25, nl ) ) * fiLuz * fiLuz * fiBrilho;
@@ -113,8 +113,8 @@ else fiTg = normalize( fiTg + b * k * ( vFG.y - 0.5 ) * 4.0 ); }
       ...GP.acesaCom('directLight.color *= fiManda( gxWP, gxNW, directLight.direction );'),
       ['p', 'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );', 'fiLuzes( directLight.direction, geometryViewDir, geometryNormal, directLight.color, reflectedLight.directDiffuse, reflectedLight.directSpecular );'],
       ['p', 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', ''],
-      // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands — under an open sky, blue and from above, brighter than between walls)
-      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = irradiance; float ar = smoothstep( 0.75, 1.15, ir.b / max( ir.r, 1e-4 ) ), ce = mix( 0.012, 0.032, ar ); reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4 + 0.65 * ar, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( ce * fiG( 0.24, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
+      // (the sky on it: the mass takes it as a mass, and a wide band of it runs across the strands — under an open sky, blue and from above, brighter than between walls. White hair takes less of the colour of what is round it: he is the same grey man in every light)
+      ['p', 'reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', '{ vec3 a = normalize( geometryNormal + ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz * 0.6 ); float sl = dot( fiTg, a ), sv = dot( fiTg, geometryViewDir ), o = fiLuz * fiLuz * fiBrilho; vec3 ir = mix( irradiance, vec3( dot( irradiance, vec3( 0.3333 ) ) ), 0.45 * fiAlvura ); float ar = smoothstep( 0.75, 1.15, ir.b / max( ir.r, 1e-4 ) ), ce = mix( 0.012, 0.032, ar ); reflectedLight.indirectDiffuse += ir * fiCor * RECIPROCAL_PI * fiLuz * mix( 1.4 + 0.65 * ar, 1.15, fiAlvura ); reflectedLight.indirectSpecular += ir * RECIPROCAL_PI * o * ( ce * fiG( 0.24, sl + sv + 0.06 ) + pow( fiCor, vec3( 0.8 ) ) * 0.110 * fiG( 0.42, sl + sv - 0.12 ) ); }'],
     ];
   }
   function material(c, U, fino) {
