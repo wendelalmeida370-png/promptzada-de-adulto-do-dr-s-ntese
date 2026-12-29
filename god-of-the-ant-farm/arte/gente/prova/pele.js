@@ -40,6 +40,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
 	vec3 w = normalize( ( vec4( L, 0.0 ) * viewMatrix ).xyz ); gpQuer = true; gpSs = gpSombra( p + gpNo * gpLombo * 0.002, normalize( gpNo + 0.22 * w ) ) * mix( smoothstep( - 0.24, 0.12, dot( gpNw, w ) ), 1.0, gpLombo ) * smoothstep( 0.12, 0.45, gpOco ); gpQuer = false;
 	// (the edge of a shade is the reddest place of a face: the red has walked furthest under the skin — a few millimetres, whatever the width of the edge. A band at the edge and no more: as a power of the shade it let the red into the deep of it, and the shadow of a nose was a pink stain)
 	gpSv = gpSs + gpSs * ( 1.0 - gpSs ) * mix( vec3( 0.42, 0.0, - 0.08 ), vec3( 0.10, 0.0, - 0.02 ), smoothstep( 0.004, 0.030, gpAberta ) );
+	if ( gpOlho.y < - 1.0 ) gpSv = max( gpSv, vec3( 0.17, 0.055, 0.03 ) * ( 1.0 - smoothstep( 0.004, 0.030, gpAberta ) ) );   // (a hand: the shade one finger throws on the next has the red of both in it, and is a fold, not a hole)
 	gpMm = gpFina > 0.01 ? gpEspessura( p, gpNw ) * 1000.0 : 1e3;
 	if ( gpVinco > 0.01 ) gpVf = gpVinco * gpSombra( p + normalize( cameraPosition - p ) * 0.004, gpNw ) * smoothstep( - 0.05, 0.35, dot( gpNo, w ) );   // (the lamp as it stands four millimetres before the lips — before the side of them that is turned to it: the far corner of a mouth had an ember in it)
 }
