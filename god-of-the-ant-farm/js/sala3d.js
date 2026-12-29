@@ -563,7 +563,9 @@ void main() {
     if (!bom) { larga(o.salaN); o.salaN = null; o.salaErro = qs; } // (counted by tryRun; the inside as before, not tried again until something changes)
   };
   // (the furniture has just been made without what the new rooms draw: the new ones in, the old ones out)
-  Sa.entra = function (o) { const s = o.salaN; if (!s || !s.inteira) return; larga(o.sala, s.herda); for (const ob of s.herda) s.grp.add(ob.grp); s.herda.clear(); o.sala = s; o.salaN = null; pendura(o, s); arruma(o); o.grp.add(s.grp); };
+  Sa.entra = function (o) { const s = o.salaN; if (!s || !s.inteira) return; larga(o.sala, s.herda); for (const ob of s.herda) s.grp.add(ob.grp); s.herda.clear(); o.sala = s; o.salaN = null; pendura(o, s); arruma(o); guarda(o); o.grp.add(s.grp); };
+  // (the rail round a stair's well: the house's, but where a room of the set built its own — K.guarda, D-1095g)
+  const guarda = o => { for (const q of o.guardas || []) q.m.visible = !(o.sala && o.sala.obras.some(ob => ob.guardas && ob.guardas.has(q.id))); };
   // ------------------------------ the leaves of the doors (D-1283, D-1289) ------------------------------
   // (every door of a dressed building has its people's leaves, the doors of its rooms with no recipe too, from the first frames of its open
   // inside: a wide opening two of the great ones — the outside's —, any other one of the inner ones; a cell's grille stays as it is)
@@ -597,13 +599,13 @@ void main() {
     if (perto && G.Nobre3D.sonda) { const e = G.Realm.camera().position; let q = null, d0 = 1e9; for (const { S } of s.obras) { const X = e.x - S.o[0], Z = e.z - S.o[2], c = Math.cos(S.yaw), t = Math.sin(S.yaw); const d = Math.hypot(Math.max(0, Math.abs(X * c - Z * t) - S.W / 2), Math.max(0, Math.abs(X * t + Z * c) - S.D / 2)); if (d < d0) { d0 = d; q = S; } } if (q) G.Nobre3D.sonda(o, q); }
     for (const ob of s.obras) { ob.nivel(perto ? 0 : 1); ob.quadro(rdt || 0, perto); if (aqui && ob.ar && ob.ar.on) { const r = ob.S.area, T = G.Space.TILE, X0 = o.b.x * T, Z0 = o.b.y * T; AR = [X0 + r[0] - 0.4, Z0 + r[1] - 0.4, X0 + r[2] + 0.4, Z0 + r[3] + 0.4, ob.ar.k]; } }
   };
-  Sa.drop = function (o) { if (VIDA.get(o.b.id) === o) VIDA.delete(o.b.id); for (const k of ['sala', 'salaN', 'folhas', 'folhasN']) { larga(o[k]); o[k] = null; } for (const l of o.leaves || []) l.nobre = false; o.folhasErro = null; AR = null; };
+  Sa.drop = function (o) { if (VIDA.get(o.b.id) === o) VIDA.delete(o.b.id); for (const k of ['sala', 'salaN', 'folhas', 'folhasN']) { larga(o[k]); o[k] = null; } guarda(o); for (const l of o.leaves || []) l.nobre = false; o.folhasErro = null; AR = null; };
   // (a building's noble rooms whole and drawn, or none to make: for who waits to look — the photos, a proof. Of the rooms that wait for a group of the
   // pack, only who says fn — a room's, or true, all of them — waits too, unless a file of it will not come)
   Sa.pronta = function (b, p, fn) { const R = nobre(b) ? Sa.rooms(b, p) : []; if (!R.length) return true; const o = VIDA.get(b.id); if (!o || o.salaN) return false; const sig = Sa.sigOf(b), povo = Sa.povoDe(b); if (devePortas(o, sig) || deveSalas(o, sig)) return false;
     return !fn || !R.some(m => (fn === true || m.fn === fn) && !chegou(b, m) && G.Nobre3D.estado(povo, Sa.grupo(povo, m.fn)) === 'vindo'); };
   // (does the noble room drawn leave this thing of the inside out — a rug on its pavement, a hanging over its painted wall: Dentro3D asks)
-  Sa.tira = function (o, t) { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); if (!s || !((t.k === 'tapete' && t.on === 'chao') || t.k === 'tapecaria')) return false; return s.obras.some(ob => { const m = ob.S.m, r = m.r; return (m.lv || 0) === (t.lv || 0) && t.x > r[0] - 0.1 && t.x < r[2] + 0.1 && t.z > r[1] - 0.1 && t.z < r[3] + 0.1; }); };
+  Sa.tira = function (o, t) { const s = o && (o.salaN && o.salaN.inteira ? o.salaN : o.sala); const estrado = t.key === 'tapete-estrado'; if (!s || !((t.k === 'tapete' && t.on === 'chao') || t.k === 'tapecaria' || estrado)) return false; return s.obras.some(ob => { const m = ob.S.m, r = m.r; if (estrado && !(ob.fn && ob.fn.estradoNu)) return false; /* (a dais painted on its top shows it: fn.estradoNu, D-1095g) */ return (m.lv || 0) === (t.lv || 0) && t.x > r[0] - 0.1 && t.x < r[2] + 0.1 && t.z > r[1] - 0.1 && t.z < r[3] + 0.1; }); };
   // (the noble rooms the eye sees nothing of are not drawn: a lived palace has a dozen, and behind its doors each is a hall's worth of carving — D-1207)
   let _VP = null; const NENHUMA = []; Sa.ocultas = 0;
   Sa.oculta = function (cam) { Sa.ocultas = 0; if (!VIDA.size || !G.Build3D.comodos) return NENHUMA; let out = NENHUMA;
