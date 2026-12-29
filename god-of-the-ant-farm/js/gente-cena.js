@@ -128,10 +128,10 @@
     if (acende || Math.abs(S.time * 24 - L.hora) > 0.01) { G.Passeio.hora(L.hora); if (casa) G.Build3D.insideClear(); refaz3x3(eu); } R3().palco = { b: casa, nitido: eu.nitido }; R3().escala(); await quadro(); vivo();
   }
   function refaz3x3(eu) { if (!eu.pe) return; const t = G.Space.TILE, x = eu.pe[0] / t, y = eu.pe[2] / t; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) R3().refreshAt(x + i * 16, y + j * 16); } // (the windows are the hour's, and the clock stands still)
-  // what is still missing of the place, in the order it comes: { n: how many of the steps are done, de }
+  // what is still missing of the place, in the order it comes: { n: how many of the steps are done, de } (of the noble rooms, the one they stand in: the chambers of the court, behind its shut doors, come while one looks — waiting for them all was half of the wait)
   function andamento(eu) {
     const B3 = G.Build3D, N = G.Nobre3D, Sa = G.Sala3D, Fa = G.Fachada3D, P = G.Movel3D.packs(), perto = R3().chunkCount().near, firme = perto === eu.perto; eu.perto = perto; const L = [];
-    if (eu.onde === 'salao') { const nobre = !!N && N.on() && N.FEITOS.includes(POVO); L.push(!!B3.isOpen(eu.b.id), !nobre || N.ready(POVO), !!B3.isOpen(eu.b.id) && !B3.emObra() && !(P.busy || P.queue.length), !nobre || Sa.pronta(eu.b, eu.p, true), !nobre || N.nivel() < 2 || N.sondaPronta(eu.b.id)); }
+    if (eu.onde === 'salao') { const nobre = !!N && N.on() && N.FEITOS.includes(POVO); L.push(!!B3.isOpen(eu.b.id), !nobre || N.ready(POVO), !!B3.isOpen(eu.b.id) && !B3.emObra() && !(P.busy || P.queue.length), !nobre || Sa.pronta(eu.b, eu.p, 'trono'), !nobre || N.nivel() < 2 || N.sondaPronta(eu.b.id)); }
     else L.push(!Fa || Fa.pronta(eu.b), !(P.busy || P.queue.length), firme); let n = 0; while (n < L.length && L[n]) n++; return { n, de: L.length };
   }
   // (the frames go on behind the curtain, nothing painted, until the place holds still for four of them)
@@ -254,10 +254,10 @@
   const cheio = () => (R3().q === 'baixa' ? 0.8 : 1);
   function nitidez(eu, k) { eu.nitido = k; eu.lento = 0; const P = R3().palco; if (P && P.nitido !== k) { P.nitido = k; R3().escala(); } }
   function folego(eu) { const t = performance.now(), d = t - (eu.tq || t); eu.tq = t; if (eu.posa || eu.presa || eu.nitido <= eu.qual.scale) return; eu.lento = Math.max(0, eu.lento + (d > 40 ? Math.min(d, 250) : -2 * d)); if (eu.lento > 3000) nitidez(eu, 0); }
-  // a picture of the scene as it lives
+  // a picture of the scene as it lives (what of the hall is still to come has more of each frame until it is there — with the frame's own share it took minutes on a slow machine, by the wrong light —, and those frames are not counted against the screen)
   function desenha(eu, rdt) { anda(eu, rdt); eu.GP.raiz.visible = !eu.antes; if (!eu.antes) { vive(eu, rdt); luz(eu); } else eu.t += rdt; mundo(eu, rdt, false); }
   C.frame = function (rdt) {
-    const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } folego(eu); desenha(eu, rdt); chegouTarde(eu); ouve(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
+    const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } if (eu.tarde) { R3().folga = 8; eu.tq = performance.now(); eu.lento = 0; } else folego(eu); desenha(eu, rdt); chegouTarde(eu); ouve(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
   };
   // (for whoever photographs or proves: the eye held as the stage's photographer holds it — { quem, grau, dist, fov, alto, tomba } —, the second t, the pose vida and who looks at the eye, visita; the flames are held still, as hers are, but for treme: 1, a film's; null lets it go)
   C.posa = p => { if (c) { c.posa = p; if (p) nitidez(c, cheio()); } };
