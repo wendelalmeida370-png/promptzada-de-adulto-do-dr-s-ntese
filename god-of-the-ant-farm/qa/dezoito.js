@@ -18,6 +18,7 @@
 //   d15 no mar: abordado um navio só com crianças, ninguém luta, o navio muda de bandeira e vai ao porto, onde descem livres; num convés de
 //       famílias, só os crescidos lutam e são presos; de um naufrágio, o navio inimigo não recolhe quem não cresceu
 //   d21 (com a d15) a arma de um povo não manda ao fundo um casco com alguém que não cresceu: vencido, o navio baixa a bandeira
+//   d22 o navio que levava jovens ao porto e o perde a meio do caminho (o cais arde): vai à praia mais perto, e ninguém fica no mar alto
 //   d16 a fera que guarda uma cidade não caça um inimigo de 15 anos (e caça um crescido)
 //   d17 num navio de colonos, o motim e a briga são da gente crescida
 //   d18 um save de antes com gente de 16 anos numa chamada às armas: fora do rol no primeiro passo do exército, sem arma, a caminho de casa
@@ -290,6 +291,17 @@ seguro('d21', () => {
   if (cb && G.Naval.deixa) { const jv = pega(B, 2, true), gr = pega(B, 1), o = navio('pesca', B, cb, [p[0] - 0.5, p[1]], jv); o.st = 'idle'; const so = G.Naval.deixa(o); god(() => { G.Vg.endTask(gr[0]); gr[0].inside = 0; G.Naval.board(gr[0], o); }); const com = G.Naval.deixa(o); god(() => G.Fleets.capture(at, o, true)); boteOk = so && !com && o.fac === B.id && o.st === 'porto' && jv.every(v => v.aboard === o.id && !v.captive) && gr[0].captive && gr[0].aboard === at.id; bote = `${so ? 'só com jovens, deixado em paz' : 'só com jovens, PERSEGUIDO'}; com um crescido, ele é levado e o barco ${o.fac === B.id && o.st === 'porto' ? 'volta ao seu cais' : 'NÃO volta'}`; }
   const seg = ate(() => r.jv.concat(e.jv).every(v => !v.aboard), 240), terra = r.jv.concat(e.jv).filter(v => s.villagers.has(v.id) && !v.aboard && !v.captive).length;
   ok('d21 o-casco-que-não-aguenta', !r.noFundo && !e.noFundo && !r.afogados && !e.afogados && !r.agua && !e.agua && r.o.fac === A.id && livres(r.jv) && livres(e.jv) && c.noFundo && t.noFundo && boteOk && seg && terra === 7 && !regra().length, `vencido pelas flechas, um navio com quatro jovens ${r.noFundo ? 'vai ao fundo' : 'baixa a bandeira'}; pelo esporão, com três, ${e.noFundo ? 'vai ao fundo' : 'baixa a bandeira'}; destes jovens, afogados ${r.afogados + e.afogados}, na água ${r.agua + e.agua}, em terra e livres depois ${terra} de 7; crescidos presos ${r.presos + e.presos} de 4; um navio só de crescidos ${c.noFundo ? 'afunda' : 'NÃO afunda'}, e a tempestade ${t.noFundo ? 'afunda' : 'NÃO afunda'} qualquer um; um barco de pesca ${bote}${ver()}`);
+});
+
+// ---------------- d22 o porto que se perde a meio do caminho ----------------
+seguro('d22', () => {
+  abre('mundial'); const q = mar(); if (!q) return ok('d22', false, 'faltam os dois povos ou o mar'); const { A, B, dk } = q, s = S(), N = G.N, m = G.Naval.dockInfo(dk).moor, c = G.Naval.compAt(m[0], m[1]);
+  // (the open sea of that harbour: nine tiles or more from any beach, and the nearest such to the quay)
+  let p = null, bd = 1e9; for (let y = 10; y < N - 10; y++) for (let x = 10; x < N - 10; x++) { const d = G.dist(x, y, m[0], m[1]); if (d < 12 || d >= bd || G.Naval.compAt(x + 0.5, y + 0.5) !== c || G.W.nearestLand(x + 0.5, y + 0.5, 10)) continue; bd = d; p = [x + 0.5, y + 0.5]; }
+  if (!p) return ok('d22', false, 'nenhum mar alto junto a esse porto');
+  const jv = V().filter(v => G.Fac.idOfV(v) === B.id && J(v) && v.age >= 4 && livre(v) && !v.inside).sort((a, b) => a.id - b.id).slice(0, 3), o = navio('transporte', A, dk, p, jv); god(() => { G.Naval.recebe(jv, o, B.id); G.Naval.aoPorto(o); }); M.viver(0.5); const ia = o.st === 'porto' && jv.every(v => v.aboard === o.id);
+  god(() => G.Village.destroyBuilding(dk, 'fire')); M.viver(1); const noMar = jv.filter(v => s.villagers.has(v.id) && !v.aboard && !v.inside && !G.W.walkableXY(v.x, v.y)).length, naPraia = () => jv.filter(v => s.villagers.has(v.id) && !v.aboard && !v.captive && (v.inside || G.W.walkableXY(v.x, v.y))).length;
+  const terra = naPraia(); M.viver(8); const vivos = jv.filter(v => s.villagers.has(v.id)).length; ok('d22 o-porto-que-se-perde', ia && !noMar && terra === 3 && vivos === 3 && !regra().length, `três jovens a ${bd.toFixed(0)} casas do porto, no mar alto, e o cais arde: ${noMar} largados na água, ${terra} em terra, livres; oito segundos depois, vivos ${vivos} de 3${ver()}`);
 });
 
 // ---------------- d16 a fera da guarda ----------------

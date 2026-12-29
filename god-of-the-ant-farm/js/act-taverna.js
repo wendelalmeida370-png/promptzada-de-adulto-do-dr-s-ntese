@@ -943,7 +943,7 @@
     // waiting at the counter (T.task) and time to come back: two trips fit in a morning, the food and the wood took both of them every day, and
     // the house stood in the dark night after night beside a store full of oil: T-2324. ja 1.5: none at all, before what is only low)
     const aberta = T.aberta(b), escura = T.semLuz(b), fria = !T.temLenha(b);
-    if (!aberta || ((escura || fria) && S_().time < T.horas(b).fecha - T.IDA)) {
+    if (!aberta || ((escura || fria) && S_().time < T.horas(b).fecha - T.ida(b))) {
       const Q = G.Atmos.queima(b); const lenha = T.LENHA_N + Q.ocote, falta = fria || (escura && !!Q.ocote);
       if (D.get(ref, 'wood') < lenha && D.free('f:' + f.id, 'wood') >= 4 && (!aberta || falta)) cands.push({ k: 'wood', n: lenha + 1 - D.get(ref, 'wood'), ja: falta ? 1.5 : D.get(ref, 'wood') < lenha * 0.7 ? 1 : 0 }); // (a night burns seven tenths of it)
       // (the best of the custom that there is, on the shelf or in the store: the tallow bought for the candle does not stand for the oil of the lamp)
@@ -1591,7 +1591,9 @@
   T.acende = (b, n, k) => { const L = LUZES.find(q => q.n === n); return !!L && D.get('b:' + b.id, k) >= L.um() * T.RESTO - EPS; };
   // whether the house has nothing to light tonight by: no light of tonight's lit yet, and none on the shelf to light. Pure
   T.semLuz = function (b) { const op = T.dia(b), d = op ? op.data : null; if (d && (d.velaT || d.oleoT || d.ocoteT)) return false; const Q = G.Atmos.queima(b); return !Q.velas.some(k => T.acende(b, 'vela', k)) && !Q.oleos.some(k => T.acende(b, 'oleo', k)) && !(Q.ocote && T.acende(b, 'ocote', 'wood')); };
-  T.IDA = 0.1; T.ESPIA = 2; // (of the day: a trip to the store and back, before the closing; the seconds of a lull at the counter)
+  // (of the day: a trip to the store and back, before the closing — a store far off takes its way, a second and a half a tile: Luxor's is a sixth of the day —; the seconds of a lull at the counter)
+  T.IDA = 0.1; T.ESPIA = 2;
+  T.ida = function (b) { const x = b.x + b.w / 2, y = b.y + b.h / 2, s = G.Village.nearestDropoff(x, y, b.set); return s ? Math.max(T.IDA, 0.02 + G.dist(x, y, s.x + s.w / 2, s.y + s.h / 2) * 3 / G.DAY_LEN) : 1; };
   // the wood by the fire of the hearth: none, and nothing burns in it (G.Atmos.fire, L-2428). Pure
   T.temLenha = b => D.get('b:' + b.id, 'wood') > 0.02;
   function burn(op, b) {
