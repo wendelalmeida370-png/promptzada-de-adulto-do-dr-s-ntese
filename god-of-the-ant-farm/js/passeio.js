@@ -251,7 +251,7 @@
   // ------------------------------ the film ------------------------------
   // the eye through a palace by itself: each shot a path — the eye, what it looks at, the lens — over its seconds, in the frame of a room or
   // of the building's front. A path that crosses something solid is moved to the side that is clear (Cam3D.solidAll: what is drawn)
-  let filme = null; const suave = t => t * t * (3 - 2 * t);
+  let filme = null, canto = false; const suave = t => t * t * (3 - 2 * t);
   const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
   function limpo(e0, e1) { const C3 = G.Cam3D; if (!C3.solidAll) return true; const n = Math.max(2, Math.ceil(Math.hypot(e1[0] - e0[0], e1[1] - e0[1], e1[2] - e0[2]) / 0.25)); for (let i = 0; i <= n; i++) { const q = mix(e0, e1, i / n); for (const [x, y, z] of [[0, 0, 0], [0.25, 0, 0], [-0.25, 0, 0], [0, 0, 0.25], [0, 0, -0.25], [0, 0.2, 0]]) if (C3.solidAll(q[0] + x, q[1] + y, q[2] + z)) return false; } return true; }
   // (what the eye sees from a path: the share of the looks that get from six points of it to the points asked for — a town's wall or a house over the
@@ -345,7 +345,7 @@
   // (once a place: the next time one is simply there)
   function revela(b, id) {
     const c = b.id + '|' + id; if (filme || (id !== 'casa' && vistos.has(c)) || !G.Modes.inc()) return false; vistos.add(c); const q = Pa.revelacao(b, id); if (!q) return false;
-    filme = { um: 1, b: b.id, planos: [q], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda((Pa.lugares(b).find(l => l.id === id) || {}).nome || ''); G.Modes.olho = olho; return true;
+    filme = { um: 1, b: b.id, planos: [q], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda((Pa.lugares(b).find(l => l.id === id) || {}).nome || ''); G.Modes.olho = olho; canto = id === 'casa'; return true;
   }
   const solta = () => { const m = filme && filme.mapa; filme = null; if (!m) tela(false); else if (G.MapaUI) G.MapaUI.larga(); if (G.Modes.olho === olho) G.Modes.olho = null; };
   // the map of the council one is in: the eye goes from behind the shoulders to it, and stays over it — there it is the map's own (js/mapa-ui.js: drag, come
@@ -570,6 +570,8 @@
     // (the dark that lasts says why)
     if (card && tCard === 0 && !card.classList.contains('hidden')) { tArte += rdt; const em = card.querySelector('em'), b = G.S.buildings.get(Pa.b); if (em && b && tArte > 1.4) { const t = arte(b, Pa.onde) === 'vindo' ? 'trazendo a arte deste povo…' : em.dataset.v ? '' : em.textContent; if (em.textContent !== t) { em.textContent = t; em.dataset.v = 1; } } }
     if (chegou && G.Modes.inc()) { const f = chegou; chegou = null; f(); }
+    // (the house shown, the room goes on being seen, from its corner and with who lives there in it: the player's «Vista», on already, which its button turns off)
+    if (canto && !filme && G.Modes.inc()) { if (Pa.onde !== 'casa') canto = false; else if (G.Cam3D.under()) { G.Cam3D.vista(true, true); canto = false; } }
     if (calado > 0 && !filme) { calado -= rdt; if (calado <= 0 || !Pa.quieto() || !G.Modes.inc() || G.Modes.panel()) entrega(); } // (a step, the time, or a panel asked for)
     if (vemT > 0) { vemT -= rdt; if (vemT <= 0) { const r = root(); if (r) r.classList.remove('ps-vem'); if (leg && leg.classList.contains('sai')) leg.className = 'ps-leg hidden'; } }
     if (filme && filme.mapa && !G.Modes.inc()) { solta(); G.Modes.olho = null; } // (death, a load, the god's view: the eye over the table goes with the body)

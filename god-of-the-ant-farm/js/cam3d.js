@@ -391,8 +391,8 @@
   // above with the sky, the sea and the town over its far wall
   C3.VISTA = { inset: 0.35, k: 3.5 };
   let vistaOn = false, vistaK = 0, vistaMemo = null;
-  C3.vista = function (on) { vistaOn = on === undefined ? !vistaOn : !!on; if (vistaOn && !(eb && eb !== kept)) vistaOn = false;
-    if (vistaOn) { vistaMemo = null; const q = C3.last ? C3.last.body : null; if (q && vistaPoseOf(eb, { X: q[0], Z: q[2] }).none) vistaOn = false; } return vistaOn; }; // (a room with no free corner: none)
+  C3.vista = function (on, ja) { vistaOn = on === undefined ? !vistaOn : !!on; if (vistaOn && !(eb && eb !== kept)) vistaOn = false;
+    if (vistaOn) { vistaMemo = null; const q = C3.last ? C3.last.body : null; if (q && vistaPoseOf(eb, { X: q[0], Z: q[2] }).none) vistaOn = false; } if (ja && vistaOn) vistaK = 1; return vistaOn; }; // (a room with no free corner: none; «ja»: at once, the tour's, whose eye comes from the room's door and not from the shoulder)
   C3.vistaOn = () => vistaOn; C3.vistaK = () => vistaK; C3.vistaPose = () => vistaMemo; // (for the proofs: { E, A, fov, seen } of the corner)
   C3.under = () => !!(eb && eb !== kept); // (the body under a roof the eye is open to: the screen by the place, the vista's button)
   let aspNow = 16 / 9; // (the screen's proportion, as the last frame had it)
