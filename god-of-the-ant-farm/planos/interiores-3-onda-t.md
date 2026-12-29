@@ -559,8 +559,9 @@ E três desempates pequenos: no mesmo prego, na mesma viga ou na mesma parede, *
 
 ### 7.1 As peças novas
 
-*Largura × fundo × altura, em metros. «Lugares» são os usos que a peça dá a uma pessoa. «Âncoras» são os pontos onde a despensa e a decoração pousam alguma coisa: **nenhum móvel vem com louça, comida ou panela dentro** (L-1880). «Onde vive»: P = na planta e na receita, em código, sem peso de arquivo; M = no pacote do povo, com a versão simples
-no `movelmesh-taverna` para o celular.*
+*Largura × fundo × altura, em metros. «Lugares» são os usos que a peça dá a uma pessoa. «Âncoras» são os pontos onde a despensa e a decoração pousam alguma coisa: **nenhum móvel vem com louça, comida ou panela dentro** (L-1880). «Onde vive»: P = feita por código, da planta, sem peso de arquivo; M = no pacote do povo. **Todas têm também a versão
+simples**, de até 1 500 triângulos, no `js/movelmesh-taverna.js`: no celular a máquina das salas nobres não roda (`js/sala3d.js` 556), e lá a peça, o casco também, é um móvel
+como os outros.*
 
 | Peça | Povo | L × F × A | Lugares | Âncoras | Triângulos (perto) | Onde vive |
 |---|---|---|---|---|---|---|
@@ -571,12 +572,12 @@ no `movelmesh-taverna` para o celular.*
 | `tv-venda-barris` (tipo `balcao`) | norte | 2,10 × 0,40 × 0,92 | vender, comprar | 5 na tábua; o prego do chifre | 2 400 | M |
 | `tv-chifre` (na mão, e no prego) | norte | 0,45 | — | — | 600 | M |
 | `tv-poco` (borda, braço, roldana, corda) | grego | Ø 1,32 × 0,70; braço a 2,30 | puxar 1 fora, 1 dentro | a ânfora na corda; a lamparina | 9 000 | M |
-| `tv-bacia` (três pés) | grego | Ø 0,56 × 0,82 | misturar 1 | a concha | 2 200 | M |
+| `tv-bacia` (três pés) | grego | Ø 0,50 × 0,82 | misturar 1 | a concha | 2 200 | M |
 | `tv-anfora` | grego, romano | Ø 0,34 × 0,95 | — | — | 900 | M |
 | `tv-oliveira` | grego | copa 2,60; tronco no canto | — | — | 4 000 | M |
-| `tv-escada-pintada` | egípcio | 4,65 × 0,96 × 2,65 | subir | 15 figuras | 3 000 | P + um quadro 2048 × 512 |
-| `tv-jarrao` | egípcio | Ø 0,74 × 1,00 | guardar | a tampa; a grinalda | 1 200 | M |
-| `tv-boca-de-vento` | egípcio | 0,61 × 0,70; capuz 1,35 | — | — | 1 200 | P |
+| `tv-escada-pintada` | egípcio | 4,35 × 0,96 × 2,65 | — (é a escada da planta) | 15 figuras | 3 000 | P + um quadro 2048 × 512 |
+| `tv-jarrao` | egípcio | Ø 0,68 × 1,00 | guardar | a tampa; a grinalda | 1 200 | M |
+| `tv-boca-de-vento` | egípcio | 0,65 × 0,70; capuz 1,35 | — | — | 1 200 | P |
 | `tv-toldo` (junco, pano ou vela) | egípcio, romano | 5,40 × 3,80 | — | a lamparina por baixo | 1 600 | M |
 | `tv-harpa` | egípcio | 0,35 × 0,75 × 1,20 | tocar 1 | — | 4 000 | M |
 | `tv-tambor-pe` | asteca | Ø 0,50 × 1,00 | tocar 1 | o prato de brasa; o pano | 9 000 | M |
@@ -588,12 +589,12 @@ no `movelmesh-taverna` para o celular.*
 | `tv-tabuas` (dez no trilho) | romano | 0,36 × 0,04 × 2,50 | — | — | 1 200 | P |
 | `tv-caldeirao` | romano | 0,82 × 1,20 × 1,00 | cozinhar 1 | 3 panelas | 2 500 | M |
 | `mesa-jarro` (com seis canudos) | primeiras cidades | Ø 0,86 × 0,85 | — (é a mesa) | os seis canudos; o nível | 9 000 | M |
-| `tv-banquinho` | primeiras cidades, grego | Ø 0,32 × 0,42 | sentar 1 | — | 500 | M |
-| `tv-banco-volta` | primeiras cidades | raio 2,60 a 3,05 × 0,40 | sentar 8 | — | 1 200 | P |
+| `tv-banquinho` | primeiras cidades, grego | Ø 0,34 × 0,42 | sentar 1 | — | 500 | M |
+| `tv-banco-volta` | primeiras cidades | raio 2,60 a 3,08 × 0,40 | sentar 8 | — | 1 200 | P |
 | `tv-casa-jarro` (as voltas de barro, o pescoço, a boca) | primeiras cidades | raio 3,35 × 4,75 | — | os 8 braços pintados | 6 000 | P |
 | `tv-tampa-da-casa` (junco, com a vara) | primeiras cidades | Ø 0,95 | — | — | 600 | M |
 | `tv-fio-de-fichas` | primeiras cidades | 1,60 × 1,40 | — | até 40 fios de 12 | 4 000 | P |
-| `tv-forno` | primeiras cidades, egípcio | Ø 1,24 × 1,30 | cozinhar 1 | 2 pães, 1 panela | 2 000 | M |
+| `tv-forno` | primeiras cidades, egípcio | Ø 1,20 (1,00 no Egito) × 1,30 | cozinhar 1 | 2 pães, 1 panela | 2 000 | M |
 | mesas, bancos, prateleira, cuba e barril de cada povo | os seis | os tamanhos de hoje | os de hoje | os de hoje | 400 a 1 200 | M |
 
 **As mãos que os fazem** são as mesmas oficinas dos palácios (`arte/nobre/`), com o desgaste escrito uma vez: quina comida, mancha de copo, fuligem que sobe, barriga lustrada de ombro. Um arquivo de oficina por povo: `arte/nobre/povos/<povo>_taverna.py`.
@@ -613,7 +614,7 @@ no `movelmesh-taverna` para o celular.*
 | o polvo do jarro e o do teto | primeiras cidades | 1024²; 2048² em volta do pescoço | terra, fuligem; azul só com cobre |
 | chão pisado e reboco | os seis | os da casca (já na placa, 0 MB) | a barra de cada povo é da frente B4 |
 
-**Do tambor em diante, nada é copiado:** o entalhe e a figura são nossos, na língua de cada povo. Nenhum sinal que se leia como letra, como cruz ou como sinal proibido. Lições já pagas nos estudos: gente de braços abertos em fila lê-se como cruzes (os braços caem, as mãos se dão na altura do quadril, um joelho sobe); cúpula lisa com bico lê-se
+**Nada é copiado:** o entalhe e a figura são nossos, na língua de cada povo. Nenhum sinal que se leia como letra, como cruz ou como sinal proibido. Lições já pagas nos estudos: gente de braços abertos em fila lê-se como cruzes (os braços caem, as mãos se dão na altura do quadril, um joelho sobe); cúpula lisa com bico lê-se
 como seio (é jarro: ombro, pescoço, lábio virado, a tampa na vara); contorno de corpo inteiro lê-se como cena de crime (perfil, do peito para cima, em pé); cinco pessoas iguais num banco leem-se como fotografia de time (cada lugar tem a sua pose).
 
 ### 7.3 A luz: poucos pontos, e o escuro é uma regra
@@ -663,6 +664,10 @@ Tudo sintetizado em `js/audio.js`, como os de hoje: nenhum arquivo de som. O tam
 | **soma** | **63 a 71 mil** | **104** | **146** |
 | **teto** | **90 mil, 28 chamadas** | **130 mil, 35** | **170 mil, 45** |
 
+**Por fora.** A casa vista da rua é uma **forma** (`G.Forma.def`, `js/forma.js` 140), a mesma de perto, ao longe e na vista do deus: até 3 mil triângulos, como as outras casas do bairro [L §2.5]. O vocabulário das formas já tem o que as seis pedem (`js/forma.js` 75 a 125): `pano`
+com espessura para cada tábua do casco, `vaso` torneado para a casa de barro, `bloco` para o muro e o parapeito, `tora` para os postes e o tronco da oliveira, `tina`, `banco`. A máquina das fachadas nobres não é para ela: pula os lotes de menos de 16 m, e as duas vagas são dos
+palácios (`js/fachada3d.js` 30 e 281). A 8 m do olho a casa se abre (`OPEN_R`, `js/build3d.js` 5324), e o casco que se vê já é o de dentro, tábua por tábua.
+
 **Por povo, em arquivo:** até 3 MB (D do diretor, 12). A conta de papel é Roma 1,0; Grécia 1,2; Egito 1,2; astecas 1,3; norte 1,5; primeiras cidades 1,0: **7,2 MB os seis**, porque a ideia mora na planta e na luz, não no pacote. A primeira casa mede a conta de verdade, e as outras cinco se acertam por ela.
 
 **Na placa de vídeo, por povo:** 18 MB na média, 56 na alta, 73 na ultra [L §2.3]. Um povo de taverna de cada vez: pede-se a 45 m da porta de uma casa aberta, devolve-se um minuto depois.
@@ -692,6 +697,17 @@ A taverna tem uma vida inteira que funciona e que tem as suas provas: a noite e 
 | o número e a pergunta de cada lugar guardados no save | `m.it`, `m.q`; `In.holdAt` | lugar que mudou solta quem estava nele, sem erro (prova t5, `qa/oldsave_7.json`) |
 | a porta aberta nas horas; a luz e a música na rua | `In.doorRule`; `LIT.taverna`; `A.rotas` | iguais |
 | os jogos da casa pedem mesa com 2 a 6 lugares | `js/jogo-dados.js` 321; `js/cartas-mesa.js` | Roma a mesa, Grécia a do pátio, Egito as de cima, astecas a esteira dos velhos, norte o banco de cá, primeiras cidades o jarro (os dados rolam no chão, no meio do círculo) |
+
+**Os usos novos, e com que gesto.** A porta já existe (`In.postoUso` e `In.POSTO_SEM`, `js/int-postos.js` 119 e 108). Até a fila de clipes trazer os gestos finos, servem os que o jogo já tem (`js/taverna-clips.js`, `js/taverna-noite-clips.js`):
+
+| Uso novo | Casa | O gesto de hoje | O gesto que virá |
+|---|---|---|---|
+| `passar` (o chifre) | norte | `taverna-brinde`, e depois `servir-prato` com o braço por cima do fogo | a mão que entrega e a que recebe |
+| `dancar`, sentado (a casa que rema) | norte | `cantar-junto`, que já se faz sentado, no compasso | o corpo que vai e vem com o do lado |
+| `dancar`, em pé (a roda, a fila, a calçada, a sombra) | as outras | as danças das festas (`js/taverna-festa.js` 282) | as mãos dadas |
+| `puxar` (a corda) e `misturar` | Grécia | `mexer-cuba`, de pé na borda | mão sobre mão na corda |
+| `encostar` | Roma | de pé, com a taça na mão | o cotovelo na pedra |
+| beber pelo canudo; fingir que dorme | primeiras cidades | sentado; `cochilo-b` | a testa que chega perto; o canudo entre os dentes |
 
 **As casas de pé trocam de planta** de noite, com a sala vazia, como nas outras reformas: sobe só `In.VERSION_T.taverna`, e ficam os nomes de família `taberna.salao` e `estalagem.andar`. O lote não muda (D-663). Quantas são: 46 de pé nos cinco mundos prontos, 36 delas de 8 m, 9 de 12 e uma de 16 [C §4]. **Um save de antes continua abrindo**, e a noite que
 estava em curso acaba na planta velha.
@@ -752,12 +768,16 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 - o fogo que acende os rostos por baixo é a luz que melhor trata as pessoas de hoje, até o patch da gente;
 - o sinal, o ouvido, o caderno, o lugar e o chifre servem às outras cinco.
 
-**A ordem dela, em quatro passos, cada um com uma fotografia para se olhar:**
+**A ordem dela, em quatro passos, cada um com fotografias para se olhar.** O primeiro é pequeno de propósito e não espera por nenhuma obra das casas do povo:
 
-1. **O lugar.** A planta, o casco, o fogo que obedece ao ato, a luz e o escuro, **sem pacote nenhum**. Fotografada com 5 e com 12 pessoas, ao pôr do sol e no escuro; pobre, vazia, às três da tarde; e no celular. *Se não der vontade de ficar, para aqui.*
-2. **A mão.** As peças da oficina, a tábua com enxó, o breu, a viga polida; o lado de fora; os furos.
-3. **O ouvido.** O sinal, a proa, o batente, o caderno; os defeitos do §4.5.
-4. **O chifre.** O assunto, a linha verdadeira, o brinde por um morto, a casa que rema; os entalhes e o lugar vazio.
+| Passo | O que fica pronto | Em que arquivos mexe | Pelo que espera |
+|---|---|---|---|
+| **1. O lugar** | a planta, o casco por dentro, o fogo que obedece ao ato, a luz e o escuro, o lugar vago, **sem pacote nenhum**: é a casa do celular. *Se não der vontade de ficar, para aqui* | novos: `js/int-taverna.js`, `js/taverna-nordico.js`, `arte/blender/moveis_taverna.py`. Dela: `js/act-taverna.js`. Uma linha em cada: `js/int-trabalho.js` 610 (a família pergunta primeiro à casa do povo), `js/interiors.js` (a versão), `js/dentro3d.js` 305 e 707 (`tavern` e `lamps` se calam onde a planta tem `P.luz`) | a r18 e a Y, que têm o `js/act-taverna.js` na mão; no `js/dentro3d.js`, a vez, combinada com a B6 |
+| **2. A mão e a rua** | as peças da oficina, a tábua com enxó, o breu, a viga polida; a forma de fora, os furos acesos | `arte/nobre/povos/nordico_taverna.py`, `js/nobre-nordico-taverna.js`, `js/forma-taverna.js` (novo). Poucas linhas: `js/sala3d.js` 33, 556 e 560 (a receita por tipo de prédio), `js/arch.js` 1411 (a vista do deus pela mesma forma) | uma linha da B4; o pacote que vem sozinho, da B5 (abaixo); no `js/arch.js`, a vez, combinada com a B3 |
+| **3. O ouvido** | o sinal, a proa, o batente, o caderno; os defeitos do §4.5 | `js/soc-boatos.js` (o caderno), `js/incui.js` e `js/talk.js` (o balão), `js/audio.js`; uma linha em `js/audio-src.js` | a r18 (de onde se mede a distância); a vez, combinada com a B7 |
+| **4. O chifre** | o assunto, a linha verdadeira, o brinde por um morto, a casa que rema; os entalhes e o lugar vazio | `js/life.js` (a linha dita), `js/act-taverna.js` | nada |
+
+*As doze fotografias do passo 1, todas na casa pobre:* com cinco e com doze pessoas, ao pôr do sol e no escuro, da porta e um passo para dentro (oito); sem ninguém, às três da tarde, da porta e da popa (duas); no celular, cheia, da porta e um passo para dentro (duas). As da rua são do passo 2: até lá, por fora, a casa ainda tem o telhado de hoje.
 
 **E as portas para o dono entrar:** a vitrine refeita leva **uma taverna em cada uma das seis cidades** (hoje só Hedeby tem), e o passeio ganha **«A taverna»**, com a parada do norte primeiro.
 
@@ -766,27 +786,27 @@ De dia, os filhos da casa ajudam a varrer, a buscar água, a levar o pão, na ca
 | Frente | O que entrega | De quem são os arquivos | Espera por |
 |---|---|---|---|
 | **r18** (já corre) | a regra dos dezoito e o ouvido medido de onde a pessoa está | os dela | — |
-| **T1 — o navio** | §10.1: a casa do norte de 8 m inteira; **as portas que servem às seis** (abaixo); a vitrine e o passeio | `js/int-taverna.js` (novo: escolhe a receita do povo), `js/taverna-nordico.js` (novo), `js/act-taverna.js`, `js/soc-boatos.js` (o caderno), `js/life.js` (a linha dita), `js/incui.js` e `js/talk.js` (o balão), `js/audio.js`, `js/audio-src.js`, `js/dentro3d.js` (o trecho `tavern` e `lamps`), `js/passeio.js`, uma linha em `js/int-trabalho.js`, uma em `js/interiors.js` (a versão) e uma em `js/build3d.js` e em `js/arch.js` (o telhado `casco`); `arte/nobre/povos/nordico_taverna.py`, `js/nobre-nordico-taverna.js` | r18, Y, B2, B4; a B5 só para o passo 2 |
+| **T1 — o navio** | §10.1: a casa do norte de 8 m inteira; **as portas que servem às seis** (abaixo); a vitrine e o passeio | os do quadro acima, mais `js/passeio.js` e os palcos da vitrine | r18 e Y. A B4 e a B5 só para o passo 2 |
 | **T2 — as portas das outras cinco** | sem arte: a lei do encontro de cada povo; `terraco`; os lugares de dançar; a luz que anda e as sombras achatadas na parede; a mistura; o mural; o canudo, gole a gole; a subida por ordem; o velho levado para casa; as seis marcas e o lugar vazio. Prova-se com as cinco plantas em bruto do §13, com os móveis de hoje | `js/act-taverna.js`, `js/int-taverna.js`, `js/int-postos.js`, `js/dentro3d.js` (as sombras, a luz que anda), `js/embriaguez.js` (a dose da mistura) | T1 aprovada |
 | **T3 — o teto furado** (Egito, 8 m) | planta, peças, fora, som | `js/taverna-egipcio.js`, `arte/nobre/povos/egipcio_taverna.py`, `js/nobre-egipcio-taverna.js` | T2 |
 | **T4 — a casa da roda** (astecas, 8 m) | idem | `js/taverna-asteca.js` e os seus dois | T2 (o cacau e a oliveira da Grécia pedem a frente Y2; sem ela, o milho e o canto vazio) |
 | **T5 — o poço** (Grécia, 8 m) | idem | `js/taverna-grego.js` e os seus dois | T2 |
 | **T6 — o balcão e o jarro** (Roma e primeiras cidades, 8 m) | as duas de que os mundos prontos têm menos: só a vitrine as mostra | `js/taverna-romano.js`, `js/taverna-classico.js` e os seus quatro | T2 |
-| **T7 — as grandes, as bolsas, as de pé** | 12 e 16 m dos seis povos; o porto e a rua rica; a troca das 46 de pé; o catálogo; as fotografias da régua inteira | `js/taverna-<povo>.js` dos seis (depois de fechados), `js/int-catalogo.js` (gerado), `js/forma.js` | T3 a T6 |
+| **T7 — as grandes, as bolsas, as de pé** | 12 e 16 m dos seis povos; o porto e a rua rica; a troca das 46 de pé; o catálogo; as fotografias da régua inteira | `js/taverna-<povo>.js` dos seis (depois de fechados), `js/int-catalogo.js` (gerado), `js/forma-taverna.js` | T3 a T6 |
 
 ```
-r18, Y ─┐
-B2 ─────┼── T1 o navio ── (o dono entra e diz) ── T2 ──┬── T3 Egito ──────┐
-B4 ─────┘        └ passo 2 ← B5                        ├── T4 astecas ────┼── T7 ── a versão
-                                                       ├── T5 Grécia ─────┤
-                                                       └── T6 Roma, prim. ┘
+r18, Y ── T1 o navio: 1 ── 2 ── 3 ── 4 ── (o dono entra e diz) ── T2 ──┬── T3 Egito ──────┐
+                           │                                           ├── T4 astecas ────┼── T7 ── a versão
+                           └ uma linha da B4; o pacote da B5           ├── T5 Grécia ─────┤
+                                                                       └── T6 Roma, prim. ┘
 ```
 
 **T3, T4, T5 e T6 andam ao mesmo tempo**: cada uma só escreve os arquivos do seu povo. O `js/act-taverna.js` tem **um dono de cada vez**, nesta ordem: r18, Y, T1, T2. Quem gasta processador pesado é a oficina, uma peça de cada vez.
 
 **O que se pede às outras frentes, agora, para ninguém esperar depois:**
 
-- **à B4** (única dona do `js/build3d.js` na onda B): que a lista dos telhados (`ROOFK`, 4418) aceite uma forma nova por uma porta (`G.Build3D.telhado('casco', fn)`), e que o `js/arch.js` leia a mesma. Sem isto, o casco e o jarro só existem de perto, pela receita de fora, e a casa muda de forma a 60 m;
+- **à B4** (única dona do `js/build3d.js` na onda B): **uma linha** no `bodyForm` (4543). Hoje o 3D desenha pela forma, de perto e ao longe, o prédio cuja planta é de uma família `forma.*`, como a biblioteca (`byForm`, 612); que ele aceite também o registro que diz `forma: 1`. Os nomes das famílias da taverna ficam, e o casco, o jarro, o muro baixo e o toldo aparecem
+  inteiros da rua, da cidade e do céu. Sem ela, a casa nova tem por fora o telhado de hoje até a linha entrar;
 - **à B5**: o pacote que vem **sozinho** (`so: 1`), sem trazer o do palácio (`js/nobre3d.js` 79). Se ela atrasar, quem o faz é a T1, e a B5 usa;
 - **à B7**: que o portão de `A.salaDe` (`js/audio-src.js` 946) deixe passar a casa de um cômodo só. Se não, é a T1 que o abre;
 - **a quem refaz os mundos prontos**: uma vez só, depois da onda B e da T1. Os lugares, a companhia e a idade mudam laços e brigas: os elencos citados aqui (Birka, Corinto, Mênfis) mudam com eles. O que fica é o modo de achá-los.
@@ -797,7 +817,7 @@ B4 ─────┘        └ passo 2 ← B5                        ├──
 
 | Porta | O que é | Quem escreve |
 |---|---|---|
-| `G.TavCasa[povo]` = `{ n: { 2: planta, 3: planta, 4: planta }, luz, sinal, lei, vivas, sala(S, K), fora(F, K) }` | a casa de um povo, como dado e receita. Povo que ainda não tem a sua: fica a casa de hoje | `js/taverna-<povo>.js` |
+| `G.TavCasa[povo]` = `{ n: { 2: planta, 3: planta, 4: planta }, luz, sinal, lei, vivas, sala(S, K), forma(L, n) }` | a casa de um povo, como dado e receita: `sala` é o de dentro, `forma` o de fora (pura, dita ao `G.Forma.def`). Povo que ainda não tem a sua: fica a casa de hoje | `js/taverna-<povo>.js` |
 | `P.ordem`, `P.luz`, `P.ouvido`, `P.quadro` | a ordem de sentar, com o lugar vago por último; os pontos de luz; o ouvido; a primeira vista, para o juiz que já existe (`qa/casa-olho.js`, `js/int-quadro.js`) | a planta |
 | `TMIN[povo]` | os mínimos de lugares e de chão de cada povo | `js/int-taverna.js` |
 | `T.ato(b)`, `d.ato`, `d.luzes`, `d.pico` | em que ato a noite está; o que está aceso | só `js/act-taverna.js` |
@@ -838,7 +858,7 @@ lado de quem chegou logo antes; *primeiras cidades*, o banquinho de quem acabou 
 
 - **1590** só `js/act-taverna.js` escreve `d.ato`, `d.luzes`, `d.sinal`, `b.vazios`. **1591** `T.entende` é a única porta entre uma fala da taverna e o `B.ensina`. **1592** nenhum texto de cochicho escrito à mão: toda palavra ouvida sai de `B.frase`. **1593** a receita de uma casa não lê hora nem dia: pede o ato. **1594** nenhum móvel da
   taverna traz louça, comida ou panela (a 265 estendida). **1595** a planta não pergunta ao livro nem ao bairro: lê o registro. **1596** `v.x` e `v.y` de quem está dentro não entram em conta de distância na taverna. **1597** a taverna entra na máquina das salas nobres **por tipo**, com a sua lista de cômodos (muda a 734, com o motivo escrito): nada
-  do palácio vem com ela.
+  do palácio vem com ela. Hoje a receita se acha pelo nome do cômodo (`Sa.receita`, `js/sala3d.js` 33), e o `aposento` da taverna vestiria a peça do palácio.
 - **1600** a luz que anda e as sombras são só do desenho: não escrevem no mundo. **1601** `b.mural` só guarda um fato com o seu dia no livro, e nunca alguém caído, bêbado ou ferido. **1602** a mistura muda a dose pela porta do `G.Ebrio`, nunca o estado de alguém. **1603** ninguém com menos de 18 no chifre, na roda, no canudo, na corda da mistura, na
   aposta ou servindo com as luzes acesas (pela `G.Vg.grown`).
 - **1610, 1620, 1630, 1640** cada `js/taverna-<povo>.js` só escreve o seu `G.TavCasa[povo]`, sem sorteio próprio. **1650** as três bolsas têm a mesma planta.
@@ -852,7 +872,7 @@ lado de quem chegou logo antes; *primeiras cidades*, o banquinho de quem acabou 
 | Frente | A prova rápida |
 |---|---|
 | **todas** | `node qa/guard.js`; uma vida curta com o verificador |
-| **T1** | `qa/taverna-casa.js` (novo): a planta do norte nas quatro frentes e nos espelhos: peças que não se cruzam, caminho de 1 m, lugares por povo, o par a 3 m da chama, o ouvido alcançável. `qa/casa-olho.js` com o `P.quadro` da casa: **o buraco no banco tem de aparecer inteiro**. `qa/taverna-ouvido.js` (novo), as dez perguntas (abaixo). `qa/taverna-chifre.js` (novo). As que já há: `taverna-padrao`, `taverna-vida`, `taverna-corpo`, `taverna.js`. Fotografias: as doze do passo 1 |
+| **T1** | `qa/taverna-casa.js` (novo): a planta do norte nas quatro frentes e nos espelhos: peças que não se cruzam, caminho de 1 m, lugares por povo, o par a 3 m da chama, o ouvido alcançável. `qa/casa-olho.js` com o `P.quadro` da casa: **o buraco no banco tem de aparecer inteiro**. `qa/taverna-ouvido.js` (novo), as dez perguntas (abaixo). `qa/taverna-chifre.js` (novo). As que já há: `taverna-padrao`, `taverna-vida`, `taverna-corpo`, `taverna.js`. Fotografias: as doze do passo 1 (§10.1) |
 | **T2** | `qa/taverna-encontro.js` (novo): trinta noites antes e depois; as sombras: seis corpos, seis sombras, nenhuma no chão; a mistura; o mural; o canudo; a subida; o velho que chega em casa ou é solto com um motivo |
 | **T3 a T6** | `qa/taverna-casa.js` com a planta do povo; o juiz da primeira vista; as fotografias da casa: de dia, cheia, no fim, vazia, pobre |
 | **T7** | as dezoito plantas (seis povos, três tamanhos); as duas cidades; as 46 de pé trocadas numa noite; um save de antes; `qa/catalogo.js gera taverna` |
@@ -911,7 +931,7 @@ corda, estender o canudo, remar e dormir sentado entram pela fila de clipes; **a
 
 ### 12.3 Os riscos, por ordem de perigo
 
-1. **O telhado novo depende da B4.** Sem a porta dela, o casco e o jarro existem só de perto. *Por isso o pedido está feito no §10.2, e o passo 1 da T1 não precisa dele.*
+1. **O lado de fora depende de uma linha da B4** (§10.2). Sem ela, a rua continua vendo o telhado de hoje. *O passo 1 não precisa dela, e julga-se por dentro.* E a forma pela qual a biblioteca se desenha nunca foi usada numa casa com telhado que desce até o chão: é a primeira coisa a experimentar no passo 2.
 2. **A lei do encontro muda o mundo:** laços, brigas, casais. Mede-se antes e depois, e entra numa só geração dos mundos prontos.
 3. **A sombra e a luz que andam** (Grécia) são a parte que ninguém fez ainda. Sem elas a casa cai para uma parede branca bonita: a T2 faz esta primeiro, e, se falhar, a Grécia se redesenha antes de gastar arte.
 4. **O velho levado para casa** é o maior dos gestos: rua à noite, chuva, bicho, porta trancada, quem abre. Se emperrar, fica o bordão até o portão, e o caminho espera.
