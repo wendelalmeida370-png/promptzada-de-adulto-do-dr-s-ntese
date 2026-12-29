@@ -31,7 +31,7 @@ attribute vec3 oFio; varying vec3 vOf;
 `;
   const FRAG_PARS = `
 uniform sampler2D oTI; uniform sampler2D oTB; uniform mat3 oGiro[ 2 ]; uniform mat3 oV; uniform float oLid[ 24 ];
-uniform vec4 oR; uniform vec4 oI; uniform vec4 oQ; uniform vec4 oX; uniform vec3 oBranco; uniform vec3 oCanto; uniform vec3 oBeira; uniform vec4 oLuz[ 2 ]; uniform vec4 oModo;
+uniform vec4 oR; uniform vec4 oI; uniform vec4 oQ; uniform vec4 oX; uniform vec3 oBranco; uniform vec3 oCanto; uniform vec3 oBeira; uniform vec3 oFogo; uniform vec4 oLuz[ 2 ]; uniform vec4 oModo;
 // oR: the globe's radius, the height of the cornea's foot, the cornea's radius, the height of its middle · oI: the iris' radius, the pupil's, the height of the iris' root, how much its cone rises
 // oQ: how much of the veins, of the amber, of the old man's ring, and how far the light that rules is spread (its half angle) · oX: where the pupil's edge is in the figure, the brightest of the table of the beams, how wide the cloudy edge of the cornea is, how much water he has
 // oLuz: the way the cornea faces where it shows the light that rules, in the socket's frame, and how much of it is shown · oModo: 1 by day, 0 by a flame; the half breadth and the half height of that picture, as turns of the cornea; how much of a flame's light a white gives back
@@ -39,7 +39,7 @@ varying vec3 vOd; varying vec3 vOs; varying vec3 vOq; varying vec3 vOn;
 #ifdef BEIRA
 varying vec3 vOf;
 #endif
-int oE; float oS1; vec3 oP; vec3 oN; vec3 oNb; vec3 oVi; vec3 oAlb; vec3 oIri; vec3 oNi; vec2 oU; float oMi; float oUp; float oLo; float oSee; float oLarg; float oMole; float oFr; float oVala; float oFora; float oGasto; vec3 oEb = vec3( 0.0 ); vec3 oEi = vec3( 0.0 ); float oSomb = 1.0;
+int oE; float oS1; vec3 oP; vec3 oN; vec3 oNb; vec3 oVi; vec3 oAlb; vec3 oIri; vec3 oNi; vec2 oU; float oMi; float oUp; float oLo; float oSee; float oLarg; float oMole; float oFr; float oVala; float oFora; float oGasto; float oLonge; vec3 oEb = vec3( 0.0 ); vec3 oEi = vec3( 0.0 ); float oSomb = 1.0;
 // (the height of a lid over the middle of the globe. k: 0 the upper, 1 the lower)
 float oCurva( int k, float x ) { float t = clamp( x, - 15.5, 15.5 ) / 14.0; int b = ( oE * 2 + k ) * 6; return oLid[ b ] + t * ( oLid[ b + 1 ] + t * ( oLid[ b + 2 ] + t * ( oLid[ b + 3 ] + t * ( oLid[ b + 4 ] + t * oLid[ b + 5 ] ) ) ) ); }
 // (a ray from a point of the globe, of the socket's frame: how much of it goes out between the lids. m: how soft their edge is, in millimetres. The lashes let a part of it by)
@@ -74,7 +74,7 @@ void oJunta( vec3 Lv, vec3 cor ) {
 }
 // the glint of a light on the wet that is not the cornea: broad and broken, for the skin of the white is not even
 vec3 oBrilho( vec3 Lv, vec3 cor ) {
-	if ( oMole < 0.02 ) return vec3( 0.0 ); vec3 L = Lv * oV, r = reflect( - oVi, oN ); float a2 = oQ.w * oQ.w * 1.6 + 0.012 + oLarg * oLarg + 0.10 * smoothstep( 0.02, 0.25, vOq.z ), x = 2.0 * ( 1.0 - dot( r, L ) ) / a2; if ( x > 9.0 ) return vec3( 0.0 );
+	if ( oMole < 0.02 ) return vec3( 0.0 ); vec3 L = Lv * oV, r = reflect( - oVi, oN ); float a2 = oQ.w * oQ.w * 1.6 + 0.012 + oLarg * oLarg + 0.03 * smoothstep( 0.02, 0.25, vOq.z ), x = 2.0 * ( 1.0 - dot( r, L ) ) / a2; if ( x > 9.0 ) return vec3( 0.0 );
 	float e = 0.0, p = 1.0;
 	#ifndef BEIRA
 	p = oPalp( oP, L, 0.35, e );
@@ -86,29 +86,30 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 K, vec3 df, float dentro ) {
 	vec3 r = reflect( - oVi, oN ), w = normalize( ( vec4( oV * r, 0.0 ) * viewMatrix ).xyz ); float az = atan( w.x, w.z ), larg = 0.015 + oLarg * 1.2 + 0.30 * oMole;
 	// (out of doors the sky over a line of roofs: gables and gaps)
 	float g = az * 1.3 + 0.35, linha = 0.13 + 0.12 * ( 1.0 - 2.0 * abs( fract( g ) - 0.5 ) ) + 0.10 * step( 0.5, fract( g * 0.5 + 0.2 ) ) - 0.07 * smoothstep( 0.42, 0.48, abs( fract( g + 0.5 ) - 0.5 ) );
-	vec3 cinza = vec3( dot( ceu, vec3( 0.30, 0.55, 0.15 ) ) ), f = mix( chao * 0.60, mix( ceu, cinza, 0.75 ) * ( 0.62 + 0.70 * pow( saturate( 1.0 - w.y ), 3.0 ) ) + K * oModo.x * 0.25 * pow( saturate( dot( w, df ) ), 6.0 ), smoothstep( linha - larg, linha + larg, w.y ) );
+	vec3 cinza = vec3( dot( ceu, vec3( 0.30, 0.55, 0.15 ) ) ), f = mix( chao * 0.60, mix( ceu, cinza, 0.75 ) * ( 0.40 + 0.62 * pow( saturate( 1.0 - w.y ), 3.0 ) ) + K * oModo.x * 0.25 * pow( saturate( dot( w, df ) ), 6.0 ), smoothstep( linha - larg, linha + larg, w.y ) );
 	// (a hall by night: dark, the lit floor under, the warm of the fire on its side; by day, what comes in by its door)
 	vec3 s = mix( chao, ceu, 0.5 + 0.5 * w.y ); s = mix( s, vec3( dot( s, vec3( 0.33 ) ) ) * vec3( 1.10, 0.98, 0.84 ), 0.6 ) * 0.7 + K * ( 0.05 + 0.10 * ( 1.0 - smoothstep( - 0.6, 0.0, w.y ) ) + 0.35 * pow( saturate( dot( w, df ) ), 5.0 ) );
 	// (and the door of the hall, cold, on the side away from the fire)
-	vec3 fr = normalize( ( vec4( oV[ 2 ], 0.0 ) * viewMatrix ).xyz ), lx = cross( vec3( 0.0, 1.0, 0.0 ), fr ), pt = fr * 0.37 - lx * 0.93 * sign( dot( lx, df ) ); float da = atan( w.x * pt.z - w.z * pt.x, w.x * pt.x + w.z * pt.z ); s += dot( K, vec3( 0.33 ) ) * vec3( 0.66, 0.88, 1.10 ) * 3.2 * smoothstep( 0.10 + larg, 0.10 - larg, abs( da ) ) * smoothstep( 0.36 + larg, 0.36 - larg, w.y ) * smoothstep( - 0.24 - larg, - 0.24 + larg, w.y ) * ( 1.0 - 0.8 * oMole ); f = mix( f, s, dentro );
+	vec3 fr = normalize( ( vec4( oV[ 2 ], 0.0 ) * viewMatrix ).xyz ), lx = cross( vec3( 0.0, 1.0, 0.0 ), fr ), pt = fr * 0.37 - lx * 0.93 * sign( dot( lx, df ) ); float da = atan( w.x * pt.z - w.z * pt.x, w.x * pt.x + w.z * pt.z ); s += dot( K, vec3( 0.33 ) ) * vec3( 0.80, 0.92, 1.02 ) * 2.4 * smoothstep( 0.10 + larg, 0.10 - larg, abs( da ) ) * smoothstep( 0.36 + larg, 0.36 - larg, w.y ) * smoothstep( - 0.24 - larg, - 0.24 + larg, w.y ) * ( 1.0 - 0.8 * oMole ); f = mix( f, s, dentro );
 	// (the brow and the nose are before the eye too: dark, the colour of flesh in the shade; and the lids with their lashes)
 	float e = 0.0, p = 1.0, fio = 0.62 + 0.38 * sin( r.x * 46.0 + 3.0 * sin( r.x * 9.0 ) );
 	#ifndef BEIRA
 	p = oPalp( oP, r, 0.28 + larg, e ); e *= mix( 0.5, fio, 1.0 - smoothstep( 0.03, 0.10, oLarg ) );
 	#endif
-	float testa = smoothstep( 0.60, 0.86, r.y + 0.10 * r.x * r.x ), lado = smoothstep( 0.55, 0.95, r.x * oS1 * - 1.0 ) * ( 1.0 - smoothstep( - 0.1, 0.5, r.y ) ); vec3 carne = ( ceu * 0.10 + chao * 0.22 + K * 0.10 ) * vec3( 1.0, 0.66, 0.52 );
+	float testa = smoothstep( 0.60, 0.86, r.y + 0.10 * r.x * r.x ), lado = max( smoothstep( 0.55, 0.95, r.x * oS1 * - 1.0 ) * ( 1.0 - smoothstep( - 0.1, 0.5, r.y ) ), 1.2 * smoothstep( 0.45, 0.0, r.z ) * smoothstep( 0.1, 0.5, r.x * oS1 * - 1.0 ) ); vec3 carne = ( ceu * 0.10 + chao * 0.22 + K * 0.10 ) * vec3( 1.0, 0.66, 0.52 );
 	f = mix( f, carne, max( testa, lado * 0.8 ) ); f = mix( f, carne * 0.35, e * 0.85 ); return mix( carne * mix( 0.5, 1.3, step( r.y, 0.0 ) ), f, p ) * RECIPROCAL_PI;
 }
 // the one clear light of the look. n: the way the wet faces here. → how much of it lies here, how much of that is its heart, and how high in it (- 1 its foot, 1 its head)
 vec3 oClarao( vec3 n ) {
 	vec4 o = oLuz[ oE ]; if ( o.w < 0.01 ) return vec3( 0.0 ); vec3 X = normalize( cross( vec3( 0.0, 1.0, 0.0 ), o.xyz ) ), Y = cross( o.xyz, X ), d = n - o.xyz; if ( dot( n, o.xyz ) < 0.4 ) return vec3( 0.0 );
 	// (never smaller than a point of the picture: the painter keeps it when the eye is five points wide, or the look dies there)
-	vec2 m = max( oModo.yz, vec2( 0.60, 0.85 ) * oLarg ), q = vec2( dot( d, X ), dot( d, Y ) ) / m; float s = min( mix( 0.10, 0.16, oModo.x ) + 0.55 * oLarg / m.x, 0.9 );
+	vec2 m = max( oModo.yz, vec2( 0.40, 0.52 ) * oLarg ), q = vec2( dot( d, X ), dot( d, Y ) ) / m; float s = min( mix( 0.10, 0.16, oModo.x ) + 0.55 * oLarg / m.x, 0.9 );
 	if ( oModo.x < 0.5 ) { // (a flame: a drop with its point up, leaning a little)
 		float y = q.y, w = y < - 0.35 ? sqrt( max( 1.0 - ( y + 0.35 ) * ( y + 0.35 ) / 0.4225, 0.0 ) ) : pow( max( 1.0 - ( y + 0.35 ) / 1.35, 0.0 ), 0.75 ), b = w - abs( q.x - 0.14 * sin( y * 2.4 + 0.6 ) ); b = min( b, ( 1.0 - abs( y ) ) * 1.6 ); return vec3( smoothstep( - s, s, b ), smoothstep( 0.05, 0.45 + s, b ), y );
 	}
-	// (by day: the bright sky, its foot cut by the roofs, its head by the brow)
-	float pe = - 0.74 + 0.30 * max( 0.0, 1.0 - abs( q.x + 0.30 ) * 1.9 ) + 0.20 * smoothstep( 0.42 - s, 0.42 + s, q.x ), b = min( min( 1.0 - abs( q.x ) + 0.16 * q.y, 0.95 - q.y - 0.34 * q.x * q.x ), ( q.y - pe ) * 0.9 ); return vec3( smoothstep( - s, s, b ), smoothstep( 0.0, 0.55 + s, b ), q.y );
+	// (by day: a soft oblong of bright sky, round at its corners, bowed by the cornea; its foot goes out over the roofs, one house taller than the rest)
+	float pe = - 0.62 + 0.10 * q.x + 0.42 * smoothstep( 0.05 - s, 0.30 + s, q.x ), teto = smoothstep( pe - 0.26 - s, pe + 0.26 + s, q.y );
+	vec2 a = abs( q + vec2( 0.12 * q.y, 0.24 * q.x * q.x ) ); float b = 1.0 - pow( pow( a.x, 3.0 ) + pow( a.y, 3.0 ), 0.3333 ); return vec3( smoothstep( - s, s, b ) * mix( 0.22, 1.0, teto ), smoothstep( 0.0, 0.5 + s, b ) * teto, q.y );
 }
 `;
   // the matter of the point, before any light: written where three.js makes its normal
@@ -117,19 +118,21 @@ vec3 oClarao( vec3 n ) {
 	{
 	// the edge of a lid: two millimetres of moist flesh from the row of the lashes to the globe, paler than the skin, redder where it touches the eye; and the water that lies in that corner.
 	// vOf: millimetres past the place where lid and globe meet (under 0: on the lid); 1 on the lower lid, 0 on the upper; how much of it is there (0 where the eye is shut)
-	oE = int( vOq.x + 0.5 ); oS1 = oE == 0 ? 1.0 : - 1.0; oP = vOs; oVi = normalize( vViewPosition ) * oV; float x = vOf.x, px = fwidth( x ), baixo = vOf.y; oUp = 9.0; oLo = 9.0; oMi = 0.0; oVala = 0.0; oFora = 0.0; oU = vec2( 0.0 ); oIri = vec3( 0.0 ); oNi = vec3( 0.0, 0.0, 1.0 );
+	oE = int( vOq.x + 0.5 ); oS1 = oE == 0 ? 1.0 : - 1.0; oP = vOs; oVi = normalize( vViewPosition ) * oV; oLonge = max( smoothstep( 0.7, 2.6, length( fwidth( vOs ) ) * 0.7 ), 0.7 * smoothstep( 1.5, 3.4, length( vViewPosition ) ) ); float x = vOf.x, px = fwidth( x ), baixo = vOf.y; oUp = 9.0; oLo = 9.0; oMi = 0.0; oVala = 0.0; oFora = 0.0; oU = vec2( 0.0 ); oIri = vec3( 0.0 ); oNi = vec3( 0.0, 0.0, 1.0 );
 	vec3 n = normalize( vOn ); float lg = oP.x * 6.1 + oS1, ond = sin( lg ) + 0.6 * sin( lg * 2.7 + 1.3 ); oNb = n; float agua = smoothstep( - 0.45, 0.05, x );
 	oN = normalize( n + vec3( 0.10 * sin( lg * 1.9 ), 0.07 * ond, 0.0 ) * mix( 1.0, 0.35, agua ) ); oMole = 1.0;
 	oAlb = oBeira * mix( vec3( 1.0 ), vec3( 0.97, 0.76, 0.72 ), smoothstep( - 1.0, - 0.05, x ) ) * ( 1.0 + 0.045 * ond * smoothstep( - 0.2, - 0.8, x ) ); oAlb *= mix( 0.70, 1.0, max( baixo, smoothstep( - 1.7, - 0.9, x ) ) );
-	float a = smoothstep( - 2.30, - 1.35, x ) * ( 1.0 - smoothstep( 0.02 - px * 0.3, 0.42 + px * 0.5, x ) ); diffuseColor.a = max( a, 0.12 * smoothstep( - 0.5, 0.0, x ) * ( 1.0 - smoothstep( 0.30, 0.55, x ) ) ) * vOf.z;
-	oSee = mix( 0.55, 0.92, baixo ) * mix( 1.0, 0.72, smoothstep( - 0.6, 0.2, x ) ); oLarg = length( fwidth( oN ) ); float nv = saturate( dot( oN, oVi ) ); oFr = ( 0.028 + 0.6 * pow( 1.0 - nv, 5.0 ) ) * smoothstep( - 1.55, - 0.85, x ) * mix( 0.45, 1.0, baixo );
+	float a = smoothstep( mix( - 1.60, - 2.30, baixo ), mix( - 0.70, - 1.35, baixo ), x ) * ( 1.0 - smoothstep( 0.02 - px * 0.3, 0.42 + px * 0.5, x ) ); diffuseColor.a = max( a, 0.12 * smoothstep( - 0.5, 0.0, x ) * ( 1.0 - smoothstep( 0.30, 0.55, x ) ) ) * vOf.z * ( 1.0 - 0.75 * oLonge );
+	oSee = mix( 0.55, 0.92, baixo ) * mix( 1.0, 0.72, smoothstep( - 0.6, 0.2, x ) ); oLarg = length( fwidth( oN ) ); float nv = saturate( dot( oN, oVi ) ); oFr = ( 0.028 + 0.18 * pow( 1.0 - nv, 5.0 ) ) * smoothstep( - 1.55, - 0.85, x ) * mix( 0.45, 1.0, baixo );
 	// (the thread of water: it stands higher here and lower there, and its light breaks; wider than a point of the picture, or it is a chalk line, so from afar it dims)
 	float larg = max( 0.13, px * 0.75 ), fio = exp( - pow( ( x - 0.10 ) / larg, 2.0 ) ) * 0.13 / larg * smoothstep( - 0.55, 1.0, sin( oP.x * 1.25 + 1.0 + oS1 ) + 0.55 * sin( oP.x * 3.3 + 0.7 ) + 0.25 * oX.w ); oGasto = fio * baixo * oX.w * ( 1.0 - 0.6 * smoothstep( 8.0, 13.0, abs( oP.x ) ) );
-	normal = normalize( oV * n ); diffuseColor.rgb = oAlb; gpMole = 2.8;
+	normal = normalize( oV * ( n + vec3( 0.0, 0.0, 1.2 ) ) ); diffuseColor.rgb = oAlb; gpMole = 2.8;   // (a shelf that looks up has the globe behind it and a lid and a brow over it: the light of all round comes to it from the front)
 	}
 	#else
 	{
-	oE = int( vOq.x + 0.5 ); oS1 = oE == 0 ? 1.0 : - 1.0; oP = vOs; oVi = normalize( vViewPosition ) * oV; mat3 G = oGiro[ oE ]; vec3 pd = vOq.y > 2.5 ? vOs * G : vOd;
+	oE = int( vOq.x + 0.5 ); oS1 = oE == 0 ? 1.0 : - 1.0; oP = vOs; oVi = normalize( vViewPosition ) * oV; oLonge = max( smoothstep( 0.7, 2.6, length( fwidth( vOs ) ) * 0.7 ), 0.7 * smoothstep( 1.5, 3.4, length( vViewPosition ) ) ); mat3 G = oGiro[ oE ]; vec3 pd = vOq.y > 2.5 ? vOs * G : vOd, vg = oVi * G;
+		// (where the look meets the ball of the cornea itself: a mesh is flat between its points, and the sheet of a corner lies on the globe, under the cornea when it comes there)
+		{ vec3 q = pd - vec3( 0.0, 0.0, oR.w ); float h = dot( q, vg ), dd = h * h - dot( q, q ) + oR.z * oR.z; if ( dd > 0.0 ) { q = pd + vg * ( sqrt( dd ) - h ); pd = mix( pd, q, ( 1.0 - smoothstep( oI.x - 0.05, oI.x + 0.45, length( q.xy ) ) ) * step( 0.0, q.z ) * ( 1.0 - smoothstep( 0.03, 0.16, vOq.z ) ) ); } }
 	oUp = oCurva( 0, oP.x ) - oP.y; oLo = oP.y - oCurva( 1, oP.x ); oMi = 0.0; oFora = 0.0; oGasto = 0.0; oU = vec2( 0.0 ); oNi = vec3( 0.0, 0.0, 1.0 ); oIri = vec3( 0.0 );
 	float ro = length( pd.xy ); vec3 nb = normalize( pd ), nc = normalize( pd - vec3( 0.0, 0.0, oR.w ) ); float kc = 1.0 - smoothstep( oI.x - 0.30, oI.x + 0.70, ro );
 	vec2 bu = pd.xy / max( ro, 1e-4 ) * acos( clamp( nb.z, - 1.0, 1.0 ) ) * 0.358099 + 0.5; if ( oE == 1 ) bu.x = 1.0 - bu.x; vec4 b = texture2D( oTB, bu );
@@ -141,12 +144,12 @@ vec3 oClarao( vec3 n ) {
 	oAlb *= mix( vec3( 1.0 ), vec3( 0.95, 0.80, 0.50 ), oQ.y * b.g ); oAlb = mix( oAlb, oCanto, saturate( nasal * nasal * 0.40 + 0.10 * lado * lado + 0.16 * junto ) );
 	oAlb *= mix( vec3( 1.0 ), vec3( 0.82, 0.38, 0.32 ), saturate( oQ.x * b.r * ( 0.30 + 0.9 * lado ) ) ); oAlb *= mix( vec3( 1.0 ), vec3( 0.80, 0.83, 0.87 ), smoothstep( oI.x + 1.4, oI.x - 0.1, ro ) );
 	// the pink corner: a small wet grain of flesh, a little uneven, and the fold beside it, half flesh half white
-	if ( vOq.z > 0.02 ) { float cz = vOq.z + 0.05 * sin( oP.y * 2.6 + 1.0 ) + 0.35 * ( b.b - 0.5 ), lu = smoothstep( 0.26, 0.56, cz ), pr = smoothstep( 0.0, 0.40, cz ); oAlb = mix( oAlb, oCanto * vec3( 1.10, 1.02, 0.98 ), pr * 0.55 ); oAlb = mix( oAlb, oCanto * ( 0.92 + 0.16 * b.g ), lu ); oAlb *= 1.0 - 0.16 * exp( - pow( ( vOq.z - 0.31 ) / 0.06, 2.0 ) );
-		vec3 q = oP * 3.1; oN = normalize( oN + 0.14 * lu * vec3( sin( q.y * 1.7 + q.z ), sin( q.x * 1.3 + 2.0 ), 0.0 ) ); }
+	if ( vOq.z > 0.02 ) { float cz = vOq.z + 0.05 * sin( oP.y * 2.6 + 1.0 ) + 0.35 * ( b.b - 0.5 ), lu = smoothstep( 0.26, 0.56, cz ), pr = smoothstep( 0.0, 0.40, cz ); oAlb = mix( oAlb, oCanto * vec3( 1.10, 1.02, 0.98 ), pr * 0.55 ); oAlb = mix( oAlb, oCanto * ( 0.92 + 0.16 * b.g ), lu ); oAlb *= mix( vec3( 1.0 ), vec3( 0.80, 0.56, 0.52 ), 0.75 * exp( - pow( ( cz - 0.27 ) / 0.055, 2.0 ) ) );   // (the furrow between the grain and the fold)
+		vec3 q = oP * 3.1; oN = normalize( oN + 0.22 * lu * vec3( sin( q.y * 2.3 + q.z ) + 0.6 * sin( q.x * 3.9 ), sin( q.x * 1.9 + 2.0 ) + 0.6 * sin( q.y * 4.3 + 1.0 ), 0.0 ) ); }
 	// the iris: where the ray, bent at the cornea, meets its cone; the cloudy edge of the cornea lies over its root
-	oMi = 1.0 - smoothstep( oI.x - oX.z, oI.x + 0.02, ro + 0.10 * ( b.b - 0.5 ) );
+	oMi = ( 1.0 - smoothstep( oI.x - oX.z, oI.x + 0.02, ro + 0.10 * ( b.b - 0.5 ) ) ) * ( 1.0 - smoothstep( 0.03, 0.16, vOq.z ) );
 	if ( oMi > 0.001 ) {
-		vec3 rf = refract( - ( oVi * G ), nc, 0.7485 ); float zi = oI.z + oI.w * 0.5; vec2 u = vec2( 0.0 ); for ( int i = 0; i < 4; i ++ ) { u = ( pd.xy + rf.xy * ( ( zi - pd.z ) / min( rf.z, - 0.05 ) ) ) / oI.x; zi = oI.z + oI.w * max( 1.0 - length( u ), 0.0 ); }
+		vec3 rf = refract( - vg, nc, 0.7485 ); float zi = oI.z + oI.w * 0.5; vec2 u = vec2( 0.0 ); for ( int i = 0; i < 4; i ++ ) { u = ( pd.xy + rf.xy * ( ( zi - pd.z ) / min( rf.z, - 0.05 ) ) ) / oI.x; zi = oI.z + oI.w * max( 1.0 - length( u ), 0.0 ); }
 		float l = length( u ); oFora = smoothstep( 0.99, 1.06, l ); if ( l > 0.995 ) { u *= 0.995 / l; l = 0.995; } float pu = oI.y / oI.x, k = saturate( ( l - pu ) / ( 1.0 - pu ) );
 		vec2 dir = u / max( l, 1e-4 ), tu = dir * mix( oX.x, 1.0, k ) * 0.48; if ( oE == 1 ) tu.x = - tu.x; tu += 0.5; vec2 gx = dFdx( u ) * 0.48, gy = dFdy( u ) * 0.48; vec4 i0 = textureGrad( oTI, tu, gx, gy );
 		float pas = max( 0.006, length( gx ) ), hx = textureGrad( oTI, tu + vec2( pas, 0.0 ), gx, gy ).a - i0.a, hy = textureGrad( oTI, tu + vec2( 0.0, pas ), gx, gy ).a - i0.a; if ( oE == 1 ) hx = - hx;
@@ -156,7 +159,7 @@ vec3 oClarao( vec3 n ) {
 		// (the old man's ring: a clouding of the cornea itself, at its foot, so it does not move with the iris; torn, and more of it above and below)
 		float ar = oQ.z * smoothstep( oI.x - 2.1, oI.x - 0.5, ro ) * ( 0.45 + 0.55 * abs( pd.y ) / max( ro, 1e-3 ) ) * ( 0.75 + 0.8 * ( b.b - 0.5 ) ); oIri = mix( oIri, vec3( 0.250, 0.262, 0.258 ), ar * 0.75 );
 	}
-	oSee = max( oVe( oP.x * oS1, oUp, oLo ), 0.46 * smoothstep( 0.04, 0.40, vOq.z ) ); float nv = saturate( dot( oN, oVi ) ); oLarg = length( fwidth( oN ) ); oFr = ( 0.0207 + 0.9793 * pow( 1.0 - nv, 5.0 ) * 0.75 ) * ( 1.0 - 0.85 * oVala ) * ( vOq.y > 2.5 ? smoothstep( 0.35, 0.85, oNb.z ) : 1.0 );   // (the furrow round the cornea turns the mirror so fast that a light there would be a chip on the edge of the iris: the tear fills it)
+	oSee = oVe( oP.x * oS1, oUp, oLo ); oSee += max( 0.46 - oSee, 0.0 ) * smoothstep( 0.05, 0.85, vOq.z ); float nv = saturate( dot( oN, oVi ) ); oLarg = length( fwidth( oN ) ); oFr = ( 0.0207 + 0.9793 * pow( 1.0 - nv, 5.0 ) * 0.75 ) * ( 1.0 - 0.85 * oVala ) * ( vOq.y > 2.5 ? smoothstep( 0.35, 0.85, oNb.z ) : 1.0 );   // (the furrow round the cornea turns the mirror so fast that a light there would be a chip on the edge of the iris: the tear fills it)
 	normal = normalize( oV * oNb ); diffuseColor.rgb = mix( oAlb, oIri, oMi ); gpMole = 2.8;   // (the brow's and the nose's shade crosses the white as a dusk, not as a step)
 	}
 	#endif
@@ -170,16 +173,17 @@ vec3 oClarao( vec3 n ) {
 		#endif
 		float dia = oModo.x; vec3 carne = oBeira * 0.72;
 		// (the sky's blue half taken off: a part of what reaches the white has crossed the flesh of the lids)
-		vec3 a = mix( c0, dot( c0, vec3( 0.30, 0.55, 0.15 ) ) * vec3( 1.05, 1.0, 0.94 ), 0.55 ), E = ( oEb * mix( oModo.w, 1.0, dia ) + a * oSee + a * ( 1.0 - oSee ) * carne * 0.8 ) * mix( vec3( 0.91, 0.75, 0.645 ), vec3( 1.0 ), dia );   // (by a flame a white is warmer than its light: a part of it has gone through the lids)
+		vec3 a = mix( c0, dot( c0, vec3( 0.30, 0.55, 0.15 ) ) * vec3( 1.05, 1.0, 0.94 ), 0.55 ), E = ( oEb * mix( oModo.w * mix( 0.52, 1.0, saturate( oSee / 0.78 ) ), 1.0, dia ) + a * oSee + a * ( 1.0 - oSee ) * carne * 0.8 ) * mix( oFogo, vec3( 1.0 ), dia );   // (by a flame a white is warmer than its light: a part of it has gone through the lids)
 		// (by day the white is held between two bounds of what the cheek under it receives: never a hole, never a lamp)
-		vec3 rosto = a + K * 0.72; float yr = max( dot( rosto, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), yE = dot( E, vec3( 0.2126, 0.7152, 0.0722 ) ), forma = oSee / 0.86; vec3 cor = mix( rosto / yr, E / max( yE, 1e-6 ), 0.5 );
-		E = mix( E, cor * yr * mix( 0.50, 0.74, smoothstep( 0.05, 0.95, yE / yr ) ) * mix( 0.30, 1.0, saturate( forma ) ), dia * 0.9 );
+		vec3 rosto = a + K * 0.72 * mix( 0.85, 1.0, oSomb ); float yr = max( dot( rosto, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), yE = dot( E, vec3( 0.2126, 0.7152, 0.0722 ) ), forma = oSee / 0.86; vec3 cor = mix( mix( rosto / yr, E / max( yE, 1e-6 ), 0.5 ), vec3( 1.06, 0.985, 0.975 ), 0.70 );
+		E = mix( E, cor * yr * mix( 0.50, 0.70, smoothstep( 0.05, 0.95, yE / yr ) ) * mix( 0.30, 1.0, saturate( forma ) ), dia * 0.9 );
+		E *= mix( 1.0, 0.70 * ( 1.0 - 0.45 * exp( - max( oUp, 0.0 ) * 0.35 ) ), oLonge );   // (from three metres on an eye is a dark form under the brow: the lashes, which no point of the picture can hold there, take a third of the white, the most under the upper lid)
 		vec3 sai = oAlb * E;
 		#ifndef BEIRA
 		// (the iris: wide light comes to it as to the bottom of a cup — from the front, and the more from above the more it lies below)
 		if ( oMi > 0.001 ) {
-			float r = length( oU ), v = ( oGiro[ oE ] * vec3( oU, 0.0 ) ).y, vi = 1.0 - 0.80 * exp( - max( oUp - 0.1, 0.0 ) * 0.92 ); vec3 g = ( cu - cd ) * 0.5, Ei = oEi * mix( 1.4, 1.0, dia ) + 1.2 * ( 1.0 - 0.45 * smoothstep( 0.55, 0.98, r ) ) * vi * max( a * 0.9 - g * v * 0.7, vec3( 0.0 ) );
-			Ei += dia * K * vi * ( 0.10 + 0.62 * smoothstep( 0.20, - 0.80, v ) ); sai = mix( sai, oIri * Ei, oMi );
+			float r = length( oU ), v = ( oGiro[ oE ] * vec3( oU, 0.0 ) ).y, vi = 1.0 - 0.80 * exp( - max( oUp - 0.1, 0.0 ) * 0.92 ); vec3 g = ( cu - cd ) * 0.5, Ei = oEi * mix( 1.4, 1.0, dia ) + 1.2 * ( 1.0 - 0.45 * smoothstep( 0.55, 0.98, r ) ) * vi * max( mix( a, vec3( dot( a, vec3( 0.33 ) ) ), 0.75 ) * 0.9 - vec3( dot( g, vec3( 0.33 ) ) ) * v * 0.7, vec3( 0.0 ) ) * mix( 1.0, 0.55 + 0.60 * smoothstep( 0.55, - 0.70, v ), dia );
+			Ei += dia * K * vi * ( 0.04 + 0.86 * smoothstep( 0.20, - 0.85, v ) ); sai = mix( sai, max( mix( vec3( dot( oIri, vec3( 0.33 ) ) ), oIri, mix( 1.3, 1.0, dia ) ), vec3( 0.0 ) ) * Ei, oMi );
 		}
 		#endif
 		reflectedLight.indirectDiffuse += sai * RECIPROCAL_PI * ( 1.0 - oFr );
@@ -188,10 +192,10 @@ vec3 oClarao( vec3 n ) {
 		if ( dia > 0.5 ) { float y = dot( mix( cu, a, 0.4 ), vec3( 0.33 ) ) + 0.35 * dot( K, vec3( 0.33 ) ); claro = y * vec3( 0.97, 1.0, 1.04 ); beirada = claro * 0.45; }
 		#ifdef BEIRA
 		// (the thread of water shows a crumb of whatever light there is)
-		reflectedLight.directSpecular += ( claro * 0.55 * mix( 0.35, 1.0, oSomb ) + ( cu + cd ) * 0.20 ) * oGasto * RECIPROCAL_PI;
+		reflectedLight.directSpecular += ( claro * mix( 0.55, 0.38, dia ) * mix( 0.35, 1.0, oSomb ) + ( cu + cd ) * mix( 0.20, 0.10, dia ) ) * oGasto * RECIPROCAL_PI;
 		reflectedLight.directSpecular /= max( diffuseColor.a, 0.04 ); irradiance = vec3( 0.0 );
 		#else
-		cl = oClarao( oN ) * ( 1.0 - oMole ) * ( 1.0 - 0.8 * oVala ); if ( cl.x > 0.0 ) { claro *= mix( 1.0 - 0.35 * smoothstep( 0.1, 0.9, cl.z ), 0.45 + 0.60 * smoothstep( - 0.8, 0.6, cl.z ), dia ); float e; float p = oPalp( oP, reflect( - oVi, oN ), 0.25, e ); reflectedLight.directSpecular += mix( beirada * 0.9, claro * 2.6, cl.y ) * cl.x * mix( 0.45, 1.0, p ) * ( 1.0 - 0.55 * e ) * oLuz[ oE ].w * mix( 0.45, 1.0, oSomb ) * RECIPROCAL_PI; }
+		if ( vOq.y < 2.5 ) cl = oClarao( oN ) * vec3( ( 1.0 - oMole ) * ( 1.0 - 0.8 * oVala ), 1.0, 1.0 ); if ( cl.x > 0.0 ) { claro *= mix( 1.0 - 0.35 * smoothstep( 0.1, 0.9, cl.z ), 0.70 + 0.35 * smoothstep( - 0.6, 0.6, cl.z ), dia ); float e; float p = oPalp( oP, reflect( - oVi, oN ), 0.25, e ); reflectedLight.directSpecular += mix( beirada * 0.9, claro * 2.6, cl.y ) * cl.x * mix( 0.45, 1.0, p ) * ( 1.0 - 0.55 * e ) * oLuz[ oE ].w * mix( 0.45, 1.0, oSomb ) * RECIPROCAL_PI; }
 		irradiance = vec3( 0.0 );
 		#endif
 	}`;
@@ -247,9 +251,9 @@ float oManda( vec3 p, vec3 L ) {
   function pele(c) {
     let o = null; c.grupo.traverse(m => { if (m.name === 'pele' && m.isMesh) o = m; }); const g = o ? o.geometry : (c.peleNua || (c.peleNua = GP.malhaDaPele(c))); return { p: g.attributes.position, M: (g.morphAttributes && g.morphAttributes.position) || [], w: (o && o.morphTargetInfluences) || [] };
   }
-  // (the least squares of a curve of the fifth degree through the points of a lid, t = x / 14)
-  function curva(p, out, b) {
-    const M = Array.from({ length: 6 }, () => new Float64Array(7)); for (const [x, y] of p) { const t = x / 14, q = [1, t, t * t, t ** 3, t ** 4, t ** 5]; for (let i = 0; i < 6; i++) { for (let j = 0; j < 6; j++) M[i][j] += q[i] * q[j]; M[i][6] += q[i] * y; } } for (let i = 0; i < 6; i++) M[i][i] += 1e-5;
+  // (the least squares of a curve through the points of a lid, t = x / 14; g: how many numbers it has, six at the most)
+  function curva(p, out, b, g = 6) {
+    const M = Array.from({ length: 6 }, () => new Float64Array(7)); for (const [x, y] of p) { const t = x / 14, q = [1, t, t * t, t ** 3, t ** 4, t ** 5]; for (let i = 0; i < 6; i++) { for (let j = 0; j < 6; j++) M[i][j] += q[i] * q[j]; M[i][6] += q[i] * y; } } for (let i = 0; i < 6; i++) M[i][i] += i < g ? 1e-5 : 1e9;
     for (let i = 0; i < 6; i++) { let k = i; for (let j = i + 1; j < 6; j++) if (Math.abs(M[j][i]) > Math.abs(M[k][i])) k = j; [M[i], M[k]] = [M[k], M[i]]; for (let j = i + 1; j < 6; j++) { const f = M[j][i] / M[i][i]; for (let l = i; l < 7; l++) M[j][l] -= f * M[i][l]; } }
     for (let i = 5; i >= 0; i--) { let s = M[i][6]; for (let j = i + 1; j < 6; j++) s -= M[i][j] * out[b + j]; out[b + i] = s / M[i][i]; }
   }
@@ -262,7 +266,7 @@ float oManda( vec3 p, vec3 L ) {
     ['e', 'd'].forEach((s, e) => {
       const C = L[s].c.map(x => x * 1000), r = L[s].r * 1000; if (novas) S.aneis[e] = d.aneis[s].map(a => { const q = new Float64Array(144); a.forEach((v, i) => { for (let k = 0; k < 3; k++) { let x = K.p.array[v * 3 + k]; for (let j = 0; j < K.M.length; j++) if (K.w[j]) x += K.w[j] * K.M[j].array[v * 3 + k]; q[i * 3 + k] = x * 1000 - C[k]; } }); return q; });
       const A = S.aneis[e], v3 = (i, k = 3) => [A[k][i * 3], A[k][i * 3 + 1], A[k][i * 3 + 2]];
-      if (novas) { const bx = [], cm = []; for (let i = 0; i < 48; i++) (i < d.nb ? bx : cm).push(v3(i)); cm.push(bx[0], bx[bx.length - 1]); curva(cm, S.U.oLid.value, e * 12); curva(bx, S.U.oLid.value, e * 12 + 6); }
+      if (novas) { const bx = [], cm = []; for (let i = 0; i < 48; i++) (i < d.nb ? bx : cm).push(v3(i)); cm.push(bx[0], bx[bx.length - 1]); curva(cm, S.U.oLid.value, e * 12); curva(bx, S.U.oLid.value, e * 12 + 6); curva(bx, S.mansa, e * 12 + 6, 4); }
       if (S.fita) borda(c, d, S, e, C, r, A);
       if (!novas) return;
       // the white goes on to the corners, where a ball that turns has left the lids (they stand a millimetre before it there, and the inner end seven): a sheet between the two lids that
@@ -276,7 +280,7 @@ float oManda( vec3 p, vec3 L ) {
         const S0 = i => { const f = k => colunas[Math.max(0, Math.min(CR, k))][5]; return Math.max(f(i - 1), f(i), f(i + 1)); };
         for (let i = 0; i <= CR; i++) { const [x, lo, hi, ab, cheio] = colunas[i], sobe = 0.25 * S0(i - 1) + 0.5 * S0(i) + 0.25 * S0(i + 1);
           for (let j = 0; j <= CT; j++) { const t = j / CT, h = 4 * t * (1 - t), X2 = i ? x : x0, y = lo[1] + (hi[1] - lo[1]) * t, dc = Math.hypot(X2 - x0, 1.25 * (t - 0.45) * ab + 0.10 * (X2 - x0)), b2 = r * r - X2 * X2 - y * y, bola = b2 > 0 ? Math.sqrt(b2) : -9, fl = lo[2] + (hi[2] - lo[2]) * t - 0.12 + h * cheio + sobe * Math.min(1, 2.2 * h), kk = 0.15 + 0.75 * h;
-            let z = 0.5 * (fl + bola + Math.sqrt((fl - bola) * (fl - bola) + kk * kk)); if (!l) z += h * 0.40 * Math.exp(-Math.pow((dc - 1.9) / 1.05, 2)) - h * 0.12 * Math.exp(-Math.pow((dc - 3.7) / 0.5, 2)); z += (bola - 0.02 - z) * Math.max(0, Math.min(1, (6.8 - Math.abs(X2)) / 1.0)); z -= 1.4 * Math.max(0, 1 - ab / 1.2) * Math.min(1, i); G.push([X2, y, z]); cr.push(l ? 0 : Math.max(0, 1 - dc / 5)); } }
+            let z = 0.5 * (fl + bola + Math.sqrt((fl - bola) * (fl - bola) + kk * kk)); if (!l) z += h * (0.66 * Math.exp(-Math.pow((dc - 1.9) / 1.0, 2)) - 0.20 * Math.exp(-Math.pow((dc - 3.6) / 0.6, 2))); z += (bola - 0.02 - z) * Math.max(0, Math.min(1, (6.8 - Math.abs(X2)) / 1.0)); z -= 1.4 * Math.max(0, 1 - ab / 1.2) * Math.min(1, i); G.push([X2, y, z]); cr.push(l ? 0 : Math.max(0, 1 - dc / 5)); } }
         for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { const at2 = (a, b) => G[Math.min(CR, a) * W1 + b], i2 = Math.max(i, 1); let nn = um(cruz(menos(at2(i2 + 1, j), at2(i2 - 1, j)), menos(at2(i2, Math.min(CT, j + 1)), at2(i2, Math.max(0, j - 1))))); if (nn[2] < 0) nn = nn.map(x => -x);
           const q = G[i * W1 + j], m = f0 + i * W1 + j; nn = um(entre(nn, um(q), Math.max(0, Math.min(1, (8.6 - Math.abs(q[0])) / 1.8)))); p.setXYZ(m, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(m, ...nn); g.attributes.oQual.setX(m, 6 + e + cr[i * W1 + j] * 0.4); } }
     });
@@ -294,7 +298,7 @@ float oManda( vec3 p, vec3 L ) {
     for (let i = 0; i < M; i++) {
       const [p7, p8, p9, p10] = base[i], t = i / M * 48, ta = menos(base[(i + 1) % M][3], base[(i + M - 1) % M][3]), nb = um(p10), dentro = um(cruz(ta, nb).map(x => x * sent)), baixo = suave(-1, 1, t) * (1 - suave(23, 25, t)) + suave(47, 49, t), x = p10[0], yu = altura(lids, e, 0, x), yl = altura(lids, e, 1, x), abre = yu - yl;
       // (toward the other lid, where the ball is gone)
-      const alvo = [x * 0.94, (yu + yl) / 2, p10[2] + 0.5], ao = um(menos(alvo, p10)), larg = 0.34 + 0.22 * baixo, vao = Math.hypot(...p10) - casca(nb), solto = suave(0.5, 1.7, vao), fora = Math.min(1, 0.5 / Math.max(Math.hypot(...menos(p7, p8)), 1e-3));
+      const alvo = [x * 0.94, (yu + yl) / 2, p10[2] + 0.5], ao = um(menos(alvo, p10)), larg = 0.34 + baixo * (0.22 + Math.max(-0.12, Math.min(0.55, altura(S.mansa, e, 1, x) - p10[1]))), vao = Math.hypot(...p10) - casca(nb), solto = suave(0.10, 0.45, vao), fora = Math.min(1, 0.5 / Math.max(Math.hypot(...menos(p7, p8)), 1e-3));
       const naBola = (k, sobe) => { const u = um(mais(p10, dentro, k)), q = casca(u) + sobe; return entre(u.map(z => z * q), mais(mais(p10, ao, k), nb, sobe + 0.10), solto); };
       const L2 = [mais(p8, menos(p7, p8), fora), p8, entre(p8, p9, 0.55), entre(p9, p10, 0.25), mais(p10, um(menos(p9, p10)), 0.28), naBola(larg * 0.33, 0.07), naBola(larg, 0.02)], ha = suave(0.25, 1.4, abre);
       G.push(L2); Fx.push([[-2.5, baixo, ha], [-2.0, baixo, ha], [-1.45, baixo, ha], [-0.75, baixo, ha], [-0.28, baixo, ha], [0.18, baixo, ha], [0.55, baixo, ha]]);
@@ -317,7 +321,7 @@ float oManda( vec3 p, vec3 L ) {
     const X = c.THREE, U = S.U, Y = GP.U, inv = S.inv.copy(o.matrixWorld).invert(), olho = new X.Vector3().setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv).multiplyScalar(1000), dia = GP.chave === 'sol', R = U.oR.value; let L = null, forca = 1;
     if (dia) { L = new X.Vector3(Y.gpLuz.value.x, Y.gpLuz.value.y, Y.gpLuz.value.z).transformDirection(inv); L.set(Math.max(-0.55, Math.min(0.55, L.x)), 0.60, 0.76).normalize(); }
     else { let bom = -1; const Pl = Y.gpPl.value, Pc = Y.gpPc.value, lum = i => 0.2126 * Pc[i * 4] + 0.7152 * Pc[i * 4 + 1] + 0.0722 * Pc[i * 4 + 2]; for (let i = 0; i < 3; i++) { if (Pc[i * 4 + 3] <= 0) break; const q = new X.Vector3(Pl[i * 4], Pl[i * 4 + 1], Pl[i * 4 + 2]).applyMatrix4(inv).multiplyScalar(1000), z = q.clone().sub(U.oCentro.value[0].clone().multiplyScalar(1000)).normalize().z, k = Math.pow(lum(i) / Math.max(lum(0), 1e-6), 0.35) * suave(-0.6, 0.15, z); if (k > bom) { bom = k; L = q; } } forca = bom; }
-    U.oModo.value.set(GP.chave === 'fogo' ? 0 : 1, ...(GP.chave === 'fogo' ? [0.036, 0.088] : [0.135, 0.092]), 0.73);
+    U.oModo.value.set(GP.chave === 'fogo' ? 0 : 1, ...(GP.chave === 'fogo' ? [0.036, 0.088] : [0.132, 0.100]), 0.73);
     for (let e = 0; e < 2; e++) {
       const G = U.oGiro.value[e], C = U.oCentro.value[e].clone().multiplyScalar(1000), K = new X.Vector3(0, 0, R.w).applyMatrix3(G), V = olho.clone().sub(C).sub(K).normalize(), l = dia ? L : L.clone().sub(C).sub(K).normalize(), h = V.add(l).normalize().applyMatrix3(new X.Matrix3().copy(G).transpose());
       const g = Math.acos(Math.max(-1, Math.min(1, h.z))), g2 = 0.60 * Math.tanh(g / 0.60), k = Math.sin(g2) / Math.max(Math.hypot(h.x, h.y), 1e-5); h.set(h.x * k, h.y * k, Math.cos(g2)).applyMatrix3(G);
@@ -330,15 +334,15 @@ float oManda( vec3 p, vec3 L ) {
     faz(c) {
       const d = c.pac('olho:' + c.quem), pe = c.pac('pele:' + c.quem); if (!d || !pe) return null; const X = c.THREE, P = pe.olho, r = P.e.r * 1000, k = d.cornea, f = PERFIL(r, k.rc, d.iris_r), v3 = a => new X.Vector3(...a), v4 = (...a) => ({ value: new X.Vector4(...a) });
       const U = { oTI: { value: GP.imagem(d.iris, { cor: true }) }, oTB: { value: GP.imagem(d.branca) }, oGiro: { value: [new X.Matrix3(), new X.Matrix3()] }, oCentro: { value: [v3(P.e.c), v3(P.d.c)] }, oAtras: { value: [0.0009, 0.0014, 0.0022][Math.min(c.nivel || 0, 2)] }, oV: { value: new X.Matrix3() }, oLid: { value: new Float32Array(24) },
-        oR: v4(r, f.z0, k.rc, f.zc), oI: v4(d.iris_r, 1.9, f.z0 - k.fundo, k.cone), oQ: v4(d.veias, d.ambar, d.arco, 0.075), oX: v4(d.pup, d.gota, k.borda, d.agua), oBranco: { value: v3(d.branco) }, oCanto: { value: v3(d.canto) }, oBeira: { value: v3(d.beira) }, oLuz: { value: [new X.Vector4(0, 0, 1, 0), new X.Vector4(0, 0, 1, 0)] }, oModo: v4(0, 0.036, 0.088, 0.73) };
-      const o = new X.Mesh(forma(c, d), material(c, U, false)), S = c.olhos = { malha: o, U, aneis: [], inv: new X.Matrix4() }, m4 = new X.Matrix4(), antes = (rr, sc, cam) => { U.oV.value.setFromMatrix4(m4.multiplyMatrices(cam.matrixWorldInverse, o.matrixWorld)); clarao(c, S, cam, o); }; o.name = 'olho'; const R = [o], g = fita(c);
+        oR: v4(r, f.z0, k.rc, f.zc), oI: v4(d.iris_r, 1.9, f.z0 - k.fundo, k.cone), oQ: v4(d.veias, d.ambar, d.arco, 0.075), oX: v4(d.pup, d.gota, k.borda, d.agua), oBranco: { value: v3(d.branco) }, oCanto: { value: v3(d.canto) }, oBeira: { value: v3(d.beira) }, oFogo: { value: v3(d.fogo) }, oLuz: { value: [new X.Vector4(0, 0, 1, 0), new X.Vector4(0, 0, 1, 0)] }, oModo: v4(0, 0.036, 0.088, 0.73) };
+      const o = new X.Mesh(forma(c, d), material(c, U, false)), S = c.olhos = { malha: o, U, aneis: [], mansa: new Float64Array(24), inv: new X.Matrix4() }, m4 = new X.Matrix4(), antes = (rr, sc, cam) => { U.oV.value.setFromMatrix4(m4.multiplyMatrices(cam.matrixWorldInverse, o.matrixWorld)); clarao(c, S, cam, o); }; o.name = 'olho'; const R = [o], g = fita(c);
       if (g) { const b = S.fita = new X.Mesh(g, material(c, U, true)); b.name = 'olho'; b.renderOrder = 1.5; R.push(b); }   // (over the skin, under the lashes)
       for (const x of R) { x.userData.semSombra = true; x.onBeforeRender = antes; x.frustumCulled = false; } return R;
     },
     cada(c) {
       const S = c.olhos, d = c.pac('olho:' + c.quem); if (!S) return; olha(c, d, S); palpebras(c, d, S);
       // (the pupil by the light there is: a pin at noon, wide by a fire; less in the old)
-      const v = c.vida || {}, sol = c.G.Realm.sun ? c.G.Realm.sun.intensity : 1, luz = GP.dentro ? Math.min(1, sol) * 0.25 : Math.min(1, sol / 2); S.U.oI.value.y = v.pupila || (2.75 - 1.35 * Math.sqrt(luz)) * d.pupila; S.U.oQ.value.w = GP.dentro ? 0.15 : 0.075;
+      const v = c.vida || {}, sol = c.G.Realm.sun ? c.G.Realm.sun.intensity : 1, luz = GP.dentro ? Math.min(1, sol) * 0.25 : Math.min(1, sol / 2); S.U.oI.value.y = v.pupila || (2.5 - 1.15 * Math.sqrt(luz)) * d.pupila; S.U.oQ.value.w = GP.dentro ? 0.15 : 0.075;
     },
   });
 })();

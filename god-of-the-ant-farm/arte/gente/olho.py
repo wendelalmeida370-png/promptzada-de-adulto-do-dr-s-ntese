@@ -21,12 +21,12 @@ CORNEA = dict(rc=7.8, fundo=.10, cone=.35, agua=1.336, borda=.70)
 
 # A person's eye. Colours are of paint (linear light, 0 to 1); lengths in millimetres.
 #   fundo — what is seen between the threads —, fora, dentro — the threads of the outer and of the inner ring —, claro — the crest —, aro — the dark rim;
-#   branco, canto, beira — the white, the wet grain of the corner, the edge of the lids —; teia: how loose the threads hang (a pale eye is a web, a brown one a nap)
+#   branco, fogo, canto, beira — the white, what a flame makes of it, the wet grain of the corner, the edge of the lids —; teia: how loose the threads hang (a pale eye is a web, a brown one a nap)
 PESSOAS = {
     'pai': dict(semente=62, fundo=(.024, .032, .042), fora=(.172, .193, .207), dentro=(.208, .184, .140), claro=(.330, .345, .345), aro=(.030, .038, .048), crista=.47, fios=.80, teia=1., criptas=9, sulcos=.55,
-                branco=(.735, .700, .640), canto=(.66, .37, .31), beira=(.560, .318, .252), veias=1.25, ambar=.34, arco=.55, agua=1.35, pupila=.86, iris=6.05, olhar=(.6, -.9)),
-    'filha': dict(semente=30, fundo=(.030, .017, .009), fora=(.116, .067, .029), dentro=(.198, .092, .031), claro=(.280, .162, .072), aro=(.014, .011, .009), crista=.50, fios=1., teia=0., criptas=6, sulcos=.40,
-                  branco=(.785, .757, .715), canto=(.72, .42, .37), beira=(.700, .440, .385), veias=.85, ambar=.12, arco=0., agua=1., pupila=1., iris=6.15, olhar=(-.4, -1.0)),
+                branco=(.625, .595, .545), fogo=(1.065, .885, .755), canto=(.66, .37, .31), beira=(.560, .318, .252), veias=1.25, ambar=.34, arco=.55, agua=1.35, pupila=.86, iris=6.05, olhar=(.6, -.9)),
+    'filha': dict(semente=30, fundo=(.030, .017, .009), fora=(.113, .061, .031), dentro=(.194, .086, .034), claro=(.268, .147, .074), aro=(.014, .011, .009), crista=.50, fios=1., teia=0., criptas=6, sulcos=.40,
+                  branco=(.785, .757, .715), fogo=(.91, .75, .645), canto=(.72, .42, .37), beira=(.700, .430, .395), veias=.85, ambar=.12, arco=0., agua=1., pupila=1., iris=6.15, olhar=(-.4, -1.0)),
 }
 
 
@@ -344,7 +344,7 @@ def main(pasta, quens, para, folha=False, so_verdade=False):
         t0 = time.time(); D = PESSOAS[q]; c, h = iris(D)
         if so_verdade: p = os.path.join(para, f'verdade-{q}.png'); Image.fromarray(np.round(verdade(pasta, q, c) * 255).astype('u1')).save(p); print(f'{p}, {time.time() - t0:.0f} s'); continue
         d = abre(os.path.join(pasta, f'pele-{q}.js')); T = gotas(d['olho']['e']['r'] * 1000, D['iris']); assert T.max() < GOTA, f'a beam on the iris is brighter than the picture can say: {T.max():.2f}'; b = poe_gotas(branco(D), T); url = lambda x: 'data:image/png;base64,' + base64.b64encode(x).decode()
-        a = dict(iris=url(png(np.concatenate([c, .12 + .88 * h[..., None]], -1), 1)), branca=url(png(b)), pup=PUP, gota=GOTA, cornea=CORNEA, **palpebras(pasta, q), **{k: D[k] for k in ('branco', 'canto', 'beira', 'veias', 'ambar', 'arco', 'agua', 'pupila', 'olhar')}, iris_r=D['iris']); s = f'window.__GP.pacote({json.dumps("olho:" + q)}, {json.dumps(a)});\n'
+        a = dict(iris=url(png(np.concatenate([c, .12 + .88 * h[..., None]], -1), 1)), branca=url(png(b)), pup=PUP, gota=GOTA, cornea=CORNEA, **palpebras(pasta, q), **{k: D[k] for k in ('branco', 'fogo', 'canto', 'beira', 'veias', 'ambar', 'arco', 'agua', 'pupila', 'olhar')}, iris_r=D['iris']); s = f'window.__GP.pacote({json.dumps("olho:" + q)}, {json.dumps(a)});\n'
         p = os.path.join(para, f'olho-{q}.js'); open(p + '.t', 'w').write(s); os.replace(p + '.t', p); print(f'{p}: {len(s) / 1e6:.2f} MB, {time.time() - t0:.1f} s'); ve = lambda m, cor=0: np.asarray(Image.open(io.BytesIO(png(m, cor))).convert('RGB')); F.append(np.concatenate([ve(c * 2.2, 1), ve(np.repeat(h[..., None], 3, -1)), ve(b[..., :3]), ve(np.repeat(b[..., 3:], 3, -1))], 1))
     if folha and F: Image.fromarray(np.concatenate(F, 0)).save(os.path.join(para, 'olho-folha.png'))
 
