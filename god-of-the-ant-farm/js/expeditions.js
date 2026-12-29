@@ -137,12 +137,27 @@
     for (const o of G.S.ores || []) { if (o.kind !== kind || o.amt <= 0) continue; const k = K.knowsOre(fid, o.id); if (!k) continue; const r = K.at(o.x, o.y); if (!own || own.has(r)) return o; }
     return null;
   }
+  // (the metals a voyage goes after: what a people LACKS — it has the use of it, no vein of it on its own ground that it knows of, and none to
+  // speak of in its store —: the iron of its smiths, the copper and the tin of its bronze, the silver or the copper of its money — harder
+  // while it waits for its first —, and the gold every court wants. A people of the bronze used to look for iron, whose use it did not
+  // know, and one that counts in silver for gold: the hole J of ORIGEM.md, T-2312, L-2422)
+  const METAIS = ['ferro', 'cobre', 'estanho', 'prata']; X.METAIS = METAIS;
+  // the metal that pulls hardest (never the gold, whose shine pulls by itself): { k, v } — k null when none is lacking
+  X.metal = pr => { let k = null; for (const q of METAIS) if ((pr[q] || 0) > (k ? pr[k] : 0)) k = q; return { k, v: k ? pr[k] : 0 }; };
+  function metais(f, own, pop, p) {
+    const E = G.Eco, st = f.stock, Di = G.Dinheiro, has = t => G.Civ.has(f.id, t);
+    const falta = (k, min) => E.oreWanted(f.id, k) && !knownOre(f.id, k, own) && (st[E.ORE_GOOD[k]] || 0) < min;
+    const aperto = (G.Fac.enemiesOf(f.id).length ? 0.2 : 0) + (pop > 80 ? 0.1 : 0);
+    if (has('ferro') && falta('ferro', 6)) p.ferro = 0.6 + aperto;
+    if (has('bronze')) { const q = has('ferro') ? 0.6 : 1; if (falta('cobre', 6)) p.cobre = (0.42 + aperto) * q; if (falta('estanho', 3)) p.estanho = (0.42 + aperto) * q; }
+    if (Di) for (const k of ['prata', 'cobre']) if (Di.quer(f.id, k) && falta(k, 6)) p[k] = Math.max(p[k], Di.espera(f) === k ? 0.55 : 0.35);
+  }
   X.pressure = function (f) {
     const S = G.S; const pop = G.Fac.pop(f.id); const st = f.stock; const own = ownRegions(f.id);
-    const p = { ferro: 0, ouro: 0, terra: 0, comida: 0, madeira: 0, pesca: 0, rival: 0, gloria: 0 };
+    const p = { ferro: 0, cobre: 0, estanho: 0, prata: 0, ouro: 0, terra: 0, comida: 0, madeira: 0, pesca: 0, rival: 0, gloria: 0 };
     const has = t => G.Civ.has(f.id, t);
-    if ((has('bronze') || has('ferro')) && !knownOre(f.id, 'ferro', own) && (st.minerio || 0) < 6) p.ferro = 0.42 + (has('ferro') ? 0.18 : 0) + (G.Fac.enemiesOf(f.id).length ? 0.2 : 0) + (pop > 80 ? 0.1 : 0);
-    if (has('moeda') && !knownOre(f.id, 'ouro', own)) p.ouro = 0.22 + G.Politics.leaderPe(f).amb * 0.2;
+    metais(f, own, pop, p);
+    if (has('moeda') && !knownOre(f.id, 'ouro', own)) p.ouro = (((G.Dinheiro && G.Dinheiro.do(f).grande) || {}).k === 'ouro' ? 0.22 : 0.1) + G.Politics.leaderPe(f).amb * 0.2; // (the gold: the great money of Rome; anywhere else, only the shine of it at court)
     let land = 0; for (const r of own) land += r.n;
     const dens = pop / Math.max(20, land * 0.06);
     p.terra = clamp((dens - 0.55) * 0.9, 0, 0.9) + (G.Fac.settlementsOf(f.id).some(s => (s.fails || 0) >= 4) ? 0.25 : 0);
@@ -174,12 +189,12 @@
   function tabooHit(f, wx, wy) { const p = X.prof(f); if (!p.taboo || p.taboo.until < G.S.day) return false; const a = K.dirA(wx, wy); return Math.abs(Math.atan2(Math.sin(a - p.taboo.a), Math.cos(a - p.taboo.a))) < 0.8; }
   function candidates(f, docks, pr, ef) {
     const S = G.S; const out = []; const comp = compOf(docks[0]); const di = Nv.dockInfo(docks[0]); const hx = di.moor[0], hy = di.moor[1];
-    const own = ownRegions(f.id);
+    const own = ownRegions(f.id); const M = X.metal(pr);
     // 1. the tales this people believes, not yet gone after
     for (const rm of K.rumorsOf(f.id)) {
       const e = rm.by[f.id]; if (e.end || e.went) continue;
       const r = rm.key !== null ? K.reg(rm.key) : null; if (r && (own.has(r) || !reachRegion(r, comp))) continue;
-      const w = e.conf * ({ ferro: 0.5 + pr.ferro * 1.6, ouro: 0.45 + pr.ouro * 1.3 + ef.pe.amb * 0.3, terra: 0.35 + pr.terra * 1.4 + ef.cur * 0.3, pesqueiro: 0.3 + pr.pesca * 1.5, povo: 0.25 + ef.cur * 0.4 + G.Civ.t(f.id, 'trade', 1) * 0.15, monstro: ef.cur * 0.3 + ef.risk * 0.3, naufragio: 0.1 }[rm.kind] || 0.2);
+      const w = e.conf * ({ ferro: 0.5 + pr.ferro * 1.6, cobre: 0.3 + pr.cobre * 1.6, estanho: 0.3 + pr.estanho * 1.6, prata: 0.35 + pr.prata * 1.6, ouro: 0.45 + pr.ouro * 1.3 + ef.pe.amb * 0.3, terra: 0.35 + pr.terra * 1.4 + ef.cur * 0.3, pesqueiro: 0.3 + pr.pesca * 1.5, povo: 0.25 + ef.cur * 0.4 + G.Civ.t(f.id, 'trade', 1) * 0.15, monstro: ef.cur * 0.3 + ef.risk * 0.3, naufragio: 0.1 }[rm.kind] || 0.2);
       const x = r ? r.cx : rm.x, y = r ? r.cy : rm.y; if (x === undefined) continue;
       out.push({ k: 'boato', w, rumor: rm.id, key: r ? r.key : null, x, y, why: rm.kind, txt: rm.claim });
     }
@@ -188,8 +203,8 @@
       if (!K.big(r) || own.has(r)) continue; const s = K.state(f.id, r);
       if (s !== K.SIG && s !== K.RUM) continue; if (!reachRegion(r, comp)) continue;
       const d = K.distTo(r, hx, hy); if (d > 160) continue;
-      const w = (0.25 + ef.cur * 0.5 + pr.terra * 0.6 + pr.ferro * 0.4) * (s === K.SIG ? 1 : 0.7) * clamp(1.4 - d / 120, 0.3, 1.2);
-      out.push({ k: 'explorar', w, key: r.key, x: r.cx, y: r.cy, why: pr.ferro > 0.4 ? 'ferro' : pr.terra > 0.3 ? 'terra' : 'curiosidade', txt: '' });
+      const w = (0.25 + ef.cur * 0.5 + pr.terra * 0.6 + M.v * 0.4) * (s === K.SIG ? 1 : 0.7) * clamp(1.4 - d / 120, 0.3, 1.2);
+      out.push({ k: 'explorar', w, key: r.key, x: r.cx, y: r.cy, why: M.v > 0.4 ? M.k : pr.terra > 0.3 ? 'terra' : 'curiosidade', txt: '' });
     }
     // 3. the horizon itself: wherever the sea is unknown
     const unk = K.counts(f.id).desconhecidas;
@@ -197,9 +212,9 @@
       let best = null, bs = -1;
       for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + G.rr(-0.2, 0.2); const u = unknownToward(f, a, hx, hy, 90); if (u > bs) { bs = u; best = a; } }
       if (best !== null && bs > 0.3) {
-        const drive = Math.max(pr.ferro * 0.8, pr.ouro * 0.6, pr.terra * 0.8, pr.madeira * 0.6, pr.pesca * 0.7, pr.rival, pr.gloria);
+        const drive = Math.max(M.v * 0.8, pr.ouro * 0.6, pr.terra * 0.8, pr.madeira * 0.6, pr.pesca * 0.7, pr.rival, pr.gloria);
         const w = (ef.cur * 0.45 + drive * 0.7) * bs;
-        out.push({ k: 'horizonte', w, a: best, x: hx + Math.cos(best) * 60, y: hy + Math.sin(best) * 60, why: drive > ef.cur * 0.5 ? (pr.ferro >= Math.max(pr.terra, pr.ouro) && pr.ferro > 0 ? 'ferro' : pr.terra >= pr.ouro && pr.terra > 0 ? 'terra' : pr.ouro > 0 ? 'ouro' : pr.rival ? 'rival' : 'gloria') : 'curiosidade', txt: '' });
+        out.push({ k: 'horizonte', w, a: best, x: hx + Math.cos(best) * 60, y: hy + Math.sin(best) * 60, why: drive > ef.cur * 0.5 ? (M.v >= Math.max(pr.terra, pr.ouro) && M.v > 0 ? M.k : pr.terra >= pr.ouro && pr.terra > 0 ? 'terra' : pr.ouro > 0 ? 'ouro' : pr.rival ? 'rival' : 'gloria') : 'curiosidade', txt: '' });
       }
     }
     // 4. someone lost at sea, whose family will not stop looking
@@ -301,7 +316,7 @@
     const will = c.w * (0.35 + ef.aff * 0.9) * (0.55 + ef.risk * 0.6) * (p.era === 'recolhimento' ? 0.35 : 1);
     if (!force && G.R() > clamp(will * 0.9 * G.dv('sea'), 0, G.dv('sea') > 1 ? 0.95 : 0.7)) return null;
     // the scale: the state for great reasons, a merchant for profit, an adventurer for the horizon
-    const big = pop >= 45 && f.stock.wood >= 70 && f.stock.food >= pop * 2.2 && (c.w > 0.55 || pr.ferro > 0.45 || pr.terra > 0.45 || pr.gloria > 0.2) && (ef.exp > 0.45 || ef.pe.amb > 0.6);
+    const big = pop >= 45 && f.stock.wood >= 70 && f.stock.food >= pop * 2.2 && (c.w > 0.55 || X.metal(pr).v > 0.45 || pr.terra > 0.45 || pr.gloria > 0.2) && (ef.exp > 0.45 || ef.pe.amb > 0.6);
     const pat = patron(f, Nv.dockInfo(docks[0]).moor[0], Nv.dockInfo(docks[0]).moor[1]);
     let scale = force && force.scale ? force.scale : big && G.R() < 0.75 ? 'grande' : pat && G.R() < 0.7 ? 'media' : 'so';
     if (c.k === 'busca') scale = pat ? 'media' : 'so';
@@ -336,7 +351,7 @@
       if (G.R() < 0.5) { const fr = cands.find(v => v.id !== lead.id && (lead.friends ? lead.friends.includes(v.id) : false)) || (G.R() < 0.5 ? cands[1] : null); if (fr) e.crew.push(fr.id); }
       e.ships.push({ kind: 'canoa', want: 1 });
     } else if (scale === 'media') {
-      const n = clamp(Math.round(3 + G.R() * 6 + (o.pr ? o.pr.ferro * 3 : 0)), 3, 9);
+      const n = clamp(Math.round(3 + G.R() * 6 + (o.pr ? X.metal(o.pr).v * 3 : 0)), 3, 9);
       take(cands.filter(v => v.role === 'pescador').concat(cands), n);
       e.ships.push({ kind: e.crew.length > 5 ? 'explorador' : 'pesca', want: 1 });
     } else {
@@ -392,6 +407,9 @@
   };
   const WHY = {
     ferro: (f, c) => `${f.name} não tem ferro: as forjas esfriam${c ? ', e o que se conta é ' + c : ''}`,
+    cobre: (f, c) => `${f.name} não tem cobre${G.Dinheiro && G.Dinheiro.quer(f.id, 'cobre') ? ', nem para as forjas nem para pesar o seu dinheiro' : ' para o bronze das suas forjas'}${c ? ', e o que se conta é ' + c : ''}`,
+    estanho: (f, c) => `${f.name} não tem estanho, e sem ele o cobre não vira bronze${c ? '; o que se conta é ' + c : ''}`,
+    prata: (f, c) => `${f.name} não tem prata para o seu dinheiro${c ? ', e o que se conta é ' + c : ''}`,
     ouro: (f, c) => `dizem que há ouro além do mar${c ? ' — ' + c : ''}`,
     terra: (f) => `a terra de ${f.name} ficou pequena para tanta gente`,
     pesqueiro: () => `os pesqueiros de perto já não enchem os barcos`,
@@ -945,7 +963,7 @@
     // the first meeting, told at home: now both peoples know of each other
     if (e.contact) { const B = F(e.contact.fac); const r = B && G.Fac.rel(f.id, B.id); if (r && !r.met) G.Politics.meet(f, B, { quiet: true, op: e.contact.op, via: 'expedição' }); else if (r) r.op = clamp(r.op + e.contact.op * 0.5, -100, 100); if (e.contact.tech && G.Civ.learn && !G.Civ.has(f.id, e.contact.tech)) { G.Civ.learn(f, e.contact.tech, 'contato'); e.learned = e.contact.tech; } }
     // the tale that sent them, settled for good or for ill
-    if (e.obj.rumor) { const rm = K.rumorById(e.obj.rumor); if (rm) { const r = rm.key !== null ? K.reg(rm.key) : null; const saw = r && (e.visited || []).includes(r.key); if (saw) { const ok = rm.truth.ok !== false; K.settle(rm, f.id, ok, ok ? 'confirmado' : rm.truth.what === 'ferro' ? 'não era ouro: era ferro' : 'era pirita, ouro de tolo'); e.verdict = rm.truth; } } }
+    if (e.obj.rumor) { const rm = K.rumorById(e.obj.rumor); if (rm) { const r = rm.key !== null ? K.reg(rm.key) : null; const saw = r && (e.visited || []).includes(r.key); if (saw) { const ok = rm.truth.ok !== false; K.settle(rm, f.id, ok, ok ? 'confirmado' : G.Eco.ORE_NAME[rm.truth.what] ? `não era ouro: era ${G.Eco.ORE_NAME[rm.truth.what]}` : 'era pirita, ouro de tolo'); e.verdict = rm.truth; } } }
     e.end = S.day; e.status = 'voltou'; e.st = 'chegada';
     const found = e.disc.filter(d => d.k === 'r').map(d => d.txt);
     const ores = out.ores.map(o => o.claim === o.ore.kind ? (G.Eco.ORE_NAME[o.claim] || 'ferro') : `pedras que pareciam ouro (era ${G.Eco.ORE_NAME[o.ore.kind] || 'ferro'})`);
@@ -1468,12 +1486,12 @@
     for (const r of K.regions()) {
       if (!K.big(r) || own.has(r) || K.state(f.id, r) < K.EXP || !reachRegion(r, comp)) continue;
       const site = siteFor(r, f.id); if (!site) continue;
-      const ironHere = r.ores.some(id => { const o = (S.ores || []).find(q => q.id === id); return o && o.kind === 'ferro' && K.knowsOre(f.id, o.id); });
-      const goldHere = r.ores.some(id => { const o = (S.ores || []).find(q => q.id === id); return o && o.kind === 'ouro' && K.knowsOre(f.id, o.id); });
+      const aqui = new Set(); for (const id of r.ores) { const o = (S.ores || []).find(q => q.id === id); if (o && o.amt > 0 && K.knowsOre(f.id, o.id)) aqui.add(o.kind); }
+      const M = X.metal(Object.fromEntries(METAIS.filter(k => aqui.has(k)).map(k => [k, pr[k]]))); // (of the metals it lacks, the one this land has: hole J, D-1185)
       const enemyNear = G.Fac.enemiesOf(f.id).some(en => G.Fac.settlementsOf(en.id).some(s => K.distTo(r, s.cx, s.cy) < 30));
-      const motive = ironHere && pr.ferro > 0.3 ? 'ferro' : goldHere && pr.ouro > 0.15 ? 'ouro' : pr.terra > 0.25 ? 'terra' : enemyNear ? 'porto' : site.sc > 6 && ef.exp > 0.55 ? 'expansao' : null;
+      const motive = M.v > 0.3 ? M.k : aqui.has('ouro') && pr.ouro > 0.15 ? 'ouro' : pr.terra > 0.25 ? 'terra' : enemyNear ? 'porto' : site.sc > 6 && ef.exp > 0.55 ? 'expansao' : null;
       if (!motive) continue;
-      const w = ({ ferro: 1 + pr.ferro, ouro: 0.8 + pr.ouro, terra: 0.7 + pr.terra * 1.5, porto: 0.6, expansao: 0.4 + ef.exp * 0.5 }[motive]) * (site.sc / 8) * (0.5 + ef.exp);
+      const w = ({ [M.k || '-']: 1 + M.v, ouro: 0.8 + pr.ouro, terra: 0.7 + pr.terra * 1.5, porto: 0.6, expansao: 0.4 + ef.exp * 0.5 }[motive]) * (site.sc / 8) * (0.5 + ef.exp);
       if (w > bs) { bs = w; best = { r, site, motive }; }
     }
     if (!best) return null;
@@ -1527,7 +1545,7 @@
     e.name = nameOf(e, f, lead, e.dirw);
     S.exps = exps(); S.exps.push(e);
     X.prof(f).lastCol = S.day;
-    const WHYC = { ferro: `por causa do ferro ${K.na(K.name(r))}`, ouro: `atrás do ouro ${K.na(K.name(r))}`, terra: `porque em ${from.name} já não cabe tanta gente`, porto: 'para ter um porto perto do inimigo', expansao: `porque ${K.name(r)} é boa terra e ninguém mora lá` };
+    const WHYC = { ferro: `por causa do ferro ${K.na(K.name(r))}`, cobre: `por causa do cobre ${K.na(K.name(r))}`, estanho: `por causa do estanho ${K.na(K.name(r))}`, prata: `por causa da prata ${K.na(K.name(r))}`, ouro: `atrás do ouro ${K.na(K.name(r))}`, terra: `porque em ${from.name} já não cabe tanta gente`, porto: 'para ter um porto perto do inimigo', expansao: `porque ${K.name(r)} é boa terra e ninguém mora lá` };
     chapter(e, 'Os colonos', `${crew.length} pessoas de ${from.name} vão fundar ${colName || 'uma colônia'} ${K.na(K.name(r))}, ${WHYC[best.motive] || ''}. Levam sementes, ferramentas e o que cabe nos braços.`, 'settle', true);
     let k = 0; for (const v of crew) { if (!abed(v)) { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'cais', exp: e.id, k, job: k > 0 && k <= 3 ? 'load' : 'wait', pri: 3.25, st: 0 }); } k++; } // (who is in bed, in the morning: L-682)
     G.Stories && G.Stories.signal('expPlanned', { exp: e.id, fac: f.id, leader: e.leader, colony: 1, ids: e.crew.slice(), x: di.moor[0], y: di.moor[1] });
@@ -1544,7 +1562,7 @@
     (S.colonies = S.colonies || []).push({ set: ns.id, name, fac: f.id, metro: e.from, d: S.day, exp: e.id, motive: e.motive, st: 'fragil' });
     for (const v of ashoreE(e)) { G.Vg.endTask(v); v.set = ns.id; v.home = 0; G.Vg.setTask(v, { type: 'migrate', pri: 1.6, kind: 'migrate' }); G.Life && G.Life.bio(v, 'colonist', name); }
     e.founded = ns.id; e.colony = ns.id;
-    chapter(e, 'A fundação', `Os colonos de ${e.fromName} fincaram as primeiras estacas ${K.na(K.name(r))}: nasceu ${name}${e.motive === 'ferro' ? ', com o ferro a poucos passos' : ''}. É pouca gente, muito longe de casa.`, 'settle', true, { x: site.x, y: site.y });
+    chapter(e, 'A fundação', `Os colonos de ${e.fromName} fincaram as primeiras estacas ${K.na(K.name(r))}: nasceu ${name}${METAIS.includes(e.motive) ? `, com ${e.motive === 'prata' ? 'a' : 'o'} ${e.motive} a poucos passos` : ''}. É pouca gente, muito longe de casa.`, 'settle', true, { x: site.x, y: site.y });
     G.Village.milestone('colony', 'Colônia além-mar', `${name} nasceu do outro lado da água.`, 'ship');
     G.Lore && G.Lore.note('colony', { fac: f.id, name });
     G.Stories && G.Stories.signal('colonyFounded', { exp: e.id, set: ns.id, fac: f.id, leader: e.leader, ids: e.crew.slice(), x: site.x, y: site.y });

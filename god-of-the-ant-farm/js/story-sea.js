@@ -45,6 +45,9 @@
   // why they go, said the way a house would say it
   const WHY_P = {
     ferro: c => `as forjas de ${c.HOME} estão frias por falta de ferro`,
+    cobre: c => `as forjas de ${c.HOME} estão frias por falta de cobre`,
+    estanho: c => `em ${c.HOME} há cobre e não há estanho, e o bronze não se faz sozinho`,
+    prata: c => `${c.HOME} não tem prata para o seu dinheiro`,
     ouro: () => `dizem que há ouro numa terra além do mar`,
     terra: c => `não cabe mais gente em ${c.HOME}`,
     pesqueiro: () => `os pesqueiros de perto já não enchem os barcos`,
@@ -578,6 +581,9 @@
   };
   const WHY_SAY = {
     ferro: [`Sem ferro as forjas param. E sem forja não tem enxada, não tem nada.`],
+    cobre: [`Sem cobre a forja fica fria. Alguém tem que ir buscar.`],
+    estanho: [`Um punhado de estanho, é só isso que falta. E ele não está aqui.`],
+    prata: [`Se a gente achar a prata, aqui ninguém mais troca galinha por sapato.`],
     ouro: [`Se o ouro existir mesmo, ninguém nesta casa vai passar fome nunca mais.`],
     terra: [`Lá vai ter terra pra todo mundo. Depois eu volto pra buscar vocês.`],
     pesqueiro: [`Os peixes foram embora. Alguém tem que ir atrás deles.`],
