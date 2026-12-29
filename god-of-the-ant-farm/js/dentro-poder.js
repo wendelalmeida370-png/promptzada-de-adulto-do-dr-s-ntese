@@ -130,14 +130,23 @@
   }
   P.escreve = (civ, doc) => (doc === VARA.doc ? VARA : (ESCRITA[civ] || NONE).find(e => e.doc === doc) || TABUA);
   // the arms: of the people's store, the share of this house among its seats and its barracks — each by the metal it was forged of (the parts of
-  // the store, G.Origem) and the kinds its warriors carry; the shields and the helmets among them
+  // the store, G.Origem) and the kinds its warriors carry; the shields and the helmets among them. What the hands make of another stuff — a shield of
+  // boards, the club set with blades of stone where there is no sword — says the metal of its fittings (m), or has none: never a metal the store's
+  // arms are not of (L-2340c). Of arms nobody knows the metal of, the best the people makes
   const LOTE = ['lanca', 'escudo', 'espada', 'lanca', 'lanca', 'elmo', 'arco', 'escudo', 'lanca', 'espada', 'lanca', 'elmo', 'clava', 'escudo', 'lanca', 'espada', 'lanca', 'lanca'];
+  function arma(kind, mat, c, f) {
+    const It = G.Itens, tem = k => (It && It.def && It.def(k) ? { k } : null), feita = k => { const x = c.ler.coisa(k, f.id); return x ? { k: x } : null; };
+    if (!mat || mat === '?') return feita(kind) || feita('lanca') || feita('clava');
+    const igual = tem(`${kind}.${mat}`); if (igual) return igual;
+    if (kind === 'escudo') return mat === 'pedra' ? tem('escudo.madeira') : Object.assign(tem('escudo.madeira'), { m: mat }); if (kind === 'espada') return Object.assign(tem('clava'), { m: mat });
+    if (kind === 'elmo') return (c.O.matOK(f.id, 'couro', f.tech ? f.tech.known : null) && tem('elmo.couro')) || tem('lanca.' + mat); return feita(kind) || tem('lanca.' + mat); // (the bow and the club, of wood; the bow only with its art)
+  }
   function armas(b, c, parte) {
-    const f = c.f; const n = Math.min(LOTE.length, Math.floor((f.stock.armas || 0) * parte + 1e-6)); if (n < 1) return NONE; const It = G.Itens; const pt = c.O && c.O.parts ? c.O.parts('f:' + f.id, 'armas') : null; const mats = pt ? Object.keys(pt).filter(m => pt[m] > 0).sort((a, z) => pt[z] - pt[a] || (a < z ? -1 : 1)) : [];
+    const f = c.f; const n = Math.min(LOTE.length, Math.floor((f.stock.armas || 0) * parte + 1e-6)); if (n < 1) return NONE; const pt = c.O && c.O.parts ? c.O.parts('f:' + f.id, 'armas') : null; const mats = pt ? Object.keys(pt).filter(m => pt[m] > 0).sort((a, z) => pt[z] - pt[a] || (a < z ? -1 : 1)) : [];
     const tot = mats.reduce((s, m) => s + pt[m], 0); const N = new Map();
     for (let i = 0; i < n; i++) { const kind = LOTE[i]; let mat = null; if (tot > 0) { let x = (i + 0.5) / n * tot; for (const m of mats) { x -= pt[m]; if (x <= 0) { mat = m; break; } } } // (the metals in the measure the store has them)
-      let k = mat && It && It.def && It.def(`${kind}.${mat}`) ? `${kind}.${mat}` : c.ler.coisa(kind, f.id); if (!k) k = c.ler.coisa('lanca', f.id) || c.ler.coisa('clava', f.id); if (!k) continue; N.set(k, (N.get(k) || 0) + 1); }
-    return fz([...N].map(([k, q]) => fz({ k, n: q })));
+      const q = arma(kind, mat, c, f); if (!q) continue; const id = q.k + '|' + (q.m || ''); if (N.has(id)) N.get(id).n++; else N.set(id, Object.assign(q, { n: 1 })); }
+    return fz([...N.values()].map(q => fz(q)));
   }
   function poder(b, c) {
     const f = c.f; if (!f || !f.stock) return null; const K = conta(), eu = K.g.get(b.id); if (!eu) return null; const ns = Math.max(1, K.sedes.get(f.id) || 1), nq = K.quarteis.get(f.id) || 0; const T = G.TavernaContexto;
