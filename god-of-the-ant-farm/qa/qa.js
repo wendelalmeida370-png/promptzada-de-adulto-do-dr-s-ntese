@@ -4019,7 +4019,8 @@
     // the ocote of the lake, the brazier, the lantern of horn by their causes: D-1012)
     lamparina: W => lamp(W, 'lamparina'), 'lamparina-pires': W => lamp(W, 'lamparina-pires'), 'lamparina-pedra': W => lamp(W, 'lamparina-pedra'), 'lamparina-pe': W => lamp(W, 'lamparina-pe'),
     vela: W => (!!W.luz && W.luz.cera) || festa(W, 'vela') || 'vela sem cera nem sebo, ou de um povo que não acende velas (nem a cera da festa)',
-    ocote: W => (!!W.luz && !!W.luz.tocha) || 'tocha de ocote sem madeira ou de um povo que não a acende', braseira: W => (!!W.luz && !!W.luz.braseira) || 'braseiro sem frio nem casa rica, sem lenha ou de um povo que não o usa',
+    ocote: W => (!!W.luz && !!W.luz.tocha) || 'tocha de ocote sem madeira ou de um povo que não a acende', braseira: (W, t) => (!!W.luz && (!!W.luz.braseira || (/luz-chao/.test(t.key) && !!W.luz.tocha))) || 'braseiro sem frio nem casa rica, sem lenha ou de um povo que não o usa', // (or the splinters of the lake's light, where no wall of the house has room for their holder: L-2959r)
+    bula: (W, t, b) => (!!G.CasaAssina && G.CasaAssina.bulas(b).some(id => t.key === 'bula/' + id)) || 'bula de ninguém que tenha crescido na casa', // (L-2959t)
     lanterna: W => (!!W.luz && !!W.luz.lanterna) || 'lanterna de chifre sem o chifre do boi, sem casa rica ou sem o que queimar',
     'pano-dobrado': W => W.weave || W.bens.some(q => q.k === 'tecido') || 'pano onde o povo não tece',
     // (the rug and the hanging of whoever paid for them: a household, a building whose use says whose wealth it shows — L-2251)

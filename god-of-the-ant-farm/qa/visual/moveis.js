@@ -171,7 +171,7 @@ ok('m3. cada modelo no seu orçamento, das partes do vocabulário, dentro do ret
   if (err) bad8.push('o onBeforeCompile quebrou: ' + err);
   if (!/#ifdef USE_INSTANCING/.test(v) || !/instanceMatrix \* vec4\(transformed, 1\.0\)/.test(v)) bad8.push('sem o ramo da instância');
   lines.forEach((l, k) => { if (/^\s*#(endif|else)\b.*\S/.test(l.replace(/^\s*#(endif|else)/, '#$1').replace(/^#(endif|else)\s*$/, ''))) bad8.push(`linha ${k + 1}: algo depois de um #endif/#else`); if (/#(ifdef|endif|else)/.test(l) && /\/\//.test(l)) bad8.push(`linha ${k + 1}: comentário numa linha de #`); });
-  if ((v.match(/#ifdef USE_INSTANCING/g) || []).length !== 1 || !/#else\n vPP = \(modelMatrix \* vec4/.test(v)) bad8.push('o ramo da instância fora da forma');
+  if ((v.match(/#ifdef USE_INSTANCING/g) || []).length !== 1 || !/#else\n(?: #ifdef \w+\n[^#]*#endif\n)* vPP = \(modelMatrix \* vec4/.test(v)) bad8.push('o ramo da instância fora da forma');
   ok('m8. o sombreador sabe da instância: a matriz dela antes da do objeto, cada linha inteira', !bad8.length, `${lines.length} linhas${few(bad8)}`);
 }
 const cMax = cost.reduce((a, c) => [Math.max(a[0], c[0]), Math.max(a[1], c[1]), Math.max(a[2], c[2])], [0, 0, 0]);
