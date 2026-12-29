@@ -179,6 +179,8 @@
     let n = Math.floor(S.dado(31) * 2);
     const ob = { quadros: n }; for (const k of LADOS) if (parede(S, k)) { negros(S, K, k, y0, ob); restos(S, K, k, y0, yF, (a, b, p, q) => { const pe = p < y0 + 0.02; liso(K, k, a, b, p, q, pe); if (q - p > 1.2 && b - a > 1.1) { quadro(K, k, a + 0.09, b - 0.09, p + 0.38, q - 0.08, 0.045, { trim: 'louro', sai: 0.026 }); vista(K, k, (a + b) / 2, 1.5, n++ & 1 ? 'vista-porto' : 'vista-bosque'); } else if (q - p > 0.9 && b - a > 0.55) { quadro(K, k, a + 0.09, b - 0.09, p + (pe ? 0.38 : 0.1), q - 0.08, 0.04, { trim: 'louro', sai: 0.026 }); coroa(S, K, k, (a + b) / 2, (p + q) / 2 + 0.12, 0.34); } }); }
     K.linha('acantos', { y: yF - 0.01, h: 0.36, sai: 0.045 }); K.linha('louro', { y: yF + 0.34, h: 0.08, sai: 0.06 });
+    // (over a door as tall as the frieze the frieze stops at its frame, a hand under the laurel: lime there — L-2691d)
+    for (const k of LADOS) if (parede(S, k)) for (const v of K.vaos(k)) { const m = K.larguraDe(k, v, MOLD), y = v.y1 + m; if (y > yF && y < yF + 0.36) K.parede(k, { u0: v.u0 - m, u1: v.u1 + m, de: y - 0.02, ate: yF + 0.36, tile: 'liso-fora', cor: CAL }); }
     // (over the frieze it is day again: lime, in slim fields)
     const yT = cornija(S, K, 0.2); for (const k of LADOS) if (parede(S, k)) { K.parede(k, { de: yF + 0.4, ate: S.H, tile: 'liso-fora', sai: 0.02, cor: CAL }); fila(S, K, k, yF + 0.5, yT - 0.04, 1.3, 0.1, (a, b) => quadro(K, k, a, b, yF + 0.52, yT - 0.08, 0.05, { trim: 'louro', sai: 0.02 })); }
     estuque(S, K, { passo: 0.72 }); pecas(S, K); mapa(S, K); portaForte(S, K); chao(S, K, 0.34, { tile: 'pavonazzetto', w: 0.18 }); K.fachos({ k: 0.7 });

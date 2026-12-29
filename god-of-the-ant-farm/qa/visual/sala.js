@@ -14,7 +14,8 @@
 //   continua por baixo das paredes — até o meio de uma divisória, por toda uma parede de fora —, mais baixo que o corte da câmera (L-2676);
 //   v15 a sala que pede um grupo do pacote (D-1206) espera por ele sozinha: as outras vestem-se antes, e quando ele chega só ela é feita — as outras passam
 //   para o conjunto novo como estão, nada devolvido nem refeito; v16 as salas de que o olho nada vê saem do quadro, e só elas (D-1207); v18 nenhum ponto de uma sala sem direção (L-2683: a foto inteira preta);
-//   v19 o facho de uma janela e a poeira dele perguntam à imagem das sombras do sol, no quadro em que são desenhados (L-2319i: um facho num salão onde o sol não entra)
+//   v19 o facho de uma janela e a poeira dele perguntam à imagem das sombras do sol, no quadro em que são desenhados (L-2319i: um facho num salão onde o sol não entra);
+//   v20 nenhum buraco no meio de uma parede (L-2691c)
 const fs = require('fs'), path = require('path'); process.chdir(path.join(__dirname, '..', '..'));
 const T = require('./tres-node.js'); const { G, M, THREE } = T.load({ extra: [] }); const Sa = G.Sala3D, N = G.Nobre3D, Sp = G.Space;
 const POVO = process.env.POVO || 'grego', WORLD = process.env.WORLD || (POVO === 'romano' ? 'vitrine' : 'mega'), ID = +(process.env.ID || (WORLD === 'vitrine' ? 2126 : POVO === "egipcio" ? 10609 : 29159)); const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null; const quer = k => !ONLY || ONLY.has(k);
@@ -72,6 +73,25 @@ if (quer('v2')) for (const { nome, S, ob } of salas.filter((q, k) => /^trono/.te
   alvo.forEach((a, k) => { const e = olhos[k % 3]; O.set(...e); D.set(a[0] - e[0], a[1] - e[1], a[2] - e[2]); const L = D.length(); D.divideScalar(L); R.set(O, D); R.far = L + 0.01; if (!R.intersectObjects(g, false).length) { O.x += 0.0017; O.y += 0.0013; R.set(O, D); if (R.intersectObjects(g, false).length) return; n++; // (a ray along the very line two triangles meet at may slip between them)
       onde = `${a[3]} (${a.slice(0, 3).map(q => q.toFixed(2))})`; } });
   ok('v2', !n, `${nome}: de ${alvo.length} olhadas, nenhuma acha a casca${n ? ` — ${n} acham (${onde})` : ''}`); }
+
+// (v20: the middle of every wall, a place every four centimetres: somewhere before the shell a face of the room's looks in, or it is an opening. What v2 looks at are the
+// corners and the joints, and of three rooms only: a frieze that stopped a hand short of a door's frame, with nothing behind it, was seen by nobody — L-2691c)
+if (quer('v20')) for (const { nome, S, ob } of salas) { if (S.fn === 'patio') continue; /* (a court has the house's own fronts for walls) */ let furo = 0, onde = ''; const p = 0.04, W = []; for (const k in S.lados) { const F = S.lados[k]; if (F.aberto) continue; const nu = Math.floor((F.len - 0.12) / p), nv = Math.floor((S.H - 0.17) / p); W.push({ F, k, nu, nv, u0: -nu * p / 2, m: new Uint8Array(nu * nv) }); }
+  cadaTri(ob, (D, P) => { for (const w of W) { const F = w.F, q = P.map(c => [(c[0] - F.o[0]) * F.u[0] + (c[2] - F.o[1]) * F.u[1], c[1], (c[0] - F.o[0]) * F.n[0] + (c[2] - F.o[1]) * F.n[1]]); if (Math.min(q[0][2], q[1][2], q[2][2]) < -0.02 || Math.max(q[0][2], q[1][2], q[2][2]) > 0.5) continue;
+    // (it looks in: its own turn, told by the room's three corners of it)
+    const e = [1, 2].map(j => P[j].map((c, a) => c - P[0][a])), nx = e[0][1] * e[1][2] - e[0][2] * e[1][1], nz = e[0][0] * e[1][1] - e[0][1] * e[1][0]; if (nx * F.n[0] + nz * F.n[1] < 1e-9) continue; const d = (q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[2][0] - q[0][0]) * (q[1][1] - q[0][1]); if (Math.abs(d) < 1e-9) continue;
+    const lim = (a, r, n) => [Math.max(0, Math.floor((Math.min(q[0][a], q[1][a], q[2][a]) - r) / p)), Math.min(n - 1, Math.ceil((Math.max(q[0][a], q[1][a], q[2][a]) - r) / p))], [i0, i1] = lim(0, w.u0, w.nu), [j0, j1] = lim(1, 0.05, w.nv);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { if (w.m[j * w.nu + i]) continue; const u = w.u0 + (i + 0.5) * p, y = 0.05 + (j + 0.5) * p, s = ((u - q[0][0]) * (q[2][1] - q[0][1]) - (q[2][0] - q[0][0]) * (y - q[0][1])) / d, t = ((q[1][0] - q[0][0]) * (y - q[0][1]) - (u - q[0][0]) * (q[1][1] - q[0][1])) / d; if (s >= -1e-3 && t >= -1e-3 && s + t <= 1.001) w.m[j * w.nu + i] = 1; } } });
+  // (what is left counts if an eye sees it: a wall goes on over a hung ceiling and behind a beam's end. From the middle and from four places round it, sixty looks a wall)
+  // (and what stands before it — a chest, a bed's head, a hanging — hides it: every mesh of the room's, the noble models at their places too)
+  const T3 = [], M4 = new THREE.Matrix4(), pt = new THREE.Vector3(); for (const c of ob.grp.children) { if (!c.isMesh) continue; const P = c.geometry.attributes.position, I = c.geometry.index; for (let k = 0; k < (c.isInstancedMesh ? c.count : 1); k++) { if (c.isInstancedMesh) c.getMatrixAt(k, M4); else M4.identity(); const X = []; for (let i = 0; i < P.count; i++) { pt.set(P.getX(i), P.getY(i), P.getZ(i)).applyMatrix4(M4); X.push([pt.x, pt.y, pt.z]); }
+    for (let i = 0; i < I.count; i += 3) { const o = X[I.getX(i)]; T3.push(o, X[I.getX(i + 1)].map((v, a) => v - o[a]), X[I.getX(i + 2)].map((v, a) => v - o[a])); } } }
+  const olhos = [[0, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([x, z]) => [x * S.W * 0.28, 1.65, z * S.D * 0.28]);
+  const ve = (o, c) => { const d = c.map((v, a) => v - o[a]); for (let k = 0; k < T3.length; k += 3) { const v = T3[k], e = T3[k + 1], f = T3[k + 2]; const hx = d[1] * f[2] - d[2] * f[1], hy = d[2] * f[0] - d[0] * f[2], hz = d[0] * f[1] - d[1] * f[0], det = e[0] * hx + e[1] * hy + e[2] * hz; if (det < 1e-12) continue; const sx = o[0] - v[0], sy = o[1] - v[1], sz = o[2] - v[2], u = (sx * hx + sy * hy + sz * hz) / det; if (u < 0 || u > 1) continue;
+    const qx = sy * e[2] - sz * e[1], qy = sz * e[0] - sx * e[2], qz = sx * e[1] - sy * e[0], w = (d[0] * qx + d[1] * qy + d[2] * qz) / det; if (w < 0 || u + w > 1) continue; const t = (f[0] * qx + f[1] * qy + f[2] * qz) / det; if (t > 1e-4 && t < 0.9995) return false; } return true; };
+  for (const w of W) { const L = []; for (let j = 0; j < w.nv; j++) for (let i = 0; i < w.nu; i++) if (!w.m[j * w.nu + i]) { const u = w.u0 + (i + 0.5) * p, y = 0.05 + (j + 0.5) * p; if (!w.F.vaos.some(v => u > v.u0 - 0.03 && u < v.u1 + 0.03 && y > v.y0 - 0.03 && y < v.y1 + 0.03)) L.push([u, y]); }
+    const salto = Math.max(1, L.length / 60); for (let q = 0; q < L.length; q += salto) { const [u, y] = L[Math.floor(q)], F = w.F, c = [F.o[0] + F.u[0] * u, y, F.o[1] + F.u[1] * u]; if (!olhos.some(o => ve(o, c))) continue; furo += salto * p * p; if (!onde) onde = `${w.k} a ${u.toFixed(2)} do meio, ${y.toFixed(2)} do chão`; } }
+  ok('v20', furo < 0.005, `${nome}: ${furo < 0.005 ? 'nenhum buraco no meio de uma parede' : `${furo.toFixed(2)} m² de parede sem nada (${onde})`}`); }
 
 if (quer('v3')) for (const { nome, S, ob } of salas) { let area = 0, fora = 0, pior = {}; const P0 = N.pack(POVO); const TR = Object.entries(P0.trims);
   // (a plain ground — 'liso…': one colour, no figure — has no measure to keep: it counts as wall in its measure, or the thin lips of a room weigh more than they do, T-2427.
