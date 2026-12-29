@@ -179,7 +179,7 @@
   L.WHAT = WHAT;
   const PRI = { acamado: 1.3, cozinhar: 0.5, ceia: 0.5, luto: 0.95, cuidar: 0.6 };
   const pri = w => PRI[w] || 0.45;
-  const SUPPER = t => t > 0.55 && t < 0.85; // (the hours of the supper: the evening and the start of the night)
+  const SUPPER = L.SUPPER = t => t > 0.55 && t < 0.85; // (the hours of the supper: the evening and the start of the night — the table is laid by them too: js/dentro-casa.js)
   // how much this person wants to be at home now (a choice of decide, among the others) — or null: the ill and the badly
   // wounded in bed by day (L-227), the widowed in the first hours of grief, and, after dark and before one's own bed time,
   // the evening at home (L-225: awake is not a night outdoors). The evening's going home is decide's own 'home' (L.task)

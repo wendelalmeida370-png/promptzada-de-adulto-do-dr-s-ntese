@@ -4463,7 +4463,7 @@ float m3scale(float p) {
         for (const s of plan.stairs) if (s.lv1 === l.lv && grandWell(s) && inCP(l.lv, s.r)) { if (o.guardas) { const gr = R3.Geo(), Kr = kit(gr, b, undefined, undefined, fine); gr.ao = null; gr.ao3 = g.ao3; wellRail(Kr, plan, s, l); if (!gr.empty) out.guarda.push({ id: s.id, lv: l.lv, g: gr }); } else wellRail(K, plan, s, l); yield; }
       }
       if (itemsOn) for (const it of plan.items) {
-        if (it.lv !== l.lv || (it.form && Fm) || !inCP(it.lv, it.r) || (o.sem && o.sem(it))) continue; const from = g.p.length / 3; const foot = l.y + (it.y || 0) + FLOOR_UP; const F = piece(K, it, foot);
+        if (it.lv !== l.lv || (it.form && Fm) || !inCP(it.lv, it.r) || (o.sem && o.sem(it)) || (it.noite && !it.de && fill && fill[it.id] === 0)) continue; const from = g.p.length / 3; const foot = l.y + (it.y || 0) + FLOOR_UP; const F = piece(K, it, foot);
         // (the ceiling a piece reaches up to from its foot — a hood, a flue: the storey's own, or the eaves; in a closed part of a
         // ground open to the sky, its storey's)
         // (and never past the floor of a room over it, in a storey as tall as the hall beside it: the kitchen's flue stood in the king's chamber — L-2573)
@@ -5704,7 +5704,7 @@ float m3scale(float p) {
   // (how full each keeping piece of a building is, as the world says — Interiors.state —, and its signature by the ninth: what is
   // shown on its shelves, in its bays and bins; drawn again when a ninth changes, and only then)
   B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; const D = G.Dentro3D, P = D && D.partes ? D.partes(b) : null; if (P) Object.assign(out, P);
-    const p = In && b.ip ? In.plan(b) : null; if (p && p.items && p.items.some(i => i.de)) for (const e of In.esteiras(b)) if (e.it.de) out[e.it.id] = e.deitados.length ? 1 : 0; return out; }; // (a northern bench's board, drawn up to it while somebody sleeps there: L-2929e)
+    const p = In && b.ip ? In.plan(b) : null; if (p && p.items && p.items.some(i => i.noite)) for (const e of In.esteiras(b)) out[e.it.id] = e.deitados.length || e.ocupada ? 1 : 0; return out; }; // (a northern bench's board, drawn up to it while somebody sleeps there: L-2929e; and the mats of the night, five a house open at noon: L-2962)
   const fillSig = f => Object.keys(f).sort().map(id => id + ':' + Math.round(f[id] * 9)).join(',');
   B3.fillSig = b => fillSig(B3.fillOf(b));
   function* makeOpen(b, p) {

@@ -34,8 +34,9 @@
 //   item.noite: a mat of the night, on the floor only while somebody
 //     sleeps on it; item.mole: a soft mat one eats round, always
 //     there. Neither stops anybody, and nothing stands on them;
-//   In.esteiras(b) → [{ it, donos, deitados }] the night's mats of a
-//     house: whose each is tonight, and who lies on it now.
+//   In.esteiras(b) → [{ it, donos, deitados, ocupada }] the night's mats
+//     of a house: whose each is tonight, who lies asleep on it now, and
+//     whether it is anybody's place at all.
 // ============================================================
 (function (G) {
   let N = G.N; G.mapHooks.push(n => { N = n; });
@@ -2778,7 +2779,7 @@
   // of the owners, and 22 mats of 53 with somebody asleep on them were said rolled up (L-2904f)
   In.esteiras = function (b) {
     const p = b && b.ip && In.plan(b); const M = ((p && p.ok && p.items) || []).filter(i => i.noite); if (!M.length) return []; const by = In.beds(b).by, em = In.places(b).by, S = G.S;
-    return M.map(it => { const cama = it.de || it.id, donos = [...by].filter(([, q]) => q.it.id === cama).map(([id]) => id).sort((x, y) => x - y); return { it, donos, deitados: [...em].filter(([id, q]) => q.item === cama && (S.villagers.get(id) || {}).sleeping).map(([id]) => id).sort((x, y) => x - y) }; });
+    return M.map(it => { const cama = it.de || it.id, donos = [...by].filter(([, q]) => q.it.id === cama).map(([id]) => id).sort((x, y) => x - y); return { it, donos, deitados: [...em].filter(([id, q]) => q.item === cama && (S.villagers.get(id) || {}).sleeping).map(([id]) => id).sort((x, y) => x - y), ocupada: [...em].some(([, q]) => q.item === cama) }; });
   };
   // the cells of a jail, as the world fills them (crime.js puts the prisoners in: v.jail): each one's room, its bed of straw
   // and the place on it, its grating — [] for a building with no cells

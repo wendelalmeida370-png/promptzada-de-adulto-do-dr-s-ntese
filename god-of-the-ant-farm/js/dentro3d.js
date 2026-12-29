@@ -361,7 +361,7 @@
   D.oficio = function (oficio, fn) { if (!oficio || typeof fn !== 'function') return () => { }; const was = OFDRAW.get(oficio); OFDRAW.set(oficio, fn); memo.clear();
     return () => { if (OFDRAW.get(oficio) !== fn) return; if (was) OFDRAW.set(oficio, was); else OFDRAW.delete(oficio); memo.clear(); }; };
   function* build(ctx) {
-    const { b, p } = ctx; ctx.S = surfaces(p, ctx.look);
+    const { b, p } = ctx; ctx.S = surfaces(p, ctx.look); saida(ctx);
     const aos = D.builderOf(b) && D.builderOf(b).aos; if (aos) yield* aos(ctx, KIT); else { const fn = D.builderOf(b); if (fn) fn(ctx, KIT); }
     for (const q of ctx.W.oficios || NOFS) { const f2 = OFDRAW.get(q.oficio); if (f2) f2(ctx, KIT, q); }
     if (aos) yield; cloth(ctx); lamps(ctx); bulas(ctx); webs(ctx);
@@ -735,20 +735,21 @@
   }
 
   // ---- the house: the family's table, the food of the pantry, its goods, the cloth of a people that weaves
-  const CORE = ['mesa-casa', 'mesa', 'mesa-baixa', 'esteira-comer', 'mesa-terreiro', 'bancada'];
+  const CORE = ['mesa-casa', 'mesa', 'mesa-parede', 'mesa-baixa', 'esteira-comer', 'mesa-terreiro', 'bancada'];
   function house(ctx) {
-    if (G.DentroCasa) G.DentroCasa.pendura(ctx, KIT); // (on the wall by the wide side: what they live on)
+    if (G.DentroCasa) { G.DentroCasa.pendura(ctx, KIT); if (G.DentroCasa.poeRolos) G.DentroCasa.poeRolos(ctx, KIT); } // (on the wall by the wide side: what they live on; in the corner: the mats of the night, rolled)
     const { b, p, W, S } = ctx; const food = new Map(W.comida.map(q => [q.k, q]));
-    // (the table the family eats at: the plan's core — D-196 —, a free top of it)
+    // (the table the family eats at: the plan's core — D-196 —, a free top of it. The bowls first, one for each who eats there; the bread and the dish among them only once the supper is
+    // cooked: a table was laid at three in the morning, L-2902)
     let table = null; for (const k of CORE) { table = S.find(s => s.k === 'tampo' && s.it.kind === k); if (table) break; }
-    if (table && ctx.near) {
+    const dishK = ['arroz', 'fruta', 'ovos', 'horta', 'leite', 'cevada', 'sorgo', 'carne', 'peixe'].find(k => food.has(k)), DC = G.DentroCasa, MESAS = DC && DC.mesas ? DC.mesas(b, p) : [];
+    if (MESAS.length) DC.poeMesas(ctx, KIT, MESAS, (dishK && DISH[dishK][1]) || [172, 132, 80]);
+    if (table && ctx.near && MESAS.some(m => m.cheia)) {
       const L = [];
       const bread = W.comida.filter(q => q.pao); if (bread.length) L.push({ k: 'pao', key: 'pao', why: `pão: ${bread.map(q => q.k).join(' e ')} na despensa (G.Origem)` });
       const milho = food.get('milho'); if (milho) L.push({ k: 'tortilhas', key: 'tortilhas', why: milho.why });
-      const dishK = ['arroz', 'fruta', 'ovos', 'horta', 'leite', 'cevada', 'sorgo', 'carne', 'peixe'].find(k => food.has(k));
       if (dishK) { const dsh = DISH[dishK]; L.push({ k: dsh[0], key: 'prato', why: `${food.get(dishK).why}: a comida da casa`, c: dsh[1] ? { comida: dsh[1] } : null }); }
       const cheese = W.bens.find(q => q.k === 'queijo'); if (cheese) L.push({ k: 'queijo', key: 'queijo', why: cheese.why });
-      if (W.louca) for (let i = 0; i < Math.min(3, W.louca.n); i++) L.push({ k: cupOf(W), key: 'cup' + i, why: `a louça da casa (${W.louca.n} moradores): ${W.why.louca}`, c: { liquido: [42, 30, 24] }, gap: 0.02 });
       scatter(ctx, table, L);
     }
     // (the chest: the blankets folded on it, where the people weaves or the house has cloth)
@@ -765,7 +766,7 @@
       if (W.lenha && fire.fire && !p.items.some(it => it.kind === 'lenha')) L.unshift({ k: 'lenha', key: 'lenha', why: `a lenha do fogo: ${W.lenha.why}`, o: { st: 4 - W.lenha.q } });
       near(ctx, fire, L);
     }
-    hearth(ctx, food, false); hangFood(ctx, food);
+    hearth(ctx, food, false); hangFood(ctx, food); if (MESAS.length) DC.canto(ctx, KIT, MESAS);
   }
 
   // ---- the light of each people (W.luz, G.Atmos.LUZ — D-1012): its own lamp on the tables with people at them in a tavern and on its
@@ -794,6 +795,12 @@
     const s = Math.sin(it.ry || 0), c = Math.cos(it.ry || 0), z = (it.kind === 'edicula' ? it.d + 0.014 : 0.036) - it.d / 2; // (before the niche's posts; before the painted sheet)
     As.bulas(b).forEach((id, k) => { const u = (k % 2 ? 1 : -1) * (it.w / 2 - 0.05 - 0.09 * (k >> 1)), v = G.person ? G.person(id) : G.S.villagers.get(id);
       ctx.put('bula', it.x + u * c + z * s, l.y + (it.y || 0) + it.h - 0.05 - 0.04 * (k >> 1) - m.h, it.z - u * s + z * c, it.ry || 0, { lv: it.lv, on: 'parede', key: 'bula/' + id, why: `a bula que ${(v && v.name) || 'uma criança da casa'} usou até crescer, no larário da casa em que cresceu` }); });
+  }
+  // the lantern of horn hung by the door, inside: the one to go out with at night — on a peg of the wall a few steps from the door. It is the door's own: it takes its peg
+  // before the strings of the kitchen do, and the houses whose plans leave the wall beside the door to the window and the stair give it up to three steps and a half (L-2961)
+  function saida(ctx) {
+    const { p, W } = ctx, L = W.luz; if (!L || !L.lanterna || !ctx.near || !COISA('lanterna')) return; const d = doorAt(p); if (!d || d.lv !== (p.entryLv || 0)) return;
+    pendura(ctx, [{ k: 'lanterna', key: 'lanterna', why: `${L.lanterna.why} — ${L.why}`, o: { lit: L.acesa ? 1 : 0, lmat: L.mat === 'bronze' ? 'bronze' : W.metal || 'madeira', luz: 'lanterna' } }], [{ x: d.cx + d.nx * 0.6, z: d.cz + d.nz * 0.6 }], { lv: d.lv, teto: false, raio: 3.4, tag: 'porta' });
   }
   function lamps(ctx) {
     const { b, p, W, S } = ctx; const L = W.luz; if (!L) return; const A = G.Atmos;
@@ -863,9 +870,6 @@
       // from nowhere: L-2959r)
       else if (ctx.near && COISA('braseira')) near(ctx, by, [{ k: 'braseira', key: 'luz-chao', why: `as lascas de ocote numa braseira no chão, que as paredes estão tomadas: ${pine.why} — ${L.why}`, o: { lit, lmat: 'barro', luz: 'braseira' } }]); }
     if (L.braseira && by && ctx.near && COISA('braseira')) near(ctx, by, [{ k: 'braseira', key: 'braseira', why: `${L.braseira.why} — ${L.why}`, o: { lit, lmat: 'barro', luz: 'braseira' } }]);
-    // (the lantern of horn hung by the door, inside: the one to go out with at night — on a peg of the wall a few steps from the door)
-    if (L.lanterna && ctx.near && COISA('lanterna')) { const d = doorAt(p); if (d && d.lv === lv) pendura(ctx, [{ k: 'lanterna', key: 'lanterna', why: `${L.lanterna.why} — ${L.why}`, o: { lit, lmat: L.mat === 'bronze' ? 'bronze' : W.metal || 'madeira', luz: 'lanterna' } }],
-      [{ x: d.cx + d.nx * 0.6, z: d.cz + d.nz * 0.6 }], { lv, teto: false, raio: 2.6, tag: 'porta' }); }
   }
   // the council's table (D-1309): a light at each corner of the sheet of the realm, its flame toward the map — the people's lamp, or its candle; on the
   // lake, which lights no lamp, a brazier of clay with its embers. Lit in the dark with someone awake, as every lamp; and in a hall its windows

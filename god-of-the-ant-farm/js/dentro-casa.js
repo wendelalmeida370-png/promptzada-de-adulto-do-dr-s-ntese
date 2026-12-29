@@ -8,6 +8,10 @@
 //   G.DentroCasa.de(b)      { oficio, v, k | fios, mat, why } da casa, ou null
 //   G.DentroCasa.sig(b, p)  o que muda o desenho dela
 //   G.DentroCasa.pendura(ctx, K)   põe-no na régua (js/dentro3d.js, a casa)
+// A mesa que espera (D-1552): uma tigela por pessoa que come ali, posta na hora da ceia, emborcada em pilha no resto do dia; um pano por cima
+// da de quem está longe e volta; um pano sem cor, e nenhuma tigela, no lugar de quem morreu ontem.
+//   G.DentroCasa.mesas(b, p)   [{ it, roda, posta, cheia, gente: [{ v, nome, modo, pequena, onde }], mortos }], uma por família
+//   G.DentroCasa.poeMesas(ctx, K, L)   põe as tigelas na mesa, na esteira ou em roda do fogo;  G.DentroCasa.canto(ctx, K, L)   a pilha
 // Só lê. A aparência não decide nada: o sinal é do ofício, nunca do povo nem do rosto.
 (function (G) {
   'use strict';
@@ -89,7 +93,7 @@
   // what hangs now from the pegs of the houses that are open: a person drawn at home is drawn without it (the look of the drawing asks, js/look3d.js)
   const NOS = new Map(); G.worldHooks.push(() => NOS.clear());
   DC.semPrego = function (v, inv) { const q = v && v.inside ? NOS.get(v.id) : null; if (!q || q.b !== v.inside || !inv || inv.real) return inv; for (const c of ['costas', 'cinto', 'mao', 'outra']) if (inv[c] === q.k) return Object.assign({}, inv, { [c]: null }); return inv; };
-  DC.sig = function (b, p) { if (!regua(p)) return ''; const q = DC.de(b), D = G.Dentro3D, P = DC.pregos(b, p); return (q ? `#o${q.v}${q.oficio}${q.k || q.fios.map(k => (k ? k.slice(-3) : '-')).join('')}${q.mat || ''}${D && D.ready && D.ready('casa') ? 1 : 0}` : '') + (P.length ? '#p' + P.map(o => o.v + o.k + o.aqui).join() : ''); };
+  DC.sig = function (b, p) { const M = sigMesas(b, p) + DC.rolos(b, p).map(q => '#r' + q.c.room + ':' + q.n).join(''); if (!regua(p)) return M; const q = DC.de(b), D = G.Dentro3D, P = DC.pregos(b, p); return (q ? `#o${q.v}${q.oficio}${q.k || q.fios.map(k => (k ? k.slice(-3) : '-')).join('')}${q.mat || ''}${D && D.ready && D.ready('casa') ? 1 : 0}` : '') + (P.length ? '#p' + P.map(o => o.v + o.k + o.aqui).join() : '') + M; };
   DC.pendura = function (ctx, K) {
     const it = regua(ctx.p), q = it ? DC.de(ctx.b) : null; if (!it || !K.ganchos) return; const L = K.ganchos(ctx, it), D = G.Dentro3D; if (!L.length) return;
     const alto = Math.max(...L.map(a => a.y)), z = L.reduce((s, a) => s + a.z, 0) / L.length, s = Math.min(1, it.w / REGUA), fundo = -it.d / 2;
@@ -115,6 +119,132 @@
         const fino = 0.008 / sai; ctx.put((o.aqui ? 'it:' : 'is:') + k, P0[0], y, P0[1], ry + (lado ? Math.PI / 2 : 0), { lv: it.lv, on: 'parede', it: it.id, key: `${it.id}/prego/${o.v}`, why: `${o.aqui ? 'a ferramenta' : 'o lugar da ferramenta'} de ${o.nome}, ${o.oficio}, que ${o.aqui ? 'está em casa' : 'saiu'}`, s: o.aqui ? [1, 1, 1] : lado ? [fino, 1, 1] : [1, 1, fino], prego: o.v, v: o.v });
         postos.push({ x: a.x, w: larga }); if (o.aqui) NOS.set(o.v, { b: ctx.b.id, k: o.k }); break;
       }
+    }
+  };
+
+  // ------------------------------ the table that waits (D-1552) ------------------------------
+  // As many bowls as eat there. In the hours of the supper they are laid, one for each who is awaited — on the table, round the mat, round the fire of who has neither —, with the supper in
+  // them once it is cooked; the rest of the day they stand washed, mouth down, one on another. Who is far and comes back (at sea, at war, in the cells, underground) has a cloth over
+  // their bowl, day and night; who died today or yesterday has none: where they ate, a folded cloth of no colour
+  const MESAS = DC.MESAS = ['mesa-casa', 'mesa', 'mesa-parede', 'mesa-baixa', 'esteira-comer', 'mesa-terreiro'], REDONDO = { 'lareira-redonda': 1, 'fogo-chao': 1 }, BOCA = 0.0747, ALTO = 0.0662, CRESCE = 12;
+  const ONDE = { mar: 'no mar', guerra: 'na guerra', preso: 'na cadeia', caverna: 'debaixo da terra' };
+  // (of those who lived there: the other half of a couple, the father or the mother of who has not grown. Only the grown: of a child there is no place at the table to show)
+  function mortosDe(Q) {
+    const S = G.S, out = new Map(), poe = id => { const d = id && S.dead ? S.dead.get(id) : null; if (d && d.age >= 18 && S.day - (d.died || 0) <= 1) out.set(id, { v: id, nome: d.name, modo: 'luto', onde: d.died === S.day ? 'hoje' : 'ontem' }); };
+    for (const v of Q) { poe(v.widow); if (!G.Vg.grown(v)) { poe(v.father); poe(v.mother); } } return [...out.values()].sort((x, y) => x.v - y.v);
+  }
+  // (asked at every look of an open house: who is where is read again each half second, the hour and the supper at once)
+  const RELE = 0.5, lembra = () => { const L = new Map(); G.worldHooks.push(() => L.clear()); return (b, p, k, le) => { const S = G.S, m = L.get(b.id); if (m && m.p === p && m.k === k && S.clock >= m.t && S.clock < m.t + RELE) return m.v; if (L.size > 64) L.clear(); const v = le(); L.set(b.id, { p, k, t: S.clock, v }); return v; }; }, mesaDe = lembra(), rolosDe = lembra();
+  DC.mesas = function (b, p) {
+    if (!b || !p || !p.items || !G.Atmos.moradores || !G.Lar || !G.Lar.SUPPER) return NONE; const S = G.S, posta = G.Lar.SUPPER(S.time), cheia = posta && G.Lar.cooked(b); return mesaDe(b, p, `${S.day}${posta}${cheia}`, () => leMesas(b, p, posta, cheia));
+  };
+  function leMesas(b, p, posta, cheia) {
+    const S = G.S;
+    const C = G.Lar.comodos ? G.Lar.comodos(b) : NONE, todas = C.length > 1 ? C.map(c => ({ gente: c.fam.map(id => S.villagers.get(id)).filter(Boolean), salas: new Set(c.salas) })) : [{ gente: G.Atmos.moradores(b), salas: null }], out = [];
+    // (the supper is one a building — h.ceia, its pantry —: who has a room with neither a table nor a fire eats at the first family's that has)
+    const come = c => p.items.some(i => (i.fire || MESAS.includes(i.kind)) && (!c.salas || c.salas.has(i.room))), dono = todas.find(come) || todas[0], casas = todas.filter(c => c === dono || come(c)); for (const c of todas) if (!casas.includes(c)) dono.gente = dono.gente.concat(c.gente);
+    for (const c of casas) {
+      const Q = c.gente.filter(v => v.age >= 2).sort((x, y) => y.age - x.age || x.id - y.id); if (!Q.length) continue; const dela = i => !c.salas || c.salas.has(i.room);
+      let it = null; for (const k of MESAS) if ((it = p.items.find(i => i.kind === k && dela(i)))) break; const fogo = p.items.find(i => i.fire && dela(i)) || null;
+      const gente = Q.map(v => { const longe = G.CasaAssina && G.CasaAssina.fora(v); return { v: v.id, nome: v.name, modo: longe ? 'fora' : 'tigela', pequena: v.age < CRESCE ? 1 : 0, onde: longe ? ONDE[G.Lar.why(v).code] || 'longe' : '' }; });
+      const base = it || fogo || p.items.find(i => dela(i) && /^(jarros|arca|cesto|prateleira-parede)$/.test(i.kind)) || p.items.find(dela) || null;
+      out.push({ it: it || fogo, roda: !it && fogo ? 1 : 0, fogo, base, dela, posta, cheia: cheia ? 1 : 0, gente, mortos: mortosDe(Q) });
+    }
+    return out;
+  }
+  const sigMesas = (b, p) => { const L = DC.mesas(b, p); return L.length ? '#m' + L.map(m => `${m.posta ? 'p' : 'l'}${m.cheia}:` + m.gente.map(q => q.v + q.modo[0] + (q.pequena ? 'c' : '')).join() + (m.mortos.length ? '+' + m.mortos.map(q => q.v).join() : '') + (m.posta && m.it ? ':' + abertas(b, m.it).length : '')).join('/') : ''; };
+  // (the night's mats somebody lies on over the place where one eats: nothing is laid under a sleeper)
+  const abertas = (b, it) => (G.Interiors.esteiras ? G.Interiors.esteiras(b) : NONE).filter(e => aberta(e) && e.it.lv === it.lv && e.it.r[0] < it.r[2] + 0.2 && e.it.r[2] > it.r[0] - 0.2 && e.it.r[1] < it.r[3] + 0.2 && e.it.r[3] > it.r[1] - 0.2).map(e => e.it.r);
+
+  // ---- the crockery, turned on the page (no file brings it): [radius, height, the light that reaches it], from under the foot to the lip, a dark line of slip under it, and down inside
+  const CASCO = [[0.002, 0.005, 0.6], [0.021, 0.005, 0.6], [0.024, 0, 0.72], [0.03, 0, 0.75], [0.031, 0.008, 0.72], [0.046, 0.016, 0.92], [0.061, 0.031, 1], [0.069, 0.045, 1], [0.0706, 0.0477, 0.6], [0.0724, 0.0535, 0.6], [0.0733, 0.0562, 1], [BOCA, 0.0639, 1], [0.0724, ALTO, 1]];
+  const FUNDO = [[0.0724, ALTO, 1], [0.0695, 0.063, 0.95], [0.0666, 0.0504, 0.84], [0.0576, 0.0324, 0.72], [0.0405, 0.018, 0.62], [0.018, 0.0122, 0.56], [0.002, 0.0112, 0.55]], PASSOS = 14;
+  const gira = (m, parte, L, e, x, y, z) => m.pano(parte, PASSOS, L.length - 1, (u, v) => { const q = L[Math.round(v * (L.length - 1))], a = u * Math.PI * 2; return [x + q[0] * e * Math.cos(a), y + q[1] * e, z + q[0] * e * Math.sin(a), q[2]]; }, 1);
+  const TOMBADO = [...CASCO].reverse().map(q => [q[0], ALTO - q[1], q[2]]), ABA = TOMBADO.slice(0, 6), PEQUENA = 0.72;
+  function torneia() {
+    const D = G.Dentro3D; if (!D || !D.tece || D.medida('tigela-casa')) return;
+    D.tece('tigela-casa', m => { gira(m, 'louca', CASCO, 1, 0, 0, 0); gira(m, 'louca', FUNDO, 1, 0, 0, 0); });
+    D.tece('tigela-cheia', m => { gira(m, 'louca', CASCO, 1, 0, 0, 0); gira(m, 'louca', FUNDO.slice(0, 3), 1, 0, 0, 0); gira(m, 'comida', [[0.067, 0.0486, 0.8], [0.05, 0.052, 1], [0.025, 0.055, 1], [0.002, 0.056, 1]], 1, 0, 0, 0); });
+    // (a cloth over a bowl: sunk a little in its mouth, down its side in folds, its hem on the board; a stripe along two of its edges)
+    const cai = (x, z) => { const r = Math.hypot(x, z) || 1e-6, a = Math.atan2(z, x), t = Math.max(0, Math.min(1, (r - 0.072) / 0.068)), s = t * t * (3 - 2 * t), dobra = Math.sin(a * 7 + 0.6) * s, R = r < 0.072 ? r : 0.072 + (r - 0.072) * 0.46 + 0.007 * dobra;
+      return [x / r * R, r < 0.072 ? ALTO + 0.006 - 0.012 * (1 - (r / 0.072) ** 2) : (ALTO + 0.006) * (1 - s) + 0.004 + 0.004 * (1 + Math.sin(a * 5)) * s, z / r * R, 1 - 0.34 * s * (0.5 - 0.5 * Math.sin(a * 7 + 0.6)) - 0.1 * s]; };
+    D.tece('tigela-coberta', m => { for (const [u0, u1, n, pt] of [[0, 0.1, 2, 'pano'], [0.1, 0.17, 1, 'pano2'], [0.17, 0.83, 10, 'pano'], [0.83, 0.9, 1, 'pano2'], [0.9, 1, 2, 'pano']]) m.pano(pt, n, 14, (u, v) => cai((u0 + (u1 - u0) * u - 0.5) * 0.28, (v - 0.5) * 0.28), 1); });
+    // (a cloth of no colour, folded in three: soft at its edges, the folds a shade down its sides)
+    const mole = q => Math.pow(1 - Math.pow(Math.abs(2 * q - 1), 7), 1 / 3.5);
+    D.tece('pano-luto', m => m.pano('sem-cor', 12, 10, (u, v) => { const h = mole(u) * mole(v), y = 0.036 * h; return [(u - 0.5) * 0.22, y + 0.0015 * Math.sin(u * 5 + v * 3), (v - 0.5) * 0.15, h > 0.93 ? 1 - 0.1 * (Math.abs(u - 0.62) < 0.05 ? 1 : 0) : 0.58 + 0.4 * Math.abs(Math.sin(h * Math.PI * 3))]; }, 1));
+    if (D.pinta) D.pinta('sem-cor', (t, W, look) => [[204, 196, 176], G.Movel3D && G.Movel3D.trama && look && look.fibra ? G.Movel3D.trama(look) : 0]);
+  }
+  // (a pile, mouth down: of each but the last one sees the lip; the little ones' on top, over the foot of the last big one)
+  function pilhaDe(A, C) {
+    const D = G.Dentro3D, k = `tigelas-${A}-${C}`; if (!D.medida(k)) D.tece(k, m => { let y = 0; const n = A + C, torto = i => (i ? 0.0028 * Math.sin(i * 2.4 + A) : 0);
+      for (let i = 0; i < n; i++) { const grande = i < A, e = grande ? 1 : PEQUENA, fim = i === n - 1; gira(m, 'louca', fim || (grande && i === A - 1) ? TOMBADO : ABA, e, torto(i), y, torto(i + 3)); y += grande && i === A - 1 ? 0.045 : 0.019 * e; } });
+    return k;
+  }
+
+  // ---- the mats of the night (D-1553): open on the floor only while somebody lies there (js/build3d.js, fillOf); the rest of the day each one's is rolled, tied and stood on end in
+  // the corner its room keeps for them (In.CASA.rolos) — one alone lies along the wall —, and a mat that is nobody's tonight is not seen
+  const aberta = e => e.deitados.length > 0 || !!e.ocupada, EM_PE = 4, ROLO = [[0.077, 0], [0.085, 0.045], [0.083, 0.36], [0.086, 0.69], [0.083, 0.715], [0.071, 0.706], [0.066, 0.716], [0.054, 0.706], [0.049, 0.715], [0.037, 0.705], [0.032, 0.714], [0.019, 0.704], [0.002, 0.7]].map((q, i) => [q[0], q[1], i > 4 && i % 2 ? 0.62 : 1]);
+  const LACO = y => [[0.083, y], [0.0905, y + 0.006], [0.0905, y + 0.022], [0.083, y + 0.028]].map(q => [q[0], q[1], 1]);
+  DC.rolos = function (b, p) {
+    const In = G.Interiors, C = In.CASA; if (!b || !p || !p.items || !C || !C.rolos || !In.esteiras || !p.items.some(i => i.noite)) return NONE;
+    return rolosDe(b, p, 0, () => { const E = In.esteiras(b).filter(e => !e.it.de && e.donos.length && !aberta(e)); if (!E.length) return NONE; const out = [];
+      for (const c of C.rolos(p)) { const n = E.filter(e => e.it.room === c.room).length; if (!n) continue; const o = out.find(q => q.c.lv === c.lv && q.c.r[0] < c.r[2] + 0.02 && q.c.r[2] > c.r[0] - 0.02 && q.c.r[1] < c.r[3] + 0.02 && q.c.r[3] > c.r[1] - 0.02); if (o) { o.n += n; o.salas.push(c.room); } else out.push({ c, n, salas: [c.room] }); } // (two rooms that meet at one corner: one pile of rolls)
+      return out; });
+  };
+  DC.poeRolos = function (ctx, K) {
+    const L = ctx.near ? DC.rolos(ctx.b, ctx.p) : NONE; if (!L.length) return; const D = G.Dentro3D;
+    if (!D.medida('rolo-em-pe')) { if (D.pinta) D.pinta('junco', () => [[196, 166, 104], 'esteira']); D.tece('rolo-em-pe', m => { gira(m, 'junco', ROLO, 1, 0, 0, 0); for (const y of [0.17, 0.5]) gira(m, 'corda', LACO(y), 1, 0, 0, 0); }); }
+    for (const { c, n, salas } of L) {
+      const l = K.lvOf(ctx.p, c.lv); if (!l) continue; const f = c.face, mx = (c.r[0] + c.r[2]) / 2, mz = (c.r[1] + c.r[3]) / 2, so = n === 1 && D.medida('rolo-esteira'), q = so ? 1 : Math.min(EM_PE, n), ry = Math.atan2(f[0], f[1]); if (ctx.wallTake) ctx.wallTake(mx - f[0] * 0.11, mz - f[1] * 0.11, 0.75, l.y, l.y + (so ? 0.2 : 0.75));
+      for (let i = 0; i < q; i++) { const a = (i - (q - 1) / 2) * 0.19, x = mx + f[1] * a - f[0] * 0.012, z = mz - f[0] * a - f[1] * 0.012, e = so ? 1 : 0.94 + (h(ctx.b, 70 + i + c.room * 7) % 100) / 1000;
+        ctx.put(so ? 'rolo-esteira' : 'rolo-em-pe', x, l.y + 0.012, z, ry, { lv: c.lv, on: 'chao', key: `rolo/${c.room}/${i}`, why: n === 1 ? 'a esteira de dormir, enrolada: ninguém está deitado nela' : `as esteiras de dormir de ${n} deste cômodo, enroladas: ninguém está deitado nelas`, s: [e, e, e], r: so ? c.r : [x - 0.09, z - 0.09, x + 0.09, z + 0.09], rolo: n, sala: c.room, salas }); }
+    }
+  };
+
+  // ---- where each bowl stands: before the places one eats at, on the board; round the mat; against the stones of the fire, that keeps them warm
+  function assentos(ctx, K, m, Q) {
+    const { b, p } = ctx, it = m.it, l = K.lvOf(p, it.lv), fr = K.frame(it), fora = abertas(b, it), dorme = (x, z) => fora.some(r => x > r[0] - 0.09 && x < r[2] + 0.09 && z > r[1] - 0.09 && z < r[3] + 0.09), L = []; if (!l) return NONE;
+    const s = m.roda ? null : ctx.S.find(q => q.it === it && q.k === 'tampo'), chao = it.kind === 'esteira-comer', C = [];
+    if (!m.roda && !s) return NONE; const por = (a, n0) => { const P0 = fr(a, n0); if (!dorme(P0[0], P0[1])) C.push([a, n0, P0[0], P0[1]]); };
+    if (m.roda) {
+      // (a ring of the bowl's own breadth round the stones: a circle round what is round, the sides of what is long)
+      const c = G.Interiors.CELL, f = BOCA + 0.022, hw = it.w / 2, hd = it.d / 2, pisa = new Set([c.FLOOR, c.SOLID, c.LOW]), chaoLivre = (x, z) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].every(q => pisa.has(K.cellAt(p, it.lv, x + q[0] * 0.07, z + q[1] * 0.07))) && !p.items.some(i => i !== it && i.lv === it.lv && !i.noite && !i.mole && (i.parts || [i.r]).some(r => x > r[0] - 0.09 && x < r[2] + 0.09 && z > r[1] - 0.09 && z < r[3] + 0.09)) && !p.stairs.some(q => (q.lv0 === it.lv || q.lv1 === it.lv) && x > q.r[0] - 0.09 && x < q.r[2] + 0.09 && z > q.r[1] - 0.09 && z < q.r[3] + 0.09);
+      const pt = (a, n0) => { const P0 = fr(a, n0); if (chaoLivre(P0[0], P0[1])) por(a, n0); };
+      if (REDONDO[it.kind]) for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; pt((hw + f) * Math.cos(a), (hw + f) * Math.sin(a)); }
+      else for (let a = -hw + 0.02; a <= hw - 0.02 + 1e-6; a += 0.03) { pt(a, hd + f); pt(a, -hd - f); }
+    } else if (chao) { const hw = it.w / 2 - 0.13, hd = Math.max(0, it.d / 2 - 0.13); for (let a = -hw; a <= hw + 1e-6; a += 0.03) { por(a, hd); if (hd) por(a, -hd); } for (let q = -hd; q <= hd + 1e-6; q += 0.03) { por(hw, q); por(-hw, q); } }
+    else { const x0 = s.x - s.w / 2 + BOCA + 0.012, x1 = s.x + s.w / 2 - BOCA - 0.012, z0 = s.z - s.d / 2 + BOCA + 0.012, z1 = s.z + s.d / 2 - BOCA - 0.012; for (let a = x0; a <= x1 + 1e-6; a += 0.03) for (let q = z0; q <= Math.max(z0, z1) + 1e-6; q += 0.03) if (!(s.avoid || NONE).some(o => Math.hypot(o[0] - a, o[1] - q) < o[2] + BOCA)) por(a, Math.min(q, Math.max(z0, z1))); }
+    if (!C.length) return NONE;
+    // (at a table, each before a seat, then beside those; round a mat and a fire, as far from one another as they go, the first before whoever looks in from the door)
+    const E = m.roda || chao ? null : (it.spots || NONE).filter(q => q.use === 'comer').map(q => [q.x, q.z]), porta = p.entrance ? [p.entrance.x, p.entrance.z] : [it.x, it.z + 9], d2 = (q, x, z) => Math.hypot(q[2] - x, q[3] - z);
+    const raio = i => { const q = Q[i], M = q.modo !== 'tigela' && G.Dentro3D.medida(POR[q.modo]); return (M ? M.w / 2 : BOCA) * (q.pequena ? PEQUENA : 1); }; // (a cloth is wider than the bowl it keeps)
+    for (let i = 0; i < Q.length; i++) {
+      let best = null, bd = 1e9; for (const q of C) { if (L.some((o, j) => d2(q, o[2], o[3]) < raio(i) + raio(j) + 0.012)) continue; const perto = L.length ? Math.min(...L.map(o => d2(q, o[2], o[3]))) : 9; const v = E && E.length ? (i < E.length ? d2(q, E[i][0], E[i][1]) : Math.min(...E.map(o => d2(q, o[0], o[1]))) + perto * 0.2) : L.length ? -perto : d2(q, porta[0], porta[1]); if (v < bd - 1e-9) { bd = v; best = q; } }
+      if (!best) break; L.push(best);
+    }
+    const y = m.roda ? l.y + 0.012 : s.y; return L.map(q => ({ x: q[2], y, z: q[3], ry: Math.atan2(it.x - q[2], it.z - q[3]), on: m.roda ? 'chao' : 'tampo' }));
+  }
+  const POR = { fora: 'tigela-coberta', luto: 'pano-luto' }, porque = (q, m) => (q.modo === 'fora' ? `a tigela de ${q.nome}, que está ${q.onde}: o pano guarda o lugar` : q.modo === 'luto' ? `o lugar de ${q.nome}, que morreu ${q.onde}: um pano sem cor, e nenhuma tigela` : `a tigela de ${q.nome}, posta para a ceia${m.cheia ? ', que está pronta' : ''}`);
+  DC.poeMesas = function (ctx, K, L, comida) {
+    torneia(); if (!ctx.near) return; const D = G.Dentro3D;
+    for (const m of L) {
+      m.resto = m.posta ? [] : m.gente.concat(m.mortos); if (!m.posta) continue; const Q = m.gente.concat(m.mortos), A = m.it ? assentos(ctx, K, m, Q) : NONE;
+      Q.forEach((q, i) => { const a = A[i]; if (!a) { m.resto.push(q); return; } const k = POR[q.modo] || (m.cheia && comida ? 'tigela-cheia' : 'tigela-casa'), e = q.pequena ? PEQUENA : 1; if (!D.medida(k)) return;
+        ctx.put(k, a.x, a.y, a.z, a.ry, { lv: m.it.lv, on: a.on, it: a.on === 'tampo' ? m.it.id : null, roda: m.roda ? m.it.id : null, r: [a.x - BOCA, a.z - BOCA, a.x + BOCA, a.z + BOCA], key: `${m.it.id}/louca/${q.v}`, why: porque(q, m), s: [e, e, e], louca: q.modo, v: q.v, c: comida && k === 'tigela-cheia' ? { comida } : null }); });
+    }
+  };
+  // (what is not laid: the pile, and by it who is away and who is gone — on the table itself, a bench, a shelf, by the fire, a chest)
+  DC.canto = function (ctx, K, L) {
+    if (!ctx.near) return; const D = G.Dentro3D;
+    for (const m of L) {
+      if (!m.resto || !m.resto.length) continue; const base = m.fogo || m.base, lv = m.base ? m.base.lv : ctx.p.entryLv || 0, em = m.resto.filter(q => q.modo === 'tigela').sort((x, y) => x.pequena - y.pequena), P0 = [];
+      // (eight a pile, the big ones first)
+      for (let i = 0; i < em.length; i += 8) { const Q = em.slice(i, i + 8), c = Q.filter(q => q.pequena).length; P0.push({ k: pilhaDe(Q.length - c, c), key: 'louca/pilha' + i, why: `as tigelas de ${em.length} que comem ali${m.posta ? ', sem lugar na mesa' : ', lavadas'}`, o: { louca: 'pilha', n: Q.length } }); }
+      for (const q of m.resto) if (q.modo !== 'tigela') P0.push({ k: POR[q.modo], key: 'louca/' + q.v, why: porque(q, m), sc: q.pequena ? PEQUENA : 1, o: { louca: q.modo, v: q.v } });
+      const mesa = !m.roda && m.it && m.it.kind !== 'esteira-comer' ? ctx.S.find(s => s.it === m.it && s.k === 'tampo') : null, outros = ['banco-fundo', 'prateleira-parede', 'bancada'].map(k => ctx.S.find(s => s.it.kind === k && s.lv === lv && m.dela(s.it) && s.room > 0.2)), arca = ctx.S.find(s => s.it.kind === 'arca' && s.lv === lv && m.dela(s.it) && s.room > 0.2);
+      let falta = P0.filter(q => D.medida(q.k)); const deita = s => { if (!s || !falta.length) return; falta = falta.filter(q => !K.scatter(ctx, s, [Object.assign({}, q, mesa === s ? { at: [s.w / 2 - 0.1, -s.d / 2 + 0.1] } : null)]).length); };
+      deita(mesa); outros.forEach(deita); if (falta.length && base) falta = K.near(ctx, base, falta) || NONE; deita(arca);
+      if (falta.length && m.it && !m.roda && !mesa && !abertas(ctx.b, m.it).length) deita(ctx.S.find(s => s.it === m.it && s.k === 'tampo')); // (nowhere else: on the mat itself, while nobody sleeps over it)
     }
   };
 })(window.G || (window.G = {}));

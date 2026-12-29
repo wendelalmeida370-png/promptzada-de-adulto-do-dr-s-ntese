@@ -48,7 +48,7 @@ cidades, **a mão de cada um, impressa na parede à altura de quem a deixou**. N
 
 1. **O prego vazio.** Debaixo do sinal, um prego por adulto. O dono está em casa: a ferramenta está no prego. Saiu: fica a sombra dela, o
    desenho limpo na parede enfumaçada. Às dez da manhã, a rua inteira está nos pregos vazios.
-2. **A mesa que espera.** Tantas tigelas quantos moram ali. O lugar de quem está no mar tem um pano por cima (51 casas da megalópole têm
+2. **A mesa que espera.** *(Feita em 29/12: D-1552.)* Tantas tigelas quantos moram ali. O lugar de quem está no mar tem um pano por cima (51 casas da megalópole têm
    alguém no mar [V §1]). O de quem morreu não tem tigela: tem, no banco, um pano sem cor.
 3. **A mesma sala, três vezes num dia.** A sala da ceia é o quarto da noite e a oficina da manhã. Ao cair do sol as crianças já dormem, e
    os pais ainda conversam junto do fogo, na mesma sala: assim vivia quase toda a gente, nos seis povos [H §0.2].
@@ -433,7 +433,7 @@ e desligam, nunca a casa refeita.
    mudam), mas ela não é sólida, não conta como sobreposta e o corpo passa. A 0,28 m do fogo de chão e 0,05 do de alvenaria com a sua
    mureta; nunca sobre peça dura. A prova: `qa/dentro-igual.js` com `SEG`, que o resto do mundo não muda.
 2. **De quem é cada esteira.** O `In.beds(b).by` já o diz. Com o dono deitado, ou na hora de dormir dele (`G.Lar.clock`), aberta; senão, um
-   rolo no canto. **Esteira de ninguém não se desenha** (hoje sobram 2,5 abertas por casa, ao meio-dia [P §1.1]). O doente tem a dele
+   rolo no canto *(feito em 29/12: D-1553; a de quem está para se deitar abre quando se deita)*. **Esteira de ninguém não se desenha** (hoje sobram 2,5 abertas por casa, ao meio-dia [P §1.1]). O doente tem a dele
    aberta de dia: vê-se da porta.
 3. **Ninguém parado de pé sobre quem dorme.** Quem deita numa esteira do chão ocupa o retângulo dela no repartidor, não um disco. Na ínsula a
    última esteira fica diante da porta da família: quem chega tarde passa por ela (não é sólida), mas não fica ali.
