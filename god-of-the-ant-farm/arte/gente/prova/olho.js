@@ -40,6 +40,7 @@ varying vec3 vOd; varying vec3 vOs; varying vec3 vOq; varying vec3 vOn;
 varying vec3 vOf;
 #endif
 int oE; float oS1; vec3 oP; vec3 oPb; vec3 oN; vec3 oNb; vec3 oVi; vec3 oAlb; vec3 oIri; vec3 oNi; vec2 oU; float oMi; float oUp; float oLo; float oSee; float oLarg; float oMole; float oFr; float oVala; float oFora; float oGasto; float oLonge; float oPe; vec3 oEb = vec3( 0.0 ); vec3 oEi = vec3( 0.0 ); float oSomb = 1.0;
+float oQuad( float x ) { return x * x; }   // (a pow of a number below zero is no number at all on many cards)
 // (the height of a lid over the middle of the globe. k: 0 the upper, 1 the lower)
 float oCurva( int k, float x ) { float t = clamp( x, - 15.5, 15.5 ) / 14.0; int b = ( oE * 2 + k ) * 6; return oLid[ b ] + t * ( oLid[ b + 1 ] + t * ( oLid[ b + 2 ] + t * ( oLid[ b + 3 ] + t * ( oLid[ b + 4 ] + t * oLid[ b + 5 ] ) ) ) ); }
 // (a ray from a point of the globe, of the socket's frame: how much of it goes out between the lids. m: how soft their edge is, in millimetres. The lashes let a part of it by)
@@ -102,8 +103,8 @@ vec3 oMundo( vec3 ceu, vec3 chao, vec3 K, vec3 df, float dentro ) {
 // the one clear light of the look. n: the way the wet faces here. → how much of it lies here, how much of that is its heart, and how high in it (- 1 its foot, 1 its head)
 vec3 oClarao( vec3 n ) {
 	vec4 o = oLuz[ oE ]; if ( o.w < 0.01 ) return vec3( 0.0 ); vec3 X = normalize( cross( vec3( 0.0, 1.0, 0.0 ), o.xyz ) ), Y = cross( o.xyz, X ), d = n - o.xyz; if ( dot( n, o.xyz ) < 0.4 ) return vec3( 0.0 );
-	// (never smaller than a point of the picture: the painter keeps it when the eye is five points wide, or the look dies there)
-	vec2 m = max( oModo.yz, vec2( 0.40, 0.52 ) * oLarg ), q = vec2( dot( d, X ), dot( d, Y ) ) / m; float s = min( mix( 0.10, 0.16, oModo.x ) + 0.55 * oLarg / m.x, 0.9 );
+	// (a flame there is half a millimetre wide and brighter than any paint: the painter gives it a point or two of the picture, whatever the distance, or the look dies at a metre and a half)
+	vec2 m = max( oModo.yz, mix( vec2( 0.75, mix( 1.45, 0.60, oModo.x ) ), vec2( 0.40, 0.52 ), smoothstep( 0.10, 0.35, oLarg ) ) * oLarg ), q = vec2( dot( d, X ), dot( d, Y ) ) / m; float s = min( mix( 0.10, 0.16, oModo.x ) + 0.55 * oLarg / m.x, 0.9 );
 	if ( oModo.x < 0.5 ) { // (a flame: a drop with its point up, leaning a little)
 		float y = q.y, w = y < - 0.35 ? sqrt( max( 1.0 - ( y + 0.35 ) * ( y + 0.35 ) / 0.4225, 0.0 ) ) : pow( max( 1.0 - ( y + 0.35 ) / 1.35, 0.0 ), 0.75 ), b = w - abs( q.x - 0.14 * sin( y * 2.4 + 0.6 ) ); b = min( b, ( 1.0 - abs( y ) ) * 1.6 ); return vec3( smoothstep( - s, s, b ), smoothstep( 0.05, 0.45 + s, b ), y );
 	}
@@ -125,19 +126,19 @@ vec3 oClarao( vec3 n ) {
 	float a = smoothstep( mix( - 1.60, - 2.30, baixo ), mix( - 0.70, - 1.35, baixo ), x ) * ( 1.0 - smoothstep( 0.10 - px * 0.2, 0.48 + px * 0.4, x ) ); diffuseColor.a = max( a, 0.12 * smoothstep( - 0.5, 0.0, x ) * ( 1.0 - smoothstep( 0.30, 0.55, x ) ) ) * vOf.z * ( 1.0 - 0.75 * oLonge );
 	oSee = mix( 0.55, 0.92, baixo ) * mix( 1.0, 0.72, smoothstep( - 0.6, 0.2, x ) ); oLarg = length( fwidth( oN ) ); float nv = saturate( dot( oN, oVi ) ); oFr = ( 0.028 + 0.18 * pow( 1.0 - nv, 5.0 ) ) * smoothstep( - 1.55, - 0.85, x ) * mix( 0.45, 1.0, baixo );
 	// (the thread of water: it stands higher here and lower there, and its light breaks; wider than a point of the picture, or it is a chalk line, so from afar it dims)
-	float larg = max( 0.13, px * 0.75 ), fio = exp( - pow( ( x - 0.10 ) / larg, 2.0 ) ) * 0.13 / larg * smoothstep( - 0.55, 1.0, sin( oP.x * 1.25 + 1.0 + oS1 ) + 0.55 * sin( oP.x * 3.3 + 0.7 ) + 0.25 * oX.w ); oGasto = fio * baixo * oX.w * ( 1.0 - 0.6 * smoothstep( 8.0, 13.0, abs( oP.x ) ) );
+	float larg = max( 0.13, px * 0.75 ), fio = exp( - oQuad( ( x - 0.10 ) / larg ) ) * 0.13 / larg * smoothstep( - 0.55, 1.0, sin( oP.x * 1.25 + 1.0 + oS1 ) + 0.55 * sin( oP.x * 3.3 + 0.7 ) + 0.25 * oX.w ); oGasto = fio * baixo * oX.w * ( 1.0 - 0.6 * smoothstep( 8.0, 13.0, abs( oP.x ) ) );
 	normal = normalize( oV * ( n + vec3( 0.0, 0.0, 1.2 ) ) ); diffuseColor.rgb = oAlb; gpMole = 2.8;   // (a shelf that looks up has the globe behind it and a lid and a brow over it: the light of all round comes to it from the front)
 	}
 	#else
 	{
 	oE = int( vOq.x + 0.5 ); oS1 = oE == 0 ? 1.0 : - 1.0; oP = vOs; oVi = normalize( vViewPosition ) * oV; oLonge = max( smoothstep( 0.7, 2.6, length( fwidth( vOs ) ) * 0.7 ), 0.7 * smoothstep( 1.5, 3.4, length( vViewPosition ) ) ); mat3 G = oGiro[ oE ]; vec3 pd = vOq.y > 2.5 ? vOs * G : vOd, vg = oVi * G;
 		// (the sheet of a corner stands before the globe, with the lids: what is seen there is the globe behind it, as far as there is one)
-		vec3 pl = pd; if ( vOq.y > 2.5 ) { float h = dot( pd, vg ), dd = h * h - dot( pd, pd ) + oR.x * oR.x, v = 1.0 - smoothstep( 0.03, 0.16, vOq.z ); vec3 g = pd + vg * ( sqrt( max( dd, 6.0 ) ) - h ); pl = mix( pd, g, smoothstep( 4.0, 24.0, dd ) * v ); pd = mix( pd, g, v ); }   // (past the edge of the globe its figure goes on, drawn out; the light there is the sheet's own)
-		// (and where the look meets the ball of the cornea itself: a mesh is flat between its points, and a sheet lies under the cornea when it comes there)
-		{ vec3 q = pd - vec3( 0.0, 0.0, oR.w ); float h = dot( q, vg ), dd = h * h - dot( q, q ) + oR.z * oR.z; if ( dd > 0.0 ) { q = pd + vg * ( sqrt( dd ) - h ); pd = mix( pd, q, ( 1.0 - smoothstep( oI.x - 0.05, oI.x + 0.45, length( q.xy ) ) ) * step( 0.0, q.z ) * ( 1.0 - smoothstep( 0.03, 0.16, vOq.z ) ) ); } }
+		vec3 pl = pd; float ante = 0.0; if ( vOq.y > 2.5 ) { float h = dot( pd, vg ), dd = h * h - dot( pd, pd ) + oR.x * oR.x, v = 1.0 - smoothstep( 0.03, 0.16, vOq.z ); vec3 g = pd + vg * ( sqrt( max( dd, 6.0 ) ) - h ); pl = mix( pd, g, smoothstep( 4.0, 24.0, dd ) * v ); pd = mix( pd, g, v ); ante = dd < 0.0 ? 99.0 : sqrt( max( dd, 6.0 ) ) - sqrt( dd ); }   // (past the edge of the globe its figure goes on, drawn out; the light there is the sheet's own)
+		// (and where the look meets the ball of the cornea itself: a mesh is flat between its points, and a sheet lies under the cornea when it comes there. Only its cap, past its foot: the rest of that ball is inside the globe, and drew a second iris in the far corner)
+		{ vec3 q = pd - vec3( 0.0, 0.0, oR.w ); float h = dot( q, vg ), dd = h * h - dot( q, q ) + oR.z * oR.z; if ( dd > 0.0 ) { float k = sqrt( dd ) - h; q = pd + vg * k; pd = mix( pd, q, ( 1.0 - smoothstep( oI.x - 0.05, oI.x + 0.45, length( q.xy ) ) ) * smoothstep( oR.y - 1.2, oR.y - 0.75, q.z ) * smoothstep( - 1.4, - 0.7, k + ante ) * ( 1.0 - smoothstep( 0.03, 0.16, vOq.z ) ) ); } }
 	{ float b2 = oR.x * oR.x - dot( oP.xy, oP.xy ); oPb = vec3( oP.xy, min( oP.z, mix( oP.z, sqrt( max( b2, 0.0 ) ), smoothstep( 4.0, 30.0, b2 ) ) ) ); }   // (the point of the globe behind a sheet: a lid throws the same shade on both)
 	oUp = oCurva( 0, oP.x ) - oP.y; oLo = oP.y - oCurva( 1, oP.x ); oMi = 0.0; oFora = 0.0; oGasto = 0.0; oU = vec2( 0.0 ); oNi = vec3( 0.0, 0.0, 1.0 ); oIri = vec3( 0.0 );
-	float ro = length( pd.xy ); vec3 nb = normalize( pd ), nc = normalize( pd - vec3( 0.0, 0.0, oR.w ) ); float kc = 1.0 - smoothstep( oI.x - 0.30, oI.x + 0.70, ro );
+	float ro = length( pd.xy ); vec3 nb = normalize( pd ), nc = normalize( pd - vec3( 0.0, 0.0, oR.w ) ); float kc = ( 1.0 - smoothstep( oI.x - 0.30, oI.x + 0.70, ro ) ) * ( 1.0 - smoothstep( 0.03, 0.16, vOq.z ) );   // (none on the flesh of the corner: with the eye turned hard to the nose the grain carried pieces of a flame)
 	vec2 bu = pd.xy / max( ro, 1e-4 ) * acos( clamp( nb.z, - 1.0, 1.0 ) ) * 0.358099 + 0.5; if ( oE == 1 ) bu.x = 1.0 - bu.x; vec4 b = texture2D( oTB, bu ); if ( vOq.y > 2.5 ) nb = normalize( pl );
 	// the wet lies on a skin that is not even: outside the cornea its mirror breaks into soft pieces
 	vec3 on = vec3( sin( pd.y * 1.9 + b.b * 9.0 ), sin( pd.x * 2.3 + b.b * 11.0 ), 0.0 ) * 0.055 * ( 1.0 - kc ); oMole = 1.0 - kc; oPe = smoothstep( oI.x + 0.2, oI.x + 2.8, ro ); oVala = 4.0 * kc * ( 1.0 - kc ); oN = G * normalize( mix( nb, nc, kc ) + on ); oNb = G * nb;
@@ -147,7 +148,7 @@ vec3 oClarao( vec3 n ) {
 	oAlb *= mix( vec3( 1.0 ), vec3( 0.95, 0.80, 0.50 ), oQ.y * b.g ); oAlb = mix( oAlb, oCanto, saturate( nasal * nasal * 0.40 + 0.10 * lado * lado + 0.16 * junto ) );
 	oAlb *= mix( vec3( 1.0 ), vec3( 0.82, 0.38, 0.32 ), saturate( oQ.x * b.r * ( 0.30 + 0.9 * lado ) ) ); oAlb *= mix( vec3( 1.0 ), vec3( 0.80, 0.83, 0.87 ), smoothstep( oI.x + 1.4, oI.x - 0.1, ro ) );
 	// the pink corner: a small wet grain of flesh, a little uneven, and the fold beside it, half flesh half white
-	if ( vOq.z > 0.02 ) { float cz = vOq.z + 0.05 * sin( oP.y * 2.6 + 1.0 ) + 0.35 * ( b.b - 0.5 ), lu = smoothstep( 0.26, 0.56, cz ), pr = smoothstep( 0.0, 0.40, cz ); oAlb = mix( oAlb, oCanto * vec3( 1.10, 1.02, 0.98 ), pr * 0.55 ); oAlb = mix( oAlb, oCanto * ( 0.92 + 0.16 * b.g ), lu ); oAlb *= mix( vec3( 1.0 ), vec3( 0.80, 0.56, 0.52 ), 0.75 * exp( - pow( ( cz - 0.27 ) / 0.055, 2.0 ) ) );   // (the furrow between the grain and the fold)
+	if ( vOq.z > 0.02 ) { float cz = vOq.z + 0.05 * sin( oP.y * 2.6 + 1.0 ) + 0.35 * ( b.b - 0.5 ), lu = smoothstep( 0.26, 0.56, cz ), pr = smoothstep( 0.0, 0.40, cz ); oAlb = mix( oAlb, oCanto * vec3( 1.10, 1.02, 0.98 ), pr * 0.55 ); oAlb = mix( oAlb, oCanto * ( 0.92 + 0.16 * b.g ), lu ); oAlb *= mix( vec3( 1.0 ), vec3( 0.80, 0.56, 0.52 ), 0.75 * exp( - oQuad( ( cz - 0.27 ) / 0.055 ) ) );   // (the furrow between the grain and the fold)
 		vec3 q = oP * 3.1; oN = normalize( oN + 0.22 * lu * vec3( sin( q.y * 2.3 + q.z ) + 0.6 * sin( q.x * 3.9 ), sin( q.x * 1.9 + 2.0 ) + 0.6 * sin( q.y * 4.3 + 1.0 ), 0.0 ) ); }
 	// the iris: where the ray, bent at the cornea, meets its cone; the cloudy edge of the cornea lies over its root
 	oMi = ( 1.0 - smoothstep( oI.x - oX.z, oI.x + 0.02, ro + 0.10 * ( b.b - 0.5 ) ) ) * ( 1.0 - smoothstep( 0.03, 0.16, vOq.z ) );
@@ -185,7 +186,7 @@ vec3 oClarao( vec3 n ) {
 		#ifndef BEIRA
 		// (the iris: wide light comes to it as to the bottom of a cup — from the front, and the more from above the more it lies below)
 		if ( oMi > 0.001 ) {
-			float r = length( oU ), v = ( oGiro[ oE ] * vec3( oU, 0.0 ) ).y, vi = 1.0 - 0.80 * exp( - max( oUp - 0.1, 0.0 ) * 0.92 ); vec3 g = ( cu - cd ) * 0.5, Ei = oEi * mix( 1.4, 1.0, dia ) + 1.2 * ( 1.0 - 0.45 * smoothstep( 0.55, 0.98, r ) ) * vi * max( mix( a, vec3( dot( a, vec3( 0.33 ) ) ), 0.75 * dia ) * 0.9 - vec3( dot( g, vec3( 0.33 ) ) ) * v * 0.7, vec3( 0.0 ) ) * mix( 1.0, 0.55 + 0.60 * smoothstep( 0.55, - 0.70, v ), dia );
+			float r = length( oU ), v = ( oGiro[ oE ] * vec3( oU, 0.0 ) ).y, vi = 1.0 - 0.85 * exp( - max( oUp - 0.1, 0.0 ) * 0.72 ); vec3 g = ( cu - cd ) * 0.5, Ei = oEi * mix( 1.4, 1.0, dia ) + 1.2 * ( 1.0 - 0.45 * smoothstep( 0.55, 0.98, r ) ) * vi * max( mix( a, vec3( dot( a, vec3( 0.33 ) ) ), 0.75 * dia ) * 0.9 - vec3( dot( g, vec3( 0.33 ) ) ) * v * 0.7, vec3( 0.0 ) ) * mix( 1.0, 0.55 + 0.60 * smoothstep( 0.55, - 0.70, v ), dia );
 			Ei += dia * K * vi * ( 0.04 + 0.86 * smoothstep( 0.20, - 0.85, v ) ); sai = mix( sai, max( mix( vec3( dot( oIri, vec3( 0.33 ) ) ), oIri, mix( mix( 0.85, 1.3, smoothstep( - 0.02, 0.02, oIri.r - oIri.b ) ), 1.0, dia ) ), vec3( 0.0 ) ) * Ei * ( 1.0 - 0.3 * oLonge ), oMi );
 		}
 		#endif
@@ -282,8 +283,9 @@ float oManda( vec3 p, vec3 L ) {
         // (what it rises for the strip, spread along the corner: one swelling, not a lump by each column)
         const S0 = i => { const f = k => colunas[Math.max(0, Math.min(CR, k))][5]; return Math.max(f(i - 1), f(i), f(i + 1)); };
         for (let i = 0; i <= CR; i++) { const [x, lo, hi, ab, cheio] = colunas[i], sobe = 0.25 * S0(i - 1) + 0.5 * S0(i) + 0.25 * S0(i + 1);
-          for (let j = 0; j <= CT; j++) { const t = j / CT, h = 4 * t * (1 - t), X2 = i ? x : x0, y = lo[1] + (hi[1] - lo[1]) * t, dc = Math.hypot(X2 - x0, 1.25 * (t - 0.45) * ab + 0.10 * (X2 - x0)), b2 = r * r - X2 * X2 - y * y, bola = b2 > 0 ? Math.sqrt(b2) : -9, fl = lo[2] + (hi[2] - lo[2]) * t - 0.12 + h * cheio + sobe * Math.min(1, 2.2 * h), kk = 0.15 + 0.75 * h;
-            let z = 0.5 * (fl + bola + Math.sqrt((fl - bola) * (fl - bola) + kk * kk)); if (!l) z += h * (0.66 * Math.exp(-Math.pow((dc - 1.9) / 1.0, 2)) - 0.20 * Math.exp(-Math.pow((dc - 3.6) / 0.6, 2))); z += (bola - 0.02 - z) * Math.max(0, Math.min(1, (6.8 - Math.abs(X2)) / 1.0)); z -= 1.4 * Math.max(0, 1 - ab / 1.2) * Math.min(1, i); G.push([X2, y, z]); cr.push(l ? 0 : Math.max(0, 1 - dc / 5)); } }
+          // (its first and last rows go a third of a millimetre in under the lids: laid on their very edge, it left a hair's breadth open where two of their points fall between two of its own)
+          for (let j = 0; j <= CT; j++) { const t = j / CT, h = 4 * t * (1 - t), X2 = i ? x : x0, por = j && j < CT ? 0 : Math.min(0.35, ab * 0.5), y = lo[1] + (hi[1] - lo[1]) * t + (j ? por : -por), dc = Math.hypot(X2 - x0, 1.25 * (t - 0.45) * ab + 0.10 * (X2 - x0)), b2 = r * r - X2 * X2 - y * y, bola = b2 > 0 ? Math.sqrt(b2) : -9, fl = lo[2] + (hi[2] - lo[2]) * t - 0.12 + h * cheio + sobe * Math.min(1, 2.2 * h), kk = 0.15 + 0.75 * h;
+            let z = 0.5 * (fl + bola + Math.sqrt((fl - bola) * (fl - bola) + kk * kk)); if (!l) z += h * (0.66 * Math.exp(-Math.pow((dc - 1.9) / 1.0, 2)) - 0.20 * Math.exp(-Math.pow((dc - 3.6) / 0.6, 2))); z += (bola - 0.02 - z) * Math.max(0, Math.min(1, (6.8 - Math.abs(X2)) / 1.0)); z -= 1.4 * Math.max(0, 1 - ab / 1.2) * Math.min(1, i) + 0.6 * por; G.push([X2, y, z]); cr.push(l ? 0 : Math.max(0, 1 - dc / 5)); } }
         for (let i = 0; i <= CR; i++) for (let j = 0; j <= CT; j++) { const at2 = (a, b) => G[Math.min(CR, a) * W1 + b], i2 = Math.max(i, 1); let nn = um(cruz(menos(at2(i2 + 1, j), at2(i2 - 1, j)), menos(at2(i2, Math.min(CT, j + 1)), at2(i2, Math.max(0, j - 1))))); if (nn[2] < 0) nn = nn.map(x => -x);
           const q = G[i * W1 + j], m = f0 + i * W1 + j; nn = um(entre(nn, um(q), Math.max(0, Math.min(1, (8.6 - Math.abs(q[0])) / 1.8)))); p.setXYZ(m, (q[0] + C[0]) / 1000, (q[1] + C[1]) / 1000, (q[2] + C[2]) / 1000); n.setXYZ(m, ...nn); g.attributes.oQual.setX(m, 6 + e + cr[i * W1 + j] * 0.4); } }
     });

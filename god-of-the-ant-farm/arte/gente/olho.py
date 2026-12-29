@@ -54,6 +54,7 @@ static F rnd(void) { S ^= S << 13; S ^= S >> 7; S ^= S << 17; return (S >> 40) /
 static F R, RI, RC, ZL, ZC, ZI, HI, PU, NW, BO, G[9];
 void olho(const F *g, const F *a) {
 	R = a[0]; RI = a[1]; RC = a[2]; ZL = sqrtf(R * R - RI * RI); ZC = ZL - sqrtf(RC * RC - RI * RI); ZI = ZL - a[3]; HI = a[4]; PU = a[5]; NW = a[6]; BO = a[7]; for (int i = 0; i < 9; i++) G[i] = g[i];
+	S = 88172645463325252ull;   // (the same eye throws the same dice, whoever was traced before it)
 }
 static V dentro(V p) { return v3(G[0] * p.x + G[3] * p.y + G[6] * p.z, G[1] * p.x + G[4] * p.y + G[7] * p.z, G[2] * p.x + G[5] * p.y + G[8] * p.z); }
 static V fora(V p) { return v3(G[0] * p.x + G[1] * p.y + G[2] * p.z, G[3] * p.x + G[4] * p.y + G[5] * p.z, G[6] * p.x + G[7] * p.y + G[8] * p.z); }
