@@ -2860,8 +2860,9 @@
       for (const v of people) { if (done(v) || v.jail !== b.id) continue;
         while (k < cs.length) { const c = cs[k++]; const e = c.bed ? t.spots.find(s => s.it.id === c.bed && s.use === 'deitar') : null; if (e && free(e)) { give(v, e, v.sleeping ? 'sleep' : 'rest'); break; } } } }
     // (1b) a baby in the arms of who carries it, in every building — never a place of its own at the stove (D-660, L-1921). A
-    // baby asleep in a house is the household's: in the cradle or the mother's bed (2)
-    for (const v of people) { if (done(v) || !(v.age < 2) || (T.use === 'casa' && v.sleeping)) continue; const c = v.carrier && S.villagers.get(v.carrier); if (c && skip && c.id === skip) mine.add(v.id); else if (c && c.inside === b.id && c.id !== v.id) withM.set(v.id, c.id); } // (with the one left out: left out too)
+    // baby asleep in its own house is the household's: in the cradle or the mother's bed (2); in another's — a visit, or the family moved while
+    // they slept —, with who carries it still: it was given a bed of the house, apart from her arms, when she woke (L-2916b)
+    for (const v of people) { if (done(v) || !(v.age < 2) || (T.use === 'casa' && v.sleeping && v.home === b.id)) continue; const c = v.carrier && S.villagers.get(v.carrier); if (c && skip && c.id === skip) mine.add(v.id); else if (c && c.inside === b.id && c.id !== v.id) withM.set(v.id, c.id); } // (with the one left out: left out too)
     // (1c) who holds a place — the seat one sat down on, the bed one lay down in (In.hold, D-762) —: it is theirs while they are at
     // it, whoever comes after; a place held for what one no longer does there (the drinker gone up to the stage to play) is kept
     // for them if they said so (hold[2]), else let go. Nobody is put off a place they are on: the share-out of before gave the

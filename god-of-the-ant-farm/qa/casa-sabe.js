@@ -25,6 +25,8 @@
 //      numa casa de seis; ninguém; a cabana; o órfão com o seu tutor; duas famílias numa casa
 //   s10 o verificador (qa/casa-inv.js) vê cada regra quebrada de propósito
 //   s11 um mundo novo: as cabanas dos fundadores são do povo, e os anos dele com o verificador; o que cada casa sabe, igual depois de um save e load
+//   s12 o bebê de visita: a mãe e o bebê que dormem numa casa que já não é a deles (mudaram-se com eles lá dentro), numa de uma família e numa de duas:
+//      ele está com ela, a dormir ou acordada; sem ninguém que o tenha ao colo, tem uma cama vazia, se há, ou o chão — nunca fora da conta (L-2916b)
 'use strict';
 const M = require('./nodemundo.js');
 const PARTES = {};
@@ -247,6 +249,19 @@ PARTES.s10 = function () {
 PARTES.s11 = function () {
   M.novo({ seed: 4177, type: 'ilha', size: 64, tribes: 2 }); S = G.S; M.viver(20); M.saltar(+process.env.ANOS || 3); M.viver(5); const c = casas(), sem = c.filter(b => !L.nasceu(b)), r = regras(), nn = {}; for (const b of c) { const n = L.nasceu(b); const k = (n ? n.como : 'nada') + (n && !n.quem ? ' (vazia)' : ''); nn[k] = (nn[k] || 0) + 1; }
   const sabe = () => sal(casas().map(b => [b.id, b.nasceu, b.riscos, b.lote, b.uso, b.mora, b.antes, b.fartura, b.ip.q, L.riscos(b), L.uso(b)])), s0 = sabe(), g = G.mod('casa.gram'), d = G.mod('casa.desde'); M.salvarCarregar(); S = G.S; const s1 = sabe(); ok('s11 o que cada casa sabe passa inteiro pelo save', s0 === s1 && casas().some(b => b.riscos), s0 === s1 ? `${s0.length} letras iguais` : `difere na letra ${[...s0].findIndex((x, i) => x !== s1[i])}`); ok('s11 um mundo novo', c.length > 3 && !sem.length && !r.length && M.limpo() && G.mod('casa.gram') === g && G.mod('casa.desde') === d && Number.isFinite(g), `dia ${S.day}: ${c.length} casas ${sal(nn)}; sem dizer como nasceram ${sem.length}; a gramática e o começo passam pelo save (${g}, ${d}); ${r.slice(0, 2).join(' / ') || 'o verificador limpo'}`);
+};
+
+PARTES.s12 = function () {
+  const uma = casas().filter(b => moram(b).length > 1 && L.familias(b).length === 1 && In.beds(b).places.length > moram(b).length)[0], fora = casas().find(b => b !== uma && !moram(b).length) || casas().find(b => b !== uma && b.set === uma.set), out = [], disse = [];
+  const onde = v => passo(() => In.placeOf(v)), entra = (v, b, dorme) => { v.inside = b.id; v.x = b.x + 0.5; v.y = b.y + 0.5; v.sleeping = dorme; v.saiT = 0; };
+  for (const [nome, b] of [['uma família', uma], ['duas famílias', comMais(2)[0]], ['uma cabana de duas', (() => { const h = casas().filter(q => q.type === 'hut' && moram(q).length > 1)[0]; passo(() => casa2(h)); return h; })()]]) {
+    const [m, k] = passo(() => { const m = gente(fora, { age: 27 }), k = gente(fora, { age: 0.6, g: 'm' }); k.mother = m.id; k.carrier = m.id; entra(m, b, true); entra(k, b, true); return [m, k]; }), nomes = L.familias(b).length + ' famílias';
+    const ve = (quando, certo) => { S.clock += 0.001; const p = onde(k), r = In.beds(b), conta = r.by.has(k.id) || r.with.has(k.id) || r.floor.includes(k.id); if (!conta && k.sleeping && p && !p.with) out.push(`${nome}, ${quando}: a partilha das camas esqueceu-o`); if (!certo(p)) out.push(`${nome}, ${quando}: ${sal(p && { use: p.use, item: p.item, with: p.with })}`); disse.push(`${nome} (${nomes}), ${quando}: ${p && p.with ? 'com ela' : p && p.use}`); };
+    ve('os dois a dormir', p => p && p.with === m.id); m.sleeping = false; ve('ela acordada', p => p && p.with === m.id); k.sleeping = false; ve('os dois acordados', p => p && p.with === m.id);
+    k.carrier = 0; k.sleeping = true; m.inside = 0; const inteira = () => { const r = In.beds(b), T = new Set([...r.by.values()].map(q => q.it)); return r.places.some(q => !q.crib && !T.has(q.it)); }; ve('sozinho', p => p && (p.use === 'deitar' || (!In.beds(b).by.has(k.id) && !inteira()))); // (half a bed beside a stranger is no bed for a little one: the floor)
+    passo(() => { m.inside = k.inside = 0; G.Village.kill(k, 'old'); G.Village.kill(m, 'old'); });
+  }
+  ok('s12 o bebê de visita', !out.length, out.join(' / ') || disse.join('; '));
 };
 
 function roda(g, so) { // (the same cases for qa/casa-retrato.js, r6: → the names of the ones that failed)

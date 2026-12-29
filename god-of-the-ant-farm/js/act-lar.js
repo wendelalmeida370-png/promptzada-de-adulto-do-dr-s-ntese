@@ -687,7 +687,8 @@
     for (const [v, o] of pares) { const a = by.get(v.id), c = by.get(o.id); if (!(a && c && (a.it === c.it || (In.touching && In.touching(a.it, c.it))))) junta(v, o, places.filter(livre)); }
     const longe = (v, q) => Math.abs(q.it.lv - lote.get(v.id).lv);
     for (const v of sobra.sort((x, y) => crescido(x) - crescido(y))) { if (by.has(v.id)) continue; const q = melhor(places.filter(livre), crescido(v) ? e => custa(v, e) + longe(v, e) * 0.1 : e => longe(v, e) + custa(v, e) * 0.1); if (q) toma(v, q); else floor.push(v.id); }
-    for (const id of w.order) if (w.floor.has(id)) floor.push(id); // (the guests: on the floor, the beds are the house's people's)
+    // (the guests: on the floor, the beds are the house's people's — but a baby of theirs, with its mother, or in a bed left free: L-2916b)
+    for (const id of w.order) if (w.floor.has(id)) floor.push(id); else if (!de.has(id)) { if (w.with.has(id)) withM.set(id, w.with.get(id)); else { const v = S.villagers.get(id), q = v && places.find(p => livre(p) && !(leito.get(p.it) || []).length); if (q) toma(v, q); else floor.push(id); } }
     return { by, floor, with: withM };
   }
   if (G.Interiors && G.Interiors.bedShare) G.Interiors.bedShare(function (b, todos, places) {
