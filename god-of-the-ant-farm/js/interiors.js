@@ -1258,7 +1258,9 @@
       // (a plan that fails only on the way through: what was put in for comfort — the table, the bench, the wood — goes
       // first, the last one in first, until the way is open or nothing of comfort is left)
       while (!plan.ok && P.errs.length === 0 && P.items.some(it => it.opt)) {
-        let k = -1; for (let q = P.items.length - 1; q >= 0; q--) if (P.items[q].opt) { k = q; break; }
+        // (somebody has no floor to sleep on: a board hung by a house's picture gives none back, so what stands goes before it — L-2929i)
+        const chao = plan.errs.length === 1 && / dormiriam de pé /.test(plan.errs[0]), pende = it => chao && it.casa && In.ITEMS[it.kind].mount === 'parede', de = P.items.some(it => it.opt && !pende(it)) ? it => it.opt && !pende(it) : it => it.opt;
+        let k = -1; for (let q = P.items.length - 1; q >= 0; q--) if (de(P.items[q])) { k = q; break; }
         P.items.splice(k, 1); P.items.forEach((it, q) => { it.k = q; }); P._ver = (P._ver || 0) + 1;
         plan = yield* finishG(P);
       }
