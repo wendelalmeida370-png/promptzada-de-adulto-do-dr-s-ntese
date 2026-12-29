@@ -284,6 +284,8 @@
     for (let k = 0; k < 4; k++) { const i = bx + (k & 1), j = bz + (k >> 1); if (i < 0 || j < 0 || i >= VN || j >= VN) continue; let t = v.d[j * VN + i]; if (!t) continue; const a = t > 127; if (a) t -= 128; const q = (k & 1 ? fx : 1 - fx) * (k >> 1 ? fz : 1 - fz) + 1e-3; w += q; if (!alto || a) s += q * (t - 1) / 126; }
     return w > 0.02 ? s / w : null;
   };
+  // the wells of a plan's stairs that open in the floor of a room: [the storey they come up to, x0, z0, x1, z1], a cell wider on every side. Pure
+  L.pocos = p => (p.stairs || []).filter(q => q.hole && p.rooms.some(m => m.lv === q.lv1 && (q.hole[0] + q.hole[2]) / 2 > m.r[0] && (q.hole[0] + q.hole[2]) / 2 < m.r[2] && (q.hole[1] + q.hole[3]) / 2 > m.r[1] && (q.hole[1] + q.hole[3]) / 2 < m.r[3])).map(q => [q.lv1, q.hole[0] - p.grid.cs, q.hole[1] - p.grid.cs, q.hole[2] + p.grid.cs, q.hole[3] + p.grid.cs]);
   // a job baking a plan's volume a piece at a time: step(ms) works its columns until the time is up — true once done — and its
   // volume is then .vol. Pure: the plan and the sources in, the bytes out
   L.job = function (p, src, open) {
@@ -302,7 +304,10 @@
     // (the highest storey under the height — but where it has no floor of its own at that place, open to the one below, and the one below's
     // ceiling is higher still, that one: the throne hall of a palace, as high as the eaves between wings of two storeys, is one room from
     // its floor to its ceiling, lit by its own windows — its upper half read the storey over it, which has none, and stood black: L-2491)
-    const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
+    // (a stair's well has no floor either, and the room it comes up in is still that room over it: the storey below counts as high as the hall that shares it, and the wall
+    // over the flight — the family's, in every palace — read the guards' room under it, and stood black at noon before its own windows: L-2691q)
+    const POCOS = L.pocos(p), poco = (lv, x, z) => { for (const q of POCOS) if (q[0] === lv && x > q[1] && x < q[3] && z > q[2] && z < q[4]) return true; return false; };
+    const storeyAt = (y, x, z) => { let s = null; for (const l of lvs) { if (y < l.y - 0.02) break; const c = s && y < s.y + s.h && !poco(l.lv, x, z) ? cell(l.lv, x, z) : K.FLOOR; if (c !== K.VOID && c !== K.OUT) s = l; } return s; };
     const capOf = l => (l === top ? yhi : l.y + l.h);
     const patches = skyPatches(p, open, air); const salas = L.salas(p, patches, open, src).sort((a, c) => largo(a) - largo(c)), sal = new Uint8Array(N3); // (the room of each voxel, by its place in the list; the smallest first)
     // (the shaft of a lantern, from its rim to its cap: its own light, the sky's, stronger the nearer the sill — what a face of it, read a

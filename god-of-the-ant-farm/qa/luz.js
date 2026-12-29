@@ -35,6 +35,8 @@
 //      e nenhum risco preto a prumo num canto (L-2691f: o quadrado da grade que a parede de fora só ocupa em parte lia o cômodo do outro lado)
 //  l16 as paredes devolvem a luz das chamas (L-2539): o quarto que tem uma, claro por igual pelo que elas gastam — até o teto do FOGO_SALA —, também
 //      na face virada para longe dela; nada no cômodo que nenhum vão aberto liga a uma; o céu e o seu rebate, os de antes
+//  l17 o ar de um poço de escada é do cômodo em que ela sobe (L-2691q): por cima do poço, o céu que entra é o que há à volta dele, e não o do andar de
+//      baixo — nos palácios dos seis povos, a parede da escada na sala da família ficava preta ao meio-dia; e o alto do salão continua do salão
 //   node qa/luz.js [mundo]        ONLY=l1,l2 …
 'use strict';
 const path = require('path');
@@ -58,9 +60,10 @@ function cellsOn(g, x0, z0, x1, z1) {
 }
 const at = (vol, i, j, k) => ((k * vol.ny + j) * vol.nx + i) * 4;
 // (the storey a height is on at a place: the highest under it — but where it is open to the one below, whose ceiling is higher still, that
-// one: the throne hall of a palace, as high as the eaves, is one room: L-2491)
+// one: the throne hall of a palace, as high as the eaves, is one room: L-2491; and a stair's well, the room's it comes up in: L-2691q)
 function storeyOf(p, x, y, z) { const g = p.grid; const c = l => { const lg = g.lv[l.lv]; const i = Math.floor(x / g.cs), j = Math.floor(z / g.cs); return !lg || i < 0 || j < 0 || i >= g.n || j >= g.n ? C.OUT : lg[j * g.n + i]; };
-  let s = null; for (const l of p.levels.slice().sort((a, b) => a.y - b.y)) { if (y < l.y - 0.02) break; const k = s && y < s.y + s.h ? c(l) : C.FLOOR; if (k !== C.VOID && k !== C.OUT) s = l; } return s; }
+  const poco = l => L.pocos(p).some(q => q[0] === l.lv && x > q[1] && x < q[3] && z > q[2] && z < q[4]);
+  let s = null; for (const l of p.levels.slice().sort((a, b) => a.y - b.y)) { if (y < l.y - 0.02) break; const k = s && y < s.y + s.h && !poco(l) ? c(l) : C.FLOOR; if (k !== C.VOID && k !== C.OUT) s = l; } return s; }
 
 if (want('l1')) {
   // ---- l1: the same plan, the same volume
@@ -328,6 +331,18 @@ if (want('l16')) {
         if (mais > kf + 0.001) bad.push(`${tag} ${m.fn}${m.lv}: ganhou ${mais.toFixed(3)}, mais que ${kf.toFixed(3)}`); if (menor < kf - 0.001) bad.push(`${tag} ${m.fn}${m.lv}: um canto só ganhou ${menor.toFixed(3)} de ${kf.toFixed(3)}`); if (costas < kf * 0.7 - 0.004) bad.push(`${tag} ${m.fn}${m.lv}: de costas para a chama, ${costas.toFixed(3)} de ${kf.toFixed(3)}`); } }
   } finally { [At.lit, At.fire, At.luzPeca] = a0; L.FOGO_SALA = T0; }
   ok('l16 as paredes devolvem a luz das chamas', n > 15 && com > 30 && sem > 10 && !bad.length, `${n} plantas: ${com} salas com chama (até +${maior.toFixed(3)}, ${teto} no teto), ${emp} com a de um vão aberto, ${sem} sem nenhuma (iguais)${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
+}
+
+if (want('l17')) {
+  // ---- l17: over a stair's well, the light of the room it comes up in (L-2691q)
+  M.pronto('vitrine'); let n = 0, altos = 0, menor = 9; const bad = [], tipos = new Set();
+  for (const b of [...G.S.buildings.values()].filter(q => q.built && In.has(q)).sort((a, c) => a.id - c.id)) { const p = Sp.planNow(b); if (!p || !p.ok || !p.grid || !(p.stairs || []).some(q => q.hole)) continue; const v = L.bake(p, [], new Set()); if (!v) continue; const g = p.grid, luz = (x, y, z) => { const q = L.sample(v, x, y, z); return q && q.dentro > 0.99 ? q.ceu + q.rebate : null; };
+    for (const q of p.stairs) { if (!q.hole) continue; const [x0, z0, x1, z1] = q.hole, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, l = p.levels.find(k => k.lv === q.lv1), m = p.rooms.find(k => k.lv === q.lv1 && cx > k.r[0] && cx < k.r[2] && cz > k.r[1] && cz < k.r[3]); if (!m || !l || m.open) continue; let a = 0, na = 0, c = 0, nc = 0;
+      for (let x = m.r[0] + 0.3; x < m.r[2] - 0.25; x += 0.25) for (let z = m.r[1] + 0.3; z < m.r[3] - 0.25; z += 0.25) { const e = luz(x, l.y + 1.6, z); if (e === null) continue; if (x > x0 && x < x1 && z > z0 && z < z1) { a += e; na++; } else if (x > x0 - 1.2 && x < x1 + 1.2 && z > z0 - 1.2 && z < z1 + 1.2) { c += e; nc++; } }
+      if (!na || !nc) continue; n++; tipos.add(`${b.type}/${b.style}`); const r = (a / na) / Math.max(1e-6, c / nc); menor = Math.min(menor, r); if (r < 0.5) bad.push(`${b.type}#${b.id} ${m.fn}: ${(a / na).toFixed(3)} por cima do poço, ${(c / nc).toFixed(3)} à volta`); }
+    // (and the upper half of a hall as high as two storeys is still the hall's: as light as itself a pace under the floor upstairs)
+    for (const m of p.rooms) { const l = p.levels.find(k => k.lv === m.lv), u = p.levels.find(k => k.lv === m.lv + 1); if (!l || !u || m.open || l.y + l.h < u.y + 1.5) continue; const x = (m.r[0] + m.r[2]) / 2, z = (m.r[1] + m.r[3]) / 2, lg = g.lv[u.lv]; if (!lg || lg[Math.floor(z / g.cs) * g.n + Math.floor(x / g.cs)] !== C.VOID || p.stairs.some(q => q.hole && x > q.hole[0] - 0.3 && x < q.hole[2] + 0.3 && z > q.hole[1] - 0.3 && z < q.hole[3] + 0.3)) continue; const a = luz(x, u.y + 1, z), c = luz(x, u.y - 1, z); if (a === null || c === null) continue; altos++; if (a < c * 0.4) bad.push(`${b.type}#${b.id} ${m.fn}: o alto do salão ${a.toFixed(3)}, debaixo ${c.toFixed(3)}`); } }
+  ok('l17 o ar de um poço de escada é do cômodo em que ela sobe', n > 10 && altos > 5 && !bad.length, `${n} poços de ${tipos.size} espécies de prédio, o mais escuro com ${(menor * 100).toFixed(0)} % da luz à volta; ${altos} salões altos, como eram${bad.length ? ` — ${bad.length}: ` + bad.slice(0, 8).join('; ') : ''}`);
 }
 
 console.log(fails.length ? `FALHOU: ${fails.join(', ')}` : 'TUDO PASSOU'); process.exit(fails.length ? 1 : 0);
