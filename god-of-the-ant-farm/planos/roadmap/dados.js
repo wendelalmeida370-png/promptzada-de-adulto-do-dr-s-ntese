@@ -35,10 +35,15 @@
 // A cada marco: ponha o que mudou em `mudou`, mude os estados, a lista `maos`, a `proxima`, a linha nova em `historia`, acerte `atualizado`
 // e rode `node planos/roadmap/confere.js`. O passo a passo está no LEIA.md.
 window.MAPA = {
-  atualizado: '2026-12-29T09:44:00Z',
+  atualizado: '2026-12-29T11:46:00Z',
 
   // o que mudou, do mais novo ao mais antigo: é a primeira coisa que a página conta a quem volta
   mudou: [
+    { quando: '2026-12-29T11:46:00Z', itens: [
+      { e: 'novo', t: 'A versão 32.3 está no ar: a casa sabe quem mora nela, quem nasceu ali e quem morou antes.', etapa: 'predios', leva: 'chave' },
+      { e: 'novo', t: 'O fogo das fotografias da abertura agora se acende e se mexe. E o jogo baixa 30 MB a menos.', etapa: 'entrada', leva: 'lamparina' },
+      { e: 'novo', t: 'O pai e a filha já estão de pé dentro do jogo. Falta vestir neles o rosto e o cabelo novos.', etapa: 'gente', leva: 'barro' },
+    ] },
     { quando: '2026-12-29T09:44:00Z', itens: [
       { e: 'novo', t: 'As missões podem começar em qualquer lugar, e não só na taverna, no porto e no mercado.', etapa: 'missoes', leva: 'folha' },
       { e: 'novo', t: 'O seu exemplo do bandido com a cabeça a prêmio entrou no plano: um cartaz, três verdades.', etapa: 'missoes', leva: 'chave' },
@@ -72,20 +77,16 @@ window.MAPA = {
     { quando: '2026-12-29T04:44:00Z', itens: [
       { e: 'novo', t: 'A parede das mil taças foi refeita na oficina, de ponta a ponta, com a gruta do polvo na altura dos olhos.', etapa: 'predios', leva: 'ladrilho' },
     ] },
-    { quando: '2026-12-29T04:29:00Z', itens: [
-      { e: 'novo', t: 'A régua subiu, a seu pedido: as pessoas mais realistas da história dos videogames.', etapa: 'asvidas', leva: 'folha' },
-      { e: 'novo', t: 'As missões ganharam uma etapa só delas, com The Witcher 3 como régua.', etapa: 'missoes', leva: 'chave' },
-    ] },
   ],
 
   no_ar: {
-    versao: '32.2', nome: 'As primeiras cidades', quando: '2026-12-29T08:44:19Z',
+    versao: '32.3', nome: 'O que a casa sabe', quando: '2026-12-29T11:44:43Z',
     link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22',
   },
 
   // o que já se pode abrir: as páginas do projeto
   abrir: [
-    { n: 'O jogo', d: 'A versão 32.2.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
+    { n: 'O jogo', d: 'A versão 32.3.', link: 'https://claude.ai/artifact/UQMozpnZA5U6o4vRE82p22', arte: { f: 'abertura', t: 'foto', a: 'As seis salas do trono lado a lado, com o nome do jogo' } },
     { n: 'O cavalo, vivo', d: 'O cavalo em barro, andando e galopando.', link: 'https://claude.ai/artifact/8nDpVmXSdpYdHRwtq3iV5r', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' } },
     { n: 'A tempestade', d: 'O ensaio do mar bravo.', link: 'https://claude.ai/artifact/MgeLVeVqCCXvGg3DVYcfvA', arte: { f: 'natureza', t: 'ensaio', a: 'O convés de um navio na tempestade, com um raio no horizonte' } },
     { n: 'As Tabuletas', d: 'O jogo de cartas avulso.', link: 'https://claude.ai/artifact/3RY41UW21C71XpzwiCkhxP', arte: { f: 'tabuletas', t: 'pintura', a: 'A mão que segura a primeira tabuleta' } },
@@ -97,7 +98,7 @@ window.MAPA = {
     { v: 152, n: 'tipos de móvel' }, { v: 68, n: 'objetos que cabem na mão' }, { v: 57, n: 'gestos de trabalho' }, { v: 187, n: 'descobertas planejadas', vem: true },
   ],
 
-  ritmo: 'Da versão 27 à 32.2 em sete dias: de 23 a 29 de dezembro.',
+  ritmo: 'Da versão 27 à 32.3 em sete dias: de 23 a 29 de dezembro.',
   jeito: 'Cada parte passa por quem faz, por dois leitores que a veem pela primeira vez e por quem acaba. Só entra no jogo depois das provas.',
 
   // uma frase só: onde estamos
@@ -107,7 +108,7 @@ window.MAPA = {
     versao: '33',
     traz: [
       { n: 'As casas de cada povo', parte: 'As plantas de cada povo', e: 'agora', arte: { f: 'g-casas', t: 'desenho', a: 'Uma família do Norte em volta do fogo, vista da porta' }, d: 'A casa romana, a grega, a egípcia, a asteca, a nórdica e a das primeiras cidades, por dentro.' },
-      { n: 'O que a casa sabe', e: 'agora', d: 'Quem mora nela, quem nasceu ali e quem faz falta.' },
+      { n: 'O pai e a filha no jogo', parte: 'Os dois dentro do jogo', e: 'agora', d: 'A cena que você abre com um toque, para dizer sim ou não.' },
       { n: 'A decoração com causa', e: 'agora', d: 'Guirlandas em dia de festa, armas de verdade na sala da guarda, comida pendurada na cozinha.' },
       { n: 'A luz que se compra', e: 'agora', d: 'Cada povo acende o óleo ou a vela que sabe fazer.' },
     ],
@@ -116,11 +117,13 @@ window.MAPA = {
   // uma formiga por mão que trabalha neste momento; etapa: o id da etapa, ou 'entrada' (a porta do formigueiro, na superfície: a abertura do jogo)
   maos: [
     { n: 'A decoração dos palácios', leva: 'folha', d: 'Guirlandas no dia de festa, o tesouro que se vê nas prateleiras, a comida pendurada na cozinha.', etapa: 'predios' },
-    { n: 'O que a casa sabe', leva: 'chave', d: 'Ela já sabe quem mora ali, quem nasceu e quem faz falta. Um engenheiro conferiu casa por casa e achou o que consertar.', etapa: 'predios' },
     { n: 'As casas de cada povo', leva: 'torrao', d: 'A planta da casa romana, da grega, da egípcia, da asteca, da nórdica e das primeiras cidades.', etapa: 'predios' },
     { n: 'A luz que se compra', leva: 'lamparina', d: 'O óleo de peixe, o sebo, o chifre e o copal, que é uma resina: cada um ganha a sua fonte no mundo.', etapa: 'predios' },
-    { n: 'O desenho das seis tavernas', leva: 'moeda', d: 'Uma casa para cada povo: o que se vê ao entrar, o que se faz a noite inteira e onde se cochicha.', etapa: 'taverna2' },
+    { n: 'O desenho das seis tavernas', leva: 'moeda', d: 'Dois autores imaginaram as seis casas, cada um por si. Agora um arquiteto escolhe o melhor dos dois e desenha as plantas.', etapa: 'taverna2' },
     { n: 'O pai e a filha: a vida no rosto', leva: 'barro', d: 'A pele e as mãos, os olhos, o cabelo e o sorriso: quatro oficinas ao mesmo tempo. Depois junta-se tudo.', etapa: 'gente' },
+    { n: 'A porta para o pai e a filha', leva: 'tijolo', d: 'A cena que você vai abrir com um toque, no celular e no PC: o salão grego à noite, e a rua ao meio-dia.', etapa: 'gente' },
+    { n: 'O caderno de histórias', leva: 'semente', d: 'Quatro autores escreveram cem ideias de missão. Agora um editor escolhe as melhores.', etapa: 'missoes' },
+    { n: 'A regra dos dezoito', leva: 'corda', d: 'Quem ainda não cresceu fica fora da guerra, da cadeia, da bebida e da aposta.', etapa: 'taverna2' },
   ],
 
   atos: [
@@ -191,7 +194,7 @@ window.MAPA = {
             ] },
             { n: 'As casas do povo', arte: { f: 'g-casas', t: 'desenho', a: 'Uma família do Norte em volta do fogo, vista da porta' }, livro: 'entregue', itens: [
               { n: 'Como cada casa é montada', e: 'pronto', d: 'O fundo diz o povo, o alto diz o ofício, o chão diz a hora.' },
-              { n: 'O que a casa sabe', e: 'agora' },
+              { n: 'O que a casa sabe', e: 'pronto', d: 'Quem nasceu ali, quem comprou, quem morou antes, e a cama de cada um.' },
               { n: 'As plantas de cada povo', e: 'agora' },
               { n: 'A parede, a luz e a vista da porta', e: 'desenhado' },
               { n: 'As coisas da casa', e: 'desenhado', d: 'Do casebre à casa rica: a mesma mão, outra bolsa.' },
@@ -238,6 +241,7 @@ window.MAPA = {
               { n: 'O fogo, a cozinha e a adega', e: 'plano' },
             ] },
             { n: 'A noite', itens: [
+              { n: 'A noite é de quem já cresceu', e: 'agora', d: 'Beber, apostar e namorar só depois dos 18 anos. Na guerra e na cadeia, a mesma regra.' },
               { n: 'Beber e cantar', e: 'plano', d: 'A canção conta um feito que aconteceu de verdade no seu mundo.' },
               { n: 'A roda de dança', e: 'plano', d: 'O meio da sala é livre, e os tambores mandam.' },
               { n: 'A mesa das Tabuletas e a dos dados', e: 'plano', d: 'Com plateia e aposta.' },
@@ -260,7 +264,7 @@ window.MAPA = {
             { n: 'O pai e a filha', seu_sim: true, itens: [
               { n: 'O barro: rosto, mãos, corpo, roupa e luz', e: 'pronto', d: 'Os dois de corpo inteiro na mesma cena: ela com a mão no braço dele.' },
               { n: 'A pele, o olho, o cabelo e o gesto', e: 'agora', d: 'Depois, três leitores que não sabem quem eles são dizem o que veem na foto.' },
-              { n: 'Os dois dentro do jogo', e: 'seguir', d: 'Você abre a cena e diz sim ou não.' },
+              { n: 'Os dois dentro do jogo', e: 'agora', d: 'Você abre a cena e diz sim ou não.' },
             ] },
             { n: 'O cavalo', arte: { f: 'cavalo', t: 'ensaio', a: 'O cavalo em barro, no galope' }, itens: [
               { n: 'O corpo em barro e o andar', e: 'pronto', d: 'A página «O cavalo, vivo» já está com você, com a crina, o rabo e o olho novos.' },
@@ -325,6 +329,7 @@ window.MAPA = {
         { id: 'missoes', arte: { t: 'pintura', a: 'O guerreiro de espada na mão, diante do dragão' }, nome: 'As missões', patch: 'M',
           frase: 'A régua é The Witcher 3: missões com história, surpresa, escolha difícil e consequência. E todas nascem do que aconteceu de verdade no mundo.',
           partes: [
+            { n: 'O caderno de histórias', e: 'agora', d: 'Cem ideias escritas à mão, uma a uma. As doze melhores chegam para você ler no celular.' },
             { n: 'Onde as histórias começam', e: 'plano', d: 'Em qualquer lugar. Um boato na taverna, um aviso na praça, uma batida na porta, um anel na barriga do peixe.' },
             { n: 'O quadro da cidade', e: 'plano', d: 'Na praça: uma cabeça a prêmio, uma criança que sumiu. Cada aviso tem dono, e com ele se fala.' },
             { n: 'Uma porta, várias verdades', e: 'plano', d: 'O procurado pode ser só um bandido. Ou quem se levantou contra a fome. Ou um inimigo do rei.' },
@@ -544,6 +549,7 @@ window.MAPA = {
 
   // do mais novo ao mais antigo; q: a hora (UTC) ou só o dia
   historia: [
+    { q: '2026-12-29T11:44:43Z', n: 'Versão 32.3: o que a casa sabe', d: 'Cada casa lembra quem nasceu ali e quem morou antes. A abertura se acende, e o jogo ficou mais leve de baixar.' },
     { q: '2026-12-29T08:57:00Z', n: 'A régua subiu outra vez, a seu pedido', d: 'Todo prédio no padrão dos seis palácios. A taverna vai ser refeita do zero.' },
     { q: '2026-12-29T08:44:19Z', n: 'Versão 32.2: as primeiras cidades', d: 'O palácio do sexto povo por dentro, e o jogo que mostra a primeira sala antes de acabar de baixar.' },
     { q: '2026-12-29T07:38:00Z', n: 'Versão 32.1: a porta dos seis tronos', d: 'O jogo abre com os seis tronos, o dinheiro vira no dedo e o chapéu fica por cima do cabelo.' },
