@@ -5378,7 +5378,7 @@ float m3scale(float p) {
     const j = obras.get(k) || comeca(); obras.delete(k); const t0 = performance.now();
     for (;;) { const q = j.g.next(); if (q.done) return q; if (!(performance.now() - t0 < ms)) { obras.set(k, j); return null; } }
   }
-  B3.emObra = () => obras.size > 0 || [...opened.values()].some(o => o.itemsDue); // (is there work on an inside still to do: for who waits to look — a photo, a proof)
+  B3.emObra = () => obras.size > 0 || [...opened.values()].some(o => o.itemsDue || (G.Dentro3D && G.Dentro3D.emObra && G.Dentro3D.emObra(o))); // (is there work on an inside still to do: for who waits to look — a photo, a proof)
   B3.insideTick = function (rdt, focus) {
     if (!THREE || !focus || !R3.scene || !R3.mats().inner || !G.Space.plan) return;
     const S = G.S, L = TL(); const v0 = G.Possess && G.Possess.body && G.Possess.body();
@@ -5533,8 +5533,15 @@ float m3scale(float p) {
     for (const s of o.src || []) B3.flames.push(chamaDe(o, s, X0, Y0, Z0));
   }
   // (a source's flame. A torch in the hand of a noble lamp burns at its head, not over the middle of its foot: L-2578)
-  function chamaDe(o, s, X0, Y0, Z0) { const b = o.b, B = bicosDe(o, s), w = B && s.kind === 'braseira' ? B[0] : null;
+  function chamaDe(o, s, X0, Y0, Z0) { const b = o.b, bo = s.fire && !s.leito ? bocaDe(o, s) : null; if (bo) return [bo.chamas[0][0], bo.chamas[0][1], bo.chamas[0][2], 0.45 + s.forca * 0.45, b.id, 'i' + b.id + ':' + s.id, null, bo]; const B = bicosDe(o, s), w = B && s.kind === 'braseira' ? B[0] : null;
     return [w ? w[0] : X0 + s.x, w ? w[1] - 0.02 : Y0 + s.y - (s.fire ? 0.3 : 0.06), w ? w[2] : Z0 + s.z, s.fire ? 0.45 + s.forca * 0.45 : s.kind === 'vela' ? 0.12 : s.kind === 'lamparina' ? 0.15 : 0.32, b.id, 'i' + b.id + ':' + s.id, B]; // (a candle's flame and a lamp's, their own size — not a torch's: L-1882)
+  }
+  // (where a fire burns in the piece it burns in, in the world — G.Luz3D.boca: its bed of coals, the foot of each tongue, its light —, or null: L-2349g. Found once a reading of the lights)
+  function bocaDe(o, s) {
+    const g = G.Movel3D ? G.Movel3D.gen() : 0; if (s.boca !== undefined && s.gen === g) return s.boca; s.boca = null; s.gen = g; const it = o.p.items.find(q => q.id === s.id); if (!it || !G.Luz3D.boca) return null;
+    const MV = G.Movel3D, look = MV && MV.look(o.b), mv = look ? MV.pick(it.kind, look.civ, it.w, it.d, it.h, look.rico >= 2 ? 'rico' : '') : null, q = G.Luz3D.boca(it, mv ? mv.name : ''); if (!q) return null;
+    const L = TL(), l = o.p.levels.find(e => e.lv === it.lv) || { y: 0 }, c = Math.cos(it.ry || 0), t = Math.sin(it.ry || 0), X = o.b.x * L + it.x, Y = o.out.at[1] + l.y + (it.y || 0) + FLOOR_UP, Z = o.b.y * L + it.z; const P = a => [X + a[0] * c + a[2] * t, Y + a[1], Z - a[0] * t + a[2] * c];
+    return (s.boca = { id: +String(it.id).split(':').pop() || 1, leito: P(q.leito), w: q.leito[3], d: q.leito[4], r: q.r || 0, ry: it.ry || 0, sobe: q.sobe || 0, chamas: q.chamas.map(a => [...P(a), a[3]]), luz: P(q.luz), forca: q.forca || 1 });
   }
   // (the wicks of a stand of the plan, in the world: the noble model's (Sala3D), the furniture's own (its model's anchor chama), or none told —
   // the flame at the middle of its top —; found once a reading of the lights: D-1303)

@@ -34,7 +34,7 @@
   const P = G.DentroPoder = {}; const NONE = Object.freeze([]); const fz = Object.freeze;
   const lim = (x, a, b) => Math.max(a, Math.min(b, x));
   // the uses that are a seat of power (the plan's: G.Atmos.usoOf), and the types that keep a share of the people's store in sight
-  const USOS = P.USOS = ['palacio', 'paco']; const SEDES = { paco: 1, palacio: 1, grande_palacio: 1, palacio_colossal: 1 };
+  const USOS = P.USOS = ['palacio', 'paco']; const SEDES = { paco: 0.1, palacio: 1, grande_palacio: 1, palacio_colossal: 1 }; // (what each keeps of the people's money, arms and writings, against the others: a chief's house, of one hall, a purse and an arm or two — all of it, where it is the only seat)
 
   // ------------------------------ the tables ------------------------------
   // a good of the people's store that shows in its treasury: m the thing (the pile of several: pilha, of n), vale how many units a piece is,
@@ -82,20 +82,26 @@
   // works and which children live there)
   let cS = null, cK = -1, C0 = null; const GENTE = () => ({ guardas: [], ajuda: [], filhos: [], moram: [] }); // (who: by their ids)
   function conta() {
-    const S = G.S; if (C0 && cS === S && cK === S.clock) return C0; cS = S; cK = S.clock; const sedes = new Map(), quarteis = new Map(), g = new Map(), hortas = new Set();
-    for (const b of S.buildings.values()) { if (!b.built) continue; const s = SEDES[b.type], q = b.type === 'quartel'; if (b.type === 'horta') hortas.add(b.set); if (!s && !q) continue; const f = G.Fac.ofSet(b.set); if (!f) continue; if (s) { sedes.set(f.id, (sedes.get(f.id) || 0) + 1); g.set(b.id, GENTE()); } else quarteis.set(f.id, (quarteis.get(f.id) || 0) + 1); }
+    const S = G.S; if (C0 && cS === S && cK === S.clock) return C0; cS = S; cK = S.clock; const sedes = new Map(), quarteis = new Map(), g = new Map(), hortas = new Set(), dono = new Map(), peso = new Map();
+    for (const b of S.buildings.values()) { if (!b.built) continue; const s = SEDES[b.type], q = b.type === 'quartel'; if (b.type === 'horta') hortas.add(b.set); if (!s && !q) continue; const f = G.Fac.ofSet(b.set); if (!f) continue; if (s) { sedes.set(f.id, (sedes.get(f.id) || 0) + 1); peso.set(f.id, (peso.get(f.id) || 0) + s); g.set(b.id, GENTE()); dono.set(b.id, f.id); } else quarteis.set(f.id, (quarteis.get(f.id) || 0) + 1); }
     if (g.size) for (const v of S.villagers.values()) {
-      if (v.captive || v.aboard) continue; const d = v.inside ? g.get(v.inside) : null; if (d && v.role === 'guerreiro') d.guardas.push(v.id);
+      if (v.captive || v.aboard) continue; const d = v.inside ? g.get(v.inside) : null; if (d && v.role === 'guerreiro' && !v.sleeping && v.task && At.POST.has(v.task.type) && G.Fac.idOfV(v) === dono.get(v.inside)) d.guardas.push(v.id); // (a guard of this house, at his post: neither the foreign warrior who came to be heard, nor who sleeps — L-2349j)
       const j = v.job ? g.get(v.job) : null; if (j && v.role !== 'guerreiro') j.ajuda.push(v.id); const lar = v.home ? g.get(v.home) : null; if (lar) { if (v.age >= 12) lar.moram.push(v.id); else if (v.age >= 1) lar.filhos.push(v.id); } }
     for (const e of g.values()) for (const k in e) e[k].sort((a, z) => a - z);
-    return (C0 = { sedes, quarteis, g, hortas });
+    return (C0 = { sedes, quarteis, g, hortas, peso });
   }
   P.conta = conta; At.drops.push(() => { C0 = null; cS = null; });
-  // (the wars a people truly won: the treaty says who — G.S.wz —, and the peoples it beat, the last ones first)
+  // (the peoples a people truly beat, the last ones first: who signed the treaty it won, or the peace apart it won while the war went on — G.S.wz —, and who it conquered whole, which signs nothing: G.Politics.extinct.
+  // A war of an old save says only who won: all the other side, as before. Each with its civilization, whose emblem its banner bears — L-2349i)
+  P.batidos = function (fid) {
+    const out = [], poe = (x, d, w) => { if (x && x !== fid) out.push({ x, d, w }); };
+    for (const w of (G.S.wz && G.S.wz.wars) || NONE) { const t = w.end && w.treaty; if (t && t.winner === fid) for (const x of t.loser ? [t.loser] : w.a.includes(fid) ? w.b : w.a) poe(x, w.end, w); for (const q of w.peaces || NONE) if (q.winner === fid) poe(q.a === fid ? q.b : q.a, q.d, w); }
+    for (const f of G.S.factions.values()) if (!f.alive && f.conq === fid) poe(f.id, f.died || 0, null);
+    return out.sort((a, z) => z.d - a.d || a.x - z.x);
+  };
   function vencidos(fid) {
-    const L = G.S.wz && G.S.wz.wars; if (!L) return NONE; const out = [], ja = new Set();
-    for (let i = L.length - 1; i >= 0 && out.length < 4; i--) { const w = L[i]; if (!w.end || !w.treaty || w.treaty.winner !== fid) continue; const lado = w.a.includes(fid) ? w.b : w.a;
-      for (const x of lado) { if (x === fid || ja.has(x) || out.length >= 4) continue; const f = G.Fac.get(x); if (!f) continue; ja.add(x); out.push(fz({ fid: x, cor: G.Fac.hex(x), why: `o estandarte de ${f.name}, tomado n${w.name.replace(/^a /i, 'a ')} (vencida no dia ${w.end})` })); } }
+    const out = [], ja = new Set(); for (const q of P.batidos(fid)) { const f = G.Fac.get(q.x); if (!f || ja.has(q.x) || out.length >= 4) continue; ja.add(q.x);
+      out.push(fz({ fid: q.x, civ: f.civ || '', cor: G.Fac.hex(q.x), why: `o estandarte de ${f.name}, ${q.w ? `tomado n${q.w.name.replace(/^a /i, 'a ')} (vencida no dia ${q.d})` : `que este povo conquistou inteiro no dia ${q.d}`}` })); }
     return fz(out);
   }
   const banquetes = []; P.banquete = fn => { banquetes.push(fn); return () => { const i = banquetes.indexOf(fn); if (i >= 0) banquetes.splice(i, 1); }; };
@@ -122,11 +128,11 @@
   // (the gifts of an embassy, while it is heard in this house: what it brought stands on the floor before who rules — G.Court.audiencia, f.aud.dom)
   function presentes(b, f) { const a = f.aud, d = a && a.b === b.id ? a.dom : null; if (!d || !(d.n > 0)) return null; const q = G.Fac.get(d.de); return fz({ de: d.de, n: lim(Math.ceil(d.n / 4), 1, 3), p: fz((d.p || NONE).slice(0, 2)), nome: q ? q.name : '' }); }
   // the writings: as many as the people's years and what who rules decided — a reign, a law, a war, a town —, in piles of five
-  function arquivo(b, c) {
+  function arquivo(b, c, parte) {
     const f = c.f, S = G.S, esc = !!(c.known && c.known.escrita); let E = [];
     if (esc) { for (const e of ESCRITA[c.civ] || NONE) if (!E.some(q => q.doc === e.doc) && e.mat.every(m => c.ok(m))) E.push(e); if (!E.length) E = [TABUA]; } else E = [VARA];
     const anos = Math.max(0, Math.floor(S.day - (f.founded || 0))); let vilas = 0; for (const s of S.settlements.values()) if (s.fac === f.id) vilas++; let guerras = 0; for (const w of (S.wz && S.wz.wars) || NONE) if (w.a.includes(f.id) || w.b.includes(f.id)) guerras++;
-    const atos = (f.rulers || NONE).length + Object.keys(f.pol || {}).length + vilas + guerras; const n = lim(Math.ceil((anos + 2 * atos) / 5), 1, 30);
+    const atos = (f.rulers || NONE).length + Object.keys(f.pol || {}).length + vilas + guerras; const n = lim(Math.ceil((anos + 2 * atos) / 5 * parte), 1, 30);
     return fz({ n, tipos: fz(E.map(e => e.doc)), nome: E.map(e => e.nome).join(' e '), esc: esc ? 1 : 0, aberto: E[0].aberto, pena: E[0].pena, faca: E[0].nos ? c.ler.coisa('faca', f.id) || '' : '' }); // (who keeps the count by notches has a knife by it, of the stuff the people has)
   }
   P.escreve = (civ, doc) => (doc === VARA.doc ? VARA : (ESCRITA[civ] || NONE).find(e => e.doc === doc) || TABUA);
@@ -150,15 +156,15 @@
     return fz([...N.values()].map(q => fz(q)));
   }
   function poder(b, c) {
-    const f = c.f; if (!f || !f.stock) return null; const K = conta(), eu = K.g.get(b.id); if (!eu) return null; const ns = Math.max(1, K.sedes.get(f.id) || 1), nq = K.quarteis.get(f.id) || 0; const T = G.TavernaContexto;
+    const f = c.f; if (!f || !f.stock) return null; const K = conta(), eu = K.g.get(b.id); if (!eu) return null; const ns = Math.max(1, K.sedes.get(f.id) || 1), nq = K.quarteis.get(f.id) || 0, meu = SEDES[b.type] || 1, soma = Math.max(meu, K.peso.get(f.id) || 0), parte = meu / soma; const T = G.TavernaContexto;
     const luto = T && T.luto ? T.luto(f.id) : null; const set = G.S.settlements.get(b.set); const p0 = set && set.festPlan; const festa = !!set && (set.feast > 0 || !!(p0 && p0.day === G.S.day && p0.key && !p0.cancel)) && !luto; // (the feast of the city: the festivals' own plan of the day, D-668)
-    const cold = At.cold ? At.cold(b.x + b.w / 2, b.y + b.h / 2) : 0; const flor = cold < 2, din = dinheiro(f, 1 / ns); // (in the cold the feast is hung with green boughs, as the wood came with them)
-    const r = G.Politics && G.Politics.ruler ? G.Politics.ruler(f) : null; const arq = arquivo(b, c);
-    return { poder: fz({ parte: ns, tes: tesouro(b, f, 1 / ns), moeda: din.moeda, grande: din.grande, taca: c.barro ? ['ouro', 'prata', 'bronze'].find(q => c.ok(q)) || '' : '', balanca: din.moeda ? ['bronze', 'cobre', 'ferro'].find(q => c.ok(q)) || '' : '', arq, cor: G.Fac.hex(f.id), bola: eu.filhos.length ? c.ler.coisa('bola', f.id) || 'bola.vime' : '', selo: r && arq.pena && !r.captive ? r.id : 0, mantos: c.weave || c.couro ? Math.min(4, eu.guardas.length) : 0,
+    const cold = At.cold ? At.cold(b.x + b.w / 2, b.y + b.h / 2) : 0; const flor = cold < 2, din = dinheiro(f, parte); // (in the cold the feast is hung with green boughs, as the wood came with them)
+    const r = G.Politics && G.Politics.ruler ? G.Politics.ruler(f) : null, onde = G.Court && G.Court.seatOf ? G.Court.seatOf(f) : null; const arq = arquivo(b, c, parte); /* (the seal is one, by who rules; the writings, shared among the people's seats as its money is) */
+    return { poder: fz({ parte: ns, tes: tesouro(b, f, parte), moeda: din.moeda, grande: din.grande, taca: c.barro ? ['ouro', 'prata', 'bronze'].find(q => c.ok(q)) || '' : '', balanca: din.moeda ? ['bronze', 'cobre', 'ferro'].find(q => c.ok(q)) || '' : '', arq, cor: G.Fac.hex(f.id), bola: eu.filhos.length ? c.ler.coisa('bola', f.id) || 'bola.vime' : '', selo: r && arq.pena && !r.captive && (!onde || onde.id === b.id) ? r.id : 0, mantos: c.weave || c.couro ? Math.min(4, eu.guardas.length) : 0,
       vencidos: vencidos(f.id), luto: luto ? fz({ id: luto.id, quem: luto.quem }) : null, festa: !festa ? '' : flor ? 'flores' : (f.stock.wood || 0) >= 1 ? 'ramos' : '', dom: presentes(b, f), flor: flor ? (K.hortas.has(b.set) ? 'horta' : 'patio') : '', ajuda: Math.min(12, eu.ajuda.length), filhos: Math.min(4, eu.filhos.length), moram: Math.min(6, eu.moram.length),
-      quem: fz({ guardas: fz(eu.guardas.slice(0, 4)), ajuda: fz(eu.ajuda.slice(0, 12)), filhos: fz(eu.filhos.slice(0, 4)), moram: fz(eu.moram.slice(0, 6)) }), banquete: banqueteDe(b) }), arsenal: armas(b, c, 1 / (ns + nq)) };
+      quem: fz({ guardas: fz(eu.guardas.slice(0, 4)), ajuda: fz(eu.ajuda.slice(0, 12)), filhos: fz(eu.filhos.slice(0, 4)), moram: fz(eu.moram.slice(0, 6)) }), banquete: banqueteDe(b) }), arsenal: armas(b, c, meu / (soma + nq)) };
   }
   for (const u of USOS) At.withinRule(u, poder, { campos: { poder: null, arsenal: NONE } });
   // (the barracks' racks hold the people's arms as the guards' room does — its share of the store —, never the boxes' own spears: L-2340)
-  At.withinRule('quartel', (b, c) => { if (!c.f || !c.f.stock) return null; const K = conta(); return { arsenal: armas(b, c, 1 / Math.max(1, (K.sedes.get(c.f.id) || 0) + (K.quarteis.get(c.f.id) || 0))) }; }, { campos: { arsenal: NONE } });
+  At.withinRule('quartel', (b, c) => { if (!c.f || !c.f.stock) return null; const K = conta(); return { arsenal: armas(b, c, 1 / Math.max(1, (K.peso.get(c.f.id) || 0) + (K.quarteis.get(c.f.id) || 0))) }; }, { campos: { arsenal: NONE } });
 })(window.G = window.G || {});

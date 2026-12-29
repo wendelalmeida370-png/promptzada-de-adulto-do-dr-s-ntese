@@ -235,7 +235,7 @@
       case 'pedra': { const rich = look.marmore && (civ === 'romano' || civ === 'grego' || civ === 'classico'); return { c: rich ? [228, 222, 208] : rgb((P.base && P.base[2]) || '#a09a8e'), p: rich ? PATK.marmore : STONE[civ] || PATK.pedra }; }
       case 'reboco': return { c: calm(P.wr || '#d2c19e', 0.9, 0.97), p: RENDER[civ] || PATK.reboco };
       case 'liquido': return { c: V.DRINK[civ], p: PATK.liquido };
-      case 'brasa': return { c: [226, 98, 40], p: PATK.brasa };
+      case 'brasa': return { c: [92, 86, 80], p: PATK.brasa }; // (coals gone out, under their ash: the live ones are drawn over them while something burns there, FX3D — painted live, every hearth of the world burnt at every hour)
     }
     return { c: W[0], p: PATK.madeira };
   };

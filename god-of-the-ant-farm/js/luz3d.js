@@ -111,15 +111,32 @@
   const LEITO = L.LEITO = { 'braseiro-estado': { r: 0.34, y: 0.97, n: 7, alto: 0.62, queda: 1.35, real: 3.4 }, 'lar-redondo': { r: 0.32, y: 0.46, n: 12, alto: 0.9, queda: 1.3, real: 5 },
     'fogo-comprido': { w: 0.86, d: 0.5, y: 0.5, n: 11, alto: 0.7, queda: 1.3, real: 4.6 } };
   const leito = (it, dy) => { const q = LEITO[it.kind]; if (!q) return null; const r = q.r ? q.r * Math.min(it.w, it.d) : 0; return { r, w: r ? r * 2 : q.w * it.w, d: r ? r * 2 : q.d * it.d, ry: it.ry || 0, y: it.h * q.y - dy, n: q.n, alto: q.alto, queda: q.queda, real: q.real }; };
+  // (where the fire of a kitchen or of a house's hearth burns in its piece: the bed of its coals and, born of the coals or of the log on them, its tongues — in the piece's own frame, by the model that draws it (the
+  // numbers of its workshop, arte/blender/moveis_fogo.py and moveis_casa.py) or by its kind. leito: the middle of the bed, how broad, how deep; sobe: how far it leans up out of a mouth that has no depth;
+  // chamas: the foot of each tongue and how tall it may be, the pot's bottom over it; luz: where its real light stands, before the mouth, and forca how much of the fire comes out by it. The stove's flame burnt at the middle of its block, unseen, its mouth
+  // a flat orange patch by day and by night, and the hearth's went through the pot: L-2349g. A fire with no line here burns as it did, at the middle of its piece)
+  const BOCA = {
+    fogao: it => { const z = it.d / 2; return { leito: [0, 0.195, z + 0.002, 0.38, 0.16], sobe: 1.2, chamas: [[-0.08, 0.17, z + 0.035, 0.18], [0.07, 0.16, z + 0.035, 0.13]], luz: [0, 0.34, z + 0.24], forca: 0.3 }; },
+    forno: it => { const z = it.d / 2, y = it.h * 0.45; return { leito: [0, y + 0.056, z - 0.024, 0.25, 0.13], sobe: 1.05, chamas: [[0.03, y + 0.05, z + 0.005, 0.15]], luz: [0, y + 0.18, z + 0.24], forca: 0.3 }; },
+    'forno-barro': it => { const z = it.d / 2; return { leito: [0, 0.332, z - 0.22, 0.29, 0.26], chamas: [[-0.05, 0.345, z - 0.27, 0.22], [0.06, 0.34, z - 0.2, 0.15]], luz: [0, 0.52, z + 0.2], forca: 0.4 }; },
+    'fogao-comal': it => { const x = 0.336 - it.w / 2, y = it.h - 0.18; return { leito: [x, y + 0.012, 0, 0.36, 0.36], r: 0.18, chamas: [1.35, 3.44, 5.53].map((a, i) => [x + Math.cos(a) * 0.12, y + 0.03, Math.sin(a) * 0.12, 0.1 - i * 0.012]), luz: [x, y + 0.2, it.d / 2 + 0.15], forca: 0.5 }; },
+  }, BOCA_DE = { // (and by the model that draws the piece, where its people's has its own)
+    'lareira-classico': () => ({ leito: [0, 0.15, 0, 0.98, 0.35], chamas: [[-0.29, 0.24, 0, 0.32], [-0.05, 0.24, 0.02, 0.13], [0.09, 0.23, 0.07, 0.12], [0.24, 0.24, -0.01, 0.36]], luz: [0, 0.5, 0.5] }),
+    'lareira-grego': () => ({ leito: [0, 0.53, 0, 1.16, 0.37], chamas: [[-0.17, 0.59, 0, 0.3], [0.07, 0.59, 0.02, 0.37], [0.23, 0.57, -0.03, 0.22]], luz: [0, 0.86, 0.5] }),
+    'lareira-romano': () => ({ leito: [0, 0.902, 0, 1.12, 0.37], chamas: [[-0.34, 0.9, 0, 0.27], [-0.14, 0.9, 0.03, 0.33], [0.04, 0.9, -0.02, 0.2]], luz: [0, 1.2, 0.5] }),
+    'lar-romano-400': () => ({ leito: [0, 0.1, 0, 1.56, 0.62], chamas: [[-0.45, 0.13, 0.02, 0.42], [-0.02, 0.13, -0.03, 0.52], [0.38, 0.13, 0.03, 0.4]], luz: [0, 0.6, 0] }),
+    'lar-romano-80': () => ({ leito: [0, 0.068, 0, 0.46, 0.74], chamas: [[-0.06, 0.11, 0, 0.42], [0.09, 0.1, 0.04, 0.3]], luz: [0, 0.5, 0] }),
+  };
+  L.boca = (it, modelo) => { const m = (modelo || '').replace(/^movel-/, ''), k = m && Object.keys(BOCA_DE).find(q => m.startsWith(q)), f = k ? BOCA_DE[k] : BOCA[it.kind]; return f ? f(it) : null; };
   L.sources = function (b, p) {
     const out = []; if (!b || !p || !p.items) return out;
-    const At = G.Atmos; const fire = At && At.fire ? At.fire(b) : null; const lit = At && At.lit ? At.lit(b) : false;
+    const At = G.Atmos; const fire = At && At.fire ? At.fire(b) : null; const lit = At && At.lit ? At.lit(b) : false; const salas = lit && At.salas ? At.salas(b) : null, na = it => !salas || salas.has(it.room); // (in a seat, only the rooms somebody is up in, and the hall while it is kept: L-2349h)
     const lvY = lv => { const l = p.levels.find(q => q.lv === lv); return l ? l.y : 0; };
     for (const it of p.items) {
       // (the fire of a seat's hall — the long one, the round hearth — burns its wood while someone is up in it, whoever cooks: G.Atmos.luzPeca, L-2587, L-2671)
-      if (it.fire) { const fr = fire || (lit && At.luzPeca && LEITO[it.kind] && At.luzPeca(b, it.kind)) || null; if (!fr) continue; const k = (FIRE_K[it.kind] || 0.5) * (fr.k || (fire ? 1 : 0.75));
+      if (it.fire) { const fr = fire || (lit && na(it) && At.luzPeca && LEITO[it.kind] && At.luzPeca(b, it.kind)) || null; if (!fr) continue; const k = (FIRE_K[it.kind] || 0.5) * (fr.k || (fire ? 1 : 0.75));
         out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + Math.min(it.h, 0.6), z: it.z, lv: it.lv, forca: k, raio: 7 + 3 * k, cor: HEARTH, tremor: 0.12, why: fr.why, kind: it.kind, id: it.id, sala: it.room, fire: 1, leito: leito(it, Math.min(it.h, 0.6)) }); continue; }
-      const lp = LAMPS[it.kind]; if (!lp || !lp.peca || !lit) continue;
+      const lp = LAMPS[it.kind]; if (!lp || !lp.peca || !lit || !na(it)) continue;
       // (the stand burns what its people burns in it — its oil, its candle, its embers —, or it is dark: L-2252; the altar's flame as before)
       const q = At && At.luzPeca ? At.luzPeca(b, it.kind) : undefined; if (q === null) continue; const lm = (q && LAMPS[q.luz]) || lp; const sobe = Number.isFinite(lm.y) ? lm.y : lp.y;
       out.push({ x: it.x, y: lvY(it.lv) + (it.y || 0) + it.h + sobe, z: it.z, lv: it.lv, forca: lm.forca, raio: lm.raio, cor: lm.cor, tremor: lm.tremor, why: q ? q.why : 'acordado', kind: lm.kind || it.kind, id: it.id, sala: it.room, fire: 0, chama: lm.chama || 0, alto: lm.alto || 0, brasa: lm.brasa || 0, luz: q ? q.luz : it.kind, leito: leito(it, it.h + sobe) });

@@ -305,26 +305,37 @@
   const HANG = { horta: ['alho', 'ervas'], carne: ['presunto'], peixe: ['peixe-seco'], marisco: [], milho: ['milho'] };
 
   // ------------------------------ the plan of a building's things ------------------------------
-  const memo = new Map(); G.worldHooks.push(() => memo.clear());
+  const memo = new Map(); G.worldHooks.push(() => memo.clear()); D.esquece = () => memo.clear(); // (for the proofs: laid anew)
   // the signature of what a building shows: the cause (G.Atmos.within), the plan, what its pieces are made of, and where each one
   // with a cup or a plate sits (the share-out of the places, In.placeOf: derived from the world)
-  D.sig = function (b, p) {
-    const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; let s = W.sig + '#' + (p ? p.sig : '') + '#' + (look ? look.sig : ''); const nt = topoNobre(look, 'mesa-conselho'); if (nt && G.Atmos.usoOf(b) === 'palacio') s += '#n' + nt; if (W.poder && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b.id)) s += '#v' + G.Sala3D.vez(b.id); // (and the rooms dressed, whose pieces the things stand on: D-1101)
+  // (in a seat, which of its lamps burn is told apart from where its things lie: somebody going from one room to the next puts one lamp out and lights another, and nothing is laid again — L-2349h)
+  const sigLuz = (b, W) => { if (!W.poder) return ''; const q = G.Atmos.salas ? G.Atmos.salas(b) : null; return `#z${W.luz ? W.luz.acesa : '-'}${W.conselho ? 'c' : ''}${W.festa ? W.festa.acesa : ''}:${q ? [...q].sort((a, z) => a - z).join('.') : '*'}`; };
+  D.sig = (b, p) => sigBase(b, p) + sigLuz(b, G.Atmos.within(b));
+  function sigBase(b, p) {
+    const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; let s = W.sig; if (W.poder) { s = s.replace('|conselho:1', ''); if (W.luz) { const k = W.luz.comb.join('') + W.luz.mat; s = s.replace(k + W.luz.acesa, k); } if (W.festa) s = s.replace(`:${W.festa.acesa}|`, ':|'); } s += '#' + (p ? p.sig : '') + '#' + (look ? look.sig : ''); const nt = topoNobre(look, 'mesa-conselho'); if (nt && G.Atmos.usoOf(b) === 'palacio') s += '#n' + nt; if (W.poder && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b.id)) s += '#v' + G.Sala3D.vez(b.id); // (and the rooms dressed, whose pieces the things stand on: D-1101)
     for (const q of W.mesa) { const v = G.S.villagers.get(q.id); const pl = v && G.Interiors.placeOf ? G.Interiors.placeOf(v) : null; s += '#' + q.id + (pl ? `@${pl.x},${pl.z}` : ''); }
     return s;
-  };
+  }
+  // (each lamp of a seat lit or out by who is up in its room: t.lit, what the builder says there is to burn; dia: burnt by day too, in a hall its windows leave dim)
+  function acende(L, b, p, W) {
+    const q = G.Atmos.salas ? G.Atmos.salas(b) : null, on = !!(W.luz && W.luz.acesa); return L.map(t => { if (t.lit === undefined) return t; const m = q ? p.rooms[comodoDe(p, t)] : null, ha = !q || !m || q.has(m.id), lit = ha && (t.festa ? !!(W.festa && W.festa.acesa) : on || !!(t.dia && W.conselho)) ? 1 : 0;
+      return Object.assign({}, t, { lit, why: String(t.why).replace(/; (acesa|apagada): [^;]*$/, '') + (lit ? `; acesa: alguém acordado nesta sala${on || t.festa ? ', no escuro' : ', de dia também'}` : ha ? '; apagada: de dia as janelas bastam' : '; apagada: ninguém acordado nesta sala') }); });
+  }
   // the things of a building and its lights: { sig, list, fontes } — kept while the signature is the same
   D.plan = function (b, p, near) {
     if (!b || !p || !p.items || !p.levels || !p.levels.length || !G.Atmos || !G.Atmos.within) return { sig: '', list: [], fontes: [] };
-    const sig = D.sig(b, p) + (near === false ? '#far' : '');
-    const m = memo.get(b.id); if (m && m.sig === sig && m.p === p) return m;
-    const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null;
-    const ctx = Ctx(b, p, W, look, near !== false);
-    build(ctx);
-    const out = { sig, p, list: ctx.out, fontes: lightsOf(ctx) };
+    const longe = near === false ? '#far' : '', sig = D.sig(b, p) + longe;
+    const m = memo.get(b.id); if (m && m.sig === sig && m.p === p) return m; return deUma(planeja(b, p, near));
+  };
+  const deUma = g => { for (;;) { const q = g.next(); if (q.done) return q.value; } };
+  // (the same, a room a step — what a use lays by its rooms, fn.aos: D.builder —, of the world as it was when it began; who asks meanwhile has what was laid last. What is lit, as the world is at its end: L-2349l)
+  function* planeja(b, p, near) {
+    const longe = near === false ? '#far' : '', b0 = sigBase(b, p), base = b0 + longe, m = memo.get(b.id); let posto = m && m.p === p && m.base === base ? m.posto : null;
+    if (!posto) { const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null, ctx = Ctx(b, p, G.Atmos.within(b), look, near !== false); yield* build(ctx); posto = ctx.out; }
+    const W = G.Atmos.within(b), list = W.poder ? acende(posto, b, p, W) : posto, out = { sig: b0 + sigLuz(b, W) + longe, base, p, posto, list, fontes: lightsOf({ out: list }) };
     memo.set(b.id, out); if (memo.size > 64) memo.delete(memo.keys().next().value);
     return out;
-  };
+  }
   // ------------------------------ the decoration by use (F7, the interiors 3 — D-1010): the builders ------------------------------
   // What each use puts inside — the tavern's drink on its shelves and what is served at its tables, the house's table, pantry and
   // chest — is its builder's: G.Dentro3D.builder(uso, fn), fn(ctx, K), registered by whoever makes the use's decoration, in a file of
@@ -343,11 +354,11 @@
   const OFDRAW = new Map();
   D.oficio = function (oficio, fn) { if (!oficio || typeof fn !== 'function') return () => { }; const was = OFDRAW.get(oficio); OFDRAW.set(oficio, fn); memo.clear();
     return () => { if (OFDRAW.get(oficio) !== fn) return; if (was) OFDRAW.set(oficio, was); else OFDRAW.delete(oficio); memo.clear(); }; };
-  function build(ctx) {
+  function* build(ctx) {
     const { b, p } = ctx; ctx.S = surfaces(p, ctx.look);
-    const fn = D.builderOf(b); if (fn) fn(ctx, KIT);
+    const aos = D.builderOf(b) && D.builderOf(b).aos; if (aos) yield* aos(ctx, KIT); else { const fn = D.builderOf(b); if (fn) fn(ctx, KIT); }
     for (const q of ctx.W.oficios || NOFS) { const f2 = OFDRAW.get(q.oficio); if (f2) f2(ctx, KIT, q); }
-    cloth(ctx); lamps(ctx); webs(ctx);
+    if (aos) yield; cloth(ctx); lamps(ctx); webs(ctx);
   }
   const NOFS = Object.freeze([]);
 
@@ -844,7 +855,7 @@
     const m = p.rooms.find(z => z.id === it.room); const dim = !!m && !!G.Luz3D && !!G.Luz3D.clara && G.Luz3D.clara(p, m) < SOMBRIA; const lit = W.luz.acesa || (dim && W.conselho) ? 1 : 0;
     const why = `${q.why.replace(/; (acesa|apagada): [^;]*$/, '')}; à mesa do conselho${dim ? ', numa sala que as janelas deixam sombria' : ''}; ${lit ? `acesa: alguém acordado no palácio${W.luz.acesa ? ', no escuro' : ', de dia também'}` : `apagada: ${W.conselho ? 'de dia as janelas bastam' : 'ninguém acordado no palácio'}`}`;
     const F = G.Mapa3D && G.Mapa3D.mede ? G.Mapa3D.mede(it) : { w: it.w * 0.45 }; const a = Math.min(it.w / 2 - r - 0.06, F.w / 2 + r + 0.08), n = Math.min(it.d / 2 - r - 0.06, (F.d || it.d * 0.6) / 2 - 0.05); if (!(a > r)) return;
-    for (const sd of [-1, 1]) for (const [j, na] of (n > r + 0.03 ? [-n, n] : [0]).entries()) { const P = frame(it)(sd * a, na); ctx.put(q.k, P[0], s.y, P[1], (it.ry || 0) - sd * Math.PI / 2, Object.assign({ lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/conselho/${(sd < 0 ? 0 : 1) + 2 * j}`, why, lit, lmat: q.mat, luz: q.luz, c: q.c, conselho: 1 }, q.burn || {})); }
+    for (const sd of [-1, 1]) for (const [j, na] of (n > r + 0.03 ? [-n, n] : [0]).entries()) { const P = frame(it)(sd * a, na); ctx.put(q.k, P[0], s.y, P[1], (it.ry || 0) - sd * Math.PI / 2, Object.assign({ lv: it.lv, on: 'tampo', it: it.id, key: `${it.id}/conselho/${(sd < 0 ? 0 : 1) + 2 * j}`, why, lit, dia: dim ? 1 : 0, lmat: q.mat, luz: q.luz, c: q.c, conselho: 1 }, q.burn || {})); }
   }
   const OCOTE_Y = 1.3; // (the holder of the ocote on the wall: its foot over the floor — the flame a little over the heads)
   // (the one light of a household on a wall, by where it eats or by its fire. In a house whose picture the door shows — plan.quadro, D-1493 — it hangs where that
@@ -985,9 +996,12 @@
   // the lights a building's decoration has lit now — from the plan as the world has it now (G.Space.planMade: never one made for the
   // asking); G.Luz3D.sources asks it of every inside it bakes
   D.fontes = function (b) {
-    const p = b && G.Space && G.Space.planMade ? G.Space.planMade(b) : null; if (!p) return [];
-    return D.plan(b, p, nearOf(b)).fontes;
+    const p = b && G.Space && G.Space.planMade ? G.Space.planMade(b) : null; if (!p) return []; const near = nearOf(b), m = VIVAS.has(b.id) ? memo.get(b.id) : null;
+    // (the light asks every frame: of a seat that is stepped and whose things have moved, the lamps where they were laid last, lit or out as the world is now, till D.step has laid it again a room a step — else the whole house was laid in the light's frame)
+    if (m && m.p === p && m.base !== sigBase(b, p) + (near ? '' : '#far')) { const W = G.Atmos.within(b); if (W.poder) return lightsOf({ out: acende(m.posto, b, p, W) }); }
+    return D.plan(b, p, near).fontes;
   };
+  const VIVAS = new Set(); G.worldHooks.push(() => VIVAS.clear()); // (the seats drawn and stepped)
 
   // ------------------------------ the drawing ------------------------------
   // (what each part of a thing is painted in: the building's people, what it has, the thing's own colours — [r, g, b] 0–255 and the
@@ -1047,8 +1061,8 @@
       case 'borda': return [CARTA[t.cmat] ? CARTA[t.cmat][1] : CARTA.madeira[1], t.cmat === 'barro' ? 'barro' : t.cmat === 'madeira' || t.cmat === 'cera' ? 'madeira' : 0];
       case 'mancha': return [mul(wood[0], 0.8), 'madeira']; // (a ring the wood drank: darker, never a drawn line)
       case 'ardosia': return [[56, 60, 62], 'slab'];
-      case 'tinta': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e']; return [G.hex2rgb(L[0]), 0]; }
-      case 'tinta2': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e', '#c9a24a']; return [G.hex2rgb(L[1] || '#c9a24a'), 0]; }
+      case 'tinta': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e']; return [own || G.hex2rgb(L[0]), 0]; }
+      case 'tinta2': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e', '#c9a24a']; return [own || G.hex2rgb(L[1] || '#c9a24a'), 0]; }
     }
     const pq = PINTA.get(part); if (pq) return pq(t, W, look);
     if (part.startsWith('x-')) return [[255, 255, 255], 0];
@@ -1217,7 +1231,7 @@
   const comodoDe = (p, t) => p.rooms.findIndex(m => (m.lv || 0) === (t.lv || 0) && t.x >= m.r[0] - 0.01 && t.x <= m.r[2] + 0.01 && t.z >= m.r[1] - 0.01 && t.z <= m.r[3] + 0.01);
   // (and with them the small things of a people's own noble pack, 'nb:' — they are of the same stuff; one mesh a room and a set of pictures: with a sheet in it — a banner, a leaf —
   // the whole mesh is drawn on both faces, one call and not two, T-2245)
-  function gemeosDe(THREE, o, list, at, lod, velhas) { // (velhas: the meshes there were, by their room's mark: the same is kept)
+  function* gemeosDe(THREE, o, list, at, lod, velhas) { // (velhas: the meshes there were, by their room's mark: the same is kept)
     const N = G.Nobre3D, gs = new Set(); for (const t of list) { const q = gemeoDe(o, t.k); if (q) gs.add(q.g); else if (t.k.startsWith('nb:')) gs.add('=' + t.k.slice(3, t.k.indexOf('/'))); } // (=povo: the people's own pack, that its dressed rooms ask for)
     const L0 = [...gs].sort(), sig = estaoGemeos(L0), tem = new Set(sig ? L0.filter(g => g[0] !== '=' && N.bens(g)) : []);
     const W = G.Atmos.within(o.b), look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(o.b) : null, R3 = G.Realm; let prec = null; const resto = [], itens = [], por = new Map();
@@ -1231,7 +1245,7 @@
     if (!lod) { const salas = new Map(), nt = (q, k) => q.S.reduce((n, { x }) => n + x.M.lod[Math.min(k, x.M.lod.length - 1)].nt, 0); for (const q of itens) { const l = salas.get(q.room); if (l) l.push(q); else salas.set(q.room, [q]); }
       for (const l of salas.values()) for (const i of D.alivia(l.map(q => { const v = lvOf(o.p, q.t.lv || 0); return { k: q.t.k, n: nt(q, 0), m: nt(q, 1), y: q.t.y - (v ? v.y : 0), leve: q.t.leve }; }))) for (const z of l[i].S) z.geo = N.geo(z.x.povo, z.x.nome, 1); }
     for (const { room, S } of itens) for (const { x, geo, e, c } of S) { const id = room + '|' + x.povo + '|' + x.M.set; let g = por.get(id); if (!g) por.set(id, g = { room, povo: x.povo, set: x.M.set, dupla: false, L: [] }); if (x.M.duplo) g.dupla = true; g.L.push({ geo, e, c }); }
-    const malhas = []; for (const g of por.values()) { const mat = N.mat(g.povo, g.set, { corte: 'trama', precioso: g.povo === 'bens' ? 'ouro' : prec, dupla: g.dupla, vcor: true }); if (!mat) continue; const mk = `n${g.room}|${g.povo}|${g.set}|${lod}|${marcaDe(g.L)}`, v = velhas && velhas.get(mk); if (v && v.material === mat) { malhas.push(v); continue; } const O = g.L[0].e.slice(12, 15).map(v => Math.round(v)), geo = funde(THREE, g.L, O); const m = new THREE.Mesh(geo, mat); NOVAS++; m.userData.marca = mk;
+    const malhas = []; for (const g of por.values()) { const mat = N.mat(g.povo, g.set, { corte: 'trama', precioso: g.povo === 'bens' ? 'ouro' : prec, dupla: g.dupla, vcor: true }); if (!mat) continue; const mk = `n${g.room}|${g.povo}|${g.set}|${lod}|${marcaDe(g.L)}`, v = velhas && velhas.get(mk); if (v && v.material === mat) { malhas.push(v); continue; } const O = g.L[0].e.slice(12, 15).map(v => Math.round(v)), geo = yield* funde(THREE, g.L, O); const m = new THREE.Mesh(geo, mat); NOVAS++; m.userData.marca = mk;
       m.name = 'dentro:nobre/' + g.povo + '/' + g.set + '/' + g.room; m.matrixAutoUpdate = false; m.matrix.makeTranslation(O[0], O[1], O[2]); m.receiveShadow = true; m.castShadow = true; m.dispose = () => geo.dispose(); m.userData.room = g.room; if (o.shade) o.shade(m); malhas.push(m); }
     return { list: resto, malhas, gs: L0, sig };
   }
@@ -1245,22 +1259,22 @@
   const ARRUMADAS = new Map(); D.arruma = (uso, ...kinds) => { ARRUMADAS.set(uso, new Set([...(ARRUMADAS.get(uso) || []), ...kinds])); return D; }; D.arrumada = (b, it) => { const S = ARRUMADAS.get(usoDe(b)); return !!S && S.has(it.kind); };
   // (and how full a piece of the use's is drawn where what it keeps is the house's, not the building's own store — the rack of amphorae —: fn(b) → its share by the piece's id; B3.fillOf asks, and draws it again when it changes)
   const PARTES = new Map(); D.parte = (uso, fn) => { PARTES.set(uso, fn); return D; }; D.partes = b => { const fn = PARTES.get(usoDe(b)); return fn ? fn(b) : null; };
-  function salasDe(THREE, o, list, at, lod, velhas) {
+  function* salasDe(THREE, o, list, at, lod, velhas) { // (by slices, as the doubles below: the arms of a guards' room are twenty thousand triangles made one)
     const por = new Map(); for (const t of list) { const k = comodoDe(o.p, t); let L = por.get(k); if (!L) por.set(k, L = []); L.push(t); } const malhas = [], steam = [], words = [];
     for (const [room, ts] of por) { const GR = groupsOf({ list: ts }, o.b, at, lod); for (const q of GR.steam) steam.push(q); for (const q of GR.words) words.push(q); const L = [];
       for (const g of GR) { const geo = G.Movel3D.partGeo(g.name, g.pt, g.pat); if (geo) for (const [e, col] of g.list) L.push({ geo, e, c: G.Realm.lin(col), pat: g.pat }); }
       for (const q of GR.fora) { const geo = q.M.item ? itemGeo(THREE, q.M.item, lod) : null; if (geo) for (const e of q.list) L.push({ geo, e, c: [1, 1, 1] }); }
       if (!L.length) continue; const mk = `c${room}|${lod}|${marcaDe(L)}`, v = velhas && velhas.get(mk); if (v && v.material === o.MI) { malhas.push(v); continue; }
-      const O = L[0].e.slice(12, 15).map(z => Math.round(z)), geo = funde(THREE, L, O, 1), m = new THREE.Mesh(geo, o.MI); NOVAS++; m.name = 'dentro:sala/' + room; m.matrixAutoUpdate = false; m.matrix.makeTranslation(O[0], O[1], O[2]); m.receiveShadow = true; m.dispose = () => geo.dispose(); m.userData.room = room; m.userData.marca = mk; if (o.shade) o.shade(m); malhas.push(m); }
+      const O = L[0].e.slice(12, 15).map(z => Math.round(z)), geo = yield* funde(THREE, L, O, 1), m = new THREE.Mesh(geo, o.MI); NOVAS++; m.name = 'dentro:sala/' + room; m.matrixAutoUpdate = false; m.matrix.makeTranslation(O[0], O[1], O[2]); m.receiveShadow = true; m.dispose = () => geo.dispose(); m.userData.room = room; m.userData.marca = mk; if (o.shade) o.shade(m); malhas.push(m); }
     return { malhas, steam, words };
   }
   // (many things of one set made one: each moved to its place — from a corner near it, so the numbers stay small —, its colour in its points)
-  function funde(THREE, L, O, casa) { // (casa: the workshop's own shapes — a colour in each point already, and the pattern's number)
-    let nv = 0, ni = 0; for (const q of L) { nv += q.geo.attributes.position.count; ni += q.geo.index.count; } const P = new Float32Array(nv * 3), Q = new Float32Array(nv * 3), U = new Float32Array(nv * 2), C = new Float32Array(nv * 3), aP = casa ? new Float32Array(nv) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, i = 0;
+  function* funde(THREE, L, O, casa) { // (casa: the workshop's own shapes — a colour in each point already, and the pattern's number)
+    let nv = 0, ni = 0; for (const q of L) { nv += q.geo.attributes.position.count; ni += q.geo.index.count; } const P = new Float32Array(nv * 3), Q = new Float32Array(nv * 3), U = new Float32Array(nv * 2), C = new Float32Array(nv * 3), aP = casa ? new Float32Array(nv) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let v = 0, i = 0, feitos = 0;
     for (const { geo, e, c } of L) { const p = geo.attributes.position.array, n = geo.attributes.normal.array, k = geo.attributes.position.count, id = geo.index.array, cv = casa && geo.attributes.color ? geo.attributes.color.array : null, uv = geo.attributes.uv; if (aP) aP.set(geo.attributes.aP.array, v);
       for (let a = 0; a < k; a++) { const x = p[a * 3], y = p[a * 3 + 1], z = p[a * 3 + 2], o = (v + a) * 3; for (let r = 0; r < 3; r++) { P[o + r] = e[r] * x + e[4 + r] * y + e[8 + r] * z + e[12 + r] - O[r]; C[o + r] = cv ? c[r] * cv[a * 3 + r] : c[r]; }
         const nx = n[a * 3], ny = n[a * 3 + 1], nz = n[a * 3 + 2]; let X = e[0] * nx + e[4] * ny + e[8] * nz, Y = e[1] * nx + e[5] * ny + e[9] * nz, Z = e[2] * nx + e[6] * ny + e[10] * nz; const l = Math.hypot(X, Y, Z) || 1; Q[o] = X / l; Q[o + 1] = Y / l; Q[o + 2] = Z / l; }
-      if (uv) U.set(uv.array, v * 2); for (let a = 0; a < id.length; a++) I[i + a] = id[a] + v; v += k; i += id.length; }
+      if (uv) U.set(uv.array, v * 2); for (let a = 0; a < id.length; a++) I[i + a] = id[a] + v; v += k; i += id.length; feitos += k; if (feitos > 5000) { feitos = 0; yield; } }
     const g = new THREE.BufferGeometry(); for (const [nome, A, w] of [['position', P, 3], ['normal', Q, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(nome, new THREE.BufferAttribute(A, w)); if (aP) g.setAttribute('aP', new THREE.BufferAttribute(aP, 1)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
   }
   const NONE_ = Object.freeze([]); const DRAWN = new WeakMap(); // (an inside open → what of it is drawn: its group, its meshes, its signature)
@@ -1270,19 +1284,21 @@
   // palace has twelve rooms of things, and made in the step that puts them in they were a frame lost at the door — the works go by slices, rule 560)
   const PRONTAS = new WeakMap(); const daCasa = (o, list) => (G.Sala3D && G.Sala3D.tira && (o.sala || o.salaN) ? list.filter(t => !G.Sala3D.tira(o, t)) : list); // (a noble room has its own pavement and its own walls: the house's rug and hanging are left out of it — D-1202; its lamps stay)
   const ondeDe = o => (o.out && o.out.at ? o.out.at : [o.b.x * G.Space.TILE, G.Space.plinth(o.b).y0, o.b.y * G.Space.TILE]);
-  D.prepara = function* (o) {
-    if (!o || !o.b || !o.p) return; const near = nearOf(o.b), pl = D.plan(o.b, o.p, near); const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE; if (!THREE || !G.Movel3D || !G.Movel3D.partGeo || !umaPorSala(o)) return;
-    const por = new Map(), at = ondeDe(o), lod = near ? 0 : 1, P = new Map(), guarda = L => { for (const m of L) P.set(m.userData.marca, m); }; for (const t of daCasa(o, pl.list)) { const k = comodoDe(o.p, t); let L = por.get(k); if (!L) por.set(k, L = []); L.push(t); } PRONTAS.set(o, P);
-    for (const L of por.values()) { yield; const GM = gemeosDe(THREE, o, L, at, lod, P); guarda(GM.malhas); if (GM.list.length) { yield; guarda(salasDe(THREE, o, GM.list, at, lod, P).malhas); } }
+  D.prepara = function* (o, velho) { // (velho: what is drawn of it now, whose rooms that stay the same go over — D.step —; → its plan and the meshes of its rooms, or null for a house drawn whole)
+    if (!o || !o.b || !o.p) return null; const near = nearOf(o.b), pl = yield* planeja(o.b, o.p, near); const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE; if (!THREE || !G.Movel3D || !G.Movel3D.partGeo || !umaPorSala(o)) return null;
+    const por = new Map(), at = ondeDe(o), lod = near ? 0 : 1, P = new Map(), tem = (velho && velho.porMarca) || P, V = { get: k => P.get(k) || tem.get(k) }, R = { pl, near, por: P, malhas: [], steam: [], words: [], gs: new Set(), feito: false }, guarda = L => { for (const m of L) { R.malhas.push(m); if (tem.get(m.userData.marca) !== m) P.set(m.userData.marca, m); } }; for (const t of daCasa(o, pl.list)) { const k = comodoDe(o.p, t); let L = por.get(k); if (!L) por.set(k, L = []); L.push(t); } if (!velho) PRONTAS.set(o, R);
+    for (const L of por.values()) { yield; const GM = yield* gemeosDe(THREE, o, L, at, lod, V); guarda(GM.malhas); for (const g of GM.gs) R.gs.add(g); if (GM.list.length) { yield; const q = yield* salasDe(THREE, o, GM.list, at, lod, V); guarda(q.malhas); R.steam.push(...q.steam); R.words.push(...q.words); } }
+    R.feito = true; return R;
   };
-  D.draw = function (o, grp, meshes, velho) { // (velho: what was drawn of it till now — D.step —: the rooms that are the same go over)
+  D.draw = function (o, grp, meshes, velho, feito) { // (velho: what was drawn of it till now — D.step —: the rooms that are the same go over; feito: what D.prepara made for this)
     if (!o || !o.b || !o.p || !grp || !G.MESH3D || !G.Mesh3D || !G.Movel3D || !G.Movel3D.partGeo) return;
     const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE; if (!THREE) return;
-    const near = nearOf(o.b); const pl = D.plan(o.b, o.p, near); const at = ondeDe(o);
+    // (a seat, by its rooms: made ahead, or made now; what was made ahead for another plan of it, thrown away)
+    const novas0 = NOVAS; let R = feito || PRONTAS.get(o) || null; PRONTAS.delete(o); if (R && (!R.feito || R.pl.p !== o.p)) { for (const m of R.por.values()) m.dispose(); R = null; } if (!R && umaPorSala(o)) R = deUma(D.prepara(o, velho)); PRONTAS.delete(o);
+    const near = R ? R.near : nearOf(o.b); const pl = R ? R.pl : D.plan(o.b, o.p, near); const at = ondeDe(o);
     const dg = new THREE.Group(); dg.matrixAutoUpdate = false; dg.name = 'dentro'; const mine = [], steam = [], words = [];
-    const MT = new THREE.Matrix4(), CL = new THREE.Color(), casa = daCasa(o, pl.list), prontas = PRONTAS.get(o), velhas = (velho && velho.porMarca) || prontas, novas0 = NOVAS; PRONTAS.delete(o); const GM = gemeosDe(THREE, o, casa, at, near ? 0 : 1, velhas); const sala = umaPorSala(o);
-    let GR = []; if (sala) { const q = salasDe(THREE, o, GM.list, at, near ? 0 : 1, velhas); GR.fora = []; GR.steam = q.steam; GR.words = q.words; for (const m of q.malhas) GM.malhas.push(m); } else GR = groupsOf(GM.list === pl.list ? pl : Object.assign({}, pl, { list: GM.list }), o.b, at, near ? 0 : 1);
-    if (prontas) { const S = new Set(GM.malhas); for (const m of prontas.values()) if (!S.has(m)) m.dispose(); } // (what was made ahead and is not what the world has now)
+    const MT = new THREE.Matrix4(), CL = new THREE.Color(); let GM, GR = [];
+    if (R) { const gs = [...R.gs].sort(); GM = { malhas: R.malhas, gs, sig: estaoGemeos(gs) }; GR.fora = []; GR.steam = R.steam; GR.words = R.words; } else { GM = deUma(gemeosDe(THREE, o, daCasa(o, pl.list), at, near ? 0 : 1, velho && velho.porMarca)); GR = groupsOf(GM.list === pl.list ? pl : Object.assign({}, pl, { list: GM.list }), o.b, at, near ? 0 : 1); }
     for (const m of GM.malhas) { dg.add(m); mine.push(m); }
     for (const g of GR) {
       const geo = G.Movel3D.partGeo(g.name, g.pt, g.pat); if (!geo) continue;
@@ -1315,11 +1331,21 @@
       const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE; const CL = d.CL || (d.CL = new THREE.Color());
       for (const s of d.steam) { s.t0.forEach((t0, k) => { const h = heatOf(t0); s.m.setColorAt(k, CL.setRGB(h, h, h)); }); if (s.m.instanceColor) s.m.instanceColor.needsUpdate = true; }
     }
-    const tv = vida(); if (!o.items || d.parent !== o.items.grp || (Math.abs(G.S.clock - d.t) < 1 && Math.abs(tv - d.tv) < 1000)) return; d.t = G.S.clock; d.tv = tv;
+    if (!o.items || d.parent !== o.items.grp) { d.obra = null; return; } const sala = umaPorSala(o); if (sala) VIVAS.add(o.b.id);
+    if (d.obra) { if (G.Fila.tem(FILA(o))) return; d.obra = null; } // (being laid again: below; or dropped by the queue, and asked for anew)
+    const tv = vida(); if (Math.abs(G.S.clock - d.t) < 1 && Math.abs(tv - d.tv) < 1000) return; d.t = G.S.clock; d.tv = tv;
     const near = nearOf(o.b); if (d.sig === D.sig(o.b, o.p) + (near ? '' : '#far') && d.near === near && d.gsig === estaoGemeos(d.gs)) return; // (or the doubles have come)
-    if (d.list) for (const m of d.meshes) { const i = d.list.indexOf(m); if (i >= 0) d.list.splice(i, 1); } D.draw(o, d.parent, d.list, d); const n = DRAWN.get(o), fica = new Set(n && n !== d ? n.meshes : NONE_);
-    d.parent.remove(d.grp); for (const m of d.meshes) if (!fica.has(m)) m.dispose();
+    // (a palace is laid and made again a room a step, by the queue of what is made in slices — js/fila3d.js, guard 852 —, and what stands in it goes on standing till the new is whole: a guard who came in was the whole
+    // house laid again in one frame, 12 ms of it and up to 112 — L-2349l)
+    if (!sala) { troca(o, d, null); return; } const gen = D.prepara(o, d), onde = ondeDe(o); d.obra = gen; const vale = () => d.obra === gen && DRAWN.get(o) === d && !!o.items && d.parent === o.items.grp;
+    if (!G.Fila.pede(FILA(o), { prio: 'natureza', perto: () => (vale() ? onde : null), passo: () => { if (!vale()) return true; const q = gen.next(); if (!q.done) return false; d.obra = null; troca(o, d, q.value); return true; } })) d.obra = null;
   };
+  const FILA = o => 'dentro:' + o.b.id;
+  function troca(o, d, feito) { // (the new in, the old out, in one frame; what is the same in both, left where it is)
+    if (d.list) for (const m of d.meshes) { const i = d.list.indexOf(m); if (i >= 0) d.list.splice(i, 1); } D.draw(o, d.parent, d.list, d, feito); const n = DRAWN.get(o), fica = new Set(n && n !== d ? n.meshes : NONE_);
+    d.parent.remove(d.grp); for (const m of d.meshes) if (!fica.has(m)) m.dispose();
+  }
+  D.emObra = o => { const d = o && DRAWN.get(o); return !!(d && d.obra); };
   // (those of the rooms the eye sees nothing of, for who hides the noble rooms themselves: Sala3D.oculta — q, what Build3D.comodos says)
   D.oculta = (o, q, out) => { const d = o && DRAWN.get(o); if (d) for (const m of d.gemeos) { const k = m.userData.room; if (k < 0 || q.vistos.has(k)) continue; m.userData.semSol = !q.luz.has(k); out.push(m); } };
   // (for the proofs: what is drawn of an inside open — its things and its signature, its steam and its boards)

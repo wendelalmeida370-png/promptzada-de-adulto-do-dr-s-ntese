@@ -214,6 +214,8 @@
   function visita() { return !!Pa.on && Pa.vitrine(); }
   G.linger('passeio', () => Pa.PASSO, visita, true);
   // (h: the hour of the clock; without it, the day's turned into the night and back)
+  // (the house being shown is lit by who shows it, every room of it: G.Atmos.salas)
+  if (G.Atmos) G.Atmos.visita = b => !!Pa.on && b.id === Pa.b;
   Pa.hora = function (h) { if (!Pa.vitrine()) return; G.S.time = (h >= 0 ? h : Pa.noite() ? Pa.sol(G.S.buildings.get(Pa.b), Pa.onde) : NOITE) / 24; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
   // (the hour lent to a scene of its own — js/gente-cena.js —, given back as it was, to the last figure: one hour in six, divided by twenty-four, falls a step beside: L-2894)
   Pa.relogio = function (t) { if (!Pa.vitrine()) return; G.S.time = t; if (G.Atmos && G.Atmos.flush) G.Atmos.flush(); sigBar = ''; };
