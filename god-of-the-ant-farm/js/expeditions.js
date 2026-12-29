@@ -222,7 +222,7 @@
     o = o || {};
     if (hiding(v)) return false; // (nobody is picked for a voyage from the cave's refuge: L-459)
     if (!v || v.captive || v.aboard || v.held || v.air || v.ug || v.hp < 55 || v.preg > 0 || v.rebel) return false;
-    if (v.age < (o.minAge || 17) || v.age > (o.maxAge || 56)) return false;
+    if ((o.minAge ? v.age < o.minAge : !G.Vg.grown(v)) || v.age > (o.maxAge || 56)) return false; // (the crew is of grown people; a colony takes whole families)
     if (G.Fac.idOfV(v) !== f.id || v.id === f.leader) return false;
     if (v.task && (BUSY[v.task.type] || v.task.pri >= 3.2)) return false;
     // (nor hands busy with a load that has somewhere to go — a purchase on its way home, a crate of an unloading —, nor the leg
@@ -794,7 +794,7 @@
     const party = [lead].concat(ash.filter(v => v !== lead).slice(0, e.scale === 'grande' ? 7 : 3));
     e.ct.party = party.map(v => v.id);
     party.forEach((v, k) => { if (v.task && v.task.type === 'expl') { v.task.st = 'meet'; v.task.go = 0; v.task.k = k; } });
-    const nat = [...S.villagers.values()].filter(o => o.set === set.id && !o.captive && o.age >= 16 && o.age < 66 && !o.aboard && !(o.task && o.task.pri >= 3)).sort((a, b) => (b.role === 'guerreiro') - (a.role === 'guerreiro') || b.courage - a.courage).slice(0, e.scale === 'grande' ? 8 : 5);
+    const nat = [...S.villagers.values()].filter(o => o.set === set.id && !o.captive && G.Vg.grown(o) && o.age < 66 && !o.aboard && !(o.task && o.task.pri >= 3)).sort((a, b) => (b.role === 'guerreiro') - (a.role === 'guerreiro') || b.courage - a.courage).slice(0, e.scale === 'grande' ? 8 : 5);
     const ruler = G.Politics.ruler(F(set.fac)); if (ruler && ruler.set === set.id && !nat.includes(ruler) && !ruler.captive && !(ruler.task && ruler.task.pri >= 3) && e.scale === 'grande') nat.unshift(ruler);
     e.ct.nat = nat.map(v => v.id);
     nat.forEach((v, k) => { G.Vg.endTask(v); G.Vg.setTask(v, { type: 'contato', exp: e.id, k, pri: 3.1, st: 0 }); });
@@ -851,10 +851,10 @@
     let guest = null, captive = null;
     if (out === 'violencia') {
       // a real fight: blood on both sides
-      const hit = (a, b) => { if (!a || !b) return; a.act = 'fight'; G.faceTo(a, b.x - a.x, b.y - a.y); G.Vg.damage(b, G.rr(18, 45), 'war'); };
+      const hit = (a, b) => { if (!a || !b || !G.Vg.grown(a) || !G.Vg.grown(b)) return; a.act = 'fight'; G.faceTo(a, b.x - a.x, b.y - a.y); G.Vg.damage(b, G.rr(18, 45), 'war'); };
       for (let k = 0; k < Math.min(party.length, nat.length); k++) { hit(party[k], nat[k]); if (G.R() < 0.7) hit(nat[k], party[k]); }
       const rel = G.Fac.rel(A.id, B.id); if (rel) rel.grudge = (rel.grudge || 0) + 15;
-      if (G.R() < 0.35 && party.length > 1) { captive = party[party.length - 1]; }
+      if (G.R() < 0.35 && party.length > 1) { captive = party[party.length - 1]; if (!G.Vg.grown(captive)) captive = null; }
     }
     if (out === 'amizade' && nat.length && G.R() < 0.5) { const g = nat.find(v => v.age < 40 && v.id !== (B.leader || 0) && (v.traits || []).includes('Curioso')) || (G.R() < 0.4 ? nat[nat.length - 1] : null); if (g) guest = g; }
     if (captive && !captive.aboard) {
@@ -1401,7 +1401,7 @@
       log(`${v.name}, cativ${oa(v)} de ${A.name}, se salvou do naufrágio ${ofN(w ? w.name : 'o barco')} e chegou a ${set.name}: estava em casa, e livre.`, 'free', set.cx, set.cy);
       return;
     }
-    const pb = G.Politics.leaderPe(B); const kind = pb.cru > 0.55 || G.Fac.atWar(A.id, B.id) ? 'cativo' : 'hospede';
+    const pb = G.Politics.leaderPe(B); const kind = G.Vg.grown(v) && (pb.cru > 0.55 || G.Fac.atWar(A.id, B.id)) ? 'cativo' : 'hospede'; // (one not grown is always taken in: D-2140)
     K.of(B.id).f[A.id] = K.of(B.id).f[A.id] || { d: S.day, via: 'náufrago' };
     K.rumor({ kind: 'povo', fac: A.id, x: set.cx, y: set.cy, conf: 0.95, claim: `${v.name}, um náufrago, fala de uma terra chamada ${G.Fac.capitalOf(A.id) ? G.Fac.capitalOf(A.id).name : A.name}`, origin: { what: 'naufrago', who: v.id, set: set.id, fac: B.id }, first: B.id, quiet: true });
     if (kind === 'cativo') { G.War.enslave(v, A.id, v.set); v.set = set.id; log(`${v.name}, náufrag${oa(v)} de ${A.name}, chegou cambaleando a ${set.name}. Os de lá ${G.Fac.atWar(A.id, B.id) ? 'reconheceram as cores do inimigo' : 'nunca tinham visto ninguém como el' + (v.g === 'f' ? 'a' : 'e')}: puseram cordas nos pulsos del${v.g === 'f' ? 'a' : 'e'}.`, 'chain', set.cx, set.cy); }

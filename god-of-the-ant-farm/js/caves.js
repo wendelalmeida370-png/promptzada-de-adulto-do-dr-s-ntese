@@ -908,7 +908,7 @@
   function sendRaid(cv, fid) {
     const S = G.S; const b = cv.bandits; if (!b || b.hunt) return;
     const m = cv.mouths[0]; const list = [];
-    for (const v of S.villagers.values()) { if (list.length >= 6) break; if (v.role !== 'guerreiro' || v.captive || v.ug || G.Fac.idOfV(v) !== fid || G.dist(v.x, v.y, m.x, m.y) > 40) continue; if (v.task && v.task.pri >= 2) continue; list.push(v); }
+    for (const v of S.villagers.values()) { if (list.length >= 6) break; if (v.role !== 'guerreiro' || !G.Vg.grown(v) || v.captive || v.ug || G.Fac.idOfV(v) !== fid || G.dist(v.x, v.y, m.x, m.y) > 40) continue; if (v.task && v.task.pri >= 2) continue; list.push(v); }
     if (list.length < 3) return;
     b.hunt = { fac: fid, ids: list.map(v => v.id), t: 0, day: S.day };
     for (const v of list) { const s = spotIn(cv, cv.halls.find(h => Math.hypot(h.x - (b.camp % N), h.y - ((b.camp / N) | 0)) < h.r + 2) || cv.halls[0]); C.give(v, 'raid', cv, s >= 0 ? s : b.camp, { pri: 3.1, stay: 40, force: 1 }); }

@@ -1755,6 +1755,9 @@
   // ------------------------------ jobs ------------------------------
   const BASE_ROLES = ['lenhador', 'coletor', 'agricultor', 'construtor', 'mineiro', 'cacador', 'sacerdote', 'guerreiro'];
   let WORK_ROLES = BASE_ROLES;
+  // (the trades only the grown take, D-2140: the tavern's, whose work is the night's, and the smuggler's; every other is learned by
+  // day from sixteen on)
+  const CRESCIDO = { taverneiro: 1, cozinheiro: 1, cervejeiro: 1, contrabandista: 1 };
   // who can walk to a work — to its front, or to any free side of it (the builder's own rule, Vg.gotoB) —, and can the town
   // (its streets, W.townRegion): by the map of regions, never «the same island» (L-389)
   const ringOf = b => { const out = []; for (let y = b.y - 1; y <= b.y + b.h; y++) for (let x = b.x - 1; x <= b.x + b.w; x++) { if (y >= b.y && y < b.y + b.h && x >= b.x && x < b.x + b.w) continue; if (W.inb(x, y) && W.walkable(W.idx(x, y))) out.push([x + 0.5, y + 0.5]); } return out; };
@@ -1835,7 +1838,7 @@
       if (v.age < 2) v.role = 'bebe';
       else if (v.age < 16) v.role = 'crianca';
       else if (v.age >= 62) { v.role = 'anciao'; if (v.roleBack) v.roleBack = null; if (prev !== 'anciao' && G.Life) G.Life.onRole(v, prev); } // (the elder goes back to no trade)
-      else { if (!WORK_ROLES.includes(v.role)) v.role = null; if (!gone(v)) adults.push(v); }
+      else { if (!WORK_ROLES.includes(v.role) || (!keep && CRESCIDO[v.role] && !G.Vg.grown(v))) v.role = null; if (!gone(v)) adults.push(v); }
     }
     const A = adults.length; if (!A) return;
     const c = counts(set.id);
@@ -1977,7 +1980,7 @@
       else { v.role = null; none.push(v); left.add(v); }
     }
     let lone = null; const uncovered = () => { lone = works.find(b => !have.construtor.some(o => V.reachesWork(o, b))) || null; };
-    const fits = (v, r) => r !== 'construtor' || !works.length || (lone ? V.reachesWork(v, lone) : works.some(b => V.reachesWork(v, b)));
+    const fits = (v, r) => (!CRESCIDO[r] || G.Vg.grown(v)) && (r !== 'construtor' || !works.length || (lone ? V.reachesWork(v, lone) : works.some(b => V.reachesWork(v, b))));
     // unassigned first: the trade that asks the most, by the memory (a quarter of a hand or more: less is nobody's place)
     const deficit = () => WORK_ROLES.filter(r => gap(r) >= 0.25).sort((a, b) => gap(b) - gap(a));
     for (const v of none) {
@@ -2119,15 +2122,20 @@
     let held = null; const kept = b => !b.res && !b.dono && !!G.Casa && !!G.Casa.heldFor && (held || (held = G.Casa.heldFor(set))).has(b.id);
     const findHome = (need, alone) => { let best = null; for (const b of homes) if (b.built && common(b) && space(b) >= need && (!best || space(b) > space(best)) && !(alone && kept(b))) best = b; return best; };
     // children live with parents
-    for (const v of vs) {
-      if (v.age >= 16) continue;
+    const casaDe = v => {
       const m = S.villagers.get(v.mother), f = S.villagers.get(v.father);
       const t = G.Tutela ? G.Tutela.de(v) : null; // (with no parent, the one raising it: 22b D-632)
-      const h = (m && m.set === v.set && m.home) || (f && f.set === v.set && f.home) || (t && t.set === v.set && t.home) || 0;
+      return (m && m.set === v.set && m.home) || (f && f.set === v.set && f.home) || (t && t.set === v.set && t.home) || 0;
+    };
+    for (const v of vs) {
+      if (v.age >= 16) continue;
+      const h = casaDe(v);
       if (h && h !== v.home) { if (v.home && byId.get(v.home)) byId.get(v.home).res--; v.home = h; byId.get(h).res++; }
     }
     for (const v of vs) {
       if (v.age < 16) continue;
+      // (not grown yet and with no house — come from another town, freed —: the parent's, or that of who raises them — D-2141)
+      if (!v.home && !G.Vg.grown(v)) { const h = casaDe(v); if (h) { v.home = h; byId.get(h).res++; continue; } }
       const p = v.partner ? S.villagers.get(v.partner) : null;
       if (p && p.set === v.set) {
         if (p.home && v.home !== p.home) {
@@ -2304,6 +2312,7 @@
   V.kill = function (v, cause, byGod) {
     const S = G.S;
     if (!S.villagers.has(v.id)) return;
+    if (!byGod && !G.Vg.grown(v) && G.Vg.deGente(cause, 0)) G.Vg.dezoito.mortes++; // (read by the verifier: it stays at zero — D-2140)
     // a violent death leaves a body on the ground, to be carried away later (or not)
     const body = !!(G.Carnage && G.Carnage.onKill(v, cause));
     if (G.Urban && G.Urban.mourn) G.Urban.mourn(v, cause); // (the quarter of the dead remembers what took them)
@@ -2493,7 +2502,8 @@
       // or wait as a castaway for a way home — the camp, the raft, the hamlet of the shipwrecked)
       if (ruler && !(best && own)) { v.wrecked = { ship: 0, name: 'o barco', d: S.day, fac: set.fac, exp: 0, x: +v.x.toFixed(1), y: +v.y.toFixed(1) }; v._stray = 0; continue; }
       // (only enemies on this land: like a castaway on a hostile shore, they are taken)
-      if (!best && foe && G.War && G.War.enslave) { G.Vg.endTask(v); G.War.enslave(v, set.fac, set.id); v.set = foe.id; v.home = 0; v._stray = 0; continue; }
+      // (one not grown is nobody's captive: taken in by that town, a guest of it — D-2140)
+      if (!best && foe && G.War && G.War.enslave) { G.Vg.endTask(v); if (G.War.enslave(v, set.fac, set.id)) { v.set = foe.id; v.home = 0; } else G.War.acolhe(v, foe, set.fac); v._stray = 0; continue; }
       // (nobody at all on this land: stranded like a castaway — the camp, the raft, the hamlet of the shipwrecked)
       if (!best && !foe) { v.wrecked = { ship: 0, name: 'o barco', d: S.day, fac: set.fac, exp: 0, x: +v.x.toFixed(1), y: +v.y.toFixed(1) }; v._stray = 0; continue; }
       if (!best) continue;

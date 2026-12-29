@@ -70,7 +70,7 @@
   Wr.captivesBetween = function (a, b) { let n = 0; for (const v of G.S.villagers.values()) if (v.captive && ((v.captive.from === a && fid(v) === b) || (v.captive.from === b && fid(v) === a))) n++; return n; };
   Wr.bandsOf = f => { const out = []; for (const b of Wr.bands.values()) if (b.fac === f) out.push(b); return out; };
   Wr.warriorsOf = function (f) { let n = 0; for (const v of G.S.villagers.values()) if (v.role === 'guerreiro' && !v.captive && fid(v) === f) n++; return n; };
-  function adultFree(o) { return !o.captive && o.age >= 16 && o.age < 62; }
+  function adultFree(o) { return !o.captive && G.Vg.grown(o) && o.age < 62; }
 
   // ------------------------------ warriors wanted per village ------------------------------
   Wr.warriorWant = function (set, fac, A) {
@@ -118,7 +118,7 @@
     if (!best || !from || !byLand) return null;
     const cands = [];
     for (const v of S.villagers.values()) {
-      if (v.captive || v.age < 16 || v.age >= 58 || v.hp < 55 || v.preg > 0 || v.held || v.air) continue;
+      if (v.captive || !G.Vg.grown(v) || v.age >= 58 || v.hp < 55 || v.preg > 0 || v.held || v.air) continue;
       if (fid(v) !== f.id || v.id === f.leader && !opts.all) continue;
       if (v.task && (v.task.type === 'band' || v.task.type === 'combat' || busyDiplomat(v) || v.task.pri >= 4)) continue;
       // (nor whoever has the hands busy, D-094: a purchase for home went raiding in the arms, L-461)
@@ -217,11 +217,13 @@
     const turned = [];
     b.members = b.members.filter(id => {
       const v = S.villagers.get(id); if (!v || !v.task) return false;
+      // (one not grown, of a save from before the rule: out of the ranks and home, on foot — D-2142)
+      if (!G.Vg.grown(v) && !v.aboard) { if (v.task.type === 'band' && v.task.band === b.id) turned.push(v); return false; }
       // (one whose town went over to another people — a secession, a conquest — leaves this band and goes home: L-088)
       if (fid(v) !== b.fac) { if (v.task.type === 'band' && v.task.band === b.id) turned.push(v); return false; }
       if (v.task.type === 'band') return v.task.band === b.id; const pt = v.task.type === 'scene' && G.Scene && G.Scene.prevTask(v); return !!pt && pt.type === 'band' && pt.band === b.id;
     });
-    for (const v of turned) G.Vg.endTask(v);
+    for (const v of turned) if (G.Vg.grown(v)) G.Vg.endTask(v); else G.Vg.paraCasa(v);
     for (let k = b.members.length; k < before; k++) { /* casualties counted in noteDeath */ }
     const f = G.Fac.get(b.fac), en = G.Fac.get(b.enemy), set = S.settlements.get(b.set);
     const alive = b.members.length;
@@ -260,7 +262,7 @@
         let defenders = 0;
         const R2 = Math.pow((set.radius || 8) + 3, 2);
         for (const o of S.villagers.values()) {
-          if (fid(o) !== b.enemy || o.captive || o.age < 16 || o.age >= 62 || o.hp < 25) continue;
+          if (fid(o) !== b.enemy || o.captive || !G.Vg.grown(o) || o.age >= 62 || o.hp < 25) continue;
           if (G.dist2(o.x, o.y, set.cx, set.cy) > R2) continue;
           if (o.task && (o.task.type === 'flee' || o.task.type === 'hide')) continue;
           if (o.inside) continue;
@@ -282,7 +284,7 @@
         }
         if (b.goal === 'conquista' && b.quiet > 6 && alive >= 3) { Wr.conquer(set, b); return; }
         if (b.goal === 'massacre') {
-          let left = 0; for (const o of S.villagers.values()) if (o.set === set.id && !o.captive && o.age >= 2) left++;
+          let left = 0; for (const o of S.villagers.values()) if (o.set === set.id && !o.captive && G.Vg.grown(o)) left++; // (who is not grown is nobody's target, and stays: D-2140)
           if ((left === 0 && b.t > 10) || b.t > 120 || (b.quiet > 25 && b.burned >= 2)) { Wr.finishMassacre(b, set, left); b.st = 'retorno'; b.t = 0; }
           break;
         }
@@ -301,9 +303,9 @@
   }
   Wr.finishMassacre = function (b, set, left) {
     const S = G.S; const f = G.Fac.get(b.fac), en = G.Fac.get(b.enemy);
-    const ruler = G.Politics.ruler(f);
+    const ruler = G.Politics.ruler(f); let jovens = 0; if (!left) for (const o of S.villagers.values()) if (o.set === set.id && !o.captive && !G.Vg.grown(o)) jovens++;
     f.st.massacres++; S.stats.massacres = (S.stats.massacres || 0) + 1;
-    log(`Massacre em ${set.name}: ${b.kills} mortos pelas mãos de ${f.name}${ruler ? ', sob ' + G.Politics.styled(f, ruler) : ''}.${left ? '' : ' Não restou ninguém.'}`, 'massacre', set.cx, set.cy);
+    log(`Massacre em ${set.name}: ${b.kills} mortos pelas mãos de ${f.name}${ruler ? ', sob ' + G.Politics.styled(f, ruler) : ''}.${left ? '' : jovens ? ' Só ficaram os mais novos.' : ' Não restou ninguém.'}`, 'massacre', set.cx, set.cy);
     G.UI && G.UI.toast('Massacre', `${f.name} devastou ${set.name}.`, 'massacre');
     if (ruler) { G.Politics.earn(f, ruler, f.st.massacres >= 2 ? 'sanguinario' : 'cruel'); G.Politics.bump(ruler, 'cru', 0.08); }
     for (const o of G.Fac.all()) {
@@ -315,6 +317,8 @@
   };
 
   // ------------------------------ conquest ------------------------------
+  // (the soldiers lay no hand on who is not grown: out in the street, the little ones run from them and hide)
+  const corre = (v, x, y) => { if (v.inside || v.sleeping || v.age < 2 || v.held || v.air || v.aboard || v.ug || G.dist2(v.x, v.y, x, y) > 196) return; G.Vg.fleeFrom(v, x, y, 9, 'war'); G.Vg.emote(v, 'fear', 3); };
   Wr.conquer = function (set, b) {
     const S = G.S; const f = G.Fac.get(b.fac), old = G.Fac.get(set.fac);
     if (!f || !old || set.fac === f.id) return;
@@ -328,10 +332,11 @@
     for (const v of [...S.villagers.values()]) {
       if (v.set !== set.id) continue;
       if (v.captive) { if (v.captive.from === f.id) { v.captive = null; v.role = null; freed++; } continue; }
-      if (pe.cru > 0.8 && v.age >= 16 && v.g === 'm' && G.R() < 0.6) { G.FX && G.FX.blood(v.x, v.y); G.Vg.damage(v, 999, 'massacre', false, killer ? killer.id : 0); killed++; continue; }
+      if (!G.Vg.grown(v)) { if (killer) corre(v, killer.x, killer.y); continue; } // (free, in their houses: who raises them is G.Tutela's to find — D-2141)
+      if (pe.cru > 0.8 && v.g === 'm' && G.R() < 0.6) { G.FX && G.FX.blood(v.x, v.y); G.Vg.damage(v, 999, 'massacre', false, killer ? killer.id : 0); killed++; continue; }
       // Romans make citizens of the vanquished; others make slaves
       const assim = G.Civ.t(f.id, 'assimilate') > 1.5;
-      if ((pe.cru > (assim ? 0.75 : 0.5) || G.Politics.tyr(f)) && !(assim && G.R() < 0.6)) { Wr.enslave(v, old.id, set.id); enslaved++; }
+      if ((pe.cru > (assim ? 0.75 : 0.5) || G.Politics.tyr(f)) && !(assim && G.R() < 0.6) && Wr.enslave(v, old.id, set.id)) enslaved++;
     }
     G.Wars && G.Wars.assaultEnd(b, true);
     G.Wars && G.Wars.onConquer(set, b, old);
@@ -358,14 +363,21 @@
   };
 
   // ------------------------------ captives ------------------------------
+  // the one door into captivity, and it is closed to who is not grown (D-2140): false, and they stay free — with who is left of the
+  // family, with who takes them in, or on the road to their people (G.Tutela). Who asks lives with the answer
   Wr.enslave = function (v, fromFac, homeSet) {
+    if (!G.Vg.grown(v)) return false;
     v.captive = { from: fromFac, home: homeSet, day: G.S.day };
     v.role = 'cativo'; v.home = 0; v.coup = 0; v.rebel = 0;
     const f = G.Fac.get(fromFac);
     if (f && f.leader === v.id) { /* handled by ensureLeader */ }
+    return true;
   };
+  // (one the war finds and may not take — on a prize ship, on a hostile shore —: a guest of the town, free, as people of it)
+  Wr.acolhe = function (v, set, from) { if (!v || !set) return; v.set = set.id; v.home = 0; v.guestOf = { fac: set.fac, from, d: G.S.day }; };
   Wr.capture = function (o, captor, b) {
     const S = G.S; const from = fid(o);
+    if (!G.Vg.grown(o)) return false; // (before anything moves: nobody not grown is led away)
     G.Vg.endTask(o);
     Wr.enslave(o, from, o.set);
     o.set = captor.set;
@@ -379,6 +391,7 @@
     S.stats.captives = (S.stats.captives || 0) + 1;
     const r = G.Fac.rel(from, fid(captor)); if (r) r.grudge = Math.min(100, r.grudge + 6);
     if (!S.milestones.firstCaptive) G.Village.milestone('firstCaptive', 'Correntes', `${f ? f.name : 'Um povo'} fez seus primeiros cativos.`, 'chain');
+    return true;
   };
   Wr.freeCaptive = function (v, dest, how) {
     const S = G.S; if (!v.captive) return;
@@ -391,7 +404,8 @@
       if (near) dest = near;
       else if (here && W.reachesTown(v, here)) { G.Vg.endTask(v); v.guestOf = { fac: here.fac, from: dest.fac, d: S.day }; dest = null; }
     }
-    if (dest) { v.set = dest.id; G.Vg.endTask(v); G.Vg.setTask(v, { type: 'migrate', pri: 1.6, kind: 'migrate' }); }
+    // (one not grown walks home without stopping at every bedtime on the road: childDecide)
+    if (dest) { v.set = dest.id; G.Vg.endTask(v); G.Vg.setTask(v, { type: 'migrate', pri: G.Vg.grown(v) ? 1.6 : 3.05, kind: 'migrate' }); }
     if (how === 'fuga') {
       S.stats.escapes = (S.stats.escapes || 0) + 1;
       log(`${v.name} escapou do cativeiro${captor ? ' de ' + captor.name : ''} e voltou para ${dest ? dest.name : 'casa'}.`, 'free', v.x, v.y);
@@ -512,17 +526,21 @@
     return list.length + condemned;
   };
 
+  // (a captive not yet grown — of a save from before the rule — is let go by the world's step, on the first day it is open: home,
+  // on foot, or among the people of the town they are in; once, by the door every freed one takes — D-2142)
+  function soltaJovem(v) { const dest = destFor(v); Wr.freeCaptive(v, dest); if (v.task && (v.task.type === 'escorted' || v.task.type === 'escape' || v.task.type === 'condemned')) G.Vg.endTask(v); G.Vg.emote(v, 'happy', 3); }
   function captivesTick(dt) {
     const S = G.S;
     for (const v of S.villagers.values()) {
-      if (!v.captive || v.age < 10) continue;
+      if (!v.captive) continue;
+      if (!G.Vg.grown(v)) { soltaJovem(v); continue; }
       if (v.task && (v.task.type === 'escorted' || v.task.type === 'escape' || v.task.type === 'condemned' || v.task.type === 'combat')) continue;
       const f = G.Fac.ofV(v); if (!f) continue;
       const pe = G.Politics.leaderPe(f);
       const days = S.day - v.captive.day;
       const assim = G.Civ.t(f.id, 'assimilate');
       if (days >= 5 / assim && pe.cru < 0.55 + (assim > 1.5 ? 0.15 : 0) && !G.Politics.tyr(f) && G.R() < 0.035 * assim * dt / 5) {
-        v.captive = null; v.role = null;
+        v.captive = null; v.role = null; G.Life && G.Life.bio(v, 'freed');
         { const txt = `Depois de ${Math.round(days)} anos de cativeiro, ${v.name} foi aceit${oa(v)} como parte de ${f.name}.`; if (G.R() < 0.4) log(txt, 'free', v.x, v.y); else if (G.UI.selected === v) G.UI.notice(txt, 'free'); }
         continue;
       }
@@ -533,7 +551,7 @@
     for (const f of G.Fac.all()) {
       if (f.revolt) continue;
       const caps = []; let free = 0;
-      for (const v of S.villagers.values()) { if (fid(v) !== f.id || v.age < 16 || v.age >= 62) continue; if (v.captive) { if (v.hp > 40 && (!v.task || v.task.type !== 'escorted')) caps.push(v); } else free++; }
+      for (const v of S.villagers.values()) { if (fid(v) !== f.id || !G.Vg.grown(v) || v.age >= 62) continue; if (v.captive) { if (v.hp > 40 && (!v.task || v.task.type !== 'escorted')) caps.push(v); } else free++; }
       if (caps.length < 5) continue;
       const ratio = caps.length / Math.max(1, free);
       if (ratio < 0.3) continue;
@@ -551,7 +569,7 @@
   };
   function giveRevoltTarget(v, f) {
     const S = G.S; let e = null, bd = 18 * 18;
-    for (const o of S.villagers.values()) { if (o.captive || fid(o) !== f.id || o.age < 16) continue; const d = G.dist2(v.x, v.y, o.x, o.y); if (d < bd) { bd = d; e = o; } }
+    for (const o of S.villagers.values()) { if (o.captive || fid(o) !== f.id || !G.Vg.grown(o)) continue; const d = G.dist2(v.x, v.y, o.x, o.y); if (d < bd) { bd = d; e = o; } }
     if (e) G.Vg.setTask(v, { type: 'combat', id: e.id, pri: 4.8, any: true, rebelCaptive: true, kind: 'combat' });
     return e;
   }
@@ -559,7 +577,7 @@
     const R = f.revolt; if (!R) return;
     const S = G.S; R.t += dt;
     const rebels = R.rebels.map(id => S.villagers.get(id)).filter(v => v && v.captive && fid(v) === f.id);
-    let fighters = 0; for (const o of S.villagers.values()) if (!o.captive && fid(o) === f.id && o.age >= 16 && o.age < 62 && o.hp > 25 && G.dist(o.x, o.y, R.x, R.y) < 18) fighters++;
+    let fighters = 0; for (const o of S.villagers.values()) if (!o.captive && fid(o) === f.id && G.Vg.grown(o) && o.age < 62 && o.hp > 25 && G.dist(o.x, o.y, R.x, R.y) < 18) fighters++;
     if (R.t > 20 && rebels.length && (fighters === 0 || rebels.length >= fighters * 1.2)) {
       f.revolt = null; for (const v of rebels) { v.revolt = 0; G.Vg.endTask(v); }
       log(`A revolta venceu em ${f.name}! ${rebels.length} cativos estão livres.`, 'free', R.x, R.y);
@@ -579,7 +597,7 @@
 
   // ------------------------------ combat ------------------------------
   Wr.damage = function (v, o) {
-    let d = v.role === 'guerreiro' ? 15 : v.role === 'cacador' ? 12 : v.age < 16 ? 4 : v.age >= 62 ? 5 : 9;
+    let d = v.role === 'guerreiro' ? 15 : v.role === 'cacador' ? 12 : !G.Vg.grown(v) ? 4 : v.age >= 62 ? 5 : 9;
     d *= 0.85 + v.courage * 0.3;
     const fv = fid(v), fo = fid(o);
     if (Wr.armory.has(fv) && !v.captive) d *= 1.2;
@@ -618,9 +636,11 @@
   };
   Wr.strike = function (v, o, t, b) {
     const S = G.S;
+    // (the last door of every weapon of people: no blow at one not grown, nor by one — the fight ends there, D-2140)
+    if (!G.Vg.grown(o) || !G.Vg.grown(v)) { t.foe = 0; t.capMode = false; G.Vg.dezoito.parou++; return; }
     // flower war: Aztec warriors wound to take prisoners rather than kill
     const flower = b && b.goal !== 'massacre' && G.Civ.t(b.fac, 'capture') > 1.5;
-    const capMode = !o.captive && ((b && (b.goal === 'captura' || flower) && (o.age < 16 || o.hp < (flower ? 60 : 50))) || t.capMode);
+    const capMode = !o.captive && ((b && (b.goal === 'captura' || flower) && o.hp < (flower ? 60 : 50)) || t.capMode);
     if (G.R() > Wr.hitChance(v, o)) { G.Audio && G.Audio.at(o.x, o.y, 'swish'); if (G.Carnage && G.R() < 0.45) G.Carnage.onParry(v, o); return; }
     const dmg = Wr.damage(v, o);
     if (capMode && b && o.hp - dmg < 28) { Wr.capture(o, v, b); t.foe = 0; t.gotCaptive = o.id; return; }
@@ -647,7 +667,7 @@
     if (t && (t.type === 'combat' || t.type === 'condemned' || t.type === 'escorted')) return;
     if (t && t.type === 'band') { t.foe = by.id; t.scan = 0.6; return; }
     if (o.captive && !by.captive) { G.Vg.fleeFrom(o, by.x, by.y, 6, 'war'); return; }
-    const canFight = o.age >= 15 && o.age < 62 && o.hp > 30;
+    const canFight = G.Vg.grown(o) && o.age < 62 && o.hp > 30;
     const special = by.captive || by.coup || by.rebel || (t && t.skirmish);
     if (canFight && (o.courage > 0.3 || o.role === 'guerreiro' || G.R() < 0.4)) G.Vg.setTask(o, { type: 'combat', id: by.id, pri: 4.2, def: true, any: !!special, kind: 'combat' });
     else G.Vg.fleeFrom(o, by.x, by.y, 7, 'war');
@@ -722,9 +742,9 @@
       if (dueling(o, v)) continue;
       const fo = fid(o); if (fo === b.fac || !hostile(b.fac, fo)) continue;
       if (busyDiplomat(o)) continue;
-      if (massacre) { if (o.age < 2) continue; }
-      else {
-        if (o.age < 15 || o.inside) continue;
+      if (!G.Vg.grown(o)) continue; // (never one not grown: in no war, for no goal — D-2140)
+      if (!massacre) {
+        if (o.inside) continue;
         if (o.age >= 62 && !fighting(o)) continue;
         if (o.task && (o.task.type === 'flee' || o.task.type === 'hide') && !fighting(o)) continue;
         if (b.goal === 'captura' && !fighting(o) && o.role !== 'guerreiro') continue;
@@ -760,7 +780,7 @@
     }
     if (esc && !e) { H.setTask(v, { type: 'combat', id: esc.id, pri: 4.1, recapture: true, any: true, kind: 'combat' }); return true; }
     if (!e) return false;
-    const canFight = v.age >= 16 && v.age < 62 && v.hp > 35 && !(v.preg > 0);
+    const canFight = G.Vg.grown(v) && v.age < 62 && v.hp > 35 && !(v.preg > 0);
     const brave = guard || v.role === 'cacador' || v.courage > 0.52 || v.fury > 0;
     if (canFight && brave) { H.setTask(v, { type: 'combat', id: e.id, pri: 4.2, def: true, kind: 'combat' }); G.Vg.emote(v, 'angry', 2); return true; }
     // (a shelter open nearer than home — or the one one is in —: there, D-813)
@@ -841,13 +861,13 @@
       let prey = null, bd = 1e9;
       const R2 = Math.pow((set.radius || 8) + 4, 2);
       for (const o of S.villagers.values()) {
-        if (o.captive || o.age < 4 || o.inside || o.held || o.air || fid(o) !== b.enemy || busyDiplomat(o)) continue;
+        if (o.captive || !G.Vg.grown(o) || o.inside || o.held || o.air || fid(o) !== b.enemy || busyDiplomat(o)) continue;
         if (G.dist2(o.x, o.y, set.cx, set.cy) > R2) continue;
         const d = G.dist2(v.x, v.y, o.x, o.y); if (d < bd) { bd = d; prey = o; }
       }
       if (prey) {
         if (bd < 0.9 * 0.9) {
-          if (prey.age < 15 || prey.age >= 62 || prey.hp < 50 || !(prey.task && prey.task.type === 'combat')) { Wr.capture(prey, v, b); t.gotCaptive = prey.id; t.dest = null; }
+          if (prey.age >= 62 || prey.hp < 50 || !(prey.task && prey.task.type === 'combat')) { Wr.capture(prey, v, b); t.gotCaptive = prey.id; t.dest = null; }
           else { t.foe = prey.id; t.capMode = true; }
         } else {
           t.rt = (t.rt || 0) - dt;
@@ -901,6 +921,7 @@
   function runCombat(v, t, dt, H) {
     const S = G.S; const o = S.villagers.get(t.id);
     if (!o || o.held || o.air || t.age > 50 || (t.fail || 0) > 6) return H.end(v);
+    if (!G.Vg.grown(v) || !G.Vg.grown(o)) { G.Vg.dezoito.parou++; return H.end(v); } // (whoever gave the errand: nobody fights one not grown, nor sends one to fight)
     if (o.captive && !t.recapture && !t.any) return H.end(v);
     if (!t.any && !hostile(fid(v), fid(o))) return H.end(v);
     if (t.recapture && (!o.captive || !o.task || o.task.type !== 'escape')) return H.end(v);
@@ -1088,7 +1109,7 @@
   Wr.captiveDecide = function (v, H) {
     const cur = v.task;
     if (cur && cur.pri >= 3) return;
-    if (v.age < 16) return H.childDecide(v);
+    if (!G.Vg.grown(v)) return H.childDecide(v);
     const night = G.isNight();
     // (to bed at night — but one the hunger woke goes to bed after the meal, not before: L-171)
     if (night) { if (!cur || (cur.type !== 'sleep' && cur.kind !== 'eat')) H.setTask(v, { type: 'sleep', pri: 1.5, kind: 'sleep' }); return; }
@@ -1143,7 +1164,7 @@
       const f0 = G.Village.facOfSet(b.set); if (!Wr.warFacs.has(f0)) continue;
       const tx = b.x + 0.5, ty = b.y + 0.5;
       let e = null, bd = 49;
-      for (const o of S.villagers.values()) { if (o.captive || o.inside || o.age < 14 || !fighting(o)) continue; if (!hostile(f0, fid(o))) continue; const d = G.dist2(tx, ty, o.x, o.y); if (d < bd) { bd = d; e = o; } }
+      for (const o of S.villagers.values()) { if (o.captive || o.inside || !G.Vg.grown(o) || !fighting(o)) continue; if (!hostile(f0, fid(o))) continue; const d = G.dist2(tx, ty, o.x, o.y); if (d < bd) { bd = d; e = o; } }
       if (!e) continue;
       b.cd = 1.6;
       G.FX && G.FX.arrow(tx, ty, e.x, e.y);
@@ -1191,7 +1212,7 @@
         if (f.attackCD > 0) f.attackCD -= d;
       }
       Wr.fighters.length = 0; Wr.escapers.length = 0;
-      if (Wr.warFacs.size) for (const v of S.villagers.values()) { if (v.captive) { if (v.task && v.task.type === 'escape') Wr.escapers.push(v); } else if (v.age >= 14 && fighting(v)) Wr.fighters.push(v); }
+      if (Wr.warFacs.size) for (const v of S.villagers.values()) { if (v.captive) { if (v.task && v.task.type === 'escape') Wr.escapers.push(v); } else if (G.Vg.grown(v) && fighting(v)) Wr.fighters.push(v); }
       gridBuild();
       for (const b of S.buildings.values()) if (b.built) { if (b.type === 'quartel') Wr.armory.add(G.Village.facOfSet(b.set)); else if (b.type === 'workshop') Wr.smith.add(G.Village.facOfSet(b.set)); }
       for (const b of [...Wr.bands.values()]) bandUpdate(b, d);

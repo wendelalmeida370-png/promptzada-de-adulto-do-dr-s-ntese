@@ -220,6 +220,9 @@
     return t;
   }
   function emote(v, k, t) { v.emo = { k, t: t || 2.5 }; }
+  // who is let go — by the law, by an order, by a crowd that is no place for them — goes home, on foot, and nothing of the day stops them
+  // on the way (a child's bedtime did, childDecide): the one errand of it. Inside a building, out by its doors first, as any errand
+  Vg.paraCasa = function (v, por) { const t = { type: 'acasa', pri: 3.2, kind: 'acasa', st: 0 }; if (por) t.por = por; return setTask(v, t); };
   Vg.give = function (v, t) {
     // (the body the player lives: a request is a call it may answer; a force of the world goes through setTask and takes it)
     if (G.S.avatar && G.S.avatar.id === v.id && G.Possess) { if (!G.Possess.FORCE[t.type]) { G.Possess.ask(v, t); return false; } setTask(v, t); return true; }
@@ -566,8 +569,17 @@
     const r = deliverPlain(v, fid); return { ok: true, k: r.k, n: r.n };
   };
 
+  // (what people do to people: the weapon, the blade, the sentence, the altar, the fist)
+  const DE_GENTE = { war: 1, arrow: 1, massacre: 1, coup: 1, riot: 1, execution: 1, sacrifice: 1, homicidio: 1, brawl: 1, vinganca: 1, oil: 1 };
+  // (counted for the verifier, qa/dezoito-inv.js — not of the world, not in the save —: the hands stopped here, at the last door, and the
+  // deaths that got past it, which are none)
+  Vg.dezoito = { parou: 0, mortes: 0, goles: 0 };
+  G.worldHooks.push(() => { Vg.dezoito = { parou: 0, mortes: 0, goles: 0 }; });
+  Vg.deGente = (cause, by) => !!DE_GENTE[cause] || !!by;
   Vg.damage = function (v, amt, cause, byGod, by) {
     if (!G.S.villagers.has(v.id)) return;
+    // (nobody not grown is hurt by people: whoever chose, the hand stops here — D-2140. The beast, the fire, the fall, the god are the world's)
+    if (!byGod && Vg.deGente(cause, by) && !Vg.grown(v)) { Vg.dezoito.parou++; return; }
     v.hp -= amt; v.lastCause = cause; v.lastGod = !!byGod; v.hurt = 0.3; v.lastBy = by || 0;
     if (cause === 'arrow' && G.Carnage) G.Carnage.onArrow(v);
     if (v.hp <= 0) G.Village.kill(v, cause, byGod);
@@ -781,7 +793,7 @@
     return n;
   };
   // can this one go out against a beast? (a fighter or a hunter, or a brave grown body — never a child, an elder, the wounded)
-  const armedFor = v => v.age >= 16 && v.age < 62 && v.hp > 45 && (v.role === 'guerreiro' || v.role === 'arqueiro' || v.role === 'cacador' || !!v.unit || v.courage > 0.62);
+  const armedFor = v => Vg.grown(v) && v.age < 62 && v.hp > 45 && (v.role === 'guerreiro' || v.role === 'arqueiro' || v.role === 'cacador' || !!v.unit || v.courage > 0.62);
   Vg.armedFor = armedFor;
   // ------------------------------ emergencies ------------------------------
   Vg.alarms = new Map(); // settlement id -> [tile indices]
@@ -850,7 +862,7 @@
           let fighters = 0; for (const o of S.villagers.values()) if (o.task && o.task.type === 'fight' && o.task.id === a.id) fighters++;
           // (a beast at someone now is answered at once, as before; one only seen waits for the party: two more of the armed near it)
           let mates = fighters;
-          if (!mates && !atk) for (const o of S.villagers.values()) { if (o === v || o.inside || o.age < 16 || !armedFor(o) || (S.avatar && S.avatar.id === o.id) || (o.task && o.task.pri >= 4)) continue; if (G.dist2(o.x, o.y, a.x, a.y) < 144 && ++mates >= 2) break; }
+          if (!mates && !atk) for (const o of S.villagers.values()) { if (o === v || o.inside || !armedFor(o) || (S.avatar && S.avatar.id === o.id) || (o.task && o.task.pri >= 4)) continue; if (G.dist2(o.x, o.y, a.x, a.y) < 144 && ++mates >= 2) break; }
           // (and only at the people's own ground: a bear in the woods, a lion out on the plain, is given room by the armed as by
           // everyone — a party does not go hunting a lion it only saw, it drives off the one that came to the houses; L-1031)
           if (fighters < (atk ? 3 : 4) && (atk || fighters > 0 || (mates >= 2 && inVillage(a, 4)))) { setTask(v, { type: 'fight', id: a.id, pri: 4, rt: 0 }); emote(v, 'angry', 2); return; }
@@ -2132,6 +2144,12 @@
         else if (move(v, dt)) end(v);
         break;
       }
+      case 'acasa': { // (home on foot, to one's own door — or to the middle of one's town, with no house —: Vg.paraCasa)
+        const h = S.buildings.get(v.home), set = S.settlements.get(v.set);
+        if (t.st === 0) { if (!(G.Village.livable(h) && Vg.gotoDoor(v, h)) && !(set && Vg.goto(v, set.cx + G.rr(-1, 1), set.cy + G.rr(-1, 1), true, N * N))) return end(v); t.st = 1; }
+        else if (move(v, dt)) end(v);
+        break;
+      }
       case 'shelter': {
         const h = S.buildings.get(v.home);
         if (!G.Village.livable(h)) return end(v); // (a house standing or under the works: L-371)
@@ -2195,7 +2213,7 @@
   }
   // (the cell is not an errand of 70 s: the prisoner's task ended every 70 s and was given back at his next choice — half a
   // step of a prisoner with no task, every 70 s of every sentence; and the walk to the jail has its own 80 s, L-723)
-  const LONG = { praia: 1, muster: 1, reembarque: 1, contato: 1, adeus: 1, barco: 1, descarga: 1, expl: 1, naufrago: 1, estaleiro: 1, cais: 1, redes: 1, embark: 1, boardBack: 1, scene: 1, saga: 1, caverna: 1, corpse: 1, water: 1, sleep: 1, migrate: 1, swim: 1, pray: 1, band: 1, escorted: 1, condemned: 1, envoy: 1, trade: 1, escape: 1, hide: 1, assembly: 1, escort: 1, combat: 1, pave: 1, sail: 1, siege: 1, sacrifice: 1, herd: 1, taxes: 1, army: 1, fest: 1, slaughter: 1, carga: 1, ajudar: 1, banca: 1, compra: 1, atacado: 1, devolver: 1, shop: 1, lar: 1, cela: 1, levado: 1, levar: 1, tavern: 1 };
+  const LONG = { acasa: 1, acompanha: 1, praia: 1, muster: 1, reembarque: 1, contato: 1, adeus: 1, barco: 1, descarga: 1, expl: 1, naufrago: 1, estaleiro: 1, cais: 1, redes: 1, embark: 1, boardBack: 1, scene: 1, saga: 1, caverna: 1, corpse: 1, water: 1, sleep: 1, migrate: 1, swim: 1, pray: 1, band: 1, escorted: 1, condemned: 1, envoy: 1, trade: 1, escape: 1, hide: 1, assembly: 1, escort: 1, combat: 1, pave: 1, sail: 1, siege: 1, sacrifice: 1, herd: 1, taxes: 1, army: 1, fest: 1, slaughter: 1, carga: 1, ajudar: 1, banca: 1, compra: 1, atacado: 1, devolver: 1, shop: 1, lar: 1, cela: 1, levado: 1, levar: 1, tavern: 1 };
 
   function runBuild(v, t, dt) {
     const S = G.S;
@@ -2793,6 +2811,7 @@
       case 'rest': return t.door ? (t.stories ? 'Contando histórias à porta de casa' : 'Descansando à porta de casa') : t.stories ? 'Contando histórias junto à fogueira' : 'Descansando junto à fogueira';
       case 'play': return 'Brincando';
       case 'follow': return 'Seguindo a mãe';
+      case 'acasa': return 'Voltando para casa';
       case 'migrate': { const s = S.settlements.get(v.set); return `Migrando para ${s ? s.name : 'novas terras'}`; }
       case 'swim': return 'Nadando desesperadamente até a margem!';
       case 'funeral': return 'De luto, visitando um túmulo';

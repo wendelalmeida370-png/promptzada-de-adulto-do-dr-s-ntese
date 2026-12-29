@@ -508,7 +508,15 @@
     // the side with more fighting spirit takes the deck
     const win = G.R() < 0.55 + (G.Civ.t(s.fac, 'war') - G.Civ.t(o.fac, 'war')) * 0.4 + (s.civ === 'romano' ? 0.1 : 0) + (s.civ === 'nordico' ? 0.08 : 0);
     if (!win) { s.hp -= 18; o.hp -= 8; return false; }
-    for (const v of Nv.aboardOf(o)) { Nv.unboard(v, null, true); G.Village.kill(v, 'war', false); }
+    // (who is not grown — a young hand, the children of a family on the way — is nobody's to strike: the ship's boat leaves them on the
+    // nearest beach, a castaway as any other, D-2140; with no beach in reach, on to the ship that won, to its port)
+    for (const v of Nv.aboardOf(o)) {
+      if (!G.Vg.grown(v)) {
+        const p = W.nearestLand(o.x, o.y, 60); if (!p) { Nv.board(v, s); continue; }
+        Nv.unboard(v, p); v.wrecked = { ship: o.id, name: shipName(o), d: S.day, fac: o.fac, exp: o.exp || 0, x: +p[0].toFixed(1), y: +p[1].toFixed(1) }; continue;
+      }
+      Nv.unboard(v, null, true); G.Village.kill(v, 'war', false);
+    }
     o.crew = []; o.fac = s.fac; o.civ = s.civ; o.dock = s.dock; o.st = 'idle'; o.path = null; o.target = 0; o.hp = Math.max(o.hp, o.maxHp * 0.3); o.burn = 0;
     if (o.kind === 'transporte') o.kind = 'guerra';
     a.st.prizes = (a.st.prizes || 0) + 1;
@@ -722,7 +730,7 @@
   function pickCrew(fac, from, n, warriors) {
     const S = G.S; const cands = [];
     for (const v of S.villagers.values()) {
-      if (v.captive || v.aboard || v.age < 16 || v.age >= 58 || v.hp < 55 || v.preg > 0 || v.held || v.air) continue;
+      if (v.captive || v.aboard || !G.Vg.grown(v) || v.age >= 58 || v.hp < 55 || v.preg > 0 || v.held || v.air) continue;
       if (G.Fac.idOfV(v) !== fac.id || v.id === fac.leader) continue;
       if (v.task && (v.task.type === 'band' || v.task.type === 'combat' || v.task.type === 'embark' || v.task.pri >= 4)) continue;
       // (nor whoever has the hands busy, D-094: a purchase for home went aboard a raid, L-461)
@@ -752,7 +760,7 @@
     const cap = f.civ === 'nordico' ? 12 : 9;
     const crew = pickCrew(f, from, Math.min(cap, Math.max(4, Math.round(G.Fac.pop(f.id) * (0.14 + pe.agg * 0.12)))), true);
     if (crew.length < 4) return null;
-    let defenders = 0; for (const v of S.villagers.values()) if (v.set === best.set.id && !v.captive && v.age >= 16 && v.age < 62) defenders++;
+    let defenders = 0; for (const v of S.villagers.values()) if (v.set === best.set.id && !v.captive && G.Vg.grown(v) && v.age < 62) defenders++;
     if (!opts.fury && crew.length < defenders * (0.5 - pe.agg * 0.2)) return null;
     const ship = spawn('transporte', f, best.dock, { st: 'embark', purpose: 'raid', enemy: enemy.id, target: best.set.id, land: best.l.land, water: best.l.water, goal: opts.goal || G.War.chooseGoal(f, enemy, best.set, crew.length), fury: !!opts.fury });
     if (!ship) return null;

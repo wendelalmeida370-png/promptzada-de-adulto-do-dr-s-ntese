@@ -68,7 +68,7 @@
     for (const v of S.villagers.values()) {
       if (v.captive) continue; const s = S.settlements.get(v.set); if (!s) continue;
       cache.pop.set(s.fac, (cache.pop.get(s.fac) || 0) + 1);
-      if (v.age >= 16 && v.age < 58) { cache.adults.set(s.fac, (cache.adults.get(s.fac) || 0) + 1); cache.setAdults.set(s.id, (cache.setAdults.get(s.id) || 0) + 1); }
+      if (G.Vg.grown(v) && v.age < 58) { cache.adults.set(s.fac, (cache.adults.get(s.fac) || 0) + 1); cache.setAdults.set(s.id, (cache.setAdults.get(s.id) || 0) + 1); }
     }
   }
   Wz.pop = f => { refresh(); return cache.pop.get(f) || 0; };
@@ -375,7 +375,7 @@
   // (a crowd in the square against the ruler does not answer the ruler's levy: a war of conquest took twenty of the forty rioters
   // of Tenochtitlan — their fury even weighed for them —, and the riot, its square empty, was told as crushed by the guard, three
   // of them to the scaffold, L-366)
-  function canServe(v) { return !v.captive && v.age >= 16 && v.age < 58 && v.hp >= 55 && !(v.preg > 0) && !v.held && !v.air && !v.aboard && !v.ug && !(v.deserter && G.S.day - v.deserter < 6) && !(v.task && (v.task.pri >= 4 || v.task.type === 'band' || v.task.type === 'muster' || v.task.type === 'combat' || v.task.type === 'jail' || v.task.type === 'condemned' || v.task.type === 'scene' || v.task.type === 'envoy' || v.task.type === 'trade' || v.task.type === 'riot')); }
+  function canServe(v) { return !v.captive && G.Vg.grown(v) && v.age < 58 && v.hp >= 55 && !(v.preg > 0) && !v.held && !v.air && !v.aboard && !v.ug && !(v.deserter && G.S.day - v.deserter < 6) && !(v.task && (v.task.pri >= 4 || v.task.type === 'band' || v.task.type === 'muster' || v.task.type === 'combat' || v.task.type === 'jail' || v.task.type === 'condemned' || v.task.type === 'scene' || v.task.type === 'envoy' || v.task.type === 'trade' || v.task.type === 'riot')); }
   // each town keeps some at home: more behind walls, more at the capital
   function garrisonOf(set, f) {
     const A = cache.setAdults.get(set.id) || 0; const w = G.Siege && G.Siege.wallOf(set.id);
@@ -733,7 +733,7 @@
   Wz.assault = function (b, set) {
     if (!b || b.battle || !set) return;
     const S = G.S; let def = 0; const ids = [];
-    for (const v of S.villagers.values()) if (v.set === set.id && !v.captive && v.age >= 16 && v.age < 62) { def++; if (ids.length < 200) ids.push(v.id); }
+    for (const v of S.villagers.values()) if (v.set === set.id && !v.captive && G.Vg.grown(v) && v.age < 62) { def++; if (ids.length < 200) ids.push(v.id); }
     if (def < 6 || b.members.length < 8) return;
     const w = warOf(b.fac, set.fac);
     const base = `o Assalto a ${set.name}`; const same = w ? w.battles.map(Wz.battle).filter(x => x && x.base === base).length : 0;
@@ -1067,7 +1067,7 @@
       let n = 0;
       for (const v of S.villagers.values()) {
         if (v.set !== tgt.id || v.captive || v.held || (v.task && v.task.pri >= 3)) continue;
-        const frail = v.age < 13 || v.age >= 58 || (v.g === 'f' && (v.kids || []).some(id => { const k = P(id); return k && k.age < 6; }));
+        const frail = !G.Vg.grown(v) || v.age >= 58 || (v.g === 'f' && (v.kids || []).some(id => { const k = P(id); return k && k.age < 6; }));
         if (!frail || G.R() > 0.65) continue;
         G.Vg.endTask(v); G.Vg.setTask(v, { type: 'refugio', to: safe.id, from: tgt.id, pri: 3.05, kind: 'refugio', st: 0 }); n++;
       }

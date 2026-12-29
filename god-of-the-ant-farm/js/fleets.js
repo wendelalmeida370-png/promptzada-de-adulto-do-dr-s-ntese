@@ -141,7 +141,7 @@
     // cannot wait, but the choice is made before it, among many; a purchase for home went to sea on a warship, and the material
     // of a work aboard, L-461 — as the voyages' crews, L-458)
     const levy = v => { const t = v.task; if (!t || t.type !== 'muster') return null; const a = Wz.army(t.army); return a && !a.done && a.phase === 'mobilizar' && a.fac === f.id && a.members.length > 8 ? a : null; };
-    const pool = [...S.villagers.values()].filter(v => G.Fac.idOfV(v) === f.id && !v.captive && v.age >= 16 && v.age < 56 && v.hp > 55 && !v.aboard && !(v.preg > 0) && v.id !== f.leader && (!(v.task && (v.task.pri >= 3.15 || v.task.type === 'cais')) || levy(v)) && !G.War.busyDiplomat(v) && !(G.Expe && G.Expe.memberOf(v.id)) && !G.Vg.handsBusy(v));
+    const pool = [...S.villagers.values()].filter(v => G.Fac.idOfV(v) === f.id && !v.captive && G.Vg.grown(v) && v.age < 56 && v.hp > 55 && !v.aboard && !(v.preg > 0) && v.id !== f.leader && (!(v.task && (v.task.pri >= 3.15 || v.task.type === 'cais')) || levy(v)) && !G.War.busyDiplomat(v) && !(G.Expe && G.Expe.memberOf(v.id)) && !G.Vg.handsBusy(v));
     pool.sort((a, b) => ((b.role === 'guerreiro') * 3 + (b.role === 'pescador') * 2 + b.courage - (levy(b) ? 1.5 : 0)) - ((a.role === 'guerreiro') * 3 + (a.role === 'pescador') * 2 + a.courage - (levy(a) ? 1.5 : 0)));
     let k = 0;
     for (const s of ships) {
@@ -478,7 +478,7 @@
     const bt = battleFor(s) || battleFor(o);
     // the defenders left alive are prisoners; a prize crew crosses over
     const left = Nv.aboardOf(o); const home = G.Fac.capitalOf(A.id);
-    for (const v of left) { G.War.enslave(v, B.id, v.set); if (home) v.set = home.id; if (bt && bt.sides[B.id]) bt.sides[B.id].captured++; }
+    let presos = 0; for (const v of left) { if (!G.War.enslave(v, B.id, v.set)) { if (home) G.War.acolhe(v, home, B.id); continue; } presos++; if (home) v.set = home.id; if (bt && bt.sides[B.id]) bt.sides[B.id].captured++; }
     const ours = Nv.aboardOf(s); const prize = ours.slice(0, Math.max(1, Math.floor(ours.length / 3)));
     for (const v of prize) Nv.board(v, o);
     o.crew = left.map(v => v.id).concat(prize.map(v => v.id));
@@ -489,7 +489,7 @@
     if (bt) { if (bt.sides[B.id]) bt.sides[B.id].taken++; bt.ships[o.id] = A.id; }
     if (ofl) shipMorale(o, 0);
     A.st.prizes = (A.st.prizes || 0) + 1;
-    log(anchored ? `Os de ${A.name} remaram até ${Nv.title(o)}, ancorad${Nv.fem(o) ? 'a' : 'o'} sem ninguém a bordo, cortaram as amarras e levaram embora.` : `${surrender ? `${cap1(Nv.title(o))} baixou a bandeira` : `Abordagem: os de ${A.name} tomaram ${Nv.title(o)}`}${left.length ? ` — ${left.length} ${left.length > 1 ? 'prisioneiros' : 'prisioneiro'}` : ''}. Agora navega com as cores de ${A.name}.`, 'naval', o.x, o.y);
+    log(anchored ? `Os de ${A.name} remaram até ${Nv.title(o)}, ancorad${Nv.fem(o) ? 'a' : 'o'} sem ninguém a bordo, cortaram as amarras e levaram embora.` : `${surrender ? `${cap1(Nv.title(o))} baixou a bandeira` : `Abordagem: os de ${A.name} tomaram ${Nv.title(o)}`}${presos ? ` — ${presos} ${presos > 1 ? 'prisioneiros' : 'prisioneiro'}` : ''}. Agora navega com as cores de ${A.name}.`, 'naval', o.x, o.y);
   }
   // a ship goes down in a fleet: the water is full of men
   Fl.onSink = function (s, by, lost, swimmers) {
@@ -503,7 +503,7 @@
       const friend = best.fac === s.fac; if (!friend && !G.Fac.atWar(best.fac, s.fac)) continue;
       if (!friend && G.R() < 0.35) continue;
       Nv.board(v, best); v.wrecked = null;
-      if (!friend) { const cf = F(best.fac); G.War.enslave(v, s.fac, v.set); const home = cf && G.Fac.capitalOf(cf.id); if (home) v.set = home.id; if (bt && bt.sides[s.fac]) bt.sides[s.fac].captured++; }
+      if (!friend) { const cf = F(best.fac), home = cf && G.Fac.capitalOf(cf.id); if (!G.War.enslave(v, s.fac, v.set)) { if (home) G.War.acolhe(v, home, s.fac); continue; } if (home) v.set = home.id; if (bt && bt.sides[s.fac]) bt.sides[s.fac].captured++; }
     }
     if (bt && (bt.sunkLog = (bt.sunkLog || 0) + 1) <= 4 && !Nv.small(s)) G.Stories && G.Stories.signal('shipSunkBattle', { battle: bt.id, ship: s.id, fac: s.fac });
   };
