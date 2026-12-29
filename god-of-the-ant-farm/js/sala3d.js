@@ -580,7 +580,7 @@ void main() {
   // when its things have — D-1206. What each room is made of, the building's and its group's; and the set of the rooms that can be made now)
   const chegou = (b, m) => { const g = grupoDe(b, m); return !g || G.Nobre3D.want(Sa.povoDe(b), g); };
   // (a recipe may want a group only some nights — trono.quer(p, m) tells it: the hall's tables of the feast —: it does not wait for it, and is made again when it is in; the sign of what it draws then goes with it — D-1094)
-  const quer = (b, p, m) => { const c = Sa.povoDe(b), f = receitaDe(b, m), q = f && f.quer ? f.quer(p, m) : null; return q ? '|' + q.sinal + (G.Nobre3D.want(c, q.grupo) ? G.Nobre3D.gen(c, q.grupo) : '') : ''; };
+  const quer = (b, p, m) => { const c = Sa.povoDe(b), f = receitaDe(b, m), q = f && f.quer ? f.quer(p, m, b) : null; return q ? '|' + q.sinal + (G.Nobre3D.want(c, q.grupo) ? G.Nobre3D.gen(c, q.grupo) : '') : ''; };
   const sigSala = (b, p, m, sig) => { const c = Sa.povoDe(b), g = grupoDe(b, m); return (g ? sig + '|' + g + G.Nobre3D.gen(c, g) : sig) + quer(b, p, m); };
   const sigSalas = (b, p, sig) => { const L = new Set(); for (const m of comodos(b, p)) if (chegou(b, m)) L.add(sigSala(b, p, m, '')); return [sig, ...L].join(''); };
   const deveSalas = (o, sig) => { const L = comodos(o.b, o.p); if (!L.length) return false; const q = sigSalas(o.b, o.p, sig); if (o.salaErro === q || !L.some(m => chegou(o.b, m))) return false; if (o.salaN && o.salaN.base === sig) return !o.salaN.inteira; return !o.sala || o.sala.sig !== q; }; // (a set begun goes to its end though a group comes meanwhile: the next takes its rooms over)

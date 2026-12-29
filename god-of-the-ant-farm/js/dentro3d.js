@@ -311,7 +311,7 @@
   D.sig = function (b, p) {
     const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; let s = W.sig + '#' + (p ? p.sig : '') + '#' + (look ? look.sig : ''); const nt = topoNobre(look, 'mesa-conselho'); if (nt && G.Atmos.usoOf(b) === 'palacio') s += '#n' + nt; if (W.poder && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b.id)) s += '#v' + G.Sala3D.vez(b.id); // (and the rooms dressed, whose pieces the things stand on: D-1101)
     for (const q of W.mesa) { const v = G.S.villagers.get(q.id); const pl = v && G.Interiors.placeOf ? G.Interiors.placeOf(v) : null; s += '#' + q.id + (pl ? `@${pl.x},${pl.z}` : ''); }
-    return s;
+    return G.CasaAssina ? s + G.CasaAssina.sig(b, p) : s; // (what the family writes on its own wood: D-1545)
   };
   // the things of a building and its lights: { sig, list, fontes } — kept while the signature is the same
   D.plan = function (b, p, near) {
@@ -1290,6 +1290,8 @@
     // (the words on a board: its own picture, a mesh of its own)
     for (const w of GR.words) { const tw = wordsOf(THREE, o.b, w); const geo = G.Movel3D.partGeo(w.name, 'escrita', 0); if (!tw || !geo) continue;
       const m = new THREE.Mesh(geo, tw.mat); m.name = 'dentro:escrita/' + w.name; m.matrixAutoUpdate = false; m.matrix.fromArray(w.e); m.renderOrder = 2; dg.add(m); words.push(m); }
+    // (the hands on the white wall and the children's heights on the door post: painted by js/casa-assina.js, a sheet each — D-1545)
+    if (G.CasaAssina) for (const m of G.CasaAssina.malhas(o, at)) { dg.add(m); words.push(m); }
     grp.add(dg); if (meshes) for (const m of mine) meshes.push(m);
     DRAWN.set(o, { grp: dg, parent: grp, meshes: mine, list: meshes || null, sig: pl.sig, gs: GM.gs, gsig: GM.sig, gemeos: GM.malhas, porMarca: new Map(GM.malhas.map(m => [m.userData.marca, m])), near, t: G.S.clock, tv: vida(), n: pl.list.length, novas: NOVAS - novas0, steam, words });
   };

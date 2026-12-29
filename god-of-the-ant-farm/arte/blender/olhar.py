@@ -2,6 +2,7 @@
 # as moveis.py or deco.py builds it, its light and its soot baked, each part in its people's colour and a plain picture of its stuff (the wood's
 # grain, the clay's unevenness, the weave), drawn by the noble bench's page of C (arte/nobre/ver.py): a second a view, on a busy machine too.
 #   VENV/bin/python arte/blender/olhar.py SAIDA.png peça:povo[:rico] [peça:povo ...]     a tile or two a model, its triangles written under it
+#   … deco:coisa a thing of the decoration (deco.py), in its own points' colours
 #   … --noite the fire's light instead of the window's; --longe the middle level; --vistas 28,14;-140,30 (turn, height); --lado 360
 import os, sys, math
 import numpy as np
@@ -36,6 +37,18 @@ def cenas(M, cor, em=(0, 0, 0), niveis=9):
         for v in np.unique(k): out.append(((V, Nn, UV, F[k == v]), (np.clip(a * ((v / niveis) ** (1 / 2.2) if nome != 'brasa' else 1.25), 0, 1), n, o)))
     return out
 
+# (what a people says of a part: the blade's stuff, the wool's vat, its ware — a plain one here, only to see the shape by)
+DECO_COR = {'metal': (112, 108, 104), 'tinto': (178, 160, 128), 'louca': (178, 98, 58), 'moeda': (150, 120, 70), 'papel': (206, 186, 142), 'madeira': (128, 88, 54), 'madeira2': (92, 62, 40), 'corda': (160, 126, 76), 'pano': (206, 192, 164), 'pano2': (150, 84, 60)}
+def cenas_cor(M, passo=14.0):
+    """a thing of deco.py as ver.py's scenes: each part split by the colour of its own points, its baked light in it"""
+    out = []
+    for nome, q in M.parts.items():
+        if not q.T: continue
+        F = np.array(q.T); K = list(q.__dict__.get('K') or []); K += [None] * (len(q.P) - len(K)); C = np.array([(255.0,) * 3 if k is None else k[:3] for k in K], float) * np.clip(np.array(q.C, float), 0, 1)[:, None] ** (1 / 2.2)
+        base = np.array(DECO_COR.get(nome, (255, 255, 255)), float) / 255; c = np.rint(C[F].mean(1) / passo) * passo * base; V = np.array(q.P); Nn = np.array(q.N); UV = np.array(q.UV); u, inv = np.unique(c, axis=0, return_inverse=True); inv = inv.ravel()
+        for i, cc in enumerate(u): out.append(((V, Nn, UV, F[inv == i]), textura('ferro' if nome in ('metal', 'moeda') else nome, tuple(cc))))
+    return out
+
 def chao(R): V = np.array([[-R, -0.001, -R], [R, -0.001, -R], [R, -0.001, R], [-R, -0.001, R]], float); return ((V, np.tile([0., 1, 0], (4, 1)), V[:, [0, 2]], np.array([[0, 2, 1], [0, 3, 2]])), textura('reboco', (128, 106, 82)))
 
 def folha(saida, L, vistas, lado, noite, colunas=4, com_chao=False):
@@ -52,6 +65,11 @@ if __name__ == '__main__':
     import moveis as MV, moveis_tabela as TB
     esp = TB.specs(); al = TB.alias(); L = []
     for w in P[1:]:
+        if w.startswith('deco:'):
+            import deco as DC
+            for r in DC.TABLE:
+                if r[0] == w[5:]: s = DC.spec(r); M = DC.build(s, 1 if longe else 0); L.append((f"{r[0]} {s['w']}x{s['d']}x{s['h']}  {M.ntri} tri", cenas_cor(M)))
+            continue
         k, _, c = w.partition(':'); c, _, var = c.partition(':'); povos = [c] if c and c != 'todos' else TB.CIVS if c == 'todos' else [s['civ'] for s in esp if s['kind'] == k and not s['var']]
         for p in dict.fromkeys(povos):
             tag = p + ('~' + var if var else ''); own = al.get(k, {}).get(tag, tag); oc, _, ov = own.partition('~'); sel = [s for s in esp if s['kind'] == k and s['civ'] == oc and s['var'] == ov]

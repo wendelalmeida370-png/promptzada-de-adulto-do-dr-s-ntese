@@ -21,11 +21,15 @@ CAL, BARRO, ALMAGRE, OCRE, FULIGEM, AZUL, VERDE, OSSO = '#e4dac4', '#b08a5e', '#
 
 
 # ------------------------------ the stuffs: a wall of each ------------------------------
-def cal(w, h, ppm, seed=1, cor=CAL, velho=.5, mao=1.0, ss=2, sujo=.22):
-    """Lime over mud: forty thin coats, the wide brush crossing itself, the palm's slow swell under it, hair cracks, yellower where it is old."""
+def cal(w, h, ppm, seed=1, cor=CAL, velho=.5, mao=1.0, ss=2, sujo=.22, anos=True):
+    """Lime over mud: forty thin coats, the wide brush crossing itself, the palm's slow swell under it, hair cracks, yellower where it is old. (anos=False: what is painted on it comes first, then its years: M.anos())"""
     M = Mural(w, h, ppm, cor, ss=ss, seed=seed); px = M.px; n = ruido(M.ny, M.nx, .26 * px, seed + 3, 4); m = ruido(M.ny, M.nx, .035 * px, seed + 5, 3); b = M.pincel(.05, .35) * .6 + M.pincel(.045, 1.9) * .5
-    M.c *= (1 + b * .055 + n * .075 + m * .035)[..., None]; M.c *= (1 - np.clip(n, 0, 1)[..., None] * np.array([.02, .06, .16], F32) * velho); M.z += (ruido(M.ny, M.nx, .16 * px, seed + 7, 3) * .0030 * mao + b * .00030 + m * .0007).astype(F32); M.r = np.clip(.86 + b * .05, .5, 1).astype(F32); M.alma = np.broadcast_to(lin(hexa('#b59a72')), M.c.shape).copy()
-    return M.tempo(trincas=.30 * velho, gasto=.16 * velho, sujo=sujo, passo=.42)
+    M.c *= (1 + b * .055 + n * .075 + m * .035)[..., None]; M.c *= (1 - np.clip(n, 0, 1)[..., None] * np.array([.02, .06, .16], F32) * velho); M.z += (ruido(M.ny, M.nx, .16 * px, seed + 7, 3) * .0030 * mao + b * .00030 + m * .0007).astype(F32); M.r = np.clip(.86 + b * .05, .5, 1).astype(F32); M.alma = np.broadcast_to(lin(hexa('#cdbb98')), M.c.shape).copy(); M._velho, M._sujo = velho, sujo
+    return M.anos() if anos else M
+
+
+def _anos(M): return M.tempo(trincas=.42 * M._velho, gasto=.30 * M._velho, sujo=M._sujo, passo=.42)
+Mural.anos = _anos
 
 
 def barro(w, h, ppm, seed=1, cor=BARRO, palha=1.0, ss=2):
@@ -69,9 +73,11 @@ def _fumo(M, x, y, rx, ry, k=.7, seed=0, sobe=1.0):
 Mural.fumo = _fumo
 
 
-def _lasca(M, larg=.02, seed=0, k=.45, cor=None):
-    """The lime broken from the edges: the mud under it, with its own broken lip."""
-    d = 1 - _beira(M, larg); n = ruido(M.ny, M.nx, .030 * M.px, seed + 61, 4) + .55 * ruido(M.ny, M.nx, .12 * M.px, seed + 62, 2); m = (d + (n + 1 - k * 1.45) * .8 < .52).astype(F32); m = nd.gaussian_filter(m, .7); b = np.clip(nd.gaussian_filter(m, .0035 * M.px) * 2, 0, 1) * (1 - m)
+def _lasca(M, larg=.02, seed=0, k=.45, cor=None, poupa=None):
+    """The lime broken: bites at the edges, where hips and jars knock (larg: how deep), a few scabs on its face (k: how many); the mud under it, with its own broken lip. poupa: a mask of what the family has always mended."""
+    x = (np.arange(M.nx) + .5) / M.px; y = (np.arange(M.ny) + .5) / M.py; d = np.minimum(np.minimum(x, M.w - x)[None], np.minimum(y, M.h - y)[:, None]); f = ruido(M.ny, M.nx, .022 * M.px, seed + 61, 4); g = ruido(M.ny, M.nx, .13 * M.px, seed + 62, 2); m = (d < larg * np.clip((g + .30 * f - .62 + k) * 2.6, 0, 1.7)) | (f + .55 * g > 1.72 - k)
+    if poupa is not None: m &= poupa < .3
+    m = nd.gaussian_filter(m.astype(F32), .7); b = np.clip(nd.gaussian_filter(m, .0035 * M.px) * 2, 0, 1) * (1 - m)
     c = lin(hexa(cor or BARRO)) * (1 + ruido(M.ny, M.nx, .02 * M.px, seed + 63, 3)[..., None] * .22); M.c = (M.c + (c - M.c) * m[..., None]).astype(F32); M.c *= (1 + b * .10)[..., None]; M.z -= m * .0030; M.r += (.93 - M.r) * m; return M
 Mural.lasca = _lasca
 
@@ -82,13 +88,27 @@ def _risco(M, pts, w, cor, k=1.0, seco=.25, seed=0, liso=True):
 def _tinta(M, m, cor, k=1.0, seco=.22, relevo=.00030):
     """Earth laid on lime with a hair brush: thin where the brush ran dry, its edge a hair proud."""
     if not m.any(): return M
-    b = M.pincel(.030, .8) * .5 + M.pincel(.012, 2.2) * .35; a = np.clip(m * k * (1 - seco * np.clip(.35 + b, 0, 1.4)), 0, 1); col = lin(hexa(cor)) * (1 + b * .16)[..., None]; M.c = (M.c + (np.clip(col, 0, 1) - M.c) * a[..., None]).astype(F32); M.z += (m * relevo).astype(F32); M.r += (.80 - M.r) * a * .6; return M
+    b = M.pincel(.030, .62) * .55 + M.pincel(.014, .90) * .28; a = np.clip(m * k * (1 - seco * np.clip(.35 + b, 0, 1.4)), 0, 1); col = lin(hexa(cor)) * (1 + b * .16)[..., None]; M.c = (M.c + (np.clip(col, 0, 1) - M.c) * a[..., None]).astype(F32); M.z += (m * relevo).astype(F32); M.r += (.80 - M.r) * a * .6; return M
 def _forma(M, pts, cor, k=1.0, linha=None, w=.0045, suave_=True, seco=.18):
     """A closed shape of one earth, its outline drawn after with a darker one."""
     P = mo.curva(np.asarray(pts, float), 8, True) if suave_ else np.asarray(pts, float); M.tinta(M.mascara(lambda c, p: c.drawPath(mo.via(P, True), p)), cor, k, seco)
     if linha: M.tinta(M.mascara(lambda c, p: c.drawPath(mo.via(P, True), mo.traca(p, w))), linha, .92, .2)
     return M
 Mural.risco, Mural.tinta, Mural.forma = _risco, _tinta, _forma
+
+
+def recorte(M, x0, y0, w, h):
+    """A window of a wall at whole pixels, metres (x0, y0) its lower left: (the window, a wall of its own; where its corner fell; its rows and columns)."""
+    s = M.ss; i0, W = int(round(x0 * M.px / s)), int(round(w * M.px / s)); H = int(round(h * M.py / s)); j0 = M.H - int(round(y0 * M.py / s)) - H; g = (slice(j0 * s, (j0 + H) * s), slice(i0 * s, (i0 + W) * s)); N = Mural(W * s / M.px, H * s / M.py, M.px / s, ss=s, seed=M.seed, W=W, H=H)
+    for k in ('z', 'c', 'r', 'm', 'alma'): setattr(N, k, getattr(M, k)[g].copy())
+    return N, (i0 * s / M.px, (M.H - j0 - H) * s / M.py), g
+def cola(M, N, g):
+    """The window back in its wall."""
+    for k in ('z', 'c', 'r', 'm'): getattr(M, k)[g] = getattr(N, k)
+def pintado(M, z0, k=.08, sombra=.45, linha='#5a3a26'):
+    """What was laid in relief (figures, over a sheet whose own face z0 was put aside) becomes paint: its hollows are strokes of shade, its rim a thin brown line, a hair of its height stays."""
+    q = (M.z > .0010).astype(F32); f = M.fundos(.006) * q; M.c *= (1 - sombra * f)[..., None]; r = max(1, int(round(.0016 * M.px))); g = nd.gaussian_filter(nd.grey_dilation(q, size=(2 * r + 1, 2 * r + 1)), .5) * (1 - q) * np.clip(.80 + M.pincel(.05, .9) * .4, 0, 1); M.c += (lin(hexa(linha)) - M.c) * (g * .62)[..., None]
+    M.z = (z0 + M.z * k).astype(F32); return M
 
 
 # ------------------------------ the sheet ------------------------------
@@ -98,12 +118,15 @@ class Atlas:
     def poe(s, nome, M): assert nome not in s.M, nome; s.M[nome] = M; return M
     def __getitem__(s, k): return s.M[k]
     def arruma(s, pad=4):
-        s.em = {}; x = y = pad; alto = 0
-        for n, M in sorted(s.M.items(), key=lambda q: (-q[1].H, q[0])):
-            if x + M.W + pad > s.W: x = pad; y += alto + 2 * pad; alto = 0
-            assert x + M.W + pad <= s.W and y + M.H + pad <= s.H, '%s: «%s» (%d × %d) não cabe em %d × %d; já em y %d' % (s.nome, n, M.W, M.H, s.W, s.H, y)
-            s.em[n] = (x, y); x += M.W + 2 * pad; alto = max(alto, M.H)
-        return y + alto + pad
+        s.em = {}; livre = [(0, 0, s.W, s.H)]
+        for n, M in sorted(s.M.items(), key=lambda q: (-(q[1].W + 8) * (q[1].H + 8), q[0])):
+            w, h = M.W + 2 * pad, M.H + 2 * pad; c = [(min(r[2] - w, r[3] - h), r[1], r[0]) for r in livre if r[2] >= w and r[3] >= h]; assert c, '%s: «%s» (%d × %d) não cabe em %d × %d; livres: %s' % (s.nome, n, M.W, M.H, s.W, s.H, sorted(((r[2], r[3]) for r in livre), reverse=True)[:5])
+            _, y, x = min(c); s.em[n] = (x + pad, y + pad); novo = []
+            for a, b, W, H in livre:
+                if x >= a + W or x + w <= a or y >= b + H or y + h <= b: novo.append((a, b, W, H)); continue
+                novo += [r for r in ((a, b, x - a, H), (x + w, b, a + W - x - w, H), (a, b, W, y - b), (a, y + h, W, b + H - y - h)) if r[2] > 0 and r[3] > 0]
+            novo = sorted(set(novo)); livre = [r for r in novo if not any(q != r and q[0] <= r[0] and q[1] <= r[1] and q[0] + q[2] >= r[0] + r[2] and q[1] + q[3] >= r[1] + r[3] for q in novo)]
+        return sum(M.W * M.H for M in s.M.values()) / (s.W * s.H)
     def uv(s, nome, xy):
         """Metres of a wall → the picture's (0..1, v = 0 at its foot)."""
         M = s.M[nome]; x, y = s.em[nome]; xy = np.asarray(xy, float); u = (x + np.clip(xy[:, 0] / M.w, 0, 1) * M.W) / s.W; v = 1 - (y + M.H - np.clip(xy[:, 1] / M.h, 0, 1) * M.H) / s.H; return np.stack([u, v], 1)
@@ -149,17 +172,20 @@ def onda3(seed, amp, f=1.0):
     r = np.random.default_rng(seed * 97 + 3); K = r.uniform(-1, 1, (4, 3)) * 9 * f; p = r.uniform(0, TAU, 4); w = 1 / (1 + .4 * np.arange(4)); return lambda P: amp * (np.sin(P @ K.T + p) * w).sum(-1) / w.sum()
 
 
-def bloco(lo, hi, r, veste, n=(2, 2, 2), arco=3, amp=0.0, seed=0, em=None, onde=None):
+def bloco(lo, hi, r, veste, n=(2, 2, 2), arco=3, amp=0.0, seed=0, em=None):
     """A block smoothed by hand, its edges round r wide. veste: {face: wall}: 'x','X' its left and right, 'y','Y' under and top, 'z','Z' back and front — only these are made.
     Each wall is read from its lower left corner as one stands before that face (em: {face: (dx, dy)} elsewhere); amp: how far the palm left it out of true."""
     lo, hi = np.asarray(lo, float), np.asarray(hi, float); S = hi - lo; r = min(r, S.min() * .49); w = onda3(seed, amp) if amp else None; em = em or {}; out = []
-    def eixo(a): e = r * (1 - np.cos(np.pi / 2 * np.arange(arco + 1) / arco)); return np.concatenate([lo[a] + e, lo[a] + r + (S[a] - 2 * r) * np.arange(1, n[a]) / n[a], hi[a] - e[::-1]])
+    def eixo(a):
+        if not arco: return np.linspace(lo[a], hi[a], n[a] + 1)   # (arco = 0, far away: a plain box, two triangles a face)
+        e = r * (1 - np.cos(np.pi / 2 * np.arange(arco + 1) / arco)); return np.concatenate([lo[a] + e, lo[a] + r + (S[a] - 2 * r) * np.arange(1, n[a]) / n[a], hi[a] - e[::-1]])
     E = [eixo(a) for a in range(3)]
     for fc, nome in veste.items():
         a = 'xyz'.index(fc.lower()); s = fc.isupper(); b1, b2 = {0: (2, 1), 1: (0, 2), 2: (0, 1)}[a]; U, W = np.meshgrid(E[b1], E[b2]); Q = np.zeros((*U.shape, 3)); Q[..., a] = hi[a] if s else lo[a]; Q[..., b1] = U; Q[..., b2] = W
         c = np.clip(Q, lo + r, hi - r); d = Q - c; L = np.linalg.norm(d, axis=-1, keepdims=True); u = np.where(L > 1e-9, d / np.maximum(L, 1e-9), 0); P = c + u * r
+        if not arco: P = Q; u = np.zeros_like(Q); u[..., a] = 1 if s else -1
         if w is not None: P = P + u * ((w(P) - amp) * (P[..., 1] > lo[1] + 1e-6))[..., None]; P = np.clip(P, lo, hi)
-        q = P if onde is None else P
+        q = P
         uu = {'x': q[..., 2] - lo[2], 'X': hi[2] - q[..., 2], 'y': q[..., 0] - lo[0], 'Y': q[..., 0] - lo[0], 'z': hi[0] - q[..., 0], 'Z': q[..., 0] - lo[0]}[fc]; vv = {'x': q[..., 1] - lo[1], 'X': q[..., 1] - lo[1], 'y': q[..., 2] - lo[2], 'Y': hi[2] - q[..., 2], 'z': q[..., 1] - lo[1], 'Z': q[..., 1] - lo[1]}[fc]; dx, dy = em.get(fc, (0, 0))
         # (which way the grid turns: its first row and column as they lie on the face)
         g = rede(P, nome, np.stack([uu + dx, vv + dy], -1), vira=fc in ('X', 'Y', 'z'), N=u if w is None else None); out += g
@@ -215,6 +241,6 @@ def veste(P, A, modelos, q=None, heroi=False):
     A.arruma(); P.tex(A.nome, *A.figuras(), heroi=heroi, q=q or dict(a=62, n=('webp', 46), o=58), leve=True); conta = {}
     for nome, x in modelos.items():
         fn, anc, *mais = x; perto = fn(1); L = [junta(perto, A)]
-        if tri(perto) > 120: longe = fn(0); L.append(junta(longe, A)); assert tri(longe) <= .3 * tri(perto) + 60, '%s: de longe %d de %d' % (nome, tri(longe), tri(perto))
+        if tri(perto) > 260: longe = fn(0); L.append(junta(longe, A)); assert tri(longe) <= .3 * tri(perto) + 60, '%s: de longe %d de %d' % (nome, tri(longe), tri(perto))
         P.modelo(nome, A.nome, L, anc, duplo=bool(mais and mais[0])); conta[nome] = [tri(perto)] + ([tri(longe)] if len(L) > 1 else [])
     return conta
