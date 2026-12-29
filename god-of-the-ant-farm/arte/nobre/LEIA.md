@@ -12,6 +12,7 @@ outra. A cor vem depois, pintada por máscaras. Nada é baixado, nada é copiado
 | `tinta.py` | a `Tela`: as máscaras gravadas viram mármore, bronze, madeira, marfim, ouro, pano, tinta |
 | `ver.py` (e `ver.c`) | a olhada honesta, em segundos: dia, noite, de perto; a mesma conta de luz do jogo, sem navegador |
 | `pacote.py` | o pacote que o jogo lê (V1) |
+| `avesso.py` | os buracos que só o jogo mostra: cada modelo do pacote visto a toda a volta, e de onde se vê uma face do avesso |
 | `povos/grego.py` | o conjunto grego: só as peças dele — o molde das peças dos outros |
 
 A arte plana (molduras, frisos, mosaicos, pinturas) é outra oficina: `LEIA-desenho.md`.
@@ -76,6 +77,15 @@ o ouro é um décimo; as proporções são de gente (assento a 45–50 cm).
 
 ## Armadilhas (todas já custaram uma gravação)
 
+- **Um buraco que só o jogo mostra:** `ver.folha` desenha os dois lados de uma face; o jogo, só o que está virado para o olho. `python arte/nobre/avesso.py POVO [modelo…]`
+  olha cada modelo do pacote a toda a volta, nos dois níveis, e diz que parte dele mostra uma face do avesso, e de onde. Na festa das primeiras
+  cidades havia-os de cinco feitios, e nenhuma folha os mostrava: a tira da beira de uma tábua recortada cosida ao contrário (a travessa do tear sem
+  tampo), as duas folhas de um pano viradas uma para a outra, a beira do assento, o tampo que não chegava à quina, a pilha de copinhos aberta entre um
+  bordo e o outro. Antes de entregar, nada acima de 0,3 % sem explicação (as costas de um relevo de parede são uma:
+  com `frente` no fim, olha-se só da frente, que é o que ele mostra).
+- **Uma estante funda não tem 7 cm para dar:** o rodapé, as lajes e as faixas de uma parede saem dela até 7 cm, e quem se encosta ao reboco tem-nos dentro das
+  prateleiras. A parede das mil taças precisa do fundo inteiro (duas linhas de copinhos): em vez de encolher por dentro, fica afastada (`afasta`, em
+  `classico_festa_mao.py`: a origem continua a do plano, as costas ficam a 6,5 cm, e a beira delas segue até à parede). Nenhuma folha o mostrava: foi a sala do jogo.
 - **Preto onde devia haver ouro:** a sombra (AO) saiu zero. Quase sempre a face da alta está do avesso (`m.normais()` aponta para dentro) ou é uma
   folha de um lado só vista por trás. Pano, pena e folha precisam de dois lados: `grosso(m, forma, espessura)`, `folha(…, esp=…)`.
 - **O modelo leve perde pedaços:** o `leve_de` estende uma pele de voxels, e a pele não segura uma forma aberta. Feche o pano (`veste(…, tampa=True)`).
@@ -165,6 +175,23 @@ Desta mão, para as outras: `laje` (um quarto de qualquer placa de cantos redond
 | `moldura-gruta` | a rocha pintada em ondas, aberta por baixo (`anc.campo`) | 2,7 mil |
 
 A espiral corrida deste povo é uma só, `espirais()` (a altura, o olho e a folha dos cantos), e o lírio também, `lirio(X, Y, ox, oy, tamanho, H, M)`: desenham-se num campo de alturas e passam a um `torno`, a uma `caixa_alta` ou a um `recorte` com as suas máscaras.
+
+A festa (`povos/classico_festa.py`, com a bancada dela em `classico_festa_mao.py` e a parede em `classico_festa_tacas.py`; o primeiro arquivo do grupo «corte»), «a sala das mil taças».
+Os móveis vão vazios; as medidas, as âncoras e como se veste a parede estão no `planos/vitrine-pecas.md` §5:
+
+| modelo | o que é | triângulos |
+|---|---|---|
+| `parede-tacas` | o herói: entre quatro colunas vermelhas que afinam para o pé, seis fileiras de fundos de cor com as sombras das taças pintadas neles, as tábuas de beira em bicos, a gruta do polvo no meio e a crista dourada das ondas, dos pássaros e do lírio | 9 mil |
+| `taca` `copinho` `pilha-copinhos` `jarra` `rhyton` `prato` | a louça de barro claro: a taça do polvo, o copinho molhado de vermelho, cinco deles um dentro do outro, a jarra dos juncos, a cabeça de touro de pedra escura com os chifres dourados, o prato da roseta | ≤ 900 |
+| `mesa-banquete` `banquinho` `banquinho-almofada` | a mesinha oval de três pés, o friso das espirais em volta e o mar dentro; o banquinho de dobrar; a almofada, à parte, só com a lã | 2,4 · 2,5 · 1,2 mil |
+| `aparador-tacas` `estrado-musico` | a bancada das garças com os seus dois poços e o sol que sai das ondas; o estrado do músico, com o banquinho dele | 4,2 · 2,8 mil |
+| `cadeira` `banco` `esteira-comer` `tear` `tear-pano` | o resto da casa; o pano do tear, à parte, só com a lã | ≤ 2,5 mil |
+
+O desenho é pintado em metros e lido pelo lugar na peça (`Mao.cola`). A densidade de um atlas é a da sua faixa mais comprida: uma cornija de 2,4 m vai em
+três compridos iguais, uma beira redonda em duas metades — inteira, a mesa saía a 168 pontos por metro; em metades, a 506. O que o pintor precisa de saber de
+cada ponto (a que altura da linha do vaso ele está) tem de sobreviver ao corte: `meio` leva as máscaras com ele, senão o friso da beira some em silêncio. Um vaso costura
+a sua figura atrás (`volta(…, gira=PI)`), e uma tábua pintada dos dois lados tem uma metade só: a outra é ela ao espelho. Um fio que a escultura faz em curva
+e a malha leve em reta foge da gaiola, e onde nenhum raio chega a figura fica com a cor da peça ao lado: fio esticado é reto nas duas.
 
 ## O peso do pacote
 
