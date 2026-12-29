@@ -128,8 +128,8 @@
       for (const pid of c.age < 16 ? [c.mother, c.father, c.tutor] : [c.tutor]) { const p = alive(pid); if (!p) continue; ids.add(p.id); if (p.partner) ids.add(p.partner); }
       for (const id of ids) inc(id); // (each little one once in each house that has it)
     }
-    // (the smallest first: with few houses, the room is theirs before it is of who is almost grown — D-2141)
-    kids.sort((a, b) => a.age - b.age || a.id - b.id);
+    // (first the ones of the age that lives with its parents: with few houses, the room is theirs before it is of who is almost grown — D-2141)
+    kids.sort((a, b) => (a.age >= 16) - (b.age >= 16) || a.id - b.id);
     for (const c of kids) {
       let best = null, bs = -Infinity; const sangue = adults.some(a => (load.get(a.id) || 0) < T.MAX && T.parente(c, a)); // (a relative before any friend)
       for (const a of adults) {
