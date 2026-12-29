@@ -5589,7 +5589,8 @@ float m3scale(float p) {
   // (the smoke's mouth of an inside, a frame: with the eye under it — in the room, at its door, or past a wall it cut to see the body in it — the hole is a hole: the town's copy of the roof gives way there, the shaft and its
   // cap stand, and the sky's light comes down through the smoke, cold over the orange of the flame. From the street, the roof the street has)
   function sobABoca(o, inB, boxes) {
-    const B = o.boca, e = R3.camera().position, ky = R3.scene().scale.y || 1, c = o.out.box, m = 1, sob = e.y / ky < B.y && ((inB && inB.id === o.b.id) || (e.x > c[0] - m && e.x < c[3] + m && e.z > c[2] - m && e.z < c[5] + m)); B.m.visible = sob; if (!sob) { B.raio.visible = false; return; }
+    const B = o.boca, cam = R3.camera(); if (!cam) { B.m.visible = B.raio.visible = false; return; } // (no eye, no hole: the proofs that open a house with no screen — T-2776)
+    const e = cam.position, ky = R3.scene().scale.y || 1, c = o.out.box, m = 1, sob = e.y / ky < B.y && ((inB && inB.id === o.b.id) || (e.x > c[0] - m && e.x < c[3] + m && e.z > c[2] - m && e.z < c[5] + m)); B.m.visible = sob; if (!sob) { B.raio.visible = false; return; }
     for (const q of B.cuts) boxes.push(q); const sk = R3.skyU, q = B.q[0], x = (q.r[0] + q.r[2]) / 2, z = (q.r[1] + q.r[3]) / 2, f = (o.src || []).find(s => s.fire && Math.hypot(s.x - x, s.z - z) < 1.3), t = R3.U.time.value; const a = sk ? sk.hor.value : null, b = sk ? sk.top.value : null, k = B3.RAIO;
     const fl = f && f.y - q.base < 1 ? f.forca * (0.85 + 0.15 * Math.sin(t * 7.3) * Math.sin(t * 3.1)) : 0; B.raio.diz(e, a ? [(a.r * 0.35 + b.r * 0.65) * k, (a.g * 0.35 + b.g * 0.65) * k, (a.b * 0.35 + b.b * 0.65) * k] : [0, 0, 0], [0.9 * fl * B3.BRASA, 0.42 * fl * B3.BRASA, 0.14 * fl * B3.BRASA], f ? 1 : 0, t);
   }
