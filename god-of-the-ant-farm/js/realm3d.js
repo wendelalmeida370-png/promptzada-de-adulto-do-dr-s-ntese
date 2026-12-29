@@ -327,9 +327,11 @@
     G.Grass3D && G.Grass3D.init && G.Grass3D.init(THREE, R3);
     G.Post3D && G.Post3D.init && G.Post3D.init(THREE, R3);
   }
+  // (how many points of the picture to one of the screen: the quality's, by the brake's; a scene of its own has few things in it and may ask for more — Realm.palco.nitido, js/gente-cena.js)
+  const pontos = () => Math.min(window.devicePixelRatio || 1, 2) * Math.max(R3.Q().scale, (R3.palco && R3.palco.nitido) || 0) * G.Medidor.escala();
   function applyQuality() {
     const q = R3.Q();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * q.scale * G.Medidor.escala());
+    renderer.setPixelRatio(pontos());
     renderer.shadowMap.enabled = !!q.shadows; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = (q.shadowEvery | 0) <= 1; renderer.shadowMap.needsUpdate = true; // (light() asks for it every n frames)
     G.Ceu3D.quality(q); // (the sun's picture of the shadows, the sky in its cheap way where no grain is drawn: the sky's)
@@ -357,7 +359,7 @@
     resize();
   }
   const STALE = { a: NaN, b: NaN, c: NaN, d: NaN, e: NaN }; // (a signature no picture has: what carries it is made again)
-  R3.escala = () => { if (!renderer) return; renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * R3.Q().scale * G.Medidor.escala()); resize(); }; // (the brake's: the picture's size alone, nothing made again)
+  R3.escala = () => { if (!renderer) return; renderer.setPixelRatio(pontos()); resize(); }; // (the brake's: the picture's size alone, nothing made again)
   R3.cardName = () => (renderer ? cardName() : '');
   function resize() { if (!renderer) return; const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); G.Post3D && G.Post3D.resize && G.Post3D.resize(); }
 
@@ -896,7 +898,7 @@
   // from the eye still stands in the sun: it is shown again for the sun's picture of the shadows — sombraInteira —, or the light came into the hall
   // through what covers its window)
   R3.portalCull = true; R3.culled = 0;
-  // (a scene of its own holds the eye with no body lived — js/gente-cena.js —: { b: the building it is in, or 0 }: it sees as a body there would; null: none)
+  // (a scene of its own holds the eye with no body lived — js/gente-cena.js —: { b: the building it is in, or 0; nitido: how sharp it is drawn }: it sees as a body there would; null: none)
   R3.palco = null; const vivo = () => !!R3.palco || !G.Modes || !G.Modes.inc || G.Modes.inc();
   const PL = [], FORA = [], DENTRO = []; let sala = false, casa = null, escondidos = null, ordem = false, quadroN = 0, solQ = -9, solP = null; let _FR = null, _M4 = null, _BX = null, _V3 = null, _V4 = null;
   // fn(eye) → [object, …]: what of a module's things out there no opening of the eye's room shows (it asks R3.vista): hidden for this frame

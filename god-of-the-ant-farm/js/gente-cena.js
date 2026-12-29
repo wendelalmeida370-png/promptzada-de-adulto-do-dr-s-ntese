@@ -30,7 +30,7 @@
   let c = null; // (the scene that is open: everything of it dies with it)
   C.on = () => !!c;
   // (for the proofs: how the scene stands, and what the two cost, counted as the stage counts it — palco.js, mede)
-  C.estado = () => (c ? { fase: c.fase, tarde: !!c.tarde, lugar: c.onde, antes: c.antes, set: c.set, falta: c.falta, erros: ((c.GP && c.GP.erros) || []).concat(c.erros), d: c.olho.d, dl: c.olho.dl, g: c.olho.g, quanto: c.quanto, olho: c.ve && c.ve.e, chao: c.chao, pe: c.pe } : null);
+  C.estado = () => (c ? { fase: c.fase, tarde: !!c.tarde, lugar: c.onde, antes: c.antes, set: c.set, falta: c.falta, erros: ((c.GP && c.GP.erros) || []).concat(c.erros), d: c.olho.d, dl: c.olho.dl, g: c.olho.g, nitido: c.nitido, quanto: c.quanto, olho: c.ve && c.ve.e, chao: c.chao, pe: c.pe } : null);
   C.mede = () => { const eu = c, v = eu && eu.ve; return eu && eu.fase === 'viva' && eu.GP.mede ? eu.GP.mede({ X: eu.pe[0], Y: eu.pe[1], Z: eu.pe[2] }, () => { }, () => olha(eu, v.e, v.a, v.fov)) : null; };
   G.worldHooks.push(() => { if (c && !c.trocando && (c.casa || c.dentro)) C.sai(true); }); // (another world came in under it: nothing of it is of that one)
 
@@ -54,7 +54,7 @@
   };
   // everything of the scene taken out of the game: the two, their pictures and their light, the doors held
   function larga(eu) {
-    desmonta(eu); if (eu.motor) { const r = R3(), cam = r.camera(); r.palco = null; r.cala(false); G.People3D.cena = null; G.Atmos.cena = 0; if (G.Audio) G.Audio.ouvido = null; if (cam) cam.layers.disable(9); if (eu.casa || !eu.dentro) { G.People3D.clear(); refaz3x3(eu); } }
+    desmonta(eu); if (eu.motor) { const r = R3(), cam = r.camera(); r.palco = null; r.escala(); r.cala(false); G.People3D.cena = null; G.Atmos.cena = 0; if (G.Audio) G.Audio.ouvido = null; if (cam) cam.layers.disable(9); if (eu.casa || !eu.dentro) { G.People3D.clear(); refaz3x3(eu); } }
     for (const [o, n, f] of eu.ouve || []) o.removeEventListener(n, f, true); eu.ouve = []; if (eu.quer) { eu.quer.no(new Error('saiu')); eu.quer = null; }
   }
   // (what a graphics card holds of them, given back: the pictures and the matters the stage listed, those the shades and the neck made besides, the shapes and their lighter twins)
@@ -84,7 +84,7 @@
       }
       andou(eu, 'mundo', 1);
       // the 3D, if it is not there yet
-      if (!r.ready()) throw falta('Este navegador não consegue desenhar em 3D (WebGL).'); eu.qual = r.Q(); eu.set = /^(alta|ultra)$/.test(r.q) ? 'pc' : 'fone';
+      if (!r.ready()) throw falta('Este navegador não consegue desenhar em 3D (WebGL).'); eu.qual = r.Q(); eu.set = /^(alta|ultra)$/.test(r.q) ? 'pc' : 'fone'; eu.nitido = cheio(); eu.lento = 0;
       andou(eu, 'motor', 0.5); await quadro(); vivo(); if (!eu.motor) { if (!r.on) r.start(); r.setOpacity(1); r.setDepth(1); G.Cam3D.solta(); G.People3D.clear(); G.People3D.cena = dt => deHoje(eu, dt); r.camera().layers.enable(9); eu.motor = 1; ouveTela(eu); }
       andou(eu, 'motor', 1); await poeLugar(eu, vivo);
       // the files: the stage's parts and light first — their own list says which packs —, then the packs, all asked at once
@@ -125,7 +125,7 @@
     let o, y; if (eu.onde === 'salao') { const m = p.rooms.find(q => q.fn === 'trono'), s = m && G.Sala3D.sala(b, p, m); if (!s) throw falta('Este palácio não tem o salão do trono.'); o = s.o; y = s.yaw; } else { const D = FR[p.side]; y = Math.atan2(D[0], D[1]); o = [b.x * TL + b.w * TL / 2, 0, b.y * TL + b.h * TL / 2]; }
     const [x, z] = L.em, X = o[0] + Math.cos(y) * x + Math.sin(y) * z, Z = o[2] - Math.sin(y) * x + Math.cos(y) * z; eu.b = b; eu.p = p; eu.pe = [X, eu.onde === 'salao' ? o[1] : G.Space.footAt(X / TL, Z / TL), Z]; eu.vira = y + L.gira * RAD; eu.livre = null;
     const casa = eu.onde === 'salao' ? b.id : 0, acende = G.Atmos.cena !== casa; G.Atmos.cena = casa; // (two people awake in the hall: its fires burn for them, D-164)
-    if (acende || Math.abs(S.time * 24 - L.hora) > 0.01) { G.Passeio.hora(L.hora); if (casa) G.Build3D.insideClear(); refaz3x3(eu); } R3().palco = { b: casa }; await quadro(); vivo();
+    if (acende || Math.abs(S.time * 24 - L.hora) > 0.01) { G.Passeio.hora(L.hora); if (casa) G.Build3D.insideClear(); refaz3x3(eu); } R3().palco = { b: casa, nitido: eu.nitido }; R3().escala(); await quadro(); vivo();
   }
   function refaz3x3(eu) { if (!eu.pe) return; const t = G.Space.TILE, x = eu.pe[0] / t, y = eu.pe[2] / t; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) R3().refreshAt(x + i * 16, y + j * 16); } // (the windows are the hour's, and the clock stands still)
   // what is still missing of the place, in the order it comes: { n: how many of the steps are done, de }
@@ -138,11 +138,11 @@
   const lugarFirme = (eu, vivo) => new Promise((ok, no) => { eu.fase = 'lugar'; eu.firmes = 0; eu.t0 = performance.now(); eu.quer = { ok, no }; }).then(() => { vivo(); eu.quer = null; andou(eu, 'salao', 1); });
   function esperaLugar(eu, rdt) {
     if (!eu.quer) return; R3().folga = FOLGA; primeiroOlhar(eu); mundo(eu, rdt, true); const a = andamento(eu); andou(eu, 'salao', a.n / a.de * 0.96); eu.firmes = a.n === a.de ? eu.firmes + 1 : 0;
-    if (eu.firmes > 3 || performance.now() - eu.t0 > ESPERA * 1000) { eu.tarde = eu.firmes < 4 ? 1 : 0; eu.quer.ok(); }
+    if (eu.firmes > 3 || performance.now() - eu.t0 > ESPERA * 1000) { eu.tarde = eu.firmes < 4 ? performance.now() : 0; eu.quer.ok(); }
   }
   // (what was still missing of the place when the wait was over goes on coming under their eyes; when it is all there the light round them is looked at again: a red wall gives its red)
-  function chegouTarde(eu, rdt) {
-    if (!eu.tarde || (eu.tarde += rdt) < 2) return; eu.tarde = 1; const a = andamento(eu); eu.firmes = a.n === a.de ? eu.firmes + 1 : 0; if (eu.firmes < 4) return;
+  function chegouTarde(eu) {
+    const t = performance.now(); if (!eu.tarde || t - eu.tarde < 1500) return; eu.tarde = t; const a = andamento(eu); eu.firmes = a.n === a.de ? eu.firmes + 1 : 0; if (eu.firmes < 4) return;
     eu.tarde = 0; for (let k = 0; k < 4; k++) { primeiroOlhar(eu); mundo(eu, 0.033, true); } eu.GP.luz.visto = null; luz(eu); tateia(eu);
   }
   // a frame of the game's own 3D, the world standing still: calado — nothing painted
@@ -238,13 +238,18 @@
   // WHAT IS HEARD is the game's own (js/audio-src.js, F141): the ear is this eye, where it stands and turned as it is, in the hall or under the sky; the sources are the place's — the brazier that burns for the two, the room that answers it, a dog outside
   C.soa = () => !!c && c.fase === 'viva' && !c.perdeu;
   function ouve(eu, rdt) { const A = G.Audio, t = G.Space.TILE, e = eu.ve.e, m = R3().camera().matrixWorld.elements; if (!A || !A.earOf) return; A.ouvido = A.earOf({ x: e[0] / t, y: e[2] / t, rx: m[0], ry: m[2], inside: eu.onde === 'salao' ? eu.b.id : 0 }); const v = G.speed; G.speed = v || 1; try { A.update(rdt); } finally { G.speed = v; } } // (a game that was paused when one came in: its places are silent, and here the fire burns)
+  // HOW SHARP: a phone draws the town at three quarters of its screen's points (Média), or less, and a face near would be soft; here there are few things, and they are drawn at the screen's own. Where the frames come under
+  // twenty-five a second for some three seconds, it goes down to the quality's own and stays there (not for whoever photographs: posa, prova.nitida)
+  const cheio = () => (R3().q === 'baixa' ? 0.8 : 1);
+  function nitidez(eu, k) { eu.nitido = k; eu.lento = 0; const P = R3().palco; if (P && P.nitido !== k) { P.nitido = k; R3().escala(); } }
+  function folego(eu) { const t = performance.now(), d = t - (eu.tq || t); eu.tq = t; if (eu.posa || eu.presa || eu.nitido <= eu.qual.scale) return; eu.lento = Math.max(0, eu.lento + (d > 40 ? Math.min(d, 250) : -2 * d)); if (eu.lento > 3000) nitidez(eu, 0); }
   // a picture of the scene as it lives
   function desenha(eu, rdt) { anda(eu, rdt); eu.GP.raiz.visible = !eu.antes; if (!eu.antes) { vive(eu, rdt); luz(eu); } else eu.t += rdt; mundo(eu, rdt, false); }
   C.frame = function (rdt) {
-    const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } desenha(eu, rdt); chegouTarde(eu, rdt); ouve(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
+    const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } folego(eu); desenha(eu, rdt); chegouTarde(eu); ouve(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
   };
   // (for whoever photographs or proves: the eye held as the stage's photographer holds it — { quem, grau, dist, fov, alto, tomba } —, the second t and the pose vida; the flames are held still, as hers are, but for treme: 1, a film's; null lets it go)
-  C.posa = p => { if (c) c.posa = p; };
+  C.posa = p => { if (c) { c.posa = p; if (p) nitidez(c, cheio()); } };
   C.vaiPara = async function (lugar) {
     const eu = c; if (!eu || eu.fase !== 'viva' || !LUGARES[lugar] || lugar === eu.onde) return; eu.onde = lugar; const vez = eu.vez = (eu.vez || 0) + 1, vivo = () => { if (c !== eu || eu.vez !== vez) throw new Error('saiu'); }; eu.fase = 'abre'; eu.passos = { arquivos: 1, mundo: 1, motor: 1, pai: 1, filha: 1 }; cortina(eu, true); diz(eu, LUGARES[lugar].vai); andou(eu, 'motor', 1);
     try { await quadro(); vivo(); eu.GP.raiz.visible = false; await poeLugar(eu, vivo); await lugarFirme(eu, vivo); assenta(eu); await acostuma(eu, vivo); eu.fase = 'viva'; cortina(eu, false); botoes(eu); } catch (e) { if (c === eu && eu.vez === vez) falhou(eu, e); }
@@ -298,7 +303,7 @@
     if (eu.casa) { const some = () => G.Passeio.relogio(eu.hora), volta = () => { if (c === eu) G.Passeio.hora(LUGARES[eu.onde].hora); }; poe(window, 'pagehide', some); poe(window, 'visibilitychange', () => (document.hidden ? some() : volta())); }
   }
 
-  C.prova = { destrama, remete, deHoje, outra: () => abre(c), ate: g => mira(c, g, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0], mira, alto, cabe, FOV }; // (qa/visual/gente-cena.js asks them in Node)
+  C.prova = { destrama, remete, deHoje, outra: () => abre(c), ate: g => mira(c, g, Math.min(LONGE, livre(c, g, alto(LONGE))), alto(LONGE), 0)[0], mira, alto, cabe, FOV, nitida: on => { if (c) { c.presa = !!on; if (on) nitidez(c, cheio()); } } }; // (qa/visual/gente-cena.js asks them in Node)
   // the address with #gente-nova goes straight there: as the game starts (after the opening's own birth, main.js), or with the game already open; and the way back of the browser, or of the phone, leaves it
   const chama = () => { if (location.hash === '#gente-nova') C.entra('link'); else if (c && c.de === 'link') C.sai(); };
   window.addEventListener('jogo', chama); window.addEventListener('hashchange', chama);
