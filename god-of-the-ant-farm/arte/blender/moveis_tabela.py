@@ -9,9 +9,12 @@ from moveis_pecas import CIVS, PART_ORDER, COR, RUGO, banquinho, cadeira
 from moveis_mesas import mesa_redonda, mesa_longa, banco
 from moveis_bar import balcao, balcao_alvenaria, prateleira_bar, anforeira, anfora, barril, cuba, pipas
 from moveis_fogo import lareira, chamine, forno_barro, fogao_comal, fogo_comprido
-from moveis_quarto import estrado, lampadario, cama, arca
+from moveis_quarto import estrado, lampadario, cama
 from moveis_porta import folha
-from moveis_casa import mesa_terreiro, talha, jarros, fogao, lar, esteira
+from moveis_casa import mesa_terreiro, talha, lar, esteira
+from moveis_lar import fogao, fogareiro, lareira_redonda, tres_pedras, fogo_casa, forno_cupula, lareira_baixa, fogo_canto
+from moveis_guarda import jarros, arca, cesto, cesto_pendurado, nicho, prateleira_parede, tabua_trouxa
+from moveis_morada import mesa_parede, banco_comer, banco_fundo, esteira_comer, mo_banco, metate, banco_cama, berco, tear, tear_pano
 
 ALL = ['romano', 'classico', 'grego', 'egipcio', 'nordico', 'asteca']
 TABLE = [
@@ -29,7 +32,7 @@ TABLE = [
     ('lareira', [(1.40, 0.60, 1.20)], {'focus': ['romano', 'asteca'], 'chamine': ['classico', 'nordico'], 'eschara': ['grego', 'egipcio']}, lareira),
     ('forno-barro', [(1.00, 1.00, 1.10)], {'colmeia': ['egipcio', 'romano', 'classico', 'grego', 'nordico', 'asteca']}, forno_barro),
     ('fogao-comal', [(1.20, 0.70, 0.60)], {'tlecuilli': ['asteca', 'romano', 'classico', 'grego', 'egipcio', 'nordico']}, fogao_comal),
-    ('fogo-comprido', [(3.00, 0.90, 0.30)], {'lareira-longa': ['nordico', 'romano', 'classico', 'grego', 'egipcio', 'asteca']}, fogo_comprido),
+    ('fogo-comprido', [(3.00, 0.90, 0.30), (1.00, 0.55, 0.22)], {'lareira-longa': ['nordico', 'romano', 'classico', 'grego', 'egipcio', 'asteca']}, lambda st: lambda M, w, d, h: (fogo_comprido(st) if w > 2 else fogo_casa('entre-pedras'))(M, w, d, h)),
     ('estrado-musico', [(1.60, 1.20, 0.25)], {'tablado': ['romano', 'classico'], 'grego': ['grego'], 'egipcio': ['egipcio'], 'nordico': ['nordico'], 'asteca': ['asteca']}, estrado),
     # ---- the pieces of before the tavern uses (int-moveis.js, their sizes) ----
     ('mesa', [(1.10, 0.70, 0.75)], {'romano': ['romano', 'classico'], 'grego': ['grego'], 'egipcio': ['egipcio'], 'cavalete': ['nordico'], 'asteca': ['asteca']}, mesa_longa),
@@ -38,15 +41,43 @@ TABLE = [
     ('lampadario', [(0.45, 0.45, 1.60)], {'candelabro': ['romano', 'classico', 'grego'], 'egipcio': ['egipcio'], 'nordico': ['nordico'], 'asteca': ['asteca']}, lampadario),
     ('cama', [(0.90, 1.95, 0.50)], {'lectus': ['romano', 'classico', 'grego'], 'egipcio': ['egipcio'], 'nordico': ['nordico'], 'asteca': ['asteca']}, cama),
     ('cama-casal', [(1.40, 1.95, 0.55)], {'lectus': ['romano', 'classico', 'grego'], 'egipcio': ['egipcio'], 'nordico': ['nordico'], 'asteca': ['asteca']}, cama),
-    ('arca', [(0.90, 0.50, 0.55)], {'romano': ['romano', 'classico'], 'grego': ['grego'], 'egipcio': ['egipcio'], 'nordico': ['nordico'], 'petlacalli': ['asteca']}, arca),
+    # (the chest: 0,86 across, so that the small one of a room upstairs, 0,68 × 0,45, and the alcove's, 0,90 × 0,39, are it too, a little drawn in: js/movel3d.js FIT)
+    ('arca', [(0.86, 0.50, 0.55)], {'romano': ['romano'], 'classico': ['classico'], 'grego': ['grego'], 'egipcio': ['egipcio'], 'nordico': ['nordico'], 'petlacalli': ['asteca'],
+                                    'romano+': ['romano~rico'], 'classico+': ['classico~rico'], 'grego+': ['grego~rico'], 'egipcio+': ['egipcio~rico'], 'nordico+': ['nordico~rico']}, lambda st: arca(st.rstrip('+'), st.endswith('+'))),
     # ---- what the tavern of today still has (the plan's pieces of before, int-moveis.js: also the houses') ----
     ('mesa-terreiro', [(2.20, 1.70, 0.75)], {'tabuas': ['romano', 'classico', 'egipcio'], 'grego': ['grego'], 'cavalete': ['nordico'], 'asteca': ['asteca']}, mesa_terreiro),
     ('talha', [(0.60, 0.60, 1.20)], {'pithos': ['romano', 'classico', 'grego', 'nordico'], 'zir': ['egipcio'], 'olla': ['asteca']}, talha),
-    ('jarros', [(0.90, 0.50, 0.75)], {'tres': ALL}, jarros),
-    ('fogao', [(1.20, 0.60, 0.90)], {'parede': ALL}, fogao),
+    ('jarros', [(0.90, 0.50, 0.75)], {'anforas': ['romano'], 'potes': ['classico'], 'pitoi': ['grego'], 'zires': ['egipcio'], 'barricas': ['nordico'], 'ollas': ['asteca']}, jarros),
+    ('fogao', [(1.20, 0.60, 0.90)], {'arco': ALL}, fogao),
     ('lar', [(0.80, 1.20, 0.25), (4.00, 1.00, 0.25)], {'pedras': ALL}, lar),
     ('esteira', [(0.72, 1.80, 0.06)], {'junco': ['romano', 'classico', 'grego', 'egipcio', 'asteca'], 'pele': ['nordico']}, esteira),
     ('esteira-casal', [(1.25, 1.85, 0.08)], {'junco': ['romano', 'classico', 'grego', 'egipcio', 'asteca'], 'pele': ['nordico']}, esteira),
+    # ---- the houses of ordinary people (the wave B: planos/interiores-3-onda-b.md §5.1; the front B5, D-1542) ----
+    # (the fires, each people's own; the little one against a wall has the face of each)
+    ('fogareiro', [(0.60, 0.60, 0.50)], {'tambor': ['romano', 'grego', 'classico', 'nordico'], 'ferradura': ['egipcio', 'asteca']}, fogareiro),
+    ('lareira-redonda', [(0.70, 0.70, 0.27)], {'hestia': ['grego', 'romano', 'classico', 'egipcio', 'nordico', 'asteca']}, lareira_redonda),
+    ('tres-pedras', [(0.70, 0.70, 0.30)], {'tenamaxtle': ['asteca', 'romano', 'classico', 'grego', 'egipcio', 'nordico']}, tres_pedras),
+    ('forno-cupula', [(0.90, 0.90, 0.85)], {'colmeia-baixa': ['classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca']}, forno_cupula),
+    ('lareira-baixa', [(0.70, 0.55, 0.20)], {'cercadura': ['classico', 'romano', 'grego', 'egipcio', 'nordico', 'asteca']}, lareira_baixa),
+    ('fogo-canto', [(0.50, 0.50, 0.30)], {'tijolos': ['romano'], 'redondo': ['grego'], 'barro': ['egipcio'], 'pedrinhas': ['asteca'], 'lajes': ['nordico'], 'caiado': ['classico']}, fogo_canto),
+    # (what is kept, and where)
+    ('cesto', [(0.70, 0.50, 0.50)], {'vime': ['romano', 'classico', 'grego', 'nordico'], 'espiral': ['egipcio', 'asteca']}, cesto),
+    ('cesto-pendurado', [(0.70, 0.35, 0.50)], {'vara': ALL}, cesto_pendurado),
+    ('nicho', [(0.60, 0.20, 0.50)], {'arco': ['romano', 'classico', 'egipcio'], 'reto': ['grego', 'nordico', 'asteca']}, nicho),
+    ('prateleira-parede', [(0.80, 0.25, 0.30)], {'tabua': ['romano', 'classico', 'grego', 'nordico'], 'cordas': ['egipcio', 'asteca'], 'tabua+': ['romano~rico', 'classico~rico', 'grego~rico', 'nordico~rico']}, lambda st: prateleira_parede(st.rstrip('+'), st.endswith('+'))),
+    ('tabua-trouxa', [(0.90, 0.45, 0.40)], {'duas-pedras': ALL}, tabua_trouxa),
+    # (to eat, to sit, to grind, to weave, to rock a child, to sleep; mesa-parede-e: the Roman's table with its end on the other side — the piece's hand −1)
+    ('mesa-parede', [(1.10, 0.85, 0.73)], {'romana': ['romano', 'classico', 'grego', 'egipcio', 'nordico', 'asteca'], 'romana+': ['romano~rico']}, lambda st: mesa_parede('romana', 1, st.endswith('+'))),
+    ('mesa-parede-e', [(1.10, 0.85, 0.73)], {'romana': ['romano', 'classico', 'grego', 'egipcio', 'nordico', 'asteca'], 'romana+': ['romano~rico']}, lambda st: mesa_parede('romana', -1, st.endswith('+'))),
+    ('banco-comer', [(1.10, 0.36, 0.45)], {'romano': ['romano', 'classico', 'egipcio', 'asteca'], 'grego': ['grego'], 'nordico': ['nordico'], 'romano+': ['romano~rico', 'classico~rico'], 'grego+': ['grego~rico'], 'nordico+': ['nordico~rico']}, lambda st: banco_comer(st.rstrip('+'), st.endswith('+'))),
+    ('banco-fundo', [(1.30, 0.50, 0.45)], {'mestre': ['grego', 'romano', 'classico', 'egipcio', 'nordico', 'asteca'], 'mestre+': ['grego~rico']}, lambda st: banco_fundo('mestre', st.endswith('+'))),
+    ('esteira-comer', [(0.80, 0.80, 0.05)], {'junco': ['egipcio', 'classico', 'romano', 'grego', 'nordico'], 'petate': ['asteca']}, esteira_comer),
+    ('mo-banco', [(0.90, 0.50, 0.55)], {'nilo': ['egipcio', 'romano', 'classico', 'grego', 'nordico', 'asteca']}, mo_banco),
+    ('metate', [(0.60, 0.40, 0.30)], {'tres-pes': ['asteca', 'romano', 'classico', 'grego', 'egipcio', 'nordico']}, metate),
+    ('banco-cama', [(1.45, 0.85, 0.45), (2.10, 0.85, 0.45)], {'jirau': ['nordico', 'romano', 'classico', 'grego', 'egipcio', 'asteca']}, banco_cama),
+    ('berco', [(0.55, 0.95, 0.50)], {'cocho': ['romano'], 'barca': ['classico'], 'liknon': ['grego'], 'cestinho': ['egipcio'], 'nordico': ['nordico'], 'tabua': ['asteca'], 'cocho+': ['romano~rico'], 'nordico+': ['nordico~rico']}, lambda st: berco(st.rstrip('+'), st.endswith('+'))),
+    ('tear', [(1.30, 0.50, 1.90)], {'pesos': ['grego', 'romano', 'classico', 'egipcio', 'nordico', 'asteca']}, tear),
+    ('tear-pano', [(1.06, 0.03, 1.00)], {'feito': ['grego', 'romano', 'classico', 'egipcio', 'nordico', 'asteca']}, tear_pano),
     # ---- the parts the 3D adds ----
     ('anfora', [(0.30, 0.30, 1.00)], {'classica': ['romano', 'classico', 'grego', 'nordico'], 'egipcia': ['egipcio'], 'olla': ['asteca']}, anfora),
     ('chamine', [(0.50, 0.34, 1.00)], {'cano': ALL}, chamine),

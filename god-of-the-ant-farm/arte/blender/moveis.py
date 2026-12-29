@@ -19,6 +19,7 @@ import sys, os, re, json, base64, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 import moveis_forma as F
+import moveis_mao as MA
 import moveis_tabela as PC
 import pacotes as PK
 
@@ -31,7 +32,7 @@ def srgb(x):
 def build(spec, lod):
     """one model: its builder run at a level of detail, its light baked, its parts' points joined where they are the same"""
     M = F.Modelo(spec['nome'], lod); spec['fn'](M, spec['w'], spec['d'], spec['h'])
-    F.bake_ao(M, rays=20 if lod == 0 else 12)
+    F.bake_ao(M, rays=20 if lod == 0 else 12); MA.sujo(M)
     return M
 
 def encode(M, spec):
