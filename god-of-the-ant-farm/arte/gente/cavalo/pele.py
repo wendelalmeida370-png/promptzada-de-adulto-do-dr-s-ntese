@@ -4,6 +4,7 @@ few centimetres (skin is not nailed to the flesh). And the masses, posed and gro
 departs from it (point of the shoulder, stifle, throat, flank) the difference is learnt over many moments of the three gaits, as a few shapes that the joints' angles call.
     VENV/bin/python arte/gente/cavalo/pele.py faz PASTA [h=.0034]       -> PASTA/cavalo-estudio.npz (fine), PASTA/cavalo-pagina.npz (for a page), and the page's own cavalo-pagina.bin + .json (pagina.js opens them) and cavalo-relevo.png (relevo.py: what its triangles are too wide to say)
     VENV/bin/python arte/gente/cavalo/pele.py pagina PASTA [tmp=]       the page's alone, out of PASTA/cavalo-estudio.npz and of the sculpture kept in tmp
+    VENV/bin/python arte/gente/cavalo/pele.py penteia PASTA             the page's hair alone, when only crina.py has changed (less than half a minute)
     VENV/bin/python arte/gente/cavalo/pele.py confere PASTA             the page's file dressed by pagina.js against the same frames dressed here
 """
 import ctypes, json, math, os, subprocess, sys, time
@@ -292,8 +293,22 @@ def faz_pagina(pasta, h=.0034, tmp=None, pele=18450, olho=(40, 12)):
         q = quadros(os.path.join(tmp, 'aprende.f32'), v=vel, n=n, fps=n * vel / S * .97)
         for i in range(n): V = veste(b, q['R'][i], q['t'][i], q['ajuste'][i])['v']; poses.append((V, np.einsum('nij,nj->ni', mistura(b['_W'], q['R'][i], q['t'][i])[:, :9].reshape(-1, 3, 3), pag['n'])))
     a = np.sort(pag['f'], 1); pag = C.arestas_do_fino(pag, est, M, poses); fala('edges turned: %d triangles are others' % (len(np.unique(np.concatenate([a, np.sort(pag['f'], 1)]), axis=0)) - len(a)))
-    f2, cham = pontes_da_pagina(pag['v'], pag['f'], w, r2, f2, cham, tmp); pag = C.luz_do_fino(pag, est, M); fala('its corrections and its light'); pelos = [C.de_pelo(q) for q in C.pelos(c, M, m=4, so=7, q=3)]; fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pelos])
+    f2, cham = pontes_da_pagina(pag['v'], pag['f'], w, r2, f2, cham, tmp); pag = C.luz_do_fino(pag, est, M); fala('its corrections and its light'); pelos = pelos_da_pagina(c, M); fala('hair for a page: %s triangles' % [len(_tri(q['f'])) for q in pelos])
     b = junta(pag, C.globos(M, 24), pelos, w, r2, f2, cham, o2, 4); b['fita'] = np.concatenate([q['fita'] for q in pelos]).astype(F32); assert len(b['f']) <= 30000, len(b['f']); np.savez_compressed(os.path.join(pasta, 'cavalo-pagina.npz'), **b); escreve_pagina(pasta, b); fala('the page\'s model: %d points, %d triangles' % (len(b['v']), len(b['f']))); import relevo; relevo.faz(pasta, tmp, h=h)
+
+
+def pelos_da_pagina(c, M):
+    """The page's hair: few and broad ribbons. Those that share an edge (the roof of the mane) are lit there as one."""
+    pelos = [C.de_pelo(q) for q in C.pelos(c, M, m=4, so=7, q=3)]
+    for q in pelos: j = np.unique(np.round(q['v'] * 1e7).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); n = np.zeros((j.max() + 1, 3)); np.add.at(n, j, q['n']); a = np.bincount(j)[j] > 1; q['n'][a] = nrm(n[j[a]])
+    return pelos
+
+
+def penteia(pasta):
+    """The page's hair alone, made again: the skin, the eyes and the sheet of the relief stay as they are, to the last bit. For when only crina.py changes."""
+    a = os.path.join(pasta, 'cavalo-pagina.npz'); b = abre(a); n = len(b['v']); k = n - len(b['fita']); M = C.ESQ.quadros({}); pelos = pelos_da_pagina(Campo(C.massas(), M), M)
+    x = junta(dict(v=np.zeros((0, 3)), f=np.zeros((0, 3), int), n=np.zeros((0, 3)), c=np.zeros((0, 3))), [], pelos, np.zeros((0, 72), F32), np.zeros(0, np.uint8), np.zeros((0, FORMAS, 3), F32), [], np.zeros((0, b['O'].shape[1]), F32), 4); fita = np.concatenate([q['fita'] for q in pelos]).astype(F32); fita[fita[:, 3] == 0, 3] = .002
+    d = {q: np.concatenate([b[q][:k], x[q].astype(b[q].dtype)]) for q in b if len(b[q]) == n and q != 'uv'}; d['f'] = np.concatenate([b['f'][(b['f'] < k).all(1)], x['f'] + k]).astype(b['f'].dtype); d['fita'] = fita; d = dict(b, **d); d['uv'] = np.concatenate([b['uv'][:k], np.zeros((len(fita), 2), F32)]); assert len(d['f']) <= 30000, len(d['f']); np.savez_compressed(a + '.novo.npz', **d); os.replace(a + '.novo.npz', a); escreve_pagina(pasta, d); print('the page\'s model, combed: %d points, %d triangles' % (len(d['v']), len(d['f'])))
 
 
 LARGA = .051
@@ -323,4 +338,5 @@ if __name__ == '__main__':
     k = dict(a.split('=', 1) for a in sys.argv[1:] if '=' in a); r = [a for a in sys.argv[1:] if '=' not in a]
     if r[0] == 'faz': faz(r[1], float(k.get('h', .0034)))
     if r[0] == 'pagina': faz_pagina(r[1], float(k.get('h', .0034)), k.get('tmp'))
+    if r[0] == 'penteia': penteia(r[1])
     if r[0] == 'confere': sys.exit(1 if confere(r[1], k.get('tmp')) else 0)

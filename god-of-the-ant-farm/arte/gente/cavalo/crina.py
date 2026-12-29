@@ -14,21 +14,23 @@ def _campo(c, p, e=.004, vera=False):
     n = len(p); d = c.mede(np.concatenate([p] + [p + s * e * np.eye(3)[i] for i in range(3) for s in (1, -1)])).reshape(7, n); g = np.stack([d[1 + 2 * i] - d[2 + 2 * i] for i in range(3)], 1); return d[0] / np.clip(np.linalg.norm(g, axis=1) / (2 * e), .3, 1) if vera else d[0], nrm(g + 1e-9)
 
 
-def cai(c, r, d, comp, folga, onda, fase, peso=.24, n=30, leva=(0, 0, 0), freio=None, prende=1., deita=None):
-    """The hearts of the locks fall together. r: the roots; d: how each is born; comp: its length; folga: how far it keeps from the skin; onda, fase: its wave, that grows as it goes down. freio: a way (the crest's) it may not slide along at first (prende: how strictly). deita: how strongly each is drawn down to lie on the skin. Returns the lines (n, locks, 3) and the way out at each point."""
+def cai(c, r, d, comp, folga, onda, fase, peso=.24, n=30, leva=(0, 0, 0), freio=None, prende=1., deita=None, vera=False):
+    """The hearts of the locks fall together. r: the roots; d: how each is born; comp: its length; folga: how far it keeps from the skin; onda, fase: its wave, that grows as it goes down. freio: a way (the crest's) it may not slide along at first (prende: how strictly). deita: how strongly each is drawn down to lie on the skin. vera: folga in true metres, along the crest too. Returns the lines (n, locks, 3) and the way out at each point."""
     p = r.copy(); d = nrm(d); ds = (comp / (n - 1))[:, None]; P, G = [p.copy()], [_campo(c, p)[1]]
     for j in range(1, n):
         t = j / (n - 1); g = G[-1]; b = np.cross(d, g); w = (onda * (.45 + .9 * t))[:, None] * np.sin(2 * math.pi * (1.1 * t * comp / .34 + fase))[:, None] * b
-        d = nrm(d * (1 - peso) + peso * (np.array([0, -1., 0]) + np.asarray(leva) + w)); d = d if freio is None else nrm(d - freio * ((d * freio).sum(1) * prende * max(1 - t * 1.6, 0))[:, None]); D, g = _campo(c, p + d * ds); d = np.where((D < folga * 1.5)[:, None], d - g * np.minimum((d * g).sum(1), 0)[:, None], d); d = nrm(d); p = p + d * ds
-        D, g2 = _campo(c, p); p = p + g2 * np.clip(folga - D, 0, .02)[:, None]
+        d = nrm(d * (1 - peso) + peso * (np.array([0, -1., 0]) + np.asarray(leva) + w)); d = d if freio is None else nrm(d - freio * ((d * freio).sum(1) * prende * max(1 - t * 1.6, 0))[:, None]); D, g = _campo(c, p + d * ds, vera=vera); d = np.where((D < folga * 1.5)[:, None], d - g * np.minimum((d * g).sum(1), 0)[:, None], d); d = nrm(d); p = p + d * ds
+        D, g2 = _campo(c, p, vera=vera); p = p + g2 * np.clip(folga - D, 0, .02)[:, None]
         if deita is not None: p = p - g2 * (np.clip(_campo(c, p, vera=True)[0] - folga, 0, .02) * deita)[:, None]; s = deita > 0; d[s] = nrm(p[s] - P[-1][s])  # (it turns over the crest with the neck, and does not leap from it like a handle)
         a = np.exp(-np.maximum(D, 0) / .05)[:, None]; P.append(p.copy()); G.append(nrm(G[-1] * .55 + .45 * (g2 * a + G[-1] * (1 - a))))
     return np.stack(P), np.stack(G)
 
 
-def fios(P, N, larg, esp, q=3, ponta=.42, raiz=.28, so=None):
-    """The skin of the strands. P: their lines (n, m, 3); N: the way each turns its flat side; larg, esp: half breadth and half thickness; so: keep but so many stations of each line, closer at the root, where it goes over the crest. q = 3: a roof of two slopes (what lies under a strand nobody sees); more: a closed cord. Returns v, f, how far down each point is, the way its strand runs (tg), how far it stands from the strand's own line (lg: the lens never lets a strand get thinner than what it can draw), the strand it is of; and, for who can draw but few and broad ones (a page), where across its flat side each point is (-1 to 1), how far along, the strand's number and its half breadth (fita)."""
-    n, m = P.shape[:2]; T = nrm(np.gradient(P, axis=0)); B = nrm(np.cross(T, N)); N = np.cross(B, T); t = np.linspace(0, 1, n)[:, None]; teto = q == 3
+def fios(P, N, larg, esp, q=3, ponta=.42, raiz=.28, so=None, largo=None):
+    """The skin of the strands. P: their lines (n, m, 3); N: the way each turns its flat side; larg, esp: half breadth and half thickness; so: keep but so many stations of each line, closer at the root, where it goes over the crest. q = 3: a roof of two slopes (what lies under a strand nobody sees); more: a closed cord. Returns v, f, how far down each point is, the way its strand runs (tg), how far it stands from the strand's own line (lg: the lens never lets a strand get thinner than what it can draw), the strand it is of; and, for who can draw but few and broad ones (a page), where across its flat side each point is (-1 to 1), how far along, the strand's number and its half breadth (fita). largo: the way the breadth of the whole lock runs (n, 3): by the root a broad ribbon lies along it, however its own line strays on the way to its place; it turned with its line, and folded over itself."""
+    n, m = P.shape[:2]; T = nrm(np.gradient(P, axis=0)); B = nrm(np.cross(T, N))
+    if largo is not None: w = np.clip(2 - 4 * np.linspace(0, 1, n), 0, 1)[:, None, None]; w = w * w * (3 - 2 * w); B = nrm(B * (1 - w) + largo[:, None] * w)
+    N = np.cross(B, T); t = np.linspace(0, 1, n)[:, None]; teto = q == 3
     perfil = (raiz + (1 - raiz) * np.minimum(t / .12, 1)) * np.clip((1 - t) / (1 - ponta), 0, 1) ** .60; perfil[-1] = .10; a = np.array([math.pi, math.pi / 2, 0]) if teto else np.linspace(0, 2 * math.pi, q, endpoint=False); ca, sa = np.cos(a), np.sin(a)
     if so: i = np.unique(np.round(np.linspace(0, 1, so) ** 1.35 * (n - 1)).astype(int)); lg = lambda a: np.broadcast_to(a, (n, m))[i]; larg, esp = lg(larg), lg(esp); P, B, N, T, t, perfil, n = P[i], B[i], N[i], T[i], t[i], perfil[i], len(i)
     O = (perfil * larg)[..., None, None] * ca[:, None] * B[:, :, None] + (perfil * esp)[..., None, None] * sa[:, None] * N[:, :, None]; plano = lambda a: a.transpose(1, 0, 2, 3).reshape(-1, 3); k = np.arange(q - 1 if teto else q)
@@ -36,8 +38,8 @@ def fios(P, N, larg, esp, q=3, ponta=.42, raiz=.28, so=None):
     return dict(v=plano(P[:, :, None] + O), f=F, lg=plano(O), t=np.tile(np.repeat(t[:, 0], q), m), tg=np.repeat(T.transpose(1, 0, 2).reshape(-1, 3), q, 0), fio=np.repeat(np.arange(m), n * q), fita=np.stack([np.tile(ca, n * m), np.tile(np.repeat(t[:, 0], q), m), np.repeat(np.arange(m), n * q), np.repeat(np.broadcast_to(larg, (n, m)).max(0), n * q)], 1))
 
 
-def mecha(c, P, G, raizes, w, grosso, rng, m, k=3, larg=1., folga=.004, q=4, so=None, curto=.34, abre=.45, solta=.35, onda=.008, ponta=.10, comp=.25, foge=.07, teto=0):
-    """One lock. P, G: its heart (n, 3) and the way out along it; raizes: the root of each strand (m, 3); w: its half breadth; grosso: its half thickness. Its k smaller locks run side by side, part from solta on and are each drawn to a point of ponta its breadth; curto: how much shorter the shortest may be; foge: the share of strands that leave the others. teto: what stands higher over the skin than this is drawn down toward it."""
+def mecha(c, P, G, raizes, w, grosso, rng, m, k=3, larg=1., folga=.004, q=4, so=None, curto=.34, abre=.45, solta=.35, onda=.008, ponta=.10, comp=.25, foge=.07, teto=0, chata=False):
+    """One lock. P, G: its heart (n, 3) and the way out along it; raizes: the root of each strand (m, 3); w: its half breadth; grosso: its half thickness. Its k smaller locks run side by side, part from solta on and are each drawn to a point of ponta its breadth; curto: how much shorter the shortest may be; foge: the share of strands that leave the others. teto: what stands higher over the skin than this is drawn down toward it. chata: its few strands are broad, and lie flat by the root."""
     n = len(P); t = np.linspace(0, 1, n)[:, None]; T = nrm(np.gradient(P, axis=0)); B = nrm(np.cross(T, G)); N = np.cross(B, T); k = int(np.clip(k, 1, max(m // 2, 1))); s = np.clip((t - solta) / (1 - solta), 0, 1)
     corte = np.concatenate([[-1.], np.sort(np.linspace(-1, 1, k + 1)[1:-1] + rng.uniform(-.55, .55, k - 1) / k), [1.]]); meio, meia = (corte[1:] + corte[:-1]) / 2, np.diff(corte) / 2; b = np.linspace(-1, 1, m) if m > 1 else np.zeros(1); b = b + rng.uniform(-.45, .45, m) / m; j = np.clip(np.searchsorted(corte, b) - 1, 0, k - 1); d = np.clip((b - meio[j]) / meia[j], -1.15, 1.15)
     fim_j = 1 - curto * rng.uniform(0, 1, k) ** .8; fim_j[rng.integers(k)] = 1.; vai_j = meio * abre + rng.normal(0, .30, k) * abre; fa, fb, fr = rng.uniform(0, 1, k), rng.uniform(0, 1, k), rng.uniform(.8, 1.35, k); alto_j = rng.uniform(-.35, .45, k)
@@ -49,7 +51,7 @@ def mecha(c, P, G, raizes, w, grosso, rng, m, k=3, larg=1., folga=.004, q=4, so=
     fim = fim_j[j] * (1 - .14 * rng.uniform(0, 1, m) ** 1.6 - .06 * np.abs(d) ** 2) * np.where(foi != 0, rng.uniform(.55, 1.05, m), 1); u = np.linspace(0, 1, n); S = np.stack([np.stack([np.interp(u * min(fim[i], 1), u, S[:, i, a]) for a in range(3)], 1) for i in range(m)], 1)
     if c is not None: Z = S[2:].reshape(-1, 3); D, g = _campo(c, Z, vera=teto > 0); Z = Z + g * (np.clip(folga - D, 0, .03) - (.75 * np.clip(D - teto, 0, .05) if teto else 0))[:, None]; S[2:] = Z.reshape(n - 2, m, 3); S[2:-1] = .25 * S[1:-2] + .5 * S[2:-1] + .25 * S[3:]
     # (as many strands as cover the lock twice over: a page has few, each a flat lock as broad as those it stands for)
-    l = larg * 2.3 * w / m * rng.uniform(.65, 1.35, m) * np.interp(u, [0, .12, .7, 1], [.8, 1.1, 1, .8])[:, None]; r = fios(S, nrm(N[:, None] + B[:, None] * (d * .55 + b * .35)[:, None]), l, l * (.30 if m < 9 else .60), q, so=so, ponta=.40)
+    l = larg * 2.3 * w / m * rng.uniform(.65, 1.35, m) * np.interp(u, [0, .12, .7, 1], [.8, 1.1, 1, .8])[:, None]; r = fios(S, nrm(N[:, None] + B[:, None] * (d * .55 + b * .35)[:, None]), l, l * (.30 if m < 9 else .60), q, so=so, ponta=.40, largo=B if chata else None)
     r['m'] = r['t'] * comp * np.minimum(fim, 1)[r['fio']]; r['t0'] = r['m'] / comp; r['tom'] = (1 + .10 * rng.normal(0, 1, k))[j][r['fio']] * (1 + .10 * rng.normal(0, 1, m))[r['fio']] * (.88 + .26 * r['t'] ** 1.3); return r
 
 
@@ -108,6 +110,28 @@ MECHAS = _mechas()
 DEITA, FINA, TETO = .55, .5, .008  # (on the right the locks lie on one another; the few on the left have only the neck to lie on: they turn over the crest close to it, and thin, or they stand on it like handles)
 
 
+def _manta(c, base, n=26, linhas=(0, .09, .20, .37, .66, 1)):
+    """For a page, the roof of the mane: one sheet of hair, that rises from the left edge of the crest, goes over it and comes down on the locks. It is cut into ribbons that share their edges, point for point: thirty short ones, each by itself, were from near a heap of broken slates. linhas: the stations kept of each line."""
+    k = 2 * n + 1; x = np.linspace(.004, .996, k); ra, ta, ua, sa = base(x); o = lambda a, b, f: np.sin(x * a + f) * np.sin(x * b + 1.7 * f)  # (how uneven it is: two waves, that do not meet twice alike)
+    L = .122 * (1 + .22 * o(23, 9, 1) + .13 * o(97, 41, 2)) * np.interp(x, [0, .05, .9, 1], [.50, 1, 1, .7]); fim = np.interp(x, [0, .05, .93, 1], [-.2, 1, 1, -.2]); beira = np.interp(x, [0, .10, .20, .93, 1], [.001, .003, .009, .009, .001]) + .0015 * o(83, 59, 4) * fim  # (fim: at the withers and between the ears it sinks under the coat: cut, one could look into it as into a tunnel)
+    P, G = cai(c, ra - sa * beira[:, None] - ua * .004, ua * ((.62 + .10 * o(61, 37, 3)) * fim)[:, None] + sa * .80 + ta * (-.10 + .10 * np.sin(x * 37))[:, None], L, (.015 + .004 * o(71, 29, 5)) * fim, np.full(k, .15), x * 3, n=31, peso=.09, leva=sa * .9, freio=ta, prende=1., deita=np.full(k, .4), vera=True); assert (((P[6:] - P[0]) * sa).sum(2) > 0).all(), 'a line of the roof falls to the left: the sheet is torn'
+    i = np.round(np.array(linhas) * 30).astype(int); t = i / 30; T = nrm(np.gradient(P, axis=0))[i]; P, G = P[i], G[i]; h = len(i); q = 2 * np.arange(n)[:, None] + np.array([2, 1, 0]); plano = lambda a: a[:, q].transpose(1, 0, 2, 3).reshape(-1, 3)  # (three lines to a ribbon: an edge, its middle, the other edge)
+    j = np.arange(h - 1)[:, None] * 3 + np.arange(2); f = np.stack([j, j + 1, j + 4, j + 3], -1).reshape(-1, 4); f = np.concatenate([f + r * 3 * h for r in range(n)]); conta = lambda a: np.tile(a[q][:, None], (1, h, 1)).ravel(); tt = np.tile(np.repeat(t, 3), n); fio = np.repeat(np.arange(n), 3 * h)
+    g = dict(v=plano(P), f=f, lg=np.zeros((3 * h * n, 3)), t=tt, tg=plano(T), fio=fio, fita=np.stack([np.tile([-1., 0, 1], n * h), tt, fio, np.repeat(np.linalg.norm(ra[2::2] - ra[:-2:2], axis=1) / 2, 3 * h)], 1), m=tt * conta(L), tom=conta(.95 + .12 * o(53, 31, 6)), sop=np.zeros((3 * h * n, 6, 3)))
+    u = conta(x); g['sop'][:, 3] = -np.stack([conta(ta[:, a]) for a in range(3)], 1) * _cede(u, g['m'], True); return g, u
+
+
+def _abaixa(c, g, teto, reto=.05):
+    """On a page the locks come out from under that roof: their first hand of hair lies on the skin. teto: how high it may stand there, by the metres of hair above it. reto: for so much of it each strand goes straight to its place, over the crest: they rose from it and bent over, and pressed flat they went to and fro, and their ribbons folded."""
+    V = g['v'].reshape(g['fio'].max() + 1, -1, 3, 3); tg = g['tg'].reshape(V.shape); m = g['m'].reshape(V.shape[:3])[:, :, 0]; r = np.minimum(reto, .6 * m[:, -1])
+    for v, s, x in zip(V, m, r): b = s < x; v[b] = v[0] + (np.stack([np.interp(x, s, v[:, i, j]) for i in range(3) for j in range(3)]).reshape(3, 3) - v[0]) * (s[b] / x)[:, None, None]
+    p = np.flatnonzero(((m > 0) & (m < r[:, None])).ravel().repeat(3))  # (the root itself stays in the skin)
+    for _ in range(4): D, n = _campo(c, g['v'][p], vera=True); g['v'][p] += .8 * n * np.clip(np.interp(g['m'][p], *teto) - D, 0, .03)[:, None]
+    p = np.flatnonzero(g['m'] < teto[0][-1])
+    for _ in range(4): D, n = _campo(c, g['v'][p], vera=True); g['v'][p] -= .8 * n * np.clip(D - np.interp(g['m'][p], *teto), 0, .03)[:, None]
+    tg[:] = np.where((m < r[:, None])[..., None, None], nrm(np.gradient(V[:, :, 1], axis=1))[:, :, None], tg)
+
+
 def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     """est: the crest in the bind pose [(point, bone)]. m: the strands of a lock of middling breadth."""
     rng = np.random.default_rng(semente); from scipy.interpolate import Akima1DInterpolator as Ak; Q = _posa(np.array([e[0] for e in est], float), pesos([e[1] for e in est], len(est)), M); s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]); s /= s[-1]; ln = Ak(s, Q); out = []; pagina = m < 10
@@ -116,19 +140,20 @@ def crina(c, M, est, H, semente=7, m=24, n=34, q=6, so=None, olho=None):
     for _ in range(4): Q = Q - up * np.clip(_campo(c, Q)[0], -.008, .008)[:, None]
     ln = Ak(u, Q)
     def base(u): u = np.clip(u, 0, 1); r = ln(u); tg = nrm(ln(np.minimum(u + .02, 1)) - ln(np.maximum(u - .02, 0))); up = nrm(np.cross(np.cross(tg, (0, 1, 0)), tg)); sd = np.cross(tg, up); sd *= -np.sign(sd[:, :1]); return r, tg, up, sd
-    A = [a for a in MECHAS if not (pagina and a[3] < .0065)]; u, junta, comp, w, alto, lado, desvio = [np.array([a[i] for a in A], float) for i in range(7)]; r, tg, up, sd = base(u); sd = sd * lado[:, None]; perto = .005 * np.clip((u - .6) / .2, 0, 1)
+    A = [a for a in MECHAS if not (pagina and a[3] < .0065)]; u, junta, comp, w, alto, lado, desvio = [np.array([a[i] for a in A], float) for i in range(7)]; u = np.where(lado > 0, np.maximum(u, junta * .8), u) if pagina else u; r, tg, up, sd = base(u); sd = sd * lado[:, None]; perto = .005 * np.clip((u - .6) / .2, 0, 1)
     P, G = cai(c, r - up * .003 + sd * .004, sd * 1.0 + up * (.02 + 18 * alto)[:, None] + tg * (-.22 + desvio * .6)[:, None], comp, alto + .003 + perto, rng.uniform(.30, .72, len(A)), rng.uniform(0, 1, len(A)), n=n, peso=.28, leva=tg * desvio[:, None] * .55, freio=tg, prende=.55, deita=np.where(lado < 0, DEITA, 0))
-    for i, a in enumerate(A):  # (the low ones are born first, the high ones lie over their edges)
-        mm = max(int(round(m * (w[i] / .024) ** .8)), 3 if pagina else 4 if a[7] > 1 else 1); x = np.linspace(-1, 1, mm) if mm > 1 else np.zeros(1); ra, ta, ua, sa = base(u[i] + junta[i] * .8 * x); R = ra + sa * (lado[i] * rng.uniform(-.010, .010, mm))[:, None] - ua * .004
-        direto = np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[mm // 2]) > 0; g = mecha(c, P[:, i], G[:, i], R[::1 if direto else -1], w[i], (.004 + .15 * w[i]) * (1 if lado[i] > 0 else FINA), rng, mm, k=a[7] if not pagina else min(a[7], 2), q=q, so=so, comp=comp[i], folga=.0032 + alto[i] * .55 + perto[i], onda=.004 + .024 * comp[i], larg=1.45 if pagina else 1., teto=0 if lado[i] > 0 else TETO)
+    for i, a in enumerate(A):  # (the low ones are born first, the high ones lie over their edges; a page's first ones stay whole on the crest: half of one hung over its end, and its ribbons crossed there)
+        mm = max(int(round(m * (w[i] / .024) ** .8)), 3 if pagina else 4 if a[7] > 1 else 1); x = np.linspace(-1, 1, mm) if mm > 1 else np.zeros(1); ra, ta, ua, sa = base(u[i] + junta[i] * .8 * x); R = ra + sa * (lado[i] * rng.uniform(-.010, .010, mm) + (.008 if pagina and lado[i] > 0 else 0))[:, None] - ua * .004
+        direto = np.dot(nrm(np.cross(nrm(P[6, i] - P[4, i]), G[5, i])), ta[mm // 2]) > 0; g = mecha(c, P[:, i], G[:, i], R[::1 if direto else -1], w[i], (.004 + .15 * w[i]) * (1 if lado[i] > 0 else FINA), rng, mm, k=a[7] if not pagina else min(a[7], 2), q=q, so=so, comp=comp[i], folga=.0032 + alto[i] * .55 + perto[i], onda=.004 + .024 * comp[i], larg=1.45 if pagina else 1., teto=0 if lado[i] > 0 else TETO, chata=pagina)
+        if pagina: _abaixa(c, g, ((0, .04, .08, .12, .16), np.array([.004, .005, .007, .011, .030]) * np.interp(u[i], [0, .06, .92, 1], [.3, 1, 1, .4])) if lado[i] > 0 else ((0, .02, .05, .07), (.002, .003, .007, .010)))
         uf = np.clip(u[i] + junta[i] * .8 * x, 0, 1)[::1 if direto else -1]; g['tom'] = g['tom'] * (.80 + 12 * min(alto[i], .015)); be = rng.uniform(0, 6.28); sopra(g, rng, G[:, i] * rng.uniform(.030, .070) - tg[i] * rng.uniform(.03, .13), G[:, i] * .35 * math.cos(be) + tg[i] * math.sin(be), rng.uniform(.012, .024)); g['sop'][:, 3] -= tg[i] * _cede(uf[g['fio']], g['m'], pagina) - (_ergue(g, G[:, i]) if lado[i] < 0 else 0); out.append((g, uf[g['fio']] + (10 if lado[i] < 0 else 0)))  # (each strand hangs from its own root)
     # the roots: short hair born on the whole breadth of the crest, most of it a little to the left, rising aslant and going over to lie on the locks; and what has just grown, that stands
-    for quantos, L0, sobe, tomba, fino in ((7.4 if pagina else 17, .105, .50, 1., 1.), (0 if pagina else 15, .028, 1.0, .75, .34)):
+    if pagina: out.append(_manta(c, base)); rng.bit_generator.advance(9 * int(7.4 * m))  # (on a page they are one sheet; the chances it does not draw are passed over, so that the forelock stays the one that was measured against the ears)
+    for quantos, L0, sobe, tomba, fino in () if pagina else ((17, .105, .50, 1., 1.), (15, .028, 1.0, .75, .34)):
         mm = int(m * quantos)
-        if not mm: continue
         x = np.clip((np.arange(mm) + rng.uniform(0, 1, mm)) / mm, .002, .998); ra, ta, ua, sa = base(x); onde = .5 + .5 * np.sin(x * 23 + 1) * np.sin(x * 9 + 1); L = L0 * (.75 + .5 * onde) * np.interp(x, [0, .05, .9, 1], [.45, 1, 1, .8]) * rng.uniform(.55, 1.35, mm)
-        P2, G2 = cai(c, ra - sa * ((.3 if pagina else 1) * rng.uniform(-.006, .015, mm))[:, None] - ua * .004, ua * (sobe + rng.uniform(-.25, .25, mm))[:, None] + sa * (tomba * rng.uniform(.6, 1.2, mm))[:, None] + ta * (-.26 + .20 * np.sin(x * 37) + rng.uniform(-.22, .22, mm))[:, None], L, np.full(mm, .007) * rng.uniform(.6, 1.5, mm), np.full(mm, .3), x * 3, n=max(n // 3, 5), peso=.26 if fino == 1 else .10, freio=ta, prende=.5)
-        lw = fino * (.0068 * 78 / m / 7.4 if pagina else .0019) * rng.uniform(.7, 1.3, mm) * (1 - (.35 if pagina else 0) * np.clip((x - .94) / .04, 0, 1)); g = fios(P2, G2, lw, lw * (.25 if pagina else .6), q, ponta=.4, so=so and (max(so // 2, 5) if fino == 1 else 4)); g['m'] = g['t'] * L[g['fio']]; g['tom'] = rng.uniform(.80, 1.12, mm)[g['fio']]; g['sop'] = np.zeros((len(g['m']), 6, 3)); g['sop'][:, 3] = -ta[g['fio']] * _cede(x[g['fio']], g['m'], pagina); out.append((g, x[g['fio']]))
+        P2, G2 = cai(c, ra - sa * rng.uniform(-.006, .015, mm)[:, None] - ua * .004, ua * (sobe + rng.uniform(-.25, .25, mm))[:, None] + sa * (tomba * rng.uniform(.6, 1.2, mm))[:, None] + ta * (-.26 + .20 * np.sin(x * 37) + rng.uniform(-.22, .22, mm))[:, None], L, np.full(mm, .007) * rng.uniform(.6, 1.5, mm), np.full(mm, .3), x * 3, n=max(n // 3, 5), peso=.26 if fino == 1 else .10, freio=ta, prende=.5)
+        lw = fino * .0019 * rng.uniform(.7, 1.3, mm); g = fios(P2, G2, lw, lw * .6, q, ponta=.4, so=so and (max(so // 2, 5) if fino == 1 else 4)); g['m'] = g['t'] * L[g['fio']]; g['tom'] = rng.uniform(.80, 1.12, mm)[g['fio']]; g['sop'] = np.zeros((len(g['m']), 6, 3)); g['sop'][:, 3] = -ta[g['fio']] * _cede(x[g['fio']], g['m']); out.append((g, x[g['fio']]))
     # the forelock: from between the ears, over the brow, parting round the eyes; no two of its locks as long
     R, t0 = M['cabeca']; X = R[:, 0]; fr, fo = R @ (H(1, 0) - H(0, 0)), R @ (H(0, 1) - H(0, 0))
     for x0, s0, L, w_, desvio, alto, k in ((-.013, .006, .205, .017, -.30, .005, 3), (.012, .004, .225, .018, .26, .006, 3), (-.002, .000, .275, .019, -.05, .011, 3), (.007, -.012, .250, .012, .13, .016, 2), (-.010, -.014, .300, .011, -.17, .017, 2), (.017, -.004, .165, .009, .46, .010, 2), (-.019, -.002, .150, .008, -.52, .010, 2)):
