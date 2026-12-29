@@ -318,6 +318,7 @@
   function sigBase(b, p) {
     const W = G.Atmos.within(b); const look = G.Movel3D && G.Movel3D.look ? G.Movel3D.look(b) : null; let s = W.sig; if (W.poder) { s = s.replace('|conselho:1', ''); if (W.luz) { const k = W.luz.comb.join('') + W.luz.mat; s = s.replace(k + W.luz.acesa, k); } if (W.festa) s = s.replace(`:${W.festa.acesa}|`, ':|'); } s += '#' + (p ? p.sig : '') + '#' + (look ? look.sig : ''); const nt = topoNobre(look, 'mesa-conselho'); if (nt && G.Atmos.usoOf(b) === 'palacio') s += '#n' + nt; if (W.poder && G.Sala3D && G.Sala3D.vestida && G.Sala3D.vestida(b.id)) s += '#v' + G.Sala3D.vez(b.id); // (and the rooms dressed, whose pieces the things stand on: D-1101)
     for (const q of W.mesa) { const v = G.S.villagers.get(q.id); const pl = v && G.Interiors.placeOf ? G.Interiors.placeOf(v) : null; s += '#' + q.id + (pl ? `@${pl.x},${pl.z}` : ''); }
+    if (G.DentroCasa) s += G.DentroCasa.sig(b, p); // (the sign of the trade that lives there: D-1550)
     return G.CasaAssina ? s + G.CasaAssina.sig(b, p) : s; // (what the family writes on its own wood: D-1545)
   }
   // (each lamp of a seat lit or out by who is up in its room: t.lit, what the builder says there is to burn; dia: burnt by day too, in a hall its windows leave dim)
@@ -735,6 +736,7 @@
   // ---- the house: the family's table, the food of the pantry, its goods, the cloth of a people that weaves
   const CORE = ['mesa-casa', 'mesa', 'mesa-baixa', 'esteira-comer', 'mesa-terreiro', 'bancada'];
   function house(ctx) {
+    if (G.DentroCasa) G.DentroCasa.pendura(ctx, KIT); // (on the wall by the wide side: what they live on)
     const { b, p, W, S } = ctx; const food = new Map(W.comida.map(q => [q.k, q]));
     // (the table the family eats at: the plan's core — D-196 —, a free top of it)
     let table = null; for (const k of CORE) { table = S.find(s => s.k === 'tampo' && s.it.kind === k); if (table) break; }
@@ -1005,7 +1007,9 @@
   // (the free stretches of a storey's walls between two heights), K.ceilAt, K.floorFree, the plan's frame and cells; the cups, the
   // vessels and the dishes of each people (K.cupOf, K.vesselOf, K.vesselName, K.dishOf); and the builders of the tavern and of the house
   // (K.taverna, K.casa), for a use that is one of them and more (the palace: a house of who rules)
-  const KIT = D.KIT = Object.freeze({ pack, scatter, deitada, DEITA, beside, near, byWall, pendura, hangFood, hearth, riscos, wallSpots, wallPoints, ringSpots, onWall, runs, ceilAt, floorFree, surfaces, frame, lvOf, cellAt, inR, ovR, rectsOf, topOf,
+  // (the pegs of a rack, by the model that draws it: where each is, in the piece's frame; y in the building's)
+  const ganchos = (ctx, it) => { const mv = pickOf(it, ctx.look), l = lvOf(ctx.p, it.lv); if (!mv || !l) return []; const y0 = l.y + (it.y || 0) + FLOOR_UP; return G.Movel3D.anchorsOf(mv).filter(a => a.k === 'gancho').map(a => ({ x: a.x, y: y0 + a.y, z: a.z, w: a.w })); };
+  const KIT = D.KIT = Object.freeze({ ganchos, pack, scatter, deitada, DEITA, beside, near, byWall, pendura, hangFood, hearth, riscos, wallSpots, wallPoints, ringSpots, onWall, runs, ceilAt, floorFree, surfaces, frame, lvOf, cellAt, inR, ovR, rectsOf, topOf,
     hv, r3, has: D.has, TABLES, CORE, FLOOR_UP, TAU, HALF, cupOf, vesselOf, vesselName, dishOf, DRINK, DISH, FRUIT, taverna: tavern, casa: house, luzDe });
   D.builder('taverna', tavern);
   D.builder('casa', house);
@@ -1088,6 +1092,9 @@
       case 'brasa': return [t.lit ? [255, 112, 34] : [62, 56, 52], 0];
       case 'cera': return [[234, 220, 182], 0];
       case 'panela': { const q = metal(t.pmat || (W.metal || 'barro')); return [mul(q[0], 0.8), q[1]]; }
+      // (the head of a tool that hangs on a trade's rack: the people's metal, else its stone; the hooks of who has none, of wood — D-1550. The wool of a skein and of a shield's face: dyed as deep as its people can)
+      case 'metal': return t.pmat === 'madeira' ? [mul(wood[1], tone), 'madeira2'] : metal(t.pmat || W.metal || 'pedra');
+      case 'tinto': { if (!W.weave) return [[150, 116, 82], 'fur']; const L = tintas(); return [tinto(mul(G.hex2rgb(L[Math.floor(G.hash(t.key.length * 31 + (((look && look.id) | 0) * 13)) * L.length) % L.length]), 1.05), true), trama()]; }
       case 'ferro': return W.metal ? metal(W.metal) : [[138, 112, 74], 'wicker']; // (the hoops of a jug of staves: withies where there is no metal)
       case 'carvao': return [[30, 28, 26], 0];
       case 'teia': return [[196, 196, 190], 0];

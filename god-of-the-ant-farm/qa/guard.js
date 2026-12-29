@@ -4243,6 +4243,12 @@ for (const [d, L] of [[['arte', 'blender'], ['moveis_mao.py', 'moveis_lar.py', '
 { const m = (src['movel3d.js'] || []).map(semC).join('\n'), b = (src['build3d.js'] || []).map(semC).join('\n'); if (m && /palha: 'wicker'/.test(m)) fails.push('a esteira é de junco: a palha dos móveis voltou à figura do cesto de vime (js/movel3d.js; regra 989)');
   if (b && /^\s*'?esteira[\w-]*'?\(F, it\)[^\n]*ISTRAW, 'wicker'/m.test(b)) fails.push('a esteira é de junco: a de reserva voltou à figura do cesto de vime (js/build3d.js; regra 989)'); }
 
+// 990. "o sinal é de quem mora ali" (D-1550): a régua de uma casa mostra o ofício de um crescido que mora nela, e o js/dentro-casa.js só lê — não sorteia, não escreve em ninguém —; a casa pendura-o, e o que muda o sinal muda a assinatura do desenho.
+{ const L = (src['dentro-casa.js'] || []).map(semC), d = (src['dentro3d.js'] || []).map(semC).join('\n'), t = L.join('\n');
+  if (t) { if (!/G\.Vg\.grown\(v\)/.test(t) || !/v\.captive/.test(t) || !/v\.jail/.test(t)) fails.push('o sinal é de quem mora ali: js/dentro-casa.js já não pergunta se a pessoa cresceu e se é livre (regra 990)');
+    L.forEach((l, k) => { if (/\bG\.(R|rr|ri|pick|chance|shuffle|VR)\(|Math\.random|\b(v|b)\.\w+\s*=[^=>]/.test(l)) fails.push(`o sinal é de quem mora ali: js/dentro-casa.js:${k + 1} sorteia ou escreve no mundo (regra 990)`); });
+    if (!/G\.DentroCasa\.pendura\(ctx, KIT\)/.test(d) || !/s \+= G\.DentroCasa\.sig\(b, p\)/.test(d)) fails.push('o sinal é de quem mora ali: a casa já não pendura o sinal, ou a assinatura do desenho já não o conta (js/dentro3d.js; regra 990)'); } }
+
 // === o manual por assunto (562; D-1239) ===
 // 562. "o manual não se perde": as portas e as provas do projeto moram em regras/FUNDACOES.md e regras/PROVAS.md, e cada mão lê só o que o qa/regras.js acha pelo nome do arquivo que vai tocar — um parágrafo
 // que não diz arquivo nem porta nunca seria achado, e um que fala de um arquivo que já não há mente; e a página que todos leem (o CLAUDE.md) continua curta: o que é de um arquivo só vai para os livros
