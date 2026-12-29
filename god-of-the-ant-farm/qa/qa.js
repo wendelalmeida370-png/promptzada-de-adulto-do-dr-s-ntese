@@ -5183,6 +5183,8 @@
 //     esteira para cada um, alguém da casa ficava sem nenhuma (S2: D-1512);
 //   · quem dorme no chão por costume (In.TRAD: chao) não tem cama de pés em casa, por mais rico que seja (S2: L-2900);
 //   · os rolos de dia (In.CASA.rolos) cabem num canto livre do cômodo, fora das peças e das portas (S3);
+//   · numa cama de dois, de qualquer maneira que lá se chegue, nunca se deitam um menor e um crescido que não é do sangue dele, nem um estranho ao lado do
+//     marido ou da mulher de outro — a metade de quem está no mar também não se dá (S2: L-2929b; o juiz é o da partilha, G.Lar.naoAoLado)
 //   · a partilha das camas não dá a ninguém uma esteira ao relento com outra livre debaixo do telhado — salvo ao casal, que fica junto (S3: D-1512)
 // QA.casasPovo(p) → [o que está errado numa planta], para as provas (qa/casas-povo.js) e para as frentes que vêm depois
 (function () {
@@ -5208,6 +5210,8 @@
     const In = G.Interiors; if (!In || !In.CASA || !In.ready) return; const casas = [...s.buildings.values()].filter(b => b.built && b.type !== 'ruin' && b.ip && TIPOS[b.ip.t] && In.ready(b)); if (!casas.length) return;
     for (let k = 0; k < Math.min(8, casas.length); k++) {
       const b = casas[(volta++ * 7907) % casas.length], p = In.plan(b); if (!p || !p.ok) continue; const nm = `${b.type}#${b.id}`; for (const q of QA.casasPovo(p)) add('casa', 2, `${nm}: ${q}`);
+      // (who lies there now, whichever way they came to that bed: never beside one the household's judge refuses — L-2929b)
+      if (G.Lar && G.Lar.naoAoLado) { const leito = new Map(); for (const [id, q] of In.places(b).by) { const v = s.villagers.get(id); if (!v || !v.sleeping || !q.it || !(q.it.places > 1)) continue; const l = leito.get(q.it.id) || []; for (const o of l) if (G.Lar.naoAoLado(v, o, b)) add('casa', 2, `${nm}: ${v.name} (${v.age | 0}) dorme na mesma cama que ${o.name} (${o.age | 0}), que não é do seu sangue (L-2929b)`); l.push(v); leito.set(q.it.id, l); } }
       const R = new Set(In.CASA.relento(p).map(i => i.id)); if (!R.size) continue;
       // (a mat under the roof that is nobody's and has nobody on it, and one of the house given a mat in the open — but a couple, who have two that touch. Where two families live, a
       // whole piece: half of a stranger's nobody is given, D-1501)
