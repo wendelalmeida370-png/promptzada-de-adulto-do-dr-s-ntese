@@ -1,10 +1,12 @@
 #!/bin/bash
 # serie.sh ESTUDIO MESA SAIDA [PARTE…] — as fotografias da junção, todas, por um comando só: os pacotes da MESA (uma pasta, ou várias com «:»), as partes desta pasta, num estúdio aberto.
 #   PARTE: salao rua (os dois lugares: cada um sozinho e o par, a 0,95, 1,3, 2,4, 3,4 e 12 m, e o par por trás) volta (oito lados de cada lugar) provas (seis lugares em que ninguém afinou nada) hoje (com a gente de hoje ao lado)
-#          rosto contra olhos cabelo pisca sorriso (a matéria, no cinza) retrato (os grandes) filme custo. Sem nenhuma, todas, nesta ordem. O registro de cada pedido fica em SAIDA/<tag>.txt.
+#          cinco (os cinco grandes, inteiros) rosto contra olhos cabelo pisca sorriso (a matéria, no cinza) retrato (os grandes) filme custo. Sem nenhuma, todas, nesta ordem. O registro de cada pedido fica em SAIDA/<tag>.txt.
 E=$1; M=$2; S=$3; shift 3; A=$(cd "$(dirname "$0")" && pwd); PY=${PY:-python3}; mkdir -p "$S"; mau=0
 # (a request waits its turn for a browser on the machine, sometimes half an hour: each part goes whole, in one; with JUNTO=1 all the parts asked for go in one)
-L=; foto() { L="$L${L:+ // }$2 tag=$1"; }; vai() { [ -n "$JUNTO" ] && [ -z "$1" ] && return; [ -z "$L" ] || bash "$A/junta.sh" "$E" "$M" "$S" "$L" || mau=1; L=; }
+# (MENOR=0.6 before the command: every picture six tenths as wide and as high, to look the whole series over)
+menor() { [ -z "$MENOR" ] && { echo "$1"; return; }; awk -v k="$MENOR" '{ for (i = 1; i <= NF; i++) if ($i ~ /^[wh]=[0-9]+$/) $i = substr($i, 1, 2) int(k * substr($i, 3) / 2) * 2; print }' <<< "$1"; }
+L=; foto() { L="$L${L:+ // }$(menor "$2") tag=$1"; }; vai() { [ -n "$JUNTO" ] && [ -z "$1" ] && return; [ -z "$L" ] || bash "$A/junta.sh" "$E" "$M" "$S" "$L" || mau=1; L=; }
 R="w=700 h=900 vida=olha:camera"; tem() { [ -z "$P" ] && return 0; case " $P " in *" $1 "*) return 0;; esac; return 1; }; P="$*"
 # (a studio just opened gives the first grey picture black: one small photograph of the street first wakes it)
 foto acorda "fundo=rua hora=15.5 cams=par@0,3 w=200 h=160 folha=0"
@@ -31,6 +33,9 @@ if tem provas; then T() { local n=$1 d=$2 a=$3 dist=$4; foto prova-$n "$d cams=f
   T sombra "povo=grego tipo=praca fundo=rua hora=8.64" 30 1.3,43.5,-0.05,0.0; T lua "${RUA/hora=14/hora=22}" 30 1.3,43.5,-0.05,0.0; vai; fi
 if tem hoje; then foto hoje34 "$RUA hoje=1 cams=par@35,3.4,18.8,-0.145 w=1680 h=700 $O"; foto hoje12 "$RUA hoje=1 cams=par@35,12,6.8,0.02 w=1400 h=400 $O"
   foto nivel1 "$RUA nivel=1 hoje=1 cams=par@35,4,16,-0.12 w=1400 h=600 $O"; foto nivel2 "$RUA nivel=2 hoje=1 cams=par@35,12,6.8,0.02 w=1400 h=400 $O"; vai; fi
+# (the five that go on the wall: the two at the fire from near and whole, the two in the street beside the people of today, and each one's portrait)
+if [[ " $P " == *" cinco "* ]]; then G="ss=2 w=1000 h=1280"; foto cinco-fogo-perto "$SALAO cams=par@-30,1.3,43.5,-0.05,0.0 $G $O"; foto cinco-fogo-inteiros "$SALAO cams=par@-20,3.4,34.5,-0.75,0.19 $G $O"; foto cinco-rua-hoje "$RUA hoje=1 cams=par@35,3.4,34.5,-0.75,0.19 ss=2 w=1800 h=1200 $O"
+  foto cinco-ela "$SALAO cams=filha@-16,0.95,30,-0.02 $G vida=olha:camera"; foto cinco-ele "$SALAO cams=pai@-36,0.95,30,-0.02 $G vida=olha:camera"; vai; fi
 if tem rosto; then for h in 3 9.5 15.5; do foto rosto-cinza-$h "fundo=cinza hora=$h cams=pai@32,0.95;filha@-32,0.95 $R"; done; vai; fi
 if tem contra; then for q in pai filha; do foto contra-$q "fundo=cinza hora=9.5 gira=180 quem=$q cams=$q@-90,0.95,25,0.03;$q@90,0.95,25,0.03 w=640 h=720 vida=olha:frente"; done; vai; fi
 if tem olhos; then foto olhos "fundo=cinza hora=9.5 cams=pai@12,0.35;filha@-12,0.35 w=900 h=560 vida=olha:camera"; foto olhos-salao "$SALAO cams=pai@-12,0.35;filha@-12,0.35 w=900 h=560 vida=olha:camera"; vai; fi

@@ -1009,25 +1009,29 @@ def pacotes(arq):
 
 def sob(pasta, panos, quem=('pai', 'filha'), conta=print):
     """What the clothes hide of the far skin is taken off it, so that it can never come through them: a triangle goes when from no side at all is any of it seen past the wool. panos: the files of the clothes,
-    as they are worn. Rewrites the levels 1 and 2 of pele-*.js and bracos-*.js in the folder; the near level stays whole (it moves, and a collar opens)."""
+    as they are worn. Rewrites the levels 1 and 2 of pele-*.js and bracos-*.js in the folder, each against the clothes of its own level; the near level stays whole (it moves, and a collar opens)."""
     de = lambda s, t: np.frombuffer(__import__('base64').b64decode(s), t); y = 1 - 2 * (np.arange(300) + .5) / 300; a = 2.399963 * np.arange(300); D = np.ascontiguousarray(np.stack([np.cos(a) * np.sqrt(1 - y * y), y, np.sin(a) * np.sqrt(1 - y * y)], 1), F32)
     def pontos(d): c = np.array(d['caixa'], float); return (de(d['v'], '<u2').reshape(-1, 3) / 65535. * (c[3:] - c[:3]) + c[:3]) * 1000
     for q in quem:
-        V, F, n = [], [], 0
-        for arq in panos:
-            for nome, d in pacotes(arq).items():
-                k = d.get('niveis', [{}])[0]; k = k if 'caixa' in k else dict(d, i=k.get('i')) if 'caixa' in d else {}
-                if not nome.endswith(':' + q) or 'v' not in k or nome.split(':')[0] in ('pele', 'bracos', 'olho'): continue
-                V.append(pontos(k)); F.append(de(k['i'], '<u4').reshape(-1, 3).astype(np.int32) + n); n += len(V[-1]); conta('  %s: %d triângulos de pano' % (nome, len(F[-1])))
-        if not V: conta('  %s: nenhum pano' % q); continue
-        V, F = np.ascontiguousarray(np.concatenate(V), F32), np.ascontiguousarray(np.concatenate(F)); m = (V.min(0) + V.max(0)) / 2; raio = float(np.linalg.norm(V.max(0) - V.min(0)) / 2 + 20)
+        # (each far skin against the wool of its own level: a farther sleeve ends a finger higher than the near one, and the skin the near one hid was a hole at the elbow)
+        def pano(nivel):
+            V, F, n = [], [], 0
+            for arq in panos:
+                for nome, d in pacotes(arq).items():
+                    L = d.get('niveis') or [{}]; k = L[min(nivel, len(L) - 1)]; k = k if 'caixa' in k else dict(d, i=k.get('i')) if 'caixa' in d else {}
+                    if not nome.endswith(':' + q) or 'v' not in k or nome.split(':')[0] in ('pele', 'bracos', 'olho'): continue
+                    V.append(pontos(k)); F.append(de(k['i'], '<u4').reshape(-1, 3).astype(np.int32) + n); n += len(V[-1]); conta('  %s, nível %d: %d triângulos de pano' % (nome, nivel, len(F[-1])))
+            if not V: return None
+            V, F = np.ascontiguousarray(np.concatenate(V), F32), np.ascontiguousarray(np.concatenate(F)); return V, F, np.ascontiguousarray((V.min(0) + V.max(0)) / 2, F32), float(np.linalg.norm(V.max(0) - V.min(0)) / 2 + 20)
+        P = [None, pano(1), pano(2)]
+        if not P[1]: conta('  %s: nenhum pano' % q); continue
         for nome in ('pele', 'bracos'):
             arq = os.path.join(pasta, '%s-%s.js' % (nome, q))
             if not os.path.exists(arq): continue
             chave, d = next(iter(pacotes(arq).items())); X = pontos(d); N = nrm(de(d['n'], '<i2').reshape(-1, 3) / 32767.); antes = [k['n'] for k in d['niveis']]
-            for k in d['niveis'][1:]:
-                T = de(k['i'], '<u4').reshape(-1, 3); w = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3] * 3, [.5, .5, 0], [0, .5, .5], [.5, 0, .5]]); p = np.einsum('gk,tkc->tgc', w, X[T]).reshape(-1, 3); g = nrm(np.einsum('gk,tkc->tgc', w, N[T]).reshape(-1, 3)); O = np.zeros(len(p), F32)
-                cb.lib().ceu(_p(V), _l(len(V)), _p(F), _l(len(F)), _p(np.ascontiguousarray(p, F32)), _p(np.ascontiguousarray(g, F32)), _l(len(p)), _p(D), _l(len(D)), _l(1400), _p(np.ascontiguousarray(m, F32)), _f(raio), _f(1.), _p(O)); fica = O.reshape(-1, 7).max(1) > .004
+            for nivel, k in enumerate(d['niveis'][1:3], 1):
+                V, F, m, raio = P[nivel]; T = de(k['i'], '<u4').reshape(-1, 3); w = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [1 / 3] * 3, [.5, .5, 0], [0, .5, .5], [.5, 0, .5]]); p = np.einsum('gk,tkc->tgc', w, X[T]).reshape(-1, 3); g = nrm(np.einsum('gk,tkc->tgc', w, N[T]).reshape(-1, 3)); O = np.zeros(len(p), F32)
+                cb.lib().ceu(_p(V), _l(len(V)), _p(F), _l(len(F)), _p(np.ascontiguousarray(p, F32)), _p(np.ascontiguousarray(g, F32)), _l(len(p)), _p(D), _l(len(D)), _l(1400), _p(m), _f(raio), _f(1.), _p(O)); fica = O.reshape(-1, 7).max(1) > .004
                 if 'bracos' in k: k['bracos'] = (lambda c: [[3 * int(c[a // 3]), 3 * int(c[(a + b) // 3] - c[a // 3])] for a, b in k['bracos']])(np.r_[0, np.cumsum(fica)])
                 k.update(i=b64(T[fica].astype('<u4')), n=int(3 * fica.sum()) if k['n'] == 3 * len(T) else int(fica.sum()))
             conta('  %s: %s -> %s' % (chave, antes, [k['n'] for k in d['niveis']])); grava(arq, ('window.__GP.pacote(%s, %s);\n' % (json.dumps(chave), json.dumps(d))).encode())

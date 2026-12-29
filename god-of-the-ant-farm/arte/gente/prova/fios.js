@@ -122,7 +122,7 @@ diffuseColor.a = 1.0 - ( 1.0 - rzS ) * ( 1.0 - rzF ); diffuseColor.rgb = mix( fi
     ordem: 40,
     faz(c) {
       const d = c.pac('fios:' + c.quem); if (!d || !c.pac('fios:album')) return null; const X = c.THREE, U = { fiAlbum: { value: doAlbum(c) }, fiRaiz: cor(d.cor.raiz), fiPonta: cor(d.cor.ponta), fiAlvo: cor(d.cor.alvo) }, s = sombra(c, U), S = [], z = raizes(c, d, U); if (z) S.push(z);
-      for (const p of ['cabelo', 'rosto']) { const q = d[p] && d[p][Math.min(c.nivel, d[p].length - 1)]; if (!q) continue; const o = new X.Mesh(geometria(c, q), material(c, U, p === 'rosto')); o.name = 'fios-' + p; if (p === 'rosto') o.renderOrder = 3; o.userData.sombra = s; o.customDepthMaterial = s; if (q.formas) o.updateMorphTargets(); if (!c.nivel && d[p][1]) o.userData.dobro = geometria(c, d[p][1]); S.push(o); }   // (dobro: the light double that throws its shade, pele-malha.js)
+      for (const p of ['cabelo', 'rosto']) { const q = d[p] && d[p][Math.min(c.nivel, d[p].length - 1)]; if (!q) continue; const o = new X.Mesh(geometria(c, q), material(c, U, p === 'rosto')); o.name = 'fios-' + p; if (p === 'rosto') o.renderOrder = 3; o.userData.sombra = s; o.customDepthMaterial = s; if (q.formas) o.updateMorphTargets(); if (!c.nivel && d[p][2]) o.userData.dobro = geometria(c, d[p][2]); S.push(o); }   // (dobro: the light double that throws its shade, pele-malha.js)
       return S;
     },
     cada(c) { c.grupo.traverse(o => { if ((o.name === 'fios-rosto' || o.name === 'fios-raiz') && GP.vidaDaPele) GP.vidaDaPele(o, c.vida); }); },
