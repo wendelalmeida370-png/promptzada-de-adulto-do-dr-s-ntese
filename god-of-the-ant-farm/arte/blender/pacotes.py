@@ -7,6 +7,7 @@
 # the floats of before (v 1), and every model made is decoded again here and set beside the shape's own numbers before it is written:
 # a point never more than a millimetre from where the shape put it, a normal never more than a degree — or nothing is written. The
 # game reads it in js/mesh3d.js (G.Mesh3D: the one reader of G.MESH3D).
+# It is written here in the clear; afterwards run «node qa/mala.js aperta», which packs the long fields (D-1288d).
 import base64, math, os, re
 import numpy as np
 
@@ -125,21 +126,23 @@ MOVEL = {
     # the jars that keep)
     'banquinho': 'comum', 'banco': 'comum', 'cadeira': 'comum', 'mesa': 'comum', 'arca': 'comum', 'lampadario': 'comum', 'chamine': 'comum',
     'balcao': 'comum', 'barril': 'comum', 'pipas': 'comum', 'talha': 'comum', 'jarros': 'comum',
+    # (the fires that go anywhere: the drum of clay, the baker's oven, the few stones of who has only a floor — D-1542)
+    'braseiro': 'comum', 'forno': 'comum', 'fogo-chao': 'comum',
     # (to sleep and to cook at home)
     'cama': 'casa', 'cama-casal': 'casa', 'esteira': 'casa', 'esteira-casal': 'casa', 'lar': 'casa', 'fogao': 'casa',
     # (the houses of ordinary people — the wave B, D-1490; their boxes and places in js/int-moveis.js, by the same names: the fires, where
     # they eat, sit and grind, what they keep things in, the piece of each people — its plain model, till the noble art's comes —, what
-    # hangs on a wall, the ladder, the court. 'fogo-comprido', the house's too now, stays the tavern's until it is made again: with its
-    # new model it comes here, or a northern house would ask for the tavern's whole pack)
+    # hangs on a wall, the ladder, the court. 'fogo-comprido' came here with its model of a house, D-1542: a northern house does not ask for
+    # the tavern's whole pack)
     'fogareiro': 'casa', 'lareira-redonda': 'casa', 'tres-pedras': 'casa', 'forno-cupula': 'casa', 'lareira-baixa': 'casa', 'fogo-canto': 'casa',
-    'mesa-parede': 'casa', 'banco-fundo': 'casa', 'banco-comer': 'casa', 'esteira-comer': 'casa', 'mo-banco': 'casa', 'metate': 'casa', 'tear': 'casa',
+    'mesa-parede': 'casa', 'mesa-parede-e': 'casa', 'banco-fundo': 'casa', 'banco-comer': 'casa', 'esteira-comer': 'casa', 'mo-banco': 'casa', 'metate': 'casa', 'tear': 'casa', 'tear-pano': 'casa', 'fogo-comprido': 'casa',
     'banco-cama': 'casa', 'berco': 'casa', 'tabua-trouxa': 'casa', 'cesto': 'casa', 'cesto-pendurado': 'casa', 'nicho': 'casa', 'prateleira-parede': 'casa',
     'cama-altar': 'casa', 'altar-miniaturas': 'casa', 'plataforma': 'casa', 'poste-entalhado': 'casa', 'tronco': 'casa',
-    'parede-oficio': 'casa', 'quadro-larario': 'casa', 'edicula': 'casa', 'regua-tacas': 'casa', 'nicho-bustos': 'casa', 'parede-maos': 'casa', 'varal': 'casa',
+    'parede-oficio': 'casa', 'mesa-casa': 'casa', 'quadro-larario': 'casa', 'edicula': 'casa', 'regua-tacas': 'casa', 'nicho-bustos': 'casa', 'parede-maos': 'casa', 'varal': 'casa',
     'escada-mao': 'casa', 'parapeito': 'casa', 'poco': 'casa',
     # (the tavern's own)
     'mesa-redonda': 'taverna', 'mesa-taverna': 'taverna', 'balcao-alvenaria': 'taverna', 'prateleira-bar': 'taverna', 'anforeira': 'taverna', 'anfora': 'taverna',
-    'cuba': 'taverna', 'estrado-musico': 'taverna', 'lareira': 'taverna', 'forno-barro': 'taverna', 'fogao-comal': 'taverna', 'fogo-comprido': 'taverna',
+    'cuba': 'taverna', 'estrado-musico': 'taverna', 'lareira': 'taverna', 'forno-barro': 'taverna', 'fogao-comal': 'taverna',
 }
 DECO = {
     # (every inside's: the vessels of the drink and of the oil, the cups, the bowls and the plates of a shelf and of a family's table,

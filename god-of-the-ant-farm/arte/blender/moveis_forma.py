@@ -445,12 +445,12 @@ def fundo_tabuas(M, part, r, y, n=3, t=0.02):
     tampo_redondo(M, part, r, y - t, y, n=n, gap=0.003, seg=18, so_topo=True)
 
 # ------------------------------ the block with an arch ------------------------------
-def bloco_arco(M, part, lo, hi, aw, ah, depth, seg=8, part_fundo=None, ch=0.01):
+def bloco_arco(M, part, lo, hi, aw, ah, depth, seg=8, part_fundo=None, ch=0.01, cx=None):
     """a block of masonry from lo to hi with an arched opening cut into its front (+z) face: aw wide, ah high to the top of
     its round head, depth into the block (the niche under a Roman hearth where the wood was kept); part_fundo paints its
     inside (the dark of it)"""
     if M.lod > 0: seg = max(3, seg // 2)
-    P = M.p(part); x0, y0, z0 = lo; x1, y1, z1 = hi; cx = (x0 + x1) / 2
+    P = M.p(part); x0, y0, z0 = lo; x1, y1, z1 = hi; cx = (x0 + x1) / 2 if cx is None else cx   # (cx: the arch off the middle)
     r = aw / 2; ys = y0 + ah - r   # (the spring of the arch)
     # (the front face: the rectangle less the arch — a fan of strips from the arch's outline to the face's edge)
     arch = [(cx - r, y0)] + [(cx - r * math.cos(math.pi * k / seg), ys + r * math.sin(math.pi * k / seg)) for k in range(seg + 1)] + [(cx + r, y0)]

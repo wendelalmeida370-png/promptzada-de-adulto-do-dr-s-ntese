@@ -64,12 +64,16 @@ const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.0
 {
   const show = f => cp.execFileSync('git', ['show', `${BASE}:god-of-the-ant-farm/js/${f}`], { cwd: ROOT, maxBuffer: 256 * 1048576, encoding: 'utf8' });
   let base = null; try { base = context(); for (const L of LIBS) for (const [f, s] of libFiles(show, L)) vm.runInContext(s, base, { filename: 'base:' + f }); } catch (e) { base = null; ok('p1 a base', false, `${BASE}: ${e.message.split('\n')[0]}`); }
-  const now = context(); vm.runInContext(fs.readFileSync(js('lib/three.min.js'), 'utf8'), now, { filename: 'three.min.js' }); vm.runInContext(fs.readFileSync(js('mesh3d.js'), 'utf8'), now, { filename: 'mesh3d.js' });
+  const now = context(); vm.runInContext(fs.readFileSync(js('lib/three.min.js'), 'utf8'), now, { filename: 'three.min.js' }); for (const f of ['mala.js', 'mesh3d.js']) vm.runInContext(fs.readFileSync(js(f), 'utf8'), now, { filename: f });
   for (const L of LIBS) for (const [f, s] of libFiles(f => fs.readFileSync(js(f), 'utf8'), L)) vm.runInContext(s, now, { filename: f });
   if (base) {
     const B = base.G.MESH3D, N = now.G.MESH3D, M3 = now.G.Mesh3D; const bad = [], lost = []; let n = 0, v2 = 0; const worst = { pos: 0, nor: 0, uv: 0 }; const at = { pos: '', nor: '', uv: '' };
     const META = ['kind', 'civ', 'var', 'w', 'd', 'h', 'lod', 'anc', 'pousa', 'niv'];
+    // (drawn again since, by another hand and in another box — the fires, the jars and the chests of the houses: D-1542 —: there is no
+    // «before» to be equal to; their 16 bits are held against the floats they were drawn in by the workshop: moveis.py --confere)
+    const REFEITAS = /^movel-(fogao|jarros|arca)-/; let feitas = 0;
     for (const name of Object.keys(B).filter(k => /^(movel|deco|comida|bebida)-/.test(k)).sort()) {
+      if (REFEITAS.test(name)) { feitas++; continue; }
       const b = B[name], d = N[name]; if (!d) { lost.push(name); continue; } n++; if (d.v === 2) v2++;
       const fail = w => bad.push(`${name}: ${w}`);
       if (d.n !== b.n || d.t !== b.t) { fail(`${d.n} pontos e ${d.t} triângulos, antes ${b.n} e ${b.t}`); continue; }
@@ -93,7 +97,7 @@ const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.0
       for (const [k, v] of [['pos', dp], ['nor', dn], ['uv', du]]) if (v > worst[k]) { worst[k] = v; at[k] = name; }
     }
     ok(`p1 os 16 bits são os números de antes (${BASE}): os mesmos pontos, triângulos, partes, caixa, cor e dados; cada ponto a menos de 1 mm, cada normal a menos de 1°, cada uv a menos de 1 mm`,
-      n > 300 && !bad.length && !lost.length, `${n} modelos comparados (${v2} na forma de 16 bits); o mais longe: ponto ${(worst.pos * 1000).toFixed(3)} mm (${at.pos}), normal ${worst.nor.toFixed(3)}° (${at.nor}), uv ${(worst.uv * 1000).toFixed(3)} mm (${at.uv})${few(bad)}${lost.length ? '; faltam ' + lost.length + few(lost) : ''}`);
+      n > 300 && !bad.length && !lost.length, `${n} modelos comparados (${v2} na forma de 16 bits; ${feitas} refeitos depois, fora da conta); o mais longe: ponto ${(worst.pos * 1000).toFixed(3)} mm (${at.pos}), normal ${worst.nor.toFixed(3)}° (${at.nor}), uv ${(worst.uv * 1000).toFixed(3)} mm (${at.uv})${few(bad)}${lost.length ? '; faltam ' + lost.length + few(lost) : ''}`);
   }
 }
 

@@ -5020,9 +5020,9 @@
       for (const i of de) if (i.lv === e.lv && queima(i.kind)) { const g = In.fireGap(i.kind) - 0.03; if (g > 0 && cruza(e.r, [i.r[0] - g, i.r[1] - g, i.r[2] + g, i.r[3] + g], 0)) out.push(`a ${e.kind} da noite a menos de ${In.fireGap(i.kind)} m do fogo (${i.kind})`); }
     }
     for (let k = 0; k < N.length; k++) for (let j = k + 1; j < N.length; j++) if (N[k].lv === N[j].lv && cruza(N[k].r, N[j].r, 0.03)) out.push('duas esteiras da noite uma sobre a outra');
-    const Q = p.quadro; if (Q) {
-      const J = p.levels.find(l => l.kind === 'jirau'), leito = J && p.rooms.find(m => m.lv === J.lv); if (leito) for (const i of de) if (i.lv === Q.lv && queima(i.kind) && cruza(i.r, leito.r, 0.05)) out.push(`o fogo (${i.kind}) debaixo do jirau`);
-      if (!p.items.some(i => i.id === Q.heroi)) out.push('um quadro sem a peça do povo');
+    const Q = p.quadro; if (Q) { // (o jirau que está logo por cima do fogo: num sobrado o sótão tem um andar pelo meio — T-2740)
+      const J = p.levels.find(l => l.kind === 'jirau' && l.lv === Q.lv + 1), leito = J && p.rooms.find(m => m.lv === J.lv); if (leito) for (const i of de) if (i.lv === Q.lv && queima(i.kind) && cruza(i.r, leito.r, 0.05)) out.push(`o fogo (${i.kind}) debaixo do jirau`);
+      if (!p.left && !p.items.some(i => i.id === Q.heroi)) out.push('um quadro sem a peça do povo'); // (de uma casa abandonada a família levou-a: T-2741)
       // (o que pende sem parede atrás e sem peça debaixo, mais baixo que uma cabeça: quem passa atravessa-o — L-2904v)
       const encosta = i => p.walls.some(w => w.lv === i.lv && w.kind !== 'guarda-corpo' && (Math.abs(w.a[1] - w.b[1]) < 1e-6) === (i.r[2] - i.r[0] >= i.r[3] - i.r[1]) && cruza([Math.min(w.a[0], w.b[0]) - w.t / 2, Math.min(w.a[1], w.b[1]) - w.t / 2, Math.max(w.a[0], w.b[0]) + w.t / 2, Math.max(w.a[1], w.b[1]) + w.t / 2], i.r, -0.06));
       for (const i of p.items) if (i.lv === Q.lv && i.y > 0.3 && i.y < In.BODY.h && !encosta(i) && !de.some(d => d !== i && d.lv === i.lv && !(d.y > 0.3) && d.r[0] < i.r[0] + 0.1 && d.r[2] > i.r[2] - 0.1 && cruza(d.r, i.r, 0))) out.push(`${i.kind} pendurado a ${i.y} m por cima de onde se anda: quem passa atravessa-o`);
@@ -5037,9 +5037,9 @@
       const b = casas[(volta++ * 7919) % casas.length], p = In.plan(b); if (!p || !p.ok) continue; const nm = `${b.type}#${b.id}`;
       if (p.quadro || p.items.some(i => i.noite)) for (const q of QA.casaPlanta(p)) add('casa', 2, `${nm}: ${q} (D-1491)`);
       if (!p.items.some(i => i.noite)) continue;
-      const L = In.places(b), E = In.esteiras(b); const deita = [...L.by].filter(([id, q]) => q.it && q.it.noite && s.villagers.get(id) && s.villagers.get(id).sleeping);
-      for (const [id, q] of deita) { const e = E.find(o => o.it.id === q.it.id), v = s.villagers.get(id); if (v.home === b.id && E.some(o => o.donos.includes(id)) && !(e && e.donos.includes(id)) && !(v.task && v.task.lugar)) add('casa', 2, `${nm}: ${v.name || id} dorme numa esteira que a partilha das camas não lhe deu (regra 930)`); }
-      { const diz = new Set(E.flatMap(e => e.deitados.map(id => id + '|' + e.it.id))), sao = new Set(deita.map(([id, q]) => id + '|' + q.it.id)); for (const x of sao) if (!diz.has(x)) add('casa', 2, `${nm}: ${x.split('|')[0]} dorme numa esteira que o jogo diz enrolada (L-2904f)`); for (const x of diz) if (!sao.has(x)) add('casa', 2, `${nm}: a esteira de ${x.split('|')[0]} aberta, e ninguém nela (L-2904f)`); }
+      const L = In.places(b), E = In.esteiras(b), cama = e => e.it.de || e.it.id; /* (a northern bench's board says whose bench it opens: L-2929e) */ const deita = [...L.by].filter(([id, q]) => q.it && (q.it.noite || q.it.abre) && s.villagers.get(id) && s.villagers.get(id).sleeping);
+      for (const [id, q] of deita) { const e = E.find(o => cama(o) === q.it.id), v = s.villagers.get(id); if (v.home === b.id && E.some(o => o.donos.includes(id)) && !(e && e.donos.includes(id)) && !(v.task && v.task.lugar)) add('casa', 2, `${nm}: ${v.name || id} dorme numa esteira que a partilha das camas não lhe deu (regra 930)`); }
+      { const diz = new Set(E.flatMap(e => e.deitados.map(id => id + '|' + cama(e)))), sao = new Set(deita.map(([id, q]) => id + '|' + q.it.id)); for (const x of sao) if (!diz.has(x)) add('casa', 2, `${nm}: ${x.split('|')[0]} dorme numa esteira que o jogo diz enrolada (L-2904f)`); for (const x of diz) if (!sao.has(x)) add('casa', 2, `${nm}: a esteira de ${x.split('|')[0]} aberta, e ninguém nela (L-2904f)`); }
       for (const [id, pl] of In.beds(b).by) { const q = L.by.get(id), v = s.villagers.get(id); if (!pl.it.noite || !v || !v.sleeping || !q || q.it) continue; const o = deita.find(([k, d]) => k !== id && d.it.id === pl.it.id && !((s.villagers.get(k).task || {}).lugar)); if (o) add('casa', 2, `${nm}: ${v.name || id} no chão, e outro (${o[0]}) deitado na sua esteira (L-2904g)`); }
       { const C = p.quadro && p.quadro.cobre && p.quadro.cobre.length ? p.items.filter(i => p.quadro.cobre.includes(i.id)) : [], W = C.length && deita.some(([, q]) => C.some(m => m.lv === q.lv && cruza(m.r, q.it.r, 0.01))) && G.Atmos && G.Atmos.within ? G.Atmos.within(b) : null; if (W && W.casa && W.casa.mesa && W.casa.mesa.length) add('casa', 3, `${nm}: alguém dorme sobre a louça da mesa (L-2904k)`); }
       for (const [id, q] of L.by) { if (q.it && q.it.noite) continue; const v = s.villagers.get(id); if (!v || (In.passage && In.passage(v))) continue;
@@ -5141,6 +5141,91 @@
     }
   };
   QA.more.push(regra); QA.dezoito = regra;
+})();
+  // ---- qa/assina-inv.js ----
+// assina-inv: as regras do verificador para o que uma família assina na sua casa (js/casa-assina.js; os interiores 3, a onda B, a frente
+// B5: D-1544, D-1545) — carregado depois do qa/qa.js (QA.more); o qa/junta-inv.js o junta. Só lê, umas poucas casas por volta, e só onde o
+// desenho está (a página, ou o qa/visual/tres-node.js):
+//   · as mãos da parede branca cabem na faixa dela, nenhuma por cima de outra, vinte e duas no máximo, cada uma de quem cresceu ou mora ali (S3);
+//   · os riscos da porta: seis colunas no máximo, cada uma de quem a casa marcou, até os catorze anos, cada traço acima do de antes (S3);
+//   · um busto é de um morto da família que mora ali, uma miniatura de quem nasceu na casa, uma taça de quem mora nela e está vivo (S3);
+//   · nada disso é sorteado: a mesma pergunta, a mesma resposta (S3).
+(function () {
+  if (!window.QA || !QA.more) return;
+  const POR = 5; let volta = 0; const j = o => JSON.stringify(o);
+  QA.more.push(function (add, s) {
+    const As = G.CasaAssina, L = G.Lar, Sa = G.Sala3D; if (!As || !L || !L.riscos || !Sa || !Sa.MORADAS) return;
+    const T = []; for (const b of s.buildings.values()) if (b.built && b.riscos && Sa.MORADAS.has(b.type)) T.push(b); if (!T.length) return;
+    for (let q = 0; q < Math.min(POR, T.length); q++) {
+      const b = T[(volta++) % T.length], nm = `a assinatura da casa #${b.id}`, R = L.riscos(b), F = L.familias(b), mora = new Set(); for (const f of F) for (const id of f.gente) mora.add(id);
+      const H = As.maos(b), W = As.FAIXA; if (H.length > 22) add('assina', 3, `${nm}: ${H.length} mãos`);
+      H.forEach((o, i) => {
+        if (!(o.x > o.t * 0.5 && o.x < W.w - o.t * 0.5 && o.y > o.t * 0.5 && o.y < W.h - o.t * 0.5) || !(o.k > 0 && o.k <= 1)) add('assina', 3, `${nm}: a mão de ${o.id} sai da faixa da parede`);
+        if (!R[o.id] && !mora.has(o.id)) add('assina', 3, `${nm}: a mão de ${o.id}, que nem cresceu nem mora ali`);
+        for (let k = 0; k < i; k++) if (Math.hypot(o.x - H[k].x, o.y - H[k].y) < (o.t + H[k].t) * 0.42) add('assina', 3, `${nm}: a mão de ${o.id} por cima da de ${H[k].id}`);
+      });
+      const C = As.colunas(b); if (C.length > As.COLUNAS) add('assina', 3, `${nm}: ${C.length} colunas de riscos`);
+      for (const c of C) if (!R[c.id] || c.ate > As.ATE || c.alturas.length > As.ATE || c.alturas.some((y, i) => i && !(y > c.alturas[i - 1]))) add('assina', 3, `${nm}: os riscos de ${c.id} fora de forma (${c.alturas.length} traços, até os ${c.ate})`);
+      const M = As.mortos(b), daCasa = id => { for (const m of mora) { const v = s.villagers.get(m); if (v && (v.father === id || v.mother === id || v.widow === id || (v.kids || []).includes(id))) return true; } return false; };
+      for (const id of M) if (!s.dead.has(id) || !daCasa(id)) add('assina', 3, `${nm}: o busto de ${id}, que não é um morto da família`);
+      const N = As.nascidos(b); if (N.length > 7) add('assina', 3, `${nm}: ${N.length} miniaturas`); for (const c of N) if (!R[c.id] || R[c.id][0] > R[c.id][2]) add('assina', 3, `${nm}: a miniatura de ${c.id}, que não nasceu ali`);
+      const X = As.tacas(b); if (X.length > 8) add('assina', 3, `${nm}: ${X.length} taças`); for (const t of X) if (!mora.has(t.id) || !s.villagers.has(t.id)) add('assina', 3, `${nm}: a taça de ${t.id}, que não mora ali`);
+      if (j([H, C, M, N, X]) !== j([As.maos(b), As.colunas(b), As.mortos(b), As.nascidos(b), As.tacas(b)])) add('assina', 3, `${nm}: a mesma pergunta, outra resposta`);
+    }
+  });
+})();
+  // ---- qa/casas-povo-inv.js ----
+// casas-povo-inv: as regras do verificador para as plantas das cabanas, casas, sobrados e barracos (os interiores 3, a onda B; a frente B2: D-1510 a
+// D-1514) — carregado depois do qa/qa.js (QA.more), como o casa-inv.js; o qa/junta-inv.js o junta. Lê só as plantas já feitas (nunca faz uma):
+//   · a casa que a conta da porta compõe tem a peça do povo dela, a soleira e um esconderijo só; cada papel do contrato (§6) uma vez — quem
+//     cozinha e quem dá à luz podem ter mais um lugar, o da peça que os serve —, no chão do cômodo que diz (S2);
+//   · no telhado aberto as esteiras são de uma pessoa: as de casal, que se dão primeiro, estão debaixo de telha — uma larga lá em cima só onde, com uma
+//     esteira para cada um, alguém da casa ficava sem nenhuma (S2: D-1512);
+//   · quem dorme no chão por costume (In.TRAD: chao) não tem cama de pés em casa, por mais rico que seja (S2: L-2900);
+//   · os rolos de dia (In.CASA.rolos) cabem num canto livre do cômodo, fora das peças e das portas (S3);
+//   · o quadro do cômodo apertado (o fogo de canto) só num cômodo de menos de 2,80 m de largo: numa sala inteira, o quadro do povo — salvo a casa que já está de pé e em que, com ele, alguém dormia de pé (quadro.aperto) (S2: L-2929c);
+//   · nenhuma esteira nem banco aberto da noite a menos de 0,20 m de um fogo, em qualquer casa que os tenha (S2: L-2929g); e um banco do norte onde se dorme de través tem a sua
+//     tábua diante dele, do comprimento dele, e só esse (S2: L-2929e);
+//   · numa cama de dois, de qualquer maneira que lá se chegue, nunca se deitam um menor e um crescido que não é do sangue dele, nem um estranho ao lado do
+//     marido ou da mulher de outro — a metade de quem está no mar também não se dá (S2: L-2929b; o juiz é o da partilha, G.Lar.naoAoLado)
+//   · a partilha das camas não dá a ninguém uma esteira ao relento com outra livre debaixo do telhado — salvo ao casal, que fica junto (S3: D-1512)
+// QA.casasPovo(p) → [o que está errado numa planta], para as provas (qa/casas-povo.js) e para as frentes que vêm depois
+(function () {
+  if (!window.QA || !QA.more) return;
+  const TIPOS = { hut: 1, house: 1, sobrado: 1, barraco: 1 }, DOIS = { cozinha: 4, parto: 2, mestre: 1, aprendiz: 1 };
+  const cruza = (a, c, e) => Math.min(a[2], c[2]) - Math.max(a[0], c[0]) > e && Math.min(a[3], c[3]) - Math.max(a[1], c[1]) > e;
+  // (a house of the four types, laid by whichever way; the rich one round its court is the palace's hand: only its beds are asked)
+  QA.casasPovo = function (p) {
+    const out = [], In = G.Interiors, C = In && In.CASA; if (!p || !p.ok || !p.items || !C || !TIPOS[p.type]) return out;
+    const sala = id => p.rooms.find(m => m.id === id), tr = In.TRAD[p.style] || {};
+    if (tr.chao) for (const it of p.items) if (/^cama(-casal)?$/.test(it.kind)) out.push(`uma ${it.kind} numa casa de quem dorme no chão (L-2900)`);
+    for (const it of C.relento(p)) if (it.places > 1 && p.cap.places - it.places >= ((G.BDEF[p.type] || {}).housing || 0) - 1) out.push(`uma ${it.kind} de ${it.places} com só o céu por cima, e uma de um bastava (D-1512)`);
+    if (/^domus/.test(p.fam) || p.ruin) return out;
+    const n = {}; for (const M of p.marks || []) if (M.papel && C.PAPEL[M.papel]) { n[M.papel] = (n[M.papel] || 0) + 1; if (M.faz !== C.PAPEL[M.papel]) out.push(`o lugar «${M.papel}» diz «${M.faz}»`); const m = sala(M.room); for (const q of M.pts) if (!m || m.lv !== M.lv || q.x < m.r[0] || q.x > m.r[2] || q.z < m.r[1] || q.z > m.r[3]) out.push(`o lugar «${M.papel}» fora do cômodo que ele diz`); }
+    for (const k in n) if (n[k] > (DOIS[k] || 1)) out.push(`${n[k]} lugares de «${k}» numa casa`);
+    { const d = (a, c) => Math.hypot(Math.max(0, a[0] - c[2], c[0] - a[2]), Math.max(0, a[1] - c[3], c[1] - a[3])); for (const e of p.items) if (e.noite) for (const f of p.items) if (f.fire && f.lv === e.lv && d(e.r, f.r) < 0.195) out.push(`a ${e.kind} da noite a ${d(e.r, f.r).toFixed(2)} m do fogo (L-2929g)`); }
+    for (const b of p.items) if (b.kind === 'banco-cama' && p.quadro) { const T = p.items.filter(i => i.de === b.id), per = b.places ? Math.max(b.w, b.d) / b.places : 9; if (b.abre ? T.length !== 1 || Math.abs(T[0].d - b.abre) > 0.011 || Math.abs(T[0].w - b.w) > 0.011 : T.length || per < 1.7) out.push(`um banco de ${Math.max(b.w, b.d).toFixed(2)} m com ${b.places} a dormir e ${T.length} tábua(s) (L-2929e)`); }
+    // (left behind, its people's piece may have gone with them: b.ip.ab)
+    if (p.quadro && !p.left && p.type !== 'barraco') { const m = sala(p.quadro.room), h = p.items.find(i => i.id === p.quadro.heroi), L = m ? (/[EW]/.test(p.side) ? m.r[3] - m.r[1] : m.r[2] - m.r[0]) : 0; if (h && h.kind === 'fogo-canto' && !p.quadro.aperto && L >= C.INTEIRA + 0.005) out.push(`o quadro do cômodo apertado numa sala de ${L.toFixed(2)} m (L-2929c)`); }
+    if (p.quadro && !p.left) { if (!p.items.some(i => i.id === p.quadro.heroi)) out.push('um quadro sem a peça do povo'); if (!n.soleira) out.push('uma casa sem a soleira de quem chega'); if (!n.esconderijo) out.push('uma casa sem o seu esconderijo'); }
+    for (const q of C.rolos(p)) { const m = sala(q.room); if (!m || q.r[0] < m.r[0] - 0.01 || q.r[1] < m.r[1] - 0.01 || q.r[2] > m.r[2] + 0.01 || q.r[3] > m.r[3] + 0.01) out.push('o rolo das esteiras fora do cômodo'); else for (const it of p.items) if (it.lv === q.lv && !it.noite && !it.mole && !it.piso && !it.niche && (it.y || 0) < 0.3 && cruza(it.r, q.r, 0.02)) out.push(`o rolo das esteiras sobre ${it.kind}`); }
+    return out;
+  };
+  let volta = 0;
+  const regra = function (add, s) {
+    const In = G.Interiors; if (!In || !In.CASA || !In.ready) return; const casas = [...s.buildings.values()].filter(b => b.built && b.type !== 'ruin' && b.ip && TIPOS[b.ip.t] && In.ready(b)); if (!casas.length) return;
+    for (let k = 0; k < Math.min(8, casas.length); k++) {
+      const b = casas[(volta++ * 7907) % casas.length], p = In.plan(b); if (!p || !p.ok) continue; const nm = `${b.type}#${b.id}`; for (const q of QA.casasPovo(p)) add('casa', 2, `${nm}: ${q}`);
+      // (who lies there now, whichever way they came to that bed: never beside one the household's judge refuses — L-2929b)
+      if (G.Lar && G.Lar.naoAoLado) { const leito = new Map(); for (const [id, q] of In.places(b).by) { const v = s.villagers.get(id); if (!v || !v.sleeping || !q.it || !(q.it.places > 1)) continue; const l = leito.get(q.it.id) || []; for (const o of l) if (G.Lar.naoAoLado(v, o, b)) add('casa', 2, `${nm}: ${v.name} (${v.age | 0}) dorme na mesma cama que ${o.name} (${o.age | 0}), que não é do seu sangue (L-2929b)`); l.push(v); leito.set(q.it.id, l); } }
+      const R = new Set(In.CASA.relento(p).map(i => i.id)); if (!R.size) continue;
+      // (a mat under the roof that is nobody's and has nobody on it, and one of the house given a mat in the open — but a couple, who have two that touch. Where two families live, a
+      // whole piece: half of a stranger's nobody is given, D-1501)
+      const duas = !!(G.Lar && G.Lar.familias) && G.Lar.familias(b).length > 1, P = In.beds(b), tem = new Set([...In.places(b).by.values()].filter(q => q.it).map(q => q.it.id)), dono = [...P.by.values()], livre = P.places.filter(q => !R.has(q.it.id) && !q.crib && !tem.has(q.it.id) && !dono.some(o => o.it.id === q.it.id && (duas || o.q === q.q))); if (!livre.length) continue;
+      for (const [id, q] of P.by) { const v = s.villagers.get(id), par = v && v.partner && P.by.get(v.partner); if (R.has(q.it.id) && !(par && R.has(par.it.id))) add('casa', 3, `${nm}: ${(v && v.name) || id} tem a esteira do telhado aberto, e há ${livre.length} livres debaixo de telha (D-1512)`); }
+    }
+  };
+  QA.more.push(regra); QA.casas = regra;
 })();
   // ==== fim das invariantes dos sistemas novos ====
   // (the executions a load keeps: one in its aftermath, or with nobody left to execute, is over — the load of justice.js drops it,

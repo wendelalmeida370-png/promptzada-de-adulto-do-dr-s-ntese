@@ -28,7 +28,12 @@
 //     (lv + 1), topo what is asked of its top (In.HOME.ladderAt),
 //     jir where the loft begins (In.jirauDe(depth)): the same jir
 //     and subida P.janelas was asked with; lugares, casais: how many
-//     sleep in this very room by night, where it is the only one.
+//     sleep in this very room by night, where it is the only one;
+//     receita(q, 0, sobe) a list of pieces of the recipe's own in
+//     place of the people's, in the same words (RECEITA below) — the
+//     tight hut's, the shack's: int-casas.js —, sobe the way up as
+//     the people's lists have it; parede the wall over its piece, as
+//     PAREDE has them, or 0: none.
 //     The first piece is the people's own, in the door's line; then
 //     the way up, then the others by the walls, each at the first
 //     place that takes it — its floor, its places of use, the ways
@@ -159,67 +164,72 @@
     const [x, y, w, d] = ja[0].c, fora = a < 0 ? x - 0.15 - PAR : x + w + PAR, dentro = a < 0 ? x : x + w - 0.15;
     return (q.sub === 'jirau' ? [[dentro, q.jir + PAR], [fora, q.jir], [fora, q.jir - 0.1]] : [[dentro, y + d + PAR], [fora, y + d - 0.15], [fora, y + d / 2 - 0.08], [fora, y]]).map(([u, v]) => [r3(u), r3(v), 0.15, 0.15, 'S']);
   };
+  // (which side of the room a piece asks for first, near or far, by the house's own number — o.varia, a bit a piece —: with one order for all, 114 Greek houses of a city had the same six things at the same places, and
+  // two on the Nile's street were one house twice: L-2929k. Only the order: what goes where is still what the eye, the body and the beds take)
+  const troca = (q, bit, s) => ((q.varia >> bit) & 1 ? s.replace(/[DE]/g, k => (k === 'D' ? 'E' : 'D')) : s), vira2 = (q, bit, L) => ((q.varia >> bit) & 1 ? L.slice().reverse() : L);
   // (what stands in a house of each people, in the order it is laid: { k: the piece, c: where — [x, y, w, d, face, more], or how
   // to know it from what is laid already, ja —, op: it may be left out, x: what is said of the piece, nome: what the picture calls
   // it (plan.quadro.postos). The hero first, where the door has nothing before it: the first cities' fire stands by the wall)
   const sobe = q => ({ subida: 1, c: (SOBE[q.sub] || (() => []))(q) });
   const RECEITA = {
     romano: (q, nivel) => [
-      q.sub === 'jirau' ? { nome: 'heroi', fogo: 1, k: 'fogareiro', c: ['D', 'E'].flatMap(s => seq(q.jir - 0.6, 0, -0.1).map(y => (s === 'D' ? [r3(Math.min(q.W - 0.6, q.u + 2.3)), y, 0.6, 0.6, 'W'] : [0, y, 0.6, 0.6, 'E']))) } // (by the wall; in a room past 3.6 m off it, no farther than the eye at the door still holds)
+      q.sub === 'jirau' ? { nome: 'heroi', fogo: 1, k: 'fogareiro', c: ['D', 'd', 'E'].flatMap(s => seq(q.jir - 0.6, 0, -0.1).map(y => (s === 'E' ? [0, y, 0.6, 0.6, 'E'] : [r3(Math.min(q.W - 0.6, q.u + 2.3) - (s === 'd' ? 0.3 : 0)), y, 0.6, 0.6, 'W']))) } // (by the wall; in a room past 3.6 m off it, no farther than the eye at the door still holds; and a foot off it where a cellar's hatch pushes it so near the street that the eye loses it: L-2929d)
         : { nome: 'heroi', fogo: 1, k: 'fogao', x: { h: 0.81 }, c: desliza(q.u, 0.6, q.W - 0.6).map(x => [x - 0.6, q.D - 0.6, 1.2, 0.6, 'S']) },
       sobe(q),
-      nivel === 0 ? { nome: 'mesa', k: 'mesa-parede', c: ja => paredes(q, ja, 1.1, 0.85, 'DEF').flatMap(c => [c.concat([{ hand: 1 }]), c.concat([{ hand: -1 }])]) } : { nome: 'mesa', k: 'banco-comer', c: ja => paredes(q, ja, 1.1, 0.36, 'DERF') },
-      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'EDRF').concat(menor(q, ja, 0.7, 0.5, 'EDRF')) },
-      { nome: 'arca', k: 'arca', c: ja => paredes(q, ja, 0.9, 0.5, 'REDF', 1).concat(menor(q, ja, 0.68, 0.45, 'REDF', 1)) },
+      ...(mesa => (q.sub === 'lanco' ? [{ nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'DEF').concat(menor(q, ja, 0.7, 0.5, 'DEF'), paredes(q, ja, 0.9, 0.5, 'R')) }, mesa] // (the jars in the back corner and the table before them: the other way round they hid it, half of it seen in the middle house: L-2929h)
+        : [mesa, { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 0, 'EDRF')).concat(menor(q, ja, 0.7, 0.5, troca(q, 0, 'EDRF'))) }]))(nivel === 0 ? { nome: 'mesa', k: 'mesa-parede', c: ja => paredes(q, ja, 1.1, 0.85, q.sub === 'lanco' ? 'DEF' : troca(q, 0, 'DEF')).flatMap(c => [c.concat([{ hand: 1 }]), c.concat([{ hand: -1 }])]) } : { nome: 'mesa', k: 'banco-comer', c: ja => paredes(q, ja, 1.1, 0.36, 'DERF') }),
+      { nome: 'arca', k: 'arca', c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 1, 'REDF'), 1).concat(menor(q, ja, 0.68, 0.45, troca(q, 1, 'REDF'), 1)) },
     ],
     grego: q => [
       q.sub === 'jirau' ? { nome: 'heroi', fogo: 1, k: 'lareira-redonda', c: desliza(q.u, 0.35, q.W - 0.35).map(x => [x - 0.35, q.jir - 0.55, 0.7, 0.55, 'S']) }
         : { nome: 'heroi', fogo: 1, k: 'lareira-redonda', c: [1.35, 1.25, 1.15, 1.45, 1.0].flatMap(y => desliza(q.u, 0.35, q.W - 0.35).map(x => [x - 0.35, y, 0.7, 0.7, 'S'])) },
       { nome: 'banco', k: 'banco-fundo', c: ja => desliza(q.u, 0.65, q.W - 0.65, 0.6).map(x => [x - 0.65, q.D - 0.5, 1.3, 0.5, 'S']).concat(paredes(q, ja, 1.3, 0.5, 'EDF')) },
       sobe(q),
-      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'EDFR').concat(menor(q, ja, 0.7, 0.5, 'EDFR')) },
-      { nome: 'arca', k: 'arca', c: ja => paredes(q, ja, 0.9, 0.5, 'REDF', 1).concat(menor(q, ja, 0.68, 0.45, 'REDF', 1)) },
+      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 0, 'EDFR')).concat(menor(q, ja, 0.7, 0.5, troca(q, 0, 'EDFR'))) },
+      { nome: 'arca', k: 'arca', c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 1, 'REDF'), 1).concat(menor(q, ja, 0.68, 0.45, troca(q, 1, 'REDF'), 1)) },
     ],
     egipcio: (q, nivel) => [
       { nome: 'heroi', k: 'cama-altar', c: desliza(q.u, 0.85, q.W - 0.85, 0.5).map(x => [faixa(x - 0.85, 1.7, q.W), q.D - 0.85, 1.7, 0.85, 'S']) },
       sobe(q),
-      { nome: 'fogo', fogo: 1, k: 'fogareiro', c: ja => paredes(q, ja, 0.6, 0.6, 'EDR', 1) },
-      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'DER').concat(menor(q, ja, 0.7, 0.5, 'DER')) },
-      { nome: 'mo', op: 1, k: 'mo-banco', c: ja => paredes(q, ja, 0.9, 0.5, 'DER', 1) },
+      { nome: 'fogo', fogo: 1, k: 'fogareiro', c: ja => paredes(q, ja, 0.6, 0.6, troca(q, 0, 'EDR'), 1) },
+      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 1, 'DER')).concat(menor(q, ja, 0.7, 0.5, troca(q, 1, 'DER'))) },
+      { nome: 'mo', op: 1, k: 'mo-banco', c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 1, 'DER'), 1) },
       { nome: 'tronco', op: 1, k: 'tronco', x: { h: q.pe }, c: ([{ c: h }]) => [[h[0] + h[2] - 0.18, h[1] - 0.2, 0.18, 0.18, 'S'], [h[0] + h[2] + PAR, h[1] - 0.1, 0.18, 0.18, 'S'], [h[0], h[1] - 0.2, 0.18, 0.18, 'S']] },
-      { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.05, 0.85].flatMap(y => seq(cl(q.u - 0.45, 0, q.W - 0.9), q.W - 0.9, 0.1).map(x => (nivel ? [x, y, 0.75, 0.75, 'S'] : [x, y, 0.9, 0.9, 'S']))) },
+      { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.05, 0.85].flatMap(y => vira2(q, 2, seq(cl(q.u - 0.45, 0, q.W - 0.9), q.W - 0.9, 0.1)).map(x => (nivel ? [x, y, 0.75, 0.75, 'S'] : [x, y, 0.9, 0.9, 'S']))) },
     ],
     asteca: q => [
       { nome: 'heroi', fogo: 1, k: 'tres-pedras', c: (q.sub === 'jirau' ? [q.jir - 0.55] : [1.0, 1.1, 1.2, 0.95]).flatMap(y => desliza(q.u, 0.35, q.W - 0.35).map(x => [x - 0.35, y, 0.7, q.sub === 'jirau' ? 0.55 : 0.7, 'S'])) },
       { nome: 'altar', k: 'altar-miniaturas', c: desliza(q.u, 0.55, q.W - 0.55).map(x => [x - 0.55, q.D - 0.45, 1.1, 0.45, 'S']) },
       sobe(q),
-      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'DEFR').concat(menor(q, ja, 0.7, 0.5, 'DEFR')) },
-      { nome: 'mo', k: 'metate', c: ja => paredes(q, ja, 0.6, 0.4, 'DER', 1) },
-      { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.2, 1.4].flatMap(y => seq(0, q.W - 0.75, 0.1).map(x => [x, y, 0.75, 0.9, 'S'])).concat([0.95, 1.05, 1.2].flatMap(y => seq(0, q.W - 0.75, 0.1).map(x => [x, y, 0.75, 0.75, 'S']))) },
+      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 0, 'DEFR')).concat(menor(q, ja, 0.7, 0.5, troca(q, 0, 'DEFR'))) },
+      { nome: 'mo', k: 'metate', c: ja => paredes(q, ja, 0.6, 0.4, troca(q, 1, 'DER'), 1) },
+      { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.2, 1.4].flatMap(y => vira2(q, 2, seq(0, q.W - 0.75, 0.1)).map(x => [x, y, 0.75, 0.9, 'S'])).concat([0.95, 1.05, 1.2].flatMap(y => vira2(q, 2, seq(0, q.W - 0.75, 0.1)).map(x => [x, y, 0.75, 0.75, 'S']))) },
     ],
     nordico: q => (q.sub === 'jirau' ? [
-      { nome: 'heroi', fogo: 1, k: 'fogo-comprido', c: [[1.0, 0.55], [0.8, 0.55], [1.0, 0.5], [0.8, 0.48]].flatMap(([w, d]) => desliza(q.u + 0.15, w / 2, Math.min(q.W - w / 2, q.u + 0.35)).map(x => [x - w / 2, q.jir - d, w, d, 'S'])) }, // (long and near: a little to the far side of the door's line, or who stands in the doorway hid its near end from the eye — L-2904c)
+      { nome: 'heroi', fogo: 1, k: 'fogo-comprido', c: [Math.min(q.jir, q.D - 1.69), q.jir].flatMap(y => [[1.0, 0.55], [0.8, 0.55], [1.0, 0.5], [0.8, 0.48]].flatMap(([w, d]) => desliza(q.u + 0.15, w / 2, Math.min(q.W - w / 2, q.u + 0.35)).map(x => [x - w / 2, y - d, w, d, 'S']))) }, // (long and near: a little to the far side of the door's line, or who stands in the doorway hid its near end from the eye — L-2904c; and off the feet of who sleeps on the benches opened by night: 1.69 m from the far wall — L-2929e)
       sobe(q),
-      { nome: 'banco', k: 'banco-cama', c: [[q.W - 0.85, q.D - 1.45, 0.85, 1.45, 'W'], [q.W - 0.85, q.D - 1.4, 0.85, 1.4, 'W'], [0, q.D - 1.45, 0.85, 1.45, 'E']] },
-      { nome: 'banco2', op: 1, k: 'banco-cama', c: [1.45, 1.4].flatMap(l => [[0, q.D - l, 0.85, l, 'E'], [q.W - 0.85, q.D - l, 0.85, l, 'W']]) },
+      // (1.40 m, two bodies side by side when the board of the night opens it, and a hand's breadth and more off the fire: L-2929e)
+      { nome: 'banco', k: 'banco-cama', c: [[q.W - 0.85, q.D - 1.4, 0.85, 1.4, 'W'], [0, q.D - 1.4, 0.85, 1.4, 'E']] },
+      { nome: 'banco2', op: 1, k: 'banco-cama', c: [[0, q.D - 1.4, 0.85, 1.4, 'E'], [q.W - 0.85, q.D - 1.4, 0.85, 1.4, 'W']] },
       { nome: 'riscos', k: 'poste-entalhado', x: { h: q.viga }, c: ja => poste(q, ja, -1) },
       { nome: 'ganchos', k: 'poste-entalhado', x: { h: q.viga }, c: ja => poste(q, ja, 1) },
-      { nome: 'arca', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'FRDE', 1) },
+      // (between two benches the back wall is their floor by night — both open, the whole back of the room is the bed —, and there the jars go by the street: L-2929e)
+      { nome: 'arca', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 1, ja.some(p => p.nome === 'banco2') ? 'RDE' : 'FRDE'), 1) },
     ] : [
       { nome: 'heroi', fogo: 1, k: 'fogo-comprido', c: [1.05, 0.95, 1.2, 1.3].flatMap(y => desliza(q.u, 0.35, q.W - 0.35).map(x => [x - 0.35, y, 0.7, 1.0, 'S'])) },
       sobe(q),
-      { nome: 'banco', k: 'banco-cama', c: [0, 0.3, 0.6].map(y => [q.W - 0.85, q.D - 2.1 - y, 0.85, 2.1, 'W']).concat([0, 0.3, 0.6, 0.9, q.W - 2.1].map(x => [q.W - 2.1 - x, q.D - 0.85, 2.1, 0.85, 'S']), [[0, q.D - 2.1, 0.85, 2.1, 'E']]) },
+      { nome: 'banco', k: 'banco-cama', c: vira2(q, 0, [[0, 0.3, 0.6].map(y => [q.W - 0.85, q.D - 2.1 - y, 0.85, 2.1, 'W']), [0, 0.3, 0.6, 0.9, q.W - 2.1].map(x => [q.W - 2.1 - x, q.D - 0.85, 2.1, 0.85, 'S'])]).flat().concat([[0, q.D - 2.1, 0.85, 2.1, 'E']]) },
       { nome: 'riscos', k: 'poste-entalhado', x: { h: q.pe }, c: ja => poste(q, ja, -1) },
       { nome: 'ganchos', k: 'poste-entalhado', x: { h: q.pe }, c: ja => poste(q, ja, 1) },
-      { nome: 'arca', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'FRED', 1) },
+      { nome: 'arca', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 1, 'FRED'), 1) },
     ]),
     classico: q => [
       q.sub === 'jirau' ? { nome: 'fogo', fogo: 1, k: 'lareira-baixa', c: desliza(q.u, 0.32, q.W - 0.32).map(x => [x - 0.35, q.jir - 0.55, 0.7, 0.55, 'S']) }
-        : { nome: 'fogo', fogo: 1, k: 'forno-cupula', c: ['D', 'E'].flatMap(s => [1.0, 0.95, 1.2, q.D - 1.9].map(y => (s === 'D' ? [q.W - 0.9, y, 0.9, 0.9, 'W'] : [0, y, 0.9, 0.9, 'E']))) },
+        : { nome: 'fogo', fogo: 1, k: 'forno-cupula', c: vira2(q, 1, ['D', 'E']).flatMap(s => [1.0, 0.95, 1.2, q.D - 1.9].map(y => (s === 'D' ? [q.W - 0.9, y, 0.9, 0.9, 'W'] : [0, y, 0.9, 0.9, 'E']))) },
       { nome: 'heroi', k: 'plataforma', c: [1.9, 1.7].flatMap(w => desliza(q.u + 0.3, w / 2, q.W - w / 2, 0.6).map(x => [x - w / 2, q.D - 0.95, w, 0.95, 'S'])) },
       sobe(q),
-      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, 'EDFR').concat(menor(q, ja, 0.7, 0.5, 'EDFR')) },
-      { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.1, 1.3].flatMap(y => seq(cl(q.u - 0.45, 0, q.W - 0.9), q.W - 0.9, 0.15).map(x => [x, y, 0.9, 0.9, 'S'])).concat(seq(0, q.W - 0.75, 0.15).map(x => [x, 0.95, 0.75, 0.75, 'S'])) },
+      { nome: 'jarros', k: 'jarros', x: { h: 0.85 }, c: ja => paredes(q, ja, 0.9, 0.5, troca(q, 0, 'EDFR')).concat(menor(q, ja, 0.7, 0.5, troca(q, 0, 'EDFR'))) },
+      { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.1, 1.3].flatMap(y => vira2(q, 2, seq(cl(q.u - 0.45, 0, q.W - 0.9), q.W - 0.9, 0.15)).map(x => [x, y, 0.9, 0.9, 'S'])).concat(vira2(q, 2, seq(0, q.W - 0.75, 0.15)).map(x => [x, 0.95, 0.75, 0.75, 'S'])) },
     ],
   };
   In.QUADRO = Object.keys(RECEITA); // (the peoples it knows)
@@ -261,22 +271,55 @@
 
   // (the orders the mats fill a floor in: the side of a mat — 0 its left, 1 its back, 2 its right, 3 its front, 4 how wide it lies —, and
   // whether the least or the most comes first)
+  // (how far a mat lies from any fire: by the engine's own measure — five centimetres from a closed stove — a head lay at the mouth of the Roman's in 11 houses of 20: L-2929g. Nearer, never less than the second,
+  // only where a place is lost for it: o.perto)
+  const LONGE = 0.3, PERTO = 0.2;
   const ORDENS = [[1, 1, 2, -1], [1, 1, 0, 1], [2, -1, 1, 1], [0, 1, 1, 1], [4, 1, 1, 1, 2, -1], [4, -1, 1, 1, 2, -1], [3, -1, 0, 1], [0, 1, 3, -1]]; // (side, least or most; side, …)
 
   Object.assign(KIT, {
     // (a picture of the floor to go back to: the pieces, the places they took from each other, the flights, the zones)
     _foto() { return { n: this.items.length, drops: this.items.map(it => (it.drop ? it.drop.slice() : null)), st: this.stairs.length, z: this.zones.length, w: this.walls.length, h: this.holes.length }; },
-    _volta(f) { this.items.length = f.n; this.items.forEach((it, q) => { it.drop = f.drops[q]; }); this.stairs.length = f.st; this.zones.length = f.z; this._ver = (this._ver || 0) + 1; },
+    // (_st: the cells of the storeys with nothing on them, which the engine keeps by how many flights and walls there are, not by where: with the flight tried at another place it asked the walk of
+    // the last one's — a good place refused, a bad one taken, and the house then had no way to its bedroom: L-2921)
+    _volta(f) { if (this.stairs.length !== f.st) this._st = {}; this.items.length = f.n; this.items.forEach((it, q) => { it.drop = f.drops[q]; }); this.stairs.length = f.st; this.zones.length = f.z; this._fecha(); this._ver = (this._ver || 0) + 1; },
+    // (the benches of a northern house whose board of the night is no longer there: shut, and who lies on one lies along it)
+    _fecha() { for (const it of this.items) if (it.abre && !this.items.some(t => t.banco === it)) { it.abre = 0; it.places = Math.floor(Math.max(it.w, it.d) / IT[it.kind].comprido + 1e-6); } },
+    // (and opened: a board as high as the bench is drawn up to its front, where the floor before it is free by night, and they lie across the two, the head at the wall — L-2929e —, till quer more
+    // sleep: the boards laid)
+    _abre(lv, room, quer, perto) {
+      const out = [], r = this.rooms[room].r, folga = perto ? PERTO : LONGE, B = this._bancos(lv, room); let n = 0;
+      for (const it of B) {
+        if (n >= quer) break; if (it.abre) continue;
+        const [fu, fv] = it.face, k = Math.floor((fu ? it.r[3] - it.r[1] : it.r[2] - it.r[0]) / IT[it.kind].per + 1e-6), mais = k - (it.places || 0); if (mais <= 0) continue;
+        // (two that face each other share the floor between them, half each, while a body still lies on bench and board: the feet of the ones by the feet of the others)
+        const op = B.find(b => b.face[0] === -fu && b.face[1] === -fv), vao = op ? (fu ? Math.max(it.r[0], op.r[0]) - Math.min(it.r[2], op.r[2]) : Math.max(it.r[1], op.r[1]) - Math.min(it.r[3], op.r[3])) : 9, meio = Math.floor(vao * 50 + 1e-6) / 100;
+        for (const d of [meio >= 0.76 ? Math.min(0.8, meio) : 0.8]) { // (0.80: with the bench a body's length, and beside it the 1.75 m of one mat more in the houses of 3.40)
+          const c = fu ? [fu > 0 ? it.r[2] : it.r[0] - d, it.r[1], fu > 0 ? it.r[2] + d : it.r[0], it.r[3]] : [it.r[0], fv > 0 ? it.r[3] : it.r[1] - d, it.r[2], fv > 0 ? it.r[3] + d : it.r[1]];
+          if (c[0] < r[0] - 1e-3 || c[1] < r[1] - 1e-3 || c[2] > r[2] + 1e-3 || c[3] > r[3] + 1e-3) continue;
+          if (this.items.some(o => { if (o === it || o.lv !== lv || o.niche || o.mole || IT[o.kind].piso) return false; const g = IT[o.kind].fire ? Math.max(In.fireGap(o.kind), folga) : 0; return over(c, [o.r[0] - g, o.r[1] - g, o.r[2] + g, o.r[3] + g], 0.002); })) continue;
+          if (this.stairs.some(e => e.kind !== 'degraus' && ((e.lv0 === lv && over(c, e.r)) || (e.lv1 === lv && e.hole && over(c, e.hole))))) continue;
+          if (this.doors.some(q => { const w = this.walls[q.wall]; if (w.lv !== lv) return false; const p = this.ptOn(q.wall, q.at), hz = Math.abs(w.a[1] - w.b[1]) < 1e-6, e = w.t / 2 + 0.3; return over(c, hz ? [p[0] - q.w / 2, p[1] - e, p[0] + q.w / 2, p[1] + e] : [p[0] - e, p[1] - q.w / 2, p[0] + e, p[1] + q.w / 2]); })) continue;
+          const t = this.item('tabua-noite', lv, room, c, fu, fv, { noite: 1, places: 0, banco: it, cabem: k, mais }); if (!t) continue; it.abre = d; it.places = k; n += mais; out.push(t); break;
+        }
+      }
+      if (out.length) this._ver = (this._ver || 0) + 1; return out;
+    },
+    _bancos(lv, room) { return this.items.filter(b => b.kind === 'banco-cama' && b.casa && b.lv === lv && b.room === room); },
+    // (the night of one room: the benches opened, all but the floor the couples' wide mats ask; the mats; and the benches that can still open. Or — so 0 — with the benches shut, the floor before them for the mats)
+    _deita(lv, room, o) {
+      const L = []; let n = 0; const soma = it => { n += it.banco ? it.mais : IT[it.kind].places; L.push(it); }, abre = q => { if (o.abre !== 0) this._abre(lv, room, q, o.perto).forEach(soma); };
+      abre(o.lugares - 2 * (o.casais || 0)); this.noite(lv, room, Object.assign({}, o, { lugares: o.lugares - n })).forEach(soma); abre(o.lugares - n); return { L, n };
+    },
 
     // (a picture laid, to come back to when the other side shows no more)
     _guarda(nota, v) { return { nota, v, itens: this.items.slice(), drops: this.items.map(it => (it.drop ? it.drop.slice() : null)), st: this.stairs.slice(), z: this.zones.slice(), folha: this.doors[this.entrance.door].hinge }; },
-    _repoe(g) { this.items.splice(0, Infinity, ...g.itens); g.itens.forEach((it, k) => { it.drop = g.drops[k]; }); this.stairs.splice(0, Infinity, ...g.st); this.zones.splice(0, Infinity, ...g.z); this.doors[this.entrance.door].hinge = g.folha; this._ver = (this._ver || 0) + 1; },
+    _repoe(g) { this.items.splice(0, Infinity, ...g.itens); g.itens.forEach((it, k) => { it.drop = g.drops[k]; }); this.stairs.splice(0, Infinity, ...g.st); this._st = {}; this.zones.splice(0, Infinity, ...g.z); this.doors[this.entrance.door].hinge = g.folha; this._ver = (this._ver || 0) + 1; },
 
     // the frame a picture is reckoned in, in the room r of a storey: which side is the far one (flip: the mirror), where the loft begins, the beam the posts
     // carry, the eye that judges it (§2.1: 0.95 m behind who stops in the doorway, 0.60 m to the far side, 1.50 m high)
     _conta(povo, subida, o, lv, r) {
       const e = this.entrance, L0 = this.lvl(lv), W = r3(r[2] - r[0]), D = r3(r[3] - r[1]), u0 = r3(e.u - r[0]), flip = u0 > W / 2 + 1e-6, alto = (L0 && L0.h) || 2.4;
-      const q = { povo: RECEITA[povo] ? povo : 'classico', W, D, u: flip ? r3(W - u0) : u0, dw: e.w, sub: SOBE[subida] ? subida : 'terreo', jir: o.jir !== undefined ? o.jir : In.jirauDe(D), pe: alto, fora: r3(e.v - r[3]), flip, riscas: {} };
+      const q = { povo: RECEITA[povo] ? povo : 'classico', W, D, u: flip ? r3(W - u0) : u0, dw: e.w, sub: SOBE[subida] ? subida : 'terreo', varia: o.varia | 0, jir: o.jir !== undefined ? o.jir : In.jirauDe(D), pe: alto, fora: r3(e.v - r[3]), flip, riscas: {} };
       // (a piece, the i-th of its recipe, stands a hair to the far side of its place, or off the far wall, each its own — a fifth of a millimetre and up —: the engine
       // asks its distances in whole centimetres, and one that is just so many fell to one side of the line in a house and to the other in its mirror: two in 150 were not each other's)
       q.can = (c, i) => { const k = !c[2] ? 0 : (0.0002 + 0.00007 * (i || 0)) * (c[0] + c[2] > W - 0.001 ? -1 : 1), a = c[0] + k, x = flip ? W - a - c[2] : a; return [r[0] + x, r[3] - c[1] - c[3], r[0] + x + c[2], r[3] - c[1]]; }; q.olha = f => FACE[flip ? ESPELHO[f] : f];
@@ -309,10 +352,11 @@
 
     quadro(povo, subida, o) {
       o = o || {}; const lv = o.lv || 0, room = o.room !== undefined ? o.room : (this.rooms.find(m => m.lv === lv) || {}).id, R = this.rooms[room]; if (!R || R.circ || !this.entrance) return null;
-      const q = this._conta(povo, subida, o, lv, R.r), faz = RECEITA[q.povo], vaos = this._vaos(q, lv, R.r), l = subidaDe(q), lados = l ? [l, l === 'E' ? 'D' : 'E'].concat(q.sub === 'jirau' ? ['M'] : []) : [''], era = this.umAnel, f0 = this._foto(); this.naoCabe = ''; this._longe = -1;
-      this.umAnel = q.flip ? 2 : 1; let melhor = null; // (the walk from the street, and the body's places, asked as of the plan made — walks, bodyFits —; 2: in the mirror)
-      for (let nivel = 0; nivel < (NIVEIS[q.povo] || 1); nivel++) for (const [vez, t] of TENTATIVAS.entries()) {
-        q.justo = t.justo; const T = faz(q, nivel), mm = T.findIndex(p => p.mesa); if (mm < 0 ? t.mesa === 0 && (t.tudo || t.largo < 99) : false) continue; if (!t.tudo && t.justo && !T.some(p => p.op)) continue; // (the same try as one before it)
+      const q = this._conta(povo, subida, o, lv, R.r), sua = o.receita, faz = sua ? (q, n) => sua(q, n, sobe(q)) : RECEITA[q.povo], vaos = this._vaos(q, lv, R.r), l = subidaDe(q), lados = l ? [l, l === 'E' ? 'D' : 'E'].concat(q.sub === 'jirau' ? ['M'] : []) : [''], era = this.umAnel, f0 = this._foto(); this.naoCabe = ''; this._longe = -1; this._nua = new Map();
+      this.umAnel = q.flip ? 2 : 1; let melhor = null, sabe = 0; // (the walk from the street, and the body's places, asked as of the plan made — walks, bodyFits —; 2: in the mirror)
+      q.parede = o.parede;
+      fora: for (let nivel = 0; nivel < (sua ? 1 : NIVEIS[q.povo] || 1); nivel++) for (const [vez, t] of TENTATIVAS.entries()) {
+        q.justo = t.justo; const T = faz(q, nivel).filter(p => !o.sem || !o.sem.includes(p.nome)), mm = T.findIndex(p => p.mesa); if (mm < 0 ? t.mesa === 0 && (t.tudo || t.largo < 99) : false) continue; if (!t.tudo && t.justo && !T.some(p => p.op)) continue; // (the same try as one before it)
         if (!t.mesa && mm > 0) T.splice(T.findIndex(p => p.subida) + 1, 0, T.splice(mm, 1)[0]);
         // (by the side the door says, and — where from there the eye loses the people's piece or the sign, a window stands behind what goes up, or fewer than asked sleep in
         // the room (o.lugares) — by the other, then with the Nile's trunk and the people's piece at their other places, by the side that showed more: the picture that has the most of it all)
@@ -322,6 +366,7 @@
             bom.s = s; bom.sono = sono; bom.falha = Q.falha + Q.perde; bom.he = Q.postos.find(p => p.nome === 'heroi').c; } this._volta(f0); return null;
         };
         for (const s of lados) { const nota = tenta(T, s); if (nota) return (this.quadroFeito = nota); }
+        if (!bom && !sabe) { sabe = 1; if (this._semSubida(q, faz, lv, room, o)) { this.naoCabe = 'subida'; break fora; } }
         if (bom) {
           const { s, he: ja } = bom, so = (nome, c) => T.map(p => (p.nome === nome ? Object.assign({}, p, { c }) : p)), tr = T.find(p => p.nome === 'tronco');
           // (fewer asleep on the floor than asked, in a house of one room: a piece by the walls farther along them, where the floor it leaves is in one piece — the moves that gave a
@@ -336,22 +381,39 @@
       if (melhor) { this._repoe(melhor); return (this.quadroFeito = melhor.nota); }
       this.umAnel = era; return null; // (P.naoCabe: the piece none of whose places would do — the recipe says it)
     },
+    // (does the way up go in beside the first piece at none of the places of either? Then no picture goes in, whatever else is left out: asked once, when the first try held nothing (D-1519)
+    _semSubida(q, faz, lv, room, o) {
+      const era = q.justo; q.justo = 0; const T = faz(q, 0), p = T[0], c0 = (T.find(p => p.subida) || { c: [] }).c, i = T.findIndex(p => p.subida); q.justo = era; if (!c0.length || typeof p.c === 'function' || p.op) return false;
+      for (const c of p.c) {
+        const rr = q.can(c, 0), F = this.floorOf(lv); if (c[0] < -1e-6 || c[1] < -1e-6 || c[0] + c[2] > q.W + 1e-6 || c[1] + c[3] > q.D + 1e-6 || F.solid.some(it => over(rr, it.r, FIO)) || F.zones.some(z => over(rr, z, FIO))) continue;
+        const f = this._foto(), [fu, fv] = q.olha(c[4]); if (!this.at(p.k, lv, room, rr, fu, fv, Object.assign({ casa: 1 }, p.x || {}))) continue;
+        const f1 = this._foto(), sim = c0.some(k => { if (!this._sobe(k, q.can(k, i), q.sub, lv, o)) return false; this._volta(f1); return true; }); this._volta(f); if (sim) return false;
+      }
+      return true;
+    },
     // (how many sleep in a room as it is laid: the beds of its pieces, and the mats its floor takes — opened and folded again)
     _dormem(lv, room, o) {
-      const n0 = this.items.length, fixas = this.items.reduce((a, it) => a + (it.lv === lv && it.room === room && !it.noite ? this.spotsOf(it).filter(s => s.use === 'dormir').length : 0), 0); let n = fixas;
-      for (const it of this.noite(lv, room, { casais: o.casais, lugares: Math.max(0, o.lugares - fixas) })) n += it.kind === 'esteira-casal' ? 2 : 1; this.items.length = n0; this._ver = (this._ver || 0) + 1; return n;
+      const n0 = this.items.length, fixas = this.items.reduce((a, it) => a + (it.lv === lv && it.room === room && !it.noite ? (it.places !== undefined ? it.places : IT[it.kind].places || 0) : 0), 0); let n = fixas;
+      for (const perto of [0, 1]) for (const abre of this._bancos(lv, room).length ? [1, 0] : [0]) { if (n >= o.lugares && (perto || !abre)) break; n = Math.max(n, fixas + this._deita(lv, room, { casais: o.casais, lugares: Math.max(0, o.lugares - fixas), perto, abre }).n); this.items.length = n0; this._fecha(); this._ver = (this._ver || 0) + 1; }
+      return n;
     },
     // the pieces of a try, one after the other, each at the first place that takes it, the way up by the side s; where they stand, or null
     _poe(q, T, t, s, vaos, lv, room, o) {
       const { W, D } = q, f0 = this._foto(), postos = []; let passos = 0, pedidos = 0, teto = t.teto; const diante = c => (diantede(c, q, vaos) ? 1 : 0);
+      // (a place the way up does not take in the bare room — the cellar's hatch lies at its foot — it takes with no piece laid: asked of it once a picture, _nua; and in the last of the tries, which looks at
+      // everything, a piece laid before the way up that leaves it no place at all is not looked past. The picture is the same; the search went on through every place of what comes before the way up, a third
+      // of a second for one hatch and a second and a half for a tall house with a cellar: D-1519)
+      const iS = T.findIndex(p => p.subida), chave = c => c.join(), sobem = iS < 0 ? [] : T[iS].c.filter(c => lado(c, q) === s), viva = c => this._nua.get(chave(c)) !== false, semSubida = () => sobem.length > 0 && !sobem.some(viva); if (semSubida()) return null;
+      const nua = c => { if (this._nua.has(chave(c))) return; const f = this._foto(), I = this.items; this.items = I.slice(0, f0.n); this._ver = (this._ver || 0) + 1; const st = this._sobe(c, q.can(c, iS), q.sub, lv, o); this._nua.set(chave(c), !!st); this.items = I; this._volta(f); };
+      const aindaSobe = i => t.largo < 99 || i > iS || !sobem.length || sobem.some(c => { if (!viva(c)) return false; const f = this._foto(); if (!this._sobe(c, q.can(c, iS), q.sub, lv, o)) { nua(c); return false; } this._volta(f); return true; });
       const vai = i => {
         passos++; if (pedidos > teto) return false; if (i === T.length) return this._peLivre(lv); const p = T[i]; if (i > this._longe) { this._longe = i; this.naoCabe = p.nome || 'subida'; }
         if (p.subida) {
           if (!p.c.length) return vai(i + 1);
           // (first where it stands neither before a window nor across the people's piece: farther from the wall or nearer the street, by the same side)
           const he = postos.find(k => k.nome === 'heroi'), mau = c => diante(c) + (he && risca(q, c, this._sobeA(lv, o), he) > RISCO ? 1 : 0);
-          for (const [, c] of p.c.filter(c => lado(c, q) === s).map(c => [mau(c), c]).sort((a, b) => a[0] - b[0])) { const f = this._foto(); if (!this._sobe(c, q.can(c, i), q.sub, lv, o)) continue; postos.push({ nome: 'subida', c }); const t0 = teto; teto = Math.min(t0, pedidos + t.cada); if (vai(i + 1)) return true; teto = t0; postos.pop(); this._volta(f); }
-          return false;
+          for (const [, c] of p.c.filter(c => lado(c, q) === s).map(c => [mau(c), c]).sort((a, b) => a[0] - b[0])) { if (!viva(c)) continue; const f = this._foto(); if (!this._sobe(c, q.can(c, i), q.sub, lv, o)) { nua(c); continue; } postos.push({ nome: 'subida', c }); const t0 = teto; teto = Math.min(t0, pedidos + t.cada); if (vai(i + 1)) return true; teto = t0; postos.pop(); this._volta(f); }
+          if (semSubida()) teto = -1; return false;
         }
         // (its places in order, those where it would stand between the eye and the people's piece the last — depois —: a chest by the street hid the lower half of the brazier
         // behind it. Asked only of a place with the floor for it: most have not)
@@ -363,14 +425,14 @@
           const F = this.floorOf(lv); if (F.solid.some(it => over(rr, it.r, FIO)) || F.mats.some(it => over(rr, it.r, FIO)) || F.zones.some(z => over(rr, z, FIO))) continue;
           if (V && k < C.length && tapa(c)) { depois.push(c); continue; }
           if (++pedidos > teto) return false; const f = this._foto(); const [fu, fv] = q.olha(c[4]); const mais = c[5] || {}; const hand = mais.hand ? (q.flip ? -mais.hand : mais.hand) : undefined;
-          const x = Object.assign({ casa: 1 }, p.x || {}, hand ? { hand } : {}); if (IT[p.k].per) x.places = Math.floor((fu ? rr[3] - rr[1] : rr[2] - rr[0]) / IT[p.k].per + 1e-6);
+          const x = Object.assign({ casa: 1 }, p.x || {}, hand ? { hand } : {}); if (IT[p.k].per) x.places = Math.floor((fu ? rr[3] - rr[1] : rr[2] - rr[0]) / (IT[p.k].comprido || IT[p.k].per) + 1e-6);
           const it = this.at(p.k, lv, room, rr, fu, fv, x); if (!it) continue;
-          postos.push({ nome: p.nome, c, it }); if (vai(i + 1)) return true; postos.pop(); this._volta(f); if (++vez >= t.largo && i > 0) break;
+          postos.push({ nome: p.nome, c, it }); if (aindaSobe(i) && vai(i + 1)) return true; postos.pop(); this._volta(f); if (++vez >= t.largo && i > 0) break;
         }
         return p.op && !t.tudo ? vai(i + 1) : false;
       };
       if (!vai(0)) { this._volta(f0); return null; }
-      return { lv, room, postos, passos, falta: T.filter(p => !p.subida && !postos.some(q => q.nome === p.nome)).map(p => p.nome) };
+      return { lv, room, postos, passos, pedidos, falta: T.filter(p => !p.subida && !postos.some(q => q.nome === p.nome)).map(p => p.nome) };
     },
     // the way up of a picture at rr, on the storey lv: its foot free, its top on the storey over it (o.lv1), as any recipe's ladder is asked (In.HOME.ladderAt)
     _sobe(c, rr, sub, lv, o) {
@@ -379,7 +441,7 @@
       const lv1 = o.lv1 !== undefined ? o.lv1 : lv + 1; const frente = sub === 'jirau';
       const st = In.HOME.ladderAt(this, lv, lv1, [{ r: rr, du: 0, dv: -1, hole: frente ? null : rr }], o.topo || null, sub === 'lanco' ? 'escada' : 'escada-de-mao'); if (!st) return null;
       // (and the pieces laid before it keep the places a body stands at, as every piece put is asked — P.put: the stove the flight stood by had its cook's place taken, and only the plan made said so)
-      this._ver = (this._ver || 0) + 1; if (this.walks(lv) && this.bodyFits(lv, { r: rr }) && this.footFits(lv, st)) return st; this.stairs.pop(); this._ver++; return null;
+      this._ver = (this._ver || 0) + 1; if (this.walks(lv) && this.bodyFits(lv, { r: rr }) && this.footFits(lv, st)) return st; this.stairs.pop(); this._st = {}; this._ver++; return null;
     },
     // (nothing laid after it in the place of who goes up: P.footFits, on the storey as it now stands)
     _peLivre(lv) { const st = this.stairs.find(k => k.lv0 === lv && k.kind !== 'degraus'); if (!st) return true; const w = this._walk; if (!w || w.lv !== lv || w.ver !== this._ver) this.walks(lv); return this.footFits(lv, st); },
@@ -393,17 +455,21 @@
       // the height of a face over the way to the bench, whoever passed went through it: L-2904v); else at any depth of the far wall; on the near one, behind who comes in,
       // last of all: in 87 doors of 449 it hung there (L-2904d)
       const sinalDe = P => {
-        let m = null; const tenta = (c, peso, y, a, alto) => { const L = livre('parede-oficio', c, y, a, alto); if (!L) return false; const n = ve(q, T, face(c, L.y, L.y + L.h)) * peso; if (!m || n > m.n + 1e-9) m = { c, L, n }; return n >= 0.9 * peso; };
+        let m = null; const E = q.olho, largo = (c, L) => { if (c[4] === 'S') return 1; const f0 = c[1] - E[1], x = c[4] === 'W' ? c[0] : c[0] + c[2]; return Math.min(1, Math.abs(x - E[0]) * (1 - f0 / (f0 + c[3])) / L.h / 0.7); }; // (on a side wall, how broad it looks beside its height, seen edge on: under seven tenths, the less of a sign — L-2929l)
+        const tenta = (c, peso, y, a, alto) => { const L = livre('parede-oficio', c, y, a, alto); if (!L) return false; const n = ve(q, T, face(c, L.y, L.y + L.h)) * peso * largo(c, L); if (!m || n > m.n + 1e-9) m = { c, L, n }; return n >= 0.9 * peso; };
         if (q.sub === 'jirau' && q.povo === 'nordico') { const J = this.levels.find(l => l.kind === 'jirau'), leito = J ? r3(J.y - this.lvl(lv).y) : 0, baixo = q.viga - 0.4 < CABECA - 1e-6;
           for (const x of seq(W - 0.95, h[0] + h[2] + 0.2, -0.1)) if (baixo ? tenta([x, q.jir - 0.11, 0.9, 0.08, 'S'], 1, r3(leito + 0.02), 0.55, leito + 0.9) : tenta([x, q.jir - 0.08, 0.9, 0.08, 'S'], 1, r3(q.viga - 0.4), 0.4)) return m; }
         const cheio = (P && P[4] === 'S' ? [P] : []).concat(postos.filter(p => p.it && p.c[1] + p.c[3] > D - 0.06 && (p.nome === 'altar' || p.it.h > 1)).map(p => p.c)).map(c => [c[0] - 0.05, c[0] + c[2] + 0.05]).sort((a, b) => a[0] - b[0]);
-        const L = []; let a = 0.05; for (const [x0, x1] of cheio.concat([[W - 0.05, 99]])) { if (x0 - a >= 0.8 - 1e-6) L.push([a, x0]); a = Math.max(a, x1); }
-        for (const [x0, x1] of L.reverse()) for (const w of [...new Set([1.1, 1.0, 0.9, 0.8].map(w => r3(Math.min(w, x1 - x0))))]) for (const x of [r3((x0 + x1 - w) / 2), r3(x1 - w), x0, ...seq(r3(x1 - w - 0.1), x0, -0.1)]) if (tenta([x, D - 0.08, w, 0.08, 'S'], 1)) return m;
+        const L = []; let a = 0.05; for (const [x0, x1] of cheio.concat([[W - 0.05, 99]])) { if (x0 - a >= 0.55 - 1e-6) L.push([a, x0]); a = Math.max(a, x1); }
+        for (const [x0, x1] of L.reverse().filter(([x0, x1]) => x1 - x0 >= 0.8 - 1e-6)) for (const w of [...new Set([1.1, 1.0, 0.9, 0.8].map(w => r3(Math.min(w, x1 - x0))))]) for (const x of [r3((x0 + x1 - w) / 2), r3(x1 - w), x0, ...seq(r3(x1 - w - 0.1), x0, -0.1)]) if (tenta([x, D - 0.08, w, 0.08, 'S'], 1)) return m;
         if (m && m.n >= 0.6) return m;
+        // (a narrow one there before one on a side wall, seen edge on behind what goes up: 0.55 to 0.75 m wide and not so high, or it would be a post — L-2929l)
+        for (const [x0, x1] of L) for (const w of [...new Set([0.75, 0.65, 0.55].map(w => r3(Math.min(w, x1 - x0))))]) for (const x of [r3((x0 + x1 - w) / 2), r3(x1 - w), x0]) if (tenta([x, D - 0.08, w, 0.08, 'S'], 0.95, undefined, r3(Math.min(1, w / 0.72)))) return m;
+        if (m && m.n >= 0.57) return m;
         for (const [x, f, peso] of [[W - 0.08, 'W', 0.8], [0, 'E', 0.3]]) { for (const w of [1.0, 0.9, 0.8]) for (const y of seq(r3(D - w - 0.05), 0.5, -0.1)) if (tenta([x, y, 0.08, w, f], peso)) return m; if (m && m.n >= 0.4) return m; }
         return m;
       };
-      const [kp, C] = PAREDE[q.povo] ? PAREDE[q.povo](q, h) : ['', []]; let a = null;
+      const pq = q.parede === undefined ? PAREDE[q.povo] : q.parede, [kp, C] = pq ? pq(q, h) : ['', []]; let a = null;
       for (const c of C) { const L = livre(kp, c); if (!L) continue; const s = sinalDe(c), n = s ? s.n : 0; if (!a || n > a.n + 0.1) a = { c, L, s, n }; if (n >= 0.75) break; }
       if (!a) { const s = sinalDe(null); a = { c: null, s, n: s ? s.n : 0 }; }
       const parede = a.c ? pende(kp, a.c, a.L, kp === 'quadro-larario' ? { frente: h[4] === 'S' ? h[3] : h[2] } : null) : null, sinal = a.s ? pende('parede-oficio', a.s.c, a.s.L) : null;
@@ -416,9 +482,11 @@
       const d = this.doors[this.entrance.door], r = this.rooms[room].r, xa = this.ptOn(d.wall, d.at - d.w / 2)[0] - r[0], esq = (q.flip ? W - xa : xa) < q.u; d.hinge = esq === (folha === 'perto') ? 'a' : 'b';
       const cruza = sobe ? risca(q, sobe.c, this._sobeA(lv), he) : 0;
       Q.falha = (sobe && diantede(sobe.c, q, vaos) ? 1 : 0) + (cruza > RISCO ? 1 : 0); // (what goes up before a window, across the people's piece, or both)
-      Q.perde = (v[0] < 0.615 ? 1 : 0) + (v[1] < 0.5 ? 1 : 0); // (0.60 is the law of the people's piece; this account says at most one and a half in a hundred more than the judge)
+      Q.perde = (v[0] < 0.615 ? 1 : 0) + (v[1] < 0.5 ? 1 : 0); Q.quanto = (v[0] < 0.615 ? 1.5 - v[0] : 0) + (v[1] < 0.5 ? 1 - v[1] : 0); // (0.60 is the law of the people's piece; this account says at most one and a half in a hundred more than the judge)
       Q.visto = (Math.min(1, v[0] / 0.66) + Math.min(1, v[1] / 0.75)) / 2 - 0.3 * Q.perde - 0.2 * Q.falha - (kp && !parede ? 0.3 : 0);
-      return { povo: q.povo, subida: q.sub, heroi: he.it, nivel: Q.nivel, vez: Q.vez, falta, espelho: q.flip ? 1 : 0, passos: Q.passos, lv, room, rolos, sinal, parede, folha, postos: Object.fromEntries(postos.filter(p => p.it).map(p => [p.nome, p.it])) };
+      // (perde: how much of the law of the eye it does not keep, and quanto, how far from it, for who chooses between two houses — the hatch of a cellar: L-2929d —; fundo: the wall over against the door, which is the picture's whole: nothing the
+      // house is decorated with hangs there, a banner or a torch goes to a side wall: L-2929f)
+      return { povo: q.povo, subida: q.sub, heroi: he.it, nivel: Q.nivel, vez: Q.vez, perde: Q.perde, quanto: Q.quanto, fundo: { r: can([0, D - 0.12, W, 0.12]), face: olha('S'), y: 0.4, y1: r3(q.sub === 'jirau' ? Math.min(q.viga, q.pe) : q.pe) }, falta, espelho: q.flip ? 1 : 0, passos: Q.passos, lv, room, rolos, sinal, parede, folha, postos: Object.fromEntries(postos.filter(p => p.it).map(p => [p.nome, p.it])) };
     },
     // (what stands between the eye and the walls of a picture, in boxes [x0, y0, z0, x1, y1, z1] with whose they are: the pieces, the way up — step by step, rung by
     // rung: one sees between them —, who stopped in the doorway)
@@ -455,7 +523,7 @@
     // the floor, the one that sleeps the most. The pieces laid
     noite(lv, room, o) {
       o = o || {}; const R = this.rooms[room]; if (!R) return []; const r = R.r; const quer = o.lugares === undefined ? 6 : o.lugares; if (!(quer > 0)) return [];
-      const F = this.floorOf(lv); const duro = F.solid.map(it => { const g = Math.max(In.fireGap(it.kind), 0); return [it.r[0] - g, it.r[1] - g, it.r[2] + g, it.r[3] + g]; });
+      const F = this.floorOf(lv), fogos = F.solid.filter(it => IT[it.kind].fire), folga = o.perto ? PERTO : LONGE; const duro = F.solid.map(it => { const g = Math.max(In.fireGap(it.kind), IT[it.kind].fire ? folga : 0); return [it.r[0] - g, it.r[1] - g, it.r[2] + g, it.r[3] + g]; });
       for (const s of this.stairs) { if (s.kind === 'degraus') continue; if (s.lv0 === lv) duro.push(s.r); if (s.lv1 === lv && s.hole) duro.push(s.hole); }
       for (const m of F.items) if (m.noite) duro.push(m.r);
       for (const d of this.doors) { const w = this.walls[d.wall]; if (w.lv !== lv) continue; const p = this.ptOn(d.wall, d.at), hz = Math.abs(w.a[1] - w.b[1]) < 1e-6, e = w.t / 2 + 0.3; duro.push(hz ? [p[0] - d.w / 2, p[1] - e, p[0] + d.w / 2, p[1] + e] : [p[0] - e, p[1] - d.w / 2, p[0] + e, p[1] + d.w / 2]); }
@@ -501,7 +569,9 @@
       const out = [];
       for (const { k, c: q } of best) {
         // (the head to the nearer wall, as people lie)
-        const c = esp(q).map(v => v / 1000), along = c[3] - c[1] > c[2] - c[0]; const a = along ? c[1] - r[1] : c[0] - r[0], b = along ? r[3] - c[3] : r[2] - c[2]; const s = !along && vira ? (b <= a ? -1 : 1) : a <= b ? 1 : -1;
+        const c = esp(q).map(v => v / 1000), along = c[3] - c[1] > c[2] - c[0]; const a = along ? c[1] - r[1] : c[0] - r[0], b = along ? r[3] - c[3] : r[2] - c[2]; let s = !along && vira ? (b <= a ? -1 : 1) : a <= b ? 1 : -1;
+        // (but the feet to a fire that is nearer than half a metre to where the head would lie)
+        if (fogos.length) { const lume = k => Math.min(...fogos.map(it => { const h = along ? (k > 0 ? [c[0], c[1], c[2], c[1] + 0.4] : [c[0], c[3] - 0.4, c[2], c[3]]) : k > 0 ? [c[0], c[1], c[0] + 0.4, c[3]] : [c[2] - 0.4, c[1], c[2], c[3]]; return Math.hypot(Math.max(0, it.r[0] - h[2], h[0] - it.r[2]), Math.max(0, it.r[1] - h[3], h[1] - it.r[3])); })), sua = lume(s); if (sua < 0.5 && lume(-s) > sua + 0.05) s = -s; }
         const it = this.item(k, lv, room, c, along ? 0 : s, along ? s : 0, { noite: 1 }); if (it) out.push(it);
       }
       return out;
@@ -510,12 +580,12 @@
     // the day last —, till o.lugares sleep (o.casais of the mats a couple's); short of them, all of it again with one wide mat more to share, then two
     noites(onde, o) {
       o = o || {}; const quer = o.lugares === undefined ? 6 : o.lugares, n0 = this.items.length, casais = o.casais || 0; let melhor = [], bn = -1;
-      const desfaz = () => { this.items.length = n0; this._ver = (this._ver || 0) + 1; };
-      for (let mais = 0; mais <= 2 && bn < quer && (!mais || 2 * (casais + mais) <= quer); mais++) {
-        let n = 0, nc = casais + mais; const L = []; for (const [lv, room] of onde) { if (n >= quer) break; for (const it of this.noite(lv, room, { casais: nc, lugares: quer - n, juntos: 0 })) { const p = it.kind === 'esteira-casal' ? 2 : 1; n += p; if (p === 2) nc--; L.push(it); } }
+      const desfaz = () => { this.items.length = n0; this._fecha(); this._ver = (this._ver || 0) + 1; }, lume = onde.some(([lv, room]) => this.items.some(it => it.lv === lv && it.room === room && IT[it.kind].fire));
+      for (const perto of lume ? [0, 1] : [0]) for (const abre of onde.some(([lv, room]) => this._bancos(lv, room).length) ? [1, 0] : [0]) for (let mais = 0; mais <= 2 && bn < quer && (!mais || 2 * (casais + mais) <= quer); mais++) {
+        let n = 0, nc = casais + mais; const L = []; for (const [lv, room] of onde) { if (n >= quer) break; const N = this._deita(lv, room, { casais: nc, lugares: quer - n, juntos: 0, perto, abre }); n += N.n; for (const it of N.L) { if (it.kind === 'esteira-casal') nc--; L.push(it); } }
         if (n > bn) { bn = n; melhor = L; } desfaz();
       }
-      for (const it of melhor) { it.k = this.items.length; this.items.push(it); } this._ver++; return melhor;
+      for (const it of melhor) { it.k = this.items.length; this.items.push(it); if (it.banco) { it.banco.abre = it.d; it.banco.places = it.cabem; } } this._ver++; return melhor;
     },
   });
 })(window.G);

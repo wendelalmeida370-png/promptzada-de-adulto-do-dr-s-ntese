@@ -47,7 +47,7 @@
   // of the engine that moves only its plans (qa/plantas-iguais.js says which) — raises its number here, and only its plans are
   // made again (the key), only its lines of the catalogue (node qa/catalogo.js gera TIPO) and only its records in a save made
   // before are judged on loading. A type not here: 0 — the grammar of In.VERSION as it was when there was only one
-  In.VERSION_T = { palacio: 6, grande_palacio: 6, palacio_colossal: 5 }; // (1: the throne hall and the council's, D-1220; 2: the high windows on the court, L-2540; 3: their night — the lamp stands of the council, the banquet, the chambers —, D-1302; 4 and 5: the rooms of the court, D-1080 — 5: with the stair out of the feast, the ways, the audience, D-1085; 6: the lamp of the Norse's two smaller treasuries, the study's by its tree, D-1094)
+  In.VERSION_T = { palacio: 6, grande_palacio: 6, palacio_colossal: 5, hut: 1, house: 1, sobrado: 1, barraco: 1 }; // (the small homes — 1: the picture of their door, int-casas.js, the rich house among them, D-1510 —; the seats — 1: the throne hall and the council's, D-1220; 2: the high windows on the court, L-2540; 3: their night — the lamp stands of the council, the banquet, the chambers —, D-1302; 4 and 5: the rooms of the court, D-1080 — 5: with the stair out of the feast, the ways, the audience, D-1085; 6: the lamp of the Norse's two smaller treasuries, the study's by its tree, D-1094)
   // (a type's grammar as the key and the catalogue say it: the engine's, and the type's own over it where it has one — '6', '6.1')
   In.versionOf = t => { const n = In.VERSION_T[t] | 0; return n > 0 ? In.VERSION + '.' + n : String(In.VERSION); };
   const REC_V = In.REC_V = 4; // (the record's version: an older one has its door judged on loading — 4: the grammar of In.VERSION 2. A world saved under an older grammar has all its records judged so: the save keeps the grammar its plans were made by, intG — D-196)
@@ -119,6 +119,8 @@
   // house eats round. No obstacle to the walk, the body or the pieces' ways; nothing that stands is ever laid over one)
   const flat = it => it.noite || it.mole;
   In.flat = flat;
+  // (the rectangle one lies on by night: a mat's own; a bench's with the board drawn up to its front — it.abre; null, a bed that stands there all day)
+  const leito = In.leito = it => { if (!it.abre) return it.noite ? it.r : null; const r = it.r.slice(), x = Math.round(Math.sin(it.ry)), z = Math.round(Math.cos(it.ry)); if (x) r[x > 0 ? 2 : 0] += x * it.abre; else r[z > 0 ? 3 : 1] += z * it.abre; return r; };
   // (how far a sleeping mat keeps from a fire: 0.28 m from one on the open floor, 0.05 from one of masonry with its own kerb)
   const fireGap = In.fireGap = kind => { const D = ITEMS[kind]; return !D || !D.fire ? 0 : D.chao || D.free ? 0.28 : 0.05; };
   // (one gets onto it from the floor under it — its middle, and along it —, not only from beside it)
@@ -680,11 +682,11 @@
     spotsAll(it) {
       const D = ITEMS[it.kind]; const cu = (it.r[0] + it.r[2]) / 2, cv = (it.r[1] + it.r[3]) / 2; const [fu, fv] = it.face;
       const au = -fv, av = fu; // (across: the right hand of one facing the item from its front)
-      return (D.spots ? D.spots({ w: it.w, d: it.d, h: it.h, hand: it.hand, casa: it.casa }).concat(flat(it) ? onFlat(it) : []) : []).map((s, q) => ({ q, use: s.use, on: s.on ? 1 : 0, u: cu + fu * s.n + au * s.a, v: cv + fv * s.n + av * s.a, f: s.on ? (s.along === 'a' ? (s.back ? [-au, -av] : [au, av]) : s.back ? [-fu, -fv] : [fu, fv]) : Math.abs(s.a) > Math.abs(s.n) ? [-au * Math.sign(s.a), -av * Math.sign(s.a)] : [-fu * Math.sign(s.n || 1), -fv * Math.sign(s.n || 1)] }));
+      return (D.spots ? D.spots({ w: it.w, d: it.d, h: it.h, hand: it.hand, casa: it.casa, abre: it.abre }).concat(flat(it) ? onFlat(it) : []) : []).map((s, q) => ({ q, use: s.use, on: s.on ? 1 : 0, u: cu + fu * s.n + au * s.a, v: cv + fv * s.n + av * s.a, f: s.on ? (s.along === 'a' ? (s.back ? [-au, -av] : [au, av]) : s.back ? [-fu, -fv] : [fu, fv]) : Math.abs(s.a) > Math.abs(s.n) ? [-au * Math.sign(s.a), -av * Math.sign(s.a)] : [-fu * Math.sign(s.n || 1), -fv * Math.sign(s.n || 1)] }));
     },
     spotsOf(it) { const all = this.umAnel ? this._lugaresDe(it) : this.spotsAll(it); return it.drop && it.drop.length ? all.filter(sp => !it.drop.includes(sp.q)) : all; },
     // (in a house with a picture — P.quadro — they are kept while the piece stands where it stood: every piece laid asks them of all the others)
-    _lugaresDe(it) { const M = this._lug || (this._lug = new WeakMap()), [a, b, c, d] = it.r, m = M.get(it); if (m && m.a === a && m.b === b && m.c === c && m.d === d && m.f === it.face && m.n === it.noite && m.e === it.mole) return m.L; const L = this.spotsAll(it); M.set(it, { a, b, c, d, f: it.face, n: it.noite, e: it.mole, L }); return L; },
+    _lugaresDe(it) { const M = this._lug || (this._lug = new WeakMap()), [a, b, c, d] = it.r, m = M.get(it); if (m && m.a === a && m.b === b && m.c === c && m.d === d && m.f === it.face && m.n === it.noite && m.e === it.mole && m.t === it.abre) return m.L; const L = this.spotsAll(it); M.set(it, { a, b, c, d, f: it.face, n: it.noite, e: it.mole, t: it.abre, L }); return L; },
     // what stands on a storey, for the placing of one piece (taken once per piece: the pieces, the places one stands to use
     // them, the ways the doors and the stairs keep, the windows)
     floorOf(lv) {
@@ -1256,7 +1258,9 @@
       // (a plan that fails only on the way through: what was put in for comfort — the table, the bench, the wood — goes
       // first, the last one in first, until the way is open or nothing of comfort is left)
       while (!plan.ok && P.errs.length === 0 && P.items.some(it => it.opt)) {
-        let k = -1; for (let q = P.items.length - 1; q >= 0; q--) if (P.items[q].opt) { k = q; break; }
+        // (somebody has no floor to sleep on: a board hung by a house's picture gives none back, so what stands goes before it — L-2929i)
+        const chao = plan.errs.length === 1 && / dormiriam de pé /.test(plan.errs[0]), pende = it => chao && it.casa && In.ITEMS[it.kind].mount === 'parede', de = P.items.some(it => it.opt && !pende(it)) ? it => it.opt && !pende(it) : it => it.opt;
+        let k = -1; for (let q = P.items.length - 1; q >= 0; q--) if (de(P.items[q])) { k = q; break; }
         P.items.splice(k, 1); P.items.forEach((it, q) => { it.k = q; }); P._ver = (P._ver || 0) + 1;
         plan = yield* finishG(P);
       }
@@ -1539,6 +1543,7 @@
       if (D.store) o.store = Object.assign({}, D.store, { cap: it.cap || D.store.cap });
       if (it.parts) { o.parts = it.parts.map(R); if (it.hand) o.hand = it.hand; } // (its solid, where it is not its whole rectangle: the L's arms, and which hand it is — the grid's, the body's, the P2's)
       if (it.noite) o.noite = 1; if (it.mole) o.mole = 1; // (flat on the floor: In.flat)
+      if (it.abre) o.abre = r2(it.abre); if (it.banco) o.de = P.b.id + ':' + it.banco.k; // (a bench by night: how far the board drawn up to it reaches, and that board, of which bench it is)
       if (it.yard) o.yard = 1; // (one of the yard's, laid with the shell)
       if (D.piso) o.piso = 1; // (walked over: a dais — its steps are plan.estrados)
       if (it.sobre) o.sobre = 1; // (standing on one: its y the dais's top, who sits on it that much higher)
@@ -1551,8 +1556,9 @@
     // (a composed house, D-1493: whose picture it is, how it goes up, whether in a mirror; its hero, its sign, its people's wall and every
     // piece by its name in the picture — postos: the numbers of the pieces —, the side its street door's leaf hangs on — folha —, what of its
     // recipe the room did not hold — falta: the names —, the corner its mats are rolled up in, and what of the day the mats of the night lie over —
-    // cobre: the mat one eats at, whose dishes nobody sleeps on —)
-    if (P.quadroFeito) { const q = P.quadroFeito, k = it => (it && P.items.includes(it) ? P.b.id + ':' + it.k : null); plan.quadro = { povo: q.povo, subida: q.subida, nivel: q.nivel, espelho: q.espelho, room: q.room, lv: q.lv, heroi: k(q.postos.heroi), sinal: k(q.sinal), parede: k(q.parede), postos: Object.fromEntries(Object.entries(q.postos).map(([n, it]) => [n, k(it)])), folha: q.folha, falta: q.falta, rolos: q.rolos ? { r: R(q.rolos.r), face: dirLoc(s, q.rolos.face[0], q.rolos.face[1]) } : null, cobre: P.items.filter(m => m.mole && P.items.some(n => n.noite && n.lv === m.lv && ov(n.r, m.r))).map(k) }; }
+    // cobre: the mat one eats at, whose dishes nobody sleeps on —; fundo: the wall over against the door, the picture's own — the strip along it, the way it looks, from what height to what: nothing the house is
+    // decorated with hangs there, L-2929f)
+    if (P.quadroFeito) { const q = P.quadroFeito, k = it => (it && P.items.includes(it) ? P.b.id + ':' + it.k : null); plan.quadro = { povo: q.povo, subida: q.subida, nivel: q.nivel, espelho: q.espelho, room: q.room, lv: q.lv, heroi: k(q.postos.heroi), sinal: k(q.sinal), parede: k(q.parede), postos: Object.fromEntries(Object.entries(q.postos).map(([n, it]) => [n, k(it)])), folha: q.folha, falta: q.falta, aperto: q.aperto ? 1 : 0, fundo: q.fundo ? { r: R(q.fundo.r), face: dirLoc(s, q.fundo.face[0], q.fundo.face[1]), y: q.fundo.y, y1: q.fundo.y1 } : null, rolos: q.rolos ? { r: R(q.rolos.r), face: dirLoc(s, q.rolos.face[0], q.rolos.face[1]) } : null, cobre: P.items.filter(m => m.mole && P.items.some(n => n.noite && n.lv === m.lv && ov(n.r, m.r))).map(k) }; }
     plan.entryLv = so.entryLv;
     plan.cap = { places: P.places(), jobs: plan.items.filter(i => i.job).length, store: plan.items.reduce((n, i) => n + (i.store && i.store.dep === 'povo' ? i.store.cap : 0), 0), seats: plan.items.filter(i => i.spots.some(q => q.use === 'sentar' || q.use === 'comer')).length };
     plan.head = P.headAt ? P.headAt : null; void plan.head; delete plan.head;
@@ -2710,6 +2716,10 @@
   // D-1501) —: fn(b, people, places) → { by, floor, with }, the same form In.beds answers, or null, and the share-out below is the house's
   let BEDSHARE = null;
   In.bedShare = function (fn) { BEDSHARE = typeof fn === 'function' ? fn : null; };
+  // who may not lie in half of a bed for two beside whom: the household's judge, the one its own share-out asks (act-lar.js; rule 942) — fn(v, o, b) → true when never.
+  // Asked wherever such a half goes to one: a house of one family (In.beds), a bed of nobody's (In.places), the half of one away for the night (In.hold: L-2929b)
+  let BESIDE = null;
+  In.besideRule = function (fn) { BESIDE = typeof fn === 'function' ? fn : null; };
   // the beds of a house go to its people by a rule (derived from who lives there, never stored): the household's rule when one
   // is registered, else the couples first, in the widest beds, then the grown, then the children by age; who is left over
   // sleeps on the floor (said, not hidden). The cradle only to a child that wants it
@@ -2743,7 +2753,8 @@
     const by = new Map(); const used = new Set(); const floor = []; const withM = new Map();
     const take = (v, pl) => { by.set(v.id, pl); used.add(pl); };
     const lord = want && want.lord ? want.lord : 0;
-    const free = v => { const l = places.filter(q => !used.has(q) && !q.crib); if (!fila || !l.length) return l[0]; const cama = v.id === lord ? 0 : v.age >= 16 ? 2 : 1; return l.sort((x, y) => (fila.get(x) !== cama) - (fila.get(y) !== cama) || fila.get(x) - fila.get(y))[0]; };
+    const nunca = (v, q) => !!BESIDE && q.n > 1 && [...by].some(([id, o]) => o.it === q.it && o !== q && BESIDE(v, pick(id), b)); // (the other half is of one they never lie beside: L-2929b)
+    const free = v => { const l = places.filter(q => !used.has(q) && !q.crib && !nunca(v, q)); if (!fila || !l.length) return l[0]; const cama = v.id === lord ? 0 : v.age >= 16 ? 2 : 1; return l.sort((x, y) => (fila.get(x) !== cama) - (fila.get(y) !== cama) || fila.get(x) - fila.get(y))[0]; };
     // (two mats of one that touch along their sides are a couple's, brought together: only where the plan has mats of the night)
     const juntas = l => { const M = l.filter(q => q.it.noite && q.n === 1); for (const a of M) { const c = M.find(o => o !== a && touching(a.it, o.it)); if (c) return [a, c]; } return null; };
     const two = l => { const a = l.find(q => l.some(o => o !== q && o.it === q.it)); return a ? [a, l.find(o => o !== a && o.it === a.it)] : null; };
@@ -2767,7 +2778,7 @@
   // of the owners, and 22 mats of 53 with somebody asleep on them were said rolled up (L-2904f)
   In.esteiras = function (b) {
     const p = b && b.ip && In.plan(b); const M = ((p && p.ok && p.items) || []).filter(i => i.noite); if (!M.length) return []; const by = In.beds(b).by, em = In.places(b).by, S = G.S;
-    return M.map(it => { const donos = [...by].filter(([, q]) => q.it.id === it.id).map(([id]) => id).sort((x, y) => x - y); return { it, donos, deitados: [...em].filter(([id, q]) => q.item === it.id && (S.villagers.get(id) || {}).sleeping).map(([id]) => id).sort((x, y) => x - y) }; });
+    return M.map(it => { const cama = it.de || it.id, donos = [...by].filter(([, q]) => q.it.id === cama).map(([id]) => id).sort((x, y) => x - y); return { it, donos, deitados: [...em].filter(([id, q]) => q.item === cama && (S.villagers.get(id) || {}).sleeping).map(([id]) => id).sort((x, y) => x - y) }; });
   };
   // the cells of a jail, as the world fills them (crime.js puts the prisoners in: v.jail): each one's room, its bed of straw
   // and the place on it, its grating — [] for a building with no cells
@@ -2794,6 +2805,7 @@
   // (skip: one person left out — the share-out without them, for the place they would take: In.hold)
   // (fresh: who is inside now, not the step's memo of it — the place one takes is asked by each one who comes in, and two who come in
   // in the same part of a step of the skip took the same seat: the memo of the part did not have the first, L-1980, T-1903)
+  const DUAS_VOLTAS = { hut: 1, house: 1, sobrado: 1, barraco: 1 }; // (the types whose beds go out in two rounds: L-2904g)
   function assign(b, t, probe, nobody, skip, fresh) {
     const S = G.S; const T = TYPES[b.ip.t] || {}; const inn = fresh ? insideFresh(b.id) : insideOf(b.id); const people = skip ? inn.filter(v => v.id !== skip) : inn;
     const by = new Map(), withM = new Map(); const used = new Set(); const discs = [], rects = [], deitados = [];
@@ -2808,9 +2820,11 @@
     // (a seated state at a place of a piece one sits on the ground at — by the fire on the ground, by the brazier, round the mat
     // the household eats at or on it: its catalogue's chao —: seated on the ground, as on the floor with no seat, never on a
     // seat that is not there — D-196)
-    const give = (v, e, st) => { if (ON_GROUND[st] && (ITEMS[e.it.kind] || {}).chao) st = ON_GROUND[st]; used.add(e.k); discs.push({ lv: e.lv, x: e.x, z: e.z, it: e.it.id, on: e.on }); if (e.it.noite && LYING[st]) deitados.push({ lv: e.lv, R: e.it.r, it: e.it.id }); const sp = e.it.spots[e.q]; by.set(v.id, { b, lv: e.lv, x: e.x, z: e.z, y: In.rootY(e.it, sp, st), ry: e.ry, use: e.use, item: e.it.id, it: e.it, q: e.q, st, pose: poseWord(st, e.it.job) }); };
+    const give = (v, e, st) => { if (ON_GROUND[st] && (ITEMS[e.it.kind] || {}).chao) st = ON_GROUND[st]; used.add(e.k); discs.push({ lv: e.lv, x: e.x, z: e.z, it: e.it.id, on: e.on }); if (LYING[st] && leito(e.it)) deitados.push({ lv: e.lv, R: leito(e.it), it: e.it.id }); const sp = e.it.spots[e.q]; by.set(v.id, { b, lv: e.lv, x: e.x, z: e.z, y: In.rootY(e.it, sp, st), ry: e.ry, use: e.use, item: e.it.id, it: e.it, q: e.q, st, pose: poseWord(st, e.it.job) }); };
+    let donas = []; // (the mats of the night that are somebody's, their owner in them or not yet)
     const onFloor = (v, lie, st) => {
-      if (lie) for (const f of liePts(t)) { if (rects.some(q => q.lv === f.lv && ov(q.R, f.R)) || deitados.some(q => q.lv === f.lv && ov(q.R, f.R)) || discs.some(d => d.lv === f.lv && d.x > f.R[0] - 0.25 && d.x < f.R[2] + 0.25 && d.z > f.R[1] - 0.25 && d.z < f.R[3] + 0.25)) continue; rects.push({ lv: f.lv, R: f.R }); by.set(v.id, { b, lv: f.lv, x: f.x, z: f.z, y: 0, ry: f.ry, use: 'chao', item: null, it: null, q: -1, st: st || 'sleep', pose: 'deitado' }); return true; }
+      // (off the mats of who is still to come, while there is other floor: the owner comes in, and the one asleep across it was moved — L-2904z)
+      if (lie) for (const vez of donas.length ? [0, 1] : [1]) for (const f of liePts(t)) { if ((!vez && donas.some(i => i.lv === f.lv && ov(leito(i), f.R))) || rects.some(q => q.lv === f.lv && ov(q.R, f.R)) || deitados.some(q => q.lv === f.lv && ov(q.R, f.R)) || discs.some(d => d.lv === f.lv && d.x > f.R[0] - 0.25 && d.x < f.R[2] + 0.25 && d.z > f.R[1] - 0.25 && d.z < f.R[3] + 0.25)) continue; rects.push({ lv: f.lv, R: f.R }); by.set(v.id, { b, lv: f.lv, x: f.x, z: f.z, y: 0, ry: f.ry, use: 'chao', item: null, it: null, q: -1, st: st || 'sleep', pose: 'deitado' }); return true; }
       // (standing — with no seat, sitting on the ground: eating with the bowl in the lap, rocking the child, keeping company;
       // praying, on one's knees —, or, with no floor to lie on left, lying where one stands)
       const fst = lie ? st || 'sleep' : ON_GROUND[st] || (st === 'pray' || st === 'rest' ? st : 'idle');
@@ -2887,17 +2901,28 @@
       else if (h[2] && free(e)) { used.add(e.k); discs.push({ lv: e.lv, x: e.x, z: e.z, it: e.it.id, on: e.on }); } // (kept for them)
     }
     // (2) who sleeps in a house: in the beds the household gives out — and who is walking in to bed, to the bed they will lie in
-    const beds = T.use === 'casa' && people.some(v => (v.sleeping || bedward(v)) && !done(v)) ? In.beds(b) : null;
+    const so = skip ? S.villagers.get(skip) : null, soDeita = !!so && (so.sleeping || bedward(so));
+    const beds = T.use === 'casa' && (soDeita || people.some(v => (v.sleeping || bedward(v)) && !done(v))) ? In.beds(b) : null;
+    const deles = new Set(beds ? [...beds.by.values()].map(q => q.it.id + '/' + q.q) : []); if (beds) donas = [...new Set([...beds.by.values()].map(q => q.it))].filter(leito);
+    // (the one left out of the question — which bed would they take: In.hold — is in their own while the others are given theirs, and out of it to be
+    // answered: left out altogether, the seventh of a house of six lay down across their empty mat, they took the wife's half of the couple's, and she,
+    // coming in later, another's: L-2904z)
+    let sombra = null;
+    { const pl = soDeita && beds ? beds.by.get(skip) : null; const e = pl ? t.spots.find(s => s.it.id === pl.it.id && s.q === pl.q) : null;
+      if (e && free(e)) { sombra = { k: e.k, d: { lv: e.lv, x: e.x, z: e.z, it: e.it.id, on: e.on }, m: leito(e.it) ? { lv: e.lv, R: leito(e.it), it: e.it.id } : null }; used.add(e.k); discs.push(sombra.d); if (sombra.m) deitados.push(sombra.m); } }
     // (in a house with mats of the night, first each to their own bed, then whoever has none, or found it taken: in one round, by the ids, the seventh of
     // a house of six lay down on the floor across the mat of one who came after in the list, and its owner slept on the floor — in 185 nights of 435 with
-    // more of them than mats: L-2904g. The houses with no such mat keep the one round until they are made anew: theirs are worlds people live in)
-    if (beds) for (const vez of t.spots.some(s => s.it.noite) ? [0, 1] : [1]) for (const v of people) {
+    // more of them than mats: L-2904g. So in the four types made anew, mats of the night or not — a round hut, a rich house —; the ínsula and the block keep the one round until theirs)
+    // (never in half of a bed for two beside one the household's judge refuses, lying there now or, in a bed that is not one's own, whose the other half is: BESIDE, L-2929b)
+    const nunca = (v, e, donos) => !!BESIDE && e.it.places > 1 && ([...by].some(([id, q]) => q.item === e.it.id && q.q !== e.q && BESIDE(v, S.villagers.get(id), b)) || (!!donos && [...beds.by].some(([id, q]) => q.it.id === e.it.id && q.q !== e.q && BESIDE(v, S.villagers.get(id), b))));
+    if (beds) for (const vez of t.spots.some(s => s.it.noite) || DUAS_VOLTAS[b.ip.t] ? [0, 1] : [1]) for (const v of people) {
       if (done(v) || !(v.sleeping || bedward(v))) continue;
       const w = beds.with.get(v.id); if (w && people.some(o => o.id === w)) { withM.set(v.id, w); continue; }
       const pl = beds.by.get(v.id); const e = pl ? t.spots.find(s => s.it.id === pl.it.id && s.q === pl.q) : null;
-      if (e && free(e)) { give(v, e, v.sick > 0 ? 'sick' : 'sleep'); continue; } if (!vez) continue;
-      // (its own bed held by one already in it: another bed free, before the floor — L-1922)
-      const o = pl ? firstFree(['deitar']) : null; if (o && !(ITEMS[o.it.kind] || {}).crib) { give(v, o, v.sick > 0 ? 'sick' : 'sleep'); continue; }
+      if (e && free(e) && !nunca(v, e)) { give(v, e, v.sick > 0 ? 'sick' : 'sleep'); continue; } if (!vez) continue;
+      // (its own bed held by one already in it, or someone up on its mat: another bed free, before the floor — L-1922 —, and one that is nobody's: the
+      // empty bed of one still to come was hers, and she found a child in it — L-2904z; that of one away for the night is taken by the hold, Vg.bedChoice)
+      const o = pl ? (t.byUse.get('deitar') || []).find(e => !(ITEMS[e.it.kind] || {}).crib && !deles.has(e.it.id + '/' + e.q) && free(e) && !nunca(v, e, 1)) : null; if (o) { give(v, o, v.sick > 0 ? 'sick' : 'sleep'); continue; }
       // (no bed of one's own free there — the household has fewer, its own cannot be got to, the floor by choice —: lying on it)
       onFloor(v, true, v.sick > 0 ? 'sick' : 'sleep');
     }
@@ -2944,7 +2969,8 @@
       const e = firstFree(home ? ['sentar', 'comer', 'aquecer', 'cozinhar'] : ['aquecer', 'cozinhar', 'sentar', 'comer']);
       if (e) give(v, e, USE_ST[e.use] || 'idle'); else onFloor(v, false, 'idle');
     }
-    return { by, with: withM, probe: typeof probe === 'function' ? probe(free) : probe ? firstFree(probe) : null };
+    if (sombra) { used.delete(sombra.k); discs.splice(discs.indexOf(sombra.d), 1); if (sombra.m) deitados.splice(deitados.indexOf(sombra.m), 1); }
+    return { by, with: withM, beds, probe: typeof probe === 'function' ? probe(free) : probe ? firstFree(probe) : null };
   }
   // where someone the world has inside a building is, inside it — the place given out (In.places); a child held, at the
   // place of the one who holds it (with); with no place left at all, at the way in
@@ -2975,8 +3001,8 @@
     return e ? { b, lv: e.lv, x: e.x, z: e.z, ry: e.ry, use: e.use, item: e.it.id, it: e.it, q: e.q, din: e.din } : null;
   };
   // the place one sits down on, kept for them (D-762): of the free places of these uses there now — the share-out without them, so
-  // their own is among them —, the one choose picks (a list of { item, q, use, lv, x, z, grp, din }: grp the table the seat is at,
-  // In.groupOf) or the first; stamped on their errand (t.lugar: the piece and its place — keep, the place stays theirs while they
+  // their own is among them —, the one choose picks (a list of { item, q, use, lv, x, z, grp, din, dono, ao }: grp the table the seat is at,
+  // In.groupOf; dono whose bed it is, ao who has the other half of one for two) or the first; stamped on their errand (t.lugar: the piece and its place — keep, the place stays theirs while they
   // are at something else of the same errand). The share-out gives it to them while it is free and of what they do there, whoever
   // comes in after (assign 1c). b: the building they are going into (or the one they are in). In the world's step only; the place
   // or null — the errand's hold let go
@@ -2984,11 +3010,14 @@
     if (!G.inSim || !v || !v.task) return null;
     b = b || G.S.buildings.get(v.inside); const t = b && b.ip && TYPES[b.ip.t] ? tableOf(b) : null; if (!t) return null;
     const U = [].concat(uses || []);
-    const list = assign(b, t, free => { const out = []; for (const u of U) { const L = t.byUse.get(u); if (L) for (const e of L) if (free(e)) out.push(e); } return out; }, false, v.id, true).probe || [];
+    const R = assign(b, t, free => { const out = []; for (const u of U) { const L = t.byUse.get(u); if (L) for (const e of L) if (free(e)) out.push(e); } return out; }, false, v.id, true), list = R.probe || [];
+    const dono = R.beds ? new Map([...R.beds.by].map(([id, q]) => [q.it.id + '/' + q.q, id])) : null; // (a bed of a house, whose it is by the household's share-out)
     if (!list.length) { delete v.task.lugar; return null; }
+    // (of half of a bed for two, who has the other: lying in it now, and whose it is — who chooses asks the judge about each, L-2929b)
+    const aoLado = q => { if (!(q.it.places > 1)) return null; const L = [...R.by].filter(([, o]) => o.item === q.it.id && o.q !== q.q).map(([id]) => id); if (R.beds) for (const [id, o] of R.beds.by) if (o.it.id === q.it.id && o.q !== q.q && id !== v.id && !L.includes(id)) L.push(id); return L.length ? L : null; };
     let e = list[0];
     // (choose saying none: no place held — the floor is no place one keeps)
-    if (choose) { const c = choose(list.map(q => ({ item: q.it.id, q: q.q, use: q.use, lv: q.lv, x: q.x, z: q.z, grp: (t.grp && t.grp.get(q.it.id)) || q.it.id, din: q.din, crib: (ITEMS[q.it.kind] || {}).crib ? 1 : 0 }))); e = c ? list.find(q => q.it.id === c.item && q.q === c.q) : null; if (!e) { delete v.task.lugar; return null; } }
+    if (choose) { const c = choose(list.map(q => ({ item: q.it.id, q: q.q, use: q.use, lv: q.lv, x: q.x, z: q.z, grp: (t.grp && t.grp.get(q.it.id)) || q.it.id, din: q.din, crib: (ITEMS[q.it.kind] || {}).crib ? 1 : 0, dono: (dono && dono.get(q.it.id + '/' + q.q)) || 0, ao: q.use === 'deitar' ? aoLado(q) : null }))); e = c ? list.find(q => q.it.id === c.item && q.q === c.q) : null; if (!e) { delete v.task.lugar; return null; } }
     v.task.lugar = keep ? [e.it.id, e.q, 1] : [e.it.id, e.q];
     return bodyPlace(b, e, 0);
   };

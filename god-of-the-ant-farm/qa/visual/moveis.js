@@ -23,7 +23,10 @@
 //       it has — another thread, another weave, a dye as deep as the fibre takes it, the look's signature changed —; with none, hides
 //   m12. a piece is whole in every people (L-2908, D-1498): each part of each model drawn in a people that has nothing but what every people
 //       has — no metal, no hide, no cloth, no potter — as in one that has it all; the jar of the first by its mud, never by its lid alone
-const path = require('path');
+//   m13. no piece of an ordinary house drawn by the boxes (L-2950, D-1542): the houses of the proofs (qa/casa-prova.js) behind the real doors
+//       of the two towns (qa/casa-portas.json; PORTAS=12 of each people), in the six peoples: every piece its people's model at the size the
+//       plan gives it, for the poor and for who did well
+const path = require('path'), fs = require('fs');
 const T = require(path.join(__dirname, 'tres-node.js'));
 const L = T.load(); const G = L.G, M = L.M, THREE = L.THREE;
 const fails = []; const ok = (name, c, info) => { console.log(`${c ? 'PASSOU' : 'FALHOU'} | moveis ${name} | ${info}`); if (!c) fails.push(name); };
@@ -151,6 +154,11 @@ const chk = MV.check();
   for (const nome of Object.keys(G.MESH3D).filter(q => /^movel-/.test(q) && !/@/.test(q))) for (const civ of CIVS) for (const pt of MV.parts(nome)) { n++; const p = MV.paint(pt, Object.assign({ civ }, nada), 3), q = MV.paint(pt, Object.assign({ civ }, tudo), 3); if (!p || !q || !p.c || !q.c) some.push(`${nome} (${civ}): a parte «${pt}» some`);
     else if (pt === 'barro') { barro++; if (p.p !== q.p || p.c.map(Math.round).join() === q.c.map(Math.round).join()) some.push(`${nome} (${civ}): o barro cru e o cozido iguais, ou de outro padrão`); } }
   ok('m12. uma peça é inteira em todo povo: nenhuma parte some no povo que nada tem, e o jarro dele é de barro cru, não uma tampa no ar', n > 1000 && barro > 60 && !some.length, `${n} partes, ${barro} de barro${few(some)}`); }
+if (TAV) { const C = require(path.join(__dirname, '..', 'casa-prova.js'))(G), D0 = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'casa-portas.json'), 'utf8')), D = D0.portas || D0, sem = new Map(); let casas = 0, pecas = 0; const quadros = new Set();
+  for (const civ of CIVS) { const Q = D.filter(p => p[0] === (civ === 'classico' ? 'romano' : civ)), passo = Math.max(1, Math.floor(Q.length / (+process.env.PORTAS || 12))); // (the first cities have no town of theirs: their picture at a Roman street's doors)
+    for (let i = 0; i < Q.length; i += passo) { const [, W, D1, u, dw, sub] = Q[i]; let p = null; try { p = C.planta({ povo: civ, t: 'house', W, D: D1, u, dw, sub, n: Math.max(W, D1) > 3.45 ? 2 : 1, lugares: 6, casais: 1 }); } catch (e) { p = null; } if (!p || !p.ok) continue; casas++; if (p.quadro) quadros.add(civ); // (a door no such house fits behind: the casa-planta.js's own business)
+      for (const it of p.items) { pecas++; for (const vr of ['', 'rico']) if (!MV.pick(it.kind, civ, it.w, it.d, it.h, vr)) { const k = `${it.kind} ${civ} ${it.w.toFixed(2)}×${it.d.toFixed(2)}×${it.h.toFixed(2)}`; sem.set(k, (sem.get(k) || 0) + 1); } } } }
+  ok('m13. nenhuma peça de uma casa do povo pelas caixas: o modelo do seu povo no tamanho que a planta lhe dá', casas > 40 && quadros.size === CIVS.length && !sem.size, `${casas} casas, ${pecas} peças${few([...sem].map(q => q.join(': ')))}`); }
 ok('m3. cada modelo no seu orçamento, das partes do vocabulário, dentro do retângulo; todo povo com um modelo de cada tipo (G.Movel3D.check)', !chk.length, `${MV.kinds().length} tipos${few(chk)}`);
 {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); B3.dress(mat); const sh = { uniforms: {}, vertexShader: '#include <common>\n#include <worldpos_vertex>\n#include <fog_vertex>\n', fragmentShader: '#include <common>\n#include <clipping_planes_fragment>\n#include <normal_fragment_maps>\n#include <opaque_fragment>\n' };

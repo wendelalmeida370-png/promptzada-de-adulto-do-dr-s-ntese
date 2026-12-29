@@ -34,8 +34,10 @@ const person = (o) => { const v = Object.assign({ id: nid++, name: 'P' + nid, g:
 const reset = () => { G.S.villagers.clear(); G.S.avatar = null; G.S.clock += 1; In.placeRule('casa', null); In.placeRule('taverna', null); In.bedRule(null); };
 // (the first family of a type and people whose plan has what the case needs)
 // (a family of the type and people whose plan, on the building's own id — the id given, as each case's building takes the
-// next —, has what the case needs: the families tried in their order, the ids of a few buildings each)
-const famWith = (type, c, need, side) => { for (let k = 0; k < 12; k++) for (const f of In.TYPES[type].fams) { const b = { id: nid + k * 7, type, x: 5, y: 5, w: G.BDEF[type].w, h: G.BDEF[type].h }; const p = In.make(b, rec(type, c, f, side)); if (p.ok && p.fam === f && need(p)) { nid += k * 7; return f; } } return null; };
+// next —, has what the case needs: the families the engine offers there tried in their order, the ids of a few buildings each,
+// each family by its own twelve attempts and no more. Asked of all of them by the whole ladder, for a thing no house has any
+// longer — the table and the double bed with feet, gone from the homes with their picture of the door —, it never ended: T-2729d)
+const famWith = (type, c, need, side) => { const L = In.familiesFor(rec(type, c, '', side)).ok; for (let k = 0; k < 12; k++) for (const f of L) { const b = { id: nid + k * 7, type, x: 5, y: 5, w: G.BDEF[type].w, h: G.BDEF[type].h }; const p = In.makeFam(b, rec(type, c, f, side), f); if (p.ok && need(p)) { nid += k * 7; return f; } } return null; };
 // (and on a building of its own, the id given: a case kept on the plan it was written on, whatever the cases before it take)
 const famAt = (type, c, need, side, id) => In.TYPES[type].fams.find(f => { const p = In.make({ id, type, x: 5, y: 5, w: G.BDEF[type].w, h: G.BDEF[type].h }, rec(type, c, f, side)); return p.ok && p.fam === f && need(p); }) || null;
 // the checks every case makes of its answer: one person a point, every place a place
@@ -59,7 +61,7 @@ const lying = pl => pl && (pl.st === 'sleep' || pl.st === 'sick') && pl.pose ===
 // ---------------------------------------------------------------- 1. the house at night
 {
   reset();
-  const f = famWith('house', 'grego', p => p.items.some(i => i.kind === 'cama-casal') && p.cap.places >= 6);
+  const f = famWith('house', 'grego', p => p.items.some(i => i.places === 2) && p.cap.places >= 6);
   const b = building('house', 'grego', f, 10, 10, 'S');
   const dad = person({ g: 'm', age: 40, home: b.id, inside: b.id, sleeping: true }), mom = person({ g: 'f', age: 38, home: b.id, inside: b.id, sleeping: true });
   dad.partner = mom.id; mom.partner = dad.id;
@@ -76,7 +78,7 @@ const lying = pl => pl && (pl.st === 'sleep' || pl.st === 'sick') && pl.pose ===
 // ---------------------------------------------------------------- 2. the house too full: the floor, lying
 {
   reset();
-  const f = famWith('hut', 'grego', p => p.cap.places >= 3 && p.cap.places <= 4);
+  const f = famWith('hut', 'grego', p => p.cap.places >= 3 && p.cap.places <= 6);
   const b = building('hut', 'grego', f, 20, 10, 'S'); const places = In.plan(b).cap.places;
   const ppl = []; for (let k = 0; k < places + 3; k++) ppl.push(person({ age: 20 + k, home: b.id, inside: b.id, sleeping: true }));
   const P = In.places(b); const bad = sound(b, P, 'cheia');
@@ -89,7 +91,7 @@ const lying = pl => pl && (pl.st === 'sleep' || pl.st === 'sick') && pl.pose ===
 // ---------------------------------------------------------------- 3. by day, no rule: seats, the fire, the floor
 {
   reset();
-  const f = famWith('house', 'romano', p => p.items.some(i => i.kind === 'mesa') && p.items.some(i => i.fire), 'E');
+  const f = famWith('house', 'romano', p => p.items.some(i => i.spots.some(q => q.use === 'comer')) && p.items.some(i => i.fire), 'E');
   const b = building('house', 'romano', f, 30, 10, 'E');
   const home = person({ age: 33, home: b.id, inside: b.id, task: { type: 'goHome' } });
   const rest = [1, 2, 3, 4, 5, 6, 7].map(k => person({ age: 20 + k, home: b.id, inside: b.id, task: { type: 'rest' } }));
@@ -103,7 +105,7 @@ const lying = pl => pl && (pl.st === 'sleep' || pl.st === 'sick') && pl.pose ===
   reset();
   // (a house with a double bed, a seat one sits at and a fire one cooks at: of the peoples, the first that has one)
   const okAt = (p, i, uses) => i.spots.some(sp => uses.includes(sp.use) && !sp.on && In.fitStand(p, i.lv, sp.x, sp.z, i.r));
-  let c4 = null, f = null; for (const c of ['grego', 'romano', 'egipcio', 'classico', 'asteca']) { f = famWith('house', c, p => p.items.some(i => i.kind === 'cama-casal') && p.items.some(i => okAt(p, i, ['comer', 'sentar'])) && p.items.some(i => i.fire && okAt(p, i, ['cozinhar', 'assar'])), 'N'); if (f) { c4 = c; break; } }
+  let c4 = null, f = null; for (const c of ['grego', 'romano', 'egipcio', 'classico', 'asteca']) { f = famWith('house', c, p => p.items.some(i => i.places === 2) && !p.items.some(i => i.kind === 'berco') && p.items.some(i => okAt(p, i, ['comer', 'sentar'])) && p.items.some(i => i.fire && okAt(p, i, ['cozinhar', 'assar'])), 'N'); if (f) { c4 = c; break; } }
   const b = building('house', c4 || 'grego', f, 40, 10, 'N');
   const mom = person({ g: 'f', age: 30, home: b.id, inside: b.id }), baby = person({ age: 1, home: b.id, inside: b.id }), dad = person({ age: 32, home: b.id, inside: b.id });
   const cook = person({ g: 'f', age: 50, home: b.id, inside: b.id }), eaters = [1, 2, 3, 4].map(k => person({ age: 10 + k, home: b.id, inside: b.id }));
@@ -114,7 +116,7 @@ const lying = pl => pl && (pl.st === 'sleep' || pl.st === 'sick') && pl.pose ===
   let P = In.places(b); const bad = sound(b, P, 'regra');
   const bp = In.placeOf(baby); const withOk = P.with.get(baby.id) === mom.id && bp && P.by.get(mom.id) && bp.x === P.by.get(mom.id).x;
   const cp = P.by.get(cook.id); const cooking = cp && cp.it && cp.it.fire && cp.st === 'cook';
-  const mp = P.by.get(mom.id); const rock = mp && (mp.it ? mp.st === 'rock' : mp.st === 'rockg'); // (on a seat, or on the ground where there is none)
+  const mp = P.by.get(mom.id); const rock = mp && mp.st === (mp.it && (In.ITEMS[mp.it.kind] || {}).seat ? 'rock' : 'rockg'); // (on a seat, or on the ground where there is none — a mat one eats on is the ground)
   if (process.env.VERB) { const T = In.table(b); console.log('  pontos:', T.spots.map(e => `${e.it.kind}.${e.use}${e.ok ? '' : '(não)'} ${e.x},${e.z}`).join(' | ')); for (const [id, pl] of P.by) console.log('  #' + id, pl.use, pl.it ? pl.it.kind : '', pl.x, pl.z, pl.st); }
   const atTable = [dad, ...eaters].map(v => P.by.get(v.id)).filter(pl => pl && pl.use === 'comer').length;
   const floorEat = [dad, ...eaters].map(v => P.by.get(v.id)).filter(pl => pl && pl.use === 'de-pe');
@@ -201,7 +203,7 @@ const lying = pl => pl && (pl.st === 'sleep' || pl.st === 'sick') && pl.pose ===
   // (freePlace: what one more would have — never a point taken, null when there is none): a house whose seats are free while
   // its people sleep, then filled one by one by who comes home
   reset();
-  const fs = famWith('house', 'romano', p => p.items.filter(i => i.spots.some(q => (q.use === 'sentar' || q.use === 'comer') && !q.on && In.fitStand(p, i.lv, q.x, q.z, i.r))).length >= 1, 'S');
+  const fs = famWith('house', 'romano', p => p.items.some(i => i.spots.some(q => q.use === 'sentar' || q.use === 'comer')), 'S');
   const bs = building('house', 'romano', fs, 95, 10, 'S');
   // (as many asleep as the house has beds, up to four: one more, lying on the floor by the table, would keep its seat — rightly)
   for (let k = 0; k < Math.min(4, In.plan(bs).cap.places); k++) person({ age: 20 + k, home: bs.id, inside: bs.id, sleeping: true });

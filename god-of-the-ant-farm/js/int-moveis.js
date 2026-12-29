@@ -51,8 +51,15 @@
     // stopped, the pieces of the day where they are; laid as before, by P.place, a piece as any — D-1491)
     // (the couple's mat, or the pallet two share where there are no beds)
     'esteira-casal': { name: 'Esteira de casal', w: 1.25, d: 1.85, h: 0.08, low: 1, wall: 1, rot: 1, places: 2, leva: 1, flex: 1, noite: 1, spots: lie(2) },
-    // (the sleeping bench along the long wall of a northern house: one sleeper every 0.7 m of it)
-    'banco-cama': { name: 'Banco-cama', w: 0, d: 0.85, h: 0.45, low: 1, wall: 1, per: 0.7, spots: it => { const k = Math.max(1, Math.floor(it.w / 0.7 + 1e-6)); const out = lie(k, 1)(it); if (it.casa) for (let q = 0; q < k; q++) out.push({ use: 'sentar', a: -it.w / 2 + it.w * (q + 0.5) / k, n: it.d / 2 - 0.2, on: 1 }); return out; } },
+    // (the sleeping bench along the long wall of a northern house: one sleeper every 0.7 m of it — in a hall. In a house laid by the account of its door (casa) nobody lies across 0.85 m of bench, the legs in the
+    // air over the floor, as in 113 houses of two cities (L-2929e): by night a board as high as it is drawn up to its front — abre, how far, and the floor before it kept: 'tabua-noite', P.noites —, and they lie across the
+    // two; where no board goes one lies along it, a body's length of bench each (comprido), and a shorter one is only a seat)
+    'banco-cama': { name: 'Banco-cama', w: 0, d: 0.85, h: 0.45, low: 1, wall: 1, per: 0.7, comprido: 1.75, spots: it => {
+      const k = Math.max(1, Math.floor(it.w / 0.7 + 1e-6)); if (!it.casa) return lie(k, 1)(it); const T = it.abre || 0, n = T ? k : Math.floor(it.w / 1.75 + 1e-6), out = [], x = (q, m) => -it.w / 2 + it.w * (q + 0.5) / m;
+      for (let q = 0; q < n; q++) out.push({ use: 'deitar', a: x(q, n), n: T / 2, on: 1, along: T ? 'n' : 'a' }); for (let q = 0; q < Math.max(1, n); q++) out.push({ use: 'acesso', a: x(q, Math.max(1, n)), n: it.d / 2 + T + 0.35 }); if (T) for (const e of [-1, 1]) out.push({ use: 'acesso', a: e * (it.w / 2 + 0.35), n: it.d / 2 + T / 2 });
+      for (let q = 0; q < k; q++) out.push({ use: 'sentar', a: x(q, k), n: it.d / 2 - 0.2, on: 1 }); return out; } },
+    // (the board of that bench, a piece of the night with no place of its own: the floor it takes while they sleep there)
+    'tabua-noite': { name: 'Tábua que abre o banco', w: 0, d: 0.85, h: 0.45, low: 1, noite: 1, places: 0, spots: () => [] },
     berco: { name: 'Berço', w: 0.55, d: 0.95, h: 0.5, low: 1, wall: 1, places: 0, leva: 1, spots: front('cuidar') },
     // ---- fire and food ----
     // (the long hearth of the open hall: stone-lined, along the room; one cooks at either end of it)
