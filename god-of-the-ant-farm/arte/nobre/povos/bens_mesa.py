@@ -60,7 +60,7 @@ def frutas(b):
 def ovos(b):
     """Eggs in their straw."""
     R = .0232; r_ = RNG(8); eg = lambda nu, nv, det: bola(nu, nv, lambda u, v: np.stack([R * np.sin(v) * (1 - .10 * np.cos(v)) * np.sin(u), R * 1.30 * np.cos(v), R * np.sin(v) * (1 - .10 * np.cos(v)) * np.cos(u)], -1), **(dict(tom=lambda u, v: np.clip(.5 + rd(np.sin(u) * R, np.cos(v) * R, np.cos(u) * R, .012, 3), 0, 1), ponta=lambda u, v: passo(.70, .80, rd(np.sin(u) * R, np.cos(v) * R, np.cos(u) * R, .0022, 5, 1) + .5) * .5) if det else {}))
-    b.poe('ovo', eg(n_(220, 36), n_(140, 24), True), f.fecha_normais(eg(9, 7, False).s(1.03), 180), id=94, gaiola=.0055, peso=1.2); po = [M for _, M in lugares(r_, R, camas=((.098, .160, 9, .1), (.050, .167, 5, .4), (.0, .173, 1, .0), (.047, .200, 4, .8), (.016, .226, 2, 1.)))]; b.monta('cesto-ovos', ('ovo', *po), lod=230); b.perto['cesto-ovos'] = [((0, .19, 0), .26, 24, 30)]
+    b.poe('ovo', eg(n_(220, 36), n_(140, 24), True), f.fecha_normais(eg(8, 6, False).s(1.045), 180), id=94, gaiola=.0055, peso=1.2); po = [M for _, M in lugares(r_, R, camas=((.098, .160, 9, .1), (.050, .167, 5, .4), (.047, .200, 4, .8), (.016, .226, 2, 1.)))]; b.monta('cesto-ovos', ('ovo', *po), lod=230); b.perto['cesto-ovos'] = [((0, .19, 0), .26, 24, 30)]
 def conchas(b):
     """Shells from the beach: a fan of ribs, its rings of every year."""
     R = .030; r_ = RNG(9)

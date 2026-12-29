@@ -229,6 +229,12 @@ def bate(m, k=.0004, esc=.006, s=0): return m.desloca(martelo(m.V, k, esc, s))
 def tom(m, v): m.A['tom'] = np.full(len(m.V), v, np.float32); return m
 def roda(R, n, y=0.0, a0=0.0, voltas=1.0, sobe=0.0, fecha=True): a = a0 + np.arange(n) / (n if fecha else n - 1) * TAU * voltas; return np.stack([R * np.cos(a), y + sobe * np.arange(n) / max(1, n - 1), R * np.sin(a)], 1)
 def tubo_leve(C, r, lados=4, fecha=False, r2=None): return f.vara(f.redonda(lados, r, r2), C, fecha=fecha, up=(0, 1, 0) if fecha else None, pontas=True)
+def arco_leve(C, r, h, pe=.30, topo=.60):
+    """The light one of a ring or a coil that lies on a heap: its outside, its top, its inside. The side it lies on, that nobody sees, is left out (two
+    thirds of what a closed tube costs: a rich people's treasury holds five big heaps and three middling ones, T-2248). pe: where its walls end, of its
+    height h; topo: how wide its top is, of r — within the metal, or the picture there is of what is under it: a rim of dark teeth."""
+    o = C - C.mean(0); o[:, 1] = 0; o = f.nrm(o); P = np.stack([np.stack([C[:, 0] + o[:, 0] * k, 0 * C[:, 1] + y, C[:, 2] + o[:, 2] * k], 1) for k, y in ((r, h * pe), (r * topo, h), (-r * topo, h), (-r, h * pe))], 1); P = np.concatenate([P, P[:1]])
+    passo_ = lambda e: np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=e), axis=2).mean(1 - e))]); return f.fecha_normais(acima(f.grade(P, uv=np.stack(np.meshgrid(passo_(0), passo_(1), indexing='ij'), -1))), 180)
 
 
 def tres(b, forma, ks, sobe, fundo, n, soltas, sementes, lods, mantas=((26, 8), (22, 7), (18, 5)), pes=(.93, .89, .82), mao=0, **k):
@@ -242,8 +248,8 @@ def aneis(b):
     altas, nomes = [], []; r = .0042; R0 = .0200
     for i in range(5):
         r_ = RNG(70 + i); R = R0 * r_.uniform(.90, 1.06); C = roda(R, int(120 / FINO)); C[:, 1] += r + .0004 * np.sin(np.linspace(0, TAU, len(C), endpoint=False) * 2 + i); C *= [1 + .03 * math.sin(i * 2.1), 1, 1 - .03 * math.sin(i * 2.1)]; m = f.varre(f.redonda(int(24 / FINO), r, r * .92), C, fecha=True, up=(0, 1, 0)); a = np.arctan2(m.V[:, 2], m.V[:, 0]); m = bate(m, .0010, .007, i); m.V[:, 1] *= 1 - .10 * np.exp(-((a - 1) / .07) ** 2); altas.append(m); nomes.append('anel')   # (where its two ends were beaten together)
-    C = roda(R0, 13); C[:, 1] += r; poe(b, 'anel', tom(altas[0].copia(), .62), tubo_leve(C, r * 1.10, 4, True), gaiola=.0030, peso=1.7); q = Coisa(altas, nomes, pe_disco(R0 * .98 + r, lambda U, V: r + np.sqrt(np.clip(r * r - (np.hypot(U, V) - R0) ** 2, 0, None)), R0 - r))
-    tres(b, 'anel', q, (.72, .80, .85), (.030, .025, .016), (190, 110, 44), ((24, 7), (13, 5), ()), (5, 8, 2), (560, 330, 150), mao=8, forro=(170, 100, 0), poro=31, cava=.0075, gaiola=.015)
+    poe(b, 'anel', tom(altas[0].copia(), .62), arco_leve(roda(R0, 12), r * 1.12, r * 1.86), gaiola=.0030, peso=1.7); q = Coisa(altas, nomes, pe_disco(R0 * .98 + r, lambda U, V: r + np.sqrt(np.clip(r * r - (np.hypot(U, V) - R0) ** 2, 0, None)), R0 - r))
+    tres(b, 'anel', q, (.72, .80, .85), (.030, .025, .016), (190, 110, 44), ((9, 8), (5, 5), ()), (5, 8, 2), (370, 230, 150), mao=7, forro=(170, 100, 0), poro=31, cava=.0075, gaiola=.015)
 
 
 def cortes(b):
@@ -267,8 +273,8 @@ def fios(b):
     altas = []; r, R0 = .0029, .0195
     for i in range(4):
         r_ = RNG(90 + i); v = r_.uniform(2.5, 3.4); n = int(150 * v / 2.5 / FINO); a = np.linspace(0, TAU * v, n) + i; q = np.linspace(0, 1, n); rr = R0 * (1 + .05 * np.sin(a * .37 + i)) - .0016 * np.sin(q * TAU * v / 2); C = np.stack([rr * np.cos(a), r + q * (2 * r * (v - 1)) * .92, rr * np.sin(a)], 1); C[-int(n * .05):] += np.linspace(0, 1, int(n * .05))[:, None] * [.004, .002, .003]; altas.append(bate(f.varre(f.redonda(int(16 / FINO), r), C), .0004, .004, i))
-    H = 2 * r * 2.9 * .92; C = roda(R0, 14); C[:, 1] += H / 2; b.poe('rolo-fio', tom(altas[0].copia(), .62), tubo_leve(C, H * .60, 4, True, r * 1.25), id=1, gaiola=.0050, peso=1.6)
-    q = Coisa(altas, ['rolo-fio'] * 4, pe_disco(R0 + r, H, R0 - r)); tres(b, 'fio', q, (.72, .80, .85), (.038, .030, .018), (130, 76, 36), ((17, 5), (9, 4), ()), (5, 8, 2), (480, 300, 150), mao=6, forro=(200, 115, 0), poro=31, cava=.0105, gaiola=.018)
+    H = 2 * r * 2.9 * .92; b.poe('rolo-fio', tom(altas[0].copia(), .62), arco_leve(roda(R0, 12), r * 1.40, H * 1.02, .06, .52), id=1, gaiola=.0050, peso=1.6)
+    q = Coisa(altas, ['rolo-fio'] * 4, pe_disco(R0 + r, H, R0 - r)); tres(b, 'fio', q, (.72, .80, .85), (.038, .030, .018), (130, 76, 36), ((9, 8), (5, 5), ()), (5, 8, 2), (370, 230, 150), mao=6, forro=(200, 115, 0), poro=31, cava=.0105, gaiola=.018)
 
 
 def graos(b):
@@ -276,7 +282,7 @@ def graos(b):
     altas = []
     for i in range(6):
         r_ = RNG(110 + i); a, c, h = .0112 * r_.uniform(.9, 1.1), .0062 * r_.uniform(.9, 1.1), .0040 * r_.uniform(.9, 1.1); u, v = np.meshgrid(np.linspace(0, TAU, int(40 / FINO) + 1), np.linspace(0, math.pi, int(26 / FINO)), indexing='ij'); k = 1 + .045 * np.cos(u * 9 + 2 * np.sin(v * 2)) * np.sin(v); X = -np.cos(v) * a * (1 + .08 * math.sin(i)); la = np.sin(v) ** .82 * k; P = np.stack([X, h + np.sin(u) * la * h, np.cos(u) * la * c * (1 + .18 * X / a)], -1); m = f.grade(P); m = m if (m.normais() * (m.V - [0, h, 0])).sum() > 0 else f.grade(P, vira=True); altas.append(m.desloca(.0006 * (t.ruido(m.V, .0030, i, 3) - .5)))
-    u, v = np.meshgrid(np.linspace(0, TAU, 7), np.linspace(0, math.pi, 5), indexing='ij'); Pl = np.stack([-np.cos(v) * .0114, .0040 + np.sin(u) * np.sin(v) ** .8 * .0043, np.cos(u) * np.sin(v) ** .8 * .0066], -1); lv = f.limpa(f.grade(Pl, uv=np.stack([v * .0085, u * .0062], -1))); lv = lv if (lv.copia().normais() * (lv.V - [0, .004, 0])).sum() > 0 else f.limpa(f.grade(Pl, uv=np.stack([v * .0085, u * .0062], -1), vira=True)); lv.N = None
+    u, v = np.meshgrid(np.linspace(-.35, math.pi + .35, 5), np.linspace(0, math.pi, 5), indexing='ij'); Pl = np.stack([-np.cos(v) * .0114, .0040 + np.sin(u) * np.sin(v) ** .8 * .0043, np.cos(u) * np.sin(v) ** .8 * .0066], -1); lv = f.limpa(f.grade(Pl, uv=np.stack([v * .0085, u * .0062], -1))); lv = lv if (lv.copia().normais() * (lv.V - [0, .004, 0])).sum() > 0 else f.limpa(f.grade(Pl, uv=np.stack([v * .0085, u * .0062], -1), vira=True)); lv.N = None
     for i in range(3): b.poe('fava-%d' % i, tom(altas[i].copia(), (.25, .55, .9)[i]), f.fecha_normais(lv.copia(), 89), id=2, gaiola=.0026, peso=2.2)
     pe = pe_disco(.0112, lambda U, V: .0082 * np.sqrt(np.clip(1 - (U / .0114) ** 2 - (V / .0066) ** 2, 0, 1))); g = (pe[0] / .0112) ** 2 + (pe[1] / .0062) ** 2 < 1; pe = tuple(x[g] for x in pe); k = Coisa(altas, ['fava-%d' % (i % 3) for i in range(6)], pe); tres(b, 'grao', k, (.66, .74, .80), (.017, .015, .012), (950, 500, 200), ((20, 12), (13, 9), (9, 9)), (5, 8, 2), (300, 220, 130), cava=.0060, forro=(420, 230, 90))
 
