@@ -30,7 +30,7 @@
   let c = null; // (the scene that is open: everything of it dies with it)
   C.on = () => !!c;
   // (for the proofs: how the scene stands, and what the two cost, counted as the stage counts it — palco.js, mede)
-  C.estado = () => (c ? { fase: c.fase, lugar: c.onde, antes: c.antes, set: c.set, falta: c.falta, erros: ((c.GP && c.GP.erros) || []).concat(c.erros), d: c.olho.d, dl: c.olho.dl, g: c.olho.g, quanto: c.quanto, olho: c.ve && c.ve.e, chao: c.chao, pe: c.pe } : null);
+  C.estado = () => (c ? { fase: c.fase, tarde: !!c.tarde, lugar: c.onde, antes: c.antes, set: c.set, falta: c.falta, erros: ((c.GP && c.GP.erros) || []).concat(c.erros), d: c.olho.d, dl: c.olho.dl, g: c.olho.g, quanto: c.quanto, olho: c.ve && c.ve.e, chao: c.chao, pe: c.pe } : null);
   C.mede = () => { const eu = c, v = eu && eu.ve; return eu && eu.fase === 'viva' && eu.GP.mede ? eu.GP.mede({ X: eu.pe[0], Y: eu.pe[1], Z: eu.pe[2] }, () => { }, () => olha(eu, v.e, v.a, v.fov)) : null; };
   G.worldHooks.push(() => { if (c && !c.trocando && (c.casa || c.dentro)) C.sai(true); }); // (another world came in under it: nothing of it is of that one)
 
@@ -61,6 +61,8 @@
   function desmonta(eu) {
     const GP = eu.GP; if (!GP) return; eu.GP = null; const M = new Set(GP.usa || []); if (GP.barro) M.add(GP.barro);
     if (GP.raiz) { GP.raiz.removeFromParent(); GP.raiz.traverse(o => { for (const m of [].concat(o.material || [], (o.userData && o.userData.sombra) || [], o.customDepthMaterial || [], o.customDistanceMaterial || [])) M.add(m); if (o.geometry) o.geometry.dispose(); if (o.userData && o.userData.dobro) o.userData.dobro.dispose(); }); }
+    // (and the pictures only their programmes know, asked of the drawer: a part may make one of a single point for what a cloth has not; the sky's own, gx…, stay)
+    const P = R3().renderer().properties; for (const m of M) { const u = m && P.has(m) && P.get(m).uniforms; for (const k in u || {}) { const t = u[k] && u[k].value; if (t && t.isTexture && !t.isRenderTargetTexture && !/^gx/.test(k)) t.dispose(); } }
     if (GP.apagaLuz && GP.luz) GP.apagaLuz(); for (const m of M) if (m && m.dispose) m.dispose(); if (window.__GP === GP) window.__GP = { ...VAZIO }; eu.dantes = null;
   }
 
@@ -82,7 +84,7 @@
       }
       andou(eu, 'mundo', 1);
       // the 3D, if it is not there yet
-      if (!r.ready()) throw falta('Este navegador não consegue desenhar em 3D (WebGL).'); eu.qual = r.Q(); eu.set = eu.qual.detail && /^(alta|ultra)$/.test(r.q) ? 'pc' : 'fone';
+      if (!r.ready()) throw falta('Este navegador não consegue desenhar em 3D (WebGL).'); eu.qual = r.Q(); eu.set = /^(alta|ultra)$/.test(r.q) ? 'pc' : 'fone';
       andou(eu, 'motor', 0.5); await quadro(); vivo(); if (!eu.motor) { if (!r.on) r.start(); r.setOpacity(1); r.setDepth(1); G.Cam3D.solta(); G.People3D.clear(); G.People3D.cena = dt => deHoje(eu, dt); r.camera().layers.enable(9); eu.motor = 1; ouveTela(eu); }
       andou(eu, 'motor', 1); await poeLugar(eu, vivo);
       // the files: the stage's parts and light first — their own list says which packs —, then the packs, all asked at once
@@ -136,7 +138,12 @@
   const lugarFirme = (eu, vivo) => new Promise((ok, no) => { eu.fase = 'lugar'; eu.firmes = 0; eu.t0 = performance.now(); eu.quer = { ok, no }; }).then(() => { vivo(); eu.quer = null; andou(eu, 'salao', 1); });
   function esperaLugar(eu, rdt) {
     if (!eu.quer) return; R3().folga = FOLGA; primeiroOlhar(eu); mundo(eu, rdt, true); const a = andamento(eu); andou(eu, 'salao', a.n / a.de * 0.96); eu.firmes = a.n === a.de ? eu.firmes + 1 : 0;
-    if (eu.firmes > 3 || performance.now() - eu.t0 > ESPERA * 1000) { if (eu.firmes < 4) eu.erros.push(`o lugar não ficou inteiro em ${ESPERA} s (${a.n} de ${a.de})`); eu.quer.ok(); }
+    if (eu.firmes > 3 || performance.now() - eu.t0 > ESPERA * 1000) { eu.tarde = eu.firmes < 4 ? 1 : 0; eu.quer.ok(); }
+  }
+  // (what was still missing of the place when the wait was over goes on coming under their eyes; when it is all there the light round them is looked at again: a red wall gives its red)
+  function chegouTarde(eu, rdt) {
+    if (!eu.tarde || (eu.tarde += rdt) < 2) return; eu.tarde = 1; const a = andamento(eu); eu.firmes = a.n === a.de ? eu.firmes + 1 : 0; if (eu.firmes < 4) return;
+    eu.tarde = 0; for (let k = 0; k < 4; k++) { primeiroOlhar(eu); mundo(eu, 0.033, true); } eu.GP.luz.visto = null; luz(eu); tateia(eu);
   }
   // a frame of the game's own 3D, the world standing still: calado — nothing painted
   function mundo(eu, rdt, calado) { const r = R3(); G.Space.pump(2 * (r.folga || 1)); if (calado) r.cala(true); try { r.frame(Math.min(rdt, 0.05), { X: eu.pe[0], Y: eu.pe[1], Z: eu.pe[2] }, 4); } finally { if (calado) r.cala(false); } }
@@ -229,7 +236,7 @@
   // a picture of the scene as it lives
   function desenha(eu, rdt) { anda(eu, rdt); eu.GP.raiz.visible = !eu.antes; if (!eu.antes) { vive(eu, rdt); luz(eu); } else eu.t += rdt; mundo(eu, rdt, false); }
   C.frame = function (rdt) {
-    const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } desenha(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
+    const eu = c; if (!eu || eu.perdeu) return; if (eu.fase === 'viva') { if (R3().Q() !== eu.qual) { abre(eu); return; } if (++eu.mal > 4) { falhou(eu, new Error('a cena quebra a cada quadro')); return; } desenha(eu, rdt); chegouTarde(eu, rdt); eu.mal = 0; } else if (eu.fase === 'lugar') esperaLugar(eu, rdt); // (another picture chosen, or given by the brake: the hall is made again for it, and so are they)
   };
   // (for whoever photographs or proves: the eye held as the stage's photographer holds it — { quem, grau, dist, fov, alto, tomba } —, the second t and the pose vida; null lets it go)
   C.posa = p => { if (c) c.posa = p; };
