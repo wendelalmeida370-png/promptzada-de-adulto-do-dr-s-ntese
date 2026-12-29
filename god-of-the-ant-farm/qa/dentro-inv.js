@@ -28,7 +28,7 @@
   const has = (W, list, k) => W[list].some(q => q.k === k);
   const cereal = W => W.comida.some(q => ['trigo', 'cevada', 'sorgo', 'arroz', 'milho'].includes(q.k));
   // (a thing's model: the dishes and the drinks by their own names, the rest 'deco-<coisa>' — as js/dentro3d.js)
-  const NM = k => (/^(comida|bebida)-/.test(k) ? k : 'deco-' + k); const MD = k => (/^(nb|it):/.test(k) ? G.Dentro3D.medida(k) : G.MESH3D[NM(k)]); // (and of another library — a noble pack's, the hands' catalogue: G.Dentro3D.medida, D-1102)
+  const NM = k => (/^(comida|bebida)-/.test(k) ? k : 'deco-' + k); const MD = k => (/^(nb|it|is):/.test(k) ? G.Dentro3D.medida(k) : G.MESH3D[NM(k)]); // (and of another library — a noble pack's, the hands' catalogue: G.Dentro3D.medida, D-1102)
   // (what is on the tables of a tavern, the world's: who eats which dish — the plate of the day where the world no longer says —,
   // whose round of which drink is done; and what the guests left once up)
   const dishK = part => 'comida-' + (part && part !== '?' ? part : 'provisao');
@@ -147,6 +147,8 @@
   Object.assign(CAUSA, DP);
   // (what hangs on a house's rack is the sign of a trade somebody grown of that house keeps, of a stuff the people has: D-1550, rule 990)
   const FORA = { 'casa-fio-conchas': ['marisco'], 'casa-fio-peixes': ['peixe'], 'casa-fio-frutas': ['fruta'], 'casa-fio-cebolas': ['horta'], 'casa-fio-pimentas': ['horta'], milho: ['milho'], 'sinal-molhos': ['trigo', 'cevada', 'sorgo', 'arroz'] };
+  // (a peg's: the tool of a grown one who lives here and is in, or its clean place while they are out — never both, never of another: D-1551)
+  const NOPREGO = (W, t, b) => { const v = G.S.villagers.get(t.prego), DC = G.DentroCasa; if (!v || v.home !== b.id) return 'prego de quem não mora na casa'; if (!G.Vg.grown(v) || v.captive) return 'prego de quem não é um crescido livre da casa'; const k = DC.ferramenta(v); if (!k || G.Itens.def(k).kind !== t.k.slice(3).split('.')[0]) return `prego com o que não é a ferramenta de quem é ${v.roleBack || v.role}`; return (t.k[1] === 't') === (v.inside === b.id && G.Inv.ACT_TOOL[v.act] !== G.Itens.def(k).kind && !G.Inv.kitReal(v)) ? true : 'a ferramenta no prego de quem saiu com ela, ou só o lugar dela com o dono em casa'; };
   const OFICIO = (W, t, b) => { const v = G.S.villagers.get(t.v), f = fc(b); if (!v || v.home !== b.id) return 'sinal do ofício de quem não mora na casa'; if (!G.Vg.grown(v)) return 'sinal do ofício de quem ainda não cresceu'; if ((v.roleBack || v.role) !== t.sinal) return `sinal de ${t.sinal} de quem é ${v.roleBack || v.role}`;
     if ((t.pmat === 'ferro' || t.pmat === 'bronze') && !G.Origem.matOK(f.id, t.pmat, f.tech.known)) return `ferramenta de ${t.pmat} de um povo que não o tem`; if (/^sinal-(serra|forja)$/.test(t.k) && !W.metal) return 'serra ou forja sem metal'; if (t.k === 'sinal-pele' && !W.couro) return 'pele sem couro'; if (t.k === 'sinal-potes' && !W.barro) return 'potes sem barro'; if (t.k === 'casa-meada' && !W.weave) return 'meada de um povo que não fia';
     if (t.k === 'casa-fio-pimentas' && W.civ !== 'asteca') return 'pimentas fora da terra delas'; const q = FORA[t.k]; if (q) { const p = G.Origem.parts('f:' + f.id, 'food'); if (!q.some(k => (p[k] || 0) >= 0.24 || W.comida.some(c => c.k === k))) return `${t.k} sem ${q.join(' nem ')} no livro do povo nem na despensa`; } return true; };
@@ -192,7 +194,7 @@
       const vessels = ['jarra', 'jarra-alta', 'anforeta', 'pote', 'cabaca', 'jarro-madeira'].reduce((n, k) => n + (counts[k] || 0), 0);
       if (vessels > units + 1) out.push([3, `${tag}: ${vessels} jarras e ânforas desenhadas para ${units - 1} unidade(s) de bebida e guardados`, b.id]);
       // (the arms drawn are no more than the people has; the coin's heaps and the cups of a laid table by the same count — D-1105)
-      if (W.arsenal) { const n = pl.list.filter(t => /^it:/.test(t.k) && !/^it:(bola|faca)/.test(t.k)).length, tot = W.arsenal.reduce((s, q) => s + q.n, 0), q = fac ? Math.floor(fac.stock.armas || 0) : 0; if (n > tot || tot > q) out.push([2, `${tag}: ${n} armas desenhadas, ${tot} da casa, ${q} no armazém do povo (nada vem do nada)`, b.id]);
+      if (W.arsenal) { const n = pl.list.filter(t => /^it:/.test(t.k) && !t.prego && !/^it:(bola|faca)/.test(t.k)).length, tot = W.arsenal.reduce((s, q) => s + q.n, 0), q = fac ? Math.floor(fac.stock.armas || 0) : 0; if (n > tot || tot > q) out.push([2, `${tag}: ${n} armas desenhadas, ${tot} da casa, ${q} no armazém do povo (nada vem do nada)`, b.id]);
         // (and each of a metal the store's arms are of, by the ledger — its own, or its fittings': L-2340c)
         const de = fac && G.Origem && G.Origem.parts ? G.Origem.parts('f:' + fac.id, 'armas') : null, sabe = de && Object.keys(de).length && !(de['?'] > 0); if (sabe) for (const t of pl.list) { const x = /^it:(?:lanca|espada|arco|clava|escudo|elmo|couraca)(?:\.(\w+))?$/.exec(t.k), m = x && (t.mt || (/^(?:pedra|bronze|ferro)$/.test(x[1]) ? x[1] : null)); if (m && !(de[m] > 0)) { out.push([2, `${tag}: ${t.k} de ${m}, e as armas do armazém são de ${Object.keys(de).join(' e ')} (nada vem do nada)`, b.id]); break; } } }
       if (pl.list.some(t => t.banq) && !(W.poder && W.poder.banquete)) out.push([3, `${tag}: a mesa posta sem banquete`, b.id]);
@@ -215,7 +217,7 @@
         if (!m) { out.push([3, `${what} sem modelo`, b.id]); continue; }
         // the cause
         if (!t.why) out.push([3, `${what} sem o porquê`, b.id]);
-        const c = t.sinal ? OFICIO : CAUSA[t.k] || PODER(t); const r = c ? c(W, t, b) : 'coisa sem regra de causa no verificador'; if (r !== true && !(r && typeof r !== 'string')) out.push([3, `${what}: ${r}`, b.id]);
+        const c = t.sinal ? OFICIO : t.prego ? NOPREGO : CAUSA[t.k] || PODER(t); const r = c ? c(W, t, b) : 'coisa sem regra de causa no verificador'; if (r !== true && !(r && typeof r !== 'string')) out.push([3, `${what}: ${r}`, b.id]);
         if (CLAY[t.k] && !W.barro) out.push([2, `${what} de barro onde o povo nunca teve a cerâmica (nada vem do nada)`, b.id]);
         if (t.k === 'caldeirao' && !W.metal) out.push([2, `${what} de metal onde o povo não tem metal`, b.id]);
         // (the stuff of a light: the clay where the people has had the ware, the bronze and the iron where it has had them — D-1012)
@@ -265,6 +267,11 @@
             for (const it of p.items) if (it.lv === t.lv && (it.parts || [it.r]).some(q => ovR(R, q, -0.015))) { out.push([3, `${what} dentro de ${it.kind}`, b.id]); break; }
             if (keep(p, t.lv).some(q => ovR(R, q, -0.03))) out.push([3, `${what} no caminho (o corredor, uma porta, uma escada, onde se usa uma peça)`, b.id]);
           } else if (p.stairs.some(st => (st.lv0 === t.lv || st.lv1 === t.lv) && ovR(R, st.r, -0.02))) out.push([3, `${what} sobre uma escada`, b.id]);
+        } else if (t.prego) { // (from a peg of the rail below: over the floor, under the sign, in no piece and over no stair)
+          const it = p.items.find(q => q.id === t.it); if (!it || it.kind !== 'parede-oficio' || it.lv !== t.lv || t.x < it.r[0] - 0.2 || t.x > it.r[2] + 0.2 || t.z < it.r[1] - 0.2 || t.z > it.r[3] + 0.2) out.push([3, `${what} fora da régua`, b.id]);
+          else if (t.y < l.y + 0.01 || t.y + m.h > l.y + (it.y || 0) + it.h * 0.7) out.push([3, `${what} abaixo do chão ou por cima do sinal (${(t.y - l.y).toFixed(2)} a ${(t.y + m.h - l.y).toFixed(2)} m)`, b.id]);
+          if (faceDist(p, t.lv, t.x, t.z) < -0.01) out.push([3, `${what} dentro da parede`, b.id]); if (p.stairs.some(st => (st.lv0 === t.lv || st.lv1 === t.lv) && ovR(R, st.r, -0.06))) out.push([3, `${what} sobre uma escada`, b.id]);
+          for (const q of p.items) if (q !== it && q.lv === t.lv && q.solid && ovR(R, q.r, -0.06) && t.y < l.y + (q.y || 0) + q.h - 0.02 && t.y + m.h > l.y + (q.y || 0) + 0.02) { out.push([3, `${what} dentro de ${q.kind}`, b.id]); break; }
         } else if (t.sinal) { // (the sign of a trade: from the pegs of its own rack — on the wall, or under the loft's beam —, at their height, in no other piece and over no stair: D-1550)
           const it = p.items.find(q => q.id === t.it), topo = t.y + m.h * sz; if (!it || it.kind !== 'parede-oficio' || it.lv !== t.lv || t.x < it.r[0] - 0.25 || t.x > it.r[2] + 0.25 || t.z < it.r[1] - 0.25 || t.z > it.r[3] + 0.25) out.push([3, `${what} fora da régua`, b.id]);
           else if (Math.abs(topo - (l.y + (it.y || 0) + it.h * 0.94)) > 0.15) out.push([3, `${what} longe dos ganchos (${(topo - l.y).toFixed(2)} m)`, b.id]);

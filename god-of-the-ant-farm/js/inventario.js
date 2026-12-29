@@ -242,6 +242,7 @@
   const twoIn = o => (o.mao && It.def(o.mao).maos >= 2) || (o.outra && It.def(o.outra).maos >= 2);
   // has the person things of their own (a bag with something in it)?
   Inv.real = v => !!(v && v.mochila && typeof v.mochila === 'object' && hasAny(v.mochila));
+  Inv.kitReal = v => !!(v && v.equip && v.equip.kit); // (the trade's things of this person became real ones, D-374: they are carried, never on the house's peg)
   // what a person holds, for a drawer that asks every frame (the 3D): the answer of Inv.held kept in the caller's memo `m` while
   // everything it reads of the person is the same — the act, the trade, the company, the bow, the captivity, the load, the gear,
   // the age's band, the places and the bag — and for a day of the world at most, for what it reads of the person's people (its

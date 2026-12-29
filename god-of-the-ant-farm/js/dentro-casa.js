@@ -73,9 +73,25 @@
   };
   const regua = p => (p && p.quadro && p.quadro.sinal ? p.items.find(i => i.id === p.quadro.sinal) || null : null);
   DC.regua = regua;
-  DC.sig = function (b, p) { if (!regua(p)) return ''; const q = DC.de(b); if (!q) return ''; const D = G.Dentro3D; return `#o${q.v}${q.oficio}${q.k || q.fios.map(k => (k ? k.slice(-3) : '-')).join('')}${q.mat || ''}${D && D.ready && D.ready('casa') ? 1 : 0}`; };
+  // ---- a peg for each of the grown who live here, under the sign (D-1551): at home, the tool of their trade hangs from it — the very thing they carry, on the peg then and
+  // not on their back —; out, what is left is its place, clean on a wall the smoke has darkened. What is longer than the wall under the rail (the oar, the spear, the rod, the
+  // staff) or never leaves the belt (the knife) has no peg. How high over its peg each stands: its head, its blade, its handle; VIRADA: what is heavy at one end and long hangs by its handle, head down
+  const PREGO = DC.PREGO = Object.freeze({ enxada: 0.03, picareta: 0.1, machado: 0.2, martelo: 0.08, foice: 0.22, pa: 0.03, cesto: 0.04 }), VIRADA = new Set(['enxada', 'pa']);
+  const tipoDe = k => { const d = k && G.Itens && G.Itens.def ? G.Itens.def(k) : null; return d ? d.kind : ''; };
+  const pecaDe = k => { const IA = G.ItemArt, d = G.Itens.def(k); const q = IA && IA.info(k) ? k : IA && d && IA.info(`${d.kind}.${d.mat}`) ? `${d.kind}.${d.mat}` : null; return q && VIRADA.has(d.kind) ? q + '^' : q; };
+  DC.ferramenta = function (v) { const t = v && G.Inv && G.Inv.trade ? G.Inv.trade(v) : null; if (!t) return null; for (const q of ['costas', 'cinto', 'mao', 'outra']) if (t[q] && PREGO[tipoDe(t[q])] !== undefined) return t[q]; return null; };
+  // (whose things became real ones — the god has lived them — carry them: the peg keeps the place; so does the one of who has the tool in hand now)
+  DC.pregos = function (b, p) {
+    if (!regua(p) || !G.Atmos.moradores) return NONE; const L = [];
+    for (const v of G.Atmos.moradores(b)) { if (v.captive || !G.Vg.grown(v)) continue; const k = DC.ferramenta(v); if (!k) continue; const usa = G.Inv.ACT_TOOL && G.Inv.ACT_TOOL[v.act] === tipoDe(k); L.push({ v: v.id, k, aqui: v.inside === b.id && !usa && !G.Inv.kitReal(v) ? 1 : 0, idade: v.age, nome: v.name, oficio: papel(v) }); }
+    return L.sort((x, y) => y.idade - x.idade || x.v - y.v);
+  };
+  // what hangs now from the pegs of the houses that are open: a person drawn at home is drawn without it (the look of the drawing asks, js/look3d.js)
+  const NOS = new Map(); G.worldHooks.push(() => NOS.clear());
+  DC.semPrego = function (v, inv) { const q = v && v.inside ? NOS.get(v.id) : null; if (!q || q.b !== v.inside || !inv || inv.real) return inv; for (const c of ['costas', 'cinto', 'mao', 'outra']) if (inv[c] === q.k) return Object.assign({}, inv, { [c]: null }); return inv; };
+  DC.sig = function (b, p) { if (!regua(p)) return ''; const q = DC.de(b), D = G.Dentro3D, P = DC.pregos(b, p); return (q ? `#o${q.v}${q.oficio}${q.k || q.fios.map(k => (k ? k.slice(-3) : '-')).join('')}${q.mat || ''}${D && D.ready && D.ready('casa') ? 1 : 0}` : '') + (P.length ? '#p' + P.map(o => o.v + o.k + o.aqui).join() : ''); };
   DC.pendura = function (ctx, K) {
-    const it = regua(ctx.p), q = it ? DC.de(ctx.b) : null; if (!q || !K.ganchos) return; const L = K.ganchos(ctx, it), D = G.Dentro3D; if (!L.length) return;
+    const it = regua(ctx.p), q = it ? DC.de(ctx.b) : null; if (!it || !K.ganchos) return; const L = K.ganchos(ctx, it), D = G.Dentro3D; if (!L.length) return;
     const alto = Math.max(...L.map(a => a.y)), z = L.reduce((s, a) => s + a.z, 0) / L.length, s = Math.min(1, it.w / REGUA), fundo = -it.d / 2;
     // (a rail against a wall faces the room; the north's hangs from the loft's beam and has two faces: the sign turns to who comes in)
     const porta = ctx.p.entrance, vira = !!porta && (porta.x - it.x) * Math.sin(it.ry || 0) + (porta.z - it.z) * Math.cos(it.ry || 0) < -0.3;
@@ -87,6 +103,18 @@
         // (its loops on the pegs; what is deep behind them comes forward, clear of the wall)
         const n = vira ? -(z + 0.012) : Math.max(z + 0.012, fundo + 0.006 - B[2] * e), P0 = K.frame(it)(vira ? -x : x, n), y = alto + 0.012 - B[4] * e; if (!solto(B, e, P0, ry, y)) continue;
         ctx.put(k, P0[0], y, P0[1], ry, { lv: it.lv, on: 'parede', it: it.id, key: `${it.id}/sinal/${tag}`, why: q.why, s: [e, e, e], pmat: q.mat || '', sinal: q.oficio, v: q.v }); return; } };
-    if (q.k) poe(q.k, 0, q.k); else q.fios.forEach((k, i) => { if (k) poe(k, (i - 2) * PASSO * s, i); });
+    if (q) { if (q.k) poe(q.k, 0, q.k); else q.fios.forEach((k, i) => { if (k) poe(k, (i - 2) * PASSO * s, i); }); }
+    // (the rail below, on a wall only: the oldest first, each at the first peg with room; what is long stands on the floor by it)
+    for (const [k, o] of [...NOS]) if (o.b === ctx.b.id) NOS.delete(k);
+    const baixo = vira ? NONE : L.filter(a => a.y < alto - 0.3).sort((a, c) => a.x - c.x), postos = []; if (!baixo.length) return;
+    for (const o of DC.pregos(ctx.b, ctx.p)) {
+      const k = pecaDe(o.k), m = k && D.medida('it:' + k); if (!m) continue; const lado = m.d > m.w * 1.5, larga = lado ? m.d : m.w, sai = lado ? m.w : m.d, sobe = PREGO[tipoDe(o.k)], ry = it.ry || 0;
+      for (const a of baixo) {
+        const y = Math.max(lv.y + 0.016, a.y + sobe - m.h); if (y + m.h > a.y + sobe + 0.25 || postos.some(x => Math.abs(x.x - a.x) < (x.w + larga) / 2 + 0.02)) continue;
+        const Pt = K.frame(it)(a.x, sai / 2 - 0.012), P0 = o.aqui ? Pt : K.frame(it)(a.x, fundo + 0.008); if (!solto([-larga / 2, 0, -sai / 2, larga / 2, m.h, sai / 2], 1, Pt, ry, y)) continue;
+        const fino = 0.008 / sai; ctx.put((o.aqui ? 'it:' : 'is:') + k, P0[0], y, P0[1], ry + (lado ? Math.PI / 2 : 0), { lv: it.lv, on: 'parede', it: it.id, key: `${it.id}/prego/${o.v}`, why: `${o.aqui ? 'a ferramenta' : 'o lugar da ferramenta'} de ${o.nome}, ${o.oficio}, que ${o.aqui ? 'está em casa' : 'saiu'}`, s: o.aqui ? [1, 1, 1] : lado ? [fino, 1, 1] : [1, 1, fino], prego: o.v, v: o.v });
+        postos.push({ x: a.x, w: larga }); if (o.aqui) NOS.set(o.v, { b: ctx.b.id, k: o.k }); break;
+      }
+    }
   };
 })(window.G || (window.G = {}));
