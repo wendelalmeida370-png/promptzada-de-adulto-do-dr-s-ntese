@@ -316,10 +316,10 @@
 
     quadro(povo, subida, o) {
       o = o || {}; const lv = o.lv || 0, room = o.room !== undefined ? o.room : (this.rooms.find(m => m.lv === lv) || {}).id, R = this.rooms[room]; if (!R || R.circ || !this.entrance) return null;
-      const q = this._conta(povo, subida, o, lv, R.r), sua = o.receita, faz = sua ? (q, n) => sua(q, n, sobe(q)) : RECEITA[q.povo], vaos = this._vaos(q, lv, R.r), l = subidaDe(q), lados = l ? [l, l === 'E' ? 'D' : 'E'].concat(q.sub === 'jirau' ? ['M'] : []) : [''], era = this.umAnel, f0 = this._foto(); this.naoCabe = ''; this._longe = -1;
-      this.umAnel = q.flip ? 2 : 1; let melhor = null; // (the walk from the street, and the body's places, asked as of the plan made — walks, bodyFits —; 2: in the mirror)
+      const q = this._conta(povo, subida, o, lv, R.r), sua = o.receita, faz = sua ? (q, n) => sua(q, n, sobe(q)) : RECEITA[q.povo], vaos = this._vaos(q, lv, R.r), l = subidaDe(q), lados = l ? [l, l === 'E' ? 'D' : 'E'].concat(q.sub === 'jirau' ? ['M'] : []) : [''], era = this.umAnel, f0 = this._foto(); this.naoCabe = ''; this._longe = -1; this._nua = new Map();
+      this.umAnel = q.flip ? 2 : 1; let melhor = null, sabe = 0; // (the walk from the street, and the body's places, asked as of the plan made — walks, bodyFits —; 2: in the mirror)
       q.parede = o.parede;
-      for (let nivel = 0; nivel < (sua ? 1 : NIVEIS[q.povo] || 1); nivel++) for (const [vez, t] of TENTATIVAS.entries()) {
+      fora: for (let nivel = 0; nivel < (sua ? 1 : NIVEIS[q.povo] || 1); nivel++) for (const [vez, t] of TENTATIVAS.entries()) {
         q.justo = t.justo; const T = faz(q, nivel), mm = T.findIndex(p => p.mesa); if (mm < 0 ? t.mesa === 0 && (t.tudo || t.largo < 99) : false) continue; if (!t.tudo && t.justo && !T.some(p => p.op)) continue; // (the same try as one before it)
         if (!t.mesa && mm > 0) T.splice(T.findIndex(p => p.subida) + 1, 0, T.splice(mm, 1)[0]);
         // (by the side the door says, and — where from there the eye loses the people's piece or the sign, a window stands behind what goes up, or fewer than asked sleep in
@@ -330,6 +330,7 @@
             bom.s = s; bom.sono = sono; bom.falha = Q.falha + Q.perde; bom.he = Q.postos.find(p => p.nome === 'heroi').c; } this._volta(f0); return null;
         };
         for (const s of lados) { const nota = tenta(T, s); if (nota) return (this.quadroFeito = nota); }
+        if (!bom && !sabe) { sabe = 1; if (this._semSubida(q, faz, lv, room, o)) { this.naoCabe = 'subida'; break fora; } }
         if (bom) {
           const { s, he: ja } = bom, so = (nome, c) => T.map(p => (p.nome === nome ? Object.assign({}, p, { c }) : p)), tr = T.find(p => p.nome === 'tronco');
           // (fewer asleep on the floor than asked, in a house of one room: a piece by the walls farther along them, where the floor it leaves is in one piece — the moves that gave a
@@ -344,6 +345,16 @@
       if (melhor) { this._repoe(melhor); return (this.quadroFeito = melhor.nota); }
       this.umAnel = era; return null; // (P.naoCabe: the piece none of whose places would do — the recipe says it)
     },
+    // (does the way up go in beside the first piece at none of the places of either? Then no picture goes in, whatever else is left out: asked once, when the first try held nothing (D-1519)
+    _semSubida(q, faz, lv, room, o) {
+      const era = q.justo; q.justo = 0; const T = faz(q, 0), p = T[0], c0 = (T.find(p => p.subida) || { c: [] }).c, i = T.findIndex(p => p.subida); q.justo = era; if (!c0.length || typeof p.c === 'function' || p.op) return false;
+      for (const c of p.c) {
+        const rr = q.can(c, 0), F = this.floorOf(lv); if (c[0] < -1e-6 || c[1] < -1e-6 || c[0] + c[2] > q.W + 1e-6 || c[1] + c[3] > q.D + 1e-6 || F.solid.some(it => over(rr, it.r, FIO)) || F.zones.some(z => over(rr, z, FIO))) continue;
+        const f = this._foto(), [fu, fv] = q.olha(c[4]); if (!this.at(p.k, lv, room, rr, fu, fv, Object.assign({ casa: 1 }, p.x || {}))) continue;
+        const f1 = this._foto(), sim = c0.some(k => { if (!this._sobe(k, q.can(k, i), q.sub, lv, o)) return false; this._volta(f1); return true; }); this._volta(f); if (sim) return false;
+      }
+      return true;
+    },
     // (how many sleep in a room as it is laid: the beds of its pieces, and the mats its floor takes — opened and folded again)
     _dormem(lv, room, o) {
       const n0 = this.items.length, fixas = this.items.reduce((a, it) => a + (it.lv === lv && it.room === room && !it.noite ? this.spotsOf(it).filter(s => s.use === 'dormir').length : 0), 0); let n = fixas;
@@ -352,14 +363,20 @@
     // the pieces of a try, one after the other, each at the first place that takes it, the way up by the side s; where they stand, or null
     _poe(q, T, t, s, vaos, lv, room, o) {
       const { W, D } = q, f0 = this._foto(), postos = []; let passos = 0, pedidos = 0, teto = t.teto; const diante = c => (diantede(c, q, vaos) ? 1 : 0);
+      // (a place the way up does not take in the bare room — the cellar's hatch lies at its foot — it takes with no piece laid: asked of it once a picture, _nua; and in the last of the tries, which looks at
+      // everything, a piece laid before the way up that leaves it no place at all is not looked past. The picture is the same; the search went on through every place of what comes before the way up, a third
+      // of a second for one hatch and a second and a half for a tall house with a cellar: D-1519)
+      const iS = T.findIndex(p => p.subida), chave = c => c.join(), sobem = iS < 0 ? [] : T[iS].c.filter(c => lado(c, q) === s), viva = c => this._nua.get(chave(c)) !== false, semSubida = () => sobem.length > 0 && !sobem.some(viva); if (semSubida()) return null;
+      const nua = c => { if (this._nua.has(chave(c))) return; const f = this._foto(), I = this.items; this.items = I.slice(0, f0.n); this._ver = (this._ver || 0) + 1; const st = this._sobe(c, q.can(c, iS), q.sub, lv, o); this._nua.set(chave(c), !!st); this.items = I; this._volta(f); };
+      const aindaSobe = i => t.largo < 99 || i > iS || !sobem.length || sobem.some(c => { if (!viva(c)) return false; const f = this._foto(); if (!this._sobe(c, q.can(c, iS), q.sub, lv, o)) { nua(c); return false; } this._volta(f); return true; });
       const vai = i => {
         passos++; if (pedidos > teto) return false; if (i === T.length) return this._peLivre(lv); const p = T[i]; if (i > this._longe) { this._longe = i; this.naoCabe = p.nome || 'subida'; }
         if (p.subida) {
           if (!p.c.length) return vai(i + 1);
           // (first where it stands neither before a window nor across the people's piece: farther from the wall or nearer the street, by the same side)
           const he = postos.find(k => k.nome === 'heroi'), mau = c => diante(c) + (he && risca(q, c, this._sobeA(lv, o), he) > RISCO ? 1 : 0);
-          for (const [, c] of p.c.filter(c => lado(c, q) === s).map(c => [mau(c), c]).sort((a, b) => a[0] - b[0])) { const f = this._foto(); if (!this._sobe(c, q.can(c, i), q.sub, lv, o)) continue; postos.push({ nome: 'subida', c }); const t0 = teto; teto = Math.min(t0, pedidos + t.cada); if (vai(i + 1)) return true; teto = t0; postos.pop(); this._volta(f); }
-          return false;
+          for (const [, c] of p.c.filter(c => lado(c, q) === s).map(c => [mau(c), c]).sort((a, b) => a[0] - b[0])) { if (!viva(c)) continue; const f = this._foto(); if (!this._sobe(c, q.can(c, i), q.sub, lv, o)) { nua(c); continue; } postos.push({ nome: 'subida', c }); const t0 = teto; teto = Math.min(t0, pedidos + t.cada); if (vai(i + 1)) return true; teto = t0; postos.pop(); this._volta(f); }
+          if (semSubida()) teto = -1; return false;
         }
         // (its places in order, those where it would stand between the eye and the people's piece the last — depois —: a chest by the street hid the lower half of the brazier
         // behind it. Asked only of a place with the floor for it: most have not)
@@ -373,12 +390,12 @@
           if (++pedidos > teto) return false; const f = this._foto(); const [fu, fv] = q.olha(c[4]); const mais = c[5] || {}; const hand = mais.hand ? (q.flip ? -mais.hand : mais.hand) : undefined;
           const x = Object.assign({ casa: 1 }, p.x || {}, hand ? { hand } : {}); if (IT[p.k].per) x.places = Math.floor((fu ? rr[3] - rr[1] : rr[2] - rr[0]) / IT[p.k].per + 1e-6);
           const it = this.at(p.k, lv, room, rr, fu, fv, x); if (!it) continue;
-          postos.push({ nome: p.nome, c, it }); if (vai(i + 1)) return true; postos.pop(); this._volta(f); if (++vez >= t.largo && i > 0) break;
+          postos.push({ nome: p.nome, c, it }); if (aindaSobe(i) && vai(i + 1)) return true; postos.pop(); this._volta(f); if (++vez >= t.largo && i > 0) break;
         }
         return p.op && !t.tudo ? vai(i + 1) : false;
       };
       if (!vai(0)) { this._volta(f0); return null; }
-      return { lv, room, postos, passos, falta: T.filter(p => !p.subida && !postos.some(q => q.nome === p.nome)).map(p => p.nome) };
+      return { lv, room, postos, passos, pedidos, falta: T.filter(p => !p.subida && !postos.some(q => q.nome === p.nome)).map(p => p.nome) };
     },
     // the way up of a picture at rr, on the storey lv: its foot free, its top on the storey over it (o.lv1), as any recipe's ladder is asked (In.HOME.ladderAt)
     _sobe(c, rr, sub, lv, o) {

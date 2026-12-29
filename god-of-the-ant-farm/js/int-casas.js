@@ -139,9 +139,9 @@
   };
   // the shack of who has no house yet (T1): in the door's line, on a board, what they brought; before it a fire in a potsherd; a board to eat on — in the narrowest ones a mat, that the night's lie over —.
   // Nothing more, and no people's wall: they have none yet
-  const T1 = chao => q => [
-    { nome: 'heroi', k: 'tabua-trouxa', c: perto(q.u, 0.9, q.W).map(x => [x, q.D - 0.45, 0.9, 0.45, 'S']) },
-    { nome: 'fogo', fogo: 1, k: 'fogo-canto', c: [1.2, 1.05, 1.35, 0.95].flatMap(y => perto(q.u, 0.5, q.W).map(x => [x, y, 0.5, 0.5, 'S'])) },
+  const T1 = (chao, lado) => q => [
+    { nome: 'heroi', k: 'tabua-trouxa', c: perto(q.u + lado, 0.9, q.W).map(x => [x, q.D - 0.45, 0.9, 0.45, 'S']) },
+    { nome: 'fogo', fogo: 1, k: 'fogo-canto', c: [1.2, 1.05, 1.35, 0.95].flatMap(y => perto(q.u + lado, 0.5, q.W).map(x => [x, y, 0.5, 0.5, 'S'])) },
     chao ? { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: paredes(q, 0.75, 0.75, 'DE', 1) } : { nome: 'banco', k: 'banco-comer', c: paredes(q, 1.1, 0.36, 'DE', 1) },
   ];
 
@@ -281,7 +281,7 @@
   function* compor(P, c) {
     const rec = P.rec, need = c.need; [c.casais, c.quer] = DORMEM[rec.t]; c.porque = ''; c.jirT = c.topo !== 'jirau' ? 0 : c.floors > 1 ? beira(P, P.outers[c.lvT], c.top[3] - c.top[1]) : c.jir;
     if (P.errs.length) return; // (what the shell itself could not raise)
-    const lar = P.room(0, 'lar', c.I); if (c.sub === 'barraco') return barraco(P, c, lar);
+    const lar = P.room(0, 'lar', c.I); if (c.sub === 'barraco') return yield* barraco(P, c, lar);
     // (fewer than live there, where the rooms have less than a metre and a half a head)
     const quarto = P.terr && P.terr.room ? (P.terr.room[2] - P.terr.room[0] - 0.2) * (P.terr.room[3] - P.terr.room[1] - 0.2) : 0, sob = (c.I[2] - c.I[0]) * (c.I[3] - c.I[1]), cima = (c.top[2] - c.top[0]) * (c.top[3] - c.top[1]);
     const area = sob + (c.floors - 1) * cima + quarto + (c.topo === 'jirau' ? (c.top[2] - c.top[0]) * (c.top[3] - c.top[1] - c.jirT) : 0) + (c.adega ? 1.95 * 2.2 : 0) + (rec.cl === 'q' && P.terr ? (P.terr.T[2] - P.terr.T[0]) * (P.terr.T[3] - P.terr.T[1]) / 2 : 0);
@@ -292,7 +292,8 @@
     const f0 = foto(P), nota = r => Math.min(r.dorme, need) * 10 - r.falta.length, cortes = c.q && rec.t === 'sobrado' ? [0, 1.6, 1.45] : [0];
     // the people's own picture, at each place of the hatch; the tight room's where it goes in at none of them — or where the house made with it was refused: the second attempt (home, int-familias.js)
     for (const ap of P.attempt ? [1] : [0, 1]) {
-      if (melhor) break; for (const cova of covas) {
+      if (melhor) break; for (const [k, cova] of covas.entries()) {
+        if (k > 4 && melhor) break; // (the last two only where the first five hold no picture: they never held a better one, D-1519)
         for (const fundo of cortes) {
           const A = cova && adega(P, c.I, cova); if (cova && !A) { volta(P, f0); break; } c.fundo = fundo; const r = monta(P, c, lar, ap); yield;
           if (r && (!melhor || nota(r) > nota(melhor))) melhor = Object.assign(r, { cova, ap, fundo }); if (r && (covas.length * cortes.length < 2 || nota(r) >= need * 10)) { melhor.fica = 1; break; } volta(P, f0); if (!c.tem) break;
@@ -306,9 +307,13 @@
     folga(P, need); lugares(P, lar);
   }
 
-  function barraco(P, c, lar) {
-    if (!P.quadro(P.rec.c, 'terreo', { lv: 0, room: lar, casais: c.casais, lugares: c.quer, receita: T1(P.attempt > 0), parede: 0 })) { P.errs.push('sem composição: não cabe ' + P.naoCabe); return; }
-    P.noites([[0, lar]], { casais: c.casais, lugares: c.quer }); folga(P, c.need); lugares(P, lar);
+  // (what they brought and the fire, both in the door's line, leave one shack in four — no two of its walls alike — floor for two of its three, and no lot was offered one: then the mat to eat on in the
+  // bench's place, that the night's lie over, and board and fire a hand or two to a side — what sleeps the most of them: L-2929)
+  const BARRACOS = [0, -0.1, 0.1, -0.2, 0.2, -0.35, 0.35].flatMap(lado => [[false, lado], [true, lado]]);
+  function* barraco(P, c, lar) {
+    const f0 = foto(P), arma = ([chao, lado]) => { if (!P.quadro(P.rec.c, 'terreo', { lv: 0, room: lar, casais: c.casais, lugares: c.quer, receita: T1(chao, lado), parede: 0 })) return -1; P.noites([[0, lar]], { casais: c.casais, lugares: c.quer }); return P.places(); };
+    let melhor = null, bn = -1, fica = 0; for (const v of P.attempt ? BARRACOS.slice(1) : BARRACOS) { const n = arma(v); yield; if (n > bn) { bn = n; melhor = v; } if (n >= c.need) { fica = 1; break; } volta(P, f0); }
+    if (!melhor) { P.errs.push('sem composição: não cabe ' + P.naoCabe); return; } if (!fica) arma(melhor); folga(P, c.need); lugares(P, lar);
   }
   // (a house that stands is laid for fewer where it holds fewer — who is left lies on the floor the mats leave: the engine asks that floor, or refuses the house —; a lot with no record is only asked whether
   // a family holds its people, and a new home never takes one that does not: the catalogue's probe)
@@ -331,7 +336,7 @@
     if (P.rec.t !== 'barraco') P.opt(() => {
       for (const [k, w] of VESTE[povo]) { if (tem(k)) break; const C = muros(P, m, w, IT[k].d); if (IT[k].solid ? poe(P, k, lv, lar, C) : pendura(P, k, lv, lar, C)) break; }
       if (povo === 'asteca' && !tem('altar-miniaturas') && !tem('prateleira-parede')) pendura(P, 'prateleira-parede', lv, lar, muros(P, m, 0.8, IT['prateleira-parede'].d)); // (no floor for the altar: its miniatures on a board)
-      if (povo === 'nordico') { const f = P.items.find(it => it.lv === lv && it.room === lar && IT[it.kind].fire), L = P.lvl(lv); if (f) for (const e of [-1, 1]) { const x = e < 0 ? f.r[0] - 0.2 : f.r[2] + 0.05; for (const v of [f.r[1] - 0.2, f.r[1], (f.r[1] + f.r[3]) / 2]) if (P.at('poste-entalhado', lv, lar, [x, v, x + 0.15, v + 0.15], 0, 1, { h: L.h, casa: 1 })) break; } }
+      if (povo === 'nordico') { const f = P.items.find(it => it.lv === lv && it.room === lar && IT[it.kind].fire), L = P.lvl(lv); if (f) for (const e of [-1, 1]) { const x = e < 0 ? f.r[0] - 0.2 : f.r[2] + 0.05; for (const v of [f.r[1] - 0.2, f.r[1], (f.r[1] + f.r[3]) / 2]) { const r = [x, v, x + 0.15, v + 0.15]; if (P.at('poste-entalhado', lv, lar, r, 0, 1, { h: r3(Math.min(L.h, P.headOver(lv, r))), casa: 1 })) break; } } } // (up to the boards of the loft it stands under: L-2928)
     });
     P.opt(() => { for (const w of [1.1, 0.9, 0.8]) if (pendura(P, 'parede-oficio', lv, lar, muros(P, m, w, IT['parede-oficio'].d))) return; });
   }

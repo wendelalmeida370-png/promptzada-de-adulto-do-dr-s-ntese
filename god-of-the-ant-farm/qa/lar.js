@@ -103,8 +103,11 @@ let simIn = false;
 // (the ready world, opened again: the case's own hour set by the test's hand, the weather calm)
 function open() {
   M.pronto(WORLD); S = G.S; if (!simIn) { G.inSim++; simIn = true; } // (the test's hand counts as the world's: casa.js)
-  S.weather.storm = 0; S.weather.rain = 0; for (let k = 0; k < 10; k++) G.debug.step(0.1);
+  S.weather.storm = 0; S.weather.rain = 0; semFeras([...S.settlements.values()].map(s => [s.cx, s.cy])); for (let k = 0; k < 10; k++) G.debug.step(0.1);
 }
+// (and no beast people dread by its towns — a flight weighs 5, over the day's calls: in the «cidade» a wolf stands by Hedeby as it opens, and the widow of l12c ran from it before she went down to the quay,
+// the inquirer of l18 before she went to bed, the faithful of l11 before the temple, the members of l10c before their meeting; what they do then is what is asked here: T-2748)
+const semFeras = L => { for (const q of [...S.animals.values()]) if (G.Vg.dread(q) > 0 && L.some(c => G.dist(q.x, q.y, c[0], c[1]) < 60)) G.Animals.remove(q); };
 // (the world's step, a tenth of a second at a time — G.debug.step itself: M.viver(0.1) can take two, the clock's float sum
 // short of the tenth —; after each, the case's own look — true stops —; the checker once a second)
 // (goal: the world's hour, counted in days — S.day + S.time —, to keep stepping to when the seconds are lived short of it)
@@ -708,10 +711,7 @@ if (want('l12c')) {
   }
   if (pr) {
     const { a, b, p } = pr;
-    // (and no beast people dread near the quay: in the «cidade» whose houses are laid by the account of the door a wolf came down to it as the control
-    // began, and Liv, the widow, ran from it — a flight weighs 5 —: «NÃO DESCEU», T-2748)
-    const semFeras = () => { for (const q of [...S.animals.values()]) if (G.Vg.dread(q) > 0 && G.dist(q.x, q.y, e.port[0], e.port[1]) < 60) G.Animals.remove(q); };
-    const hold = () => { semFeras(); for (const o of S.villagers.values()) if (o !== a && o !== b && !e.crew.includes(o.id) && !G.Expe.memberOf(o.id) && !isBody(o) && G.dist(o.x, o.y, e.port[0], e.port[1]) < 60 && !(o.task && o.task.type === 'idle' && o.task.pri === 2.5)) G.Vg.setTask(o, { type: 'idle', wait: 30, pri: 2.5 }); };
+    const hold = () => { semFeras([e.port]); for (const o of S.villagers.values()) if (o !== a && o !== b && !e.crew.includes(o.id) && !G.Expe.memberOf(o.id) && !isBody(o) && G.dist(o.x, o.y, e.port[0], e.port[1]) < 60 && !(o.task && o.task.type === 'idle' && o.task.pri === 2.5)) G.Vg.setTask(o, { type: 'idle', wait: 30, pri: 2.5 }); };
     const gather = () => { e.st = 'reunir'; e.bye = 0; e.t = 0; for (let i = 0; i < 30 && !e.bye; i++) { hold(); G.debug.step(0.1); } return !!e.bye; };
     const bye = k => !!(k.task && k.task.type === 'adeus' && k.task.exp === e.id);
     // the day at home, by the test's hand: a fever, and the partner's death
@@ -1631,6 +1631,8 @@ if (want('l11', 'l11b')) {
       if (!saved && n >= 2) { saved = true; inside = n; const ids = who.filter(v => v.inside === tp.id).map(v => v.id); M.salvarCarregar(); S = G.S; kept = ids.filter(id => { const o = S.villagers.get(id); return o && o.inside === tp.id && o.task && o.task.type === 'pray' && o.task.st === 2; }).length; for (let k = 0; k < who.length; k++) who[k] = S.villagers.get(who[k].id) || who[k]; }
       return saved && who.every(v => !(v.task && v.task.type === 'pray'));
     });
+    // (who ends the prayer goes out at the next thing they decide to do, within the second: T-2748)
+    live(3, () => who.every(v => v.inside !== tp.id));
     const left = who.filter(v => S.villagers.has(v.id) && v.task && v.task.type === 'pray').length;
     const still = who.filter(v => S.villagers.has(v.id) && v.inside === tp.id).length;
     const wrongIn = dw.wrong.filter(w => w.includes('#' + tp.id));
