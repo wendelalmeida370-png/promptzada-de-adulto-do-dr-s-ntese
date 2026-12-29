@@ -6,8 +6,7 @@
 //     esteira para cada um, alguém da casa ficava sem nenhuma (S2: D-1512);
 //   · quem dorme no chão por costume (In.TRAD: chao) não tem cama de pés em casa, por mais rico que seja (S2: L-2900);
 //   · os rolos de dia (In.CASA.rolos) cabem num canto livre do cômodo, fora das peças e das portas (S3);
-//   · a partilha das camas não dá a ninguém uma esteira ao relento com outra livre debaixo do telhado — salvo ao casal, que fica junto, e onde cada família
-//     tem o seu cômodo (S3: D-1512)
+//   · a partilha das camas não dá a ninguém uma esteira ao relento com outra livre debaixo do telhado — salvo ao casal, que fica junto (S3: D-1512)
 // QA.casasPovo(p) → [o que está errado numa planta], para as provas (qa/casas-povo.js) e para as frentes que vêm depois
 (function () {
   if (!window.QA || !QA.more) return;
@@ -32,9 +31,10 @@
     const In = G.Interiors; if (!In || !In.CASA || !In.ready) return; const casas = [...s.buildings.values()].filter(b => b.built && b.type !== 'ruin' && b.ip && TIPOS[b.ip.t] && In.ready(b)); if (!casas.length) return;
     for (let k = 0; k < Math.min(8, casas.length); k++) {
       const b = casas[(volta++ * 7907) % casas.length], p = In.plan(b); if (!p || !p.ok) continue; const nm = `${b.type}#${b.id}`; for (const q of QA.casasPovo(p)) add('casa', 2, `${nm}: ${q}`);
-      const R = new Set(In.CASA.relento(p).map(i => i.id)); if (!R.size || b.lote) continue; // (with a room for each family — b.lote —, the roof is somebody's room)
-      // (a mat under the roof that is nobody's and has nobody on it, and one of the house given a mat in the open — but a couple, who have two that touch)
-      const P = In.beds(b), tem = new Set([...In.places(b).by.values()].filter(q => q.it).map(q => q.it.id)), dono = [...P.by.values()], livre = P.places.filter(q => !R.has(q.it.id) && !q.crib && !tem.has(q.it.id) && !dono.some(o => o.it.id === q.it.id && o.q === q.q)); if (!livre.length) continue;
+      const R = new Set(In.CASA.relento(p).map(i => i.id)); if (!R.size) continue;
+      // (a mat under the roof that is nobody's and has nobody on it, and one of the house given a mat in the open — but a couple, who have two that touch. Where two families live, a
+      // whole piece: half of a stranger's nobody is given, D-1501)
+      const duas = !!(G.Lar && G.Lar.familias) && G.Lar.familias(b).length > 1, P = In.beds(b), tem = new Set([...In.places(b).by.values()].filter(q => q.it).map(q => q.it.id)), dono = [...P.by.values()], livre = P.places.filter(q => !R.has(q.it.id) && !q.crib && !tem.has(q.it.id) && !dono.some(o => o.it.id === q.it.id && (duas || o.q === q.q))); if (!livre.length) continue;
       for (const [id, q] of P.by) { const v = s.villagers.get(id), par = v && v.partner && P.by.get(v.partner); if (R.has(q.it.id) && !(par && R.has(par.it.id))) add('casa', 3, `${nm}: ${(v && v.name) || id} tem a esteira do telhado aberto, e há ${livre.length} livres debaixo de telha (D-1512)`); }
     }
   };
