@@ -206,7 +206,7 @@
       { nome: 'mesa', mesa: 1, k: 'esteira-comer', x: { mole: 1 }, c: [0.95, 1.2, 1.4].flatMap(y => vira2(q, 2, seq(0, q.W - 0.75, 0.1)).map(x => [x, y, 0.75, 0.9, 'S'])).concat([0.95, 1.05, 1.2].flatMap(y => vira2(q, 2, seq(0, q.W - 0.75, 0.1)).map(x => [x, y, 0.75, 0.75, 'S']))) },
     ],
     nordico: q => (q.sub === 'jirau' ? [
-      { nome: 'heroi', fogo: 1, k: 'fogo-comprido', c: [Math.min(q.jir, q.D - 1.69), q.jir].flatMap(y => [[1.0, 0.55], [0.8, 0.55], [1.0, 0.5], [0.8, 0.48]].flatMap(([w, d]) => desliza(q.u + 0.15, w / 2, Math.min(q.W - w / 2, q.u + 0.35)).map(x => [x - w / 2, y - d, w, d, 'S']))) }, // (long and near: a little to the far side of the door's line, or who stands in the doorway hid its near end from the eye — L-2904c; and off the feet of who sleeps on the benches opened by night: 1.69 m from the far wall — L-2929e)
+      { nome: 'heroi', fogo: 1, k: 'fogo-comprido', c: [Math.min(q.jir, q.D - 1.69), q.jir].flatMap(y => (q.D < 3.09 ? [[1.0, 0.48], [0.8, 0.48]] : [[1.0, 0.55], [0.8, 0.55], [1.0, 0.5], [0.8, 0.48]]).flatMap(([w, d]) => desliza(q.u + 0.15, w / 2, Math.min(q.W - w / 2, q.u + 0.35)).map(x => [x - w / 2, y - d, w, d, 'S']))) }, // (long and near: a little to the far side of the door's line, or who stands in the doorway hid its near end from the eye — L-2904c; and off the feet of who sleeps on the benches opened by night: 1.69 m from the far wall, and narrower in a house of three metres, whose sill hid its near side — L-2929e)
       sobe(q),
       // (1.40 m, two bodies side by side when the board of the night opens it, and a hand's breadth and more off the fire: L-2929e)
       { nome: 'banco', k: 'banco-cama', c: [[q.W - 0.85, q.D - 1.4, 0.85, 1.4, 'W'], [0, q.D - 1.4, 0.85, 1.4, 'E']] },
