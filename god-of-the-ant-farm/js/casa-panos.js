@@ -108,7 +108,7 @@
     const civ = doPovo(W), MV = G.Movel3D, LK = look && look.fibra ? look : { civ, fibra: 'la' }, F = P.FIOS[civ], fio = MV && MV.fio ? MV.fio(LK) : [206, 192, 164], pt = MV && MV.trama ? MV.trama(LK) : 'wool';
     switch (part) {
       case 'cru': return [mul(fio, F.cru[t.k === 'tapete' ? 1 : 0]), pt];
-      case 'tinto': { const c = G.hex2rgb(t.pcor || F.tinto); return [mistura(MV && MV.tinto ? MV.tinto(LK, c, true) : c, fio, 0.12), pt]; }
+      case 'tinto': { const c = G.hex2rgb(t.pcor || F.tinto); return [mul(mistura(MV && MV.tinto ? MV.tinto(LK, c, true) : c, fio, 0.18), 0.92), pt]; }
       case 'fio2': return [mistura(F.fio2, fio, 0.10), pt];
       case 'pluma': return [mul(fio, 0.98), 0];
       default: return null;

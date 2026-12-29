@@ -73,7 +73,7 @@
     PRONTO.delete(tag(povo, g)); if (again) bump(tag(povo, g));
   };
   N.RETRY = 30000;
-  function ask(povo, f, g) { const t = files.get(f); if (t !== undefined && (t.ok || t.busy || now() - t.t < N.RETRY)) return; files.set(f, { povo, g: g || '', busy: 1, ok: 0, t: now(), dito: t && t.dito }); queue.push(f); pump(); }
+  function ask(povo, f, g) { const t = files.get(f); if (t !== undefined && (t.ok || t.busy || now() - t.t < N.RETRY)) return; files.set(f, { povo, g: g || '', busy: 1, ok: 0, t: now(), dito: t && t.dito }); if (g && N.SO.has(g)) queue.unshift(f); else queue.push(f); pump(); } // (a house's own one goes before the halls': L-2959e)
   function pump() {
     while (!busy && queue.length) { const f = queue.shift(); busy = f;
       const script = (G.Movel3D && G.Movel3D.script) || ((x, done) => done(false));
@@ -127,24 +127,28 @@
   N.tex = texOf; // ({ a: colour and metal, n: relief, AO and roughness, w, h }, or null until it is on the card)
   // (the letters of the pictures turned into bytes a slice a frame, never a whole set in one: four million of them stopped a frame, L-2504)
   N.LETRAS = 1 << 19; const ABRE = []; const crus = b => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b); const s = atob(b); const u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); return u; };
-  function bytes(uri, done, fail) { ABRE.push({ uri, i: uri.indexOf(',') + 1, parts: [], done, fail }); }
+  function bytes(uri, done, fail, antes) { const j = { uri, i: uri.indexOf(',') + 1, parts: [], done, fail, antes }; let k = ABRE.length; if (antes) while (k > 0 && !ABRE[k - 1].antes) k--; ABRE.splice(k, 0, j); }
+  // (what goes to the card next: the one picture of a group that comes alone — a house's own piece, D-1540 — before the halls' that are on their way. The first door of
+  // a people, opened while the forty pictures of a palace went by, showed the plain furniture in its place for as long as they took — L-2959e)
+  const sozinho = t => { const P = packs.get(t.povo); return !!P && N.SO.has(P.de[t.set] || ''); };
+  const vez = st => { let o = null; for (const t of TEX.values()) if (t.st === st) { if (sozinho(t)) return t; if (!o) o = t; } return o; };
   function passoAbre() { let resta = N.LETRAS; while (resta > 3 && ABRE.length) { const j = ABRE[0], n = Math.min(resta, j.uri.length - j.i) & ~3 || j.uri.length - j.i; let bom = true;
     try { if (n > 0) j.parts.push(crus(j.uri.substr(j.i, n))); } catch (e) { bom = false; } j.i += n; resta -= Math.max(n, 4); if (!bom) { ABRE.shift(); j.fail(); } else if (j.i >= j.uri.length) { ABRE.shift(); j.done(new Blob(j.parts, { type: j.uri.slice(5, j.uri.indexOf(';')) })); } } }
   // (a picture decoded, turned the way the card wants it — its foot first — and scaled: done(ImageBitmap | canvas))
-  function decode(uri, w, h, done, fail) {
+  function decode(uri, w, h, done, fail, antes) {
     const velho = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.translate(0, h); x.scale(1, -1); x.drawImage(im, 0, 0, w, h); done(c); }; im.onerror = fail; im.src = uri; };
     if (typeof createImageBitmap !== 'function' || N.semBitmap) return velho();
-    bytes(uri, blob => { createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then(done, () => { N.semBitmap = true; velho(); }); }, fail); // (a browser without these options: the way every one has)
+    bytes(uri, blob => { createImageBitmap(blob, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none', resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then(done, () => { N.semBitmap = true; velho(); }); }, fail, antes); // (a browser without these options: the way every one has)
   }
   const solta = im => { if (im && im.close) im.close(); };
   function passoTex() { // (one step a frame)
-    for (const t of TEX.values()) { if (t.st !== 'fila' || abertos >= 2) continue; t.st = 'abre'; abertos++; let left = 0;
+    for (let t; abertos < 2 && (t = vez('fila'));) { t.st = 'abre'; abertos++; let left = 0; const antes = sozinho(t);
       const fim = () => { if (--left > 0) return; abertos--; if (t.st === 'abre') t.st = 'sobe'; else for (const k in t.src) solta(t.src[k]); };
       for (const k of ['a', 'n', 'o']) if (t.D[k]) left++; if (!left) { left = 1; fim(); continue; }
-      for (const k of ['a', 'n', 'o']) if (t.D[k]) decode(t.D[k], t.w, t.h, im => { t.src[k] = im; fim(); }, () => { if (t.st !== 'fora') { t.st = 'erro'; falha(t.povo, t.set, k, 'não decodifica'); } fim(); }); }
+      for (const k of ['a', 'n', 'o']) if (t.D[k]) decode(t.D[k], t.w, t.h, im => { t.src[k] = im; fim(); }, () => { if (t.st !== 'fora') { t.st = 'erro'; falha(t.povo, t.set, k, 'não decodifica'); } fim(); }, antes); }
     passoAbre();
     const ren = R3.renderer(); if (!ren) return;
-    for (const t of TEX.values()) { if (t.st !== 'sobe') continue; t.tx = t.tx || {};
+    for (let t = vez('sobe'); t;) { t.tx = t.tx || {};
       for (const k of ['a', 'n', 'o']) { if (!t.src[k] || t.tx[k]) continue;
         const T = new THREE.Texture(t.src[k]); T.flipY = false; T.generateMipmaps = false; T.minFilter = T.magFilter = THREE.LinearFilter; T.premultiplyAlpha = false; if (k === 'a') T.colorSpace = THREE.SRGBColorSpace; T.needsUpdate = true;
         ren.initTexture(T); solta(t.src[k]); T.image = { width: t.w, height: t.h }; T.source.data = T.image; t.tx[k] = T; return; }
@@ -271,6 +275,8 @@ vec3 macia(ivec2 p, vec3 c) {
   N.tile = (povo, nome) => at(povo, 'tiles', nome); // { set, m: [w, h] metres of a repeat }
   N.mural = (povo, nome) => at(povo, 'murais', nome); // { set, uv: [u0, v0, u1, v1], m: [w, h] }
   N.modelo = (povo, nome) => at(povo, 'modelos', nome); // { set, lod: [...], box, anc }
+  // (the embers of a model that has a fire, said as the furniture's anchors are — G.Movel3D.anchorsOf —, in the piece's frame, grown as it was set (k); null, it has none: L-2959d)
+  N.brasa = (povo, nome, k) => { const M = N.modelo(povo, nome), f = M && M.anc && M.anc.fogo; if (!f) return null; k = k || [1, 1, 1]; return [{ k: 'fogo', x: f[0] * k[0], y: f[1] * k[1], z: f[2] * k[2], w: f[3] * k[0], d: f[4] * k[2] }]; };
 
   // ------------------------------ the shapes ------------------------------
   // (a level of a model: p — Int16 over its box —, n — octahedral bytes —, t — Uint16 over [0, 1], or over ub —, i — Uint16, or Uint32 with

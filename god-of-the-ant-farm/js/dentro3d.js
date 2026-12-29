@@ -1016,6 +1016,7 @@
   function paintOf(part, t, W, look) {
     const civ = W.civ, MV = G.Movel3D; const wood = (MV && MV.WOOD && (MV.WOOD[civ] || MV.WOOD.classico)) || [[122, 88, 58], [88, 62, 42]]; const clay = (MV && MV.CLAY && (MV.CLAY[civ] || MV.CLAY.classico)) || [176, 102, 66];
     if (t.molde && D.panoTinta) { const q = D.panoTinta(part, t, W, look); if (q) return q; }
+    const tintas = () => (MV && MV.tintas ? MV.tintas(look && look.civ ? look : { civ, rico: W.rico || 0 }) : null) || ['#7a2a1e']; // (what this house paints with, by its purse: L-2959g)
     const own = t.c && t.c[part]; const tone = 0.92 + G.hash(Math.imul(t.key.length + 7, 131) + t.x * 977 + t.z * 31) * 0.14;
     const mul = (c, f) => [c[0] * f, c[1] * f, c[2] * f];
     // (the cloth: the people's own thread, its weave and as deep a dye as it takes — Movel3D)
@@ -1066,8 +1067,8 @@
       case 'borda': return [CARTA[t.cmat] ? CARTA[t.cmat][1] : CARTA.madeira[1], t.cmat === 'barro' ? 'barro' : t.cmat === 'madeira' || t.cmat === 'cera' ? 'madeira' : 0];
       case 'mancha': return [mul(wood[0], 0.8), 'madeira']; // (a ring the wood drank: darker, never a drawn line)
       case 'ardosia': return [[56, 60, 62], 'slab'];
-      case 'tinta': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e']; return [own || G.hex2rgb(L[0]), 0]; }
-      case 'tinta2': { const L = (MV && MV.PAINT && (MV.PAINT[civ] || MV.PAINT.classico)) || ['#7a2a1e', '#c9a24a']; return [own || G.hex2rgb(L[1] || '#c9a24a'), 0]; }
+      case 'tinta': return [own || G.hex2rgb(tintas()[0]), 0];
+      case 'tinta2': return [own || G.hex2rgb(tintas()[1] || '#c9a24a'), 0];
     }
     const pq = PINTA.get(part); if (pq) return pq(t, W, look);
     if (part.startsWith('x-')) return [[255, 255, 255], 0];
@@ -1303,6 +1304,8 @@
   // palace has twelve rooms of things, and made in the step that puts them in they were a frame lost at the door — the works go by slices, rule 560)
   const PRONTAS = new WeakMap(); const daCasa = (o, list) => (G.Sala3D && G.Sala3D.tira && (o.sala || o.salaN) ? list.filter(t => !G.Sala3D.tira(o, t)) : list); // (a noble room has its own pavement and its own walls: the house's rug and hanging are left out of it — D-1202; its lamps stay)
   const ondeDe = o => (o.out && o.out.at ? o.out.at : [o.b.x * G.Space.TILE, G.Space.plinth(o.b).y0, o.b.y * G.Space.TILE]);
+  // (what lies flat on a floor or hangs flat on a wall — a cloth, a thread away from what it would shade — takes the shadows and throws none: its own came back on it as black specks, L-2959b)
+  const RENTE = /^deco-tap(ete|ecaria)/;
   D.prepara = function* (o, velho) { // (velho: what is drawn of it now, whose rooms that stay the same go over — D.step —; → its plan and the meshes of its rooms, or null for a house drawn whole)
     if (!o || !o.b || !o.p) return null; const near = nearOf(o.b), pl = yield* planeja(o.b, o.p, near); const THREE = (G.Realm && G.Realm.three && G.Realm.three()) || window.THREE; if (!THREE || !G.Movel3D || !G.Movel3D.partGeo || !umaPorSala(o)) return null;
     const por = new Map(), at = ondeDe(o), lod = near ? 0 : 1, P = new Map(), tem = (velho && velho.porMarca) || P, V = { get: k => P.get(k) || tem.get(k) }, R = { pl, near, por: P, malhas: [], steam: [], words: [], gs: new Set(), feito: false }, guarda = L => { for (const m of L) { R.malhas.push(m); if (tem.get(m.userData.marca) !== m) P.set(m.userData.marca, m); } }; for (const t of daCasa(o, pl.list)) { const k = comodoDe(o.p, t); let L = por.get(k); if (!L) por.set(k, L = []); L.push(t); } if (!velho) PRONTAS.set(o, R);
@@ -1321,7 +1324,7 @@
     for (const m of GM.malhas) { dg.add(m); mine.push(m); }
     for (const g of GR) {
       const geo = G.Movel3D.partGeo(g.name, g.pt, g.pat); if (!geo) continue;
-      const m = new THREE.InstancedMesh(geo, o.MI, g.list.length); m.name = 'dentro:' + g.name + '/' + g.pt; m.receiveShadow = true; if (o.shade) o.shade(m); m.matrixAutoUpdate = false;
+      const m = new THREE.InstancedMesh(geo, o.MI, g.list.length); m.name = 'dentro:' + g.name + '/' + g.pt; m.receiveShadow = true; if (o.shade) o.shade(m); if (RENTE.test(g.name)) m.castShadow = false; m.matrixAutoUpdate = false;
       g.list.forEach(([e, col], k) => { MT.fromArray(e); m.setMatrixAt(k, MT); const L = G.Realm.lin(col); m.setColorAt(k, CL.setRGB(L[0], L[1], L[2])); });
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); dg.add(m); mine.push(m);
     }
