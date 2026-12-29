@@ -17,7 +17,7 @@ G.Ready.list({
   "wars": 0,
   "ww": null,
   "world": "Zandun",
-  "bytes": 1397720,
+  "bytes": 1405847,
   "exposicao": 1
  },
  "cidade": {

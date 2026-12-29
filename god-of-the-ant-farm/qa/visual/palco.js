@@ -113,6 +113,9 @@ sim(() => { for (const p of POVOS) { const f = G.Fac.get(sets[p].fac); poe(f, 'w
   for (const p of POVOS) { const g = [...S.villagers.values()].filter(v => v.set === sets[p].id && v.age >= 18 && v.age < 50 && !v.captive && !v.jail); if (g.some(v => v.role === 'guerreiro' || v.role === 'vigia')) continue; const v = g.find(q => ['construtor', 'coletor', 'pescador', 'agricultor'].includes(q.role)); if (!v) { fails.push(`${p}: ninguém para a guarda`); continue; } v.role = 'guerreiro'; v.roleDay = S.day; } });
 { const w = S.weather; if (w) { w.rain = 0; if ('kind' in w) w.kind = 'sol'; if ('t' in w && w.t < 0) w.t = 0; } S.time = 0.42; }
 
+// (and what each palace keeps — its people's money, the arms, the larder —: the decoration with a cause shows only what there is, L-2699e)
+{ const Pb = require('./palco-bens.js'); Pb.dota(G, sim); fails.push(...Pb.falta(G)); }
+
 // ------------------------------ what stands, said ------------------------------
 for (const type of ['palacio', 'grande_palacio', 'temple']) for (const p in ids[type]) { const b = S.buildings.get(ids[type][p]); if (!b || b.type !== type || !b.built) { fails.push(`${type} ${p}: não está mais de pé (${b ? b.type + (b.built ? '' : ' em obra') : 'sumiu'}; ${S.history.slice(-400).filter(e => /queim|incênd|fogo|raio|derrub|ruína|palácio|salão/i.test(e.txt) && e.txt.includes(sets[p].name)).slice(-3).map(e => e.txt).join(' / ')})`); continue; }
   const pl = G.Space.planNow(b); if (!pl || !pl.ok) { fails.push(`${type} ${p}: a planta não se arma`); continue; } ids.frente[b.id] = pl.side; const m = pl.rooms.find(q => q.fn === 'trono'); if (!m && type !== 'temple') fails.push(`${type} ${p}: sem salão do trono`);
