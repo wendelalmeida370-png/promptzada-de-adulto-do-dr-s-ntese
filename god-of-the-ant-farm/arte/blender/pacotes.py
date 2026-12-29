@@ -129,7 +129,7 @@ MOVEL = {
     # (the fires that go anywhere: the drum of clay, the baker's oven, the few stones of who has only a floor — D-1542)
     'braseiro': 'comum', 'forno': 'comum', 'fogo-chao': 'comum',
     # (to sleep and to cook at home)
-    'cama': 'casa', 'cama-casal': 'casa', 'esteira': 'casa', 'esteira-casal': 'casa', 'lar': 'casa', 'fogao': 'casa',
+    'cama': 'casa', 'cama-casal': 'casa', 'esteira': 'casa', 'esteira-casal': 'casa', 'lar': 'casa', 'fogao': 'casa', 'lenha': 'casa',
     # (the houses of ordinary people — the wave B, D-1490; their boxes and places in js/int-moveis.js, by the same names: the fires, where
     # they eat, sit and grind, what they keep things in, the piece of each people — its plain model, till the noble art's comes —, what
     # hangs on a wall, the ladder, the court. 'fogo-comprido' came here with its model of a house, D-1542: a northern house does not ask for

@@ -5,7 +5,8 @@
 # cooks in is the decoration's, by what it has (rule 980) —, and no iron is in them: a poor hearth holds its pot on horns of clay or on stones.
 # Each says where its fire is (the anchor «fogo»: the middle of the embers, their width and depth), where a pot may stand (tampo, pote), and has
 # blackened where it burns (fuma). The frame, the parts and the rules: moveis_pecas.py; the hand: moveis_mao.py.
-import math
+import math, random
+from mathutils import Vector
 from moveis_forma import caixa, tabua, torno, cilindro, tubo, curva, arco_pts, lamina, pedra, brasas, tora, ovo, bloco_arco, TAU
 from moveis_mao import bloco_mole, seixo, prancha, galho, fuma, mancha, faixa, cinza, estrela, trama, onda
 
@@ -28,29 +29,94 @@ def achas(M, x0, x1, z0, z1, y, n, r, seed=0, ao_fundo=True):
 # ------------------------------ o fogão do romano: the fire up on its bench, the wood in the arch below ------------------------------
 def fogao(style):
     def arco(M, w, d, h):
-        # (a bench of rubble and lime, knee to waist high: an arch in its front, off the middle, where the wood waits; its top of flat tiles, their
-        # edge seen from the room; the fire on the left of it, open, in a low lip of tiles, three horns of clay to hold the pot; the right side free.
-        # No hood: the smoke goes up the wall, and the wall shows it)
-        x0, x1, z0, z1 = -w / 2 + 0.006, w / 2 - 0.006, -d / 2 + 0.004, d / 2 - 0.03; yt = 0.775; ax = 0.12; aw = 0.52
-        bloco_arco(M, 'reboco', (x0, 0, z0), (x1, yt, z1), aw, 0.5, 0.46, seg=8, part_fundo='reboco', cx=ax)
-        for s in (-1, 1): tubo(M, 'reboco', [(s * (w / 2 - 0.022), 0.0, z1 - 0.016), (s * (w / 2 - 0.018), yt * 0.5, z1 - 0.014), (s * (w / 2 - 0.021), yt, z1 - 0.016)], 0.016, seg=7, caps=False)   # (its corners rubbed round by whoever goes by)
-        # (the ring of the arch: tiles set on edge round it, the lime worn off them)
-        if M.lod == 0:
-            for k in range(7):
-                a = math.pi * (k + 0.5) / 7; r0 = aw / 2 + 0.002; M.at(ax - math.cos(a) * r0, 0.24 + math.sin(a) * r0, z1 - 0.012, rz=-(a - math.pi / 2)); caixa(M, 'barro', (-0.034, 0.0, -0.01), (0.034, 0.05 + 0.012 * (k % 3) / 2, 0.02), ch=0.004, seed=20 + k, jit=0.003); M.pop()
-        achas(M, ax - 0.235, ax + 0.235, z0 + 0.12, z1 - 0.07, 0.0, 7 if M.lod == 0 else 3, 0.056, seed=3)
-        # (the top: two courses of tile, the upper one standing out a finger; no two edges in line)
-        n = 5 if M.lod == 0 else 1
-        for k in range(n):
-            a, b = x0 + (x1 - x0) * k / n, x0 + (x1 - x0) * (k + 1) / n; pedra(M, 'barro', (a + 0.003, yt, z0), (b - 0.003, 0.81, z1 + 0.022 - 0.004 * (k * 3 % 4)), seed=30 + k, jit=0.003, ch=0.007)
+        # (a bench of rubble and lime laid on by hand, waist high: one skin over its front and round its corners, a little of a belly to it, thick where it turns into the arch that is off the middle, where the wood waits;
+        # over the arch a ring of bricks on edge, side by side, half drowned in the lime; its top of slabs of dark clay, their edge seen from the room; the fire on the left of it, open, in a low lip of tiles, three
+        # horns of clay to hold the pot; the right side free. No hood: the smoke goes up the wall. Made of a box with seven bricks stuck on it, a gap between every slab, it was a toy of a stove: L-2959n)
+        x1, z0, z1 = w / 2 - 0.022, -d / 2 + 0.004, d / 2 - 0.034; yt = 0.772; ax = 0.12; r = 0.225; yi = 0.235; R = 0.085; fr = x1 - R; q = R * math.pi / 2; S = fr + q; perto = M.lod == 0
+        o = onda(61, 0.0075, 0.55); g = onda(62, 0.0035, 1.6)
+        def chao(s):  # (the plan of its front: straight, then round a corner, then back along the side)
+            a = abs(s); k = 1 if s >= 0 else -1
+            if a <= fr: return s, z1, 0.0, 1.0
+            a -= fr
+            if a <= q: t = a / R; return k * (fr + R * math.sin(t)), z1 - R + R * math.cos(t), k * math.sin(t), math.cos(t)
+            return k * x1, z1 - R - (a - q), float(k), 0.0
+        def boca(s, y):  # (how far from the lip of the arch, outside it)
+            return max(0.0, abs(s - ax) - r) if y < yi else max(0.0, math.hypot(s - ax, y - yi) - r)
+        def F(s, y):
+            x, z, nx, nz = chao(s); e = max(0.0, y - (yt - 0.045)); c = max(0.0, 0.040 - boca(s, y)) if abs(s) < fr else 0.0
+            k = 0.013 * math.sin(math.pi * min(1.0, y / yt)) + 0.012 * max(0.0, 1 - y / 0.10) ** 2 + o(x, y, z) + g(x, y, z) - (0.045 - math.sqrt(max(0.0, 0.045 ** 2 - e * e))) * 0.35 - (0.040 - math.sqrt(max(0.0, 0.040 ** 2 - c * c))) * 0.8
+            return Vector((x + nx * k, y, z + nz * k))
+        P = M.p('reboco')
+        def pele(L):  # (rows of (s, y): the skin over them, its light the surface's own)
+            e = 0.004; ids = []
+            for row in L:
+                r_ = []
+                for a, y in row: y_ = min(yt, max(0.0, y)); n = (F(a + e, y_) - F(a - e, y_)).cross(F(a, min(yt, y_ + e)) - F(a, max(0.0, y_ - e))); n = n.normalized() if n.length > 1e-12 else Vector((0, 0, 1)); r_.append(P.v(M.tp(F(a, y_)), M.tn(n), (a, y_)))
+                ids.append(r_)
+            for u in range(len(ids) - 1):
+                for v in range(len(ids[0]) - 1): P.quad(ids[u][v], ids[u][v + 1], ids[u + 1][v + 1], ids[u + 1][v])
+        # (from the lip of the arch out to the edge of the front: foot, jamb, ring, jamb, foot)
+        nj, na, nv = (3, 12, 3) if perto else (1, 6, 1); A = []; B = []
+        for k in range(nj): t = k / nj; A.append((ax - r, yi * t)); B.append((-fr, yt * t))
+        for k in range(na + 1): t = k / na; a = math.pi * (1 - t); A.append((ax + math.cos(a) * r, yi + math.sin(a) * r)); B.append((-fr + 2 * fr * t, yt))
+        for k in range(nj - 1, -1, -1): t = k / nj; A.append((ax + r, yi * t)); B.append((fr, yt * t))
+        pele([[(a[0] + (b[0] - a[0]) * (v / nv) ** 1.5, a[1] + (b[1] - a[1]) * (v / nv) ** 1.5) for a, b in zip(A, B)] for v in range(nv + 1)][::-1])
+        nc, ny = (3, nj) if perto else (2, nj)
+        for k in (-1, 1):
+            C = [fr + q * t / nc for t in range(nc + 1)] + [S + (z1 - R - z0) * t for t in ((0.5, 1.0) if perto else (1.0,))]; C = [k * a for a in C]; C = C if k > 0 else C[::-1]; pele([[(a, yt * v / ny) for a in C] for v in range(ny + 1)])
+        # (inside the arch: its vault and its back, black; and a lid under the slabs, so that no light comes between them)
+        def dentro(u, v): m = u * (len(A) - 1); k = min(len(A) - 2, int(m)); f = m - k; a = [A[k][c] + (A[k + 1][c] - A[k][c]) * f for c in (0, 1)]; p0 = F(a[0], a[1]); return (p0.x, p0.y, p0.z + (z0 + 0.09 - p0.z) * v)
+        G = [[Vector(dentro(u / (len(A) - 1), v / 2)) for u in range(len(A))] for v in range(3)]; ids = [[P.v(M.tp(p), M.tn(Vector((ax - p.x, max(0.0, yi - p.y) if p.y > yi else 0.0, 0.0001)).normalized() if p.y <= yi else Vector((ax - p.x, yi - p.y, 0)).normalized()), (u * 0.06, v * 0.2)) for u, p in enumerate(row)] for v, row in enumerate(G)]
+        for v in range(2):
+            for u in range(len(A) - 1): P.quad(ids[v][u], ids[v][u + 1], ids[v + 1][u + 1], ids[v + 1][u])
+        caixa(M, 'reboco', (ax - r - 0.03, 0, z0 + 0.06), (ax + r + 0.03, yi + r + 0.03, z0 + 0.092), ch=0.0); caixa(M, 'reboco', (-x1 + 0.07, yt - 0.05, z0), (x1 - 0.07, yt + 0.006, z1 - 0.06), ch=0.0)
+        # (the ring: twelve bricks on edge, no two as long, their faces proud of the lime by less than a finger, their sides gone into it)
+        nb = 12 if perto else 6
+        for k in range(nb):
+            a0, a1 = math.pi * (1 - (k + 0.012) / nb), math.pi * (1 - (k + 0.988) / nb); L = 0.084 + 0.012 * ((k * 5) % 4) / 3; b = 0.010 + 0.004 * ((k * 3) % 3) / 2; gi = 0.012 * (((k * 7) % 5) / 4 - 0.5)
+            def tijolo(u, v, a0=a0, a1=a1, L=L, b=b, gi=gi):
+                a = a0 + (a1 - a0) * u + gi * (v - 0.5); rr = r - 0.004 + (L + 0.004) * v; x, y = ax + math.cos(a) * rr, yi + math.sin(a) * rr; p = F(x, min(yt, y)); f = (1 - abs(2 * u - 1) ** 6) * (1 - abs(2 * v - 1) ** 5); return (p.x, p.y, max(p.z, z1 - 0.012 if v < 0.3 else -9) - 0.006 + (b + 0.006) * f)
+            lamina(M, 'barro', tijolo, 2, 3, uvs=(0.06, L))
+        # (the wood: crooked branches with their bark on, as they were gathered, and two that were split)
+        H = [(-0.150, 0.036, 0.034), (-0.070, 0.030, 0.029), (0.004, 0.037, 0.036), (0.086, 0.031, 0.030), (0.156, 0.034, 0.033), (-0.108, 0.094, 0.031), (-0.022, 0.100, 0.034), (0.060, 0.092, 0.028), (0.122, 0.088, 0.026)]
+        for k, (x, y, rr) in enumerate(H if perto else H[::3]):
+            zf = z1 - 0.012 - 0.055 * ((k * 3) % 4) / 3
+            if k in (2, 6): tora(M, 'madeira2', (ax + x, y, z0 + 0.12), (ax + x + 0.010, y, zf), rr, seg=6, seed=70 + k, cerne='madeira')
+            else: galho(M, 'madeira2', (ax + x, y, zf), (ax + x * 0.86 + 0.02 * ((k % 3) - 1), y + 0.012 * (k % 2), z0 + 0.12), rr * 0.86, seed=70 + k, n=4, torto=0.022, seg=5, ponta=0.72)
+        # (the top: slabs of clay, no two as wide, standing out a finger, their edges knocked)
+        E = (0.0, 0.17, 0.40, 0.59, 0.83, 1.0) if perto else (0.0, 1.0); xa, xb = -w / 2 + 0.008, w / 2 - 0.008
+        for k in range(len(E) - 1): pedra(M, 'barro', (xa + (xb - xa) * E[k] + 0.0015, yt, z0), (xa + (xb - xa) * E[k + 1] - 0.0015, 0.81 - 0.003 * (k % 2), d / 2 - 0.006 - 0.007 * (k * 3 % 4) / 3), seed=30 + k, jit=0.0045, ch=0.009)
         # (the fire's place: a lip of tiles on edge on three sides, the ash, the embers)
-        fx, fz = x0 + 0.29, z0 + 0.27; q = 0.2
-        for a, b, c, e in ((fx - q, fz - q, fx + q, fz - q + 0.035), (fx - q, fz - q + 0.035, fx - q + 0.035, fz + q), (fx + q - 0.035, fz - q + 0.035, fx + q, fz + q)): pedra(M, 'barro', (a, 0.81, b), (c, 0.872, e), seed=40, jit=0.004, ch=0.008)
-        cinza(M, fx - q + 0.03, fx + q - 0.03, fz - q + 0.03, fz + q, 0.81, seed=5, h=0.028, n=5); mancha(M, 'barro', fx + 0.02, fz + 0.03, 0.27, 0.8115, 0.8, rz=0.22, seed=2)
+        fx, fz = -w / 2 + 0.296, z0 + 0.27; q_ = 0.2
+        for n_, (a, b, c, e) in enumerate(((fx - q_, fz - q_, fx + q_, fz - q_ + 0.035), (fx - q_, fz - q_ + 0.037, fx - q_ + 0.035, fz + q_), (fx + q_ - 0.035, fz - q_ + 0.037, fx + q_, fz + q_ - 0.012))): pedra(M, 'barro', (a, 0.808, b), (c, 0.868 + 0.006 * (n_ % 2), e), seed=40 + n_, jit=0.004, ch=0.008)
+        cinza(M, fx - q_ + 0.03, fx + q_ - 0.03, fz - q_ + 0.03, fz + q_, 0.81, seed=5, h=0.028, n=5); mancha(M, 'barro', fx + 0.02, fz + 0.03, 0.27, 0.8125, 0.8, rz=0.22, seed=2)
         for x, z in ((fx - 0.115, fz + 0.08), (fx + 0.115, fz + 0.08), (fx, fz - 0.12)): chifre(M, 'barro', x, z, 0.815, 0.1, 0.02, (fx, fz))
-        fuma(M, fx, 0.86, z0, 0.34, 0.72, 1.5); fuma(M, fx, 0.84, fz, 0.24, 0.4); fuma(M, ax, 0.1, z0 + 0.1, 0.42, 0.55)
-        M.anchor('fogo', fx, 0.835, fz, 0.24, 0.24); M.anchor('tampo', x1 - 0.34, 0.812, 0.02, 0.5, 0.4); M.anchor('tampo', fx, 0.905, fz, 0.2, 0.2)
+        fuma(M, fx, 0.86, z0, 0.34, 0.72, 1.5); fuma(M, fx, 0.84, fz, 0.34, 0.55); fuma(M, fx + 0.05, 0.83, d / 2, 0.30, 0.55); fuma(M, 0.1, 0.84, 0.05, 0.62, 0.42); fuma(M, ax, 0.1, z0 + 0.1, 0.46, 0.78); fuma(M, ax, yi + r - 0.04, z1 - 0.03, 0.26, 0.30, 1.3)
+        M.anchor('fogo', fx, 0.835, fz, 0.24, 0.24); M.anchor('tampo', w / 2 - 0.346, 0.812, 0.02, 0.5, 0.4); M.anchor('tampo', fx, 0.905, fz, 0.2, 0.2)
     return {'arco': arco}[style]
+
+# ------------------------------ a lenha: the wood of a house, against a wall ------------------------------
+def lenha(style):
+    def racha(M, x, y, r, z0, z1, tipo, gira, seed):
+        """one log of the axe laid along z, its cut end toward the room: round (0), a half (1) or a quarter (2) of its trunk — the bark on its round side, the pale wood where it was split"""
+        rnd = random.Random(seed); m = ((7, 4, 3) if M.lod == 0 else (4, 2, 2))[tipo]; arco = (TAU, math.pi, math.pi / 2)[tipo]; rr = r * (1.0, 1.22, 1.62)[tipo]; k = m if tipo == 0 else m + 1
+        L = [(rr * (1 + rnd.uniform(-0.09, 0.09)) * math.cos(arco * i / m), rr * (1 + rnd.uniform(-0.09, 0.09)) * math.sin(arco * i / m)) for i in range(k)] + ([(0.0, 0.0)] if tipo == 2 else [])
+        cx, cy = sum(q[0] for q in L) / len(L), sum(q[1] for q in L) / len(L); c, s = math.cos(gira), math.sin(gira); L = [((a - cx) * c - (b - cy) * s, (a - cx) * s + (b - cy) * c) for a, b in L]; ox, oy = -(cx * c - cy * s), -(cx * s + cy * c); n = len(L); ent = 0.012 * rnd.uniform(-1, 1)
+        for i in range(n):
+            a, b = L[i], L[(i + 1) % n]; casca = tipo == 0 or i < m; P = M.p('madeira2' if casca else 'madeira'); ex, ey = b[0] - a[0], b[1] - a[1]; e = math.hypot(ex, ey) or 1.0; chata = Vector((ey / e, -ex / e, 0)); nn = [Vector((q[0] - ox, q[1] - oy, 0)).normalized() if casca else chata for q in (a, b)]
+            I = [P.v(M.tp(Vector((x + q[0] + (0 if z == z1 else ent), max(0.0, y + q[1]), z))), M.tn(v), (t, z)) for q, v, z, t in ((a, nn[0], z1, 0.0), (b, nn[1], z1, e), (b, nn[1], z0, e), (a, nn[0], z0, 0.0))]; P.tri(I[0], I[3], I[2]); P.tri(I[0], I[2], I[1])
+        P = M.p('madeira'); f = M.tn(Vector((0, 0, 1))); o = P.v(M.tp(Vector((x, max(0.0, y), z1))), f, (0, 0)); I = [P.v(M.tp(Vector((x + q[0], max(0.0, y + q[1]), z1))), f, q) for q in L]
+        for i in range(n): P.tri(o, I[i], I[(i + 1) % n])
+    def pilha(M, w, d, h):
+        # (split wood laid its ends to the room, tight, between two stakes and the wall; the last row begun: somebody took from it this morning)
+        x0, x1 = -w / 2 + 0.045, w / 2 - 0.045; r = 0.058 if M.lod == 0 else 0.088; rnd = random.Random(641); y, j = r * 0.96, 0
+        while y + r * 1.25 < h - 0.06:
+            x = x0 + r * (0.9 if j % 2 == 0 else 1.25); fim = x1 if y + r * 2.9 < h - 0.06 else x0 + (x1 - x0) * 0.46
+            while x + r * 0.9 < fim:
+                rr = r * rnd.uniform(0.86, 1.14); racha(M, x, y + rnd.uniform(-0.10, 0.10) * r, min(rr, (x - x0) / 0.92, (x1 - x) / 0.92), -d / 2 + 0.015, d / 2 - 0.02 - rnd.uniform(0, 0.055), rnd.choice((0, 1, 1, 2, 2, 2)), rnd.uniform(0, TAU), 700 + int(x * 911) + j * 31); x += rr * 1.72
+            y += r * 1.58; j += 1
+        for s in (-1, 1): galho(M, 'madeira2', (s * (w / 2 - 0.022), 0, d / 2 - 0.10), (s * (w / 2 - 0.026), h, d / 2 - 0.12), 0.019, seed=690 + s, n=4, torto=0.010, seg=5)
+    return {'pilha': pilha}[style]
 
 # ------------------------------ o fogareiro de barro: a fire one can carry ------------------------------
 def fogareiro(style):
@@ -132,12 +198,16 @@ def fogo_casa(style):
         nx = max(4, int(round((x1 - x0) / 0.17))); nz = max(2, int(round((z1 - z0 - 0.26) / 0.15)))
         fila(x0, z1 - t, x1, z1 - t, nx); fila(x0, z0 + t, x1, z0 + t, nx); fila(x0 + t, z0 + 2 * t, x0 + t, z1 - 2 * t, nz); fila(x1 - t, z0 + 2 * t, x1 - t, z1 - 2 * t, nz)
         for x, z, m, deitada in borda:
-            q = (k * 7 + 3) % 5; alto = h * (0.52 + 0.10 * q) * 0.5; rx, rz = m * (1.0 + 0.05 * (q - 2)), t * (0.98 - 0.05 * (q % 3))
-            seixo(M, 'pedra', (x, alto * 0.72, z), (rz, alto, rx) if deitada else (rx, alto, rz), seed=70 + k, seg=13, nv=7, bruto=0.16, quebrada=False); k += 1
+            # (no two of a size: one lies flat and two thirds in the ground, one is broad, one stands; as many eggs on end they were a toy's — L-2959o)
+            q = (k * 7 + 3) % 5; larg, alto, fora = ((1.16, 0.27, 0.30), (0.88, 0.36, 0.52), (1.10, 0.43, 0.42), (0.86, 0.55, 0.62), (1.04, 0.47, 0.50))[q]; alto *= h; rx, rz = m * larg, t * (1.06 - 0.07 * (q % 3)); a = 0.010 * ((k * 5) % 3 - 1); x, z = (x, z + a) if deitada else (x + a, z)
+            if deitada: rx, rz = rz, rx
+            rx, rz = min(rx, w / 2 - 0.004 - abs(x)), min(rz, d / 2 - 0.004 - abs(z))
+            seixo(M, 'pedra', (x, alto * fora, z), (rx, alto, rz), seed=70 + k, seg=13, nv=7, bruto=0.24, quebrada=False); k += 1
         cinza(M, x0 + 1.6 * t, x1 - 1.6 * t, z0 + 1.6 * t, z1 - 1.6 * t, 0.0, seed=27, h=0.075, brasa=0.62, n=8)
         if w >= d:
             a = 0.30 * w; tora(M, 'madeira2', (-a, 0.115, z0 + 0.17), (a * 0.92, 0.12, z0 + 0.185), 0.045, seg=8, seed=33, cerne='madeira'); tora(M, 'madeira2', (-a * 0.8, 0.105, 0.09), (a * 0.35, 0.155, -0.03), 0.034, seg=7, seed=34, cerne='madeira'); tora(M, 'madeira2', (a * 0.95, 0.10, 0.10), (-a * 0.1, 0.16, 0.0), 0.03, seg=7, seed=35, cerne='madeira')
-        fuma(M, 0, 0.06, 0, max(w, d) * 0.56, 0.62); fuma(M, 0, 0.1, 0, min(w, d) * 0.62, 0.45)
+        fuma(M, 0, 0.06, 0, max(w, d) * 0.56, 0.62); L_ = max(w, d) - min(w, d)  # (black on the side of the fire, all along it)
+        for u in (-0.5, 0.0, 0.5) if L_ > 0.2 else (0.0,): fuma(M, u * L_ if w >= d else 0, 0.10, 0 if w >= d else u * L_, min(w, d) * 0.66, 0.62)
         for s in (-1, 1): M.anchor('fogo', s * w * 0.18, 0.12, 0, 0.28, 0.26)
         M.anchor('corrente', 0, h, 0, 0.1, 0.1); M.anchor('tampo', x1 - 0.1, h * 0.7, z1 - 0.1, 0.12, 0.12)
     return {'entre-pedras': entre_pedras}[style]
