@@ -503,11 +503,14 @@
     // with the eye and the head both over the floor of the storey it comes up to, from over that floor: its slab whole — L-2529)
     const yl = !o.lance ? y0 : Math.min(P.Y, piv.Y) > o.piso + 0.05 && o.piso > body.Y ? o.piso + 0.035 : Math.min(body.Y + 0.035, P.Y - 0.45);
     const ex = P.X - body.X, ez = P.Z - body.Z, eh = Math.hypot(ex, ez);
+    // (in a noble room, whose walls have a cut of their own, it begins over what lies under the line from the eye to the knees, s metres from the body: that hides its shins at
+    // most, and the low border of the north's long fire was a chequer of holes beside who had just come in — L-2319ac)
+    const sob = s => (nobre(o.b) && o.rm && !o.ceu && !o.lance ? Math.max(yl, G.lerp(body.Y + 0.45, P.Y, s / eh)) : yl);
     if (eh > C3.CUT_NEAR + 0.1 && vistaK < 0.5) { const ux = ex / eh, uz = ez / eh, nx = -uz, nz = ux, w = C3.CUT_W;
       const E = [body.X + ux * C3.CUT_NEAR, body.Z + uz * C3.CUT_NEAR], A = [P.X + ux * 0.3, P.Z + uz * 0.3]; const parts = Math.min(ux * ux, uz * uz) > 0.12 ? 2 : 1;
       for (let k = 0; k < parts; k++) { const a = [G.lerp(E[0], A[0], k / parts), G.lerp(E[1], A[1], k / parts)], b = [G.lerp(E[0], A[0], (k + 1) / parts), G.lerp(E[1], A[1], (k + 1) / parts)];
         const xs = [a[0] + nx * w, a[0] - nx * w, b[0] + nx * w, b[0] - nx * w], zs = [a[1] + nz * w, a[1] - nz * w, b[1] + nz * w, b[1] - nz * w];
-        pushIn([Math.min(xs[0], xs[1], xs[2], xs[3]), yl, Math.min(zs[0], zs[1], zs[2], zs[3]), Math.max(xs[0], xs[1], xs[2], xs[3]), top, Math.max(zs[0], zs[1], zs[2], zs[3])]); } }
+        pushIn([Math.min(xs[0], xs[1], xs[2], xs[3]), sob(G.lerp(C3.CUT_NEAR, eh + 0.3, k / parts)), Math.min(zs[0], zs[1], zs[2], zs[3]), Math.max(xs[0], xs[1], xs[2], xs[3]), top, Math.max(zs[0], zs[1], zs[2], zs[3])]); } }
     // (the shell's sides that face the eye; a round one, the part of its ring on the eye's side)
     if (fora) { /* (nothing) */ } else if (sh.kind === 'round') { const cx = o.X0 + sh.cx, cz = o.Z0 + sh.cz, r = sh.r; if (Math.hypot(P.X - cx, P.Z - cz) > r - (sh.t || 0.3)) { const ax = Math.abs(P.X - cx) >= Math.abs(P.Z - cz);
       const sp = C3.CUT_SPAN; if (ax) { const s = Math.sign(P.X - cx); push([s > 0 ? cx + r * 0.35 : cx - r - 40, y0, Math.max(cz - r - 0.6, P.Z - sp), s > 0 ? cx + r + 40 : cx - r * 0.35, top, Math.min(cz + r + 0.6, P.Z + sp)]); }

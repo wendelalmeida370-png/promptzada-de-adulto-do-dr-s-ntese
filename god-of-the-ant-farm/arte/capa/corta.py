@@ -107,15 +107,23 @@ def cores(povo):
     return out
 
 
+
+# how light a photograph is, of 255, by how much of it a screen shows: of its middle as wide as k sixteenths of it (a narrower screen), then as high as k ninths (a wider
+# one). The eye of the hall alive opens to it before the photograph gives way (js/passeio.js, naFoto)
+def luz(povo, hora):
+    l = np.asarray(abre(povo, hora).resize((320, 180), Image.BOX)).astype(np.float32) @ np.array([.2126, .7152, .0722], np.float32)
+    return [[round(float(l[:, 160 - 10 * k:160 + 10 * k].mean()), 1) for k in range(1, 17)], [round(float(l[90 - 10 * k:90 + 10 * k].mean()), 1) for k in range(1, 10)]]
+
+
 med = json.load(open(os.path.join(A.pasta, 'fotos.json'), encoding='utf8'))['povos']
 velho = {}
 if A.so_dados and os.path.exists(DADOS): velho = json.loads(open(DADOS, encoding='utf8').read().split('.CAPA = ', 1)[1].rsplit(';', 1)[0])
 tam = {'larga': velho.get('larga'), 'alta': velho.get('alta')} if A.so_dados else {'larga': corta('larga', larga, int(A.mb * 1e6), A.q), 'alta': corta('alta', alta, int(A.mb_alta * 1e6), A.q_alta)}
-povos = {p: {'dia': med[p]['dia'], 'noite': med[p]['noite'], 'trono': med[p]['trono'], 'cor': cores(p), 'fogo': med[p]['fogo'], 'veu': veu_png(VEUS[p]) if p in VEUS else velho['povos'][p]['veu']} for p in POVOS}
+povos = {p: {'dia': med[p]['dia'], 'noite': med[p]['noite'], 'trono': med[p]['trono'], 'cor': cores(p), 'fogo': med[p]['fogo'], 'luz': {h: luz(p, h) for h in ('dia', 'noite')}, 'veu': veu_png(VEUS[p]) if p in VEUS else velho['povos'][p]['veu']} for p in POVOS}
 with open(DADOS, 'w', encoding='utf8') as f:
     f.write("'use strict';\n// Feito por arte/capa/corta.py: não se edita à mão. O que a abertura (js/abertura.js) sabe das suas fotografias (capa/larga, capa/alta: <povo>-dia.webp,\n")
     f.write('// <povo>-noite.webp): o tamanho de cada conjunto; de cada povo a hora das duas, os pés e o assento do trono, as cores da sala à noite (da abóbada ao\n')
-    f.write('// chão), as chamas — [x, y, raio, b braseiro | c candelabro | l lareira] —, tudo na fração da fotografia (x da largura, y da altura; o raio, da altura),\n// e o véu que devolve a fotografia do dia, revelada mais clara para a abertura.\n')
+    f.write('// chão), as chamas — [x, y, raio, b braseiro | c candelabro | l lareira] —, tudo na fração da fotografia (x da largura, y da altura; o raio, da altura);\n// quão clara é cada fotografia, de 255 (o seu meio, por dezesseis avos da largura e por nonos da altura); e o véu que devolve a do dia, revelada mais clara para a abertura.\n')
     corpo = ',\n'.join('  ' + json.dumps(p) + ': ' + json.dumps(povos[p], separators=(',', ':')) for p in POVOS)
     f.write('window.G = window.G || {}; // (it runs before all the others)\nG.CAPA = {"larga":%s,"alta":%s,"povos":{\n%s\n}};\n' % (json.dumps(tam['larga']), json.dumps(tam['alta']), corpo))
 print('js/capa.js:', os.path.getsize(DADOS), 'bytes')

@@ -238,13 +238,18 @@
       // the hall is closed by then: it is said there all the same)
       if (!G.Realm.ready()) { falha(SEM_3D); return; }
       if (!G.Ready.entra('vitrine')) { const m = 'O mundo dos palácios veio danificado.'; if (vale()) falha(m); else Ab.diz(m, 9); return; } v.dentro = true;
-      const vai = G.Passeio.entra({ povo: v.povo, hora: v.hora, quieto, dedos: v.dedos, lente: Ab.lente, pronto: () => revela(v), falhou: () => falha('A arte deste palácio não chegou. ' + SEM_REDE) }); if (!vai) falha(G.Realm.failed ? SEM_3D : '');
+      const vai = G.Passeio.entra({ povo: v.povo, hora: v.hora, quieto, dedos: v.dedos, lente: Ab.lente, luz: Ab.luz, pronto: () => revela(v), falhou: () => falha('A arte deste palácio não chegou. ' + SEM_REDE) }); if (!vai) falha(G.Realm.failed ? SEM_3D : '');
     }), () => falha('O mundo dos palácios não chegou. ' + SEM_REDE));
   }
   // the live lens: what this screen shows of the 74° of the photograph, the push-in of the moment held where it is
   Ab.lente = function () {
     const v = Ab.vai, f = v && figs[v.i]; if (!f) return CAMPO; if (f.vai_ && f.vai_.playState === 'running') f.vai_.pause(); const { W, H, A } = cobre(f), m = /matrix\(([\d.]+)/.exec(getComputedStyle(f.olho).transform);
     return Ab.campo(W, H, A, (m && +m[1]) || 1);
+  };
+  // how light the photograph is, of 255 — as much of it as this screen shows: the eye of the hall alive opens to it (js/passeio.js, naFoto)
+  Ab.luz = function () {
+    const v = Ab.vai, l = v && CAPA && CAPA.povos[v.povo].luz, m = l && l[v.dia ? 'dia' : 'noite']; if (!m) return 0;
+    const a = innerWidth / innerHeight * 9 / 16, q = m[a < 1 ? 0 : 1], x = Math.min(a, 1 / a) * q.length, i = G.clamp(Math.floor(x), 1, q.length - 1); return q[i - 1] + (q[i] - q[i - 1]) * (x - i);
   };
   // the photograph gives way: → the seconds it takes to go
   function revela(v) {

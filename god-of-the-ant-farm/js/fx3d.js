@@ -480,7 +480,9 @@
   // ------------------------------ the glow round a flame ------------------------------
   // (the air round a flame glows — a soft warm halo, strong at night, faint by day; where the post-processing makes its own
   // glow of what is brighter than white, only a little: a torch carried down a dark street reads from far off)
-  let haloPts = null, hN = 0; const hP = new Float32Array(MAXF * 3), hA = new Float32Array(MAXF * 4);
+  // (VEU: the widest it is ever seen, an angle — metres at a metre —, the one the photographs of the halls have. Its limit had been so many points of the screen, 420: the same fire
+  // had a glow five times as wide on a phone's screen as in a picture 2160 high, a yellow fog over the steps, the carpet and the throne — L-2319ad)
+  const VEU = 0.293; let haloPts = null, hN = 0; const hP = new Float32Array(MAXF * 3), hA = new Float32Array(MAXF * 4);
   function halo(X, Y, Z, size, k, seed) { if (hN >= MAXF) return; hP[hN * 3] = X; hP[hN * 3 + 1] = Y; hP[hN * 3 + 2] = Z; hA[hN * 4] = size; hA[hN * 4 + 1] = k; hA[hN * 4 + 2] = G.hash(seed * 7 + 1); hA[hN * 4 + 3] = 0; hN++; }
   function makeHalos() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(hP, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aH', new THREE.BufferAttribute(hA, 4).setUsage(THREE.DynamicDrawUsage)); g.setDrawRange(0, 0);
@@ -488,7 +490,7 @@
       uniforms: { uDireto: PU.uDireto, uScale: PU.uScale, uFogN: PU.uFogN, uFogF: PU.uFogF, uT: R3.U.time, uK: { value: 1 }, uCol: { value: new THREE.Color(1, 0.5, 0.2) }, gxGr: PU.gxGr, gxTn: PU.gxTn },
       vertexShader: `attribute vec4 aH; uniform float uScale; uniform float uFogN; uniform float uFogF; uniform float uT; uniform float uK; varying float vI;
         void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-          gl_PointSize = clamp(aH.x * uScale / max(0.4, -mv.z), 0.0, 420.0);
+          gl_PointSize = min(aH.x / max(0.4, -mv.z), ${VEU}) * uScale;
           vI = aH.y * uK * (0.88 + 0.12 * sin(uT * 13.0 + aH.z * 40.0)) * (1.0 - smoothstep(uFogN, uFogF, -mv.z)); }`,
       fragmentShader: `uniform float uDireto; uniform vec3 uCol; varying float vI; void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p); if (r2 > 1.0) discard;
         float a = (exp(-r2 * 4.5) - 0.011) * vI; gl_FragColor = vec4(uCol * max(a, 0.0), 0.0); // (it hides nothing of what is behind it)

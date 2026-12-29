@@ -449,7 +449,7 @@ body.has-minimap #chronicle { max-height: calc(100vh - 300px); }
 #abertura.uma .ab-sala { position: absolute; inset: 0; width: 100%; margin: 0; overflow: visible; pointer-events: none; }
 #abertura.uma .ab-janela { visibility: hidden; box-shadow: 0 0 0 3px #0a0704, 0 0 44px 6px rgba(0, 0, 0, .6); }
 #abertura.uma .agora { pointer-events: auto; z-index: 1; } #abertura.uma .vem { z-index: 2; } #abertura.uma .agora .ab-janela, #abertura.uma .vem .ab-janela { visibility: visible; }
-#abertura.uma .ab-sala b { bottom: calc(var(--ab-base) + 46px); transform: translateX(-50%); } #abertura.uma .agora b { opacity: 1; } #abertura.uma .ab-alva { display: none; }
+#abertura.uma .ab-sala b { bottom: calc(var(--ab-base) + 46px); transform: translateX(-50%); } #abertura.uma .ab-sala b::after { content: none; } #abertura.uma .agora b { opacity: 1; } #abertura.uma .ab-alva { display: none; }
 /* (six small lozenges, the one of now lit; each a finger wide) */
 .ab-marcas { display: none; position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(var(--ab-base) - 2px); height: 44px; justify-content: center; transition: opacity .35s; } #abertura.uma .ab-marcas { display: flex; }
 .ab-marcas::before { content: ''; position: absolute; left: 50%; top: 6px; width: 320px; height: 34px; margin-left: -160px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(10, 7, 4, .62), rgba(10, 7, 4, .4) 50%, transparent); pointer-events: none; }

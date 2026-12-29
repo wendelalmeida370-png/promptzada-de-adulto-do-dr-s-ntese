@@ -350,7 +350,7 @@
     const via = x => [q.e, w(t[0] * 0.4 + x, 1.78, zm), w(t[0] + x * 0.7, 1.85, z1), w(t[0] + x * 0.6, 2.3, zm), fora];
     const E = [0.9, 0.6, 1.3, -0.9, -0.6, -1.3, 0.3, 0].map(via).find(P => P.every((e, i) => !i || limpo(P[i - 1], e))) || via(0.6);
     const A = [q.a, w(t[0], 2, t[2]), w(t[0], 1.7, t[2]), w(t[0], 1.95, t[2]), q.a.slice()], F = [[o.lente()], [L(58)], [L(46)], [L(57)], [L(68)]];
-    filme = { um: 1, chega: 1, foto: { o, n: 0, bons: 0, t0: 0, t1: 0, sai: 0 }, b: b.id, planos: [{ s: 8.6, E, A, F, chao: q.s.o[1], doCorpo: 1 }], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda('Salão do trono', '', ''); G.Modes.olho = olho;
+    filme = { um: 1, chega: 1, foto: { o, n: 0, bons: 0, t0: 0, t1: 0, sai: 0, firme: 0, lidas: [] }, abre: 1, b: b.id, planos: [{ s: 8.6, E, A, F, chao: q.s.o[1], doCorpo: 1 }], i: 0, t: 0, volta: -1, de: null }; tela(true); legenda('Salão do trono', '', ''); G.Modes.olho = olho;
   }
   // (the line's last place, the body's eye of now — the look as far off as the throne is: it is the way one looks that has to be the same —; the wall that is opened for that
   // eye, once this one has its back to it)
@@ -359,13 +359,23 @@
   }
   // (under the photograph: the eye still, until the frames come evenly — the first ones make the shaders and hand the pictures to the card —, FIRME at most; then
   // the photograph is told to go, and when half of it is gone the eye sets out. By the machine's own clock: a frame's rdt is cut at a tenth of a second)
-  // And its light is the photograph's: that of an eye that has just come in at the door. The hall had been waiting with an eye already used to its dark, half as open again, and as
-  // the photograph went its fires flared and its walls paled (L-2319v); it gets used to it now on the way to the throne, in ACOSTUMA seconds. (RECEM: how unused to it, of 1 —
-  // the photographs' own, measured over them in the two qualities a machine begins in)
-  const FIRME = 6000, ACOSTUMA = Pa.ACOSTUMA = 4, RECEM = Pa.RECEM = 0.88, recem = k => { if (G.Ceu3D && G.Ceu3D.recem) G.Ceu3D.recem(k * RECEM); };
+  const FIRME = 6000, ACOSTUMA = Pa.ACOSTUMA = 4, LEITURAS = Pa.LEITURAS = 3;
   function naFoto(fi, q) {
-    const F = fi.foto, t = performance.now(); recem(1); if (F.sai) { if (t >= F.sai) { fi.foto = null; if (F.o.quieto) acaba(fi); } return; }
-    F.bons = F.t1 && t - F.t1 < 120 ? F.bons + 1 : 0; F.t1 = t; if (!F.t0) F.t0 = t; q.F[0][0] = F.o.lente(); if (++F.n > 3 && (F.bons > 2 || t - F.t0 > FIRME)) F.sai = t + F.o.pronto() * 550;
+    const F = fi.foto, t = performance.now(); if (F.sai) { recem(fi, 1); if (t >= F.sai) { fi.foto = null; if (F.o.quieto) acaba(fi); } return; }
+    F.bons = F.t1 && t - F.t1 < 120 ? F.bons + 1 : 0; F.t1 = t; if (!F.t0) F.t0 = t; q.F[0][0] = F.o.lente(); if (++F.n > 3 && !F.firme && (F.bons > 2 || t - F.t0 > FIRME)) F.firme = 1;
+    if (F.firme && (iguala(fi, F) || F.firme++ > LEITURAS * 2)) F.sai = t + F.o.pronto() * 550; recem(fi, 1); // (counted in frames: one that is never painted does not keep the hall shut)
+  }
+  // And its light is the photograph's. The hall used to wait with an eye already used to its dark, half as open again, and as the photograph went its fires flared and its walls
+  // paled (L-2319v). So this eye has just come in at the door, as the photographs' had, and opens by as much as makes the two pictures equally light: a card that burns two
+  // lights where theirs burnt four shows the same night a fifth darker, and the same morning a tenth lighter. It is read on the card itself, behind the photograph
+  // (Realm.clareza), LEITURAS times at most: how much the picture gains by the eye's opening is learnt from the first to the last, and one that gains nothing is a browser that keeps
+  // its pixels to itself — then the eye is left alone. And it gets used to the place, and gives back what it was lent, on the way to the throne, in ACOSTUMA seconds
+  const recem = (fi, k) => { if (G.Ceu3D && G.Ceu3D.recem) G.Ceu3D.recem(k, 1 + (fi.abre - 1) * k); };
+  function iguala(fi, F) {
+    const alvo = F.o.luz ? F.o.luz() : 0, L = F.lidas, u = L[L.length - 1], v = L.length > 1 && L[0]; if (!alvo || !G.Realm.clareza || u && Math.abs(u[1]) < 0.02) return true;
+    if (u) { const ganha = v ? (u[1] - v[1]) / (u[0] - v[0]) : 0.75; if (L.length === 2 && !(ganha > 0.15)) { fi.abre = 1; return true; }
+      fi.abre = Math.exp(G.clamp(u[0] - u[1] / G.clamp(ganha, 0.3, 1.2), -0.7, 0.7)); if (L.length >= LEITURAS) return true; }
+    G.Realm.clareza(c => { L.push([Math.log(fi.abre), Math.log(Math.max(1, c) / alvo)]); }); return false;
   }
   // and then nothing over the hall but its name and one line, what the hands do — said since the eye turned back —, until the body takes a step or CALADO seconds go by; then the
   // screen of the body comes softly, a piece after another (style.css, .ps-chega and .ps-vem). The panel of who one is, the clock, the bag, the tour's bar, the name in large
@@ -450,7 +460,7 @@
     if (!fi.planos.length) { G.Modes.olho = null; fi.n++; cena(); return false; }
     let q = fi.planos[fi.i]; fi.t += rdt; if (fi.foto) { naFoto(fi, q); fi.t = 0; if (filme !== fi) return false; if (fi.foto && fi.foto.o.quieto) { corpo(); return true; } }
     if (fi.um) {
-      if (q.doCorpo && fi.volta < 0) { noCorpo(fi, q, cam, corpo); if (fi.t < ACOSTUMA) recem(suave(1 - fi.t / ACOSTUMA)); if (fi.t > q.s * 0.56) diz(); if (fi.t >= q.s) { semQuem(fi, q); acaba(fi); return true; } }
+      if (q.doCorpo && fi.volta < 0) { noCorpo(fi, q, cam, corpo); if (fi.t < ACOSTUMA) recem(fi, suave(1 - fi.t / ACOSTUMA)); if (fi.t > q.s * 0.56) diz(); if (fi.t >= q.s) { semQuem(fi, q); acaba(fi); return true; } }
       if (q.mapa && !q.E) { corpo(); const M = folha(G.S.buildings.get(q.mapa)); if (!M) { solta(); return true; } const o = cam.getWorldDirection(cam.position.clone()), p = cam.position, c = G.Avatar.pos(); Object.assign(q, Pa.sobreOMapa(M, cam.aspect, { e: [p.x, p.y, p.z], o: [o.x, o.y, o.z], f: cam.fov, corpo: c && [c.X, c.Y, c.Z], direto: q.direto })); fi.t = 0; const b = G.S.buildings.get(q.mapa), m = salaDe(G.Space.planNow(b), 'conselho'), T = TL(); q.r = [b.x * T + m.r[0], b.y * T + m.r[1], b.x * T + m.r[2], b.y * T + m.r[3]]; }
       const vai = () => { if (fi.pula) { const u = fi.pula, k = suave(Math.min(1, u.t / 0.65)); poe(cam, q, q.s); const p1 = cam.position.clone(), q1 = cam.quaternion.clone(), f1 = cam.fov; cam.position.copy(u.p).lerp(p1, k); cam.quaternion.copy(u.q).slerp(q1, k); cam.fov = G.lerp(u.f, f1, k); cam.updateProjectionMatrix(); return; } if (!(q.mapa && fi.t >= q.s && G.MapaUI && G.MapaUI.olho(cam, q))) poe(cam, q, fi.t); }; if (fi.pula && fi.volta < 0) { fi.pula.t += rdt; if (fi.pula.t >= 0.65) { fi.pula = null; fi.t = q.s; } }
       if (fi.volta < 0 && (fi.t < q.s || q.fica)) { vai(); if (!q.mapa) semQuem(fi, q); if (q.mapa && G.Ceu3D && G.Ceu3D.sobreAFolha) G.Ceu3D.sobreAFolha(); const r = q.r, p = cam.position; if (r && (p.x < r[0] + 0.12 || p.z < r[1] + 0.12 || p.x > r[2] - 0.12 || p.z > r[3] - 0.12)) { corpo(); vai(); } return true; } // (the body's eye may stand in the wall behind it, cut open: the cut stays until this one is out of it)
