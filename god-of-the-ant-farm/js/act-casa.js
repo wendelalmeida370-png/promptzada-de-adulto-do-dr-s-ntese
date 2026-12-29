@@ -191,6 +191,8 @@
   //   b.riscos { id: [the day they came to the house, the day they left it or 0, the day they were born] }: the marks of the children on the
   //     door post, from under fourteen; K.RISCOS at the most, the first to go the ones who left first. They stay when the family goes. Days, not years:
   //     G.Lar.riscos says the years (D-1507). A founder's child was born before the first day: that one is under nothing;
+  //   b.palmas { id: [the day they came, the day they left or 0, the day they were born, whose paint: 0 or 1] }: the hands on the white wall of a house of the first cities — of everyone who lived there, G.Lar.palmas —,
+  //     which stay when who left them goes or dies (D-1545, L-2959i); G.Lar.PALMAS at the most. Nobody else's house has such a wall, and none is pressed in a house let;
   //   b.lote { who heads the family: the room it begins in }: where two families or more live, whose each room is (G.Lar.loteia);
   //   b.mora [who heads the house, their trades …]: the household as the last day saw it, four trades at the most, the eldest's first — so that
   //   b.antes [who, the day they left, their trades …] can say who lived there when they are gone (G.Lar.antes; the shadows of their tools on the wall):
@@ -217,7 +219,7 @@
     }
     // (the rent begins or ends under the same roof: the way changes, never the day they came)
     if (n && L.length) { if (b.aluga && n.como !== 'aluguel') n.como = 'aluguel'; else if (!b.aluga && n.como === 'aluguel') n.como = 'dada'; }
-    bolsa(b, L.filter(v => !v.captive)); riscos(b, L);
+    bolsa(b, L.filter(v => !v.captive)); riscos(b, L); palmas(b, L);
     // (whose each room is: the lot kept, while it answers for every family there — with no plan asked —; drawn again where a family has none, a few houses
     // of a town a day: a plan not made yet is dear, and until then G.Lar.comodos gives the same answer by itself)
     let l = L.length > 1 ? G.Lar.loteVale(b, L) : null; if (l === undefined) l = cota.n > 0 ? (cota.n--, G.Lar.loteia(b, L)) : b.lote;
@@ -256,6 +258,7 @@
     const n = v => Number.isInteger(v) && v >= 0, gente = a => Array.isArray(a) && a.length < 7 && n(a[0]), of = a => a.every(x => typeof x === 'string'), q = b.nasceu, poda = (o, vale) => { if (!obj(o)) return null; for (const k of Object.keys(o)) if (!vale(k, o[k])) delete o[k]; return Object.keys(o).length ? o : null; };
     if (q !== undefined && !(obj(q) && VEIO.includes(q.como) && n(q.dia) && n(q.quem))) b.nasceu = null;
     if (b.riscos !== undefined) { b.riscos = poda(b.riscos, (k, r) => n(+k) && Array.isArray(r) && r.length === 3 && n(r[0]) && n(r[1]) && Number.isInteger(r[2])); if (b.riscos) for (const k of Object.keys(b.riscos).slice(K.RISCOS)) delete b.riscos[k]; }
+    if (b.palmas !== undefined) { b.palmas = poda(b.palmas, (k, r) => n(+k) && Array.isArray(r) && r.length === 4 && n(r[0]) && n(r[1]) && Number.isInteger(r[2]) && (r[3] === 0 || r[3] === 1)); if (b.palmas) for (const k of Object.keys(b.palmas).slice(G.Lar.PALMAS)) delete b.palmas[k]; }
     if (b.lote !== undefined) b.lote = poda(b.lote, (k, r) => n(+k) && n(r));
     if (b.mora !== undefined && !(gente(b.mora) && b.mora.length < 6 && of(b.mora.slice(1)))) b.mora = null;
     if (b.antes !== undefined && !(gente(b.antes) && n(b.antes[1]) && of(b.antes.slice(2)))) b.antes = null;
@@ -267,12 +270,18 @@
   function riscos(b, L) {
     const S = G.S, hoje = S.day; let R = obj(b.riscos) ? b.riscos : null; const nova = !R; if (!R && b.riscos) b.riscos = null;
     // (the first look at a house: a child there came with the family, or was born in it; from then on, the day one is first seen there)
-    const veio = v => { let d = Math.max(v.born || 0, b.born || 0, b.nasceu && b.nasceu.quem ? b.nasceu.dia || 0 : 0); for (const id of [v.mother, v.father]) { const q = P(id), M = q && q.home === b.id && q.moves; if (M && M.length) d = Math.max(d, M[M.length - 1][0] || 0); } return Math.min(hoje, Math.floor(d)); };
+    // (and who was born under it since the last look, of a father or a mother who lives there, came the day they were born: taken for a child who came with the day, nobody born after the first year was ever born at home — L-2959h)
+    const deCasa = v => (v.born || 0) > hoje - 1 - 1e-9 && [v.mother, v.father].some(id => { const q = P(id); return !!q && q.home === b.id; });
     if (R) for (const k of Object.keys(R)) { const r = R[k]; if (!Array.isArray(r)) { delete R[k]; continue; } const v = P(+k), aqui = !!v && v.home === b.id; if (!aqui && !r[1]) r[1] = Math.max(1, hoje); else if (aqui && r[1]) r[1] = 0; }
     for (const v of L) { if (!(v.age < K.RISCO) || (R && R[v.id])) continue;
       if (!R) R = b.riscos = {}; const C = Object.keys(R);
       if (C.length >= K.RISCOS) { const f = C.filter(k => R[k][1]).sort((x, y) => R[x][1] - R[y][1] || x - y)[0]; if (!f) continue; delete R[f]; }
-      R[v.id] = [nova ? veio(v) : hoje, 0, Math.floor(v.born || 0)]; }
+      R[v.id] = [nova || deCasa(v) ? G.Lar.veio(b, v) : hoje, 0, Math.floor(v.born || 0)]; }
+  }
+  function palmas(b, L) {
+    const R = obj(b.palmas) ? b.palmas : null; if ((b.style || (b.ip && b.ip.c)) !== 'classico' || b.aluga) { if (b.palmas) b.palmas = null; return; }
+    const N = G.Lar.palmas(b, L), k = Object.keys(N); if (!k.length) { if (b.palmas) b.palmas = null; return; }
+    if (!R || k.length !== Object.keys(R).length || k.some(i => !Array.isArray(R[i]) || R[i].length !== 4 || R[i].some((x, j) => x !== N[i][j]))) b.palmas = N;
   }
   // THE ONE DOOR OF A MOVE (D-1503): one line in who heads the family's own memory of roofs — v.moves: [the day, the words, the code], six at the most — and how
   // the house came to them (b.nasceu). frase: the words, for who reads; codigo: what it was, for the code — nobody reads the words:

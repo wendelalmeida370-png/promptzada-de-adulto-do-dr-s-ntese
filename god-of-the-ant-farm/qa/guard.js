@@ -4221,6 +4221,13 @@ for (const [d, L] of [[['arte', 'blender'], ['moveis_mao.py', 'moveis_lar.py', '
   if (b && !/nb = brasaNobre\(o, it\), q = G\.Luz3D\.boca\(it, mv \? mv\.name : '', nb \|\| /.test(b)) fails.push('o fogo e a tinta de uma casa: o bocaDe não pergunta a cama do fogo à peça que se vê (N.brasa, js/build3d.js; regra 985)');
   const T = /V\.TERRA = \{([^}]*)\}/.exec(m); if (m && !T) fails.push('o fogo e a tinta de uma casa: falta o V.TERRA (js/movel3d.js; regra 985)'); for (const c of T ? T[1].match(/#[0-9a-f]{6}/g) || [] : []) { const n = parseInt(c.slice(1), 16), R = n >> 16, V = n >> 8 & 255, A = n & 255; if (V > R || A > R) fails.push(`o fogo e a tinta de uma casa: ${c} não é terra nem fuligem (V.TERRA, js/movel3d.js; regra 985)`); }
   if (d && /case 'tinta2?':[^\n]*V?\.PAINT\b/.test(d)) fails.push('o fogo e a tinta de uma casa: uma coisa de casa pinta com o V.PAINT sem perguntar o que a casa pode (V.tintas; js/dentro3d.js, regra 985)'); }
+// 986. "o que a família deixou na casa fica" (L-2959h a L-2959k): as mãos da parede branca vêm do que a casa guarda (G.Lar.palmas), nunca de quem mora ali agora; o dia em que alguém chegou tem uma conta só (G.Lar.veio), a do
+// registro das crianças e a das mãos; quem saiu é da porta da sua família; e a folha pintada de um prédio aberto não se larga
+{ const a = (src['casa-assina.js'] || []).map(semC).join('\n'), c = (src['act-casa.js'] || []).map(semC).join('\n'), corpo = n => (new RegExp(`As\\.${n} = function \\([^)]*\\) \\{[\\s\\S]*?\\n  \\};`).exec(a) || [''])[0], m = corpo('maos'), q = corpo('colunas');
+  if (a && (!/L\.palmas\(b\)/.test(m) || /familias\(|S\.villagers/.test(m))) fails.push('o que a família deixou na casa fica: as mãos (As.maos, js/casa-assina.js) contadas de quem mora ali agora, e não do que a casa guarda (G.Lar.palmas; regra 986)');
+  if (a && !/!fam\.includes\(id\)\) \{ if \(!foi\) continue; const f = de\(id\);/.test(q)) fails.push('o que a família deixou na casa fica: os riscos de quem saiu sem a porta da sua família (As.colunas; regra 986)');
+  if (a && !/if \(f\.b === b \|\| aberta\(f\.b\)\) continue; larga\(f\)/.test(a)) fails.push('o que a família deixou na casa fica: a folha pintada de um prédio aberto pode ser largada (js/casa-assina.js; regra 986)');
+  if (c && !/\[nova \|\| deCasa\(v\) \? G\.Lar\.veio\(b, v\) : hoje, 0,/.test(c)) fails.push('o que a família deixou na casa fica: quem nasce em casa já não chega no dia em que nasceu (riscos, js/act-casa.js; regra 986)'); }
 
 // === o manual por assunto (562; D-1239) ===
 // 562. "o manual não se perde": as portas e as provas do projeto moram em regras/FUNDACOES.md e regras/PROVAS.md, e cada mão lê só o que o qa/regras.js acha pelo nome do arquivo que vai tocar — um parágrafo
