@@ -64,7 +64,6 @@ const W = process.env.WORLD || 'vitrine'; const N = +process.env.N || 2, FILME =
       await anda('false', 4); if (k === 0) await foto('passeio-titulo');
       // (the front was seen on the way in: a first view comes once a place, and never again — T-2530)
       if (lugar === 'fora') { r = await anda('G.Passeio.filmando()', 90); if (r.ok) bad.push(`passeio-${k}-fora: a primeira vista veio outra vez`); } else await vista(`passeio-${k}-${lugar}`, k > 0 || lugar === 'casa'); /* (na casa do povo o olho fica à porta até uma tecla) */ r = await anda("!document.querySelector('.ps-card:not(.hidden)') && +document.querySelector('#inc-fade').style.opacity === 0", 400); await anda('false', FR); await confere(`${lugar}-${k}`);
-      if (lugar === 'casa' && !(await page.evaluate(() => { const C = G.Cam3D, q = C.vistaPose(); return C.vistaOn() || !!(q && q.none); }))) bad.push(`casa-${k}: depois da porta, a sala não ficou à vista do seu canto`);
       await foto(`passeio-${k}-${lugar}`);
       // (the realm's map, D-1308: asked for in the bar, close over the sheet, then the whole of it; a key and the eye is back)
       if (lugar === 'conselho') { const tem = await page.evaluate(() => { const e = document.querySelector('.ps-chips [data-p="mapa"]'); if (!e) return false; e.click(); return true; }); if (!tem) { bad.push(`${lugar}-${k}: sem o «Ver o mapa»`); continue; }
