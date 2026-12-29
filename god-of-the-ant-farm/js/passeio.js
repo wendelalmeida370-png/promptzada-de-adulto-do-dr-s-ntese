@@ -325,7 +325,7 @@
   // throne close, and then all the hall opening round it as the eye goes back to the way in; in another room, the film's own shot of it
   Pa.revelacao = function (b, id) {
     // (a house of the people: from its door, a step in, the whole of it before the eye, the wall of its people at the back. And there the eye stays, till a key or
-    // a finger: behind the shoulders of who stands on the sill of a room of three metres, the body is the picture)
+    // a finger: behind the shoulders of who stands on the sill of a room of three metres, the body is the picture. And who opened the door is out of it meanwhile)
     if (id === 'casa') {
       const c = Pa.casa(b), at = c && soleira(c); if (!at) return null; const p = G.Space.planNow(c), f = FRENTE[p.side] || FRENTE.S, y = G.Space.plinth(c).y0 + (p.levels.find(l => l.lv === at.lv) || { y: 0 }).y, l = p.quadro && p.quadro.espelho ? -1 : 1, X = c.x * TL() + at.x, Z = c.y * TL() + at.z;
       const P = (s, h, d) => [X - f[0] * d + f[1] * s * l, y + h, Z - f[1] * d - f[0] * s * l]; // (s: aside, to the wide side of the door; d: into the house)
@@ -498,7 +498,7 @@
       const c = G.Realm.camera && G.Realm.camera(); if (!sai && c && c.position.y - q.chao < ALTO) sai = perto(c.position.x, c.position.z);
       if (sai) saiu.add(id); return sai; };
   };
-  const semQuem = (fi, q) => { if (fi.noPlano !== q) { fi.noPlano = q; fi.sem = Pa.fora(q, !fi.um || !!fi.mede, fi.foto ? () => fi.volta < 0 && fi.t < q.s / 2 : null); } if (G.People3D) G.People3D.fora = fi.sem; };
+  const semQuem = (fi, q) => { if (fi.noPlano !== q) { fi.noPlano = q; fi.sem = Pa.fora(q, !fi.um || !!fi.mede || q.sala === 'casa', fi.foto ? () => fi.volta < 0 && fi.t < q.s / 2 : null); } if (G.People3D) G.People3D.fora = fi.sem; };
   // (the eye of the frame, asked by the modes while the film runs — modes.js: true, the camera placed; corpo(): the body's own eye)
   function olho(rdt, cam, corpo) {
     const fi = filme; if (!fi || !fi.planos) return false; G.Cam3D.solta();

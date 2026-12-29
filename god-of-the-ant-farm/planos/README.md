@@ -49,7 +49,7 @@ resultado sai com menos —; (3) poucas frentes de cada vez, acabadas e entregue
 foi gasta em quarenta horas com vinte frentes abertas, e quase todas pararam a meio); (4) **as Tabuletas avulsas estão prontas** («eu tô jogando
 aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esforço vai para o jogo principal.
 
-## Onde estamos (a versão 32.4)
+## Onde estamos (a versão 32.5)
 
 - **Pronto e no jogo:** a taverna (o piloto); as fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
   lugar, **a bolsa** — o dinheiro do corpo à vista —, **o linho do Egito e o algodão dos astecas**, **os postos de cada ofício**); os seis palácios e
@@ -80,10 +80,16 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   armas, a despensa e a mesa mostram o que o livro da cidade guarda, a guirlanda só pende em dia de festa e o pano escuro no luto); **a luz que se
   compra** (o óleo de peixe, o sebo, o chifre, o ocote e o copal: cada taverna acende o que o seu povo sabe fazer); a página dos **doze folhetos de
   cordel** com as histórias do caderno.
-- **Nas mãos agora:** as casas do povo — as plantas de cada povo (a B2) e as peças delas (a B5) —; o desenho das seis tavernas, com a obra-prima de
-  cada uma, e o livro delas para o dono; a regra dos dezoito (na guerra, na cela e na noite da taverna); o acabamento da decoração dos palácios. O
+- **O que a 32.5 trouxe:** **as casas de cada povo** (da porta vê-se de quem é: o fogão alto com o altar pintado de Roma, a lareira redonda da
+  Grécia, a cama-altar do Egito, as três pedras do fogo dos astecas, o fogo comprido do Norte entre os postes entalhados, o banco e a parede das
+  mãos das primeiras cidades; a pobre e a rica saem da mesma mão e de outra bolsa; a esteira que se abre de noite, o esconderijo do dinheiro, o
+  canto de quem tem ofício; a pintura de cada povo na parede, o teto visto de baixo, a marca da família no batente), e a **«Casa do povo»** no
+  passeio da vitrine, vista da porta à noitinha; **a regra dos dezoito** (quem ainda não cresceu fica fora da guerra, da cela, do cativeiro, da
+  bebida e da aposta); a lamparina que só arde onde há alguém acordado; o taverneiro da casa às escuras que vai buscar a luz.
+- **Nas mãos agora:** o segundo passo das paredes e da luz das casas (a B4). O desenho das seis tavernas e o livro delas estão prontos, com o dono. O
   retrato do dia, parte a parte, está no `roadmap/dados.js` (a página do dono).
-- **A seguir, com o pedido escrito:** a luz e o olho da porta das casas (a B4); o cavalo dentro do jogo (o pelo, o potro, os hábitos); o templo egípcio por
+- **A seguir, com o pedido escrito:** a casa de aluguel (a B3), o retrato e a vida das casas (a B6 e a B7); a taverna do Norte, a primeira das seis
+  (`interiores-3-onda-t.md`); o cavalo dentro do jogo (o pelo, o potro, os hábitos); o templo egípcio por
   dentro, «do branco ao escuro»; a cozinha, a guarda e o serviço dos palácios; a casa do chefe e o paço; o pano que cai; o assento de verdade; as cores do
   pano (`as-cores.md`). As ondas de verdade do patch G estão livres: o dono disse sim ao pai e à filha em 29/12/2026; começam pelo segundo tempo do contrato (`gente-e-bichos-contrato.md` §10).
 - **Desenhado e à espera de vez:** a lei (a onda C, com o livro já nas mãos do dono), o porto (D, idem) e as oficinas (F). Por desenhar: o comércio
