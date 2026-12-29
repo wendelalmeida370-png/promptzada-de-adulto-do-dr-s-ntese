@@ -19,6 +19,8 @@
 
   // ------------------------------ the skin with every form ------------------------------
   const nua = GP.malhaDaPele, VAZIA = { k: '', d: '', e: 1 };
+  // (forms made on other points would pull the flesh anywhere: they are left out, and the photograph says so)
+  const daMesma = (f, d, nome) => { const bom = f.de === d.v.length + ':' + d.v.slice(4000, 4064), x = nome + '.js foi feito sobre outra malha: corra o formas.py outra vez'; if (!bom && GP.erros && !GP.erros.includes(x)) GP.erros.push(x); return bom; };
   // how far each point of the skin goes in a form, and how its normal turns: { P, N } (three numbers a point). The forms of the flesh bring their normals (n, f); a lid's are asked of the triangles. ate: the measure at which the normal is asked (a smile is nearly
   // always half a smile: the normal of the whole one, taken by four tenths, lit folds that are not there)
   function caminho(d, g, I0, f, ate = 1) {
@@ -31,7 +33,7 @@
     for (let i = 0; i < n; i++) { const r = irmao[i] * 3, la = Math.hypot(A[r], A[r + 1], A[r + 2]), lb = Math.hypot(B[r], B[r + 1], B[r + 2]); if (la && lb) for (let j = 0; j < 3; j++) N[i * 3 + j] = (B[r + j] / lb - A[r + j] / la) / ate; } return { P, N };
   }
   GP.malhaDaPele = function (c) {
-    const dp = c.pac('pele:' + c.quem), f = c.pac('formas:' + c.quem); if (dp && f && f.de === dp.v.length + ':' + dp.v.slice(4000, 4064)) { dp.formas = f.formas; dp.palpebra = f.palpebra; } // (the forms made apart, on this same skin)
+    const dp = c.pac('pele:' + c.quem), f = c.pac('formas:' + c.quem); if (dp && f && daMesma(f, dp, 'formas-' + c.quem)) { dp.formas = f.formas; dp.palpebra = f.palpebra; } // (the forms made apart, on this same skin)
     const d = c.pac('pele:' + c.quem); if (!d) return null; if (!d.formas.sorriso_e) return nua(c); const X = c.THREE;
     const g = nua({ ...c, pac: k => (k === 'pele:' + c.quem ? { ...d, formas: { pisca: [VAZIA, VAZIA, VAZIA], olha_baixo: VAZIA, sorriso: VAZIA, respira: VAZIA } } : c.pac(k)) }), p = g.attributes.position.array, irmao = new Uint32Array(p.length / 3), onde = new Map();
     for (let i = 0; i < irmao.length; i++) { const k = `${Math.round(p[i * 3] * 2e5)},${Math.round(p[i * 3 + 1] * 2e5)},${Math.round(p[i * 3 + 2] * 2e5)}`; if (!onde.has(k)) onde.set(k, i); irmao[i] = onde.get(k); } g.userData.irmao = irmao;
@@ -119,7 +121,7 @@ vec3 gvPeso( float y ) { return vec3( gvTronco.x, 0.0, gvTronco.y ) * smoothstep
       const M = g.morphAttributes; if (M.position) { M.position = M.position.filter(a => a.name !== 'respira'); if (M.normal) M.normal = M.normal.filter(a => a.name !== 'respira'); o.updateMorphTargets(); } }
     for (const h of [g, o.userData.dobro]) if (h) h.setAttribute('gvMao', h.attributes.position.count === P.count ? new X.BufferAttribute(A, 2) : cheia(X, h.attributes.position.count));
     // (and the two small forms of the hands, if the table brings them: formas.py, gestos-<quem>.js)
-    const f = c.pac('gestos:' + c.quem); if (o.name !== 'bracos' || !f || !d || f.de !== d.v.length + ':' + d.v.slice(4000, 4064) || !g.morphAttributes.position) return; const D = { bracos: 1 }, at = (a, nome) => { const b = new X.BufferAttribute(a, 3); b.name = nome; return b; };
+    const f = c.pac('gestos:' + c.quem); if (o.name !== 'bracos' || !f || !d || !daMesma(f, d, 'gestos-' + c.quem) || !g.morphAttributes.position) return; const D = { bracos: 1 }, at = (a, nome) => { const b = new X.BufferAttribute(a, 3); b.name = nome; return b; };
     for (const n in f.formas) if (!g.morphAttributes.position.some(a => a.name === n)) { const q = f.formas[n], k = GP.abre(q.k, Uint32Array), w = GP.abre(q.d, Int16Array), m = q.n && GP.abre(q.n, Int16Array), Q = new Float32Array(P.count * 3), N = new Float32Array(P.count * 3); for (let i = 0; i < k.length; i++) for (let j = 0; j < 3; j++) { Q[k[i] * 3 + j] = w[i * 3 + j] * q.e; if (m) N[k[i] * 3 + j] = m[i * 3 + j] * q.f; } g.morphAttributes.position.push(at(Q, n)); if (g.morphAttributes.normal) g.morphAttributes.normal.push(at(N, n)); D[n] = 1; }
     if (o.userData.dobro) o.userData.dobro.morphAttributes = { ...g.morphAttributes }; o.updateMorphTargets();
   }
