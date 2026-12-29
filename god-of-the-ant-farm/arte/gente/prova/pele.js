@@ -1,6 +1,7 @@
 // pele: a matéria da pele do protótipo — a parte «pele» do palco (palco.js), no lugar da de barro da pele-malha.js. As figuras são do
 // arte/gente/pele.py: a cor (o sangue debaixo da melanina), o relevo e a matéria de cada um (uma pilha de três, `pelefig:<pessoa>`) e o
-// poro, um só para todos (`peleporo`). Três imagens nossas ao todo, com a da segunda sombra.
+// poro, um só para todos (`peleporo`). Três imagens nossas ao todo, com a da segunda sombra. Os braços e as mãos têm as suas três (`pelefigbraco:<pessoa>`)
+// e o mesmo material: GP.materialDaPele(c, 'braco'), que o bracos.js pede.
 //
 // O que faz disto pele e não plástico, na ordem em que o olho pede:
 //   1. a luz ENTRA, o vermelho mais fundo que o verde e o verde que o azul: a virada da luz para a sombra é uma faixa quente, da largura que a
@@ -117,8 +118,9 @@ void gpDaLuz( vec3 p, vec3 L ) {
     ...GP.acesaCom('gpDaLuz( gxWP, directLight.direction );'),
     ['l', 'irradiance += gpCeu( gxNW );', 'irradiance += gpCeuV( gpNr );'],
   ];
-  GP.materialDaPele = function (c) {
-    const X = c.THREE, d = c.pac('pelefig:' + c.quem), po = c.pac('peleporo'); if (!d || !po) return null; const u = c.uPele = { gpPele: { value: figura(X, d, 3) }, gpPv: { value: new X.Vector4(0, 1, c.quem === 'filha' ? 0.6 : 1, 1) }, gpOlho: { value: new X.Vector4(0, -9, 0, 0) }, gpFrente: { value: new X.Vector3(0, 0, 1) } }, ol = (c.pac('pele:' + c.quem) || {}).olho; if (ol) u.gpOlho.value.set((Math.abs(ol.e.c[0]) + Math.abs(ol.d.c[0])) / 2, (ol.e.c[1] + ol.d.c[1]) / 2, (ol.e.c[2] + ol.d.c[2]) / 2, 0);
+  // (qual: 'braco', the same matter on the arms and the hands, with their own three pictures: one person, one skin. What belongs to a face — the lids, the nose — finds nothing there)
+  GP.materialDaPele = function (c, qual) {
+    const X = c.THREE, d = c.pac('pelefig' + (qual || '') + ':' + c.quem), po = c.pac('peleporo'); if (!d || !po) return null; const u = { gpPele: { value: figura(X, d, 3) }, gpPv: { value: new X.Vector4(0, 1, c.quem === 'filha' ? 0.6 : 1, 1) }, gpOlho: { value: new X.Vector4(0, -9, 0, 0) }, gpFrente: { value: new X.Vector3(0, 0, 1) } }, ol = qual ? null : (c.pac('pele:' + c.quem) || {}).olho; if (!qual) c.uPele = u; if (ol) u.gpOlho.value.set((Math.abs(ol.e.c[0]) + Math.abs(ol.d.c[0])) / 2, (ol.e.c[1] + ol.d.c[1]) / 2, (ol.e.c[2] + ol.d.c[2]) / 2, 0);
     const m = new X.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, normalMap: GP.poroDaPele || (GP.poroDaPele = figura(X, po, 0)) });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, GP.U, u); GP.remenda(sh, REMENDOS); }; m.customProgramCacheKey = () => 'gp:pele'; return m;
   };
@@ -133,7 +135,7 @@ void gpDaLuz( vec3 p, vec3 L ) {
     ordem: 10,
     faz(c) {
       const g = GP.malhaDaPele(c); if (!g) return null; const m = GP.materialDaPele(c); if (!m) { GP.erros.push('a pele de ' + c.quem + ' não tem as figuras (pele-fig-*.js, pele-poro.js)'); return null; }
-      const o = new c.THREE.Mesh(g, m); o.name = 'pele'; o.updateMorphTargets(); const S = [o], d = c.pac('pele:' + c.quem); if (!GP.partes.olho && d.olho) for (const k of ['e', 'd']) S.push(globo(c, d.olho[k])); return S;
+      const o = new c.THREE.Mesh(g, m); o.name = 'pele'; o.updateMorphTargets(); const S = [o], d = c.pac('pele:' + c.quem); GP.dobroDe(c, o, d); if (!GP.partes.olho && d.olho) for (const k of ['e', 'd']) S.push(globo(c, d.olho[k])); return S;
     },
     cada(c) {
       const v = c.vida || {}, u = c.uPele; c.grupo.traverse(o => { if (o.name === 'pele') GP.vidaDaPele(o, c.vida); }); if (!u) return;
