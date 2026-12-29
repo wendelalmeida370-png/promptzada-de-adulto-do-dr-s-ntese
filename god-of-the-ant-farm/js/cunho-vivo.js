@@ -1298,68 +1298,79 @@
   // One strike at a time, by the hands of a worker made from the workshop's own words; where a page allows none, on the page itself in slices of FATIA milliseconds. The money that is
   // asked first is struck first; what is asked twice is struck once
   const N1 = 352, N0 = 256, FATIA = 4, MENOR = 25, MAIOR = 64; // (the grains across of the piece that turns, and of the one the small figures are brought down from; the px between which a figure is this relief)
-  const GRANDES = 4, MIUDAS = 12, OCIO = 25, SONO = 4, PACIENCIA = 40; // (how many great faces and small figures are kept; the seconds after which an idle worker goes home, those a new one is waited for, and those it has to say good day at all: on some pages it never comes, and then the page strikes by itself)
+  const GRANDES = 4, MIUDAS = 12, OCIO = 25, SONO = 4, PACIENCIA = 40, SURDO = 60; // (how many great faces and small figures are kept; the seconds after which an idle worker goes home, those a new one is waited for, those it has to say good day at all — on some pages it never comes, and then the page strikes by itself —, and those a strike may go on without a word)
   let ofi = null; const oficina = () => ofi || (ofi = OFICINA());
   const relogio = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-  let mao = null, viva = false, fala = '', semMao = typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL, em = null, conta = 0, sai = 0, vigia = 0, nasceu = 0;
+  let mao = null, viva = false, fala = '', semMao = typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL, em = null, conta = 0, sai = 0, vigia = 0, nasceu = 0, calou = 0;
   const FILA = [], MAUS = new Set(), CEDE = typeof requestAnimationFrame !== 'undefined' ? f => requestAnimationFrame(f) : f => setTimeout(f, 0);
   const falha = e => G.tryRun('cunho-vivo', () => { throw e instanceof Error ? e : new Error(String(e)); }); // (a strike that breaks is told as any module's error, and the old figure stays)
   const cala = () => { clearTimeout(vigia); if (fala) URL.revokeObjectURL(fala); fala = ''; }; // (its words are let go when it has said good day, never by the clock: on a busy machine it reads them late)
+  // (at every two hundredth stroke it says that it is alive)
   function trabalhador() {
     if (mao || semMao) return mao;
     try {
-      fala = URL.createObjectURL(new Blob([`const O=(${OFICINA})();postMessage({ola:1});onmessage=e=>{const{n,job}=e.data;try{const g=O.faz(job);let r;do r=g.next();while(!r.done);postMessage({n,v:r.value},O.leva(r.value))}catch(x){postMessage({n,erro:String(x&&x.stack||x)})}}`], { type: 'text/javascript' }));
+      fala = URL.createObjectURL(new Blob([`const O=(${OFICINA})();postMessage({ola:1});onmessage=e=>{const{n,job}=e.data;try{const g=O.faz(job);let r,c=0;do{r=g.next();if(++c%200===0)postMessage({n,vive:1})}while(!r.done);postMessage({n,v:r.value},O.leva(r.value))}catch(x){postMessage({n,erro:String(x&&x.stack||x)})}}`], { type: 'text/javascript' }));
       const m = new Worker(fala); mao = m; viva = false; nasceu = relogio(); vigia = setTimeout(desiste, PACIENCIA * 1000);
-      m.onmessage = e => { if (m !== mao) return; if (e.data.ola) { viva = true; cala(); if (em && em.espera) manda(); CV.anda(true); return; } if (em && em.fora && e.data.n === em.n) { if (e.data.erro) falha(e.data.erro); pronto(e.data.v || null); } };
+      m.onmessage = e => { if (m !== mao) return; if (e.data.ola) { viva = true; cala(); if (em && em.espera) manda(); CV.anda(true); return; } if (em && em.fora && e.data.n === em.n) { if (e.data.vive) return escuta(); if (e.data.erro) falha(e.data.erro); pronto(e.data.v || null); } };
       m.onerror = e => { if (e.preventDefault) e.preventDefault(); if (m === mao) desiste(); };
     } catch (e) { semMao = true; mao = null; cala(); }
     return mao;
   }
-  const manda = () => { clearTimeout(em.espera); em.espera = 0; em.fora = true; mao.postMessage({ n: em.n, job: em.job }); };
-  const desiste = () => { const m = mao; mao = null; viva = false; semMao = true; cala(); if (m) m.terminate(); for (let i = FILA.length; i--;) if (FILA[i].job.fino) FILA.splice(i, 1); if (em && em.job.fino) { em = null; anda(); } else if (em && (em.espera || em.fora)) aosPoucos(); }; // (the page forbids it, or it never answers: the slices)
+  // (one that stops in the middle of a strike without a word — a phone short of memory ends it so, and tells nobody — is waited for SURDO seconds; then another takes the same strike up. A second one that
+  // falls silent, and the page strikes by itself. A page that slept wakes with all its clocks late: they begin again)
+  const escuta = () => { clearTimeout(em.surdo); em.ouvi = relogio(); em.surdo = setTimeout(cansa, SURDO * 1000); };
+  function cansa() { if (!em || !em.fora) return; if (relogio() - em.ouvi > 1.5 * SURDO * 1000 || typeof document !== 'undefined' && document.hidden) return escuta(); if (calou++) return desiste(); mao.terminate(); mao = null; viva = false; const e = em; em = null; e.fora = false; FILA.unshift(e); anda(); }
+  const manda = () => { clearTimeout(em.espera); em.espera = 0; em.fora = true; mao.postMessage({ n: em.n, job: em.job }); escuta(); };
+  const desiste = () => { const m = mao; mao = null; viva = false; semMao = true; cala(); if (em) clearTimeout(em.surdo); if (m) m.terminate(); for (let i = FILA.length; i--;) if (FILA[i].job.fino) FILA.splice(i, 1); if (em && em.job.fino) { em = null; anda(); } else if (em && (em.espera || em.fora)) aosPoucos(); }; // (the page forbids it, or it never answers: the slices)
   // (on the page itself, FATIA milliseconds at each frame — and where a frame takes a quarter of a second, an eighth of it: four milliseconds would strike a coin in a minute)
   function aosPoucos() {
     const e = em, g = oficina().faz(e.job); clearTimeout(e.espera); e.espera = 0; e.fora = false; let antes = relogio();
     const passo = () => { if (e !== em) return; const t = relogio(), f = Math.max(FATIA, Math.min(40, (t - antes) * 0.12)); let r; antes = t; try { do r = g.next(); while (!r.done && relogio() - t < f); } catch (x) { falha(x); return pronto(null); } if (r.done) pronto(r.value); else CEDE(passo); }; CEDE(passo);
   }
   function anda() {
-    clearTimeout(sai); if (em) return; if (!FILA.length) { if (mao) sai = setTimeout(() => { if (mao && !em) { mao.terminate(); mao = null; viva = false; cala(); } }, OCIO * 1000); return; }
+    clearTimeout(sai); if (em) return; for (let i = FILA.length; i--;) if (![...FILA[i].quem].some(x => x.quer(FILA[i].k))) FILA.splice(i, 1);
+    if (!FILA.length) { if (mao) sai = setTimeout(() => { if (mao && !em) { mao.terminate(); mao = null; viva = false; cala(); } }, OCIO * 1000); return; }
     const e = em = FILA.shift(); e.n = ++conta; if (!trabalhador()) aosPoucos(); else if (viva) manda(); else e.espera = setTimeout(() => { if (e === em && e.espera) aosPoucos(); }, Math.max(0, nasceu + SONO * 1000 - relogio())); // (one that is still getting up is waited for a moment, and then the page strikes what is asked and leaves it the next)
   }
-  function pronto(v) { const e = em; em = null; if (v) { e.poe(v); for (const f of e.fim) f(v, e.k); } else MAUS.add(e.k); anda(); }
-  // (vez: 2 what is on the page now, 1 a small figure, 0 what may be asked for soon; poe: where the strike is kept; fim: who else waits for it. A die that broke is not struck again in this world)
-  function pede(k, job, vez, poe, fim) {
-    if (MAUS.has(k)) return; let q = em && em.k === k ? em : FILA.find(x => x.k === k); if (!q) FILA.push(q = { k, job, vez, poe, fim: new Set() }); else q.vez = Math.max(q.vez, vez); if (fim) q.fim.add(fim);
+  function pronto(v) {
+    const e = em; em = null; clearTimeout(e.surdo); if (v) { calou = 0; const l = e.job.fino ? e.k.slice(0, -1) : e.k; if (!e.job.mini && (!e.job.fino || COFRE.has(l))) guarda(COFRE, l, v, GRANDES); for (const x of e.quem) if (x.quer(e.k)) x.veio(v, e.k); } else MAUS.add(e.k); anda();
+  }
+  // (vez: 2 what is on the page now, 1 a small figure, 0.5 the finer hand, 0 what may be asked for soon. quem: whoever asks, as { quer(k): is it still waiting for it, veio(v, k): here it is }. What nobody
+  // waits for any more — the drawer was shut, the page was turned — leaves the queue before its turn. A die that broke is not struck again in this world)
+  function pede(k, job, vez, quem) {
+    if (MAUS.has(k)) return; let q = em && em.k === k ? em : FILA.find(x => x.k === k); if (!q) FILA.push(q = { k, job, vez, quem: new Set() }); else q.vez = Math.max(q.vez, vez); q.quem.add(quem);
     FILA.sort((a, b) => b.vez - a.vez); anda();
   }
   // (a store that keeps the last n it was asked for)
   const guarda = (M, k, v, n) => { M.delete(k); M.set(k, v); while (M.size > n) M.delete(M.keys().next().value); return v; };
   let COFRE = new Map(), MINI = new Map();
-  G.worldHooks.push(() => { lidos.clear(); COFRE.clear(); MINI.clear(); MAUS.clear(); FILA.length = 0; if (em) clearTimeout(em.espera); em = null; }); // (another world: other rulers, other deeds. The strike in hand is let go)
+  G.worldHooks.push(() => { lidos.clear(); COFRE.clear(); MINI.clear(); MAUS.clear(); FILA.length = 0; PREP.L = null; if (em) { clearTimeout(em.espera); clearTimeout(em.surdo); } em = null; }); // (another world: other rulers, other deeds. The strike in hand is let go)
 
   // the great faces of a money: [front, back], or null while one of them is still under the hammer (and then they are asked for)
-  function par(L, vez, fim) {
+  function par(L, vez, quem) {
     const F = L.map(l => { const q = COFRE.get(l.k); return q ? guarda(COFRE, l.k, q, GRANDES) : null; }); if (F[0] && F[1]) return F;
-    L.forEach((l, i) => { if (!F[i]) pede(l.k, Object.assign({ N: N1 }, l.job), vez, q => guarda(COFRE, l.k, q, GRANDES), fim); }); return null;
+    L.forEach((l, i) => { if (!F[i]) pede(l.k, Object.assign({ N: N1 }, l.job), vez, quem); }); return null;
   }
   // and then each of the pair F once more, by the finer hand (the job's fino), which takes the place of the first when it is ready. It works some four times as long, and so only in a worker
   // that is up: never on the page
-  function afina(L, F, vez, fim) { if (viva) L.forEach((l, i) => { if (!F[i].fino) pede(l.k + '+', Object.assign({ N: N1, fino: 1 }, l.job), vez, v => { if (COFRE.has(l.k)) guarda(COFRE, l.k, v, GRANDES); }, fim && fim[i]); }); }
-  // (the money one lives by is struck large as well, before its page is opened — if there is a worker to do it, and nobody's frame pays)
-  CV.prepara = function (x) { if (typeof document === 'undefined' || semMao) return; const L = CV.de(x).lados, f = () => { const F = par(L, 0); if (F) afina(L, F, 0); return F; }; if (!f()) par(L, 0, f); };
+  function afina(L, F, vez, quem) { if (viva) L.forEach((l, i) => { if (!F[i].fino) pede(l.k + '+', Object.assign({ N: N1, fino: 1 }, l.job), vez, quem); }); }
+  const meus = (L, k) => !!L && L.some(l => l.k === k || l.k + '+' === k);
+  // (the money one lives by is struck large as well, before its page is opened — if there is a worker to do it, and nobody's frame pays. Of several asked, the last)
+  const PREP = { L: null, quer: k => meus(PREP.L, k), veio(v) { const F = v && v.fino ? null : par(PREP.L, 0, PREP); if (F) afina(PREP.L, F, 0, PREP); } };
+  CV.prepara = function (x) { if (typeof document === 'undefined' || semMao) return; PREP.L = CV.de(x).lados; PREP.veio(null); };
+  const SEMPRE = { quer: () => true, veio() {} }; // (whoever waits by asking again)
 
   // ---- the small ones: what G.Moeda shows between 25 and 64 px. Null: not yet, and it is being struck
   const pequeno = px => px >= MENOR && px <= MAIOR && typeof document !== 'undefined';
   function pequena(M) {
-    const k = M.chave + '@' + (M.fac || 0), t = relogio(); let e = MINI.get(k); if (e && t < e.ate) return e; const l = lados(M, true)[0]; if (e && e.k === l.k) { e.ate = t + 9000; return guarda(MINI, k, e, MIUDAS); }
-    const n = { k: l.k, ate: t + 9000, v: e ? e.v : null, url: e ? e.url : new Map(), tela: e ? e.tela : new Map() }; guarda(MINI, k, n, MIUDAS); // (the old one serves until the new is struck)
-    pede('mini:' + l.k, Object.assign({ mini: 1, N: N0 }, l.job), 1, v => { n.v = v; n.url = new Map(); n.tela = new Map(); troca(M); }); return n;
+    const k = M.chave + '@' + (M.fac || 0), t = relogio(); let n = MINI.get(k); if (n && t < n.ate) return n; const l = lados(M, true)[0], novo = !n || n.k !== l.k; if (novo) { const e = n; n = { k: l.k, ate: 0, v: e ? e.v : null, url: e ? e.url : new Map(), tela: e ? e.tela : new Map(), feito: '', quer: q => q === 'mini:' + n.k && MINI.get(k) === n, veio(v) { n.v = v; n.feito = n.k; n.url = new Map(); n.tela = new Map(); troca(M); } }; } // (the old one serves until the new is struck)
+    n.ate = t + 9000; guarda(MINI, k, n, MIUDAS); if (n.feito !== n.k) pede('mini:' + n.k, Object.assign({ mini: 1, N: N0 }, l.job), 1, n); return n; // (asked again until it comes: two peoples whom nobody rules have one key, and each its own figure)
   }
   // (the smaller, the darker its field: at 46 px the metal as it is, at 26 a head one knows at a glance)
   const FUNDO = px => 0.8 * Math.max(0, Math.min(1, (46 - px) / 20));
-  function tela(e, px) { const m = Math.round(px * 2); let c = e.tela.get(m); if (!c) { c = document.createElement('canvas'); c.width = c.height = m; c.getContext('2d').putImageData(new ImageData(oficina().reduz(e.v.px, e.v.N, m, e.v.alto, FUNDO(px)), m, m), 0, 0); e.tela.set(m, c); } return c; }
+  function tela(e, px, z) { const m = Math.round(px * (z || 2)); let c = e.tela.get(m); if (!c) { c = document.createElement('canvas'); c.width = c.height = m; c.getContext('2d').putImageData(new ImageData(oficina().reduz(e.v.px, e.v.N, m, e.v.alto, FUNDO(px)), m, m), 0, 0); e.tela.set(m, c); } return c; }
   CV.figura = function (M, px) { if (!pequeno(px)) return null; const e = pequena(M); if (!e.v) return null; let u = e.url.get(px); if (!u) e.url.set(px, u = tela(e, px).toDataURL()); return u; };
-  CV.imagem = function (M, px) { if (!pequeno(px)) return null; const e = pequena(M); return e.v ? tela(e, px) : null; };
+  CV.imagem = function (M, px) { if (!pequeno(px)) return null; const e = pequena(M); return e.v ? tela(e, px, 2.5) : null; }; // (the dice table lays its coins a fifth larger than it asks for them)
   // (struck: the figures of that money that are on the page take it, and so do the coins that lie and fly)
   function troca(M) {
     for (const i of document.querySelectorAll('img.mo-fig')) { if (i.dataset.k !== M.chave) continue; const u = CV.figura(M, +i.getAttribute('width')); if (u) i.src = u; }
@@ -1368,7 +1379,7 @@
 
   // ---- for the 3D, one day: not wired. The coin of the treasury (moeda_disco, of the noble packs) with the face of that people's own king.
   // lado: 0 the front, 1 the back; n: the texture's width → { n, rel, cor, alto } (as OFICINA's texturas says), or null while it is being struck: ask again at another frame
-  CV.texturas = function (x, lado, n) { const L = CV.de(x).lados, F = par(L, 0); return F ? oficina().texturas(F[lado ? 1 : 0], n || 256) : null; };
+  CV.texturas = function (x, lado, n) { const L = CV.de(x).lados, F = par(L, 0, SEMPRE); return F ? oficina().texturas(F[lado ? 1 : 0], n || 256) : null; };
   // (for the proofs: a strike from its job, at once; what the mint is doing)
   CV.forja = function (job, passo) { const g = oficina().faz(job); for (;;) { const t = passo ? relogio() : 0, r = g.next(); if (passo) passo(relogio() - t); if (r.done) return r.value; } };
   CV.casa = () => ({ fila: FILA.length + (em ? 1 : 0), mao: !!mao, grandes: COFRE.size, miudas: MINI.size, prontas: [...MINI.values()].filter(e => e.v).length, finas: [...COFRE.values()].filter(q => q.fino).length }); Object.assign(CV, { oficina, OFICINA, FUNDO, N1, FATIA, fachada, OBRAS: Object.keys(GLORIA) });
@@ -1376,51 +1387,65 @@
   // ============================== the coin in the hand ==============================
   // <moeda-viva>: a piece of the page that lives by itself. Put in the page by its own words (G.CunhoVivo.palco), it wakes; taken away, or out of sight, it stops, and nothing of it
   // runs. How it lies — its side, its angle — is of the place, not of the element: a page that is drawn again under the finger finds the coin as the finger holds it
-  const PI = Math.PI, LARGA = 1.42, AR = 0.135, BR = 0.045, VOO = 0.5, ALTO = 0.42, QUEDA = 8 * ALTO / (VOO * VOO); // (the picture's width in widths of the coin — it is thrown up, and it has a shadow —; how far it breathes, in radians: eight degrees, two and a half; how long it is in the air when it is thrown, how high — a third of that in widths of itself —, and the weight that brings it back)
-  const LUGAR = new Map(), VIVAS = new Set(), CHAVES = new Map(); let raf = 0, olho = null, antes = 0, ritmo = 17, sabe = false; // (ritmo: the milliseconds the page takes from one picture to the next; sabe: whoever turned one over once needs no more telling)
+  const PI = Math.PI, LARGA = 1.42, DEITA = [-0.11, 0.10], BALOICO = [0.085, 0.05], VOO = 0.5, ALTO = 0.42, QUEDA = 8 * ALTO / (VOO * VOO); // (the picture's width in widths of the coin — it is thrown up, and it has a shadow —; how it lies when nobody touches it, as one holds a coin to the window: turned and nodding, some eight degrees; how far it breathes about that; how long it is in the air when it is thrown, how high — a tenth of that in widths of itself —, and the weight that brings it back)
+  const LUGAR = new Map(), VIVAS = new Set(), CHAVES = new Map(), VESTIDAS = 6, DESPIDA = 8; let raf = 0, olho = null, antes = 0, ritmo = 17, sabe = 0; // (how many pieces keep their faces at once, and the seconds one keeps them that is not seen; ritmo: the milliseconds the page takes from one picture to the next; sabe: how often one was turned over: after the second time no more telling)
   const quieto = () => !!(G.JogoFX && G.JogoFX.menos ? G.JogoFX.menos() : typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   G.worldHooks.push(() => { LUGAR.clear(); CHAVES.clear(); });
 
   // the piece and its words, for a page. x: whatever G.Moeda takes. o: { lugar: the place's name, quem: v => how the one who looks calls the one who governs ('' : by the title and the name),
   // classe: a class more }
-  CV.palco = function (x, o) {
-    o = o || {}; const M = dinheiro(x), P = CV.de(M), v = o.quem && P.lados[0].rei ? vivo(P.lados[0].rei) : null, n = v && o.quem(v); guarda(CHAVES, P.chave, { P, M }, 64);
+  CV.palco = function (x, o) { let h = ''; G.tryRun('cunho-vivo', () => { h = palco(x, o || {}); }); return h || G.Moeda.fig(x, 52); }; // (should it break, the page keeps the drawing it always had)
+  function palco(x, o) {
+    const M = dinheiro(x), P = CV.de(M), v = o.quem && P.lados[0].rei ? vivo(P.lados[0].rei) : null, n = v && o.quem(v); guarda(CHAVES, P.chave, { P, M }, 64);
     const [a, b] = P.lados, ta = n || a.t, lado = (l, t) => `<span><b>${esc(G.cap ? G.cap(t) : t)}</b><small>${esc(l.s)}</small></span>`;
     return `<div class="cv-palco${o.classe ? ' ' + o.classe : ''}" data-forma="${P.forma}"><moeda-viva data-lugar="${esc(o.lugar || 'aqui')}" data-k="${esc(P.chave)}" role="button" tabindex="0" aria-label="${esc(`${G.cap ? G.cap(M.nome) : M.nome}: de um lado, ${ta} (${a.s}); do outro, ${b.t} (${b.s}). Toque para virar.`)}"></moeda-viva><div class="cv-diz" aria-hidden="true">${lado(a, ta)}${lado(b, b.t)}</div><em class="cv-dica" aria-hidden="true">toque para virar</em></div>`;
-  };
+  }
 
   // (in the panel of a people, in the god's view: a drawer under the money's line — nothing of it is struck until it is opened —, with the money of the great value beside the common one)
-  CV.gaveta = f => { const M = G.Moeda.de(f), g = G.Moeda.grande(f); return `<details class="rm-moeda"><summary>Ver ${M.g === 'f' ? 'a' : 'o'} ${esc(M.curto)} de perto</summary>${CV.palco(M, { lugar: 'reino' + f.id })}${g ? CV.palco(g, { lugar: 'grande' + f.id }) : ''}</details>`; };
+  CV.gaveta = f => { let h = ''; G.tryRun('cunho-vivo', () => { h = gaveta(f); }); return h; };
+  const gaveta = f => { const M = G.Moeda.de(f), g = G.Moeda.grande(f); return `<details class="rm-moeda"><summary>Ver ${M.g === 'f' ? 'a' : 'o'} ${esc(M.curto)} de perto</summary>${CV.palco(M, { lugar: 'reino' + f.id })}${g ? CV.palco(g, { lugar: 'grande' + f.id }) : ''}</details>`; };
 
   function nasce(lg) {
-    const c = document.createElement('canvas'), e = { lg, c, x: c.getContext('2d'), k: '', pk: null, P: null, par: null, T: null, L: null, voa: false, fina: false, meia: 0, ma: 0, mb: 0, m0: 0, m1: 0, mt: 0, pa: 9, pb: 9, pz: 0, a: 0, va: 0, alvo: 0, b: 0, vb: 0, z: 0, vz: 0, f: 0, t: (G.hash ? G.hash(lg.length * 31 + 7) : 0) * 6, dedo: null, voo: 0, ha: 0, hb: 0, da: 0, db: 0, el: null, vista: true, sujo: true, feito: 0, ms: 0, mi: 99, saiu: -1e9, s: null, sx: null };
-    c.style.width = c.style.height = LARGA * 100 + '%'; e.s = document.createElement('canvas'); e.s.width = e.s.height = 48; e.sx = e.s.getContext('2d'); LUGAR.set(lg, e); for (const [k, q] of LUGAR) if (LUGAR.size > 6 && k !== lg && !(q.el && q.el.isConnected)) LUGAR.delete(k); return e; // (its two pictures weigh a megabyte: the last six places are remembered, and all that are on the page. A page drawn again wakes the new pieces before it tells the old ones to go)
+    const c = document.createElement('canvas'), e = { lg, c, x: c.getContext('2d'), k: '', pk: null, P: null, M: null, par: null, T: null, L: null, voa: false, fina: false, meia: 0, ma: 0, mb: 0, m0: 0, m1: 0, mt: 0, pa: 9, pb: 9, pz: 0, a: 0, va: 0, alvo: 0, b: 0, vb: 0, z: 0, vz: 0, f: 0, t: (G.hash ? G.hash(lg.length * 31 + 7) : 0) * 6, dedo: null, voo: 0, ha: 0, hb: 0, da: 0, db: 0, el: null, vista: false, fora: 0, foco: false, mau: false, calma: 0, cutucou: false, sujo: true, feito: 0, ms: 0, mi: 99, saiu: -1e9, s: null, sx: null };
+    // (what the mint asks of it: is it still waiting for that strike, and here it is. A finer one takes its place on the table in the finger's own hand)
+    e.quer = k => VIVAS.has(e) && e.vista && meus(e.P && e.P.lados, k); e.veio = (v, k) => { if (!v.fino) { if (e.pk !== e.k) busca(e); return; } if (!e.par || e.pk !== e.k) return; const F = e.par.slice(); F[e.P.lados[0].k + '+' === k ? 0 : 1] = v; veste(e, F); acorda(); };
+    c.style.width = c.style.height = LARGA * 100 + '%'; e.s = document.createElement('canvas'); e.s.width = e.s.height = 48; e.sx = e.s.getContext('2d'); LUGAR.set(lg, e); for (const [k, q] of LUGAR) if (LUGAR.size > 6 && k !== lg && !(q.el && q.el.isConnected)) LUGAR.delete(k); return e; // (the last six places are remembered, and all that are on the page. A page drawn again wakes the new pieces before it tells the old ones to go)
   }
   // (the two faces on the table: T their picture's memory, L — when it is first asked for — that of the light ones, half as many grains across; each once for its size)
   function tabua(V, F) {
     const N = F[0].N, W = N + 2 * oficina().margem(F[0], F[1]); if (V && V.W === W && V.N === N) { V.F = F; return V; } const c = document.createElement('canvas'), out = new Uint32Array(W * N); c.width = W; c.height = N;
     return { F, N, W, c, x: c.getContext('2d'), out, img: new ImageData(new Uint8ClampedArray(out.buffer), W, N), x0: 0, x1: -1, orla: { L: new Float32Array(N), R: new Float32Array(N), M: new Uint8Array(N) } };
   }
-  function veste(e, F) { e.par = F; e.sujo = true; e.T = tabua(e.T, F); if (e.L) e.L = tabua(e.L, F.map(q => q.leve)); }
-  // (the finer strike of a side: it takes its place on the table, in the finger's own hand)
-  const afia = e => { if (!e.fia) e.fia = [0, 1].map(i => (v, k) => { if (e.par && e.pk === e.k && e.P.lados[i].k + '+' === k) { const F = e.par.slice(); F[i] = v; veste(e, F); acorda(); } }); afina(e.P.lados, e.par, 0.5, e.fia); };
-  const busca = e => { if (!e.P) return; const F = par(e.P.lados, 2, e.volta || (e.volta = () => { if (e.el) busca(e); })); if (F) { veste(e, F); e.pk = e.k; afia(e); const i = e.el && e.el.querySelector('.cv-espera'); if (i) { i.className = 'cv-vai'; e.c.classList.add('cv-vem'); setTimeout(() => i.remove(), 600); } acorda(); } return !!F; };
-  CV.anda = nova => { if (nova) for (const e of VIVAS) if (e.par && e.pk === e.k) afia(e); acorda(); }; // (nova: a worker has just got up, later than the first strikes)
+  function veste(e, F) {
+    if (!e.par) { const L = [...LUGAR.values()].filter(q => q.par && q !== e); if (L.length >= VESTIDAS) { const q = L.filter(q => q.fora).sort((a, b) => a.fora - b.fora)[0]; if (!q) return false; despe(q); } } // (two faces weigh nine megabytes: beyond so many at once, the one out of sight the longest gives its own back)
+    e.par = F; e.sujo = true; e.T = tabua(e.T, F); if (e.L) e.L = tabua(e.L, F.map(q => q.leve)); return true;
+  }
+  const despe = e => { e.par = e.T = e.L = e.pk = null; e.meia = 0; e.fina = false; e.c.width = e.c.height = 1; }; // (how it lies, and which side up, it remembers)
+  let arrumo = 0; function arruma() { clearTimeout(arrumo); let falta = false; for (const e of LUGAR.values()) if (e.fora && e.par) { if (relogio() - e.fora >= DESPIDA * 1000) despe(e); else falta = true; } if (falta) arrumo = setTimeout(arruma, DESPIDA * 1000 + 50); }
+  const busca = e => { if (!e.P || e.mau) return false; const F = par(e.P.lados, 2, e); if (!F || !veste(e, F)) return false; e.pk = e.k; afina(e.P.lados, F, 0.5, e); const i = e.el && e.el.querySelector('.cv-espera'); if (i) { i.className = 'cv-vai'; e.c.classList.add('cv-vem'); setTimeout(() => i.remove(), 600); } acorda(); return true; };
+  const espera = e => { if (!e.el || e.el.querySelector('.cv-espera')) return; const i = document.createElement('img'); i.className = 'cv-espera'; i.alt = ''; i.draggable = false; i.src = G.Moeda.src(e.M, 176); e.el.appendChild(i); }; // (not struck yet: the drawing it had, until it is)
+  // (it comes into sight, or goes out of it — the drawer shut, the page scrolled —: only what is seen is struck, waited for and lit)
+  function mostra(e, v) { if (v && e.vista && e.pk === e.k) return; e.vista = v; e.fora = v ? 0 : e.fora || relogio(); if (!v) return arruma(); e.sujo = true; if (e.pk !== e.k && !busca(e) && !e.par) espera(e); acorda(); }
+  // (a piece that breaks is told once and lies there as the drawing it was; the others go on)
+  const quebra = e => { VIVAS.delete(e); e.mau = true; if (e.par) despe(e); espera(e); };
+  CV.anda = nova => { if (nova) for (const e of VIVAS) if (e.par && e.pk === e.k && e.vista) afina(e.P.lados, e.par, 0.5, e); acorda(); }; // (nova: a worker has just got up, later than the first strikes)
   const acorda = () => { if (!raf && VIVAS.size) { antes = 0; raf = requestAnimationFrame(quadro); } };
 
+  const AGORA = { e: null, dt: 0, t: 0, anda: false, um() { AGORA.anda = passo(AGORA.e, AGORA.dt, AGORA.t); } }, erros = () => (G.modErr && G.modErr['cunho-vivo']) || 0;
   function quadro(t) {
     raf = 0; const dt = antes ? Math.min(0.1, (t - antes) / 1000) : 1 / 60; if (antes) ritmo += (Math.min(250, t - antes) - ritmo) * 0.2; antes = t; let anda = false;
-    for (const e of VIVAS) { if (!e.vista || !e.par || !e.el.offsetParent) continue; if (passo(e, dt, t)) anda = true; }
+    for (const e of VIVAS) { if (!e.vista || !e.par || !e.el.offsetParent) continue; const n = erros(); AGORA.e = e; AGORA.dt = dt; AGORA.t = t; AGORA.anda = false; G.tryRun('cunho-vivo', AGORA.um); if (erros() > n) quebra(e); else if (AGORA.anda) anda = true; }
     if (anda && !document.hidden) raf = requestAnimationFrame(quadro); // (nothing on the table moves, nothing is asked of the next frame)
   }
   // a spring toward the side it lies on, with what the finger gave it; thrown, it turns freely and falls on the side it was thrown for; under the finger, the finger
   function passo(e, dt, t) {
     const calmo = quieto(), a0 = e.a, b0 = e.b; let vivo_ = true;
-    if (e.dedo) { const k = 1 - Math.exp(-dt * 30); e.a += (e.da - e.a) * k; e.b += (e.db - e.b) * k; e.va = e.va * 0.6 + (e.a - a0) / dt * 0.4; e.voo = e.vz = 0; e.z *= Math.exp(-dt * 14); if (e.z < 0.004) e.z = 0; }
+    if (e.dedo) { e.calma = 0; const k = 1 - Math.exp(-dt * 30); e.a += (e.da - e.a) * k; e.b += (e.db - e.b) * k; e.va = e.va * 0.6 + (e.a - a0) / dt * 0.4; e.voo = e.vz = 0; e.z *= Math.exp(-dt * 14); if (e.z < 0.004) e.z = 0; }
     else {
-      e.t += dt; const sa = calmo ? -0.20 : AR * Math.sin(e.t * 0.92) + e.ha, sb = calmo ? 0.07 : BR * Math.sin(e.t * 0.61 + 1) + 0.025 + e.hb, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
-      for (let i = 0; i < n; i++) { if (e.voo > 0) { e.voo -= h; if (e.voo <= 0) e.va *= 0.42; } else e.va += (44 * (e.alvo + sa - e.a) - 8.8 * e.va) * h; e.a += e.va * h; e.vb += (44 * (sb - e.b) - 9.5 * e.vb) * h; e.b += e.vb * h; if (e.z > 0 || e.vz > 0) { e.vz -= QUEDA * h; e.z += e.vz * h; if (e.z < 0) { e.z = 0; e.vz = e.vz < -1.4 ? -e.vz * 0.26 : 0; } } }
+      e.t += dt; e.calma += dt; const sa = calmo ? -0.20 : DEITA[0] + BALOICO[0] * Math.sin(e.t * 0.95) + e.ha, sb = calmo ? 0.07 : DEITA[1] + BALOICO[1] * Math.sin(e.t * 0.80 + 1.4) + e.hb, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
+      if (!calmo && !sabe && !e.cutucou && e.calma > 5) { e.cutucou = true; e.va -= 5; } // (nobody touched it for five seconds: once, it tips by itself, shows how thick it is, and lies down again)
+      for (let i = 0; i < n; i++) { if (e.voo > 0) { e.voo -= h; if (e.voo <= 0) e.va *= 0.42; } else e.va += (44 * (e.alvo + sa - e.a) - 7.4 * e.va) * h; e.a += e.va * h; e.vb += (44 * (sb - e.b) - 9.5 * e.vb) * h; e.b += e.vb * h; if (e.z > 0 || e.vz > 0) { e.vz -= QUEDA * h; e.z += e.vz * h; if (e.z < 0) { e.z = 0; e.vz = e.vz < -1.4 ? -e.vz * 0.26 : 0; } } }
       if (calmo && Math.abs(e.va) < 0.004 && Math.abs(e.alvo + sa - e.a) < 0.002 && Math.abs(e.vb) < 0.004 && !e.z) vivo_ = false; // (whoever asked for less movement: it lies still, tilted, until it is touched)
     }
     // (how much of it a frame draws. All of it, where the machine does it in CHEIO milliseconds — or in more, where the page shows few pictures a second: it has the time, and each of them
@@ -1446,52 +1471,57 @@
     e.fina = modo !== LEVE; e.pa = A; e.pb = B; e.pz = e.z; const Z = N1 / T.N, X0 = -T.W * Z / 2, Y0 = -N1 / 2;
     // (the page's picture: as many dots as the screen has, up to two for each px of the page)
     const d = e.el.offsetWidth || 176, r = Math.min(2, typeof devicePixelRatio === 'number' && devicePixelRatio || 1), w = Math.round(d * LARGA * r); if (e.c.width !== w) { e.c.width = e.c.height = w; e.x.imageSmoothingQuality = 'high'; }
-    const x = e.x, k = d * r / N1, m = w / 2, up = e.z * d * r * 0.30, g = k * (1 + e.z * 0.16); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, w);
+    const x = e.x, k = d * r / N1, m = w / 2, up = e.z * d * r * 0.10, g = k * (1 + e.z * 0.10); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, w);
     // the shadow on the cloth: the piece's own outline, drawn very small and then large — a blur that costs two pictures —; near when it lies, wide and pale when it is up in the air
     const s = e.sx, q = 40 / (T.W * Z); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, 48, 48); s.setTransform(S.sx * q, S.sh * q, 0, S.sy * q, 24, 24); s.drawImage(T.c, X0, Y0, T.W * Z, N1); s.setTransform(1, 0, 0, 1, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#0a0503'; s.fillRect(0, 0, 48, 48);
     const l = 48 / q * k; for (const [c, dx, dy, al] of [[1.01, 0.010, 0.030, 0.55 * Math.max(0, 1 - 2.6 * e.z)], [1.07 + 0.25 * e.z, 0.030 + 0.10 * e.z, 0.075 + 0.17 * e.z, 0.42 / (1 + 1.6 * e.z)]]) { x.globalAlpha = al; x.drawImage(e.s, m + dx * d * r - l * c / 2, m + dy * d * r - l * c / 2, l * c, l * c); }
     x.globalAlpha = 1; x.setTransform(S.sx * g, S.sh * g, 0, S.sy * g, m, m - up); x.drawImage(T.c, X0, Y0, T.W * Z, N1); x.setTransform(1, 0, 0, 1, 0, 0);
     const ms = relogio() - t0; e.ms = e.ms * 0.9 + ms * 0.1; if (modo !== LEVE) e.mi = Math.min(ms + (modo === IMPAR ? e.mt : 0), e.mi * 1.12); // (mi: what a whole one costs here, the least of late)
   }
-  const diz = e => { const p = e.el && e.el.closest('.cv-palco'); if (p) { p.classList.toggle('cv-verso', !!e.f); p.classList.toggle('cv-sabe', sabe); } };
+  const diz = e => { const p = e.el && e.el.closest('.cv-palco'); if (p) { p.classList.toggle('cv-verso', !!e.f); p.classList.toggle('cv-sabe', sabe > 1); } };
 
   // ---- the hand
   // a tap turns it over: it is thrown a little, it rings as what it is, and it falls on the other side
-  const SOA = { grao: 'grao', manta: 'pano' };
+  const SOA = { grao: 'grao', manta: 'pano' }, virou = e => { sabe++; diz(e); e.calma = 0; if (G.Audio && G.Audio.ui) G.Audio.ui('moeda-vira', { mat: SOA[e.P && e.P.lados[0].job.peca] || 'metal' }); };
   function vira(e, para) {
-    if (!sabe) { sabe = true; diz(e); } const s = para || (Math.sin(e.a) >= 0 ? 1 : -1); e.alvo = (Math.round(e.alvo / PI) + s) * PI; if (quieto()) { e.a = e.alvo - 0.20; e.va = 0; } else { e.voo = VOO; e.va = (e.alvo + e.ha - e.a) / VOO; e.vb += 0.9; e.vz = QUEDA * VOO / 2; } e.sujo = true; if (G.Audio && G.Audio.ui) G.Audio.ui('moeda-vira', { mat: SOA[e.P && e.P.lados[0].job.peca] || 'metal' }); acorda();
+    const s = para || (Math.sin(e.a) >= 0 ? 1 : -1); e.alvo = (Math.round(e.alvo / PI) + s) * PI; if (quieto()) { e.a = e.alvo - 0.20; e.va = 0; } else { e.voo = VOO; e.va = (e.alvo + DEITA[0] + e.ha - e.a) / VOO; e.vb += 0.9; e.vz = QUEDA * VOO / 2; } e.sujo = true; virou(e); acorda();
   }
   function toque(e, el) {
+    // (a hand that breaks is told, and lets the page go on)
+    const liga = (alvo, nomes, f, o) => { const g = ev => G.tryRun('cunho-vivo', () => f(ev)); for (const n of nomes) alvo.addEventListener(n, g, o); return () => { for (const n of nomes) alvo.removeEventListener(n, g, o); }; }, SOLTA = { capture: true, passive: false };
     const D = () => (e.el || el).offsetWidth || 176, solta = ev => {
-      const d = e.dedo; if (!d || ev.pointerId !== d.id) return; e.dedo = null; (e.el || el).classList.remove('cv-dedo'); for (const [k, f] of [['pointermove', move], ['pointerup', solta], ['pointercancel', solta]]) removeEventListener(k, f, true);
+      const d = e.dedo; if (!d || ev.pointerId !== d.id) return; e.dedo = null; (e.el || el).classList.remove('cv-dedo'); for (const f of d.larga) f();
       if (ev.type === 'pointerup' && !d.foi && ev.timeStamp - d.t < 600) { vira(e, d.x > d.meio ? 1 : -1); return; }
-      e.alvo = Math.round((e.a + Math.max(-14, Math.min(14, e.va)) * 0.24) / PI) * PI; e.sujo = true; acorda(); // (let go: it goes on as it was going, and lies on the side it falls to)
+      const era = e.alvo; e.alvo = Math.round((e.a + Math.max(-14, Math.min(14, e.va)) * 0.24) / PI) * PI; e.sujo = true; if (e.alvo !== era) virou(e); acorda(); // (let go: it goes on as it was going, and lies on the side it falls to; pushed far enough, or fast, that is the other)
     }, move = ev => {
       const d = e.dedo; if (!d || ev.pointerId !== d.id) return; const r = D() / 2, dx = ev.clientX - d.x, dy = ev.clientY - d.y; if (Math.hypot(dx, dy) > 6) d.foi = 1; e.da = d.a + dx / r * 1.2; e.db = Math.max(-0.62, Math.min(0.62, d.b + dy / r * 0.85)); if (ev.cancelable) ev.preventDefault(); acorda();
     };
-    el.addEventListener('pointerdown', ev => {
-      if (ev.button) return; ev.stopPropagation(); if (e.dedo) return; const r = el.getBoundingClientRect(); e.dedo = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, a: e.a, b: e.b, t: ev.timeStamp, foi: 0, meio: r.left + r.width / 2 }; e.da = e.a; e.db = e.b; e.ha = e.hb = 0; el.classList.add('cv-dedo');
-      for (const [k, f] of [['pointermove', move], ['pointerup', solta], ['pointercancel', solta]]) addEventListener(k, f, { capture: true, passive: false }); acorda();
+    liga(el, ['pointerdown'], ev => {
+      if (ev.button) return; ev.stopPropagation(); if (e.dedo) return; const r = el.getBoundingClientRect(); e.dedo = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, a: e.a, b: e.b, t: ev.timeStamp, foi: 0, meio: r.left + r.width / 2, larga: null }; e.da = e.a; e.db = e.b; e.ha = e.hb = 0; e.cutucou = true; el.classList.add('cv-dedo');
+      e.dedo.larga = [liga(window, ['pointermove'], move, SOLTA), liga(window, ['pointerup', 'pointercancel'], solta, SOLTA)]; acorda();
     });
     // (a mouse that only passes over it: it leans to it, and the light runs over the metal)
-    el.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse' || e.dedo || quieto()) return; const r = el.getBoundingClientRect(); e.ha = ((ev.clientX - r.left) / r.width * 2 - 1) * 0.34; e.hb = ((ev.clientY - r.top) / r.height * 2 - 1) * 0.26; acorda(); });
-    el.addEventListener('pointerleave', () => { e.ha = e.hb = 0; });
-    el.addEventListener('click', ev => ev.stopPropagation()); el.addEventListener('dragstart', ev => ev.preventDefault());
-    el.addEventListener('keydown', ev => { const s = ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowRight' ? 1 : 0; if (!s && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); ev.stopPropagation(); vira(e, s); });
-    for (const k of ['touchstart', 'mousedown']) el.addEventListener(k, ev => ev.stopPropagation(), { passive: true }); // (the finger on the coin is not the finger on the game)
+    liga(el, ['pointermove'], ev => { if (ev.pointerType !== 'mouse' || e.dedo || quieto()) return; const r = el.getBoundingClientRect(); e.ha = ((ev.clientX - r.left) / r.width * 2 - 1) * 0.34; e.hb = ((ev.clientY - r.top) / r.height * 2 - 1) * 0.26; e.calma = 0; acorda(); });
+    liga(el, ['pointerleave'], () => { e.ha = e.hb = 0; });
+    liga(el, ['click'], ev => ev.stopPropagation()); liga(el, ['dragstart'], ev => ev.preventDefault());
+    liga(el, ['keydown'], ev => { const s = ev.key === 'ArrowLeft' ? -1 : ev.key === 'ArrowRight' ? 1 : 0; if (!s && ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); ev.stopPropagation(); vira(e, s); });
+    liga(el, ['focus'], () => { e.foco = true; }); liga(el, ['blur'], () => { if (el.isConnected) e.foco = false; }); // (a page that is written again takes the element away, and the keys with it: they are given back to the new one)
+    liga(el, ['touchstart', 'mousedown'], ev => ev.stopPropagation(), { passive: true }); // (the finger on the coin is not the finger on the game)
   }
 
+  // (the element of a place comes to the page. segue: the page was only written again, and this is the coin that lay there a moment ago: it goes on as it was — it does not swing in anew)
+  const fechada = el => !el.offsetParent || !!(el.closest && el.closest('details:not([open])'));
   function entra(el) {
     const lg = el.dataset.lugar || 'aqui', q = CHAVES.get(el.dataset.k); if (!q) return; let e = LUGAR.get(lg); if (!e) e = nasce(lg); if (e.el && e.el !== el && e.el.isConnected) e = nasce(lg + '~' + LUGAR.size); // (the same place twice in a page: each its own)
-    e.el = el; el._cv = e; e.P = q.P; e.k = q.P.chave; e.c.className = ''; el.appendChild(e.c); e.vista = typeof IntersectionObserver === 'undefined' || !!el.offsetParent; e.sujo = true; VIVAS.add(e); toque(e, el); if (e.dedo) el.classList.add('cv-dedo'); diz(e);
-    if (!e.dedo && !quieto() && relogio() - e.saiu > 900) { e.a = e.alvo - 1.25; e.va = 1.2; e.b = 0.30; e.vb = 0; } // (the page opens: it swings into its place, and the light runs over it once)
-    if (typeof IntersectionObserver !== 'undefined') { if (!olho) olho = new IntersectionObserver(L => { for (const i of L) { const z = i.target._cv; if (z && z.el === i.target) { z.vista = i.isIntersecting; if (z.vista) { z.sujo = true; if (z.pk !== z.k) busca(z); acorda(); } } } }); olho.observe(el); }
-    if (e.pk !== e.k && !(e.vista && busca(e)) && !e.par) { const i = document.createElement('img'); i.className = 'cv-espera'; i.alt = ''; i.draggable = false; i.src = G.Moeda.src(q.M, 176); el.appendChild(i); } // (not struck yet: the drawing it had, until it is)
-    acorda();
+    const segue = !!e.el && e.el !== el || relogio() - e.saiu < 900, via = segue && e.vista; e.el = el; el._cv = e; e.P = q.P; e.M = q.M; e.k = q.P.chave; e.c.className = ''; el.appendChild(e.c); VIVAS.add(e); toque(e, el); if (e.dedo) el.classList.add('cv-dedo'); diz(e); if (segue && e.foco && el.focus) el.focus({ preventScroll: true });
+    if (!segue) { e.foco = false; e.calma = 0; if (!e.dedo && !quieto()) { e.a = e.alvo - 1.25; e.va = 1.2; e.b = 0.30; e.vb = 0; } } // (the page opens: it swings into its place, and the light runs over it once)
+    // (whether it is seen, the page's eye says a moment later: a coin in a drawer that is shut is not struck. Where there is no such eye, or the place was seen until now, at once)
+    const semOlho = typeof IntersectionObserver === 'undefined'; e.vista = false; if (via || semOlho && !fechada(el)) mostra(e, true); else e.fora = e.fora || relogio();
+    if (!semOlho) { if (!olho) olho = new IntersectionObserver(L => { for (const i of L) { const z = i.target._cv; if (z && z.el === i.target) G.tryRun('cunho-vivo', () => mostra(z, i.isIntersecting)); } }); olho.observe(el); }
   }
-  function sai_(el) { const e = el._cv; if (olho) olho.unobserve(el); if (!e || e.el !== el) return; e.el = null; e.saiu = relogio(); VIVAS.delete(e); }
-  if (typeof customElements !== 'undefined' && !customElements.get('moeda-viva')) customElements.define('moeda-viva', class extends HTMLElement { connectedCallback() { entra(this); } disconnectedCallback() { sai_(this); } });
-  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', acorda);
+  function sai_(el) { const e = el._cv; if (olho) olho.unobserve(el); if (!e || e.el !== el) return; e.el = null; e.saiu = relogio(); e.fora = e.fora || relogio(); VIVAS.delete(e); arruma(); }
+  if (typeof customElements !== 'undefined' && !customElements.get('moeda-viva')) customElements.define('moeda-viva', class extends HTMLElement { connectedCallback() { G.tryRun('cunho-vivo', () => entra(this)); } disconnectedCallback() { G.tryRun('cunho-vivo', () => sai_(this)); } });
+  if (typeof document !== 'undefined' && document.addEventListener) { document.addEventListener('visibilitychange', acorda); if (typeof IntersectionObserver === 'undefined') document.addEventListener('toggle', () => G.tryRun('cunho-vivo', () => { for (const e of VIVAS) mostra(e, !fechada(e.el)); }), true); }
   // (for the proofs and the photographs: how the coin of a place lies; put at an angle, it is drawn there at once)
   CV.visto = lg => { const e = LUGAR.get(lg); return e ? { a: e.a, b: e.b, z: e.z, f: e.f, pronta: !!e.par, fino: !!e.par && !!e.par[0].fino && !!e.par[1].fino, k: e.k, corre: !!raf, voa: e.voa, viva: VIVAS.has(e) && e.vista, ms: e.ms, dedo: !!e.dedo } : null; };
   CV.poe = function (lg, a, b, z, leve) { const e = LUGAR.get(lg); if (!e || !e.par || !e.el) return false; cancelAnimationFrame(raf); raf = 0; e.a = a; e.b = b || 0; e.z = z || 0; e.va = e.vb = e.vz = e.voo = 0; e.alvo = Math.round(a / PI) * PI; pinta(e, leve ? LEVE : INTEIRA); return true; };
