@@ -1,6 +1,6 @@
 // moeda-jogo: bash qa/navegador.sh node qa/visual/moeda-jogo.js PASTA [romano,grego,…] — o dinheiro de cada povo no próprio jogo, num celular em pé
 // (390 × 844, 2 pontos por px), na metrópole pronta: o corpo de uma pessoa de cada povo com moedas em casa — a linha sob o nome (26 px) e «O
-// dinheiro» do diário (a moeda viva, D-1075: 176 px, batida em relevo). Prova: a figura à vista é a do dinheiro do povo dela (com o rosto de quem o governa agora, onde se cunha), inteira,
+// dinheiro» do diário (a moeda viva, D-1075: 204 px, batida em relevo). Prova: a figura à vista é a do dinheiro do povo dela (com o rosto de quem o governa agora, onde se cunha), inteira,
 // desenhada e por cima de tudo, ela e o número (nem as palavras do começo da vida por cima); no romano, outro governante é outra figura em um segundo; nenhum erro de página, de console nem de módulo.
 // Fotos: ROMANO.png… (a tela), ROMANO-diario.png e a folha moedas-no-jogo.png.
 const { chromium } = require(process.env.PLAYWRIGHT || 'playwright'); const path = require('path'), fs = require('fs'); const ROOT = path.resolve(__dirname, '../..');

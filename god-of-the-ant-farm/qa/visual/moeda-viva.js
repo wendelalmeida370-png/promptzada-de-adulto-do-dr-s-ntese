@@ -25,6 +25,7 @@
 //  v15 a mão mais fina: a batida ao dobro, com quatro grãos num, fica bem mais perto da verdade (batida e alumiada ao dobro) do que a ligeira; só por um trabalhador de pé, uma vez cada face, sem
 //      mexer na peça que está na mão; e nunca na própria página
 //  v16 os sinais não são letras de ninguém: em cada um, o que não é um corpo fechado é um traço direito entre contas; e o relevo bate os mesmos do cunho de sempre
+//  v17 a figura pequena lê-se de relance: nas duas mãos o claro pousa onde está a cabeça, do nariz à nuca, e não no que é mais alto; e a cara tem luz e sombra que se vejam
 //  No navegador: p1 quem bate é o trabalhador, fora da página · p2 sozinha respira, poucos graus · p3 vai com o dedo, para o lado do dedo, e a página não corre por baixo dele · p4 a página
 //  redesenhada no meio do gesto não a larga · p5 um toque a vira: a outra face, as outras palavras, um som · p6 fechada, tapada ou fora da tela, nada corre · p7 a quem pediu menos movimento:
 //  parada, inclinada, e responde ao toque · p8 nenhum erro de página, de console ou de módulo · p9 a face leve, que é a que voa numa máquina lenta, está onde está a inteira, com a mesma luz · p10 seis
@@ -324,6 +325,17 @@ parte('v16', () => {
   for (const D of A) { const q = letra(D); if (q) mau.push(`${D}: ${q}`); } if (A.join() !== B.join()) mau.push('o relevo bate outros sinais'); if (new Set(A).size !== A.length || A.length < 12) mau.push(`${A.length} sinais, ou repetidos`);
   const velhos = ['M-2.400 -2.400H.4V0H2.400M-2.400 2.400H.4', 'M-2.4 1.5C-2.2 -3 2.2 -3 2.4 1.5M-1 1.6C-.9 -.8 .9 -.8 1 1.6', 'M0 -2.700V2.700']; if (!velhos.every(letra)) mau.push('a prova não vê um arco, um ângulo ou um traço só');
   ok('v16 os sinais não são letras', !mau.length, `${A.length} sinais, os mesmos nos dois cunhos; ${mau.slice(0, 3).join('; ') || 'cada um é um corpo fechado, contas, ou um traço entre contas'}`);
+});
+
+// (at a fingernail's size the field is darkened under the head. It was darkened by how high the metal stands, and when the Roman hand came to strike lower his nose and his brow went dark with the
+// field: L-2314m. Where the profile is, the relief itself says — of the strike in the hand, the first rise as one comes from the right —, and the light has to begin there)
+parte('v17', () => {
+  const N = 256, k = N / 100, mau = [], ditos = []; for (const i of [0, 1, 28, 31]) {
+    const j = TRABALHOS[i], v = forja(Object.assign({ mini: 1 }, j), N), H = forja(j, N).H; let n = 0, longe = 0, s = 0, s2 = 0, q = 0;
+    for (let y = Math.round(40 * k); y < 66 * k; y++) { let a = -1; for (let x = Math.round(78 * k); x > 48 * k && a < 0; x--) if (H[y * N + x - 4] - H[y * N + x] > 0.5 * 256) a = x; if (a < 0) continue; n++; let perto = false; for (let j = -7; j <= 7 && !perto; j++) for (let i = -7; i <= 7; i++) if (i * i + j * j < 56 && v.alto[(y + j) * N + a + i] > 128) { perto = true; break; } if (!perto) longe++; }
+    const px = O.reduz(v.px, N, 52, v.alto, 0.8); for (let y = 20; y < 34; y++) for (let x = 26; x < 34; x++) { const o = (y * 52 + x) * 4, l = 0.3 * px[o] + 0.59 * px[o + 1] + 0.11 * px[o + 2]; s += l; s2 += l * l; q++; } const alma = Math.sqrt(s2 / q - (s / q) ** 2);
+    ditos.push(`${nome(j)} ${longe} de ${n} linhas, a cara varia ${alma.toFixed(0)}`); if (n < 40 || longe > n * 0.12) mau.push(`${nome(j)}: o claro longe do perfil em ${longe} de ${n} linhas`); if (alma < 31) mau.push(`${nome(j)}: uma cara lisa (${alma.toFixed(0)} de 255)`); } // (struck as low as the piece in the hand, the Roman's gave 26 to 28)
+  ok('v17 a figura pequena lê-se de relance', !mau.length, mau.join('; ') || ditos.join('; '));
 });
 
 // ------------------------------ the sheets for the eye ------------------------------

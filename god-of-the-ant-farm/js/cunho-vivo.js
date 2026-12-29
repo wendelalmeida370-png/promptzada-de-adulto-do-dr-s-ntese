@@ -1304,18 +1304,20 @@
       else { yield* louro(b, cor, base, { n: 7, l: 11, w: 2.15, z: 1.2, h: 1.05 }, d); if (!v) { tira(b, [[nk[0] + 0.4, nk[1] + 0.4], [nk[0] - 4, nk[1] + 6], [nk[0] - 3.4, nk[1] + 13], [nk[0] - 6.8, nk[1] + 19]], 1.15, 1.4, 0.4); tira(b, [[nk[0] + 0.8, nk[1] + 0.4], [nk[0] - 1.2, nk[1] + 9], [nk[0] + 1, nk[1] + 17], [nk[0] - 1.6, nk[1] + 25]], 1.15, 1.9, 1.9); } }
       if (v) { yield* veu(b, F, r, d, c); } else { yield; for (const [e, w] of [[-0.9, 1.35], [0.9, 1.35]]) risco(b, [[nk[0] + 0.6, nk[1]], [nk[0] - 1.6 + e, nk[1] + e * 2.4], [nk[0] + 0.8 + e * 0.4, nk[1] + e * 2.9], [nk[0] + 0.8, nk[1]]], [0.7, w * 0.62, w * 0.6, 0.6], (i, u, s2, c) => { b.H[i] = lerp(b.H[i], Math.max(b.H[i], 5.4 + 1.0 * cupula(u)), c); }, { m: 0.5, f2: (i, v, s2, c) => { b.H[i] -= 0.6 * (1 - v) * (1 - c); } }); yield; if (r.je === 0 || r.je === 2) yield* coque(b, r, q, d, c); else if (r.je === 1) yield* rolo(b, r, q, d, c); } // (last: the ribbons fall behind it)
       yield* legenda(m, SINAIS[job.povo], d, q.sinais, { N, H: b.H, k: m.k, x0: m.x0, y0: m.y0 });
-      yield* assenta(m, b, s * q.alto, q); m.x0 = m.y0 = 0; yield* marcas(m, d, 16); return m;
+      // (a small figure never turns, and it is read at a glance: there the Roman too strikes deep. vulto: the head by itself, as high as it was sculpted, before either hand flattened it)
+      yield* assenta(m, b, s * (job.mini ? Math.max(0.72, q.alto) : q.alto), q); m.vulto = b.H; m.x0 = m.y0 = 0; yield* marcas(m, d, 16); return m;
     }
     // the reverse
     function* verso(job) { const q = MAO[job.povo], d = dados(job.semente), m = yield* disco(job.N, q.disco, d), b = banca(job.N, -m.ex, -m.ey, 100); b.D = m.D; m.x0 = -m.ex; m.y0 = -m.ey; yield* FEITOS[job.feito](b, m, Object.assign({ povo: job.povo, job }, q), d, SINAIS[job.povo]); m.E.fill(0); m.e = 0; if (b.leg) yield* legenda(m, SINAIS[job.povo], d, b.leg, b); yield* assenta(m, b, q.alto * 0.92, q); m.x0 = m.y0 = 0; yield* marcas(m, d, 14); return m; }
     const PECAS = { rei, verso, anel, barra, grao: grao1, manta, espira };
     // (fino: struck at twice the size and brought down four grains into one: it takes four times as long, and it is a finer hand)
-    function* golpe(job) { const m = yield* PECAS[job.peca](job.fino ? Object.assign({}, job, { N: job.N * 2 }) : job); const q = yield* assa(m, { fino: job.fino, z: job.z || 1.25, mat: job.mat || 'prata', semente: palavra(String(job.semente)) % 997, dorso: m.corpo ? 8 : 0, atras: m.atras, redondo: m.redondo, camadas: m.camadas, T: job.povo && !m.corpo ? MAO[job.povo].T : 0, lixa: 0.13, rachas: m.rachas }); if (!job.mini) q.leve = yield* metade(q); return q; }
+    function* golpe(job) { const m = yield* PECAS[job.peca](job.fino ? Object.assign({}, job, { N: job.N * 2 }) : job); const q = yield* assa(m, { fino: job.fino, z: job.z || 1.25, mat: job.mat || 'prata', semente: palavra(String(job.semente)) % 997, dorso: m.corpo ? 8 : 0, atras: m.atras, redondo: m.redondo, camadas: m.camadas, T: job.povo && !m.corpo ? MAO[job.povo].T : 0, lixa: 0.13, rachas: m.rachas }); if (job.mini) q.vulto = m.vulto; else q.leve = yield* metade(q); return q; }
     // ------------------------------ what leaves the workshop ------------------------------
-    // a small figure: the strike lit at rest, for reduz to bring down to its size. alto: of a struck coin, what stands on its field (0 the field, 255 the figure; the rim between)
+    // a small figure: the strike lit at rest, for reduz to bring down to its size. alto: of a struck coin, where the head is (0 the field, 255 the head; the rim between) — by the head itself, never by
+    // how high the metal stands: the Roman, half as deep, lost its nose in the field
     function* miuda(job) {
       const q = yield* golpe(job), N = q.N, px = new Uint32Array(N * N); acende(q, job.a || 0, job.b || 0, px, job.luz); if (q.corpo) return { N, px, alto: null };
-      yield; const alto = new Uint8Array(N * N); for (let i = 0; i < alto.length; i++) alto[i] = q.H[i] === NADA ? 0 : 255 * Math.max(sm(1.2, 2.7, q.H[i] / 256), 0.72 * sm(44.8, 46.6, Math.hypot(i % N + 0.5 - N / 2, (i / N | 0) + 0.5 - N / 2) * 100 / N)); return { N, px, alto };
+      yield; const alto = new Uint8Array(N * N), V = q.vulto; for (let i = 0; i < alto.length; i++) alto[i] = q.H[i] === NADA ? 0 : 255 * Math.max(V ? sm(0.8, 2.3, V[i]) : 0, 0.72 * sm(44.8, 46.6, Math.hypot(i % N + 0.5 - N / 2, (i / N | 0) + 0.5 - N / 2) * 100 / N)); return { N, px, alto };
     }
     // n × n grains brought down to m × m: each place the mean of what falls in it, weighed by how much of it there is, and as light, not as numbers — a bright nick stays bright.
     // fundo: of the smallest, how much darker the field is under the figure (0 to 1), as an old coin is that many fingers polished: at a fingernail's size the head has to be seen at a glance
