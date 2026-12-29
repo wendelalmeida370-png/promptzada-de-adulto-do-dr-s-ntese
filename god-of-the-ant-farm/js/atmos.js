@@ -31,7 +31,8 @@
   // (one pass over the people for every question of the same instant of the world: who is inside each building — awake, at
   // the house's fire, cooking —, who has each house for home and their trades)
   let cen = null, cenS = null, cenK = -1, cenN = -1;
-  const drop = () => { cen = null; cenS = null; fir = null; firS = null; arts.clear(); now.clear(); nowS = null; wet.clear(); win.clear(); winS = null; gua.clear(); guaS = null; };
+  const drop = () => { cen = null; cenS = null; fir = null; firS = null; arts.clear(); now.clear(); nowS = null; wet.clear(); win.clear(); winS = null; gua.clear(); guaS = null; for (const fn of At.drops) fn(); };
+  At.drops = []; // (a use's own count of the same instant, forgotten with these: js/dentro-poder.js)
   G.worldHooks.push(drop);
   At.flush = drop; // (for the proofs: the world changed by hand within the same instant)
   function census() {

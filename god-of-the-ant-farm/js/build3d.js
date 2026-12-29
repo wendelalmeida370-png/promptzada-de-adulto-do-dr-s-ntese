@@ -3906,7 +3906,7 @@ float m3scale(float p) {
     arca(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h - 0.06, d, IWOOD, 'plankH'); F.box(0, h - 0.06, 0, w + 0.02, 0.06, d + 0.02, IDARK, 'plankH'); for (const e of [-1, 1]) F.box(e * w / 4, 0, 0, 0.04, h + 0.005, d + 0.025, IIRON, 'iron'); },
     // (a keeping piece shows how full it is when the world says — cx.fill, Interiors.state: its share of the store it holds —, the
     // shelves filled from the bottom up; told nothing, as a piece of furniture is)
-    despensa(F, it, cx) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.02), 0, 0, 0.04, h, d, IDARK, 'plankV'); for (const y of [0.04, 0.6, 1.12, h - 0.04]) F.box(0, y, 0, w - 0.08, 0.03, d, IWOOD, 'plankH');
+    despensa(F, it, cx) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.02), 0, 0, 0.04, h, d, IDARK, 'plankV'); for (const y of [0.04, 0.6, 1.12, h - 0.04]) F.box(0, y, 0, w - 0.08, 0.03, d, IWOOD, 'plankH'); if (cx && cx.nua) return;
       const told = cx && Number.isFinite(cx.fill); const shown = told ? Math.round(G.clamp(cx.fill, 0, 1) * 9) : 9; let q = 0;
       for (const y of [0.07, 0.63, 1.15]) for (let k = 0; k < 3; k++) { const a = -w / 2 + 0.2 + (w - 0.4) * k / 2; if (told ? q++ < shown : F.hv(k + y * 10) < 0.7) F.cyl(a, y, 0, 0.08 + F.hv(k + 5) * 0.04, 0.2 + F.hv(k + 7) * 0.12, ICLAY); } },
     jarros(F, it) { const { w, d, h } = it; const n = w > 0.8 ? 3 : 2; for (let k = 0; k < n; k++) { const a = -w / 2 + w * (k + 0.5) / n, r = Math.min(d / 2 - 0.03, w / n / 2 - 0.02) * (0.85 + F.hv(k) * 0.15), hh = h * (0.75 + F.hv(k + 3) * 0.25);
@@ -4001,7 +4001,7 @@ float m3scale(float p) {
     cepo(F, it) { const { w, h } = it; F.cyl(0, 0, 0, w / 2 - 0.04, h, dim(IWOOD, 0.85), 'bark'); F.box(0.05, h, 0, 0.26, 0.02, 0.12, IIRON, 'iron', 0.4); },
     ganchos(F, it) { const { w, d, h } = it; F.box(0, h - 0.08, -d / 2 + 0.1, w, 0.08, 0.08, IDARK, 'beam'); for (let k = 0; k < 4; k++) { const a = -w / 2 + w * (k + 0.5) / 4; F.box(a, h - 0.3, -d / 2 + 0.1, 0.015, 0.22, 0.015, IIRON, 'iron');
       if (F.hv(k) < 0.75) F.sph(a, h - 0.62, -d / 2 + 0.12, 0.13, [150, 70, 60], 0.32, 'leather'); } },
-    'mesa-escriba'(F, it) { const { w, d, h } = it; FURN.mesa(F, it); for (let k = 0; k < 3; k++) F.log(-w * 0.3 + k * 0.12, h + 0.03, -0.1, -w * 0.3 + k * 0.12, h + 0.03, 0.14, 0.025, [214, 200, 164]); F.cyl(w * 0.3, h, -0.12, 0.04, 0.06, [40, 34, 30]); },
+    'mesa-escriba'(F, it, cx) { const { w, d, h } = it; FURN.mesa(F, it); if (cx && cx.nua) return; for (let k = 0; k < 3; k++) F.log(-w * 0.3 + k * 0.12, h + 0.03, -0.1, -w * 0.3 + k * 0.12, h + 0.03, 0.14, 0.025, [214, 200, 164]); F.cyl(w * 0.3, h, -0.12, 0.04, 0.06, [40, 34, 30]); },
     cofre(F, it) { const { w, d, h } = it; F.box(0, 0, 0, w, h, d, IDARK, 'plankH'); for (const e of [-1, 0, 1]) F.box(e * w * 0.35, 0, 0, 0.05, h + 0.01, d + 0.015, IIRON, 'iron'); F.box(0, h * 0.55, d / 2, 0.1, 0.12, 0.03, [168, 136, 70]); },
     redes(F, it) { const { w, d, h } = it; F.box(0, h - 0.06, -d / 2 + 0.06, w, 0.06, 0.06, IDARK, 'beam'); F.box(0, 0.5, -d / 2 + 0.08, w - 0.1, h - 0.6, 0.03, [150, 140, 110], 'rope'); F.cyl(-w * 0.25, 0, 0.05, 0.18, 0.4, ISTRAW, 'wicker'); F.cyl(w * 0.25, 0, 0.05, 0.16, 0.32, ISTRAW, 'wicker'); },
     entulho(F, it) { const { w, d, h } = it; for (let k = 0; k < 6; k++) F.box((F.hv(k) - 0.5) * w * 0.8, 0, (F.hv(k + 9) - 0.5) * d * 0.8, 0.2 + F.hv(k + 3) * 0.3, h * (0.3 + F.hv(k + 5) * 0.7), 0.2 + F.hv(k + 7) * 0.3, dim(ISTONE, 0.75 + F.hv(k + 11) * 0.3), 'rock', F.hv(k + 13) * 3); },
@@ -4017,8 +4017,7 @@ float m3scale(float p) {
     // ---- the barracks: the cots, the weapons' rack, the training post
     catre(F, it) { const { w, d } = it; F.legs(w, d, 0.3, 0.03, IDARK); F.box(0, 0.3, 0, w, 0.05, d, IWOOD, 'plankH'); F.box(0, 0.35, 0.02, w - 0.08, 0.07, d - 0.12, ILINEN, 'linen');
       F.box(0, 0.42, d / 2 - 0.32, w - 0.1, 0.03, 0.4, F.hv(1) < 0.5 ? IWOOL : [118, 98, 72], 'wool'); },
-    armeiro(F, it) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.04), 0, -d / 2 + 0.06, 0.07, h, 0.07, IDARK, 'beam'); for (const y of [0.25, h * 0.55, h - 0.12]) F.box(0, y, -d / 2 + 0.06, w, 0.06, 0.06, IWOOD, 'beam');
-      const n = Math.max(3, Math.floor(w / 0.22)); for (let k = 0; k < n; k++) { const a = -w / 2 + 0.16 + (w - 0.32) * k / (n - 1); F.log(a, 0.05, -d / 2 + 0.2, a, h - 0.16, -d / 2 + 0.1, 0.015, IDARK); F.box(a, h - 0.16, -d / 2 + 0.1, 0.03, 0.12, 0.012, IIRON, 'iron'); } },
+    armeiro(F, it) { const { w, d, h } = it; for (const e of [-1, 1]) F.box(e * (w / 2 - 0.04), 0, -d / 2 + 0.06, 0.07, h, 0.07, IDARK, 'beam'); for (const y of [0.25, h * 0.55, h - 0.12]) F.box(0, y, -d / 2 + 0.06, w, 0.06, 0.06, IWOOD, 'beam'); }, // (the rack alone: the arms on it are the people's own — js/dentro-poder.js, L-2340)
     manequim(F, it) { const { w, h } = it; for (const r of [0, Math.PI / 2]) F.box(0, 0, 0, w, 0.08, 0.1, IDARK, 'beam', r); F.cyl(0, 0.08, 0, 0.06, h - 0.1, IWOOD, 'bark'); F.box(0, h * 0.72, 0, w * 0.95, 0.07, 0.08, IWOOD, 'beam');
       F.sph(0, h * 0.42, 0, 0.17, ISTRAW, 0.24, 'wicker'); F.sph(0, h - 0.12, 0, 0.11, ISTRAW, 0.11, 'wicker'); },
     // ---- the jail: the straw to sleep on, the bucket, the board of the keys
@@ -4289,7 +4288,7 @@ float m3scale(float p) {
         // (a hearth whose hood would not stand under this room's ceiling — a low loft —: the boxes, which keep the hood under it)
         if (mv && mv.e.anc.some(a => a.k === 'chamine') && G.Movel3D.top(mv) > ceil + 0.005) mv = null;
         if (mv) { out.item[it.id] = [l.lv, from, from, out.inst.length]; modelled(out, K, it, l.lv, foot, mv, MVL, ceil, fill ? fill[it.id] : undefined); }
-        else { const f = FURN[it.kind]; if (f) f(F, it, { ceil, fill: fill ? fill[it.id] : undefined }); else F.box(0, 0, 0, it.w, it.h, it.d, IWOOD, 'plankH');
+        else { const f = FURN[it.kind]; if (f) f(F, it, { ceil, fill: fill ? fill[it.id] : undefined, nua: !!(G.Dentro3D && G.Dentro3D.arrumada && G.Dentro3D.arrumada(b, it)) }); else F.box(0, 0, 0, it.w, it.h, it.d, IWOOD, 'plankH'); // (nua: what is on it is laid by the decoration, with its cause — L-2340)
           out.item[it.id] = [l.lv, from, g.p.length / 3]; }
         if (it.fire) out.light.push([K.x0 + it.x, K.y0 + l.y + (it.y || 0) + Math.min(it.h, 0.6), K.z0 + it.z, FIRE_K[it.kind] || 0.5]);
         yield;
@@ -4363,12 +4362,13 @@ float m3scale(float p) {
       out.inst.push({ id: it.id, lv, name: p.name, lod1: p.lod1, m: Array.from(m.elements), parts, tris: MV.tris(p.name) });
     };
     rec(mv, 0, 0, 0, 0, mv.sx, mv.sy, mv.sz, it.k | 0);
-    for (const a of MV.anchorsOf(mv)) {
+    const anc = MV.anchorsOf(mv), slots = anc.filter(q => q.k === 'nicho'); // (once: asked again, the anchors are other objects, and none is found among them — the rack always full, L-2340)
+    for (const a of anc) {
       if (a.k === 'chamine') {
         // (the flue: from the hood's top to the ceiling, against the wall behind)
         const fl = MV.pick('chamine', look.civ, a.w, a.d, 1); const hh = ceil - a.y; if (fl && hh > 0.05) rec(fl, a.x, a.z, a.y, 0, fl.sx, hh / fl.e.h, fl.sz, (it.k | 0) + 1);
       } else if (a.k === 'nicho' && it.kind === 'anforeira') {
-        const am = MV.pick('anfora', look.civ, 0.3, 0.3, 1.0); if (!am) continue; const slots = MV.anchorsOf(mv).filter(q => q.k === 'nicho');
+        const am = MV.pick('anfora', look.civ, 0.3, 0.3, 1.0); if (!am) continue;
         const i = slots.indexOf(a), n = Number.isFinite(fill) ? Math.round(G.clamp(fill, 0, 1) * slots.length) : slots.length; if (i >= n) continue;
         rec(am, a.x, a.z, a.y - 0.04, TAU * G.hash((it.k | 0) * 17 + i), 1, 1, 1, (it.k | 0) * 5 + i);
       }
@@ -5429,7 +5429,7 @@ float m3scale(float p) {
   };
   // (how full each keeping piece of a building is, as the world says — Interiors.state —, and its signature by the ninth: what is
   // shown on its shelves, in its bays and bins; drawn again when a ninth changes, and only then)
-  B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; return out; };
+  B3.fillOf = function (b) { const In = G.Interiors; const st = In && In.state ? In.state(b) : null; const out = {}; if (st) for (const id in st.items) if (Number.isFinite(st.items[id].fill)) out[id] = st.items[id].fill; const D = G.Dentro3D, P = D && D.partes ? D.partes(b) : null; if (P) Object.assign(out, P); return out; };
   const fillSig = f => Object.keys(f).sort().map(id => id + ':' + Math.round(f[id] * 9)).join(',');
   B3.fillSig = b => fillSig(B3.fillOf(b));
   function* makeOpen(b, p) {
@@ -5470,7 +5470,7 @@ float m3scale(float p) {
       const m = new THREE.InstancedMesh(geo, o.MI, G0.list.length); m.name = 'movel:' + G0.name + '/' + G0.pt; m.receiveShadow = true; o.shade(m); m.matrixAutoUpdate = false;
       G0.list.forEach(([e, col], k) => { MT.fromArray(e); m.setMatrixAt(k, MT); const L = R3.lin(col); m.setColorAt(k, CL.setRGB(L[0], L[1], L[2])); });
       m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; m.computeBoundingSphere(); grp.add(m); meshes.push(m); yield; }
-    if (G.Dentro3D && G.Dentro3D.prepara) { G.Dentro3D.prepara(o); yield; } // (the places of what the building shows, found in a step of their own)
+    if (G.Dentro3D && G.Dentro3D.prepara) { yield* G.Dentro3D.prepara(o); yield; } // (the places of what the building shows, and in a palace the meshes of each room of it, found in steps of their own)
     // (whole: from here to the end in one step — the old furniture out as the new one goes in)
     if (G.Dentro3D && G.Dentro3D.draw) G.Dentro3D.draw(o, grp, meshes); // (what the building shows, with its cause: its own meshes among these — P5, D-740)
     if (o.items) { o.grp.remove(o.items.grp); for (const g of o.items.geos) g.dispose(); for (const m of o.items.meshes) m.dispose(); }

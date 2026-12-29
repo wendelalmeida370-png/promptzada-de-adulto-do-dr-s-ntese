@@ -79,6 +79,9 @@
   N.want = function (povo, g) { // (each of its files that did not come is asked for again: L-2503. A group is drawn with the first one's things too, which come before it)
     const c = tag(povo, g); if (!N.FEITOS.includes(c)) return false; const base = !g || N.want(povo); uso.set(c, VIDA); ask(povo, 'nobre-' + povo + (g ? '-' + g : '') + '.js', g);
     const P = packs.get(povo); for (const f of (P && (g ? P.grupos[g] : P.mais)) || []) ask(povo, f, g); return N.ready(povo, g) && base; };
+  // (the goods a house of power shows — coin, cloth, writings —: one pack for every people, 'bens', each money in a group of its own (D-1107); asked for by who
+  // lays them, js/dentro3d.js, by this door alone, only where the noble material is drawn. True when what is asked can be drawn)
+  N.bens = g => !!(N.on() && N.want('bens', g || undefined));
   // (how a people's art stands, for who waits for it behind a title: 'sem' — none made, or none drawn at this quality: nothing to wait for —,
   // 'pronta', 'vindo' — on its way —, 'falhou' — a file of it did not come. Asking asks for it, as N.want. With g, a group's)
   N.estado = function (povo, g) { if (!N.on() || !N.FEITOS.includes(tag(povo, g))) return 'sem'; if (N.want(povo, g)) return 'pronta'; for (const [, q] of files) if (q.povo === povo && q.g === (g || '') && !q.ok && q.dito) return 'falhou'; return 'vindo'; };
@@ -97,7 +100,7 @@
   };
   N.pack = povo => packs.get(povo) || null;
   // (who draws with a people's things says it is using them: given back when no one has for a minute — N.SOLTA)
-  const uso = new Map(); N.SOLTA = 60000; N.uso = (povo, g) => { uso.set(tag(povo, g), VIDA); };
+  const uso = new Map(); N.SOLTA = 60000; N.uso = (povo, g) => { uso.set(tag(povo, g), VIDA); }; N.vida = () => VIDA; // (its clock, for who must ask again before that minute, the world stopped or not: G.Dentro3D.step)
 
   // ------------------------------ the pictures ------------------------------
   // (a set: a — its colour, sRGB —, n — its relief, OpenGL's way —, o — AO, roughness, metal in R, G, B, the metal 0 or 255 — or the
@@ -274,6 +277,40 @@ vec3 macia(ivec2 p, vec3 c) {
     const t = arr(d.t, Uint16Array), ub = d.ub || [0, 0, 1, 1], U = new Float32Array(t.length); for (let i = 0; i < t.length; i++) { const a = i % 2; U[i] = ub[a] + t[i] * (ub[a + 2] - ub[a]) / 65535; }
     g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
     g.setIndex(new THREE.BufferAttribute(arr(d.i, d.i32 ? Uint32Array : Uint16Array), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); GEOS.set(key, g); return g;
+  };
+
+  // ------------------------------ where a thing stands on a piece ------------------------------
+  // (a piece's boards as they are DRAWN. Its anchors — apoioN, nichoN — say where each one is and how wide; how high is asked of the near shape itself, once a model: a maker may have told
+  // the middle of a hole for its floor, or the lip of a shelf that falls to the front, and what was laid by the word alone hung in the hole's middle, or lay buried in the board (T-2249).
+  // → { anchor: { y: the board's height at its middle; cai: how much it falls towards the front, metres in one, 0 where it is level; w: its level width — less than the mouth at the
+  // bottom of a round hole, of a well } }. A board nothing is drawn under — a mattress that is a model of its own — keeps its maker's word.
+  // A whole row, filaN [x, y, z, width, depth], that no niche tells is read by its bays: vaos, [{ x: the middle of one, w, y, alto: how high is free over it }], between the posts and the plates that stand in it)
+  const TABUAS = new WeakMap(), mediana = L => L.sort((a, z) => a - z)[L.length >> 1];
+  N.tabuas = function (povo, nome) {
+    const M = N.modelo(povo, nome); if (!M || !M.lod) return null; let R = TABUAS.get(M); if (R) return R; TABUAS.set(M, R = {}); const A = M.anc || {}, nichos = Object.keys(A).filter(k => /^nicho\d+$/.test(k)).map(k => A[k]), onde = Object.keys(A).filter(k => /^(apoio|nicho)\d+$/.test(k) || (/^fila\d+$/.test(k) && !nichos.some(n => Math.abs(n[1] - A[k][1]) < 0.04 && Math.abs(n[0] - A[k][0]) < A[k][3] / 2))); if (!onde.length) return R;
+    const d = M.lod[0], b = d.box || M.box, q = arr(d.p, Uint16Array), I = arr(d.i, d.i32 ? Uint32Array : Uint16Array), P = new Float32Array(q.length); for (let i = 0; i < q.length; i++) { const e = i % 3; P[i] = b[e] + q[i] * (b[e + 3] - b[e]) / 65535; }
+    // (the faces that look up, alone: each with its box and the turn of its corners)
+    const V = []; for (let t = 0; t < I.length; t += 3) { const i = I[t] * 3, j = I[t + 1] * 3, l = I[t + 2] * 3, x = P[i], y = P[i + 1], z = P[i + 2], X = P[j], Y = P[j + 1], Z = P[j + 2], u = P[l], v = P[l + 1], w = P[l + 2], n = (Z - z) * (u - x) - (X - x) * (w - z);
+      if (n > 1e-9 && n > 0.35 * Math.hypot((Y - y) * (w - z) - (Z - z) * (v - y), n, (X - x) * (v - y) - (Y - y) * (u - x))) V.push([x, y, z, X, Y, Z, u, v, w, Math.min(x, X, u), Math.max(x, X, u), Math.min(z, Z, w), Math.max(z, Z, w), Math.min(y, Y, v), Math.max(y, Y, v), -1 / n]); }
+    // (the bays of a row, a centimetre at a time: what stands on the board within a hand's height parts them; the lowest thing over one, the edge that hangs before it too — not the columns before its ends —, is its height)
+    const vaos = (a, y0) => { const n = Math.round(a[3] * 100), x0 = a[0] - a[3] / 2, z0 = a[2] - a[4] / 2 + 0.03, z1 = a[2] + a[4] / 2 - 0.03, cheio = new Uint8Array(n), teto = new Float32Array(n).fill(9), L = [];
+      for (let t = 0; t < I.length; t += 3) { const i = I[t] * 3, j = I[t + 1] * 3, l = I[t + 2] * 3, z = Math.min(P[i + 2], P[j + 2], P[l + 2]); if (z > z1 + 0.07 || Math.max(P[i + 2], P[j + 2], P[l + 2]) < z0 || Math.max(P[i + 1], P[j + 1], P[l + 1]) < y0 + 0.02) continue;
+        const e = Math.max(0, Math.floor((Math.min(P[i], P[j], P[l]) - x0) * 100)), f = Math.min(n - 1, Math.floor((Math.max(P[i], P[j], P[l]) - x0) * 100)), y = Math.min(P[i + 1], P[j + 1], P[l + 1]); for (let c = e; c <= f; c++) if (y >= y0 + 0.09) teto[c] = Math.min(teto[c], y); else if (z < z1) cheio[c] = 1; }
+      for (let c = 0, d = 0; c <= n; c++) if (c === n || cheio[c]) { if (c - d >= 12) L.push({ x: x0 + (c + d) / 200, w: (c - d) / 100, teto: Math.min(...teto.subarray(d + 4, c - 4)) }); d = c + 1; } return L; };
+    for (const k of onde) {
+      const a = A[k], nicho = k[0] === 'n', w = a[3], n = nicho ? a[5] : a[4], lo = a[1] - (nicho ? a[4] * 0.9 : 0.1), hi = a[1] + (nicho ? a[4] * 0.6 : 0.05), T = V.filter(t => t[10] > a[0] - w / 2 && t[9] < a[0] + w / 2 && t[12] > a[2] - n / 2 && t[11] < a[2] + n / 2 && t[14] >= lo && t[13] <= hi);
+      const queda = (x, z) => { let y = null; for (const t of T) { if (x < t[9] || x > t[10] || z < t[11] || z > t[12]) continue; const g = ((t[5] - t[8]) * (x - t[6]) + (t[6] - t[3]) * (z - t[8])) * t[15], h = ((t[8] - t[2]) * (x - t[6]) + (t[0] - t[6]) * (z - t[8])) * t[15]; if (g < -1e-4 || h < -1e-4 || g + h > 1.0001) continue; const v = g * t[1] + h * t[4] + (1 - g - h) * t[7]; if (v >= lo && v <= hi && (y === null || v > y)) y = v; } return y; };
+      const coluna = (x, m) => { const L = []; for (let i = -m; i <= m; i++) { const z = i * n * 0.105, y = queda(a[0] + x, a[2] + z); if (y !== null) L.push([z, y]); } return L; };
+      // (a row of heights from the back to the front, as a level or a falling line, and how many of them are on it)
+      const linha = L => { const S = []; for (let i = 0; i < L.length; i++) for (let j = 0; j < i; j++) S.push((L[i][1] - L[j][1]) / (L[i][0] - L[j][0])); let s = mediana(S); if (Math.abs(s) < 0.06) s = 0; const y = mediana(L.map(v => v[1] - s * v[0])); return { y, s, n: L.filter(v => Math.abs(v[1] - s * v[0] - y) < 0.006).length }; };
+      const r = R[k] = { y: a[1], cai: 0, w }; if (k[0] === 'f') { const em = x => { const L = coluna(x, 4), c = L.length > 4 ? linha(L) : null; return c && c.n > 4 && !c.s ? c.y : null; }, H = [-7, -5, -3, -1, 1, 3, 5, 7].map(e => em(e * w / 16)).filter(y => y !== null); r.vaos = []; if (!H.length) continue; r.y = mediana(H);
+        for (const v of vaos(a, r.y)) { const y = em(v.x - a[0]); if (y !== null && Math.abs(y - r.y) < 0.02) r.vaos.push({ x: v.x, w: v.w, y, alto: v.teto < 9 ? v.teto - y : 0 }); } continue; }
+      const C = [0, -0.12, 0.12, -0.25, 0.25].map(e => coluna(e * w, 4)).filter(L => L.length > 4).map(linha).filter(c => c.n > 4);
+      if (C.length > 2) { r.cai = -mediana(C.map(c => c.s)); r.y = mediana(C.map(c => c.y)); } else { const L = coluna(0, 2), c = L.length > 2 ? linha(L) : null; if (!c || c.n < 3 || c.s) continue; r.y = c.y; } // (a well: the ring at its bottom)
+      if (!nicho || r.cai) continue; for (let j = 1; j <= 8; j++) if ([-1, 1].some(e => { const L = coluna(e * j * w / 16.4, 2); return L.length < 3 || Math.abs(mediana(L.map(v => v[1])) - r.y) > 0.005; })) { r.w = (j - 1) * w / 8; break; }
+      if (r.w < w - 0.004) { const L = coluna(0, 2); if (L.length > 2) r.y = mediana(L.map(v => v[1])); } // (a hollow: its lowest line)
+    }
+    return R;
   };
 
   // ------------------------------ what the people has ------------------------------
@@ -474,7 +511,7 @@ vec3 nbCaixa( vec3 p, vec3 d, vec3 lo, vec3 hi, vec3 c ) {
     const ren = R3.renderer(), sc = R3.scene && R3.scene(), cam = R3.camera && R3.camera(); if (!ren || !ren.compileAsync || !sc || !cam) return true; const k = String(N.nivel()); const q = AQ.get(k); if (q) return q.ok;
     const T = texOf(povo, set); if (!T) return false; const e = { ok: false }; AQ.set(k, e);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(6), 2)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3));
-    const grp = new THREE.Group(), ms = []; for (const [o, inst] of [[{ corte: 'olho', vcor: 1 }, 0], [{ corte: 'olho' }, 0], [{ corte: 'olho' }, 1], [{ corte: 'trama' }, 1]]) { const m = faz(T, o); ms.push(m); const h = inst ? new THREE.InstancedMesh(g, m, 1) : new THREE.Mesh(g, m); h.receiveShadow = true; grp.add(h); }
+    const grp = new THREE.Group(), ms = []; for (const [o, inst] of [[{ corte: 'olho', vcor: 1 }, 0], [{ corte: 'olho' }, 0], [{ corte: 'olho' }, 1], [{ corte: 'trama' }, 1], [{ corte: 'trama', vcor: 1 }, 0]]) { const m = faz(T, o); ms.push(m); const h = inst ? new THREE.InstancedMesh(g, m, 1) : new THREE.Mesh(g, m); h.receiveShadow = true; grp.add(h); }
     const rt = ren.getRenderTarget(); if (G.Post3D && G.Post3D.on) ren.setRenderTarget(QUADRO || (QUADRO = new THREE.WebGLRenderTarget(1, 1))); // (as the frame is drawn: into the post-processing's picture, or straight to the screen)
     e.ms = ms; const fim = () => { e.ok = true; g.dispose(); for (const h of grp.children) if (h.isInstancedMesh) h.dispose(); }; 
     let pr = null; try { if (ren.extensions.has('KHR_parallel_shader_compile')) pr = ren.compileAsync(grp, cam, sc); else ren.compile(grp, cam, sc); } finally { ren.setRenderTarget(rt); } if (pr) pr.then(fim, () => { falha('o material nobre não compila'); fim(); }); else fim(); return e.ok;

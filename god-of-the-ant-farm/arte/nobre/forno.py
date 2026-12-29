@@ -31,10 +31,13 @@ def dilata(ok):
     i = nd.distance_transform_edt(~ok, return_distances=False, return_indices=True); return lambda I: I[i[0], i[1]]
 
 
-def grava(pecas, lado, mascaras=(), super=2, ao=20, ao_longe=.6, ao_perto=.03, diz=print, curva_r=2):
+def grava(pecas, lado, mascaras=(), super=2, ao=20, ao_longe=.6, ao_perto=.03, diz=print, curva_r=2, casas=None):
     """The high onto the light, in the atlas: returns the maps (lado × lado, the first row the top): N (tangent, unit), AO, AOP (the near
     hollows alone), P (the place in metres, in the piece's own frame), NO (its normal there), C (curvature −1..1), id, and each mask by
-    name; ok where a piece is. super: samples along a point's side; ao: twice the rays of the far shade (each point is given its neighbours' as well)."""
+    name; ok where a piece is. super: samples along a point's side; ao: twice the rays of the far shade (each point is given its neighbours' as well). casas: {a piece's name: [(what
+    stands there — [(name, places)] —, which of its places is this one, the place)…]}: where the far shade of a piece that stands in several places is taken; without
+    it, only where it first stands — and a bar of gold lying alone wore the shade of the heap it was baked in, its face black (T-2247)."""
+    import sonda; sonda.talvez(pecas, lado)   # (SONDA=1: the set measured, not baked)
     t0 = time.time(); L = lib(); S = max(2, super) if lado <= 1024 else 2; G = lado * S; n2 = lado * lado; T = np.full(G * G, -1, np.int32); B1, B2 = np.zeros(G * G, np.float32), np.zeros(G * G, np.float32); ini = [0]; vi = [0]; Vs, Ns, Us, Fs = [], [], [], []
     for p in pecas:
         t = np.asarray(p.leve.tri(), np.int64); Vs.append(p.leve.V); Ns.append(p.leve.N); Us.append(p.leve.uv); Fs.append(t + vi[-1]); vi.append(vi[-1] + len(p.leve.V)); ini.append(ini[-1] + len(t))
@@ -48,20 +51,24 @@ def grava(pecas, lado, mascaras=(), super=2, ao=20, ao_longe=.6, ao_perto=.03, d
     ok = (oK > 0).reshape(lado, lado); enche = dilata(ok); q2 = lambda a: a.reshape(lado, lado, *a.shape[1:]); out = {'ok': ok, 'N': enche(np.where(ok[..., None], q2(oN), [0, 0, 1]).astype(np.float32)), 'P': enche(q2(X)), 'NO': enche(q2(oNO)), 'id': enche(q2(ID))}
     for k, a in zip(nomes, oM): out[k] = enche(q2(a))
     # the shades: the near hollows of the piece itself; and the whole, its high where it first stands among all the others' light ones
-    per, lon = np.ones(n2, np.float32), np.ones(n2, np.float32); I34 = np.eye(4)[:3].copy()
+    per, lon = np.ones(n2, np.float32), np.ones(n2, np.float32); I34 = np.eye(4)[:3].copy(); lugar = {p.nome: i for i, p in enumerate(pecas)}
     for i, (p, A) in enumerate(zip(pecas, tr)):
         k = np.nonzero(dono == i)[0]
         if not len(k): continue
-        P_, N_, G_ = (np.ascontiguousarray(a[k]) for a in (oP, oNO, oNg)); um = np.ones(len(k), np.int32); s = np.empty(len(k), np.float32); M = p.vezes[0]; e = abs(np.linalg.det(M[:3, :3])) ** (1 / 3)
-        L.sombra(A.h, _p(I34), None, None, _p(P_), _p(N_), _p(G_), _p(um), _l(len(k)), _i(8), _d(ao_perto), _d(2e-4), ctypes.c_uint(11 + i), _p(s), _i(FIOS)); per[k] = s; ov, of, n0 = [], [], 0
-        for j, o in enumerate(pecas):
-            if not o.sombra or o.modelo != p.modelo: continue
-            for w, Mo in enumerate(o.vezes if not o.inteira else o.vezes[:1]):
-                if j == i and w == 0: continue
-                ov.append(o.leve.V @ Mo[:3, :3].T + Mo[:3, 3]); of.append(Fs[j] - vi[j] + n0); n0 += len(o.leve.V)
-        B = Arvore(np.concatenate(ov), np.concatenate(of)) if ov else None; Q = M.copy()
-        if B: Q[:3, 3] = M[:3, :3] @ A.c + M[:3, 3] - B.c
-        MB = np.ascontiguousarray(Q[:3], np.float64); L.sombra(A.h, _p(I34), B.h if B else None, _p(MB), _p(P_), _p(N_), _p(G_), _p(um), _l(len(k)), _i(max(8, ao // 2)), _d(ao_longe / e), _d(2e-4), ctypes.c_uint(97 + i), _p(s), _i(FIOS)); lon[k] = s
+        P_, N_, G_ = (np.ascontiguousarray(a[k]) for a in (oP, oNO, oNg)); um = np.ones(len(k), np.int32); s = np.empty(len(k), np.float32)
+        L.sombra(A.h, _p(I34), None, None, _p(P_), _p(N_), _p(G_), _p(um), _l(len(k)), _i(8), _d(ao_perto), _d(2e-4), ctypes.c_uint(11 + i), _p(s), _i(FIOS)); per[k] = s; S_ = []
+        for c, (viz, qual, M) in enumerate((casas or {}).get(p.nome) or [([(o.nome, o.vezes) for o in pecas if o.modelo == p.modelo], 0, p.vezes[0])]):
+            ov, of, n0 = [], [], 0; e = abs(np.linalg.det(M[:3, :3])) ** (1 / 3); s = np.empty(len(k), np.float32)
+            for nome, vezes in viz:
+                j = lugar[nome]; o = pecas[j]
+                if not o.sombra: continue
+                for w, Mo in enumerate(vezes if not o.inteira else vezes[:1]):
+                    if j == i and w == qual: continue
+                    ov.append(o.leve.V @ Mo[:3, :3].T + Mo[:3, 3]); of.append(Fs[j] - vi[j] + n0); n0 += len(o.leve.V)
+            B = Arvore(np.concatenate(ov), np.concatenate(of)) if ov else None; Q = M.copy()
+            if B: Q[:3, 3] = M[:3, :3] @ A.c + M[:3, 3] - B.c
+            MB = np.ascontiguousarray(Q[:3], np.float64); L.sombra(A.h, _p(I34), B.h if B else None, _p(MB), _p(P_), _p(N_), _p(G_), _p(um), _l(len(k)), _i(max(8, ao // 2)), _d(ao_longe / e), _d(2e-4), ctypes.c_uint(97 + i + 1000 * c), _p(s), _i(FIOS)); S_.append(s)
+        lon[k] = S_[0] if len(S_) == 1 else .65 * np.max(S_, 0) + .35 * np.mean(S_, 0)   # (what is seen of a thing is what no other hides: the lightest of its places counts most)
     w = ok.astype(np.float32)
     for k, a, sg in (('AOP', per, 1.0), ('AO', lon, 1.5)): out[k] = np.clip(enche(nd.gaussian_filter(q2(a) * w, sg) / np.maximum(nd.gaussian_filter(w, sg), 1e-4)), 0, 1).astype(np.float32)  # (a few rays a point, and the neighbours' too: some hundred each)
     diz('  sombras: %.0f s' % (time.time() - t0)); return out

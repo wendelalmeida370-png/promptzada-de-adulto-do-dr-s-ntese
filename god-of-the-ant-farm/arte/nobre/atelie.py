@@ -71,7 +71,7 @@ class Atelie:
             if not os.path.exists(self.em(s + '.pkl')): print('sem', s); continue
             d = self.abre(s)
             for n, x in d['tex'].items(): P.tex(n, *self.leva(n, *x['t']), heroi=n in self.herois, q=self.Q.get(n, self.Q0), leve=True)
-            for n, x in d['modelos'].items(): x = x if isinstance(x, dict) else dict(lods=x); P.modelo(n, x.get('set', s), x['lods'], x.get('anc'))
+            for n, x in d['modelos'].items(): x = x if isinstance(x, dict) else dict(lods=x); P.modelo(n, x.get('set', s), x['lods'], x.get('anc'), duplo=bool(x.get('duplo')))
         return P.grava(sufixo=self.sufixo, pasta=pasta)
 
     # ------------------------------ to look ------------------------------
