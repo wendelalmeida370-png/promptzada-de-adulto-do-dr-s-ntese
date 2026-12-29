@@ -260,6 +260,8 @@
     if (V === 'esteios') { const fv = round ? P.shell.cv + P.shell.rad : P.shell.r[3]; const e = P.entrance; const w = 0.95; P.stair('degraus', -1, 0, [e.u - w / 2, fv + 0.02, e.u + w / 2, fv + porch], 0, -1); }
     if (V === 'funda') { const e = P.entrance; const w = Math.max(0.9, e.w + 0.05); const v1 = I[3]; const r = [e.u - w / 2, v1 - 0.8, e.u + w / 2, v1]; P.stair('degraus', -1, 0, r, 0, -1); P.zones.push({ lv: 0, r: [r[0] - 0.1, r[1] - 0.25, r[2] + 0.1, r[3]] }); }
     if (casa) In.CASA.janelas(P, casa); else windows(P, round);
+    // (a lot with no house yet is the engine's asking which families are offered there — In.probe —: one laid by the account of its door is offered where that account holds the household, and nowhere to be fitted in the old way)
+    if (casa && !P.b.ip && P.attempt > 1) { P.errs.push('a conta da porta não a compõe'); return; }
     if (P.inside()) return; yield;
     // ======== the inside: the picture of the door first; where a house does not hold it, or a plan that has none, each attempt's own dice ========
     if (casa && P.attempt < 2) { if (H !== 'integrado') P.fam = Object.assign({}, F, { name: In.famName('integrado.' + V) }); yield* In.CASA.compor(P, casa); return; } // (an old parted house, or a workshop's: the hall now, and called so)
