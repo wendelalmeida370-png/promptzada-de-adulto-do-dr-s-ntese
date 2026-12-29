@@ -2,14 +2,15 @@
 # corta: das doze fotografias das salas do trono (arte/capa/fotografa.js: cada povo de dia e de noite, do mesmo olho, à porta) às figuras da
 # abertura do jogo (js/abertura.js, D-1079), em WebP: a larga (16:9, o PC e o tablete) e a alta (9:16, o meio da mesma fotografia: o celular),
 # cada conjunto debaixo do seu peso — a mesma qualidade para as doze, a maior que cabe —, e o js/capa.js, o que a abertura precisa de saber
-# delas antes de as ver: a hora de cada uma, onde fica o trono, as cores da sala enquanto a figura não chega, e onde estão as chamas.
+# delas antes de as ver: a hora de cada uma, onde fica o trono, as cores da sala enquanto a figura não chega, onde estão as chamas, e o véu do
+# dia: o dia é revelado mais claro do que foi tirado (mais abaixo, `veu`), e o véu devolve a fotografia exata quando a sala abre.
 #   python arte/capa/corta.py PASTA [--jogo PASTA_DO_JOGO] [--larga 1920] [--alta 1440] [--mb 2.95] [--mb-alta 1.45] [--ver FOLHA.jpg] [--so-dados]
 #   (--q N, --q-alta N: começa por essa qualidade em vez de a procurar)
 # A PASTA tem <povo>-dia.png e <povo>-noite.png (16:9; nunca se amplia o que é menor) e o fotos.json (arte/capa/medidas.js: as horas, o trono e
 # as chamas de cada sala, na fração da fotografia). Precisa do Pillow (com WebP) e do NumPy.
-import argparse, hashlib, io, json, os, sys
+import argparse, base64, io, json, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 POVOS = ['grego', 'egipcio', 'romano', 'asteca', 'nordico', 'classico']  # (the order of the opening, and of the day)
 HORAS = ['noite', 'dia']
@@ -36,20 +37,56 @@ def alta(im):
     return im.resize((w, h), Image.LANCZOS, box=((im.width - W) / 2, 0, (im.width + W) / 2, im.height))
 
 
+# the day, developed. Where the slats look — the middle of a hall — there is no window: its noon is dimmer than its own fires (the Greek hall's by a fifth, the Norse by a
+# tenth), and a day passing over the six thrones passed unseen (L-2319p). So each day is opened as a print is, by a gain that is the strongest at the vault and falls to
+# the floor — the day comes from above, the light of the night from below —, smooth, and none where a flame has no room for it: it keeps its colour. MAIS: how much
+# lighter than its own night the middle of a hall is by day. The gain is kept as a black veil on a small grid, D' = D / (1 - veil): laid over the print it gives the
+# photograph back, and the hall alive behind it is the one that was photographed (js/abertura.js, .ab-tom). TETO: the ceiling of bare boards of the north, that the
+# opening keeps in its shade (css/style.css): no gain there, and out of the count
+MAIS, GRADE, TETO = 1.34, (48, 27), {'nordico': .27}
+def estica(a, w, h): return np.asarray(Image.fromarray(a.astype(np.float32), 'F').resize((w, h), Image.BILINEAR))
+def meio(n, t=0): h, w = n.shape[:2]; return float((n[round(h * t):round(h * .7), round(w * .418):round(w * .582)] @ np.array([.2126, .7152, .0722], np.float32)).mean())
+def abre_luz(n, a): return n * np.minimum(1 / (1 - a[..., None]), np.maximum(252 / np.maximum(n.max(2, keepdims=True), 1), 1))  # (a: the veil, as large as n)
+def suaviza(a):
+    p = np.pad(a, 2, mode='edge'); k = np.array([1, 4, 6, 4, 1]) / 16
+    for eixo in (0, 1): p = np.apply_along_axis(lambda v: np.convolve(v, k, 'same'), eixo, p)
+    return p[2:-2, 2:-2]
+def veu(povo):
+    d, n = (np.asarray(abre(povo, h).resize((960, 540), Image.BOX)).astype(np.float32) for h in ('dia', 'noite')); w, h = GRADE
+    # (how bright the brightest thing round each point is, but for the smallest: a candle's flame may lose its colour, a hearth's may not)
+    hi = Image.fromarray(d.max(2).astype('uint8')).filter(ImageFilter.BoxBlur(1.5)).resize((480, 270), Image.BOX).filter(ImageFilter.MaxFilter(9)); cabe = np.clip(1 - np.asarray(hi.resize(GRADE, Image.BOX)).astype(np.float32) / 246, 0, 1)
+    y = (np.arange(h)[:, None] + .5) / h; cai = np.interp(y, [0, .35, .68, 1], [1.25, 1, .72, .72]); t = TETO.get(povo, 0); alvo = meio(n, t) * MAIS; lo, hi = 0, 1.2
+    if t: cai = cai * np.interp(y, [0, t - .05, t + .05, 1], [.15, .15, 1, 1])
+    for _ in range(12):
+        k = (lo + hi) / 2; a = np.round(suaviza(np.minimum(np.repeat(1 - 1 / (1 + k * cai), w, 1), cabe)) * 255) / 255
+        if meio(abre_luz(d, estica(a, 960, 540)), t) < alvo: lo = k
+        else: hi = k
+    print(f'{povo}: o dia {meio(d):.0f} -> {meio(abre_luz(d, estica(a, 960, 540))):.0f} (a noite {meio(n):.0f}), o véu de {a.min():.2f} a {a.max():.2f}'); return a
+VEUS = {}
+def revela(corte, povo, hora):  # (the cut of a photograph; a day's, developed: the tall cut takes the middle of the same veil)
+    im = corte(abre(povo, hora))
+    if hora != 'dia': return im
+    if povo not in VEUS: VEUS[povo] = veu(povo)
+    w, h = im.size; W = round(h * 16 / 9); a = estica(VEUS[povo], W, h)[:, (W - w) // 2:(W - w) // 2 + w]
+    return Image.fromarray((abre_luz(np.asarray(im).astype(np.float32), a) + .5).clip(0, 255).astype('uint8'))
+def veu_png(a):
+    b = io.BytesIO(); al = Image.fromarray(np.round(a * 255).astype('uint8'), 'L'); Image.merge('LA', (Image.new('L', al.size, 0), al)).save(b, 'PNG', optimize=True); return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
+
+
 def webp(im, q, m): b = io.BytesIO(); im.save(b, 'WEBP', quality=q, method=m); return b.getvalue()
 
 
 # one quality for the twelve — a hall never finer than its neighbour —, the best that keeps them all under the weight: sought with the quick
 # coder on four of them (a rich hall and a plain one, by day and at night), then the twelve made with the careful one, a step down while they do not fit
 def corta(nome, corte, teto, q):
-    figs = {(p, h): corte(abre(p, h)) for p in POVOS for h in HORAS}; im = next(iter(figs.values())); d = os.path.join(SAI, nome); os.makedirs(d, exist_ok=True)
+    figs = {(p, h): revela(corte, p, h) for p in POVOS for h in HORAS}; im = next(iter(figs.values())); d = os.path.join(SAI, nome); os.makedirs(d, exist_ok=True)
     if not q:
         lo, hi, q = 30, 92, 30; am = [(p, h) for p in ('egipcio', 'nordico') for h in HORAS]
         while lo <= hi:
             m = (lo + hi) // 2
             if sum(len(webp(figs[k], m, 2)) for k in am) * 3 <= teto: q = m; lo = m + 1
             else: hi = m - 1
-        q = min(92, q + 2)
+        q = min(92, q + 8)  # (the four told by the quick coder say a little more than the twelve weigh)
     while True:
         feitas = {}; peso = 0
         for k, f in figs.items():
@@ -74,11 +111,11 @@ med = json.load(open(os.path.join(A.pasta, 'fotos.json'), encoding='utf8'))['pov
 velho = {}
 if A.so_dados and os.path.exists(DADOS): velho = json.loads(open(DADOS, encoding='utf8').read().split('.CAPA = ', 1)[1].rsplit(';', 1)[0])
 tam = {'larga': velho.get('larga'), 'alta': velho.get('alta')} if A.so_dados else {'larga': corta('larga', larga, int(A.mb * 1e6), A.q), 'alta': corta('alta', alta, int(A.mb_alta * 1e6), A.q_alta)}
-povos = {p: {'dia': med[p]['dia'], 'noite': med[p]['noite'], 'trono': med[p]['trono'], 'cor': cores(p), 'fogo': med[p]['fogo']} for p in POVOS}
+povos = {p: {'dia': med[p]['dia'], 'noite': med[p]['noite'], 'trono': med[p]['trono'], 'cor': cores(p), 'fogo': med[p]['fogo'], 'veu': veu_png(VEUS[p]) if p in VEUS else velho['povos'][p]['veu']} for p in POVOS}
 with open(DADOS, 'w', encoding='utf8') as f:
     f.write("'use strict';\n// Feito por arte/capa/corta.py: não se edita à mão. O que a abertura (js/abertura.js) sabe das suas fotografias (capa/larga, capa/alta: <povo>-dia.webp,\n")
     f.write('// <povo>-noite.webp): o tamanho de cada conjunto; de cada povo a hora das duas, os pés e o assento do trono, as cores da sala à noite (da abóbada ao\n')
-    f.write('// chão) e as chamas — [x, y, raio, b braseiro | c candelabro | l lareira] —, tudo na fração da fotografia (x da largura, y da altura; o raio, da altura).\n')
+    f.write('// chão), as chamas — [x, y, raio, b braseiro | c candelabro | l lareira] —, tudo na fração da fotografia (x da largura, y da altura; o raio, da altura),\n// e o véu que devolve a fotografia do dia, revelada mais clara para a abertura.\n')
     corpo = ',\n'.join('  ' + json.dumps(p) + ': ' + json.dumps(povos[p], separators=(',', ':')) for p in POVOS)
     f.write('window.G = window.G || {}; // (it runs before all the others)\nG.CAPA = {"larga":%s,"alta":%s,"povos":{\n%s\n}};\n' % (json.dumps(tam['larga']), json.dumps(tam['alta']), corpo))
 print('js/capa.js:', os.path.getsize(DADOS), 'bytes')
