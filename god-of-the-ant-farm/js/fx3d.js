@@ -254,14 +254,14 @@
         // seen through, its body orange to the edge: read against the pale wall it lights, where a thin tongue was a thread of the wall's own colour, L-2425b)
         void facho() {
           float s = -vSeed - 3.0, x = vUv.x - 0.5, y = vUv.y, t = uT * 2.1 + s * 31.0;
-          float n = fn(vec2(x * 4.0 + s * 7.0, y * 2.6 - t)) * 0.6 + fn(vec2(x * 9.0 - s * 3.0, y * 5.4 - t * 1.7)) * 0.4;
-          float sw = (fn(vec2(s * 37.0, uT * 0.9)) - 0.5) * 0.46 * y * y + (fn(vec2(s * 91.0, uT * 3.3)) - 0.5) * 0.15 * y;
-          float hw = 0.40 * pow(smoothstep(-0.08, 0.24, y), 0.6) * pow(max(1.0 - smoothstep(0.26, 1.04, y), 0.0), 0.75);
-          float e = abs(x - sw) / max(hw, 1e-3) + (n - 0.5) * (0.12 + 1.25 * y * y); float a = 1.0 - smoothstep(0.80, 1.0, e); if (a < 0.01) discard;
-          float m = max(1.0 - e * e, 0.0), h = clamp(m * (1.22 - 0.62 * y) + (n - 0.5) * 0.22, 0.0, 1.0);
-          vec3 c = mix(vec3(0.62, 0.075, 0.006), vec3(1.0, 0.32, 0.03), smoothstep(0.02, 0.34, h));
-          c = mix(c, vec3(1.0, 0.78, 0.33), smoothstep(0.42, 0.80, h)) * (0.85 + 1.9 * h * h) * uFk; c = mix(c, uFogC, vFog * 0.6);
-          gl_FragColor = vec4(c * a, a * (0.86 + 0.12 * m));
+          float n = fn(vec2(x * 5.0 + s * 7.0, y * 2.8 - t)) * 0.55 + fn(vec2(x * 11.0 - s * 3.0, y * 6.0 - t * 1.8)) * 0.45;
+          float sw = (fn(vec2(s * 37.0, uT * 0.9)) - 0.5) * 0.5 * y * y + (fn(vec2(s * 91.0 + y * 2.2 - uT * 2.6, s * 13.0)) - 0.5) * 0.34 * y * (1.15 - y);
+          float hw = 0.35 * pow(smoothstep(-0.10, 0.26, y), 0.7) * pow(max(1.0 - smoothstep(0.18, 1.02, y), 0.0), 1.05) + 0.022 * (1.0 - y);
+          float e = abs(x - sw) / max(hw, 1e-3) + (n - 0.5) * (0.25 + 1.7 * y); float a = 1.0 - smoothstep(0.78, 1.0, e); if (a < 0.01) discard;
+          float m = max(1.0 - e * e, 0.0), h = clamp(m * (1.12 - 0.78 * y) + (n - 0.5) * 0.4, 0.0, 1.0);
+          vec3 c = mix(vec3(0.52, 0.045, 0.003), vec3(0.95, 0.17, 0.010), smoothstep(0.02, 0.34, h));
+          c = mix(c, vec3(1.0, 0.50, 0.10), smoothstep(0.46, 0.92, h)) * (0.95 + 1.15 * h * h) * uFk; c = mix(c, uFogC, vFog * 0.6);
+          gl_FragColor = vec4(c * a, a * (0.90 + 0.10 * m));
         }
         ${CORPO}
         void main() {
