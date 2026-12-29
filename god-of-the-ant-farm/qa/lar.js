@@ -707,7 +707,9 @@ if (want('l12c')) {
   if (pr) {
     const { a, b, p } = pr;
     const hold = () => { for (const o of S.villagers.values()) if (o !== a && o !== b && !e.crew.includes(o.id) && !G.Expe.memberOf(o.id) && !isBody(o) && G.dist(o.x, o.y, e.port[0], e.port[1]) < 60 && !(o.task && o.task.type === 'idle' && o.task.pri === 2.5)) G.Vg.setTask(o, { type: 'idle', wait: 30, pri: 2.5 }); };
-    const gather = () => { e.st = 'reunir'; e.bye = 0; e.t = 0; for (let i = 0; i < 30 && !e.bye; i++) { hold(); G.debug.step(0.1); } return !!e.bye; };
+    // (no beast near the quay, by the test's hand and by its door: a wolf come to the water put the widow to flight before the second farewell, T-2733)
+    const calm = () => { for (const o of [...S.animals.values()]) { const d = G.Animals.DEF[o.kind]; if (d && !d.dom && !d.town && G.dist(o.x, o.y, e.port[0], e.port[1]) < 60) G.Animals.remove(o); } };
+    const gather = () => { e.st = 'reunir'; e.bye = 0; e.t = 0; calm(); for (let i = 0; i < 30 && !e.bye; i++) { hold(); G.debug.step(0.1); } return !!e.bye; };
     const bye = k => !!(k.task && k.task.type === 'adeus' && k.task.exp === e.id);
     // the day at home, by the test's hand: a fever, and the partner's death
     G.Vg.endTask(a); G.Vg.endTask(b); a.sick = G.DAY_LEN * 0.6; a.energy = Math.max(a.energy, 80); V.kill(p, 'teste');
