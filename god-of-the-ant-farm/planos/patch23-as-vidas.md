@@ -28,6 +28,9 @@ faces. Este patch só está pronto quando as oito aguentam ser olhadas de perto:
 | **A lógica** | age pelo que sabe, e erra quando foi enganada | agir pelo que o jogo sabe |
 | **As decisões** | escolhe entre o que quer e o que pode, faz planos, muda de ideia, e conta o porquê a quem tem a confiança dela | a escolha que ninguém entende; todos escolhendo igual |
 
+**O rosto já foi pedido:** as dezesseis coisas que um rosto tem de dizer para se ler um cérebro ali dentro, com os cinco movimentos que faltam ao
+de hoje, estão no contrato da gente ([`gente-e-bichos-contrato.md`](gente-e-bichos-contrato.md) §4.7b), para que a cabeça nova já nasça com eles.
+
 **A prova do cérebro** (a que fecha o patch): alguém que não o fez escolhe um desconhecido na rua, segue-o um dia inteiro sem abrir ficha
 nenhuma e conta a vida dele: quem ama, do que tem medo, por que fez o que fez. O jogo confere. **E a prova cega:** cinco minutos de uma praça
 em vídeo, para quem não conhece o jogo dizer o que cada um está fazendo e por quê; quem parecer um boneco volta para a oficina.
