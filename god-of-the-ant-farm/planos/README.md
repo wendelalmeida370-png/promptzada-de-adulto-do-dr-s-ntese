@@ -49,7 +49,7 @@ resultado sai com menos —; (3) poucas frentes de cada vez, acabadas e entregue
 foi gasta em quarenta horas com vinte frentes abertas, e quase todas pararam a meio); (4) **as Tabuletas avulsas estão prontas** («eu tô jogando
 aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esforço vai para o jogo principal.
 
-## Onde estamos (a versão 32.2)
+## Onde estamos (a versão 32.3)
 
 - **Pronto e no jogo:** a taverna (o piloto); as fundações dos interiores (o kit da planta, a luz de cada povo, os pacotes de modelos, a barra do
   lugar, **a bolsa** — o dinheiro do corpo à vista —, **o linho do Egito e o algodão dos astecas**, **os postos de cada ofício**); os seis palácios e
@@ -71,10 +71,15 @@ aqui, ficou muito bom»): nada mais se gasta com elas por agora — todo o esfor
   na gruta, o gabinete dos papiros, o tesouro, o quarto dos golfinhos, a galeria da família com os lírios, os filhos, os hóspedes); **a página que chega
   antes do jogo** (a primeira sala do trono aparece em um ou dois segundos, e o resto baixa por trás dela); a sombra fina de cada chama e a galeria
   da família clara de dia nos seis povos.
+- **O que a 32.3 trouxe:** **o que a casa sabe** (de quem é cada cômodo e cada cama, quem nasceu ali, quem comprou, quem morou antes, a altura das
+  crianças no batente; a família dorme junta, e nenhum menor divide a cama com um adulto que não é do seu sangue; a casa pobre continua pobre e a
+  rica continua rica pelo que dura nela, e não pelo que se comprou ontem); a abertura que se põe a arder (o fogo da fotografia pega e se mexe);
+  a moeda que acena sem se rasgar; **os mundos prontos apertados** (a página pesa trinta megabytes a menos).
 - **Nas mãos agora:** o pai e a filha (os dois de corpo inteiro, vestidos, na mesma luz ao fogo e na rua; agora a pele, o olho, o cabelo, o gesto e o
   sorriso, e depois a cena para o dono abrir no jogo); o cavalo (pronto em barro, vivo na página dele; a seguir o pelo, o potro e os hábitos, dentro do
   jogo); a decoração com causa dos palácios e dos
-  templos; as casas do povo — o que a casa sabe de quem mora nela (a B1, lida e a ser acabada) e as plantas de cada povo (a B2) —; as fontes que faltam: o
+  templos; as casas do povo — as plantas de cada povo (a B2) —; o desenho das seis tavernas; a regra dos dezoito (na guerra, na cela e na noite da
+  taverna); o caderno de histórias; as fontes que faltam: o
   óleo de peixe, o sebo, o chifre, o copal, e a expedição que procura o metal que falta (a Y). O retrato do dia, parte a parte, está no
   `roadmap/dados.js` (a página do dono).
 - **A seguir, com o pedido escrito:** as duas frentes das casas que faltam abrir (a luz e o olho da porta, a B4; as peças, a B5); o templo egípcio por dentro, «do
