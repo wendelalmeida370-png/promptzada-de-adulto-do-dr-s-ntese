@@ -1,0 +1,1 @@
+TOM={'asteca-17h': {'me': 0.23}, 'nordico-viz': {'me': 0.03}, 'classico-viz': {'me': 0.048}, 'grego-viz': {'me': 0.034}, 'egipcio-viz': {'me': 0.048}, 'asteca-viz': {'me': 0.048}, 'romano-viz': {'me': 0.05}, 'egipcio-porta': {'me': 0.108, 'sat': 1.0}, 'grego-17h': {'me': 0.46, 'comp': 1.0}}
